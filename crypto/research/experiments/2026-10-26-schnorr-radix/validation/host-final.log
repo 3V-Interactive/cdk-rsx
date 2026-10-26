@@ -1,0 +1,26 @@
+✔ offchain host records and independent proof encode the exact complete query-backed update packet (1764.966403ms)
+✔ OpenSSL ChaCha stream matches RFC8439 block vector and the zero-nonce vector (1.143399ms)
+✔ fixed official statement has independently framed SHA256 and exact full-width ChaCha weights (1.487118ms)
+✔ coefficient sampler rejects zero, n and excess width without reducing them (0.53246ms)
+✔ radix columns use unsigned low-first digits, exact XY and canonical identity slots (3.393297ms)
+✔ official fixed proofs have stable independent column commitments for all digit widths (126.644487ms)
+✔ actual100 distinct accepted records are independently recomputed and statement-order bound (3452.646558ms)
+✔ actual query ledger is separate from committed updates and retains query page costs (0.7945ms)
+✔ cached, incomplete, committed or unrelated query traces cannot qualify (2.532108ms)
+✔ query profiles require a complete reconciled instruction ledger (0.53904ms)
+✔ query105 has100 distinct exact baseline records and five well-formed false equations (2909.841151ms)
+✔ parameter screen keeps both challenge sizes and exact proof/coefficient sizes (4.346897ms)
+✔ reply validation checks all accepted bytes and forbids filter control proof work (1642.100653ms)
+✔ reference and default prover scratch retain exact backing across all42 cells (8.266603ms)
+✔ query window overrides primary and selected calls while update and matrix windows stay explicit (0.540869ms)
+✔ profile selection admits a unique subset and update-only profiling (0.32926ms)
+✔ rejection cases retain a genuinely false well-formed record and bind ordered statements (3256.676708ms)
+✔ whole/body/page reports preserve overlapping raw counters without subtraction (0.446889ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8045.336299

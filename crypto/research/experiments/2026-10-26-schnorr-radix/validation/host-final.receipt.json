@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "crypto/bench/radix-proof-oracle.test.mjs",
+    "crypto/bench/radix-vectors.test.mjs",
+    "crypto/bench/radix-query-profile.test.mjs",
+    "crypto/bench/radix-offchain.test.mjs"
+  ],
+  "cwd": "/dev/shm/newstack-schnorr-radix-20261026/implementation",
+  "exitCode": 0,
+  "finished": "2026-10-26T23:12:53.821789+00:00",
+  "scope": "Fresh host-only test log captured while packaging. No Cargo build or PocketIC server.",
+  "sources": [
+    {
+      "bytes": 6032,
+      "path": "crypto/bench/radix-proof-oracle.test.mjs",
+      "sha256": "f115d31a48fea156e17e3662cccf8a4f649134d63e82ad8ddeb897d9d1de0047"
+    },
+    {
+      "bytes": 8654,
+      "path": "crypto/bench/radix-vectors.test.mjs",
+      "sha256": "5b4a53dc65a2684eb600d6cf8d10216619614ac564c8178d2de4512eb421ce7c"
+    },
+    {
+      "bytes": 3443,
+      "path": "crypto/bench/radix-query-profile.test.mjs",
+      "sha256": "b54be6c25c5e9dd031c52822abd73022c2b0224fbf673b4c57c045bd03e30f65"
+    },
+    {
+      "bytes": 3457,
+      "path": "crypto/bench/radix-offchain.test.mjs",
+      "sha256": "cef286fc8e0d01c9d79fdd697c86241be22835cc86f302be19b9e1042799deab"
+    }
+  ],
+  "started": "2026-10-26T23:12:45.743880+00:00"
+}

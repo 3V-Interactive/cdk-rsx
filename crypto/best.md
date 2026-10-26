@@ -1,9 +1,9 @@
 # Preferred measured choices
 
 These choices cover the measured standard algorithms and distinct workload
-contracts. Every table cost is **100 operations in one update**, with valid
-inputs. Paired costs follow the paired operation/case order; hint-mode lists
-follow the stated mode order. They are actual whole-call means unless explicitly
+contracts. Unless a table explicitly states otherwise, costs are **100 operations
+in one update**, with valid inputs. Paired costs follow the paired operation/case
+order; hint-mode lists follow the stated mode order. They are actual whole-call means unless explicitly
 shown as first → median3, including SDK and page fees; no controls or page
 charges are subtracted. A lower cost for another output, population or acceptance policy is
 a separate contract.
@@ -60,6 +60,29 @@ checks one exact equation with fresh inputs and no key cache. The original
 one-signature fixture costs 1,970,786 whole instructions (three identical calls).
 See the [R13 report](research/benchmarks/2026-10-26-schnorr-independent-r13.md) and
 [bidirectional interoperability runner](bench/interop-README.md).
+
+## Experimental query/off-chain batch certificate
+
+For 100 distinct BIP340 signers with existing P/R hints, the
+[radix certificate experiment](research/benchmarks/2026-10-26-schnorr-radix.md)
+selects b16/t128, query W6 and update W7. It reduces replicated verification by
+**17.82%** against its matched ordinary aggregate control. This is an additional
+Fiat–Shamir proof protocol requiring independent security review; it does not
+replace the standard BIP340 contract above.
+
+| Complete call | Whole instructions | Additional certificate |
+|---|---:|---:|
+| Ordinary matched aggregate update, 100 | 57,207,852 | None |
+| Selected certificate update, 100 | **47,015,059** | **1,026B** |
+| Query: check 105, reject five, produce certificate | 175,383,537 | 1,026B |
+| Query: same independent filtering alone | 113,287,765 | None |
+
+The update includes all incoming records, checks and fresh scratch; it needs no
+prior query or retained key/result cache. An independently produced off-chain
+packet passed on a fresh canister at the same update cost. Query preparation is
+extra work, so the combined query-plus-update total increases. A 513B variant
+costs 48,794,038 update instructions. Larger proof budgets up to 10KiB remain
+available for future experiments; they are not automatically cheaper.
 
 ## Key generation, signing and public-key processing
 

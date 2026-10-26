@@ -1,0 +1,146 @@
+{
+  "commit": "aba90cfae5d75fb0ee506575441bb0406c062b48",
+  "features": [
+    "dalek-serial32",
+    "ed25519-simd128",
+    "mlkem-simd128",
+    "mlkem-simd128-q15",
+    "wasm-schnorr-msm-simd",
+    "x25519-simd128"
+  ],
+  "format": "canonical-manifest-excerpt-v1",
+  "manifestSha256": "8f6b19ac44ec02c94dc4fe12d9cf3a9aaafdd60cecc133135b89e1683aeea41c",
+  "originalSourceFiles": 10435,
+  "outputs": [
+    {
+      "bytes": 4539469,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.wasm",
+      "sha256": "b8af80d6b67a3bf777d9b1b299edb21e9b884e80538b346a3fb2bf2d38ba3fad"
+    },
+    {
+      "bytes": 62485295,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.raw.wasm",
+      "sha256": "d235ac158c86b700f5a874fda93b0d86fb2768842bddcba5b5b7cbf873217bee"
+    },
+    {
+      "bytes": 44181,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.wire.json",
+      "sha256": "80da295307daff366da38f43e1c26607ab93d30b927db628542ecf381d872a29"
+    },
+    {
+      "bytes": 41023,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.wire.ts",
+      "sha256": "49df86ca83176f20d6bd2e3c25632370d40b16e0e2c1a81d8fb89567dc02552f"
+    },
+    {
+      "bytes": 1269,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.memory.json",
+      "sha256": "b1e136a3bb991259d1961d5fad2b7c61abb4766fae193e37edccc906a8ecc107"
+    },
+    {
+      "bytes": 158,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.inspect.json",
+      "sha256": "a055d3a6125c8f555a0ec70e87499876f503182445ba4e4933da5fadece7e68f"
+    },
+    {
+      "bytes": 214,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "bytes": 4146,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.build.json",
+      "sha256": "a7927778d0861fcec2a80435dd554fac9b78f838188dd848101884732456ec3f"
+    },
+    {
+      "bytes": 87806,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.metadata.json.gz",
+      "sha256": "228ab218e6cf403f12fdb96e756e7e3d2c1c30893c623a349a39f86f037ac183"
+    },
+    {
+      "bytes": 2789493,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.source-before.json",
+      "sha256": "cf4802c47f280c2e24a7724f7fcaae331442866ffa4c1a45eaa2f778d298d229"
+    },
+    {
+      "bytes": 44455883,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.source-archive.json.gz",
+      "sha256": "5df25bf1754fe14e148c3571c0a0f55dff278148cb93c61c14baff7cd9cc1f99"
+    },
+    {
+      "bytes": 4310440,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.wasm-tool",
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "bytes": 16813,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.wire.runtime.ts",
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "bytes": 17736,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.wire.runtime.mjs",
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "bytes": 4493596,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.stripped.raw.wasm",
+      "sha256": "133f081e79155bfb2e05e35ba869496e2ae0840353517714487e0a33cc213a9a"
+    },
+    {
+      "bytes": 960020,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.origin.json",
+      "sha256": "3181305303afea3f15ba3fafacb2ac1d7501c20a753a3335d08fda1f1cf47239"
+    },
+    {
+      "bytes": 44569749,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/artifacts/final/crypto-bench.debug-sources.json.gz",
+      "sha256": "fc5410caa59ed498be18bad4cf73d05e0987b823efbaddf82a9d30c5a8d9ed3b"
+    }
+  ],
+  "scope": "Derived manifest excerpt. Full source archive, binaries, catalog and raw profiled traces are intentionally excluded.",
+  "selectedSourceFiles": [
+    {
+      "bytes": 12574,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/algo/batch/src/msm.rs",
+      "sha256": "658c9306216d1325e4541b791baef70c01259bad9adc3e9efdae26b842a416fa"
+    },
+    {
+      "bytes": 25476,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/algo/batch/src/radix_certificate/tests.rs",
+      "sha256": "3224fc0e022878b96a174499eb9b5ee3b15f60827f1c9d2817a4844f8955494c"
+    },
+    {
+      "bytes": 17611,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/algo/batch/src/radix_certificate.rs",
+      "sha256": "f787c5fa3fbf63a91d9163a0c4a3c148faa7be58344c530f4258105dd187f237"
+    },
+    {
+      "bytes": 46933,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/algo/batch/src/simd_msm.rs",
+      "sha256": "a99b78c651633069d40b35aff4b2d45b42aaa428c5e3c80d6492136f810fede5"
+    },
+    {
+      "bytes": 27143,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs",
+      "sha256": "088ff679651322bf7f1eabb318dda2bb1aa0ff1854183201dea6f2c8df564d30"
+    },
+    {
+      "bytes": 7674,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/bench/canister/src/api.rs",
+      "sha256": "8440942c4d2dcd2212127844e376540f7c463b070261ac79ef84eb263ffe5abd"
+    },
+    {
+      "bytes": 9329,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/bench/canister/src/lib.rs",
+      "sha256": "3fb69448600f5f75b34bca10a114c64f983de46c7c78e87d28e0ecbab72d4675"
+    },
+    {
+      "bytes": 19260,
+      "path": "/dev/shm/newstack-schnorr-radix-20261026/implementation/crypto/bench/canister/src/radix.rs",
+      "sha256": "5b6bb184ff7a09e95c8b644fbc2e341818765a2cb860a5ed23e97f124a990a54"
+    }
+  ],
+  "sourceUnchangedDuringBuild": true,
+  "wasmSha256": "b8af80d6b67a3bf777d9b1b299edb21e9b884e80538b346a3fb2bf2d38ba3fad"
+}

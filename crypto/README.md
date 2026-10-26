@@ -1,6 +1,9 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
+The [query/off-chain certificate experiment](research/benchmarks/2026-10-26-schnorr-radix.md)
+reduces fresh replicated Schnorr batch work using an additional small proof;
+query preparation costs and experimental security assumptions remain explicit.
 The [SHA-256 SIMD round](research/benchmarks/2026-10-26-sha256-simd.md)
 qualifies independent-message and long-message APIs while preserving the default
 streaming kernel and the selected Schnorr costs.

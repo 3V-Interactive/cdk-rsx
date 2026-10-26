@@ -1,0 +1,1016 @@
+{
+  "status": "PASS",
+  "corpusSha256": "aa57012f09c05b6dca13daa8d0158c0530bf80a0789ac5ef5b8a6e57a78def49",
+  "primaryParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 7,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "selectedParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 7,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "selectedProver": "four-columns",
+  "physicalQueryRecords": 105,
+  "acceptedRecords": 100,
+  "filterOnly": {
+    "whole": {
+      "samples": 3,
+      "sum": "339862119",
+      "mean": 113287373,
+      "median": "113287373",
+      "min": "113287373",
+      "max": "113287373"
+    },
+    "body": {
+      "samples": 3,
+      "sum": "304301250",
+      "mean": 101433750,
+      "median": "101433750",
+      "min": "101433750",
+      "max": "101433750"
+    },
+    "pages": {
+      "samples": 3,
+      "sum": "2640000",
+      "mean": 880000,
+      "median": "880000",
+      "min": "880000",
+      "max": "880000"
+    },
+    "hostMillisDiagnostic": {
+      "samples": 3,
+      "mean": 34.00760066667135,
+      "min": 33.28906100000313,
+      "max": 34.79921000000468
+    },
+    "requestBytes": 20482,
+    "responseBytes": 19648,
+    "workspaceBytes": "0",
+    "filter": {
+      "samples": 3,
+      "sum": "304289493",
+      "mean": 101429831,
+      "median": "101429831",
+      "min": "101429831",
+      "max": "101429831"
+    },
+    "proof": {
+      "samples": 3,
+      "sum": "0",
+      "mean": 0,
+      "median": "0",
+      "min": "0",
+      "max": "0"
+    },
+    "filterWorkspaceBytes": "44192",
+    "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+  },
+  "baseline": {
+    "whole": {
+      "samples": 3,
+      "sum": "171623556",
+      "mean": 57207852,
+      "median": "57207852",
+      "min": "57207852",
+      "max": "57207852"
+    },
+    "body": {
+      "samples": 3,
+      "sum": "158967186",
+      "mean": 52989062,
+      "median": "52989062",
+      "min": "52989062",
+      "max": "52989062"
+    },
+    "pages": {
+      "samples": 3,
+      "sum": "3360000",
+      "mean": 1120000,
+      "median": "1120000",
+      "min": "1120000",
+      "max": "1120000"
+    },
+    "hostMillisDiagnostic": {
+      "samples": 3,
+      "mean": 31.4060956666702,
+      "min": 30.09392300000036,
+      "max": 32.363522000006924
+    },
+    "requestBytes": 19503,
+    "responseBytes": 229,
+    "workspaceBytes": "79090",
+    "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+  },
+  "primary": {
+    "queries": {
+      "columns": {
+        "whole": {
+          "samples": 3,
+          "sum": "587890491",
+          "mean": 195963497,
+          "median": "195963497",
+          "min": "195963497",
+          "max": "195963497"
+        },
+        "body": {
+          "samples": 3,
+          "sum": "552408096",
+          "mean": 184136032,
+          "median": "184136032",
+          "min": "184136032",
+          "max": "184136032"
+        },
+        "pages": {
+          "samples": 3,
+          "sum": "3120000",
+          "mean": 1040000,
+          "median": "1040000",
+          "min": "1040000",
+          "max": "1040000"
+        },
+        "hostMillisDiagnostic": {
+          "samples": 3,
+          "mean": 48.01461600000039,
+          "min": 47.74959300000046,
+          "max": 48.54187300000194
+        },
+        "requestBytes": 20482,
+        "responseBytes": 20684,
+        "workspaceBytes": "83485",
+        "filter": {
+          "samples": 3,
+          "sum": "304289493",
+          "mean": 101429831,
+          "median": "101429831",
+          "min": "101429831",
+          "max": "101429831"
+        },
+        "proof": {
+          "samples": 3,
+          "sum": "248106153",
+          "mean": 82702051,
+          "median": "82702051",
+          "min": "82702051",
+          "max": "82702051"
+        },
+        "filterWorkspaceBytes": "44192",
+        "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+      },
+      "four-columns": {
+        "whole": {
+          "samples": 3,
+          "sum": "542727618",
+          "mean": 180909206,
+          "median": "180909206",
+          "min": "180909206",
+          "max": "180909206"
+        },
+        "body": {
+          "samples": 3,
+          "sum": "507245016",
+          "mean": 169081672,
+          "median": "169081672",
+          "min": "169081672",
+          "max": "169081672"
+        },
+        "pages": {
+          "samples": 3,
+          "sum": "3840000",
+          "mean": 1280000,
+          "median": "1280000",
+          "min": "1280000",
+          "max": "1280000"
+        },
+        "hostMillisDiagnostic": {
+          "samples": 3,
+          "mean": 43.480511999999486,
+          "min": 42.94936600000074,
+          "max": 44.18943500000023
+        },
+        "requestBytes": 20482,
+        "responseBytes": 20685,
+        "workspaceBytes": "175972",
+        "filter": {
+          "samples": 3,
+          "sum": "304289493",
+          "mean": 101429831,
+          "median": "101429831",
+          "min": "101429831",
+          "max": "101429831"
+        },
+        "proof": {
+          "samples": 3,
+          "sum": "202943073",
+          "mean": 67647691,
+          "median": "67647691",
+          "min": "67647691",
+          "max": "67647691"
+        },
+        "filterWorkspaceBytes": "44192",
+        "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+      }
+    },
+    "update": {
+      "whole": {
+        "samples": 3,
+        "sum": "146992095",
+        "mean": 48997365,
+        "median": "48997365",
+        "min": "48997365",
+        "max": "48997365"
+      },
+      "body": {
+        "samples": 3,
+        "sum": "134543532",
+        "mean": 44847844,
+        "median": "44847844",
+        "min": "44847844",
+        "max": "44847844"
+      },
+      "pages": {
+        "samples": 3,
+        "sum": "3600000",
+        "mean": 1200000,
+        "median": "1200000",
+        "min": "1200000",
+        "max": "1200000"
+      },
+      "hostMillisDiagnostic": {
+        "samples": 3,
+        "mean": 30.09672966666888,
+        "min": 29.271263000002364,
+        "max": 30.842733000004955
+      },
+      "requestBytes": 20533,
+      "responseBytes": 30,
+      "workspaceBytes": "83485",
+      "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+    }
+  },
+  "selectedBest": {
+    "queries": {
+      "four-columns": {
+        "whole": {
+          "samples": 3,
+          "sum": "542727618",
+          "mean": 180909206,
+          "median": "180909206",
+          "min": "180909206",
+          "max": "180909206"
+        },
+        "body": {
+          "samples": 3,
+          "sum": "507245016",
+          "mean": 169081672,
+          "median": "169081672",
+          "min": "169081672",
+          "max": "169081672"
+        },
+        "pages": {
+          "samples": 3,
+          "sum": "3840000",
+          "mean": 1280000,
+          "median": "1280000",
+          "min": "1280000",
+          "max": "1280000"
+        },
+        "hostMillisDiagnostic": {
+          "samples": 3,
+          "mean": 65.08230633333248,
+          "min": 64.8036030000003,
+          "max": 65.44351299999835
+        },
+        "requestBytes": 20482,
+        "responseBytes": 20685,
+        "workspaceBytes": "175972",
+        "filter": {
+          "samples": 3,
+          "sum": "304289493",
+          "mean": 101429831,
+          "median": "101429831",
+          "min": "101429831",
+          "max": "101429831"
+        },
+        "proof": {
+          "samples": 3,
+          "sum": "202943073",
+          "mean": 67647691,
+          "median": "67647691",
+          "min": "67647691",
+          "max": "67647691"
+        },
+        "filterWorkspaceBytes": "44192",
+        "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+      }
+    },
+    "update": {
+      "whole": {
+        "samples": 3,
+        "sum": "146992095",
+        "mean": 48997365,
+        "median": "48997365",
+        "min": "48997365",
+        "max": "48997365"
+      },
+      "body": {
+        "samples": 3,
+        "sum": "134543532",
+        "mean": 44847844,
+        "median": "44847844",
+        "min": "44847844",
+        "max": "44847844"
+      },
+      "pages": {
+        "samples": 3,
+        "sum": "3600000",
+        "mean": 1200000,
+        "median": "1200000",
+        "min": "1200000",
+        "max": "1200000"
+      },
+      "hostMillisDiagnostic": {
+        "samples": 3,
+        "mean": 28.416490333331847,
+        "min": 28.112223999996786,
+        "max": 28.736972999999125
+      },
+      "requestBytes": 20533,
+      "responseBytes": 30,
+      "workspaceBytes": "83485",
+      "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+    }
+  },
+  "screen": [
+    {
+      "params": {
+        "digitBits": 8,
+        "challengeBits": 128,
+        "windowBits": 5,
+        "columns": 32,
+        "proofBytes": 2052,
+        "coefficientBits": 141
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "218918540",
+          "bodyInstructions": "207038461",
+          "filterInstructions": "101429831",
+          "proofInstructions": "105604480",
+          "workspaceBytes": "81325",
+          "hostMillisDiagnostic": 55.24042799999734
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "188437163",
+          "bodyInstructions": "176557084",
+          "filterInstructions": "101429831",
+          "proofInstructions": "75123103",
+          "workspaceBytes": "154084",
+          "hostMillisDiagnostic": 46.43064299999969
+        }
+      ],
+      "updateInstructions": "57510287",
+      "updateBodyInstructions": "53358511",
+      "proofBytes": 2052
+    },
+    {
+      "params": {
+        "digitBits": 8,
+        "challengeBits": 128,
+        "windowBits": 6,
+        "columns": 32,
+        "proofBytes": 2052,
+        "coefficientBits": 141
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "222936819",
+          "bodyInstructions": "211056740",
+          "filterInstructions": "101429831",
+          "proofInstructions": "109622759",
+          "workspaceBytes": "83309",
+          "hostMillisDiagnostic": 57.67250700000295
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "189581007",
+          "bodyInstructions": "177700859",
+          "filterInstructions": "101429831",
+          "proofInstructions": "76266878",
+          "workspaceBytes": "162020",
+          "hostMillisDiagnostic": 50.25855099999899
+        }
+      ],
+      "updateInstructions": "52429534",
+      "updateBodyInstructions": "48277758",
+      "proofBytes": 2052
+    },
+    {
+      "params": {
+        "digitBits": 8,
+        "challengeBits": 128,
+        "windowBits": 7,
+        "columns": 32,
+        "proofBytes": 2052,
+        "coefficientBits": 141
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "219149629",
+          "bodyInstructions": "207269550",
+          "filterInstructions": "101429831",
+          "proofInstructions": "105835569",
+          "workspaceBytes": "87277",
+          "hostMillisDiagnostic": 57.8903879999998
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "192835775",
+          "bodyInstructions": "180955627",
+          "filterInstructions": "101429831",
+          "proofInstructions": "79521646",
+          "workspaceBytes": "177892",
+          "hostMillisDiagnostic": 50.68159200000082
+        }
+      ],
+      "updateInstructions": "49907336",
+      "updateBodyInstructions": "45755560",
+      "proofBytes": 2052
+    },
+    {
+      "params": {
+        "digitBits": 8,
+        "challengeBits": 160,
+        "windowBits": 5,
+        "columns": 32,
+        "proofBytes": 2052,
+        "coefficientBits": 173
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "218918540",
+          "bodyInstructions": "207038461",
+          "filterInstructions": "101429831",
+          "proofInstructions": "105604480",
+          "workspaceBytes": "81325",
+          "hostMillisDiagnostic": 60.27916599999298
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "188437163",
+          "bodyInstructions": "176557084",
+          "filterInstructions": "101429831",
+          "proofInstructions": "75123103",
+          "workspaceBytes": "154084",
+          "hostMillisDiagnostic": 52.28917999999976
+        }
+      ],
+      "updateInstructions": "65332253",
+      "updateBodyInstructions": "61180477",
+      "proofBytes": 2052
+    },
+    {
+      "params": {
+        "digitBits": 8,
+        "challengeBits": 160,
+        "windowBits": 6,
+        "columns": 32,
+        "proofBytes": 2052,
+        "coefficientBits": 173
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "222936819",
+          "bodyInstructions": "211056740",
+          "filterInstructions": "101429831",
+          "proofInstructions": "109622759",
+          "workspaceBytes": "83309",
+          "hostMillisDiagnostic": 63.99917400000413
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "189581007",
+          "bodyInstructions": "177700859",
+          "filterInstructions": "101429831",
+          "proofInstructions": "76266878",
+          "workspaceBytes": "162020",
+          "hostMillisDiagnostic": 52.71618000000308
+        }
+      ],
+      "updateInstructions": "58021373",
+      "updateBodyInstructions": "53869597",
+      "proofBytes": 2052
+    },
+    {
+      "params": {
+        "digitBits": 8,
+        "challengeBits": 160,
+        "windowBits": 7,
+        "columns": 32,
+        "proofBytes": 2052,
+        "coefficientBits": 173
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "219149629",
+          "bodyInstructions": "207269550",
+          "filterInstructions": "101429831",
+          "proofInstructions": "105835569",
+          "workspaceBytes": "87277",
+          "hostMillisDiagnostic": 62.57959399999527
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "192835775",
+          "bodyInstructions": "180955627",
+          "filterInstructions": "101429831",
+          "proofInstructions": "79521646",
+          "workspaceBytes": "177892",
+          "hostMillisDiagnostic": 60.502446000005875
+        }
+      ],
+      "updateInstructions": "57556810",
+      "updateBodyInstructions": "53405034",
+      "proofBytes": 2052
+    },
+    {
+      "params": {
+        "digitBits": 16,
+        "challengeBits": 128,
+        "windowBits": 5,
+        "columns": 16,
+        "proofBytes": 1026,
+        "coefficientBits": 148
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "223376321",
+          "bodyInstructions": "211548856",
+          "filterInstructions": "101429831",
+          "proofInstructions": "110114875",
+          "workspaceBytes": "77533",
+          "hostMillisDiagnostic": 63.7379940000028
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "185021929",
+          "bodyInstructions": "173194464",
+          "filterInstructions": "101429831",
+          "proofInstructions": "71760483",
+          "workspaceBytes": "152164",
+          "hostMillisDiagnostic": 56.27098799999658
+        }
+      ],
+      "updateInstructions": "53899661",
+      "updateBodyInstructions": "49750140",
+      "proofBytes": 1026
+    },
+    {
+      "params": {
+        "digitBits": 16,
+        "challengeBits": 128,
+        "windowBits": 6,
+        "columns": 16,
+        "proofBytes": 1026,
+        "coefficientBits": 148
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "191338342",
+          "bodyInstructions": "179510877",
+          "filterInstructions": "101429831",
+          "proofInstructions": "78076896",
+          "workspaceBytes": "79517",
+          "hostMillisDiagnostic": 59.46269599999505
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "175383052",
+          "bodyInstructions": "163555518",
+          "filterInstructions": "101429831",
+          "proofInstructions": "62121537",
+          "workspaceBytes": "160100",
+          "hostMillisDiagnostic": 52.550248999999894
+        }
+      ],
+      "updateInstructions": "49605474",
+      "updateBodyInstructions": "45455953",
+      "proofBytes": 1026
+    },
+    {
+      "params": {
+        "digitBits": 16,
+        "challengeBits": 128,
+        "windowBits": 7,
+        "columns": 16,
+        "proofBytes": 1026,
+        "coefficientBits": 148
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "195963497",
+          "bodyInstructions": "184136032",
+          "filterInstructions": "101429831",
+          "proofInstructions": "82702051",
+          "workspaceBytes": "83485",
+          "hostMillisDiagnostic": 58.42687599999772
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "180909206",
+          "bodyInstructions": "169081672",
+          "filterInstructions": "101429831",
+          "proofInstructions": "67647691",
+          "workspaceBytes": "175972",
+          "hostMillisDiagnostic": 56.08699799999886
+        }
+      ],
+      "updateInstructions": "48997365",
+      "updateBodyInstructions": "44847844",
+      "proofBytes": 1026
+    },
+    {
+      "params": {
+        "digitBits": 16,
+        "challengeBits": 160,
+        "windowBits": 5,
+        "columns": 16,
+        "proofBytes": 1026,
+        "coefficientBits": 180
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "223376321",
+          "bodyInstructions": "211548856",
+          "filterInstructions": "101429831",
+          "proofInstructions": "110114875",
+          "workspaceBytes": "77533",
+          "hostMillisDiagnostic": 64.32048300000315
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "185021929",
+          "bodyInstructions": "173194464",
+          "filterInstructions": "101429831",
+          "proofInstructions": "71760483",
+          "workspaceBytes": "152164",
+          "hostMillisDiagnostic": 58.1385070000033
+        }
+      ],
+      "updateInstructions": "61074956",
+      "updateBodyInstructions": "56925435",
+      "proofBytes": 1026
+    },
+    {
+      "params": {
+        "digitBits": 16,
+        "challengeBits": 160,
+        "windowBits": 6,
+        "columns": 16,
+        "proofBytes": 1026,
+        "coefficientBits": 180
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "191338342",
+          "bodyInstructions": "179510877",
+          "filterInstructions": "101429831",
+          "proofInstructions": "78076896",
+          "workspaceBytes": "79517",
+          "hostMillisDiagnostic": 61.394115000002785
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "175383052",
+          "bodyInstructions": "163555518",
+          "filterInstructions": "101429831",
+          "proofInstructions": "62121537",
+          "workspaceBytes": "160100",
+          "hostMillisDiagnostic": 56.71813700000348
+        }
+      ],
+      "updateInstructions": "55516399",
+      "updateBodyInstructions": "51366878",
+      "proofBytes": 1026
+    },
+    {
+      "params": {
+        "digitBits": 16,
+        "challengeBits": 160,
+        "windowBits": 7,
+        "columns": 16,
+        "proofBytes": 1026,
+        "coefficientBits": 180
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "195963497",
+          "bodyInstructions": "184136032",
+          "filterInstructions": "101429831",
+          "proofInstructions": "82702051",
+          "workspaceBytes": "83485",
+          "hostMillisDiagnostic": 62.848704000003636
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "180909206",
+          "bodyInstructions": "169081672",
+          "filterInstructions": "101429831",
+          "proofInstructions": "67647691",
+          "workspaceBytes": "175972",
+          "hostMillisDiagnostic": 59.88594600000215
+        }
+      ],
+      "updateInstructions": "56074053",
+      "updateBodyInstructions": "51924532",
+      "proofBytes": 1026
+    },
+    {
+      "params": {
+        "digitBits": 32,
+        "challengeBits": 128,
+        "windowBits": 5,
+        "columns": 8,
+        "proofBytes": 513,
+        "coefficientBits": 163
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "193826927",
+          "bodyInstructions": "182025490",
+          "filterInstructions": "101429831",
+          "proofInstructions": "80591509",
+          "workspaceBytes": "75637",
+          "hostMillisDiagnostic": 62.54745399999956
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "178428702",
+          "bodyInstructions": "166627265",
+          "filterInstructions": "101429831",
+          "proofInstructions": "65193284",
+          "workspaceBytes": "151204",
+          "hostMillisDiagnostic": 59.196836000002804
+        }
+      ],
+      "updateInstructions": "56663637",
+      "updateBodyInstructions": "52515124",
+      "proofBytes": 513
+    },
+    {
+      "params": {
+        "digitBits": 32,
+        "challengeBits": 128,
+        "windowBits": 6,
+        "columns": 8,
+        "proofBytes": 513,
+        "coefficientBits": 163
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "187097445",
+          "bodyInstructions": "175296008",
+          "filterInstructions": "101429831",
+          "proofInstructions": "73862027",
+          "workspaceBytes": "77621",
+          "hostMillisDiagnostic": 64.24477399999887
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "174373282",
+          "bodyInstructions": "162571776",
+          "filterInstructions": "101429831",
+          "proofInstructions": "61137795",
+          "workspaceBytes": "159140",
+          "hostMillisDiagnostic": 59.939775999999256
+        }
+      ],
+      "updateInstructions": "50504448",
+      "updateBodyInstructions": "46355935",
+      "proofBytes": 513
+    },
+    {
+      "params": {
+        "digitBits": 32,
+        "challengeBits": 128,
+        "windowBits": 7,
+        "columns": 8,
+        "proofBytes": 513,
+        "coefficientBits": 163
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "183293694",
+          "bodyInstructions": "171492257",
+          "filterInstructions": "101429831",
+          "proofInstructions": "70058276",
+          "workspaceBytes": "81589",
+          "hostMillisDiagnostic": 63.657844000001205
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "173504019",
+          "bodyInstructions": "161702513",
+          "filterInstructions": "101429831",
+          "proofInstructions": "60268532",
+          "workspaceBytes": "175012",
+          "hostMillisDiagnostic": 60.46026500000153
+        }
+      ],
+      "updateInstructions": "50849748",
+      "updateBodyInstructions": "46701235",
+      "proofBytes": 513
+    },
+    {
+      "params": {
+        "digitBits": 32,
+        "challengeBits": 160,
+        "windowBits": 5,
+        "columns": 8,
+        "proofBytes": 513,
+        "coefficientBits": 195
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "193826927",
+          "bodyInstructions": "182025490",
+          "filterInstructions": "101429831",
+          "proofInstructions": "80591509",
+          "workspaceBytes": "75637",
+          "hostMillisDiagnostic": 64.41799299999548
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "178428702",
+          "bodyInstructions": "166627265",
+          "filterInstructions": "101429831",
+          "proofInstructions": "65193284",
+          "workspaceBytes": "151204",
+          "hostMillisDiagnostic": 66.73258199999691
+        }
+      ],
+      "updateInstructions": "63308635",
+      "updateBodyInstructions": "59160122",
+      "proofBytes": 513
+    },
+    {
+      "params": {
+        "digitBits": 32,
+        "challengeBits": 160,
+        "windowBits": 6,
+        "columns": 8,
+        "proofBytes": 513,
+        "coefficientBits": 195
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "187097445",
+          "bodyInstructions": "175296008",
+          "filterInstructions": "101429831",
+          "proofInstructions": "73862027",
+          "workspaceBytes": "77621",
+          "hostMillisDiagnostic": 64.51296300000104
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "174373282",
+          "bodyInstructions": "162571776",
+          "filterInstructions": "101429831",
+          "proofInstructions": "61137795",
+          "workspaceBytes": "159140",
+          "hostMillisDiagnostic": 61.351495000002615
+        }
+      ],
+      "updateInstructions": "58877006",
+      "updateBodyInstructions": "54728493",
+      "proofBytes": 513
+    },
+    {
+      "params": {
+        "digitBits": 32,
+        "challengeBits": 160,
+        "windowBits": 7,
+        "columns": 8,
+        "proofBytes": 513,
+        "coefficientBits": 195
+      },
+      "queries": [
+        {
+          "prover": "columns",
+          "instructions": "183293694",
+          "bodyInstructions": "171492257",
+          "filterInstructions": "101429831",
+          "proofInstructions": "70058276",
+          "workspaceBytes": "81589",
+          "hostMillisDiagnostic": 63.64458400000149
+        },
+        {
+          "prover": "four-columns",
+          "instructions": "173504019",
+          "bodyInstructions": "161702513",
+          "filterInstructions": "101429831",
+          "proofInstructions": "60268532",
+          "workspaceBytes": "175012",
+          "hostMillisDiagnostic": 63.53304400000343
+        }
+      ],
+      "updateInstructions": "57462961",
+      "updateBodyInstructions": "53314448",
+      "proofBytes": 513
+    }
+  ],
+  "completeUpdateMedianRatio": 0.8564797189029226,
+  "proofBytes": 1026,
+  "independentProofOracle": {
+    "implementation": "Node OpenSSL SHA256/ChaCha20 and @noble/curves1.9.7 public small-scalar multiplication",
+    "scope": "Exact canonical column bytes, full original ordered statement, unsigned radix digits and identity bitmap. No Rust/Wasm producer or verifier is imported. Host-only cache; no IC state or timing reuse.",
+    "logicalRecords": 100,
+    "originalTerms": 201,
+    "checkedProofs": 47,
+    "transcriptSha256": "6b21e6e61a6a9776f9183fd2bc45a496d7fc4c496090bc3196a8259bf8773966",
+    "coefficientDraws": 99,
+    "preparationMillis": 228.25022499999977,
+    "expected": {
+      "8": {
+        "columns": 32,
+        "proofBytes": 2052,
+        "proofSha256": "b622ed509eeb7f61360a57a933c65a82fd4a6a638486f56b55272971621c957f",
+        "computationMillis": 507.2896119999996
+      },
+      "16": {
+        "columns": 16,
+        "proofBytes": 1026,
+        "proofSha256": "585f5e49fc6ca64900d88d98b6279e47b7420d60f7d18f1008523f0b75ce4d0e",
+        "computationMillis": 470.85872100000006
+      },
+      "32": {
+        "columns": 8,
+        "proofBytes": 513,
+        "proofSha256": "b6a0844cf620acfaef560014c3239e3b2354367e90ee22b0c45756f40b467994",
+        "computationMillis": 450.0413930000004
+      }
+    },
+    "canonicalWasmSha256": "d6f84d2c804ded0bce49fa023ac8e1125efd6a8891223fb4fcf592658ded0101",
+    "serverBinarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "hostOracleModuleSha256": "7f602baf430e0bc7e14afe71e1f8227aa072464a87a324315b5e7affeda1ad51",
+    "hostRunnerModuleSha256": "7858bc6df12ebdd2be7a3cc60f67463e0d47929b8460288f61fc682edf96ea85"
+  },
+  "rejectionChecks": [
+    {
+      "scenario": "tampered-proof",
+      "ok": false,
+      "verified": false,
+      "error": "ProofPoint(0)"
+    },
+    {
+      "scenario": "changed-record-order",
+      "ok": true,
+      "verified": false,
+      "error": ""
+    },
+    {
+      "scenario": "changed-message",
+      "ok": true,
+      "verified": false,
+      "error": ""
+    },
+    {
+      "scenario": "invalid-wellformed-record",
+      "ok": true,
+      "verified": false,
+      "error": ""
+    },
+    {
+      "scenario": "truncated-proof",
+      "ok": false,
+      "verified": false,
+      "error": "ProofLength"
+    }
+  ],
+  "scope": "Query and replicated update instructions are distinct complete calls. Whole/body/page and filter/proof counters overlap; no costs are subtracted. Host timing is a local PocketIC diagnostic. The radix certificate is an experimental Fiat-Shamir batch check, not independently audited proof security."
+}

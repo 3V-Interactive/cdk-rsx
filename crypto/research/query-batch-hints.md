@@ -1,6 +1,6 @@
 # Query-produced Schnorr batch hints
 
-Design and implementation experiment, 26 October 2026. The
+Design, implementation and IC qualification experiment, 26 October 2026. The
 [allocator-free protocol](../algo/batch/src/radix_certificate.rs) and
 [query/update benchmark](../bench/radix.md) implement the radix certificate.
 Four reviewers examined the algorithms, mathematics, papers and IC trust
@@ -21,8 +21,24 @@ and [certified data](https://docs.internetcomputer.org/references/ic-interface-s
 The [qualified R13 baseline](benchmarks/2026-10-26-schnorr-independent-r13.md)
 costs **57,221,619 complete-call instructions** for 100 distinct signers,
 32-byte messages and P/R hints; page fees are 1,120,000, included in that total.
-Exact independent verification of 100 costs 100,700,230. These are measured
-costs; none of the proposed certificates has a measured IC cost.
+Exact independent verification of 100 costs 100,700,230. These are historical
+R13 measurements; the matched aggregate control in the completed radix study
+costs **57,207,852**.
+
+The [completed 42-cell radix study](benchmarks/2026-10-26-schnorr-radix.md)
+passed for b=8/16/32, t=128/160 and W2 through W8. The selected b=16,t=128
+certificate uses W6 for query production and W7 for update verification. Its
+100-record update costs **47,015,059 complete-call instructions**, **17.8% fewer**
+than the matched control. The full query, including all 105 independent checks,
+selection of 100 records and proof production, costs **175,383,537**; the proof
+is **1,026 bytes**. Query and replicated update are separate complete calls;
+their totals include their own Wire, computation and page costs.
+
+A fresh canister also accepted a byte-identical packet produced by the
+independent offchain oracle with **zero prior queries**, at the same 47,015,059
+update instructions. Neither IC path uses a prior-call key, query verdict or
+proof cache. IC qualification establishes this implementation's measured
+behavior, not an audited production security claim.
 
 The current [SIMD aggregate](../algo/batch/src/simd_msm.rs) constructs 201
 weighted curve terms, then GLV produces 402 signed components of at most
@@ -30,7 +46,7 @@ weighted curve terms, then GLV produces 402 signed components of at most
 64 buckets. The implementation already avoids square-root lifts through the
 checked input hints and uses no coordinate inversion in the aggregate MSM.
 
-## First experiment: radix-column MSM certificate
+## Implemented radix-column MSM certificate
 
 Represent the existing complete weighted batch equation as
 
@@ -60,14 +76,16 @@ The update performs **both** checks:
    the bounded integers \(c_i=\sum_jr_jd_{ij}\) and check
    \(\sum_i c_iP_i-\sum_jr_jW_j=O\).
 
-Negate the W point bases rather than representing negative r as n-r: the
-latter restores full-width scalar work. A specialized bounded-scalar MSM is
-needed; the current non-GLV path always recodes 257 bits. There must be no
-unchecked truncation of externally supplied scalars.
+The verifier negates the W point bases rather than representing negative r as
+n-r, which would restore full-width scalar work. Its bounded-scalar SIMD MSM
+checks every scalar's full encoded range before using the shorter schedule;
+the ordinary non-GLV control retains its 257-bit schedule. Coefficients are
+accumulated as exact bounded integers without modular reduction or truncation.
 
-Derive a distinct challenge per column using a specified CSPRNG expansion or
-hashing its column index. Reusing one coefficient for every column is unsound;
-powers of one challenge have a different polynomial soundness bound.
+The implementation derives each column's challenge from a domain-separated
+SHA256 hash of the complete proof seed and that column's index, taking exactly
+t bits. Zero is allowed. Reusing one coefficient for every column would be
+unsound; powers of one challenge have a different polynomial soundness bound.
 
 For t=128, engineering parameters are:
 
@@ -79,10 +97,11 @@ For t=128, engineering parameters are:
 | 32 | 8 | 513 | 163 | 209 | 224 doublings + 7 additions |
 | 64 | 4 | 257 | 194 | 205 | 192 doublings + 3 additions |
 
-The implementation supports b=8/16/32; b=4/64 remain theoretical comparison
-rows. Raw bytes mean 64 bytes per finite point slot plus an identity bitmap; protocol
-framing is additional. Use canonical zero-filled identity slots. Finite points
-need canonical x/y and curve checks, with either Y parity allowed. Supplying full
+The implementation and IC matrix cover b=8/16/32 at t=128/160 and W2 through W8;
+b=4/64 remain theoretical comparison rows. Raw bytes mean 64 bytes per finite
+point slot plus an identity bitmap; protocol framing is additional. Identity
+slots must be canonical and zero-filled. Finite points undergo canonical x/y
+and curve checks, with either Y parity allowed. Supplying full
 coordinates avoids introducing square-root decompression for the proof points.
 The r terms are at most 128 bits, although the shared MSM loop may use the c
 bound. The current baseline is **402 streams of 129 bits**, so the proposed
@@ -107,12 +126,13 @@ independent uniform t-bit verifier challenges catch that discrepancy except
 with probability at most \(2^{-t}\): fixing the other challenges leaves at
 most one accepting value of the remaining coefficient, since \(2^t<n\).
 
-That is an interactive statistical argument. Making challenges deterministic
-requires a complete Fiat–Shamir/random-oracle analysis, including the PRG and
-adversarial grinding; it is not an unconditional t-bit-security claim. Test
-t=128 and 160 rather than weakening challenge sizes to reproduce published
-interactive benchmarks. Increasing t adds the same number of bits to c.
-The outer Schnorr batch retains its separate acceptance assumptions.
+That is an interactive statistical argument. The deterministic implementation
+still needs an independent Fiat–Shamir/random-oracle analysis, including its
+indexed hashes, commitment collision assumptions and adversarial grinding;
+it is not an unconditional t-bit-security claim. Both t=128 and 160 were
+qualified without weakening challenges to reproduce published interactive
+benchmarks. Increasing t adds the same number of bits to c; it does not remove
+the separate SHA256 commitment or outer Schnorr batch acceptance assumptions.
 
 Hash the final batch, parameter version, digit width, challenge width, point
 count, curve, fixed base/scalar ordering, identity flags and every coordinate
@@ -125,33 +145,38 @@ identity, a hash, an aggregate key or aggregate scalar proves nothing.
 
 ### Query cost and reuse
 
-The original 105 checks can retain decoded P/R points and standard challenges.
-However, removing five records changes the final transcript, all batch weights
-and the weighted scalars. The column witness therefore needs a **post-filter
-pass of m small-scalar MSMs**. Existing independent P tables may help, but the
-current joint verifier does not materialize separately reusable sG/eP results,
-and it builds no corresponding R table. Proof production is extra work, not
-free reuse of a verdict. Measure query latency and instructions alongside the
-replicated saving.
+The current query completes all 105 exact independent checks, selects the
+accepted records and then freshly prepares their checked P/R points and standard
+challenges for the prover. Removing five records changes the final transcript,
+all batch weights and the weighted scalars. The column witness therefore needs
+a **post-filter pass of m small-scalar MSMs**, scheduled four at a time by the
+default producer. Final points are normalized together with one inversion and
+encoded within the measured query.
 
-### SIMD128 implementation priority
+Proof production is extra work. The report includes filtering, proof-phase and
+complete query counters alongside the replicated update cost; phase and page
+views overlap and are never subtracted from whole-call totals. Retaining checked
+P/R points and standard challenges across the two phases remains a possible
+local optimization, but the selected implementation has no such cache or new
+independent-filter contract. The existing joint verifier does not materialize
+separately reusable sG/eP results or a corresponding R table.
 
-The design favors existing Wasm SIMD128. The main
-certificate check is an MSM, so retain the current four-lane radix-26 field
-arithmetic, Jacobian mixed-add kernels, bucket-local chains and transposed
-accumulators. Change only the proven scalar-width schedule and its parameters;
-do not replace these kernels with generic big integers or a new proof-system
-interpreter. Compare W5/W6/W7 because the reduced term count can change the best
-bucket count. The new verifier also avoids the original 201 GLV splits and
-endomorphism images.
+### Retained SIMD128 implementation
 
-Proof generation can test four column MSMs concurrently, one independent column
-per SIMD lane. Each original base can be broadcast while its digit selects a
-different column's bucket. This avoids cross-lane bucket collisions; zero
-digits and identity lanes still need the existing exact masks. Compare against
-running each column with the current within-MSM SIMD scheduler rather than
-assuming the new packing wins. Normalize the final column points together,
-amortizing inversions, and include normalization/encoding in query costs.
+The main certificate check retains the existing Wasm SIMD128 four-lane radix-26
+field arithmetic, Jacobian mixed-add kernels, bucket-local chains and transposed
+accumulators. The checked bounded-scalar schedule replaces the full-width
+schedule for this relation and avoids the original 201 GLV splits and
+endomorphism images. The completed W2 through W8 sweep measures the changed
+term count and bucket tradeoffs directly.
+
+The winning default `radix_certificate::prove` computes four column MSMs
+concurrently, one independent column per SIMD lane, using separate bucket banks
+and the existing chain scheduler. Exact masks preserve zero digits and identity
+lanes. `prove_reference_columns` retains separate within-MSM column calls as a
+scientific control; both produce identical canonical proof bytes. A streamed
+broadcast/gather/scatter alternative lost its IC comparisons and was removed
+from the runtime; its frozen evidence remains in the report.
 
 Four-wide proof-point curve checks and bounded-integer digit accumulation are
 secondary opportunities. The Horner reconstruction has a genuine dependency
@@ -214,23 +239,28 @@ Relevant primary sources:
 - [2G2T outsourcing protocol](https://arxiv.org/abs/2602.23464): fixed-base secret
   preprocessing is part of its qualification boundary.
 
-## Experiment order and acceptance
+## Completed qualification and remaining review
 
-1. Prototype radix certificates at b=8/16/32 and t=128/160. Include proof-point
-   validation, bounded short-scalar MSM, reconstruction and transcript work.
-2. Compare within-MSM versus four-column SIMD proof generation. If scalar
-   preparation remains significant, screen the zero-hint GLV control before
-   adding the tiny transported correction witness.
-3. Compare exact query105-to-update100 workflows against the unchanged R13
-   baseline. Report query instructions/latency, proof bytes, complete update
-   instructions, body/page costs and temporary memory. Use distinct signers,
-   final-subset/order changes, repeated keys and real invalid records.
-4. Adversarial checks must cover altered columns/digits, missing or duplicate
-   columns, changed signatures/messages/order, identity columns, noncanonical
-   encodings, mixed protocol parameters, wrong reconstruction with a correct
-   randomized relation, and a claimed identity for a nonzero real MSM.
+The prototype and installed-Wasm qualification are complete for the 42
+b/t/window combinations above. Both producer schedules, scalar Horner
+reconstruction, complete query105-to-update100 calls and the ordinary aggregate
+control were measured. The selected configuration and complete charge,
+workspace and source/binary receipts are in the
+[qualification report](benchmarks/2026-10-26-schnorr-radix.md).
 
-Do not promote any new proof based only on cost-model or honest-input tests.
-Keep the ordinary verifier as an experiment control; no legacy wire reader or
-compatibility layer is required. Current authorization, replay and application
+Native vectors, differential checks and adversarial tests cover altered or
+duplicate columns, changed signatures/messages/order and final subsets,
+canonical identity slots, both finite Y parities, noncanonical coordinates,
+parameter-bound transcripts and maximal coefficient/carry boundaries. Separate
+tests demonstrate that correct columns for an invalid signature pass the
+randomized relation but fail reconstruction, while coordinated column errors
+can preserve reconstruction and fail the relation. An independent Node
+OpenSSL/Noble oracle checked 95 complete canonical proofs. Actual IC calls
+rejected tampered or truncated proofs, changed order/messages and a well-formed
+invalid signature; a fresh zero-query offchain packet matched the selected
+query-produced update exactly.
+
+Independent cryptographic audit remains open, including the Fiat–Shamir
+composition and the outer batch's assumptions. The measured result does not
+establish production readiness. Current authorization, replay and application
 state checks remain the update's responsibility, outside the signature proof.
