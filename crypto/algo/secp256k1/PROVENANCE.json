@@ -170,7 +170,7 @@
     },
     "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "cb348ca265736c366abead1852d651772110d758d4fcae2a6575a86cb3a81235"
+      "integrated_sha256": "088ff679651322bf7f1eabb318dda2bb1aa0ff1854183201dea6f2c8df564d30"
     },
     "vendor/k256/src/arithmetic/prepared/simd4/point.rs": {
       "imported_sha256": null,
@@ -268,7 +268,7 @@
     "vendor/k256/src/arithmetic/prepared/simd4/equations.rs": "b042809568320d844c264680f58ceaecf605f52230280ad407dbcef25e13ebfe",
     "vendor/k256/src/arithmetic/prepared/simd4/field.rs": "0fd190766276401a5336221d54631897614a5ed868c92f0fe5efd04da1ad64f6",
     "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "772982131cb6e4a629822ce40271292e3253a88e32f279370868350966ec806a",
-    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "cb348ca265736c366abead1852d651772110d758d4fcae2a6575a86cb3a81235",
+    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "088ff679651322bf7f1eabb318dda2bb1aa0ff1854183201dea6f2c8df564d30",
     "vendor/k256/src/arithmetic/prepared/simd4/point.rs": "b9cb6922dc2d8b244b061e51b9adf451971f03ae99b746efca2ee4ef3fe5d588",
     "vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs": "8c83506d706247c1eb2e8e871cb5ab58fbcb9aeca03835981e7698e67d4ddab6",
     "vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/INTERNING.md": "c75d4d24eec64ae933a1e824187997795f589e8d6b114dfa485732282a041f2d",
@@ -351,7 +351,7 @@
   },
   "integration_patch": {
     "path": "VENDOR-INTEGRATION.patch",
-    "sha256": "3d4bd5f5ebdbf0596f89a8b18d6b25b5e4558be8248d5a4f7ea8c1c95528dcce",
+    "sha256": "88872bb1f11cdcf0f2fc8b516937a50609ea7e6d77a2ffaf34a66f3537fd32d4",
     "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
     "original_files_verified": 47,
     "integrated_files_verified": 77
