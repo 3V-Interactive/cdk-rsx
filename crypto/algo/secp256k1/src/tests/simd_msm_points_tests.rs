@@ -380,3 +380,24 @@ fn affine_z1_checked_fallback_masks_and_fresh_bucket_chains() {
         }
     }
 }
+
+#[test]
+fn scalar_bucket_assignment_matches_complete_group_for_all_affine_constructors() {
+    let mut points = std::vec![ProjectivePoint::IDENTITY, ProjectivePoint::GENERATOR];
+    points.extend((0..100).map(|i| point(90000 + i)));
+    for original in points {
+        for p in [original, -original, original.endomorphism(), -original.endomorphism()] {
+            // Negating an affine point directly may leave a lazy, noncanonical
+            // Y. Both public scratch conversions must normalize it correctly.
+            for native in [p.to_affine(), -(-p).to_affine()] {
+                let affine = A1::from_affine(&native);
+                for negative in [false, true] {
+                    let actual = P1::from_affine(&affine, negative);
+                    assert_eq!(actual.to_projective(), if negative { -p } else { p });
+                    assert_eq!(actual.is_identity(), bool::from(p.is_identity()));
+                    assert_eq!(actual.is_affine_z1(), !bool::from(p.is_identity()));
+                }
+            }
+        }
+    }
+}

@@ -33,10 +33,25 @@ impl PublicSimdAffine {
         if bool::from(point.is_identity()) {
             return Self::IDENTITY;
         }
-        Self {
-            x: F1::from_bytes(&point.x.normalize().to_bytes().into()),
-            y: F1::from_bytes(&point.y.normalize().to_bytes().into()),
-            infinity: false,
+        #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
+        {
+            // A validated affine may retain a noncanonical Y after negation.
+            // Normalize before using the read-only 10x26 limb view; this has
+            // exactly the same magnitude-one canonical limbs as byte decode.
+            Self {
+                x: F1(point.x.normalize().public_verification_limbs26()),
+                y: F1(point.y.normalize().public_verification_limbs26()),
+                infinity: false,
+            }
+        }
+        #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
+        {
+            // to_bytes already performs full normalization on every backend.
+            Self {
+                x: F1::from_bytes(&point.x.to_bytes().into()),
+                y: F1::from_bytes(&point.y.to_bytes().into()),
+                infinity: false,
+            }
         }
     }
 
@@ -78,7 +93,7 @@ impl PublicSimdPoint {
             return Self::IDENTITY;
         }
         let y = if negative {
-            F4::from_lanes(&[point.y; 4]).negate(1).to_lanes()[0]
+            point.y.negate_unit()
         } else {
             point.y
         };

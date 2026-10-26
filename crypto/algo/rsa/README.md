@@ -3,6 +3,9 @@
 This allocation-free `no_std` crate supports exactly RSA-3072, exponent 65537,
 SHA256, MGF1-SHA256, and 32-byte salt. It exposes public verification only.
 All backends implement identical acceptance policy; select one explicitly.
+The [preferred paths](../../best.md) and
+[dated best-pick report](../../research/benchmarks/2026-10-26-best-picks.md) record measured artifacts
+and their fresh-key/prepared-key boundaries.
 `Baseline` and `Outer4` preserve the reference controls. `Public31` specializes
 the public 3072-bit profile with full inner-loop unrolling and four outer
 iterations; `Public31Compact` uses four-limb inner unrolling. The public
@@ -26,6 +29,9 @@ must satisfy the fixed PSS encoding. Verification returns `false` on rejection.
 `verify_digest` requires a 32-byte SHA256 array; callers must compute it over the
 actual authorized message. There is no ASN.1/PEM policy parser or signing API.
 
+`PreparedPublicKey::new` uses the existing public31 preparation routine to
+construct the shared decoded-modulus/Montgomery context. This changes neither
+its opaque format nor any verification backend's acceptance policy.
 Prepared keys are immutable 824-byte factory-created native values containing no
 pointers. They have no serialization interface. Rebuild them from the modulus
 after restore unless an owner explicitly pins this implementation ABI. C uses

@@ -19,7 +19,7 @@ macro_rules! compare {
         fn $test() {
             use cdk_rsx_crypto_mlkem::$local as local;
             use fips203_reference::$reference as reference;
-            for i in 0..32 {
+            for i in 0..100 {
                 let (d, z, m) = (seed(3 * i), seed(3 * i + 1), seed(3 * i + 2));
                 let local_pair = local::keygen_from_seeds(&d, &z);
                 let (ref_public, ref_secret) = reference::KG::keygen_from_seed(d, z);

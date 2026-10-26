@@ -15,6 +15,7 @@ zeroize = { version = "=1.9.1", default-features = false }
 
 [features]
 experimental-batch-inversion = ["cdk-rsx-crypto-curves/experimental-batch-inversion"]
+x25519-simd128 = ["cdk-rsx-crypto-curves/x25519-simd128", "experimental-batch-inversion"]
 
 [dev-dependencies]
 hex-literal = "=0.4.1"

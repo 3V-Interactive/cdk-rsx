@@ -260,7 +260,7 @@ pub fn blake2s_keyed_hash4(
     compress2(&mut cv, &m, 64, inputs[0].is_empty());
     blocks.zeroize();
     if inputs[0].is_empty() {
-        lanes::store(cv, outputs);
+        lanes::store(&cv, outputs);
     } else {
         finish2_four(&mut cv, inputs, 64, outputs);
     }
@@ -313,7 +313,7 @@ fn finish2_four(cv: &mut [Four; 8], inputs: [&[u8]; 4], offset: u64, outputs: &m
             true,
         );
     }
-    lanes::store(*cv, outputs);
+    lanes::store(cv, outputs);
 }
 
 #[inline]
@@ -419,32 +419,45 @@ fn chunk3_four(
 
 // The packed path covers up to two chunks, including partial and whole-block
 // messages. Larger messages keep the upstream tree and backend selection.
-fn hash3_four(keys: [[u32; 8]; 4], inputs: [&[u8]; 4], flags: u32, outputs: &mut [[u8; 32]; 4]) {
-    let key_vectors = lanes::pack(&keys);
+fn hash3_four<const FLAGS: u32>(
+    keys: [[u32; 8]; 4],
+    inputs: [&[u8]; 4],
+    outputs: &mut [[u8; 32]; 4],
+) {
+    // All three instantiations are selected at compile time. Keyed hashing
+    // packs independent keys here, retaining its original matrix-call shape.
+    // Only derive4 uses DERIVE_KEY_MATERIAL and passes [context_words; 4].
+    let key_vectors = if FLAGS == 0 {
+        IV.map(Four::splat)
+    } else if FLAGS == DERIVE_KEY_MATERIAL {
+        keys[0].map(Four::splat)
+    } else {
+        lanes::pack(&keys)
+    };
     let size = inputs[0].len();
     let cv = if size <= 1024 {
-        chunk3_four(key_vectors, inputs, 0, flags, true)
+        chunk3_four(key_vectors, inputs, 0, FLAGS, true)
     } else {
         let left = chunk3_four(
             key_vectors,
             core::array::from_fn(|i| &inputs[i][..1024]),
             0,
-            flags,
+            FLAGS,
             false,
         );
         let right = chunk3_four(
             key_vectors,
             core::array::from_fn(|i| &inputs[i][1024..]),
             1,
-            flags,
+            FLAGS,
             false,
         );
         let mut cv = key_vectors;
         let m = core::array::from_fn(|i| if i < 8 { left[i] } else { right[i - 8] });
-        compress3(&mut cv, &m, 0, 64, flags | PARENT | ROOT);
+        compress3(&mut cv, &m, 0, 64, FLAGS | PARENT | ROOT);
         cv
     };
-    lanes::store(cv, outputs);
+    lanes::store(&cv, outputs);
 }
 
 /// Four ordinary BLAKE3 hashes with one independent message per SIMD lane.
@@ -456,7 +469,7 @@ pub fn blake3_hash4(inputs: [&[u8]; 4], outputs: &mut [[u8; 32]; 4]) {
         }
         return;
     }
-    hash3_four([IV; 4], inputs, 0, outputs);
+    hash3_four::<0>([IV; 4], inputs, outputs);
 }
 
 /// Four standard keyed BLAKE3 hashes; the four fixed 32-byte keys may differ.
@@ -470,7 +483,7 @@ pub fn blake3_keyed_hash4(keys: [&[u8; 32]; 4], inputs: [&[u8]; 4], outputs: &mu
     let key_words = keys.map(|key| {
         core::array::from_fn(|i| u32::from_le_bytes(key[i * 4..i * 4 + 4].try_into().unwrap()))
     });
-    hash3_four(key_words, inputs, KEYED_HASH, outputs);
+    hash3_four::<KEYED_HASH>(key_words, inputs, outputs);
 }
 
 /// Standard BLAKE3 derive-key with retained context hashing. This stores only
@@ -546,7 +559,7 @@ impl Blake3DeriveKey {
         let words = core::array::from_fn(|i| {
             u32::from_le_bytes(self.context_key[i * 4..i * 4 + 4].try_into().unwrap())
         });
-        hash3_four([words; 4], inputs, DERIVE_KEY_MATERIAL, outputs);
+        hash3_four::<DERIVE_KEY_MATERIAL>([words; 4], inputs, outputs);
     }
 }
 

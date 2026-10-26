@@ -98,9 +98,16 @@ pub(super) fn derive_parts4_with_words(
     round(&mut state.0, &message.0, &B3_SCHEDULE[5]);
     round(&mut state.0, &message.0, &B3_SCHEDULE[6]);
 
-    let output = Scratch(core::array::from_fn(|i| state.0[i].xor(state.0[i + 8])));
-    lanes::store(output.0, outputs);
-    // All three owned lane buffers erase on scope exit. Returned bytes remain
+    for i in 0..8 {
+        state.0[i] = state.0[i].xor(state.0[i + 8]);
+    }
+    // Borrow the finalized lower half instead of creating a separate secret
+    // output array. Its existing state guard still erases every owned lane.
+    lanes::store(
+        (&state.0[..8]).try_into().expect("eight output words"),
+        outputs,
+    );
+    // Both owned lane buffers erase on scope exit. Returned bytes remain
     // caller-owned; no promise is made about every compiler/register temporary.
 }
 

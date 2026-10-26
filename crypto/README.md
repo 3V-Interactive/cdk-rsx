@@ -1,6 +1,8 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
+The [best-pick optimization round](research/benchmarks/2026-10-26-best-picks.md)
+compares the selected signature, KEM, HPKE and hash paths with matched controls.
 The [SIMD128 batch report](research/benchmarks/2026-10-26-simd128-batches.md)
 compares matched curve-verification controls, including preparation and page fees.
 The [Schnorr optimization report](research/benchmarks/2026-10-26-schnorr-optimization.md)

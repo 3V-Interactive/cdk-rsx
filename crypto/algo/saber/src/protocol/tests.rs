@@ -24,7 +24,10 @@ fn fixed_width_words_match_independent_bit_serialization() {
             let mut actual = vec![0u8; bits * 32];
             pack(&poly, bits, &mut actual);
             assert_eq!(actual, expected, "width {bits}, seed {seed}");
-            let decoded = unpack(&expected, bits);
+            // A nonzero destination proves the decoder overwrites every lane;
+            // it must not rely on a freshly initialized return value.
+            let mut decoded = [u16::MAX; 256];
+            unpack(&expected, bits, &mut decoded);
             for (a, b) in decoded.iter().zip(poly) {
                 assert_eq!(*a, b & ((1 << bits) - 1));
             }

@@ -215,6 +215,19 @@ unsafe fn multiply_inner(h: &mut [Z; 256], f: &[Z; 256], g: &[Z; 256]) {
     }
 }
 
+// Same canonical addition as the butterflies: inputs <q, so the sum <2q
+// fits signed16 and one masked subtraction is exact. In-place output ownership
+// and the enclosing Zeroizing buffer's drop/wipe behavior are unchanged.
+#[cfg_attr(target_arch = "wasm64", target_feature(enable = "simd128"))]
+unsafe fn add_poly_inner(a: &mut [Z; 256], b: &[Z; 256]) {
+    for at in (0..256).step_by(8) {
+        store(a, at, add_mod(load(a, at), load(b, at)));
+    }
+}
+pub(crate) fn add_poly(a: &mut [Z; 256], b: &[Z; 256]) {
+    unsafe { add_poly_inner(a, b) }
+}
+
 // Feature opt-in is compile-time. IC already supports SIMD128; native builds
 // call the exact lane model and require no host feature. No CPU feature query
 // or secret-dependent backend selection occurs.

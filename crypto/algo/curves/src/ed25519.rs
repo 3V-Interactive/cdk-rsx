@@ -533,6 +533,56 @@ mod tests {
 
     #[cfg(feature = "wasm-simd128-verify")]
     #[test]
+    fn simd128_dense_sparse_jobs_preserve_cross_group_record_order() {
+        use alloc::vec::Vec;
+        use curve25519_dalek::{constants, edwards::Simd128Equation};
+        for count in [1usize, 3, 4, 5, 17, 100, 101, 500] {
+            let mut equations: Vec<_> = (0..count)
+                .map(|id| {
+                    let digest = Sha512::digest((id as u64).to_le_bytes());
+                    let a = match id % 7 {
+                        0 => Scalar::ZERO,
+                        1 => Scalar::ONE,
+                        2 => -Scalar::ONE,
+                        3 => Scalar::from(1u128 << 127),
+                        _ => Scalar::from_bytes_mod_order_wide(&digest.clone().into()),
+                    };
+                    let b = match id % 3 {
+                        0 => Scalar::ZERO,
+                        1 => Scalar::from((id + 1) as u64),
+                        _ => Scalar::from_bytes_mod_order_wide(&digest.into()),
+                    };
+                    Simd128Equation {
+                        a,
+                        point: EdwardsPoint::mul_base(&Scalar::from((id + 1) as u64))
+                            + constants::EIGHT_TORSION[(3 * id) % 8],
+                        b,
+                    }
+                })
+                .collect();
+            let mut expected: Vec<_> = equations
+                .iter()
+                .map(|equation| {
+                    EdwardsPoint::vartime_double_scalar_mul_basepoint(
+                        &equation.a,
+                        &equation.point,
+                        &equation.b,
+                    )
+                })
+                .collect();
+            for _ in 0..3 {
+                let actual =
+                    EdwardsPoint::vartime_double_scalar_mul_basepoint_simd128_dense(&equations)
+                        .unwrap();
+                assert_eq!(actual, expected, "count {count}");
+                equations.rotate_left(1 % count);
+                expected.rotate_left(1 % count);
+            }
+        }
+    }
+
+    #[cfg(feature = "wasm-simd128-verify")]
+    #[test]
     fn simd128_fresh_cohorts_preserve_every_verdict_and_parse_error() {
         use alloc::vec::Vec;
         for count in [0usize, 1, 3, 4, 5, 8, 32, 100, 128, 500] {

@@ -27,6 +27,9 @@ pub(crate) use ensure; // make available throughout crate
 
 /// Polynomial addition in place: `poly_a` ← `poly_a` + `poly_b`
 pub(crate) fn add_poly(poly_a: &mut [Z; 256], poly_b: &[Z; 256]) {
+    #[cfg(feature = "simd128")]
+    crate::ntt::add_poly(poly_a, poly_b);
+    #[cfg(not(feature = "simd128"))]
     for (a, b) in poly_a.iter_mut().zip(poly_b) {
         *a = a.add(*b);
     }

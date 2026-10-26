@@ -154,6 +154,19 @@
           "afterSha256": "391b7ff86f5d9634beafb4859340afb1dc107f1be6a6d546ac93827d28df2cfa"
         }
       }
+    },
+    {
+      "path": "simd128-dense-layout.patch",
+      "sha256": "46add56d372e0623dee6b56c8fd83d149808c9021c8aafce65e8cbdc192d04be",
+      "baseNewstack": "99efe81337c003031001487dc4b2e5f7f0e7c220",
+      "candidateCommit": "b4f1ec3582ee31eb914f6571120208fe865728f7",
+      "scope": "Four-record limb-major dense public verification state; arithmetic and acceptance unchanged. This receipt verifies source composition; installed costs are pinned in the dated best-pick report.",
+      "changedFiles": {
+        "src/edwards/simd128/dense.rs": {
+          "beforeSha256": "fd34222407bb36c5e64271cea6b2b78e1e27864e2a54b7118695021a1eb2f151",
+          "afterSha256": "0adabdf42f0bb465d56343e50da1dd5960ce82683724eaaf23dfb3470ae2b243"
+        }
+      }
     }
   ],
   "compiledFilesVerified": 60,
@@ -206,7 +219,7 @@
     "src/diagnostics.rs": "737e956565a9fac8b9b7245c259a3d776227812b4c735eea49abdf5f4b44ff63",
     "src/edwards.rs": "7bbfa84f6e61d4e213efc2274a62b106bdf0553b7d8f0c5c803df81264ce763b",
     "src/edwards/halving.rs": "bd953f5d3fa5d70d9b4d341a2445e316a9bc80598deddb098ca0d8b22f7300bf",
-    "src/edwards/simd128/dense.rs": "fd34222407bb36c5e64271cea6b2b78e1e27864e2a54b7118695021a1eb2f151",
+    "src/edwards/simd128/dense.rs": "0adabdf42f0bb465d56343e50da1dd5960ce82683724eaaf23dfb3470ae2b243",
     "src/edwards/simd128/mod.rs": "c6f3042f0cfdd13e7bc75b8b5652b916db66f6ca2dbfb77dd2186acb4903d382",
     "src/field.rs": "75fa7d6055d1f19aa9e4a2d231c6f2d4a74dfa62f0eb7e49a40b45462f709a01",
     "src/lib.rs": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4",

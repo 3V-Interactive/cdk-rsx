@@ -3,6 +3,9 @@
 This crate provides X25519 and pure Ed25519 through fixed-size keys and borrowed
 messages. It has no SDK, IC call, persistence, clock or ambient entropy dependency.
 Callers own keys, prepared state, randomness and output buffers.
+See the [preferred measured paths](../../best.md) and
+[dated best-pick report](../../research/benchmarks/2026-10-26-best-picks.md) for installed qualification
+and exact workload boundaries.
 
 X25519 accepts every 32-byte coordinate encoding specified by RFC 7748, including
 noncanonical representatives and high-bit aliases. Agreement rejects all-zero
@@ -47,23 +50,12 @@ causes exact individual checks of all records under the same prime-order policy.
 Sequential prepared verification remains available for strict singles' different
 mixed-order policy.
 
-At N=100, on either limb width, the checked record array is 44,800 bytes.
-SHA-512 digests and coefficients add 9,600 bytes. The staged fresh benchmark
-also copies 11,200 bytes of raw key/signature/message descriptors during timing.
-The following totals count those array backings, excluding stack frames,
-allocator overhead, Vec descriptors, fixture inputs and result storage; they
-are not measured live/peak heap or page charges:
-
-| N=100 fresh control | MSM backing | Total array backing |
-|---|---:|---:|
-| Upstream-dispatched MSM (Pippenger w6) | 50,144 B | 115,744 B |
-| Affine Pippenger w5 | 39,544 B | 105,144 B |
-| Affine Pippenger w6 | 42,104 B | 107,704 B |
-| Affine Pippenger w7 | 47,224 B | 112,824 B |
-
-Fresh cases perform canonical/on-curve/non-small-order/subgroup checks and all
-allocations in the timed body. The reused exact-batch case is diagnostic only.
-No IC performance improvement is implied by native tests or these layout sizes.
+Fresh prime-order cases perform canonical, curve, small-order and subgroup
+checks, message hashing and fresh transcript/MSM allocation within the call.
+Reused exact-batch cases are diagnostics. Record arrays, digest/coefficient
+storage and MSM backing are separate from allocator overhead, stack frames and
+actual page charges; use the artifact-specific qualification reports for those
+costs.
 
 ## Source and backend variants
 
@@ -85,17 +77,15 @@ remain unchanged.
 
 This four-record design differs from Dalek's x86 four-coordinate AVX2/AVX512
 formulas. Native x86 target flags do not enable Wasm SIMD. Exact widening
-products are intentional: the pinned IC cost table charges each widening half
-1 instruction unit, whereas i64x2.mul costs 4. Fixed groups can still waste lanes
-on different sparse NAF digits; basepoint gathering, carries, shuffles, loads,
-stores and page fees can erase an arithmetic saving. The benchmark feature
+products retain the high bits needed by the field arithmetic. Fixed groups
+can still waste lanes on different sparse NAF digits; basepoint gathering,
+carries, shuffles, loads, stores and page fees belong to the complete cost. The benchmark feature
 `ed25519-simd128` adds matched fresh scalar and SIMD cohort cases, with common
 borrowed-descriptor allocation inside timing and all results checked afterward.
-The [matched Wasm64 qualification](ED25519-SIMD128.md) measured 21.17% fewer
-whole-call instructions for fixed groups and 24.64% fewer for dense scheduling
-at 100 distinct signers and 256-byte messages, including page charges. Dense
-scheduling also passed invalid/mixed and partial-group checks; tiny batches can
-cost more than scalar verification. These are staged-fixture measurements.
+The [earlier matched Wasm64 qualification](ED25519-SIMD128.md) preserves its
+original fixed-group and dense-scheduler measurements. Current selections and
+input/preparation/page boundaries are recorded in the [preferred paths](../../best.md)
+and [dated best-pick report](../../research/benchmarks/2026-10-26-best-picks.md).
 
 The shared field source is in `backend/serial/wasm_simd128`; variable-time
 point/table scheduling stays in `edwards/simd128`. The four-lane A table is
@@ -107,19 +97,19 @@ limits and binary-matched IC cost-table provenance.
 `verify_strict_simd128_dense` is the separate 0..500-record scheduling control.
 At each bit it completes every doubling, packs nonzero A jobs into groups of
 four distinct record IDs, completes them, then does the same for B. All adds
-finish before the next bit begins. Completed coordinates survive between phases
-to preserve the original mixed-model multiplication count. This increases
-temporary storage and gather/scatter work while reducing inactive arithmetic
-lanes. Its explicit `strict-fresh.simd128-dense` case includes heap table
-construction and freeing inside timing. The workspace factory is separately
-marked `inline(never)` and creates Vec backings directly on the heap.
+finish before the next bit begins. Completed coordinates remain in groups of
+four records in limb-major state, so the all-record doubling pass loads and
+stores complete SIMD groups without transposing separate records on every bit.
+Sparse A/B additions still gather distinct record IDs and scatter only those
+results. The equation, phase barriers and partial-group identities are unchanged.
+Its `strict-fresh.simd128-dense` case includes heap table construction and freeing
+inside timing. The workspace factory creates Vec backings directly on the heap.
 
-At N=100 the dense control's array backing is 381,600 bytes, counting the common
-descriptor array, parsed equations and expected R, completed-point state,
-16-entry A tables, NAFs, job IDs and final points. Caller verdicts, Vec/Box
-metadata, allocator overhead, fixture inputs and stack frames are additional;
-this is not a measured live/peak allocation or page charge. The fixed-four
-control instead uses a bounded stack table per four records.
+Dense storage includes grouped completed-point state, per-record A tables and
+NAFs, job IDs, parsed equations and final points. Tail groups include identity
+padding. Caller verdicts, allocator metadata and stack frames are additional;
+array backing alone does not determine live memory or page charges. The
+fixed-four control instead uses a bounded stack table per four records.
 
 The frozen [Wycheproof source receipt](tests/wycheproof/SOURCE.json) pins 210
 independent test cases. The native suite executes all 198 fixed-size records
@@ -202,8 +192,9 @@ The caller supplies one initialized `BatchScratch` per item plus outputs and
 validity flags. Scratch is cleared before return; zero-DH items return false
 and zero output without invalidating their neighbors. Bounds failures occur
 before modifying buffers. Scratch contains secret-derived state during a call
-and must remain private and synchronous. It is experimental and has no measured
-instruction or page saving yet. Fixed-size tiles can bound its footprint.
+and must remain private and synchronous. This scalar batching control and the
+selected SIMD path have separate measured contracts in the preferred paths.
+Fixed-size tiles can bound the scratch footprint.
 
 The same feature also exposes `public_keys_batch_experimental` and
 `agree_batch_independent_experimental`. The first retains the existing
@@ -213,6 +204,11 @@ pairs and checks each resulting DH value separately. Its synchronous consumer
 receives every result in reverse index order. Both use the same caller-owned
 scratch, perform no allocation and preserve RFC 7748 encoding acceptance.
 These are explicit experiments; ordinary APIs retain their scalar paths.
+
+`public_keys_from_bytes_batch_experimental` accepts borrowed raw private bytes
+without an intermediate array of secret-key objects. It imports and clamps each
+scalar within the call, using the same fixed-base operation and caller-owned
+scratch. Callers retain responsibility for the original private input bytes.
 
 ## Validation scope
 
@@ -230,8 +226,18 @@ both Wasm targets before making target-specific claims. These tests and prior
 source reviews are not an external cryptographic audit or new performance
 qualification.
 
-Current combined vendor source is verified by ordered patch replay in
+Current combined vendor source is verified by the tracked
+[replay tool](tools/replay-vendor-layers.py):
+
+```sh
+python3 crypto/algo/curves/tools/replay-vendor-layers.py
+```
+
+It verifies original import hashes, ordered immutable patches and current
+compiled/supporting file hashes. The original source checkouts referenced by
+the frozen import receipts must be available; they are present in this
+workspace. Patch application uses an isolated temporary Git repository,
+keeping paths independent of the outer workspace.
 `vendor/curve25519-dalek/COMBINED.json` and
-`vendor/ed25519-dalek/COMBINED.json`. The ED-BATCH receipts retain the original
-experiment base; the combined receipts cover the current Montgomery and public
-Ed25519 batch additions together.
+`vendor/ed25519-dalek/COMBINED.json` define the combined state; dated source
+receipts retain their original experiment pins.

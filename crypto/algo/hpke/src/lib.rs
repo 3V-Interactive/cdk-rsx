@@ -18,6 +18,10 @@ use zeroize::{Zeroize, Zeroizing};
 #[cfg(feature = "experimental-batch-inversion")]
 pub mod experimental;
 
+/// Fresh, independent RFC 9180 establishments using the selected SIMD X25519.
+#[cfg(feature = "x25519-simd128")]
+pub mod simd128;
+
 pub const KEM_ID: u16 = 0x0020;
 pub const KDF_ID: u16 = 0x0001;
 pub const AEAD_ID: u16 = 0x0003;
@@ -80,11 +84,15 @@ fn expand(
 
 /// RFC 9180 DeriveKeyPair, distinct from importing an X25519 private key.
 fn derive_secret(ikm: &[u8]) -> Result<SecretKey, Error> {
+    Ok(SecretKey::from_bytes(*derive_secret_bytes(ikm)?))
+}
+
+fn derive_secret_bytes(ikm: &[u8]) -> Result<Zeroizing<[u8; 32]>, Error> {
     let prk = Zeroizing::new(extract(&[], KEM_SUITE, b"dkp_prk", ikm)?);
     let ctx = HkdfSha256::from_prk(&prk);
     let mut bytes = Zeroizing::new([0u8; 32]);
     expand(&ctx, KEM_SUITE, b"sk", &[], bytes.as_mut())?;
-    Ok(SecretKey::from_bytes(*bytes))
+    Ok(bytes)
 }
 
 pub struct SharedSecret(Zeroizing<[u8; 32]>);

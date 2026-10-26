@@ -194,7 +194,7 @@
     "src/optimized.c": "f32e1cc68546d8e3b2c8d9b99f2000639c7e7a7d8cc7a8d3147507588ceb23f4",
     "src/baseline.c": "684f11fc52a295b129978774341d7855b70393c8c892cea03328bbb821e0760d",
     "src/montmul.c": "6d66c5ea50d359b6e82616eab00e012f8184963362018c473fef0938f2e3f7e0",
-    "src/lib.rs": "3d55bfe146f23748435278e98cd6b8c3d59875c6e882509a8920e4cd9d8da6e2",
+    "src/lib.rs": "4755be4711550d147e40187add2e17742d01d81880255a671a8d3007e48e72bd",
     "src/adapter.h": "441ff92f8e254f7b813003db2e3367da4df4674b8c5b36586cf2dc970b3b7c4b",
     "vendor/bearssl/UPSTREAM.json": "45b3bb4097d9c17abf323994975d3af448f97f82c7e1d3ea4360c28a81ab32a1",
     "vendor/bearssl/LICENSE.txt": "771bf18c8633ea69ec9b07d2e604c4b99b7bef41b0f5ce6385d24df4448f61ca",
@@ -236,7 +236,8 @@
     "src/public_montmul.c": "1b221b602c838335a292576ca1aed4338b344f1a3c65a95c301f835b594cebc0",
     "src/public_montmul_impl.h": "2035655ae832ea98d9c22a902d4cf469873c1631c5d9b8650905fccadf959a53",
     "tests/montgomery.rs": "5e5360c911f780755a8917e128f95d4d947f373a1cd5a665560049307c6a39c9",
-    "tests/vectors.rs": "3a9fe5758b1f3012eb798988dcd1608e3325b55645d9b23370df315a47e53e5e"
+    "tests/vectors.rs": "adbd5be528626d2d8483e1472cbc52736d47b6295f941aa2322f64f1fe3137ca",
+    "src/prepared_tests.rs": "d15a1f24d263eb0b5b4784161f92d8705c61b91c415183728f1c0ff1d1a1f51f"
   },
   "local_patches": [
     {
@@ -263,6 +264,20 @@
         "Explicit full-inner/outer4 and inner4/outer1 candidates; fixed PSS policy and prepared ABI retained."
       ],
       "validation": "174-case independent PSS corpus, strict encoding checks, 500 distinct fixture keys; 8704 multiplication pairs per candidate and 544 conversions against reference across 34 moduli."
+    },
+    {
+      "name": "prepared-public31-routing-20261026",
+      "base_newstack": "99efe81337c003031001487dc4b2e5f7f0e7c220",
+      "candidate_commit": "a00fc2d58af228bb96f1cea213aad2c73d661d1b",
+      "files": [
+        "src/lib.rs",
+        "src/prepared_tests.rs",
+        "tests/vectors.rs"
+      ],
+      "changes": [
+        "PreparedPublicKey constructor uses the existing public31 preparer; exact 824-byte context and verification policy unchanged."
+      ],
+      "validation": "630 native contexts compare byte-for-byte with baseline preparation; all500 fixture records pass prepared verification. Actual R8 costs measured separately."
     }
   ]
 }

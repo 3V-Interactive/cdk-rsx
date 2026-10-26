@@ -142,3 +142,64 @@ fn caller_application_contexts_and_changed_calls_match_standard_derive_key() {
         }
     }
 }
+
+#[test]
+fn exact_hundred_distinct_keys_messages_and_users_match_portable_references() {
+    use crate::blake_candidates::{Blake3DeriveKey, blake3_hash4, blake3_keyed_hash4};
+    use std::{vec, vec::Vec};
+
+    let keys: [[u8; 32]; 100] = core::array::from_fn(|i| {
+        core::array::from_fn(|j| (i as u8).wrapping_mul(41).wrapping_add(j as u8))
+    });
+    let ids: [[u8; 32]; 100] = core::array::from_fn(|i| {
+        core::array::from_fn(|j| (i as u8).wrapping_mul(97).wrapping_sub(j as u8))
+    });
+    let domain = "com.example.r8 distinct user derivation";
+    let context = Blake3DeriveKey::new(domain);
+    for start in (0..100).step_by(4) {
+        let secrets = core::array::from_fn(|i| &keys[start + i]);
+        let users = core::array::from_fn(|i| &ids[start + i]);
+        let mut fixed = [[0xa5; 32]; 4];
+        let mut contextual = [[0x5a; 32]; 4];
+        derive4(secrets, users, &mut fixed);
+        context.derive_parts4(secrets, users, &mut contextual);
+        for lane in 0..4 {
+            assert_eq!(fixed[lane], reference(secrets[lane], users[lane]));
+            let mut portable = blake3::Hasher::new_derive_key_portable(domain);
+            portable.update(secrets[lane]).update(users[lane]);
+            assert_eq!(contextual[lane], *portable.finalize().as_bytes());
+        }
+    }
+    for size in [0, 32, 64, 128, 256, 512, 1024, 1025, 2048, 2049] {
+        let messages: Vec<Vec<u8>> = (0..100)
+            .map(|i| {
+                let mut message = vec![0; size];
+                for (j, byte) in message.iter_mut().enumerate() {
+                    *byte = (i as u8).wrapping_mul(83).wrapping_add(j as u8);
+                }
+                message
+            })
+            .collect();
+        for start in (0..100).step_by(4) {
+            let inputs = core::array::from_fn(|i| messages[start + i].as_slice());
+            let mut hashes = [[0xa5; 32]; 4];
+            let mut tags = [[0x5a; 32]; 4];
+            blake3_hash4(inputs, &mut hashes);
+            blake3_keyed_hash4(
+                core::array::from_fn(|i| &keys[start + i]),
+                inputs,
+                &mut tags,
+            );
+            for lane in 0..4 {
+                assert_eq!(
+                    hashes[lane],
+                    *blake3::hash_portable(inputs[lane]).as_bytes()
+                );
+                assert_eq!(
+                    tags[lane],
+                    *blake3::keyed_hash_portable(&keys[start + lane], inputs[lane]).as_bytes()
+                );
+            }
+        }
+    }
+}

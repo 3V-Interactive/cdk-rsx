@@ -1,0 +1,95 @@
+diff --git a/src/edwards/simd128/dense.rs b/src/edwards/simd128/dense.rs
+index c47a7701..1d1ada99 100644
+--- a/src/edwards/simd128/dense.rs
++++ b/src/edwards/simd128/dense.rs
+@@ -10,13 +10,22 @@ type RawFe = [u32; 10];
+ struct RawPoint([RawFe; 4]);
+ #[derive(Clone, Copy)]
+ struct RawNiels([RawFe; 4]);
++// Keep consecutive records in SIMD limb order. The all-record doubling pass
++// can load/store complete groups without transposing four separate records.
++// Sparse additions still select individual record IDs from these groups.
++#[derive(Clone, Copy)]
++struct PackedPoint([[[u32; 4]; 10]; 4]);
+ const ZERO: RawFe = [0; 10];
+ const ONE: RawFe = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+-const IDENTITY: RawPoint = RawPoint([ZERO, ONE, ONE, ONE]);
+ const IDENTITY_NIELS: RawNiels = RawNiels([ONE, ONE, ONE, ZERO]);
++const PACKED_ONE: [[u32; 4]; 10] = [
++    [1; 4], [0; 4], [0; 4], [0; 4], [0; 4], [0; 4], [0; 4], [0; 4], [0; 4], [0; 4],
++];
++const PACKED_IDENTITY: PackedPoint =
++    PackedPoint([[[0; 4]; 10], PACKED_ONE, PACKED_ONE, PACKED_ONE]);
+ 
+ struct Workspace {
+-    state: Vec<RawPoint>,
++    state: Vec<PackedPoint>,
+     table: Vec<RawNiels>,
+     an: Vec<[i8; 256]>,
+     bn: Vec<[i8; 256]>,
+@@ -28,7 +37,7 @@ struct Workspace {
+ #[inline(never)]
+ fn allocate(count: usize) -> Box<Workspace> {
+     Box::new(Workspace {
+-        state: alloc::vec![IDENTITY;count],
++        state: alloc::vec![PACKED_IDENTITY;count.div_ceil(4)],
+         table: alloc::vec![IDENTITY_NIELS;16*count],
+         an: Vec::with_capacity(count),
+         bn: Vec::with_capacity(count),
+@@ -42,16 +51,32 @@ fn raw_fields(values: [&Fe;4]) -> [RawPoint;4] {
+     let limbs=values.map(|f| f.0.map(|value| lanes::unpack(value)));
+     core::array::from_fn(|lane| RawPoint(core::array::from_fn(|coord| core::array::from_fn(|limb| limbs[coord][limb][lane]))))
+ }
+-fn gather_point(state: &[RawPoint], ids: &[usize]) -> Completed {
+-    let rows=core::array::from_fn::<_,4,_>(|lane| ids.get(lane).map_or(&IDENTITY,|id|&state[*id]));
+-    Completed {
+-        x:gather_fe(rows.map(|p|&p.0[0])),y:gather_fe(rows.map(|p|&p.0[1])),
+-        z:gather_fe(rows.map(|p|&p.0[2])),t:gather_fe(rows.map(|p|&p.0[3])),
+-    }
++fn load_packed(value: &PackedPoint) -> Completed {
++    let [x,y,z,t]=value.0.map(|coordinate|Fe(coordinate.map(|limbs|lanes::pack(limbs))));
++    Completed{x,y,z,t}
++}
++fn pack_point(value: &Completed) -> PackedPoint {
++    PackedPoint([&value.x,&value.y,&value.z,&value.t]
++        .map(|f|f.0.map(|value|lanes::unpack(value))))
++}
++fn gather_point(state: &[PackedPoint], ids: &[usize]) -> Completed {
++    let rows=core::array::from_fn::<_,4,_>(|lane| ids.get(lane)
++        .map_or((&PACKED_IDENTITY,0),|id|(&state[*id/4],*id%4)));
++    let [x,y,z,t]=core::array::from_fn(|coordinate|Fe(core::array::from_fn(|limb|
++        lanes::pack(rows.map(|(point,lane)|point.0[coordinate][limb][lane])))));
++    Completed{x,y,z,t}
+ }
+-fn scatter_point(state: &mut [RawPoint], ids: &[usize], value: &Completed) {
+-    let values=raw_fields([&value.x,&value.y,&value.z,&value.t]);
+-    for (lane,id) in ids.iter().enumerate() {state[*id]=values[lane];}
++fn scatter_point(state: &mut [PackedPoint], ids: &[usize], value: &Completed) {
++    let values=pack_point(value);
++    for (lane,id) in ids.iter().enumerate() {
++        let target=&mut state[*id/4].0;
++        let target_lane=*id%4;
++        for coordinate in 0..4 {
++            for limb in 0..10 {
++                target[coordinate][limb][target_lane]=values.0[coordinate][limb][lane];
++            }
++        }
++    }
+ }
+ fn gather_niels(table: &[RawNiels], ids: &[usize], digits: [i8;4]) -> Niels {
+     let rows=core::array::from_fn::<_,4,_>(|lane| ids.get(lane).map_or(&IDENTITY_NIELS,|id|{
+@@ -98,11 +123,9 @@ pub(crate) fn mul(equations: &[Simd128Equation]) -> Option<Vec<EdwardsPoint>> {
+     prepare_tables(equations,&mut workspace.table);
+     for bit in (0..=highest).rev() {
+         // Doubling barrier: all records finish before A jobs are admitted.
+-        for start in (0..count).step_by(4) {
+-            let ids:[usize;4]=core::array::from_fn(|lane|start+lane);
+-            let ids=&ids[..core::cmp::min(4,count-start)];
+-            let point=gather_point(&workspace.state,ids).projective().double();
+-            scatter_point(&mut workspace.state,ids,&point);
++        for state in &mut workspace.state {
++            let point=load_packed(state).projective().double();
++            *state=pack_point(&point);
+         }
+         for base in [false,true] {
+             workspace.jobs.clear();

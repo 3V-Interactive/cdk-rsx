@@ -1,0 +1,228 @@
+diff --git a/crypto/algo/symmetric/src/chacha_cohort/poly2.rs b/crypto/algo/symmetric/src/chacha_cohort/poly2.rs
+index 2c95a51c..286f1133 100644
+--- a/crypto/algo/symmetric/src/chacha_cohort/poly2.rs
++++ b/crypto/algo/symmetric/src/chacha_cohort/poly2.rs
+@@ -10,6 +10,12 @@ use zeroize::Zeroize;
+ type V = v128;
+ #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+ type V = [u64; 2];
++// Cached operands for exact 32x32->64 products. The two independent operands
++// occupy the low two 32-bit lanes, rather than the low halves of 64-bit lanes.
++#[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++type Packed = v128;
++#[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++type Packed = [u32; 4];
+ const MASK: u64 = (1 << 26) - 1;
+ #[inline]
+ #[cfg_attr(
+@@ -61,6 +67,39 @@ fn mul(a: V, b: V) -> V {
+     any(target_arch = "wasm32", target_arch = "wasm64"),
+     target_feature(enable = "simd128")
+ )]
++fn pack32(a: V) -> Packed {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        i32x4_shuffle::<0, 2, 0, 2>(a, a)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        // Tests exercise the same low 32-bit operand representation as Wasm.
++        #[cfg(test)]
++        assert!(a.iter().all(|&word| word <= u32::MAX as u64));
++        [a[0] as u32, a[1] as u32, a[0] as u32, a[1] as u32]
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn mul32(a: Packed, b: Packed) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        u64x2_extmul_low_u32x4(a, b)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        [a[0] as u64 * b[0] as u64, a[1] as u64 * b[1] as u64]
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
+ fn and(a: V, b: V) -> V {
+     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+     {
+@@ -208,8 +247,8 @@ fn store(words: [V; 4]) -> [[u8; 16]; 2] {
+ }
+ 
+ struct Poly2 {
+-    r: [V; 5],
+-    s: [V; 4],
++    r: [Packed; 5],
++    s: [Packed; 4],
+     h: [V; 5],
+     pad: [V; 4],
+ }
+@@ -233,12 +272,12 @@ impl Poly2 {
+         ];
+         Self {
+             s: [
+-                mul(r[1], splat(5)),
+-                mul(r[2], splat(5)),
+-                mul(r[3], splat(5)),
+-                mul(r[4], splat(5)),
++                pack32(mul(r[1], splat(5))),
++                pack32(mul(r[2], splat(5))),
++                pack32(mul(r[3], splat(5))),
++                pack32(mul(r[4], splat(5))),
+             ],
+-            r,
++            r: r.map(|value| pack32(value)),
+             h: [splat(0); 5],
+             pad: words(
+                 keys[0][16..].try_into().expect("pad"),
+@@ -253,55 +292,76 @@ impl Poly2 {
+     )]
+     fn block(&mut self, a: &[u8; 16], b: &[u8; 16]) {
+         let [w0, w1, w2, w3] = words(a, b);
+-        let h0 = add(self.h[0], and(w0, splat(MASK)));
+-        let h1 = add(self.h[1], and(or(shr::<26>(w0), shl::<6>(w1)), splat(MASK)));
+-        let h2 = add(
++        let h0 = pack32(add(self.h[0], and(w0, splat(MASK))));
++        let h1 = pack32(add(
++            self.h[1],
++            and(or(shr::<26>(w0), shl::<6>(w1)), splat(MASK)),
++        ));
++        let h2 = pack32(add(
+             self.h[2],
+             and(or(shr::<20>(w1), shl::<12>(w2)), splat(MASK)),
+-        );
+-        let h3 = add(
++        ));
++        let h3 = pack32(add(
+             self.h[3],
+             and(or(shr::<14>(w2), shl::<18>(w3)), splat(MASK)),
+-        );
+-        let h4 = add(self.h[4], or(shr::<8>(w3), splat(1 << 24)));
++        ));
++        let h4 = pack32(add(self.h[4], or(shr::<8>(w3), splat(1 << 24))));
+         let [r0, r1, r2, r3, r4] = self.r;
+         let [s1, s2, s3, s4] = self.s;
+         // Inductive invariant: h0,h2,h3,h4 < 2^26; h1 < 2^26+2^12.
+         // After adding a block all limbs < 2^28. r < 2^26, 5*r < 2^29.
+         // Five products total < 2^60; propagated carries keep each d < 2^61.
+         // Final d4>>26 < 2^35, so folded h0 < 2^38 and h1 regains the
+-        // invariant. Every multiplication/addition fits an unsigned 64-bit
++        // invariant. Thus h/r/s fit 32-bit operands, packed once per block/key;
++        // mul32 produces the same exact 64-bit product in each message lane.
++        // The carry fold below remains a full-width multiply: d4>>26 can
++        // exceed 32 bits. Every multiplication/addition fits an unsigned 64-bit
+         // lane without modular overflow. Only final conditional subtraction
+         // intentionally wraps. SIMD carries are entirely lane-local.
+         let d0 = add(
+-            add(add(add(mul(h0, r0), mul(h1, s4)), mul(h2, s3)), mul(h3, s2)),
+-            mul(h4, s1),
++            add(
++                add(add(mul32(h0, r0), mul32(h1, s4)), mul32(h2, s3)),
++                mul32(h3, s2),
++            ),
++            mul32(h4, s1),
+         );
+         let d1 = add(
+             add(
+-                add(add(add(mul(h0, r1), mul(h1, r0)), mul(h2, s4)), mul(h3, s3)),
+-                mul(h4, s2),
++                add(
++                    add(add(mul32(h0, r1), mul32(h1, r0)), mul32(h2, s4)),
++                    mul32(h3, s3),
++                ),
++                mul32(h4, s2),
+             ),
+             shr::<26>(d0),
+         );
+         let d2 = add(
+             add(
+-                add(add(add(mul(h0, r2), mul(h1, r1)), mul(h2, r0)), mul(h3, s4)),
+-                mul(h4, s3),
++                add(
++                    add(add(mul32(h0, r2), mul32(h1, r1)), mul32(h2, r0)),
++                    mul32(h3, s4),
++                ),
++                mul32(h4, s3),
+             ),
+             shr::<26>(d1),
+         );
+         let d3 = add(
+             add(
+-                add(add(add(mul(h0, r3), mul(h1, r2)), mul(h2, r1)), mul(h3, r0)),
+-                mul(h4, s4),
++                add(
++                    add(add(mul32(h0, r3), mul32(h1, r2)), mul32(h2, r1)),
++                    mul32(h3, r0),
++                ),
++                mul32(h4, s4),
+             ),
+             shr::<26>(d2),
+         );
+         let d4 = add(
+             add(
+-                add(add(add(mul(h0, r4), mul(h1, r3)), mul(h2, r2)), mul(h3, r1)),
+-                mul(h4, r0),
++                add(
++                    add(add(mul32(h0, r4), mul32(h1, r3)), mul32(h2, r2)),
++                    mul32(h3, r1),
++                ),
++                mul32(h4, r0),
+             ),
+             shr::<26>(d3),
+         );
+@@ -384,14 +444,16 @@ impl Poly2 {
+ }
+ impl Drop for Poly2 {
+     fn drop(&mut self) {
+-        // v128 / [u64;2] both have 16-byte all-bit-pattern-valid representation.
++        // Both packed and expanded forms have an all-bit-pattern-valid
++        // 16-byte representation. Erase every cached operand and accumulator.
+         // Erase addressable state; no claim about compiler register temporaries.
+-        for array in [
+-            &mut self.r[..],
+-            &mut self.s[..],
+-            &mut self.h[..],
+-            &mut self.pad[..],
+-        ] {
++        for array in [&mut self.r[..], &mut self.s[..]] {
++            unsafe {
++                core::slice::from_raw_parts_mut(array.as_mut_ptr().cast::<u8>(), array.len() * 16)
++                    .zeroize();
++            }
++        }
++        for array in [&mut self.h[..], &mut self.pad[..]] {
+             unsafe {
+                 core::slice::from_raw_parts_mut(array.as_mut_ptr().cast::<u8>(), array.len() * 16)
+                     .zeroize();
+@@ -421,3 +483,22 @@ pub(super) fn tags(keys: &[[u8; 32]; 2], aad: [&[u8]; 2], bodies: [&[u8]; 2]) ->
+     state.block(&lengths[0], &lengths[1]);
+     state.finish()
+ }
++
++#[cfg(all(test, not(any(target_arch = "wasm32", target_arch = "wasm64"))))]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn exact_unsigned_products_preserve_both_lanes_and_high_halves() {
++        for a in [0, 1, (1 << 26) - 1, (1 << 29) - 1, u32::MAX as u64] {
++            for b in [0, 5, (1 << 28) - 1, 1 << 31, u32::MAX as u64] {
++                let left = [a, b];
++                let right = [b, a ^ 0x3871_5209];
++                assert_eq!(
++                    mul32(pack32(left), pack32(right)),
++                    [left[0] * right[0], left[1] * right[1]]
++                );
++            }
++        }
++    }
++}
