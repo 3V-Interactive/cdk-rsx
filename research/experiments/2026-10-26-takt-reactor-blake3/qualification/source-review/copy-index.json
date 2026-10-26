@@ -1,0 +1,23 @@
+{
+  "scope": "Source reviews and noncompiling locked offline Cargo resolution only; no IC execution or performance result.",
+  "files": [
+    {
+      "source": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/main-hash-integration-review.json",
+      "copy": "main-hash-integration-review.json",
+      "bytes": 5458,
+      "sha256": "826d39258843f8ee2c5ddef63fd1d160974495c27dafe325858f59a8bad071a4"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/heavy-host-review.json",
+      "copy": "heavy-host-review.json",
+      "bytes": 3732,
+      "sha256": "1aa6231a77e8c62c5109ddd36af0dd9eb707aad7d07ce43da46b822803414f3b"
+    },
+    {
+      "source": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/integrated-metadata/receipt.json",
+      "copy": "metadata-receipt.json",
+      "bytes": 922,
+      "sha256": "29779e36acaf1e654ff8dc9e22b3704c2b0273e9394e63ec74cd074b6d6e221b"
+    }
+  ]
+}
