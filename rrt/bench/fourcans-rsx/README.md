@@ -41,6 +41,13 @@ exact work, all queues drained, certified tips, trace hashes/page charges and
 latency/memory totals. See the committed
 [promotion qualification](../../../research/experiments/rrt/qualification/native-promotion-2026-10-20/heavy16/README.md).
 
+The maintained runner and auditor also accept current HRRT heap artifacts. Their
+exact-work, certificate, graph and full-trace checks match the persistent runs;
+heap results explicitly have no Store reclamation or upgrade contract. Select a
+frozen benchmark checkout with `--source-root`. The runner pins its own auditor
+and helper alongside that checkout's host, so baseline and candidate can use
+their respective block-hash verifiers without modifying either source tree.
+
 The general `bench/benchmark.mjs` entrypoint still accepts explicit matched
 settings for research. Its `instruction-profile` feature snapshots provide
 nested phase attribution; counters overlap and instrumentation has a cost.

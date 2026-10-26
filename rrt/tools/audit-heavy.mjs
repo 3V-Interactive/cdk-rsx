@@ -1,9 +1,10 @@
-// Audit the sole production typed-root Heavy16 receipt and exact archived traces.
+// Audit matched Nyxus, Hylix and ordinary-heap Heavy16 receipts and complete traces.
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {resolve,join,basename,dirname} from 'node:path';
+import {resolve,join,basename} from 'node:path';
+import {heavyArtifact} from './heavy-artifact.mjs';
 const [runArg,buildArg,mode]=process.argv.slice(2);
 assert.ok(runArg&&buildArg,'usage: node rrt/tools/audit-heavy.mjs RUN_DIR ARTIFACT_DIR [--archived-metadata]');
 assert.ok(mode===undefined||mode==='--archived-metadata');
@@ -21,19 +22,23 @@ const packet=JSON.parse(resultBytes),run=packet.runs[0];
 assert.equal(packet.runs.length,1);assert.equal(run.instructionProfile,null);
 const recordedLoader=packet.manifest.harness.find(row=>row.path.endsWith('/native-memory-trace.mjs'));
 assert.ok(recordedLoader);
+const recordedBlockClient=packet.manifest.harness.find(row=>row.path.endsWith('/support/rechain-client.mjs'));
+assert.ok(recordedBlockClient);
+const blockHashContract=recordedBlockClient.source.match(/block_hash:\s*'([^']+)'/)?.[1];
+assert.ok(blockHashContract,'The archived verifier must declare its block hash contract');
 for(const row of packet.manifest.harness){
   assert.equal(sha(Buffer.from(row.source)),row.sha256);assert.equal(Buffer.byteLength(row.source),row.bytes);
   assert.equal(launch.source_before[row.path],row.sha256,'every runtime harness input was guarded');
 }
 const {summarizeTrace,normalizeExecution,traceInteger}=await import(`data:text/javascript;base64,${Buffer.from(recordedLoader.source).toString('base64')}`);
 const manifestBytes=await readFile(join(buildDir,'manifest.json')),manifest=JSON.parse(manifestBytes);
-assert.equal(manifest.format,'rrt-typed-root-artifacts-v1');assert.equal(manifest.implementation,'cdk-rsx');
-assert.equal(manifest.app,'fourcans');assert.equal(manifest.sourceUnchangedDuringBuild,true);assert.deepEqual(manifest.features,[]);
-assert.equal(sha(manifestBytes),launch.manifest_sha256);assert.equal(manifest.wasmSha256,launch.wasm_sha256);
+const {heap,family:graphFamily,sourceRoot:graphSourceRoot,wasmSha256,rawWasmSha256}=heavyArtifact(manifest);
+assert.equal(sha(manifestBytes),launch.manifest_sha256);assert.equal(wasmSha256,launch.wasm_sha256);
 assert.equal(packet.manifest.wasmSha256,launch.wasm_sha256);assert.equal(manifest.server.sha256,launch.server_sha256);
+if(launch.auditor){assert.equal(sha(await readFile(import.meta.filename)),launch.auditor.sha256);}
 const omittedExecutables=[];
-const executableHashes=new Set([manifest.wasmSha256,manifest.canonicalBuild.raw_wasm_sha256,
- manifest.canonicalBuild.wasm_tool_sha256,manifest.blockVerifier.sha256]);
+const executableHashes=new Set([wasmSha256,rawWasmSha256,
+ manifest.canonicalBuild?.wasm_tool_sha256,manifest.blockVerifier.sha256]);
 for(const row of manifest.outputs){
  let bytes;
  try {bytes=await readFile(join(buildDir,basename(row.path)));}
@@ -43,22 +48,29 @@ for(const row of manifest.outputs){
  }
  assert.equal(bytes.length,row.bytes);assert.equal(sha(bytes),row.sha256);
 }
-const sourceRows=JSON.parse(await readFile(join(buildDir,'reactor_cell.source-before.json'),'utf8'));
-assert.deepEqual(sourceRows,manifest.sources);
-const candidate=JSON.parse(gunzipSync(await readFile(join(buildDir,'reactor_cell.source-archive.json.gz'))));
-assert.equal(candidate.commit,manifest.commit);
-assert.deepEqual(candidate.files.map(row=>({path:candidate.recorded_build_root+row.path,bytes:row.bytes,sha256:row.sha256})),sourceRows);
-for(const row of candidate.files){const bytes=Buffer.from(row.contents_base64,'base64');assert.equal(bytes.length,row.bytes);assert.equal(sha(bytes),row.sha256);}
-const memory=await load(join(buildDir,'reactor_cell.memory.json'));
-assert.equal(memory.typed_root.contract,'cdk-rsx-closed-catalog-v1');
-assert.equal(memory.typed_root.admission_hook,'__cdk_rsx_memory_abi_admit');
-assert.equal(memory.typed_root.digest_check,'after-new-static-replay-before-retained-pointers');
-assert.equal(memory.typed_root.target_publication,'root-lifecycle-after-successful-conversion');
-assert.equal(memory.startup,'guard-bootstrap-and-clean-then-static-replay-then-catalog-admission');
-assert.equal(memory.upgrade_option,'wasm_memory_persistence=keep');assert.equal(memory.memory64,true);assert.equal(memory.pointer_width,64);
-assert.equal(memory.raw_methods.reactor_turn,'update');assert.equal(memory.raw_methods['<cdk-rsx internal> timer_executor'],'update');
-assert.deepEqual(manifest.canonicalBuild.profile,{lto:'thin',codegen_units:1,opt_level:3,panic:'abort'});
-assert.equal(manifest.canonicalBuild.runtime,'typed-root');assert.equal(manifest.canonicalBuild.cargo_fingerprint,'content');
+let sourceRows;
+if(heap){
+ assert.equal(archivedMetadata,false,'Heap audit requires the frozen source closure');
+ sourceRows=manifest.sources;
+ for(const row of sourceRows){const bytes=await readFile(row.path);assert.equal(bytes.length,row.bytes);assert.equal(sha(bytes),row.sha256);}
+}else{
+ sourceRows=JSON.parse(await readFile(join(buildDir,'reactor_cell.source-before.json'),'utf8'));
+ assert.deepEqual(sourceRows,manifest.sources);
+ const candidate=JSON.parse(gunzipSync(await readFile(join(buildDir,'reactor_cell.source-archive.json.gz'))));
+ assert.equal(candidate.commit,manifest.commit);
+ assert.deepEqual(candidate.files.map(row=>({path:candidate.recorded_build_root+row.path,bytes:row.bytes,sha256:row.sha256})),sourceRows);
+ for(const row of candidate.files){const bytes=Buffer.from(row.contents_base64,'base64');assert.equal(bytes.length,row.bytes);assert.equal(sha(bytes),row.sha256);}
+ const memory=await load(join(buildDir,'reactor_cell.memory.json'));
+ assert.equal(memory.typed_root.contract,'cdk-rsx-closed-catalog-v1');
+ assert.equal(memory.typed_root.admission_hook,'__cdk_rsx_memory_abi_admit');
+ assert.equal(memory.typed_root.digest_check,'after-new-static-replay-before-retained-pointers');
+ assert.equal(memory.typed_root.target_publication,'root-lifecycle-after-successful-conversion');
+ assert.equal(memory.startup,'guard-bootstrap-and-clean-then-static-replay-then-catalog-admission');
+ assert.equal(memory.upgrade_option,'wasm_memory_persistence=keep');assert.equal(memory.memory64,true);assert.equal(memory.pointer_width,64);
+ assert.equal(memory.raw_methods.reactor_turn,'update');assert.equal(memory.raw_methods['<cdk-rsx internal> timer_executor'],'update');
+ assert.deepEqual(manifest.canonicalBuild.profile,{lto:'thin',codegen_units:1,opt_level:3,panic:'abort'});
+ assert.equal(manifest.canonicalBuild.runtime,'typed-root');assert.equal(manifest.canonicalBuild.cargo_fingerprint,'content');
+}
 const graphHashes={
   "rrt/bench/fourcans/src/workflows/child/child.takt.json": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
   "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
@@ -68,10 +80,6 @@ const graphHashes={
   "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
   "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7"
 };
-assert.ok(['rrt-fourcans-canister','rrts-fourcans-canister'].includes(manifest.package),'unknown workload family');
-const graphFamily=manifest.package==='rrts-fourcans-canister'?'rrts':'rrt';
-const graphSourceRoot=resolve(dirname(manifest.canonicalBuild.manifest_path),'../../..');
-assert.equal(manifest.canonicalBuild.manifest_path,join(graphSourceRoot,graphFamily,'bench/fourcans/Cargo.toml'));
 for(const [nativePath,hash] of Object.entries(graphHashes)){
  const path=nativePath.replace(/^rrt\//,`${graphFamily}/`);
  const row=sourceRows.find(row=>row.path===join(graphSourceRoot,path));assert.ok(row,`missing workload graph: ${path}`);assert.equal(row.sha256,hash,path);
@@ -125,7 +133,7 @@ for (const [key, value] of Object.entries(expectedWork)) assert.equal(Number(run
 assert.equal(run.perCanister.length, 16);
 for (const row of run.perCanister) {
   assert.equal(row.retryBytesMatch, true);
-  assert.equal(row.reclaimPending, false);
+  assert.equal(row.reclaimPending, heap ? undefined : false);
   for (const key of ['rejected', 'queuedRequests', 'pending', 'eventWaits']) assert.equal(Number(row[key]), 0);
   for (const key of ['outgoing', 'incoming', 'completions', 'activeCalls']) assert.equal(Number(row.transport[key]), 0);
   for (const key of ['ready', 'callbackUnits', 'permits', 'immediateArmed']) assert.equal(Number(row.scheduler[key]), 0);
@@ -150,13 +158,13 @@ if (run.maintenanceTail.samples.length) {
   assert.equal(tail.timeAfter, tail.timeBefore);
   assert.deepEqual(tail.balancesAfter, tail.balancesBefore);
   assert.deepEqual(tail.certifiedThroughBefore.map(Number), Array(16).fill(1724));
-  assert.deepEqual(tail.storeReclamationBefore, Array(16).fill(false));
+  assert.deepEqual(tail.storeReclamationBefore, heap ? null : Array(16).fill(false));
   assert.deepEqual(tail.perCanisterBefore, run.perCanister);
   assert.deepEqual(tail.perCanister, run.perCanister);
 }
 assert.deepEqual(run.maintenanceTail.traps, []);
 assert.deepEqual(run.maintenanceTail.certifiedThrough.map(Number), Array(16).fill(1724));
-assert.deepEqual(run.maintenanceTail.storeReclamationAfter, Array(16).fill(false));
+assert.deepEqual(run.maintenanceTail.storeReclamationAfter, heap ? null : Array(16).fill(false));
 const fields = ['executions', 'instructions', 'pageAccessInstructions', 'access64', 'dirty64', 'errors'];
 const blank = () => Object.fromEntries(fields.map(key => [key, 0]));
 const sum = (a, b) => {for (const key of fields) a[key] = traceInteger((BigInt(a[key])+BigInt(b[key])).toString());};
@@ -187,7 +195,7 @@ for (let i = 0; i < 16; i++) {
     for(const original of trace.executions){
       const row=normalizeExecution(original);
       assert.equal(row.module_hash_kind,'installed_uncompressed_sha256');
-      assert.equal(row.module_hash,manifest.wasmSha256,'every execution uses the exact qualified artifact');
+      assert.equal(row.module_hash,wasmSha256,'every execution uses the exact qualified artifact');
       assert.ok(!seen.has(row.sequence_number));seen.add(row.sequence_number);
       for(const [start,end]of[...row.accessed_pages,...row.dirty_pages])assert.ok(start>=0&&end<=row.wasm_memory_size);
       for(const [start,end]of row.dirty_pages)assert.ok(row.accessed_pages.some(([a,b])=>a<=start&&end<=b));
@@ -216,15 +224,22 @@ assert.deepEqual(tail, run.nativeMemoryTrace.tail);
 assert.equal(totals.completed.replicated.errors, 0);
 const fleetMemory = Object.fromEntries(['wasm_memory_size', 'stable_memory_size'].map(key => [key,
   run.resourcesAfterDrain.rows.reduce((n, row) => n + Number(row.memory_metrics[key]), 0)]));
-console.log(JSON.stringify({status:'PASS',source_commit:manifest.commit,build_manifest_format:manifest.format,
+console.log(JSON.stringify({status:'PASS',source_commit:manifest.commit??launch.source_commit??null,implementation_family:graphFamily,
+ source_root:graphSourceRoot,persistence:heap?'unsupported; ordinary heap state is discarded by upgrades':'typed-root KEEP',build_manifest_format:manifest.format,
  auditor_sha256:sha(await readFile(import.meta.filename)),
  artifact_output_verification:omittedExecutables.length?'metadata-only; executable bytes omitted from archive':'all output bytes',
  omitted_executables:omittedExecutables,
- artifact_sha256:manifest.wasmSha256,result_sha256:sha(resultBytes),loader_sha256:recordedLoader.sha256,
- build_input_files:candidate.files.length,byte_identical_workflow_graphs:Object.keys(graphHashes).length,
+ artifact_sha256:wasmSha256,block_hash_contract:blockHashContract,source_closure_sha256:sha(JSON.stringify(sourceRows)),result_sha256:sha(resultBytes),loader_sha256:recordedLoader.sha256,
+ build_input_files:sourceRows.length,byte_identical_workflow_graphs:Object.keys(graphHashes).length,
  exact_work:expectedWork,checked_trace_rows:seen.size,primary:totals.primary,complete:totals.completed,tail,functions,
  primary_rounds:run.rounds,tail_rounds:run.maintenanceTail.rounds,complete_rounds:run.completedWithMaintenance.rounds,
+ primary_millis:run.simulatedMillis,primary_wall_millis:run.wallMillis,process_host_seconds:receipt.process_host_seconds,
  complete_millis:run.completedWithMaintenance.simulatedMillis,complete_cycles:run.completedWithMaintenance.cyclesCharged,
- physical_calls:Number(run.physicalCalls),workflow_latency_millis:run.latencyMillis,memory_after_drain:fleetMemory,
- caveats:['Finished replicated entries include the normal maintenance tail; aborted DTS attempts and scheduler-only accounting are absent.',
+ simulated_throughput:{primary_steps_per_second:run.workflowStepsPerSimulatedSecond,
+  primary_endpoints_per_second:run.endpointMessagesPerSimulatedSecond,primary_dispatches_per_second:run.dispatchesPerSimulatedSecond,
+  complete_steps_per_second:expectedWork.workflowSteps*1000/run.completedWithMaintenance.simulatedMillis,
+  complete_workflows_per_second:expectedWork.totalWorkflows*1000/run.completedWithMaintenance.simulatedMillis},
+ physical_calls:Number(run.physicalCalls),workflow_latency_millis:run.latencyMillis,
+ root_latency_millis:run.rootLatencyMillis,queue_delay_millis:run.queueDelayMillis,memory_after_drain:fleetMemory,
+ caveats:[...(heap?['HRRT has no supported persistence, Store reclamation or upgrade contract.']:[]),'Finished replicated entries include the normal maintenance tail; aborted DTS attempts and scheduler-only accounting are absent.',
  'Grown logical memory is not live payload or resident RAM; throughput is simulated IC time, not mainnet throughput.']},null,2));
