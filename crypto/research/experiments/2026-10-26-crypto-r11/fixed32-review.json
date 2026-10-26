@@ -1,0 +1,40 @@
+{
+  "source_commit": "c73f5ba36ca76da96e548beac883ed6195433efc",
+  "candidate": "BIP340 fixed32 challenge from exact tagged midstate",
+  "status": "native correctness PASS; IC performance not measured",
+  "files": {
+    "crypto/algo/batch/src/lib.rs": "bd64adf27641a430bce2e7e616042af8b4ac3f1ea0264241ffbce44f4c11018b",
+    "crypto/algo/batch/src/schnorr_hints.rs": "2177fcef7af1ce37362cf8904add528ccc3f7a840de04e8fef29c5a7ef72ca27",
+    "crypto/algo/batch/src/tests.rs": "9bb0e7318793d3ca48a333104fdbcef50933eb4eeec9a196de3261dc6c3db13d"
+  },
+  "tests": [
+    {
+      "package": "cdk-rsx-crypto-batch",
+      "features": [
+        "wasm-msm-simd"
+      ],
+      "passed": 33,
+      "failed": 0,
+      "log": "crypto/tmp/r11-challenge-batch.log",
+      "sha256": "966fde9ea0f77f349aa40eaf6849a021f5d4f9db32455e56fc301a76ddc7c6e7"
+    },
+    {
+      "package": "cdk-rsx-crypto-secp256k1",
+      "passed": 55,
+      "failed": 0,
+      "log": "crypto/tmp/r11-challenge-secp.log",
+      "sha256": "95f4bb6646c63de8c5a47c0eb444f34697e78f4290a25ef598fc4b19a41cb014"
+    },
+    {
+      "oracle": "Noble1.9.7 raw tagged hash digest",
+      "passed": 16,
+      "receipt": "crypto/tmp/r11-challenge-noble-receipt.json",
+      "sha256": "08e38d93292c121874fdbbe9f2e83ff4af019bf84d940450bc85a8dd17d5645f"
+    }
+  ],
+  "bounds": "Fixed32:128 bytes of stack blocks, no heap. Two compressions start after64 tag bytes; padding encodes160 bytes/1280 bits. Other lengths use the existing streaming hash.",
+  "semantics": "Challenge digest and scalar reduction identical. Complete transcript/full-field weights unchanged. Same point, hint, scalar checks and full fallback. Standalone hinted singles share the fixed32 path without constructing an unused prefix.",
+  "coverage": "19 official BIP340 vectors; fresh distinct100/500 cohorts, malformed/invalid hints/scalars, full fallback. Exact raw digest parity for256 fixed32 inputs; scalar parity for arbitrary lengths0..8192 including SHA padding boundaries. Independent Noble comparison uses16 raw fixed32 digests.",
+  "dependency": "Root-approved sha2=0.10.9 compress dependency/lock kept outside source commit.",
+  "native_command": "cargo test --manifest-path crypto/Cargo.toml -p PACKAGE --target x86_64-unknown-linux-gnu --locked --offline -j4; batch additionally --features wasm-msm-simd; optimized test profile/debug0/incremental0"
+}

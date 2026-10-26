@@ -175,14 +175,14 @@ pub fn verify_single_with_validation(
     item: HintedItem<'_>,
     validation: HintValidation,
 ) -> Result<bool, Error> {
-    verify_single_at(item, 0, validation, &crate::challenge_prefix())
+    verify_single_at(item, 0, validation, None)
 }
 
 fn verify_single_at(
     item: HintedItem<'_>,
     i: usize,
     validation: HintValidation,
-    challenge: &k256::sha2::Sha256,
+    challenge: Option<&k256::sha2::Sha256>,
 ) -> Result<bool, Error> {
     crate::validate_items(1, [item.item]).map_err(Error::Input)?;
     let (p, r_point) = points(item, i, validation, false)?;
@@ -190,16 +190,17 @@ fn verify_single_at(
     let s_bytes: [u8; 32] = item.item.signature[32..].try_into().unwrap();
     let s = Option::<Scalar>::from(Scalar::from_repr(s_bytes.into()))
         .ok_or(Error::Input(crate::Error::Signature(i)))?;
-    let e = crate::challenge_with_prefix(
-        challenge,
-        item.item.public_key.try_into().unwrap(),
-        r,
-        item.item.message,
-    );
-    let point = ProjectivePoint::lincomb_generator_vartime(&s, &p.into(), &-e);
+    let public = item.item.public_key.try_into().unwrap();
+    let e = match challenge {
+        Some(prefix) => crate::challenge_with_prefix(prefix, public, r, item.item.message),
+        None => crate::challenge_fresh(public, r, item.item.message),
+    };
     if let Some(r_point) = r_point {
-        return Ok(point == ProjectivePoint::from(r_point));
+        return Ok(ProjectivePoint::verify_schnorr_equation_fresh_vartime::<8>(
+            &s, &p, &e, &r_point,
+        ));
     }
+    let point = ProjectivePoint::lincomb_generator_vartime(&s, &p.into(), &-e);
     if bool::from(point.is_identity()) {
         return Ok(false);
     }
@@ -240,7 +241,8 @@ pub fn verify_batch_with_fallback(
             let challenge = crate::challenge_prefix();
             for (i, item) in items.iter().enumerate() {
                 verdicts[i] =
-                    match verify_single_at(*item, i, HintValidation::DirectField, &challenge) {
+                    match verify_single_at(*item, i, HintValidation::DirectField, Some(&challenge))
+                    {
                         Ok(valid) => valid,
                         Err(
                             Error::PublicY(_)

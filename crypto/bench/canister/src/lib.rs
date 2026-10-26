@@ -3,6 +3,7 @@ pub mod api;
 mod driver;
 mod fresh;
 mod fresh_schnorr;
+pub mod interop;
 pub mod live_symmetric;
 pub mod root;
 
@@ -161,6 +162,18 @@ fn fresh_verify_schnorr(
     control: bool,
 ) -> api::FreshSchnorrReport {
     fresh_schnorr::verify(&items, backend, control)
+}
+
+/// Public synthetic laboratory seeds only. Never expose this benchmark as an
+/// application signing service. No input or derived key is retained.
+#[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::LIMITS)]
+fn interop_signatures(algorithm: u8, rows: Vec<interop::SignRow>) -> interop::SignReport {
+    interop::signatures(algorithm, rows)
+}
+
+#[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::LIMITS)]
+fn interop_x25519(rows: Vec<interop::DhRow>) -> interop::DhReport {
+    interop::agreements(rows)
 }
 
 #[cfg(test)]

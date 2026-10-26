@@ -1,0 +1,1250 @@
+{
+  "scope": "Bounded linear-disassembly facts only; no general taint/control-flow/stack-bound proof or performance claim.",
+  "artifact": "/srv/shared/code/newstack/crypto/bench/artifacts/r11-final-candidate-20261026",
+  "prepared_sha256": "b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3",
+  "raw_sha256": "6414e935f00bc887a5dde53eb2ae3c78e5f12d6585b28c51b4819b4b2a62ee2d",
+  "origin_sha256": "de930962a16f4194cc90ecc70732c8d3b72f620f00ce092dde6293b97da020e2",
+  "script_sha256": "1ec1aad5166947f230255acf1839e28f19469809b63a25158603b6fb84278f68",
+  "functions": [
+    {
+      "function_index": 1602,
+      "symbol": "_RINvNtCs34b9DZVPvSl_4core3ptr9drop_glueINtCs8JCythfAmH1_7zeroize9ZeroizingAAhj20_j4_EECsftbAuLcPNgH_16curve25519_dalek",
+      "body_sha256": "92c8934f634aeb83b16e3f357352a0fe8a6d4ab1a57bd152afb0f0253ed1a1e8",
+      "body_bytes": 898,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": null,
+      "frame_pointer_local": null,
+      "static_opcode_counts": {
+        "call": 0,
+        "if": 0,
+        "br_if": 0,
+        "br_table": 0,
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "v128.store": 0,
+        "i32.store8": 128,
+        "i32x4.shr_s": 0
+      },
+      "trailing_literal_zero_frame_store_count": 0,
+      "trailing_literal_zero_frame_ranges": [],
+      "all_linear_literal_zero_frame_ranges": [],
+      "tail_copy_sites": [],
+      "tail": [
+        [
+          "1b6b14",
+          "i32.const",
+          "0"
+        ],
+        [
+          "1b6b16",
+          "i32.store8",
+          "124"
+        ],
+        [
+          "1b6b19",
+          "local.get",
+          "0"
+        ],
+        [
+          "1b6b1b",
+          "i32.const",
+          "0"
+        ],
+        [
+          "1b6b1d",
+          "i32.store8",
+          "125"
+        ],
+        [
+          "1b6b20",
+          "local.get",
+          "0"
+        ],
+        [
+          "1b6b22",
+          "i32.const",
+          "0"
+        ],
+        [
+          "1b6b24",
+          "i32.store8",
+          "126"
+        ],
+        [
+          "1b6b27",
+          "local.get",
+          "0"
+        ],
+        [
+          "1b6b29",
+          "i32.const",
+          "0"
+        ],
+        [
+          "1b6b2b",
+          "i32.store8",
+          "127"
+        ],
+        [
+          "1b6b2e",
+          "end",
+          ""
+        ]
+      ]
+    },
+    {
+      "function_index": 1603,
+      "symbol": "_RINvNtNtCsftbAuLcPNgH_16curve25519_dalek10montgomery7simd12813square_n_intoKj32_EB6_",
+      "body_sha256": "85b09a1f00a64e6aa04922a54a21886f10d944982874b852eb79543cfde4d31b",
+      "body_bytes": 7329,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": 160,
+      "frame_pointer_local": "2",
+      "static_opcode_counts": {
+        "call": 0,
+        "if": 0,
+        "br_if": 1,
+        "br_table": 0,
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "v128.store": 27,
+        "i32.store8": 0,
+        "i32x4.shr_s": 0
+      },
+      "trailing_literal_zero_frame_store_count": 10,
+      "trailing_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ]
+      ],
+      "all_linear_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ]
+      ],
+      "tail_copy_sites": [],
+      "tail": [
+        [
+          "1b87b1",
+          "v128.store",
+          "32"
+        ],
+        [
+          "1b87b5",
+          "local.get",
+          "2"
+        ],
+        [
+          "1b87b7",
+          "local.get",
+          "31"
+        ],
+        [
+          "1b87b9",
+          "v128.store",
+          "16"
+        ],
+        [
+          "1b87bd",
+          "local.get",
+          "2"
+        ],
+        [
+          "1b87bf",
+          "local.get",
+          "31"
+        ],
+        [
+          "1b87c1",
+          "v128.store",
+          "0"
+        ],
+        [
+          "1b87c5",
+          "local.get",
+          "2"
+        ],
+        [
+          "1b87c7",
+          "i64.const",
+          "160"
+        ],
+        [
+          "1b87ca",
+          "i64.add",
+          ""
+        ],
+        [
+          "1b87cb",
+          "global.set",
+          "0"
+        ],
+        [
+          "1b87d1",
+          "end",
+          ""
+        ]
+      ]
+    },
+    {
+      "function_index": 1604,
+      "symbol": "_RINvNtNtCsftbAuLcPNgH_16curve25519_dalek10montgomery7simd12813square_n_intoKj5_EB6_",
+      "body_sha256": "78380f386ab5187743aff9c2268cd42b3359f37c16794d710efd29bffe7659ee",
+      "body_bytes": 5663,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": 160,
+      "frame_pointer_local": "2",
+      "static_opcode_counts": {
+        "call": 0,
+        "if": 0,
+        "br_if": 1,
+        "br_table": 0,
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "v128.store": 30,
+        "i32.store8": 0,
+        "i32x4.shr_s": 0
+      },
+      "trailing_literal_zero_frame_store_count": 10,
+      "trailing_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ]
+      ],
+      "all_linear_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ]
+      ],
+      "tail_copy_sites": [],
+      "tail": [
+        [
+          "1b9dd2",
+          "v128.store",
+          "32"
+        ],
+        [
+          "1b9dd6",
+          "local.get",
+          "2"
+        ],
+        [
+          "1b9dd8",
+          "local.get",
+          "31"
+        ],
+        [
+          "1b9dda",
+          "v128.store",
+          "16"
+        ],
+        [
+          "1b9dde",
+          "local.get",
+          "2"
+        ],
+        [
+          "1b9de0",
+          "local.get",
+          "31"
+        ],
+        [
+          "1b9de2",
+          "v128.store",
+          "0"
+        ],
+        [
+          "1b9de6",
+          "local.get",
+          "2"
+        ],
+        [
+          "1b9de8",
+          "i64.const",
+          "160"
+        ],
+        [
+          "1b9deb",
+          "i64.add",
+          ""
+        ],
+        [
+          "1b9dec",
+          "global.set",
+          "0"
+        ],
+        [
+          "1b9df2",
+          "end",
+          ""
+        ]
+      ]
+    },
+    {
+      "function_index": 1605,
+      "symbol": "_RINvNtNtCsftbAuLcPNgH_16curve25519_dalek10montgomery7simd12813square_n_intoKja_EB6_",
+      "body_sha256": "952efe7e3170cacac0b7c14ef045edbbbe3a036dc4be2dee4552b91d23ca4b80",
+      "body_bytes": 7329,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": 160,
+      "frame_pointer_local": "2",
+      "static_opcode_counts": {
+        "call": 0,
+        "if": 0,
+        "br_if": 1,
+        "br_table": 0,
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "v128.store": 27,
+        "i32.store8": 0,
+        "i32x4.shr_s": 0
+      },
+      "trailing_literal_zero_frame_store_count": 10,
+      "trailing_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ]
+      ],
+      "all_linear_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ]
+      ],
+      "tail_copy_sites": [],
+      "tail": [
+        [
+          "1bba75",
+          "v128.store",
+          "32"
+        ],
+        [
+          "1bba79",
+          "local.get",
+          "2"
+        ],
+        [
+          "1bba7b",
+          "local.get",
+          "31"
+        ],
+        [
+          "1bba7d",
+          "v128.store",
+          "16"
+        ],
+        [
+          "1bba81",
+          "local.get",
+          "2"
+        ],
+        [
+          "1bba83",
+          "local.get",
+          "31"
+        ],
+        [
+          "1bba85",
+          "v128.store",
+          "0"
+        ],
+        [
+          "1bba89",
+          "local.get",
+          "2"
+        ],
+        [
+          "1bba8b",
+          "i64.const",
+          "160"
+        ],
+        [
+          "1bba8e",
+          "i64.add",
+          ""
+        ],
+        [
+          "1bba8f",
+          "global.set",
+          "0"
+        ],
+        [
+          "1bba95",
+          "end",
+          ""
+        ]
+      ]
+    },
+    {
+      "function_index": 1671,
+      "symbol": "_RNvNtNtCsftbAuLcPNgH_16curve25519_dalek10montgomery7simd12811invert_into",
+      "body_sha256": "31eaae58e14f10d037b38e1e7af39d013bd2fe885507005f88626f01aca6c310",
+      "body_bytes": 50327,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": 1920,
+      "frame_pointer_local": "2",
+      "static_opcode_counts": {
+        "call": 6,
+        "if": 0,
+        "br_if": 2,
+        "br_table": 0,
+        "memory.copy": 0,
+        "memory.fill": 1,
+        "v128.store": 300,
+        "i32.store8": 0,
+        "i32x4.shr_s": 0
+      },
+      "trailing_literal_zero_frame_store_count": 110,
+      "trailing_literal_zero_frame_ranges": [
+        [
+          0,
+          1760
+        ]
+      ],
+      "all_linear_literal_zero_frame_ranges": [
+        [
+          0,
+          1920
+        ]
+      ],
+      "tail_copy_sites": [],
+      "tail": [
+        [
+          "1e12ce",
+          "v128.store",
+          "1712"
+        ],
+        [
+          "1e12d3",
+          "local.get",
+          "2"
+        ],
+        [
+          "1e12d5",
+          "local.get",
+          "22"
+        ],
+        [
+          "1e12d7",
+          "v128.store",
+          "1728"
+        ],
+        [
+          "1e12dc",
+          "local.get",
+          "2"
+        ],
+        [
+          "1e12de",
+          "local.get",
+          "22"
+        ],
+        [
+          "1e12e0",
+          "v128.store",
+          "1744"
+        ],
+        [
+          "1e12e5",
+          "local.get",
+          "2"
+        ],
+        [
+          "1e12e7",
+          "i64.const",
+          "1920"
+        ],
+        [
+          "1e12ea",
+          "i64.add",
+          ""
+        ],
+        [
+          "1e12eb",
+          "global.set",
+          "0"
+        ],
+        [
+          "1e12f1",
+          "end",
+          ""
+        ]
+      ]
+    },
+    {
+      "function_index": 1672,
+      "symbol": "_RNvNtNtCsftbAuLcPNgH_16curve25519_dalek10montgomery7simd12815agree_one_local",
+      "body_sha256": "e7afda1184dc6a0152641db1e995dc999185e6fa6b2da31bc1ea86b0b6488823",
+      "body_bytes": 7853,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": 1232,
+      "frame_pointer_local": "10",
+      "static_opcode_counts": {
+        "call": 36,
+        "if": 0,
+        "br_if": 22,
+        "br_table": 0,
+        "memory.copy": 7,
+        "memory.fill": 3,
+        "v128.store": 220,
+        "i32.store8": 0,
+        "i32x4.shr_s": 0
+      },
+      "trailing_literal_zero_frame_store_count": 20,
+      "trailing_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ],
+        [
+          848,
+          1008
+        ]
+      ],
+      "all_linear_literal_zero_frame_ranges": [
+        [
+          0,
+          480
+        ],
+        [
+          808,
+          840
+        ],
+        [
+          848,
+          1168
+        ]
+      ],
+      "tail_copy_sites": [
+        {
+          "address": "1e1a2b",
+          "length": 160,
+          "source_frame_offset": null,
+          "context": [
+            [
+              "1e1a16",
+              "i64.add",
+              ""
+            ],
+            [
+              "1e1a17",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1e1a1a",
+              "memory.copy",
+              "0, 0"
+            ],
+            [
+              "1e1a1e",
+              "local.get",
+              "6"
+            ],
+            [
+              "1e1a20",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1e1a23",
+              "i64.add",
+              ""
+            ],
+            [
+              "1e1a24",
+              "local.tee",
+              "23"
+            ],
+            [
+              "1e1a26",
+              "local.get",
+              "16"
+            ],
+            [
+              "1e1a28",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1e1a2b",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        },
+        {
+          "address": "1e20d4",
+          "length": 160,
+          "source_frame_offset": null,
+          "context": [
+            [
+              "1e20be",
+              "local.get",
+              "62"
+            ],
+            [
+              "1e20c0",
+              "local.get",
+              "21"
+            ],
+            [
+              "1e20c2",
+              "v128.bitselect",
+              ""
+            ],
+            [
+              "1e20c4",
+              "v128.store",
+              "160"
+            ],
+            [
+              "1e20c9",
+              "local.get",
+              "6"
+            ],
+            [
+              "1e20cb",
+              "i64.const",
+              "320"
+            ],
+            [
+              "1e20ce",
+              "i64.add",
+              ""
+            ],
+            [
+              "1e20cf",
+              "local.get",
+              "10"
+            ],
+            [
+              "1e20d1",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1e20d4",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        },
+        {
+          "address": "1e20f3",
+          "length": 160,
+          "source_frame_offset": 1008,
+          "context": [
+            [
+              "1e20dd",
+              "i64.add",
+              ""
+            ],
+            [
+              "1e20de",
+              "local.get",
+              "10"
+            ],
+            [
+              "1e20e0",
+              "local.get",
+              "23"
+            ],
+            [
+              "1e20e2",
+              "call",
+              "1615"
+            ],
+            [
+              "1e20e8",
+              "local.get",
+              "10"
+            ],
+            [
+              "1e20ea",
+              "local.get",
+              "10"
+            ],
+            [
+              "1e20ec",
+              "i64.const",
+              "1008"
+            ],
+            [
+              "1e20ef",
+              "i64.add",
+              ""
+            ],
+            [
+              "1e20f0",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1e20f3",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        },
+        {
+          "address": "1e2efd",
+          "length": 160,
+          "source_frame_offset": 1008,
+          "context": [
+            [
+              "1e2ee6",
+              "i64.const",
+              "-336"
+            ],
+            [
+              "1e2ee9",
+              "i64.add",
+              ""
+            ],
+            [
+              "1e2eea",
+              "local.tee",
+              "18"
+            ],
+            [
+              "1e2eec",
+              "call",
+              "1615"
+            ],
+            [
+              "1e2ef2",
+              "local.get",
+              "10"
+            ],
+            [
+              "1e2ef4",
+              "local.get",
+              "10"
+            ],
+            [
+              "1e2ef6",
+              "i64.const",
+              "1008"
+            ],
+            [
+              "1e2ef9",
+              "i64.add",
+              ""
+            ],
+            [
+              "1e2efa",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1e2efd",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        }
+      ],
+      "tail": [
+        [
+          "1e3184",
+          "local.get",
+          "10"
+        ],
+        [
+          "1e3186",
+          "local.get",
+          "21"
+        ],
+        [
+          "1e3188",
+          "v128.store",
+          "144"
+        ],
+        [
+          "1e318d",
+          "i32.const",
+          "0"
+        ],
+        [
+          "1e318f",
+          "local.set",
+          "11"
+        ],
+        [
+          "1e3191",
+          "end",
+          ""
+        ],
+        [
+          "1e3192",
+          "local.get",
+          "10"
+        ],
+        [
+          "1e3194",
+          "i64.const",
+          "1232"
+        ],
+        [
+          "1e3197",
+          "i64.add",
+          ""
+        ],
+        [
+          "1e3198",
+          "global.set",
+          "0"
+        ],
+        [
+          "1e319e",
+          "local.get",
+          "11"
+        ],
+        [
+          "1e31a0",
+          "end",
+          ""
+        ]
+      ]
+    },
+    {
+      "function_index": 1673,
+      "symbol": "_RNvNtNtCsftbAuLcPNgH_16curve25519_dalek10montgomery7simd1286ladder",
+      "body_sha256": "c2a9218ef9b5ebc93eb25ab37f1cf73c86b4410b41188d87486340fcb968f3ca",
+      "body_bytes": 56050,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": 2512,
+      "frame_pointer_local": "3",
+      "static_opcode_counts": {
+        "call": 0,
+        "if": 0,
+        "br_if": 3,
+        "br_table": 0,
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "v128.store": 693,
+        "i32.store8": 8,
+        "i32x4.shr_s": 2
+      },
+      "trailing_literal_zero_frame_store_count": 148,
+      "trailing_literal_zero_frame_ranges": [
+        [
+          0,
+          2368
+        ]
+      ],
+      "all_linear_literal_zero_frame_ranges": [
+        [
+          0,
+          2368
+        ]
+      ],
+      "tail_copy_sites": [],
+      "tail": [
+        [
+          "1f0c75",
+          "v128.store",
+          "80"
+        ],
+        [
+          "1f0c79",
+          "local.get",
+          "3"
+        ],
+        [
+          "1f0c7b",
+          "local.get",
+          "41"
+        ],
+        [
+          "1f0c7d",
+          "v128.store",
+          "96"
+        ],
+        [
+          "1f0c81",
+          "local.get",
+          "3"
+        ],
+        [
+          "1f0c83",
+          "local.get",
+          "41"
+        ],
+        [
+          "1f0c85",
+          "v128.store",
+          "112"
+        ],
+        [
+          "1f0c89",
+          "local.get",
+          "3"
+        ],
+        [
+          "1f0c8b",
+          "i64.const",
+          "2512"
+        ],
+        [
+          "1f0c8e",
+          "i64.add",
+          ""
+        ],
+        [
+          "1f0c8f",
+          "global.set",
+          "0"
+        ],
+        [
+          "1f0c95",
+          "end",
+          ""
+        ]
+      ]
+    },
+    {
+      "function_index": 1675,
+      "symbol": "_RNvNtNtCsftbAuLcPNgH_16curve25519_dalek10montgomery7simd12817agree_independent",
+      "body_sha256": "f16daa86e8ba74f1fd16bafeb1e5c568219884880883b184b9bb11917ab484ec",
+      "body_bytes": 7896,
+      "raw_prepared_body_equal": true,
+      "frame_bytes": 1232,
+      "frame_pointer_local": "11",
+      "static_opcode_counts": {
+        "call": 36,
+        "if": 0,
+        "br_if": 23,
+        "br_table": 0,
+        "memory.copy": 7,
+        "memory.fill": 3,
+        "v128.store": 220,
+        "i32.store8": 0,
+        "i32x4.shr_s": 0
+      },
+      "trailing_literal_zero_frame_store_count": 20,
+      "trailing_literal_zero_frame_ranges": [
+        [
+          0,
+          160
+        ],
+        [
+          848,
+          1008
+        ]
+      ],
+      "all_linear_literal_zero_frame_ranges": [
+        [
+          0,
+          480
+        ],
+        [
+          808,
+          840
+        ],
+        [
+          848,
+          1168
+        ]
+      ],
+      "tail_copy_sites": [
+        {
+          "address": "1f19a3",
+          "length": 160,
+          "source_frame_offset": null,
+          "context": [
+            [
+              "1f198e",
+              "i64.add",
+              ""
+            ],
+            [
+              "1f198f",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1f1992",
+              "memory.copy",
+              "0, 0"
+            ],
+            [
+              "1f1996",
+              "local.get",
+              "5"
+            ],
+            [
+              "1f1998",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1f199b",
+              "i64.add",
+              ""
+            ],
+            [
+              "1f199c",
+              "local.tee",
+              "23"
+            ],
+            [
+              "1f199e",
+              "local.get",
+              "17"
+            ],
+            [
+              "1f19a0",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1f19a3",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        },
+        {
+          "address": "1f204c",
+          "length": 160,
+          "source_frame_offset": null,
+          "context": [
+            [
+              "1f2036",
+              "local.get",
+              "63"
+            ],
+            [
+              "1f2038",
+              "local.get",
+              "21"
+            ],
+            [
+              "1f203a",
+              "v128.bitselect",
+              ""
+            ],
+            [
+              "1f203c",
+              "v128.store",
+              "160"
+            ],
+            [
+              "1f2041",
+              "local.get",
+              "5"
+            ],
+            [
+              "1f2043",
+              "i64.const",
+              "320"
+            ],
+            [
+              "1f2046",
+              "i64.add",
+              ""
+            ],
+            [
+              "1f2047",
+              "local.get",
+              "11"
+            ],
+            [
+              "1f2049",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1f204c",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        },
+        {
+          "address": "1f206b",
+          "length": 160,
+          "source_frame_offset": 1008,
+          "context": [
+            [
+              "1f2055",
+              "i64.add",
+              ""
+            ],
+            [
+              "1f2056",
+              "local.get",
+              "11"
+            ],
+            [
+              "1f2058",
+              "local.get",
+              "23"
+            ],
+            [
+              "1f205a",
+              "call",
+              "1615"
+            ],
+            [
+              "1f2060",
+              "local.get",
+              "11"
+            ],
+            [
+              "1f2062",
+              "local.get",
+              "11"
+            ],
+            [
+              "1f2064",
+              "i64.const",
+              "1008"
+            ],
+            [
+              "1f2067",
+              "i64.add",
+              ""
+            ],
+            [
+              "1f2068",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1f206b",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        },
+        {
+          "address": "1f2e75",
+          "length": 160,
+          "source_frame_offset": 1008,
+          "context": [
+            [
+              "1f2e5e",
+              "i64.const",
+              "-336"
+            ],
+            [
+              "1f2e61",
+              "i64.add",
+              ""
+            ],
+            [
+              "1f2e62",
+              "local.tee",
+              "20"
+            ],
+            [
+              "1f2e64",
+              "call",
+              "1615"
+            ],
+            [
+              "1f2e6a",
+              "local.get",
+              "11"
+            ],
+            [
+              "1f2e6c",
+              "local.get",
+              "11"
+            ],
+            [
+              "1f2e6e",
+              "i64.const",
+              "1008"
+            ],
+            [
+              "1f2e71",
+              "i64.add",
+              ""
+            ],
+            [
+              "1f2e72",
+              "i64.const",
+              "160"
+            ],
+            [
+              "1f2e75",
+              "memory.copy",
+              "0, 0"
+            ]
+          ]
+        }
+      ],
+      "tail": [
+        [
+          "1f30fc",
+          "local.get",
+          "11"
+        ],
+        [
+          "1f30fe",
+          "local.get",
+          "21"
+        ],
+        [
+          "1f3100",
+          "v128.store",
+          "144"
+        ],
+        [
+          "1f3105",
+          "i32.const",
+          "0"
+        ],
+        [
+          "1f3107",
+          "local.set",
+          "12"
+        ],
+        [
+          "1f3109",
+          "end",
+          ""
+        ],
+        [
+          "1f310a",
+          "local.get",
+          "11"
+        ],
+        [
+          "1f310c",
+          "i64.const",
+          "1232"
+        ],
+        [
+          "1f310f",
+          "i64.add",
+          ""
+        ],
+        [
+          "1f3110",
+          "global.set",
+          "0"
+        ],
+        [
+          "1f3116",
+          "local.get",
+          "12"
+        ],
+        [
+          "1f3118",
+          "end",
+          ""
+        ]
+      ]
+    }
+  ]
+}

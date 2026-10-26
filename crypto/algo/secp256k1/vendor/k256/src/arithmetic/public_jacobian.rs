@@ -11,6 +11,7 @@
 //! and opposite points. Only validated affine points enter this module.
 
 use super::{AffinePoint, FieldElement, Scalar};
+use elliptic_curve::group::prime::PrimeCurveAffine;
 
 /// Private process-local public accumulator. The lazy-reduction invariants are
 /// X magnitude <= 6, Y <= 3, and Z <= 2. Every multiplication/square operand is
@@ -45,6 +46,20 @@ impl PublicJacobian {
             (self.x * square).normalize(),
             (self.y * square * inverse).normalize(),
         )
+    }
+
+    /// Compare a finite public result with a validated affine target without
+    /// inversion. Both coordinates are checked; opposite-Y points never match.
+    pub(super) fn matches_affine(&self, point: &AffinePoint) -> bool {
+        if self.infinity || bool::from(point.is_identity()) {
+            return false;
+        }
+        let zz = self.z.square();
+        if !bool::from((self.x + (point.x * zz).negate(1)).normalizes_to_zero()) {
+            return false;
+        }
+        let zzz = zz * self.z;
+        bool::from((self.y + (point.y * zzz).negate(1)).normalizes_to_zero())
     }
 
     /// Public-input Jacobian addition,12M+4S. This is the same unscaled

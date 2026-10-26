@@ -1,0 +1,1018 @@
+{
+  "status": "PASS",
+  "blockers": [],
+  "artifactPath": "/srv/shared/code/newstack/crypto/bench/artifacts/r11-final-candidate-20261026",
+  "wasmSha256": "b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3",
+  "baselineArtifactPath": "/srv/shared/code/newstack/crypto/bench/artifacts/r11-interop-baseline-20261026",
+  "baselineWasmSha256": "ebf6d34aa79eca8f9b0de9f2c12d6f90939033c70efe5a2b8a1104372eb0848b",
+  "artifactManifestSha256": "34b6b0eb7e85d0bcbcccb0d8de987b6aadc1a0abf5125df2d378e35e89c6e2f8",
+  "interfaceSha256": "28a3944e69f322d8845c010678133ca1b2a682347f34e4985691ac44e707a079",
+  "factoryHeadAtCapture": "f6d0b9ae25d4e7949636621399c9f5b791d33e56",
+  "auditPath": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/qualification.json",
+  "auditSha256": "5be0e374fa0ab396e28502f8d624b71cc8ed94b8406e3136c50bcd822edbcaaa",
+  "counts": {
+    "servers": 15,
+    "traces": 647,
+    "timedCoreCalls": 324,
+    "timedCoreOperations": 13695,
+    "diagnostics": 13,
+    "primers": 2,
+    "interopPhysicalCalls": 136,
+    "normalCoreScopes": 98
+  },
+  "selectedFinalWasmScope": {
+    "closedServers": 14,
+    "traces": 546,
+    "timedCoreCalls": 224,
+    "timedCoreOperations": 13595,
+    "interopPhysicalCalls": 136
+  },
+  "comparisonBaselineWithinFinalPlan": {
+    "closedServers": 1,
+    "traces": 101,
+    "timedCoreCalls": 100,
+    "timedCoreOperations": 100,
+    "unmeasuredPrimers": 1
+  },
+  "controls": [
+    {
+      "phase": "final",
+      "case": "ecdsa/packed-simd4-dense-g12",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "samples": 3,
+      "firstWhole": "113218950",
+      "medianWhole": "113218950",
+      "firstBody": "108649342",
+      "medianBody": "108649342",
+      "pages": [
+        "3040000",
+        "3040000",
+        "3040000"
+      ],
+      "baselineWhole": [
+        "113218950",
+        "113218950",
+        "113218950"
+      ],
+      "baselineBody": [
+        "108649342",
+        "108649342",
+        "108649342"
+      ],
+      "baselinePages": [
+        "3040000",
+        "3040000",
+        "3040000"
+      ],
+      "deltaFirstWhole": "0",
+      "percentFirstWhole": 0,
+      "deltaMedianWhole": "0"
+    },
+    {
+      "phase": "final",
+      "case": "ecdsa/packed-gwindow12",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "samples": 3,
+      "firstWhole": "143930513",
+      "medianWhole": "143930513",
+      "firstBody": "139360905",
+      "medianBody": "139360905",
+      "pages": [
+        "2400000",
+        "2400000",
+        "2400000"
+      ],
+      "baselineWhole": [
+        "143930513",
+        "143930513",
+        "143930513"
+      ],
+      "baselineBody": [
+        "139360905",
+        "139360905",
+        "139360905"
+      ],
+      "baselinePages": [
+        "2400000",
+        "2400000",
+        "2400000"
+      ],
+      "deltaFirstWhole": "0",
+      "percentFirstWhole": 0,
+      "deltaMedianWhole": "0"
+    },
+    {
+      "phase": "final",
+      "case": "ed25519.verify.strict-fresh.simd128-dense",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "samples": 1,
+      "firstWhole": "142979685",
+      "medianWhole": "142979685",
+      "firstBody": "142562038",
+      "medianBody": "142562038",
+      "pages": [
+        "2080000"
+      ],
+      "baselineWhole": [
+        "142979685"
+      ],
+      "baselineBody": [
+        "142562038"
+      ],
+      "baselinePages": [
+        "2080000"
+      ],
+      "deltaFirstWhole": "0",
+      "percentFirstWhole": 0,
+      "deltaMedianWhole": "0"
+    },
+    {
+      "phase": "final",
+      "case": "blake3-simd4",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "samples": 1,
+      "firstWhole": "778314",
+      "medianWhole": "778314",
+      "firstBody": "357548",
+      "medianBody": "357548",
+      "pages": [
+        "400000"
+      ],
+      "baselineWhole": [
+        "778314"
+      ],
+      "baselineBody": [
+        "357548"
+      ],
+      "baselinePages": [
+        "400000"
+      ],
+      "deltaFirstWhole": "0",
+      "percentFirstWhole": 0,
+      "deltaMedianWhole": "0"
+    }
+  ],
+  "separateActualN1": {
+    "baseline": {
+      "dataset": "separate-single-baseline",
+      "wasm": "ebf6d34aa79eca8f9b0de9f2c12d6f90939033c70efe5a2b8a1104372eb0848b",
+      "corpusSha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42",
+      "physicalCalls": 100,
+      "distinctKeys": 100,
+      "whole": {
+        "samples": 100,
+        "sum": "248894312",
+        "mean": 2488943.12,
+        "min": "2426261",
+        "max": "2549171"
+      },
+      "body": {
+        "samples": 100,
+        "sum": "211939872",
+        "mean": 2119398.72,
+        "min": "2056774",
+        "max": "2179614"
+      },
+      "pages": {
+        "samples": 100,
+        "sum": "48000000",
+        "mean": 480000,
+        "min": "480000",
+        "max": "480000"
+      },
+      "primer": {
+        "instructions": "163211",
+        "pages": "160000",
+        "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-baseline-20261026/primer.json"
+      },
+      "sourceSha256": "e053ad0cf3603e49974a7182dd603af0ca556c97210d698c13be010a11b611e0"
+    },
+    "selected": {
+      "dataset": "separate-single-selected",
+      "wasm": "b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3",
+      "corpusSha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42",
+      "physicalCalls": 100,
+      "distinctKeys": 100,
+      "whole": {
+        "samples": 100,
+        "sum": "214780429",
+        "mean": 2147804.29,
+        "min": "2096354",
+        "max": "2180772"
+      },
+      "body": {
+        "samples": 100,
+        "sum": "177831729",
+        "mean": 1778317.29,
+        "min": "1726867",
+        "max": "1811285"
+      },
+      "pages": {
+        "samples": 100,
+        "sum": "48000000",
+        "mean": 480000,
+        "min": "480000",
+        "max": "480000"
+      },
+      "primer": {
+        "instructions": "163211",
+        "pages": "160000",
+        "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-selected-20261026/primer.json"
+      },
+      "sourceSha256": "e053ad0cf3603e49974a7182dd603af0ca556c97210d698c13be010a11b611e0"
+    },
+    "wholeMeanDeltaExact": "-341138.83",
+    "bodyMeanDeltaExact": "-341081.43",
+    "primerScope": "Traced noop update after install; no signature/key preparation; excluded from100sample statistics. Permanenthelper e053ad0c."
+  },
+  "primaryValid": [
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "individual1-100",
+      "case": "schnorr/individual",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "2161754",
+        "2161754",
+        "2161754"
+      ],
+      "body": [
+        "1792267",
+        "1792267",
+        "1792267"
+      ],
+      "pages": [
+        "480000",
+        "480000",
+        "480000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "individual1-100",
+      "case": "schnorr/individual",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "165961312",
+        "165961312",
+        "165961312"
+      ],
+      "body": [
+        "161744487",
+        "161744487",
+        "161744487"
+      ],
+      "pages": [
+        "960000",
+        "960000",
+        "960000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "schnorr100",
+      "case": "schnorr/simd-jacobian-glv-w7",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "57140008",
+        "57140008",
+        "57140008"
+      ],
+      "body": [
+        "52922521",
+        "52922521",
+        "52922521"
+      ],
+      "pages": [
+        "1040000",
+        "1040000",
+        "1040000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "schnorr100",
+      "case": "schnorr/simd-jacobian-glv-w8",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "58081105",
+        "58081105",
+        "58081105"
+      ],
+      "body": [
+        "53863549",
+        "53863549",
+        "53863549"
+      ],
+      "pages": [
+        "1040000",
+        "1040000",
+        "1040000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "schnorr100",
+      "case": "schnorr/jacobian-glv-w7",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "98089338",
+        "98089338",
+        "98089338"
+      ],
+      "body": [
+        "93871851",
+        "93871851",
+        "93871851"
+      ],
+      "pages": [
+        "960000",
+        "960000",
+        "960000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x100",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "64098112",
+        "64098112",
+        "64098112"
+      ],
+      "body": [
+        "63671972",
+        "63671972",
+        "63671972"
+      ],
+      "pages": [
+        "480000",
+        "480000",
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x100",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "64097495",
+        "64097495",
+        "64097495"
+      ],
+      "body": [
+        "63671461",
+        "63671461",
+        "63671461"
+      ],
+      "pages": [
+        "480000",
+        "480000",
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x100",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "68448986",
+        "68448986",
+        "68448986"
+      ],
+      "body": [
+        "68022846",
+        "68022846",
+        "68022846"
+      ],
+      "pages": [
+        "400000",
+        "400000",
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x100",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "68448369",
+        "68448369",
+        "68448369"
+      ],
+      "body": [
+        "68022335",
+        "68022335",
+        "68022335"
+      ],
+      "pages": [
+        "400000",
+        "400000",
+        "400000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "schnorr500",
+      "case": "schnorr/simd-jacobian-glv-w8",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "218016599"
+      ],
+      "body": [
+        "200066790"
+      ],
+      "pages": [
+        "2160000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3177909"
+      ],
+      "body": [
+        "2764101"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3181331"
+      ],
+      "body": [
+        "2767223"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5716404"
+      ],
+      "body": [
+        "5301958"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5719758"
+      ],
+      "body": [
+        "5305080"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3177893"
+      ],
+      "body": [
+        "2764085"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3181411"
+      ],
+      "body": [
+        "2767197"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5716262"
+      ],
+      "body": [
+        "5301922"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5719606"
+      ],
+      "body": [
+        "5305034"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3130923"
+      ],
+      "body": [
+        "2717115"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3134345"
+      ],
+      "body": [
+        "2720237"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5852438"
+      ],
+      "body": [
+        "5437992"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5855792"
+      ],
+      "body": [
+        "5441114"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3130907"
+      ],
+      "body": [
+        "2717099"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3134425"
+      ],
+      "body": [
+        "2720211"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5852296"
+      ],
+      "body": [
+        "5437956"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "5855640"
+      ],
+      "body": [
+        "5441068"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x500",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "318386391"
+      ],
+      "body": [
+        "317833306"
+      ],
+      "pages": [
+        "960000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x500",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "318383724"
+      ],
+      "body": [
+        "317830795"
+      ],
+      "pages": [
+        "960000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x500",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "340663631"
+      ],
+      "body": [
+        "340110546"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "x500",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "340660964"
+      ],
+      "body": [
+        "340108035"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "ecdsa100",
+      "case": "ecdsa/packed-simd4-dense-g12",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "113218950",
+        "113218950",
+        "113218950"
+      ],
+      "body": [
+        "108649342",
+        "108649342",
+        "108649342"
+      ],
+      "pages": [
+        "3040000",
+        "3040000",
+        "3040000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "final",
+      "dataset": "ecdsa100",
+      "case": "ecdsa/packed-gwindow12",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "143930513",
+        "143930513",
+        "143930513"
+      ],
+      "body": [
+        "139360905",
+        "139360905",
+        "139360905"
+      ],
+      "pages": [
+        "2400000",
+        "2400000",
+        "2400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "hpke256",
+      "case": "hpke.base.sender.setup.fresh-call.simd128",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "137541279",
+        "137570598",
+        "137570598"
+      ],
+      "body": [
+        "133867324",
+        "133896643",
+        "133896643"
+      ],
+      "pages": [
+        "1120000",
+        "1120000",
+        "1120000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "hpke256",
+      "case": "hpke.base.receiver.setup.fresh-call.simd128",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "133197709",
+        "133227028",
+        "133227028"
+      ],
+      "body": [
+        "129527754",
+        "129557073",
+        "129557073"
+      ],
+      "pages": [
+        "1120000",
+        "1120000",
+        "1120000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "edhash256",
+      "case": "ed25519.verify.strict-fresh.simd128-dense",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "142979685"
+      ],
+      "body": [
+        "142562038"
+      ],
+      "pages": [
+        "2080000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "final",
+      "dataset": "edhash256",
+      "case": "blake3-simd4",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "778314"
+      ],
+      "body": [
+        "357548"
+      ],
+      "pages": [
+        "400000"
+      ]
+    }
+  ],
+  "allOwnedServersClosedExit0": true,
+  "globalTargetLeaseReturned": true,
+  "noMoreBuildsOrMeasurements": true,
+  "currentCompiledVerification": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-runtime-close-verification.json",
+  "compiledVerificationSha256": "002147dcb5c51594f5da383f01d9bc1c1eb0c51bd9085e80d9b806d04974fb0d",
+  "compiledScope": {
+    "rustCargo": 347,
+    "allCompiledInputs": 453,
+    "mismatches": 0,
+    "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "sdkTrackedClean": true
+  },
+  "erasureGate": {
+    "status": "PASS",
+    "kind": "Bounded source/ABI-specific compiled review; no general taint or all-frame-zeroing claim.",
+    "reviews": [
+      {
+        "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/review-r11.md",
+        "sha256": "2050b5ee573a593985200427f21b2eb33383663ea32d118bb687d89554526b51"
+      },
+      {
+        "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/review-wipes-final.json",
+        "sha256": "da48e20d500d2b901bc1624aae40ebea0f6986c6340002bc4ff163bf6b1f3502"
+      },
+      {
+        "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/review-final-detail.json",
+        "sha256": "3228549c671a2d87d0b030e1e3369ff4a98fb8c8c352f003d249a4543d7721d6"
+      }
+    ],
+    "secretGuardRange": [
+      0,
+      2368
+    ],
+    "localZeroVectorStores": 148,
+    "directOutputVectorStores": 20,
+    "publicPeerDecodeTailBytes": 144,
+    "callerZeroStores": 20,
+    "scope": "Caller guards and inverse helpers byte-identical to reviewed versions;144Bremaining frame tail manually traced to public peer input before secret loop."
+  },
+  "corpora": {
+    "schnorr100": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42",
+    "schnorr500": "ad504d7dec8a9609313d874de2fb206080d89caa5f12eb2932fd028106b7e70b",
+    "ecdsa100": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177",
+    "interop500": {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-interop-20261026/generated-corpus.json",
+      "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+    }
+  },
+  "reproducibleSampler": {
+    "path": "/srv/shared/code/newstack/crypto/bench/schnorr-single-calls.mjs",
+    "sha256": "e053ad0cf3603e49974a7182dd603af0ca556c97210d698c13be010a11b611e0"
+  },
+  "scope": "Signatures FULL incoming bytes; X and HPKE staged fresh-call cases. HPKE sender/receiver setup only, first vs steady output retirement explicit. Interop fixture totals separate, full output bytes replayed bothdirections. Whole/body/pageviews overlap. Prior no-primer and unsafe X artifacts remain diagnostics only.",
+  "sourcePublication": "All canonical outputs/10,415 archived sources verified. Current347Rust/Cargo/453compiled inputs still match; only host/docs/evidence updated after publication. SDK/runtime and existing cryptographic formats unchanged. Two test-only interop endpoints were added before baseline capture; baseline/final Wire interface hashes are identical."
+}

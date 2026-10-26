@@ -17,6 +17,7 @@ cdk-rsx-crypto-bench-api = { path = "../api" }
 cdk-rsx-crypto-bench-cases = { path = "../cases" }
 cdk-rsx-crypto-secp256k1 = { path = "../../algo/secp256k1" }
 cdk-rsx-crypto-batch = { path = "../../algo/batch" }
+cdk-rsx-crypto-curves = { path = "../../algo/curves", features = ["wasm-simd128-verify", "x25519-simd128"] }
 cdk-rsx-crypto-symmetric = { path = "../../algo/symmetric" }
 zeroize = { version = "=1.9.1", default-features = false }
 

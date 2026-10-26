@@ -1,0 +1,27 @@
+{
+  "source_commit": "c261ad5f88462df550f409d3b9ffde29f4a54e6d",
+  "parent": "c73f5ba36ca76da96e548beac883ed6195433efc",
+  "candidate": "Three remaining public SIMD point aggregate call boundaries",
+  "status": "native correctness PASS; actual Wasm/IC decision pending",
+  "source_sha256": "05c65009ae6f6f587da7d070b249f1afa416e7314881bb23e0123e65fa1f14f9",
+  "diff": "Exactly inline(always) on PublicSimdPoint4 identity, double and add. No point formula, magnitude bound, exception or scheduler changes.",
+  "motivation": "Matched selected745 emitted bodies retain outlined identity10, double2 and fulladd3 static calls per chain kernel; double returns one aggregate copy, add two plus outlined double. Source boundaries and static sites do not predict dynamic cost.",
+  "emitted_reference": "Root crypto/tmp/r11-20261026/baseline-msm-disassembly.json and msm-{chain-true,chain-false,add,double,identity}.baseline.txt",
+  "native": [
+    {
+      "suite": "batch wasm-msm-simd",
+      "pass": 33,
+      "fail": 0,
+      "log": "crypto/tmp/r11-inline-batch.log",
+      "sha256": "be87f779a9d5e70fac38ec1919dbefa6d28a5d666f62f9597ccb3fb4901a162a"
+    },
+    {
+      "suite": "secp256k1",
+      "pass": 55,
+      "fail": 0,
+      "log": "crypto/tmp/r11-inline-secp.log",
+      "sha256": "d22c4f66cb5424780c31d8a663a33c017abcb597237e98465dac2a7b3232960b"
+    }
+  ],
+  "risk": "Inlining can increase code size/frame; only actual prepared Wasm whole calls with page fees select this candidate."
+}

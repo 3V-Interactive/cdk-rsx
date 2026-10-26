@@ -155,6 +155,14 @@ validation and implicit-rejection behavior.
 - [x] Measure the combined candidates and retain actual IC winners.
 - [x] Review compiled secret paths and qualify fresh N100/N500/error controls.
 
+## Bidirectional interoperability and R11
+
+- [x] Measure actual individual P/R-hinted Schnorr calls at N1 and N100.
+- [x] Implement independent reference producers/checkers and bounded lab endpoints.
+- [x] Run live bidirectional matrix on matched baseline and selected Wasm.
+- [x] Optimize individual verification, aggregate preparation and X field paths.
+- [x] Qualify actual before/after instructions and update preferred choices.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

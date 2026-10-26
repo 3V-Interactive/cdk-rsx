@@ -1,0 +1,42 @@
+{
+  "result": "PASS_NATIVE_PENDING_CALLER_AND_IC",
+  "base": "f6d0b9ae25d4e7949636621399c9f5b791d33e56",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "api": "k256::ProjectivePoint::verify_schnorr_equation_fresh_vartime::<8|12>(&s,&P,&e,&R) -> bool",
+  "sources": {
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "a5f1d2c48c8ccbbc2cea85da94c3a0d8a5474744786ec1d8f9e718b64f7e1f7d",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/public_jacobian.rs": "97725c2035dac9848a26fa8831f64d5c12948bce8430a18cff3a52e867369d98",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single.rs": "98ec06ddaac90c973f29917648cf7c37340b88d9bf1a131934f065a7d3785e9b",
+    "crypto/algo/secp256k1/src/schnorr.rs": "39dcb631a062bac0de69743bee6b19645f4e5769d447fef767e686df06801e6e",
+    "crypto/algo/secp256k1/src/schnorr/equation_tests.rs": "cf2479b368cc56938291cd9ec44e4213a9f133ccefb822e5dae79449a71782c2"
+  },
+  "native": {
+    "batch": 32,
+    "secp": 58,
+    "official_bip340_vectors": 19,
+    "unrelated_fresh_signers": 100,
+    "message_lengths": [
+      0,
+      1,
+      31,
+      32,
+      33,
+      63,
+      64,
+      65,
+      127,
+      128,
+      129,
+      256
+    ],
+    "target_mib": 33,
+    "log": "/srv/shared/code/newstack/playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/individual-native-r2.log",
+    "log_sha256": "e61177cdbddc744b983d008cf8e88159a510a0881aa11d546d9a7cc33b3e824d"
+  },
+  "equation": "sG-eP=R, independent per-record; no randomized aggregation or result cache",
+  "validation_contract": "Caller already checked canonical/even/on-curve P/R and original coordinate relation, canonical s, exact full-width standard challenge. Helper rejects identity P/R; s=0/e=0 legal. Both affine target coordinates compared without inversion.",
+  "preparation": "Native Q table constructed within each helper invocation; only existing fixed G constants shared. No mutable global or prior-call key/table cache.",
+  "caller_owner": "crypto_msm; checked Some(R) only, W8 first; P-only old path unchanged",
+  "screen": "Same existing backend0 and input corpus in two immutable artifacts differing only in caller const <8> versus <12>; use N1/N100 individual valid/invalid/mixed/full outputs.",
+  "remaining_gate": "Caller protocol/error/fallback suite plus root actual Wasm and whole/body/page qualification."
+}

@@ -1,0 +1,19 @@
+{
+  "scope": "X-only selected field kernel inlining, guarded PerFour inversion and caller-owned guarded vector-wise ladder output; arithmetic field bodies and Global suffix are unchanged. Shared Ed fields and public acceptance rules remain unchanged.",
+  "baseNewstack": "f6d0b9ae25d4e7949636621399c9f5b791d33e56",
+  "candidateCommits": [
+    "7fe77e42cdfbf85439c401cfc6796a2be6279afd",
+    "8ce53e034547526a51cd929878c4908332e25ec3",
+    "f04f7a512eaaa7c24b7f20d3e30f5a22a6a90f84",
+    "065af1cc2e21a4043cbf495016d9c6ff1f4209e2"
+  ],
+  "compiledSourceHashes": {
+    "src/montgomery/simd128.rs": "560a840d9dedd2031d6c393879e4fc5173e51fea44289b6acae7a42158d019c5",
+    "src/montgomery/simd128/field.rs": "e99ec16fcb54c84fe5fb203cf961e128eef72a4fb6ba57c47f6cc9dacce4c852"
+  },
+  "layer": {
+    "path": "simd128-x25519-r11.patch",
+    "sha256": "38887e81662cabe50d5b2ac6630e36194c5db0c8404f6ef6e1cf6d2024c9b3d9"
+  },
+  "qualification": "Source-composition evidence only; actual target selection and exact artifact scopes belong to crypto/research/benchmarks/2026-10-26-crypto-r11.md."
+}

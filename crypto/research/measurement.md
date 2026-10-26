@@ -116,3 +116,19 @@ parsing. They omit input transport and are labeled accordingly. The complete
 uncached Wire endpoint must separately account for all public-key and hint
 bytes. Compare 33-byte compressed and 65-byte uncompressed SEC1 encodings;
 neither encoding is free to parse.
+
+## Unbatched and compiler-generated scratch
+
+A bulk mean is not a single-call cost. For unbatched verification, send one
+record per physical update, vary the inputs, and retain every whole-call trace.
+Run a preliminary update before timing; record it separately without preparing
+keys. Keep the actual N100 loop measurement as a different scope. The
+[R11 single-call study](benchmarks/2026-10-26-crypto-r11.md) includes both.
+
+Source guards do not prove that compiler-generated temporary copies are wiped.
+Inlining a large `Copy` value may introduce linear-stack staging outside its
+source guard, even with an output parameter. Review exact emitted destinations,
+last writes and guard coverage when optimizing secret buffers. Direct vector
+stores fixed the observed X25519 copies; this is not a general guarantee about
+compiler spills or JIT registers. Keep public decode scratch distinguished from
+secret buffers instead of clearing an entire compiler frame indiscriminately.

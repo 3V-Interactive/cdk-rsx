@@ -1,0 +1,771 @@
+{
+  "scope": "Actual complete IC calls, unchanged contracts; whole/body/page views overlap. HPKE compares first calls and retains all sample statistics. No subtraction, division of bulk timing into an unbatched claim, or inference of unmeasured compositions.",
+  "rows": [
+    {
+      "operation": "Individual P/R-hinted Schnorr, 100 distinct separate updates",
+      "records": 1,
+      "physicalCalls": 100,
+      "scope": "FULL",
+      "before": {
+        "whole": {
+          "samples": 100,
+          "sum": "248894312",
+          "mean": 2488943.12,
+          "min": "2426261",
+          "max": "2549171"
+        },
+        "body": {
+          "samples": 100,
+          "sum": "211939872",
+          "mean": 2119398.72,
+          "min": "2056774",
+          "max": "2179614"
+        },
+        "pages": {
+          "samples": 100,
+          "sum": "48000000",
+          "mean": 480000,
+          "min": "480000",
+          "max": "480000"
+        },
+        "source": "r11-final-separate-single-baseline-20261026"
+      },
+      "after": {
+        "whole": {
+          "samples": 100,
+          "sum": "214780429",
+          "mean": 2147804.29,
+          "min": "2096354",
+          "max": "2180772"
+        },
+        "body": {
+          "samples": 100,
+          "sum": "177831729",
+          "mean": 1778317.29,
+          "min": "1726867",
+          "max": "1811285"
+        },
+        "pages": {
+          "samples": 100,
+          "sum": "48000000",
+          "mean": 480000,
+          "min": "480000",
+          "max": "480000"
+        },
+        "source": "r11-final-separate-single-selected-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 13.706172200512162
+    },
+    {
+      "operation": "Individual P/R-hinted Schnorr, one fixture",
+      "records": 1,
+      "scope": "FULL",
+      "before": {
+        "whole": {
+          "first": 2526014,
+          "mean": 2526014.0,
+          "median": 2526014,
+          "min": 2526014,
+          "max": 2526014,
+          "samples": 3
+        },
+        "body": {
+          "first": 2156457,
+          "mean": 2156457.0,
+          "median": 2156457,
+          "min": 2156457,
+          "max": 2156457,
+          "samples": 3
+        },
+        "pages": {
+          "first": 480000,
+          "mean": 480000.0,
+          "median": 480000,
+          "min": 480000,
+          "max": 480000,
+          "samples": 3
+        },
+        "requestBytes": 198,
+        "source": "r11-baseline-individual1-100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 2161754,
+          "mean": 2161754.0,
+          "median": 2161754,
+          "min": 2161754,
+          "max": 2161754,
+          "samples": 3
+        },
+        "body": {
+          "first": 1792267,
+          "mean": 1792267.0,
+          "median": 1792267,
+          "min": 1792267,
+          "max": 1792267,
+          "samples": 3
+        },
+        "pages": {
+          "first": 480000,
+          "mean": 480000.0,
+          "median": 480000,
+          "min": 480000,
+          "max": 480000,
+          "samples": 3
+        },
+        "requestBytes": 198,
+        "source": "r11-final-individual1-100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 14.42034763069405
+    },
+    {
+      "operation": "Individual P/R-hinted Schnorr, one N100 call",
+      "records": 100,
+      "scope": "FULL",
+      "before": {
+        "whole": {
+          "first": 200069455,
+          "mean": 200069455.0,
+          "median": 200069455,
+          "min": 200069455,
+          "max": 200069455,
+          "samples": 3
+        },
+        "body": {
+          "first": 195852630,
+          "mean": 195852630.0,
+          "median": 195852630,
+          "min": 195852630,
+          "max": 195852630,
+          "samples": 3
+        },
+        "pages": {
+          "first": 960000,
+          "mean": 960000.0,
+          "median": 960000,
+          "min": 960000,
+          "max": 960000,
+          "samples": 3
+        },
+        "requestBytes": 19503,
+        "source": "r11-baseline-individual1-100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 165961312,
+          "mean": 165961312.0,
+          "median": 165961312,
+          "min": 165961312,
+          "max": 165961312,
+          "samples": 3
+        },
+        "body": {
+          "first": 161744487,
+          "mean": 161744487.0,
+          "median": 161744487,
+          "min": 161744487,
+          "max": 161744487,
+          "samples": 3
+        },
+        "pages": {
+          "first": 960000,
+          "mean": 960000.0,
+          "median": 960000,
+          "min": 960000,
+          "max": 960000,
+          "samples": 3
+        },
+        "requestBytes": 19503,
+        "source": "r11-final-individual1-100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 17.048151103325594
+    },
+    {
+      "operation": "Aggregate Schnorr W7 + P/R hints",
+      "records": 100,
+      "scope": "FULL",
+      "before": {
+        "whole": {
+          "first": 58204653,
+          "mean": 58204653.0,
+          "median": 58204653,
+          "min": 58204653,
+          "max": 58204653,
+          "samples": 3
+        },
+        "body": {
+          "first": 53987166,
+          "mean": 53987166.0,
+          "median": 53987166,
+          "min": 53987166,
+          "max": 53987166,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1040000,
+          "mean": 1040000.0,
+          "median": 1040000,
+          "min": 1040000,
+          "max": 1040000,
+          "samples": 3
+        },
+        "requestBytes": 19503,
+        "source": "r11-baseline-schnorr100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 57140008,
+          "mean": 57140008.0,
+          "median": 57140008,
+          "min": 57140008,
+          "max": 57140008,
+          "samples": 3
+        },
+        "body": {
+          "first": 52922521,
+          "mean": 52922521.0,
+          "median": 52922521,
+          "min": 52922521,
+          "max": 52922521,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1040000,
+          "mean": 1040000.0,
+          "median": 1040000,
+          "min": 1040000,
+          "max": 1040000,
+          "samples": 3
+        },
+        "requestBytes": 19503,
+        "source": "r11-final-schnorr100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 1.8291407046099906
+    },
+    {
+      "operation": "Aggregate Schnorr W8 + P/R hints",
+      "records": 100,
+      "scope": "FULL",
+      "before": {
+        "whole": {
+          "first": 59316529,
+          "mean": 59316529.0,
+          "median": 59316529,
+          "min": 59316529,
+          "max": 59316529,
+          "samples": 3
+        },
+        "body": {
+          "first": 55098973,
+          "mean": 55098973.0,
+          "median": 55098973,
+          "min": 55098973,
+          "max": 55098973,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1040000,
+          "mean": 1040000.0,
+          "median": 1040000,
+          "min": 1040000,
+          "max": 1040000,
+          "samples": 3
+        },
+        "requestBytes": 19503,
+        "source": "r11-baseline-schnorr100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 58081105,
+          "mean": 58081105.0,
+          "median": 58081105,
+          "min": 58081105,
+          "max": 58081105,
+          "samples": 3
+        },
+        "body": {
+          "first": 53863549,
+          "mean": 53863549.0,
+          "median": 53863549,
+          "min": 53863549,
+          "max": 53863549,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1040000,
+          "mean": 1040000.0,
+          "median": 1040000,
+          "min": 1040000,
+          "max": 1040000,
+          "samples": 3
+        },
+        "requestBytes": 19503,
+        "source": "r11-final-schnorr100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 2.0827651597752794
+    },
+    {
+      "operation": "Aggregate Schnorr W8 + P/R hints",
+      "records": 500,
+      "scope": "FULL",
+      "before": {
+        "whole": {
+          "first": 220587949,
+          "mean": 220587949.0,
+          "median": 220587949,
+          "min": 220587949,
+          "max": 220587949,
+          "samples": 1
+        },
+        "body": {
+          "first": 202638140,
+          "mean": 202638140.0,
+          "median": 202638140,
+          "min": 202638140,
+          "max": 202638140,
+          "samples": 1
+        },
+        "pages": {
+          "first": 2160000,
+          "mean": 2160000.0,
+          "median": 2160000,
+          "min": 2160000,
+          "max": 2160000,
+          "samples": 1
+        },
+        "requestBytes": 97504,
+        "source": "r11-baseline-schnorr500-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 218016599,
+          "mean": 218016599.0,
+          "median": 218016599,
+          "min": 218016599,
+          "max": 218016599,
+          "samples": 1
+        },
+        "body": {
+          "first": 200066790,
+          "mean": 200066790.0,
+          "median": 200066790,
+          "min": 200066790,
+          "max": 200066790,
+          "samples": 1
+        },
+        "pages": {
+          "first": 2160000,
+          "mean": 2160000.0,
+          "median": 2160000,
+          "min": 2160000,
+          "max": 2160000,
+          "samples": 1
+        },
+        "requestBytes": 97504,
+        "source": "r11-final-schnorr500-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 1.1656801795641156
+    },
+    {
+      "operation": "X25519 independent Global",
+      "records": 100,
+      "scope": "STAGED",
+      "before": {
+        "whole": {
+          "first": 68061599,
+          "mean": 68061599.0,
+          "median": 68061599,
+          "min": 68061599,
+          "max": 68061599,
+          "samples": 3
+        },
+        "body": {
+          "first": 67635459,
+          "mean": 67635459.0,
+          "median": 67635459,
+          "min": 67635459,
+          "max": 67635459,
+          "samples": 3
+        },
+        "pages": {
+          "first": 480000,
+          "mean": 480000.0,
+          "median": 480000,
+          "min": 480000,
+          "max": 480000,
+          "samples": 3
+        },
+        "source": "r11-baseline-x100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 64098112,
+          "mean": 64098112.0,
+          "median": 64098112,
+          "min": 64098112,
+          "max": 64098112,
+          "samples": 3
+        },
+        "body": {
+          "first": 63671972,
+          "mean": 63671972.0,
+          "median": 63671972,
+          "min": 63671972,
+          "max": 63671972,
+          "samples": 3
+        },
+        "pages": {
+          "first": 480000,
+          "mean": 480000.0,
+          "median": 480000,
+          "min": 480000,
+          "max": 480000,
+          "samples": 3
+        },
+        "source": "r11-final-x100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 5.8233821394645755
+    },
+    {
+      "operation": "X25519 one-local Global",
+      "records": 100,
+      "scope": "STAGED",
+      "before": {
+        "whole": {
+          "first": 68060982,
+          "mean": 68060982.0,
+          "median": 68060982,
+          "min": 68060982,
+          "max": 68060982,
+          "samples": 3
+        },
+        "body": {
+          "first": 67634948,
+          "mean": 67634948.0,
+          "median": 67634948,
+          "min": 67634948,
+          "max": 67634948,
+          "samples": 3
+        },
+        "pages": {
+          "first": 480000,
+          "mean": 480000.0,
+          "median": 480000,
+          "min": 480000,
+          "max": 480000,
+          "samples": 3
+        },
+        "source": "r11-baseline-x100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 64097495,
+          "mean": 64097495.0,
+          "median": 64097495,
+          "min": 64097495,
+          "max": 64097495,
+          "samples": 3
+        },
+        "body": {
+          "first": 63671461,
+          "mean": 63671461.0,
+          "median": 63671461,
+          "min": 63671461,
+          "max": 63671461,
+          "samples": 3
+        },
+        "pages": {
+          "first": 480000,
+          "mean": 480000.0,
+          "median": 480000,
+          "min": 480000,
+          "max": 480000,
+          "samples": 3
+        },
+        "source": "r11-final-x100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 5.8234349307507784
+    },
+    {
+      "operation": "X25519 independent PerFour",
+      "records": 100,
+      "scope": "STAGED",
+      "before": {
+        "whole": {
+          "first": 74936123,
+          "mean": 74936123.0,
+          "median": 74936123,
+          "min": 74936123,
+          "max": 74936123,
+          "samples": 1
+        },
+        "body": {
+          "first": 74509983,
+          "mean": 74509983.0,
+          "median": 74509983,
+          "min": 74509983,
+          "max": 74509983,
+          "samples": 1
+        },
+        "pages": {
+          "first": 400000,
+          "mean": 400000.0,
+          "median": 400000,
+          "min": 400000,
+          "max": 400000,
+          "samples": 1
+        },
+        "source": "r11-baseline-perfour100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 68448986,
+          "mean": 68448986.0,
+          "median": 68448986,
+          "min": 68448986,
+          "max": 68448986,
+          "samples": 3
+        },
+        "body": {
+          "first": 68022846,
+          "mean": 68022846.0,
+          "median": 68022846,
+          "min": 68022846,
+          "max": 68022846,
+          "samples": 3
+        },
+        "pages": {
+          "first": 400000,
+          "mean": 400000.0,
+          "median": 400000,
+          "min": 400000,
+          "max": 400000,
+          "samples": 3
+        },
+        "source": "r11-final-x100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 8.656889014661193
+    },
+    {
+      "operation": "X25519 one-local PerFour",
+      "records": 100,
+      "scope": "STAGED",
+      "before": {
+        "whole": {
+          "first": 74935506,
+          "mean": 74935506.0,
+          "median": 74935506,
+          "min": 74935506,
+          "max": 74935506,
+          "samples": 1
+        },
+        "body": {
+          "first": 74509472,
+          "mean": 74509472.0,
+          "median": 74509472,
+          "min": 74509472,
+          "max": 74509472,
+          "samples": 1
+        },
+        "pages": {
+          "first": 400000,
+          "mean": 400000.0,
+          "median": 400000,
+          "min": 400000,
+          "max": 400000,
+          "samples": 1
+        },
+        "source": "r11-baseline-perfour100-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 68448369,
+          "mean": 68448369.0,
+          "median": 68448369,
+          "min": 68448369,
+          "max": 68448369,
+          "samples": 3
+        },
+        "body": {
+          "first": 68022335,
+          "mean": 68022335.0,
+          "median": 68022335,
+          "min": 68022335,
+          "max": 68022335,
+          "samples": 3
+        },
+        "pages": {
+          "first": 400000,
+          "mean": 400000.0,
+          "median": 400000,
+          "min": 400000,
+          "max": 400000,
+          "samples": 3
+        },
+        "source": "r11-final-x100-20261026"
+      },
+      "comparisonMetric": "mean",
+      "reductionPercent": 8.65696029329541
+    },
+    {
+      "operation": "HPKE sender setup",
+      "records": 100,
+      "scope": "STAGED",
+      "before": {
+        "whole": {
+          "first": 141504766,
+          "mean": 141524312.0,
+          "median": 141534085,
+          "min": 141504766,
+          "max": 141534085,
+          "samples": 3
+        },
+        "body": {
+          "first": 137830811,
+          "mean": 137850357.0,
+          "median": 137860130,
+          "min": 137830811,
+          "max": 137860130,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1120000,
+          "mean": 1120000.0,
+          "median": 1120000,
+          "min": 1120000,
+          "max": 1120000,
+          "samples": 3
+        },
+        "source": "r11-baseline-hpke256-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 137541279,
+          "mean": 137560825.0,
+          "median": 137570598,
+          "min": 137541279,
+          "max": 137570598,
+          "samples": 3
+        },
+        "body": {
+          "first": 133867324,
+          "mean": 133886870.0,
+          "median": 133896643,
+          "min": 133867324,
+          "max": 133896643,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1120000,
+          "mean": 1120000.0,
+          "median": 1120000,
+          "min": 1120000,
+          "max": 1120000,
+          "samples": 3
+        },
+        "source": "r11-final-hpke256-20261026"
+      },
+      "comparisonMetric": "first",
+      "reductionPercent": 2.8009565416333753
+    },
+    {
+      "operation": "HPKE receiver setup",
+      "records": 100,
+      "scope": "STAGED",
+      "before": {
+        "whole": {
+          "first": 137161196,
+          "mean": 137180742.0,
+          "median": 137190515,
+          "min": 137161196,
+          "max": 137190515,
+          "samples": 3
+        },
+        "body": {
+          "first": 133491241,
+          "mean": 133510787.0,
+          "median": 133520560,
+          "min": 133491241,
+          "max": 133520560,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1120000,
+          "mean": 1120000.0,
+          "median": 1120000,
+          "min": 1120000,
+          "max": 1120000,
+          "samples": 3
+        },
+        "source": "r11-baseline-hpke256-20261026"
+      },
+      "after": {
+        "whole": {
+          "first": 133197709,
+          "mean": 133217255.0,
+          "median": 133227028,
+          "min": 133197709,
+          "max": 133227028,
+          "samples": 3
+        },
+        "body": {
+          "first": 129527754,
+          "mean": 129547300.0,
+          "median": 129557073,
+          "min": 129527754,
+          "max": 129557073,
+          "samples": 3
+        },
+        "pages": {
+          "first": 1120000,
+          "mean": 1120000.0,
+          "median": 1120000,
+          "min": 1120000,
+          "max": 1120000,
+          "samples": 3
+        },
+        "source": "r11-final-hpke256-20261026"
+      },
+      "comparisonMetric": "first",
+      "reductionPercent": 2.8896561969319663
+    }
+  ],
+  "selectedWasm": "b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3",
+  "baselineWasm": "ebf6d34aa79eca8f9b0de9f2c12d6f90939033c70efe5a2b8a1104372eb0848b",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "regressionControls": [
+    {
+      "case": "packed-simd4-dense-g12",
+      "beforeWhole": 113218950,
+      "afterWhole": 113218950,
+      "status": "UNCHANGED"
+    },
+    {
+      "case": "packed-gwindow12",
+      "beforeWhole": 143930513,
+      "afterWhole": 143930513,
+      "status": "UNCHANGED"
+    },
+    {
+      "case": "ed25519.verify.strict-fresh.simd128-dense",
+      "beforeWhole": 142979685,
+      "afterWhole": 142979685,
+      "status": "UNCHANGED"
+    },
+    {
+      "case": "blake3-simd4",
+      "beforeWhole": 778314,
+      "afterWhole": 778314,
+      "status": "UNCHANGED"
+    }
+  ]
+}

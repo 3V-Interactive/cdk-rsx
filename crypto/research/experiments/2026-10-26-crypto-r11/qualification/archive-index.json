@@ -1,0 +1,171 @@
+{
+  "status": "PASS",
+  "scope": "Compact R11 coordinator handoff/audits/receipts/scripts; raw immutable artifact/result paths referenced from these files remain authoritative and unchanged.",
+  "files": [
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/handoff.json",
+      "bytes": 23447,
+      "sha256": "ed2c6fe24ec065812fd9fff2cdbfc1c8911fe14f77355c21d09be4badb032def"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/qualification.json",
+      "bytes": 332869,
+      "sha256": "5be0e374fa0ab396e28502f8d624b71cc8ed94b8406e3136c50bcd822edbcaaa"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/comparison.json",
+      "bytes": 49133,
+      "sha256": "3daa63d024534dd69a3b37ca9614e7da8dad84e3b0abb31f6f42295ecbb446f1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/summary.csv",
+      "bytes": 15500,
+      "sha256": "84a3010870bc3a400642d6a0d3f6298d3186e250999167c70f0e5b48c2f79eb3"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/comparison.csv",
+      "bytes": 18172,
+      "sha256": "b6ded2f0afee2285c848c4a60db832d3a686060fead2e3b00c273ee60ea05f5d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/single-call-summary.csv",
+      "bytes": 422,
+      "sha256": "f9199a8c285c7899c82085c36783caaaea811a9722c76ba5ec55c8cc2bb16f1d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/all-calls.csv",
+      "bytes": 161218,
+      "sha256": "f38b4d3fd8d424aa80793822a8cf6d52e246f126ac95afc9a369797d73646835"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/interop-calls.csv",
+      "bytes": 72454,
+      "sha256": "83066654d709d1f29eff8ac7862cdf8aae0d9d95f6e6291d7559741d3caeb7c3"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/all-traces.csv",
+      "bytes": 249463,
+      "sha256": "039a80cc3af2ad76d54c89758fa17d4512352aa1fb178361ada177f003a829bb"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-build.json",
+      "bytes": 6446,
+      "sha256": "5ac45e46e1c8d349d31387acb71a77b99d8659c9380bef0bebe663eac882b237"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-source-verification.json",
+      "bytes": 96421,
+      "sha256": "0630e93354e94c6b9f523d8d83f4575f57ad39acd9675f3a9db2966be92000e0"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-runtime-close-verification.json",
+      "bytes": 851,
+      "sha256": "002147dcb5c51594f5da383f01d9bc1c1eb0c51bd9085e80d9b806d04974fb0d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/baseline-build.json",
+      "bytes": 4870,
+      "sha256": "fbb4b4a0383a5eaa6e0274cd119ae2c0bb84403143ed19d29cb72638b15ddefe"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/baseline-source-verification.json",
+      "bytes": 95620,
+      "sha256": "1e71c8969d65532b0dd5a851ca54be1812545270671211cfe99be0f05f01cf05"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/baseline-native.json",
+      "bytes": 206,
+      "sha256": "c33f0d1e1b7ee0ebf89fa1629167bfb74ac68ffd6d91a6accd6c0f945a1cfa77"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/baseline-native.log",
+      "bytes": 70839,
+      "sha256": "54d6c70d2d0c83482962f19a507d090e9c5a645c1a7bd5d0aca2fa7309c48869"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/g8-native.json",
+      "bytes": 206,
+      "sha256": "349694c5aefafb528a58e8a49f970e7dbaa3803981809349c339124e6772ce55"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/g8-native.log",
+      "bytes": 71997,
+      "sha256": "ab1f2b145eb44f8f0d82b371881e010ee3d92d11d1949350bba0e564eea39e40"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/fixed-native.json",
+      "bytes": 205,
+      "sha256": "fdb2a5c37b57fd61af4f6823d917fbc6309209596164d224ecdc1d0283d12433"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/fixed-native.log",
+      "bytes": 71727,
+      "sha256": "fc1161906980f7f8699452013ebc64fcc340b5ecccd1a25cc149a93414d2e990"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-plan.json",
+      "bytes": 16797,
+      "sha256": "da6fdd4de23f919a545bdf94aafde0044e08e8ce29930c3a95c960002aabe023"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-processes.json",
+      "bytes": 17415,
+      "sha256": "42f829d5a3ec65d6316b315a44f17c29c0b8ae7a4399505e356eda906ae93223"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/audit-final.mjs",
+      "bytes": 22628,
+      "sha256": "ae42e152b455fea35359525537c4da082180509787fdad106124486a7e0b8ef4"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/audit-baseline.mjs",
+      "bytes": 14790,
+      "sha256": "302977900c6cd87122d2f15665caf5f75796930165c8182b2a8616e3bfc454a7"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/sampler-primer-correction.json",
+      "bytes": 934,
+      "sha256": "fdde2755a73436a88ce978637af36e20374719a7aa640ca94fc62dc90eb83ca7"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/single-schnorr-100-calls.no-primer.mjs",
+      "bytes": 6370,
+      "sha256": "6b682c518b93cf778aae7f88d50ff4ff55ee13c1f28b769ac1530e3a5ec89f1e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/fixed-plan-cancellation.json",
+      "bytes": 1836,
+      "sha256": "78599ec37e00c81801de243d101d5d313c318d789c84edd3b4b949e5ccd5ce51"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-audit-replay-normalization.json",
+      "bytes": 573,
+      "sha256": "d2180e9f1551bd01732b8e568e4322f08a0189abb25d815439f66e99809f60ad"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/tmp/r11-20261026/final-audit-attempt1.log",
+      "bytes": 539,
+      "sha256": "a6f9c05c0bb269c92dc67a92e5019b7339587511b17d08b3982bc7be3bddd24a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/schnorr-single-calls.mjs",
+      "bytes": 7628,
+      "sha256": "e053ad0cf3603e49974a7182dd603af0ca556c97210d698c13be010a11b611e0"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/review-r11.md",
+      "bytes": 15479,
+      "sha256": "2050b5ee573a593985200427f21b2eb33383663ea32d118bb687d89554526b51"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/review-wipes-final.json",
+      "bytes": 24794,
+      "sha256": "da48e20d500d2b901bc1624aae40ebea0f6986c6340002bc4ff163bf6b1f3502"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/review-final-detail.json",
+      "bytes": 21295,
+      "sha256": "3228549c671a2d87d0b030e1e3369ff4a98fb8c8c352f003d249a4543d7721d6"
+    }
+  ]
+}

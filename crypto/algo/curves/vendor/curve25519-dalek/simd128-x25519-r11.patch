@@ -1,0 +1,542 @@
+--- a/src/montgomery/simd128.rs
++++ b/src/montgomery/simd128.rs
+@@ -11,10 +11,10 @@
+ 
+ use crate::backend::serial::wasm_simd128::{
+     field::Fe,
+-    lanes::{pack, V},
++    lanes::{V, pack},
+ };
+ use crate::field::FieldElement;
+-use core::sync::atomic::{compiler_fence, Ordering};
++use core::sync::atomic::{Ordering, compiler_fence};
+ use subtle::ConstantTimeEq;
+ use zeroize::{Zeroize, Zeroizing};
+ 
+@@ -199,34 +199,57 @@
+     }
+ }
+ 
++// Fixed public exponents, alternating caller-owned output and one guarded
++// temporary. Even powers require only one final field copy, never one per
++// square. Inputs/output are distinct borrows; all temporary state is erased.
+ #[inline]
+-fn square_n(mut x: Fe, n: usize) -> Fe {
+-    for _ in 0..n {
+-        x = x.square();
+-    }
+-    x
+-}
+-
+-fn invert(x: &Fe) -> Fe {
+-    // Exactly Dalek field.rs pow22501 + invert, with four independent lanes.
+-    // The exponent is p-2, so zero maps to zero without a conditional branch.
+-    let mut t = SecretFields([Fe::zero(); 10]);
+-    t.0[0] = x.square();
+-    t.0[1] = t.0[0].square().square();
+-    t.0[2] = x.mul(&t.0[1]);
+-    t.0[3] = t.0[0].mul(&t.0[2]);
+-    t.0[4] = t.0[2].mul(&t.0[3].square());
+-    t.0[5] = square_n(t.0[4], 5).mul(&t.0[4]);
+-    t.0[6] = square_n(t.0[5], 10).mul(&t.0[5]);
+-    t.0[7] = square_n(t.0[6], 20).mul(&t.0[6]);
+-    t.0[8] = square_n(t.0[7], 10).mul(&t.0[5]);
+-    t.0[9] = square_n(t.0[8], 50).mul(&t.0[8]);
+-    t.0[7] = square_n(t.0[9], 100).mul(&t.0[9]);
+-    t.0[8] = square_n(t.0[7], 50).mul(&t.0[8]);
+-    square_n(t.0[8], 5).mul(&t.0[3])
+-}
+-
+-fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
++fn square_n_into<const N: usize>(out: &mut Fe, input: &Fe) {
++    debug_assert!(N > 0);
++    square_into(out, input);
++    let mut temporary = SecretFields([Fe::zero()]);
++    for _ in 0..(N - 1) / 2 {
++        square_into(&mut temporary.0[0], out);
++        square_into(out, &temporary.0[0]);
++    }
++    if N % 2 == 0 {
++        square_into(&mut temporary.0[0], out);
++        *out = temporary.0[0];
++    }
++}
++
++fn invert_into(out: &mut Fe, x: &Fe) {
++    // The same Dalek p-2 addition chain:254 squares and11 multiplies.
++    // Selected X-only kernels retain the closed R bound after every result.
++    // All exponents are positive, so inversion of zero remains zero.
++    let mut t = SecretFields([Fe::zero(); 11]);
++    let [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, w] = &mut t.0;
++    square_into(t0, x);
++    square_n_into::<2>(t1, t0);
++    mul_into(t2, x, t1);
++    mul_into(t3, t0, t2);
++    square_into(w, t3);
++    mul_into(t4, t2, w);
++    square_n_into::<5>(w, t4);
++    mul_into(t5, w, t4);
++    square_n_into::<10>(w, t5);
++    mul_into(t6, w, t5);
++    square_n_into::<20>(w, t6);
++    mul_into(t7, w, t6);
++    square_n_into::<10>(w, t7);
++    mul_into(t8, w, t5);
++    square_n_into::<50>(w, t8);
++    mul_into(t9, w, t8);
++    square_n_into::<100>(w, t9);
++    mul_into(t7, w, t9);
++    square_n_into::<50>(w, t7);
++    mul_into(t6, w, t8);
++    square_n_into::<5>(w, t6);
++    mul_into(out, w, t3);
++}
++
++// The caller constructs guarded output storage before entering the ladder.
++// Write it before local guards drop, avoiding an aggregate return staging area.
++fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4], output: &mut [Fe; 2]) {
+     for bytes in scalar.iter_mut() {
+         bytes[0] &= 248;
+         bytes[31] &= 127;
+@@ -313,7 +336,12 @@
+         add_into(a, aa, d);
+         mul_into(z2, e, a);
+     }
+-    (*x2, *z2)
++    // Copy vectors directly: aggregate Fe Copy can introduce an unguarded
++    // compiler staging buffer even though the destination is caller-guarded.
++    for i in 0..10 {
++        output[0].0[i] = x2.0[i];
++        output[1].0[i] = z2.0[i];
++    }
+ }
+ 
+ fn output(group: usize, x: &Fe, z_inverse: &Fe, output: &mut [[u8; 32]], valid: &mut [bool]) {
+@@ -350,27 +378,18 @@
+     for group in 0..len.div_ceil(4) {
+         let mut k = Zeroizing::new(core::array::from_fn(|lane| {
+             let i = group * 4 + lane;
+-            if i < len {
+-                scalar(i)
+-            } else {
+-                [0u8; 32]
+-            }
++            if i < len { scalar(i) } else { [0u8; 32] }
+         }));
+         let u = core::array::from_fn(|lane| {
+             let i = group * 4 + lane;
+-            if i < len {
+-                public[i]
+-            } else {
+-                [9u8; 32]
+-            }
++            if i < len { public[i] } else { [9u8; 32] }
+         });
+-        let projective = SecretFields({
+-            let (x, z) = ladder(&mut k, u);
+-            [x, z]
+-        });
++        let mut projective = SecretFields([Fe::zero(); 2]);
++        ladder(&mut k, u, &mut projective.0);
+         match inversion {
+             Inversion::PerFour => {
+-                let zi = SecretFields([invert(&projective.0[1])]);
++                let mut zi = SecretFields([Fe::zero()]);
++                invert_into(&mut zi.0[0], &projective.0[1]);
+                 output(group, &projective.0[0], &zi.0[0], output_bytes, valid);
+             }
+             Inversion::Global => {
+@@ -474,7 +493,9 @@
+     fn vector_inverse_and_a24_match_scalar() {
+         let x = [0u8, 1, 19, 255].map(|b| FieldElement::from_bytes(&[b; 32]));
+         let f = Fe::from_fields(x.each_ref());
+-        let inv = invert(&f).fields();
++        let mut inverse = Fe::zero();
++        invert_into(&mut inverse, &f);
++        let inv = inverse.fields();
+         let mut scaled = Fe::zero();
+         a24_into(&mut scaled, &f);
+         let scaled = scaled.fields();
+--- a/src/montgomery/simd128/field.rs
++++ b/src/montgomery/simd128/field.rs
+@@ -86,9 +86,27 @@
+         )
+     }
+ }
+-#[inline]
+-#[cfg_attr(
+-    any(target_arch = "wasm32", target_arch = "wasm64"),
++// Inline through guarded ladder state when SIMD is globally available. Keep
++// the explicit target-feature entry for opt-in builds without that flag.
++#[cfg_attr(
++    all(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature = "simd128"
++    ),
++    inline(always)
++)]
++#[cfg_attr(
++    not(all(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature = "simd128"
++    )),
++    inline
++)]
++#[cfg_attr(
++    all(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        not(target_feature = "simd128")
++    ),
+     target_feature(enable = "simd128")
+ )]
+ pub(super) fn mul_into(out: &mut Fe, a: &Fe, b: &Fe) {
+@@ -234,9 +252,27 @@
+     let z0 = wadd(a0, wscale(b4, 38));
+     reduce_into(out, [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
+ }
+-#[inline]
+-#[cfg_attr(
+-    any(target_arch = "wasm32", target_arch = "wasm64"),
++// Inline through guarded ladder state when SIMD is globally available. Keep
++// the explicit target-feature entry for opt-in builds without that flag.
++#[cfg_attr(
++    all(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature = "simd128"
++    ),
++    inline(always)
++)]
++#[cfg_attr(
++    not(all(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature = "simd128"
++    )),
++    inline
++)]
++#[cfg_attr(
++    all(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        not(target_feature = "simd128")
++    ),
+     target_feature(enable = "simd128")
+ )]
+ pub(super) fn square_into(out: &mut Fe, a: &Fe) {
+--- a/tools/x25519-field/a24-proof.py
++++ b/tools/x25519-field/a24-proof.py
+@@ -1,8 +1,9 @@
+ #!/usr/bin/env python3
+ """Check actual bounded-u32 a24 source with intervals and Python bigint oracle."""
+-import ast,hashlib,json,random,re
++import argparse,ast,hashlib,json,random,re
+ from pathlib import Path
+ import importlib.util
++args_parser=argparse.ArgumentParser();args_parser.add_argument('--out',type=Path);args=args_parser.parse_args()
+ ROOT=Path(__file__).resolve().parents[2]
+ p=Path(__file__).with_name('probe.py');sp=importlib.util.spec_from_file_location('p',p);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+ text=m.FIELD.read_text();body=re.sub(r'//[^\n]*','',m.body(text,'a24_into'))
+@@ -58,5 +59,5 @@
+  out=op(x);assert all(v<=b for v,b in zip(out,m.R))
+  assert m.integer(out)%m.P == m.integer(x)*121665%m.P
+ report={'source_sha256':hashlib.sha256(m.FIELD.read_bytes()).hexdigest(),'source_body_sha256':hashlib.sha256(m.pure(body).encode()).hexdigest(),'input_upper_bounds':m.INPUT,'output_upper_bounds':[v.hi for v in bounds],'maxima':MAX,'checked_bigint_cases':len(cases),'per_limb_quotient_remainder_identity':True,'top_fold_modulus_identity':True,'constant_time_scope':'source fixed schedule; actual emitted code pending root'}
+-Path(__file__).with_name('r10-a24-proof.json').write_text(json.dumps(report,indent=2)+'\n')
++if args.out: args.out.write_text(json.dumps(report,indent=2)+'\n')
+ print(json.dumps(report,indent=2))
+--- /dev/null
++++ b/tools/x25519-field/r11/README.md
+@@ -0,0 +1,60 @@
++# R11 X-only candidates
++
++Base f6d0b9ae25d4e7949636621399c9f5b791d33e56. No shared field/lanes,
++public API, SDK, manifest or runtime changes. No speed claim before actual IC.
++
++Candidate 1 gives X-only mul_into/square_into inline(always) when Wasm SIMD128
++is already globally enabled. Without the global flag, their existing per-function
++target_feature entry and normal inline hint remain. Native attributes retain
++the existing normal inline hint. All arithmetic bodies are byte-equivalent after
++comment/format normalization; the source receipt pins each body and whole file.
++
++The qualified R10 artifact globally enabled SIMD128 but outlined both kernels.
++The candidate attempts to retain intermediate values across kernel boundaries;
++Wasm code size, frame/spills, explicit guarded erasure and actual complete-call
++cost still need inspection. Always-inlining is not itself proof of a saving.
++Native correctness uses serial32, overflow/debug assertions, direct u128 field
++and Python bigint/bound checks, RFC7748/1000 iterations, C408, N100/N500/tails,
++RFC9180 and fresh upstream HPKE. All38 tests pass. The a24 proof command now
++prints by default and writes only to an explicit --out, preserving frozen receipts.
++
++Candidate 2 reuses selected output-parameter multiplication/squaring in the
++PerFour inverse. It keeps the same positive p−2 addition chain (254 squares,
++11 multiplies). Repeated squaring alternates output and a guarded field,
++requiring at most one result copy per fixed power instead of returning a new
++Fe on every iteration. The chain uses11 guarded fields; the power helper uses
++one guarded temporary; the caller guards its inverse output. Every owned
++buffer is explicitly erased. This does not promise register/spill erasure.
++
++The source exponent checker verifies every source instruction and power count,
++exact final exponent, output/input borrow separation and fixed helper shape.
++The selected field's existing closed R envelope applies after every operation.
++Zero remains zero because all powers are positive. The same38 native tests
++pass, including full PerFour/Global C408, RFC1000, N100/N500, mixed-zero/tails
++and HPKE. Ladder/output/transition arithmetic and the entire global branch
++suffix are mechanically unchanged from candidate1. No API selector was added.
++
++`invert-proof.py` reproduces the chain receipt; `inversion-receipt.json` pins
++source and native results. This candidate changes full PerFour calls; Global
++still uses its existing scalar final inverse. Its actual PerFour whole-call
++cost, code size, frame/temporary spills, wipe stores and codegen remain gates
++for root's canonical artifact; native timings do not establish a gain.
++
++The compiled G8 inlining artifact exposed a320-byte return staging area outside
++the ladder's old wiped frame region. The focused follow-up makes ladder return
++unit and accept &mut[Fe;2] output. Its caller constructs SecretFields([zero;2])
++before the call; final x2/z2 assignments occur before local guard drops. This
++removes the Rust aggregate-return staging requirement without clearing bytes
++outside an owned object. Arithmetic/clamping/masks/rounds and inversion are
++mechanically unchanged, and all38 native tests pass. The source receipt records
++the before artifact/body/frame and bounds; root must verify actual new emitted
++stores/copies/frame and both local/caller guard wipes before qualification.
++
++The first rebuilt output-parameter version still staged each whole Fe Copy in
++an unwiped160-byte buffer. A narrower follow-up replaces exactly those two
++assignments with10 fixed interleaved vector stores per output. It does not
++write beyond any Rust object or alter arithmetic, control/masks, caller guard
++construction or inversion. The source-equivalence receipt pins the failed
++faa64083 artifact and confirms the isolated change; all38 tests pass in a new
++64MiB private target. Actual compiled scratch elimination/wipe coverage remains
++a root gate, recorded in `ladder-vector-output-receipt.json`.
+--- /dev/null
++++ b/tools/x25519-field/r11/inline-receipt.json
+@@ -0,0 +1,24 @@
++{
++  "base": "f6d0b9ae25d4e7949636621399c9f5b791d33e56",
++  "field_sha256": "e99ec16fcb54c84fe5fb203cf961e128eef72a4fb6ba57c47f6cc9dacce4c852",
++  "arithmetic_body_sha256_unchanged": {
++    "carry": "69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f",
++    "reduce_into": "c7fd20354091dfb5d59151c2bf6a16e5b451d2e2a56f8a66bd6891f09775ab76",
++    "wsub": "f51f311d31e5047ff26b06abece429fa549f6b8c937e9213857480903b36a41b",
++    "wscale": "fbfdfbccb89ea47f328d20606f28cd8afb4b0ab305afd016537e7ea64fab1b86",
++    "mul_into": "9d635b7e524fb31d47dce2c0caf8169f21a8b1fb0b777180408df11a10c1266d",
++    "square_into": "72dbfbb16ff0d71fecc8f60e10900c0093e2e27ab13c4a9f36034615d39c0d17",
++    "add_into": "f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6",
++    "a24_into": "8dc1e5b8afa6785fc7d34c96ec64444b25a58148b85fd2581e7a839f5aa8081a",
++    "shl": "d172dd708566465aa16bddf59569e2db8acc0f58ad04493ff952cbb6db3834a0",
++    "shr": "d2b7acbf1c6d2ace8df13c5080496448d950c7cfaaaf2e57d0754be2359a249b",
++    "and": "451a45e5b51284f9533b8c5f6cab8f00211bb6646d46dc50f66262345a69fbff",
++    "carry_narrow": "61be80b1b383b40da89b0b3d29c5800deb8fa0f73fef88f5f07adf35c0b3a212",
++    "sub_into": "db546ec2e88af694fc49101c6c528beb79fb0ffe3ed9608236dffa436a8cb95e"
++  },
++  "native_passed": 38,
++  "native_failed": 0,
++  "native_log_sha256": "acd0b428981472533f4e47451d93ab38a91f0ee1a8e6b7bee54bed961eb0e92b",
++  "private_target_mib": 64,
++  "actual_wasm_cost": "pending root; native does not establish inlining on Wasm"
++}
+--- /dev/null
++++ b/tools/x25519-field/r11/inversion-proof.json
+@@ -0,0 +1,47 @@
++{
++  "parent_source_sha256": "915483add2d0998b4bfa92d9b6e428c8cba759877b6b2b8b461b32f946fd3a51",
++  "helper_body_sha256": "545fffe5a996dc6a688e6694d9e06d3b5cc7de5176cfcbd5b95244b3ab591ed3",
++  "chain_body_sha256": "8ddc6265b040361ca25a9c9d342f32564ca32da1b21d336be2117df4b806ddf5",
++  "squares": 254,
++  "multiplies": 11,
++  "final_exponent": "57896044618658097711785492504343953926634992332820282019728792003956564819947",
++  "zero_maps_to_zero": true,
++  "fixed_public_power_counts": [
++    2,
++    5,
++    10,
++    20,
++    50,
++    100
++  ],
++  "instructions": [
++    "square_into(t0, x);",
++    "square_n_into::<2>(t1, t0);",
++    "mul_into(t2, x, t1);",
++    "mul_into(t3, t0, t2);",
++    "square_into(w, t3);",
++    "mul_into(t4, t2, w);",
++    "square_n_into::<5>(w, t4);",
++    "mul_into(t5, w, t4);",
++    "square_n_into::<10>(w, t5);",
++    "mul_into(t6, w, t5);",
++    "square_n_into::<20>(w, t6);",
++    "mul_into(t7, w, t6);",
++    "square_n_into::<10>(w, t7);",
++    "mul_into(t8, w, t5);",
++    "square_n_into::<50>(w, t8);",
++    "mul_into(t9, w, t8);",
++    "square_n_into::<100>(w, t9);",
++    "mul_into(t7, w, t9);",
++    "square_n_into::<50>(w, t7);",
++    "mul_into(t6, w, t8);",
++    "square_n_into::<5>(w, t6);",
++    "mul_into(out, w, t3);"
++  ],
++  "guarded_fields": {
++    "chain": 11,
++    "power_temporary": 1,
++    "caller_output": 1
++  },
++  "ct_scope": "fixed positive addition chain and public loop/parity schedule; actual Wasm review pending"
++}
+--- /dev/null
++++ b/tools/x25519-field/r11/inversion-receipt.json
+@@ -0,0 +1,18 @@
++{
++  "first_candidate": "7fe77e42cdfbf85439c401cfc6796a2be6279afd",
++  "parent_source_sha256": "915483add2d0998b4bfa92d9b6e428c8cba759877b6b2b8b461b32f946fd3a51",
++  "unchanged_function_body_sha256": {
++    "ladder": "50a42eb5314615bbe2d0d673e2ff85d420c11f8a77092171ed29a5acf4636627",
++    "output": "52a69f1e744ee333371141b196480818a3d60d5b7e2e702d04124eee7a1d8f02",
++    "agree_independent": "140e0e46586c414cd61c2982a2d9da527acdd8152ce71b87fa254df069a1e5eb",
++    "agree_one_local": "56b59fe3918b03b6d30115a3076398a3850fc7716d4f381c759eea159da1b536",
++    "bit_mask": "0b817027941c82373d7d2bf4c2b0780fae4bc8cdda4f4914b02d8559611a0898",
++    "adjacent_bits": "ca7603526b4a2c51942e52d2bcc4e9a2ed074ac43564f4b2c468c23e093b06b7"
++  },
++  "global_run_suffix_sha256_unchanged": "a2a5850b2564acd2b3c33e70c345bde4758e6b777d780d6f105e98069ed25bce",
++  "native_passed": 38,
++  "native_failed": 0,
++  "native_log_sha256": "d165148a29b2ac2a33e57a8297334a2ce82486258c6b3ff22c0c309ad9e3c022",
++  "private_target_mib": 64,
++  "actual_wasm_cost": "pending root; full PerFour cohort must be measured"
++}
+--- /dev/null
++++ b/tools/x25519-field/r11/invert-proof.py
+@@ -0,0 +1,58 @@
++#!/usr/bin/env python3
++"""Source exponent/schedule check for guarded selected-kernel inversion."""
++import hashlib,json,re
++from pathlib import Path
++ROOT=Path(__file__).resolve().parents[3]
++PARENT=ROOT/'src/montgomery/simd128.rs'
++text=PARENT.read_text()
++def body(name):
++ start=text.index('{',text.index('fn '+name))+1
++ end,depth=start,1
++ while depth:
++  depth+=(text[end]=='{')-(text[end]=='}');end+=1
++ return text[start:end-1]
++def normalize(x):return re.sub(r',(?=[)\]])','',re.sub(r'\s+','',re.sub(r'//[^\n]*','',x)))
++expected='''
++ debug_assert!(N>0);
++ square_into(out,input);
++ let mut temporary=SecretFields([Fe::zero()]);
++ for _ in 0..(N-1)/2 {
++  square_into(&mut temporary.0[0],out);
++  square_into(out,&temporary.0[0]);
++ }
++ if N%2==0 {
++  square_into(&mut temporary.0[0],out);
++  *out=temporary.0[0];
++ }
++'''
++assert normalize(body('square_n_into'))==normalize(expected)
++s=body('invert_into')
++assert 'SecretFields([Fe::zero(); 11])' in s
++registers={'x':1};squares=0;multiplies=0;instructions=[];powers={}
++for line in re.sub(r'//[^\n]*','',s).splitlines():
++ line=line.strip()
++ if line.startswith('square_n_into'):
++  n,dst,src=re.fullmatch(r'square_n_into::<(\d+)>\((\w+), (\w+)\);',line).groups();n=int(n)
++  assert n>0 and 1+2*((n-1)//2)+int(n%2==0)==n
++  assert dst!=src and src in registers
++  registers[dst]=registers[src]*(1<<n);squares+=n;powers[n]=n
++ elif line.startswith('square_into'):
++  dst,src=re.fullmatch(r'square_into\((\w+), (\w+)\);',line).groups()
++  assert dst!=src and src in registers
++  registers[dst]=2*registers[src];squares+=1
++ elif line.startswith('mul_into'):
++  dst,left,right=re.fullmatch(r'mul_into\((\w+), (\w+), (\w+)\);',line).groups()
++  assert dst not in (left,right) and left in registers and right in registers
++  registers[dst]=registers[left]+registers[right];multiplies+=1
++ else:continue
++ instructions.append(line)
++assert squares==254 and multiplies==11
++assert registers['out']==(1<<255)-21
++report={'parent_source_sha256':hashlib.sha256(PARENT.read_bytes()).hexdigest(),
++'helper_body_sha256':hashlib.sha256(normalize(body('square_n_into')).encode()).hexdigest(),
++'chain_body_sha256':hashlib.sha256(normalize(s).encode()).hexdigest(),
++'squares':squares,'multiplies':multiplies,'final_exponent':str(registers['out']),
++'zero_maps_to_zero':True,'fixed_public_power_counts':sorted(powers),'instructions':instructions,
++'guarded_fields':{'chain':11,'power_temporary':1,'caller_output':1},
++'ct_scope':'fixed positive addition chain and public loop/parity schedule; actual Wasm review pending'}
++print(json.dumps(report,indent=2))
+--- /dev/null
++++ b/tools/x25519-field/r11/ladder-output-receipt.json
+@@ -0,0 +1,33 @@
++{
++  "previous_source_commit": "8ce53e034547526a51cd929878c4908332e25ec3",
++  "parent_source_sha256": "5ce3653368b5c88049a23c293de2e787edd76eb5695d79b5186d29746d08ef10",
++  "ladder_changes": "unit-return plus caller-owned guarded output array; final writes before local guard drops",
++  "ladder_arithmetic_prefix_unchanged": true,
++  "run_only_guarded_output_construction_changed": true,
++  "unchanged_function_body_sha256": {
++    "invert_into": "8ddc6265b040361ca25a9c9d342f32564ca32da1b21d336be2117df4b806ddf5",
++    "output": "52a69f1e744ee333371141b196480818a3d60d5b7e2e702d04124eee7a1d8f02",
++    "agree_independent": "140e0e46586c414cd61c2982a2d9da527acdd8152ce71b87fa254df069a1e5eb",
++    "agree_one_local": "56b59fe3918b03b6d30115a3076398a3850fc7716d4f381c759eea159da1b536",
++    "bit_mask": "0b817027941c82373d7d2bf4c2b0780fae4bc8cdda4f4914b02d8559611a0898",
++    "adjacent_bits": "ca7603526b4a2c51942e52d2bcc4e9a2ed074ac43564f4b2c468c23e093b06b7"
++  },
++  "compiled_before": {
++    "artifact": "r11-g8-candidate-20261026",
++    "prepared_sha256": "9b7ef0610882e786c29340a1ddb9b0c8bfdf95faf1e90e7db3f4ca21e97e31fa",
++    "function_index": 1673,
++    "body_sha256": "f4b14c46c05d8ae916ffe4d3696c50f6097d1acdba75aa9f8e654822a97d8994",
++    "frame_bytes": 2688,
++    "unwiped_return_staging": [
++      2368,
++      2688
++    ],
++    "reviewer": "crypto_ed_batch"
++  },
++  "compiled_after": "pending root rebuild and exact emitted stores/copies/wipes review",
++  "native_passed": 38,
++  "native_failed": 0,
++  "native_log_sha256": "1922a866959d26d3eced8ef29e2256cb3a91b19a7cd8c1f575e38c5c7ef2039a",
++  "private_target_mib": 64,
++  "inversion_chain_proof_sha256": "a32554eafeab701d695186f285de0abb1ec7518861c5807efb43cc2b14828805"
++}
+--- /dev/null
++++ b/tools/x25519-field/r11/ladder-vector-output-receipt.json
+@@ -0,0 +1,38 @@
++{
++  "previous_source_commit": "f04f7a512eaaa7c24b7f20d3e30f5a22a6a90f84",
++  "parent_source_sha256": "560a840d9dedd2031d6c393879e4fc5173e51fea44289b6acae7a42158d019c5",
++  "only_runtime_change": "two aggregate Fe copies replaced with fixed ten-iteration interleaved vector stores",
++  "ladder_arithmetic_prefix_unchanged": true,
++  "public_limb_range": [
++    0,
++    10
++  ],
++  "unchanged_function_body_sha256": {
++    "run": "93da779fdb287cf7f6ad985b15988a0104ec9c8801b09def6ce2baf798648ac0",
++    "invert_into": "8ddc6265b040361ca25a9c9d342f32564ca32da1b21d336be2117df4b806ddf5",
++    "output": "52a69f1e744ee333371141b196480818a3d60d5b7e2e702d04124eee7a1d8f02",
++    "agree_independent": "140e0e46586c414cd61c2982a2d9da527acdd8152ce71b87fa254df069a1e5eb",
++    "agree_one_local": "56b59fe3918b03b6d30115a3076398a3850fc7716d4f381c759eea159da1b536",
++    "bit_mask": "0b817027941c82373d7d2bf4c2b0780fae4bc8cdda4f4914b02d8559611a0898",
++    "adjacent_bits": "ca7603526b4a2c51942e52d2bcc4e9a2ed074ac43564f4b2c468c23e093b06b7"
++  },
++  "compiled_before": {
++    "artifact": "r11-fixed-candidate-20261026",
++    "prepared_sha256": "faa640836c1817dcf0ecf89d229160ef457f2189f539adefb98a4c21eb867d8c",
++    "function_index": 1673,
++    "body_sha256": "9b55caf7c94304af903077e4c556750ea6ec4fd1ab7dd400aae78717236e7ef3",
++    "frame_bytes": 2528,
++    "unwiped_fe_copy_staging": [
++      2368,
++      2528
++    ],
++    "reviewer": "crypto_ed_batch"
++  },
++  "compiled_after": "pending root rebuild; must confirm direct vector stores and complete owned guard wiping",
++  "native_passed": 38,
++  "native_failed": 0,
++  "native_log_sha256": "af2a33aeabbd98abe043d895cf6eee1c137bd139c33fe3f6e95905f65a148ff7",
++  "private_target_mib": 64,
++  "target_name": "r11-output-limbs-native",
++  "inversion_chain_proof_sha256": "6896b7cfcd7efe4b12e09f0ebe1d7e6e8bcb87f7a17a64f0b766d0c86ca58016"
++}

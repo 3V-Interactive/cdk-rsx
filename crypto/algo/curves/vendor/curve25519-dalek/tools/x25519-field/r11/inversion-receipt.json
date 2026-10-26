@@ -1,0 +1,18 @@
+{
+  "first_candidate": "7fe77e42cdfbf85439c401cfc6796a2be6279afd",
+  "parent_source_sha256": "915483add2d0998b4bfa92d9b6e428c8cba759877b6b2b8b461b32f946fd3a51",
+  "unchanged_function_body_sha256": {
+    "ladder": "50a42eb5314615bbe2d0d673e2ff85d420c11f8a77092171ed29a5acf4636627",
+    "output": "52a69f1e744ee333371141b196480818a3d60d5b7e2e702d04124eee7a1d8f02",
+    "agree_independent": "140e0e46586c414cd61c2982a2d9da527acdd8152ce71b87fa254df069a1e5eb",
+    "agree_one_local": "56b59fe3918b03b6d30115a3076398a3850fc7716d4f381c759eea159da1b536",
+    "bit_mask": "0b817027941c82373d7d2bf4c2b0780fae4bc8cdda4f4914b02d8559611a0898",
+    "adjacent_bits": "ca7603526b4a2c51942e52d2bcc4e9a2ed074ac43564f4b2c468c23e093b06b7"
+  },
+  "global_run_suffix_sha256_unchanged": "a2a5850b2564acd2b3c33e70c345bde4758e6b777d780d6f105e98069ed25bce",
+  "native_passed": 38,
+  "native_failed": 0,
+  "native_log_sha256": "d165148a29b2ac2a33e57a8297334a2ce82486258c6b3ff22c0c309ad9e3c022",
+  "private_target_mib": 64,
+  "actual_wasm_cost": "pending root; full PerFour cohort must be measured"
+}
