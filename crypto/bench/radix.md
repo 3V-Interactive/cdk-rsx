@@ -43,8 +43,8 @@ The default run records an unmeasured noop update, three identical-population
 filter-only queries, three current-control updates, and three primary trials.
 The control is the unchanged `fresh_verify_schnorr` backend 6 SIMD GLV W7 with the
 same exact 100 accepted records. The screen samples every b8/16/32, t128/160 and
-W5/6/7 cell once. Each cell measures repeated column MSMs, four-column SIMD and
-streamed four-column SIMD proof production, requires byte-identical proofs, and measures one update
+W2 through W8 cell once, for 42 cells. Each cell measures the reference column
+MSMs and default four-column SIMD proof production, requires byte-identical proofs, and measures one update
 for their identical request. It selects the lowest complete update instruction
 count and the cheaper query producer, then takes three fresh trials of that
 selection. Selection is exploratory; the final trials remain separate from the
@@ -80,12 +80,10 @@ The response exposes raw filter/proof/body counters, exact independent check
 counts, original/check term counts, scalar encodings, prepared affines, buckets, proof length and
 caller-owned scratch bytes. Each update allocates its original 201 terms,
 201+m check terms and SIMD scratch inside the call. Query proof storage is
-allocated after the independent filter scratch retires. Both four-column producers
-request four times the ordinary bucket count. The original producer needs up to
-804 scalar/affine slots. The streamed producer shares the original prepared
-affines and packs signed digit bytes: its scalar slots are
-`max(N+m, ceil(4*N*ceil((b+2)/W)/33))`, where `N=2*records+1`. Its affines use
-`N+m` slots. For the screened W5/W6/W7 cases both slot counts equal `N+m`.
+allocated after the independent filter scratch retires. The default four-column
+prover requests four times the reference bucket count and up to 804 scalar/affine
+slots for the accepted 100 records. The library's `prove` uses four-column SIMD;
+`prove_reference_columns` retains the separately measured reference control.
 Reported scratch is the explicit vector backing. It excludes decoded inputs,
 returned records/proof, descriptors, fixed protocol column/challenge/normalization
 arrays, scalar temporaries, compiler frames and allocator metadata; it is not

@@ -175,7 +175,7 @@ pub struct RadixQueryReport {
     pub error: String,
     /// Runs the identical independent filter while omitting proof generation.
     pub filter_only: bool,
-    /// 0: repeated columns; 1: four columns; 2: streamed four-column MSM.
+    /// 0: reference column MSMs; 1: default four-column SIMD prover.
     pub prover_mode: u8,
     pub digit_bits: u8,
     pub challenge_bits: u16,

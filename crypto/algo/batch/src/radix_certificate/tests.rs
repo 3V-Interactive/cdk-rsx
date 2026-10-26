@@ -97,7 +97,7 @@ fn scalar_horner_matches_padded_simd_for_real_columns_identity_and_cancellation(
     let items: Vec<_> = rows.iter().map(|row| row.hinted(true)).collect();
     for b in [8, 16, 32] {
         let params = Params::new(b, 128).unwrap();
-        with_radix(rows.len(), params, false, |workspace| {
+        with_radix(rows.len(), params, true, |workspace| {
             let mut proof = vec![0; params.proof_bytes()];
             prove(&items, params, &mut proof, workspace, window(6)).unwrap();
             let mut columns = vec![Term::ZERO; params.columns()];
@@ -180,22 +180,11 @@ fn all_parameters_match_original_weighted_equation_and_both_provers_across_windo
                 }
                 let mut other = vec![0; proof.len()];
                 assert_eq!(
-                    prove_four_columns(&hinted, params, &mut other, workspace, window(7)),
+                    prove_reference_columns(&hinted, params, &mut other, workspace, window(7)),
                     Ok(())
                 );
                 assert_eq!(proof, other, "b{b}t{t}: four independent SIMD lanes");
                 for w in [5, 6, 7] {
-                    assert_eq!(
-                        prove_four_columns_streamed(
-                            &hinted,
-                            params,
-                            &mut other,
-                            workspace,
-                            window(w)
-                        ),
-                        Ok(())
-                    );
-                    assert_eq!(proof, other, "b{b}t{t} W{w}: streamed SIMD columns");
                     assert_eq!(
                         verify(&hinted, params, &proof, workspace, window(w)),
                         Ok(true)
@@ -212,35 +201,10 @@ fn all_parameters_match_original_weighted_equation_and_both_provers_across_windo
 }
 
 #[test]
-fn streamed_prover_uses_normal_encoding_and_affine_capacity_at_w6() {
-    let rows = cohort(8, 32);
-    let items: Vec<_> = rows.iter().map(|row| row.hinted(true)).collect();
-    for b in [8, 16, 32] {
-        let params = Params::new(b, 160).unwrap();
-        let mut repeated = vec![0; params.proof_bytes()];
-        let mut streamed = repeated.clone();
-        // The normal 128-bucket test backing covers four W6 banks while its
-        // encodings and affine slices are strictly smaller than mode1's 4*N.
-        with_radix(rows.len(), params, false, |workspace| {
-            assert!(workspace.msm.encodings.len() < 4 * (2 * rows.len() + 1));
-            assert!(workspace.msm.affine.len() < 4 * (2 * rows.len() + 1));
-            prove(&items, params, &mut repeated, workspace, window(6)).unwrap();
-            prove_four_columns_streamed(&items, params, &mut streamed, workspace, window(6))
-                .unwrap();
-            assert_eq!(repeated, streamed);
-            assert_eq!(
-                verify(&items, params, &streamed, workspace, window(6)),
-                Ok(true)
-            );
-        });
-    }
-}
-
-#[test]
 fn official_bip340_vectors_preserve_success_and_failure() {
     let params = Params::new(32, 128).unwrap();
     for (i, row) in official().iter().enumerate() {
-        with_radix(1, params, false, |workspace| {
+        with_radix(1, params, true, |workspace| {
             let mut proof = vec![0; params.proof_bytes()];
             match prove(
                 &[row.hinted(true)],
@@ -266,7 +230,7 @@ fn both_checks_are_essential_and_neither_trusts_the_query() {
     let params = Params::new(16, 128).unwrap();
     let mut rows = cohort(3, 32);
     let mut honest = vec![0; params.proof_bytes()];
-    with_radix(rows.len(), params, false, |workspace| {
+    with_radix(rows.len(), params, true, |workspace| {
         let items: Vec<_> = rows.iter().map(|r| r.hinted(true)).collect();
         prove(&items, params, &mut honest, workspace, window(6)).unwrap();
     });
@@ -284,7 +248,7 @@ fn both_checks_are_essential_and_neither_trusts_the_query() {
     let forged = encode_points(params, &points);
     // Delta0=beta*Q, Delta1=-Q preserves Horner exactly. The relation must fail.
     assert_eq!(split_checks(&items, params, &forged), (true, false));
-    with_radix(rows.len(), params, false, |workspace| {
+    with_radix(rows.len(), params, true, |workspace| {
         assert_eq!(
             verify(&items, params, &forged, workspace, window(7)),
             Ok(false)
@@ -294,7 +258,7 @@ fn both_checks_are_essential_and_neither_trusts_the_query() {
     rows[1].message[0] ^= 1;
     let items: Vec<_> = rows.iter().map(|r| r.hinted(true)).collect();
     let mut correct_invalid = vec![0; params.proof_bytes()];
-    with_radix(rows.len(), params, false, |workspace| {
+    with_radix(rows.len(), params, true, |workspace| {
         prove(&items, params, &mut correct_invalid, workspace, window(6)).unwrap();
         assert_eq!(
             verify(&items, params, &correct_invalid, workspace, window(5)),
@@ -532,7 +496,7 @@ fn final_statements_and_columns_are_bound_and_honest_columns_work_at_both_challe
     let rows = cohort(4, 7);
     let mut items: Vec<_> = rows.iter().map(|r| r.hinted(true)).collect();
     let params = Params::new(32, 128).unwrap();
-    with_radix(rows.len(), params, false, |workspace| {
+    with_radix(rows.len(), params, true, |workspace| {
         let mut proof = vec![0; params.proof_bytes()];
         prove(&items, params, &mut proof, workspace, window(6)).unwrap();
         let stronger = Params::new(32, 160).unwrap();
@@ -624,12 +588,13 @@ fn bounds_and_caller_scratch_fail_before_effectful_work() {
                 Err(Error::ProofLength)
             );
             assert_eq!(
-                prove_four_columns(&[item], params, &mut proof, workspace, window(8)),
+                prove(&[item], params, &mut proof, workspace, window(8)),
                 Err(Error::Workspace)
             );
+            prove_reference_columns(&[item], params, &mut proof, workspace, window(5)).unwrap();
             assert_eq!(
-                prove_four_columns_streamed(&[item], params, &mut proof, workspace, window(8)),
-                Err(Error::Workspace)
+                verify(&[item], params, &proof, workspace, window(5)),
+                Ok(true)
             );
             let mut short = RadixWorkspace {
                 terms: &mut workspace.terms[..2],
@@ -672,9 +637,7 @@ fn qualified_distinct_n100_roundtrip_includes_all_201_original_terms() {
         let mut first = vec![0; params.proof_bytes()];
         let mut second = first.clone();
         prove(&items, params, &mut first, workspace, window(6)).unwrap();
-        prove_four_columns(&items, params, &mut second, workspace, window(6)).unwrap();
-        assert_eq!(first, second);
-        prove_four_columns_streamed(&items, params, &mut second, workspace, window(6)).unwrap();
+        prove_reference_columns(&items, params, &mut second, workspace, window(6)).unwrap();
         assert_eq!(first, second);
         for w in [5, 6, 7] {
             assert_eq!(

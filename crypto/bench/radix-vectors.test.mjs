@@ -32,14 +32,14 @@ test('query105 has100 distinct exact baseline records and five well-formed false
 });
 
 test('parameter screen keeps both challenge sizes and exact proof/coefficient sizes', () => {
-  const cells = matrix(); assert.equal(cells.length, 18);
-  assert.equal(new Set(cells.map(cell => JSON.stringify(cell))).size, 18);
+  const cells = matrix(); assert.equal(cells.length, 42);
+  assert.equal(new Set(cells.map(cell => JSON.stringify(cell))).size, 42);
   for (const [b, proofBytes, c] of [[8, 2052, 141], [16, 1026, 148], [32, 513, 163]]) {
     assert.equal(parameters(b, 128, 7).proofBytes, proofBytes);
     assert.equal(parameters(b, 128, 7).coefficientBits, c);
     assert.equal(parameters(b, 160, 7).coefficientBits, c + 32);
   }
-  for (const args of [[4, 128, 7], [8, 64, 7], [8, 128, 8]]) assert.throws(() => parameters(...args));
+  for (const args of [[4, 128, 7], [8, 64, 7], [8, 128, 1], [8, 128, 9]]) assert.throws(() => parameters(...args));
 });
 
 test('reply validation checks all accepted bytes and forbids filter control proof work', () => {
@@ -66,41 +66,36 @@ test('reply validation checks all accepted bytes and forbids filter control proo
   const four = {...reply, prover_mode: 1, workspace_encodings: 804, workspace_affines: 804, workspace_buckets: 256};
   validateQuery(four, prepared.accepted, params, {proverMode: 1});
   assert.throws(() => validateQuery({...four, workspace_encodings: 217}, prepared.accepted, params, {proverMode: 1}));
-  const streamed = {...reply, prover_mode: PROVER_MODES.streamed, workspace_buckets: 256};
-  validateQuery(streamed, prepared.accepted, params, {proverMode: PROVER_MODES.streamed});
-  assert.deepEqual(streamed.proof, four.proof);
-  assert.throws(() => validateQuery({...streamed, workspace_affines: 804}, prepared.accepted, params, {proverMode: 2}));
-  assert.throws(() => validateQuery({...streamed, workspace_encodings: 804}, prepared.accepted, params, {proverMode: 2}));
+  assert.deepEqual(reply.proof, four.proof);
+  assert.throws(() => validateQuery({...four, workspace_affines: 217}, prepared.accepted, params, {proverMode: 1}));
   const update = {...reply, logical_operations: 100, verified: true, certificate_attempts: 1, individual_checks: 0};
   validateUpdate(update, params);
   assert.throws(() => validateUpdate({...update, verified: false}, params));
 });
 
-test('streamed scratch uses compact digit bytes and shared prepared affines for every cell', () => {
-  assert.equal(PROVER_MODES.streamed, 2);
+test('reference and default prover scratch retain exact backing across all42 cells', () => {
+  assert.deepEqual(PROVER_MODES, {columns: 0, 'four-columns': 1});
   for (const params of matrix()) for (const records of [1, 5, 100]) {
     const terms = 2 * records + 1, checks = terms + params.columns;
     const baseline = workspaceShape(params, 0, records), four = workspaceShape(params, 1, records);
-    const streamed = workspaceShape(params, 2, records);
     assert.equal(baseline.encodings, checks); assert.equal(baseline.affines, checks);
     assert.equal(four.encodings, Math.max(checks, 4 * terms)); assert.equal(four.affines, four.encodings);
-    assert.equal(streamed.encodings, Math.max(checks, Math.ceil(4 * terms * Math.ceil((params.digitBits + 2) / params.windowBits) / 33)));
-    assert.equal(streamed.encodings, checks);
-    assert.equal(streamed.affines, checks); assert.equal(streamed.buckets, 4 * baseline.buckets);
+    assert.equal(four.buckets, 4 * baseline.buckets);
+    assert.throws(() => workspaceShape(params, 2, records));
   }
 });
 
 test('query window overrides primary and selected calls while update and matrix windows stay explicit', () => {
   const update = parameters(16, 128, 7);
-  for (const stage of ['primary', 'selected-best']) {
-    const query = queryParameters(update, 6, stage);
-    assert.equal(query.windowBits, 6); assert.equal(update.windowBits, 7);
+  for (const stage of ['primary', 'selected-best']) for (const window of [2, 3, 4, 5, 6, 7, 8]) {
+    const query = queryParameters(update, window, stage);
+    assert.equal(query.windowBits, window); assert.equal(update.windowBits, 7);
     assert.equal(query.digitBits, update.digitBits); assert.equal(query.challengeBits, update.challengeBits);
     assert.equal(query.proofBytes, update.proofBytes);
   }
   assert.deepEqual(queryParameters(update, 6, 'screen'), update);
   assert.deepEqual(queryParameters(update, null, 'primary'), update);
-  assert.throws(() => queryParameters(update, 8, 'primary'));
+  for (const window of [1, 9]) assert.throws(() => queryParameters(update, window, 'primary'));
   assert.throws(() => queryParameters(update, 6, 'missing-stage'));
 });
 

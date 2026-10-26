@@ -15,7 +15,7 @@ import {queryExecution, queryProfile} from './radix-query-profile.mjs';
 import {createProofOracle} from './radix-proof-oracle.mjs';
 import {makeCorpus, validateReply} from './schnorr-wire-vectors.mjs';
 import {parameters, matrix, prepareCorpus, validateQuery, validateUpdate, rejectionCases,
-  PROVER_MODES, QUERY_RECORDS, ACCEPTED_RECORDS} from './radix-vectors.mjs';
+  PROVER_MODES, QUERY_RECORDS, ACCEPTED_RECORDS, WINDOWS} from './radix-vectors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const QUERY = 'fresh_schnorr_radix_query', UPDATE = 'fresh_schnorr_radix_verify';
@@ -30,8 +30,8 @@ export const HELP = `node crypto/bench/radix.mjs --artifact DIR --out NEW_DIR --
   --samples 3            Primary, baseline, filter-only and selected-best sample count
   --primary 16,128,7     Initial digit width, challenge width and update MSM window
   --query-window 6      Optional query window for primary/selected/profile calls; screen keeps its cell window
-  --provers columns,four-columns,streamed  Matched proof producers with identical proof bytes
-  --screen 1            One sample for every b8/16/32,t128/160,W5/6/7 cell; 0 disables screen
+  --provers columns,four-columns  Matched reference/default proof producers with identical proof bytes
+  --screen 1            One sample for every b8/16/32,t128/160,W2..W8 cell; 0 disables screen
   --profiles 1          Matched reference/profile diagnostics for filter/query/update/baseline; 0 disables
   --profile-kinds update  Optional subset; default filter,query,update,baseline
   --symbolize auto|none|PATH
@@ -82,7 +82,7 @@ export function parseProfileKinds(value) {
 
 export function queryParameters(updateParams, queryWindow, stage) {
   assert.ok(['primary', 'selected-best', 'screen'].includes(stage));
-  if (queryWindow != null) assert.ok([5, 6, 7].includes(queryWindow), 'Query window must be 5, 6 or 7');
+  if (queryWindow != null) assert.ok(WINDOWS.includes(queryWindow), 'Query window must be in 2..8');
   return parameters(updateParams.digitBits, updateParams.challengeBits,
     stage === 'screen' ? updateParams.windowBits : queryWindow ?? updateParams.windowBits);
 }

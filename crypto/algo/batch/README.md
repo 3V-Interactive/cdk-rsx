@@ -10,6 +10,16 @@ parameters; it stores no query verdict or prepared key. See the
 [complete query/update benchmark](../../bench/radix.md). This additional proof
 protocol remains experimental and separate from ordinary batch acceptance.
 
+`radix_certificate::prove` uses four independent SIMD column lanes.
+`prove_reference_columns` runs the same columns separately as an experiment
+control; both produce identical canonical bytes for `verify`. With `N` input
+records and `m=params.columns()`, both need `2*N+1` original terms and
+`2*N+1+m` check terms. Verification and the reference prover need that many MSM
+encodings/affines and `B=2^(window_bits-1)` buckets. The default prover also
+requires at least `4*(2*N+1)` encodings/affines and `4*B` buckets. Scratch is
+borrowed and rebuilt per call. Protocol parameters support b=8/16/32 and
+t=128/160; `params.max_batch()` reports the parameter-dependent record bound.
+
 This `no_std`, allocation-free crate provides exact independent BIP340
 verification, weighted aggregate verification and an experimental explicit-R
 ECDSA* control. The aggregate coefficient/API security policy remains under review. Native vector correctness
