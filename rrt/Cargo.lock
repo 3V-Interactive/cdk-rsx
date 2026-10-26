@@ -32,6 +32,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
+name = "arrayvec"
+version = "0.7.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+dependencies = [
+ "zeroize",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -76,6 +85,27 @@ name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+
+[[package]]
+name = "blake2"
+version = "0.10.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "46502ad458c9a52b69d4d4d32775c788b7a1b85e8bc9d482d92250fc0e3f8efe"
+dependencies = [
+ "digest",
+]
+
+[[package]]
+name = "blake3"
+version = "1.8.7"
+dependencies = [
+ "arrayvec",
+ "cc",
+ "cfg-if",
+ "constant_time_eq",
+ "cpufeatures 0.3.1",
+ "zeroize",
+]
 
 [[package]]
 name = "block-buffer"
@@ -135,6 +165,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
+name = "cc"
+version = "1.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "86e055fa6e3e40ad6187ba25b6855eeb635d5271f8e0f0e1e9a5826b8d75bea0"
+dependencies = [
+ "find-msvc-tools",
+ "shlex",
+]
+
+[[package]]
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
@@ -159,8 +199,8 @@ dependencies = [
 name = "cdk-rsx-collections"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-engine-nyxus",
  "cdk-rsx-engine-hylix",
+ "cdk-rsx-engine-nyxus",
  "serde",
  "sha2",
 ]
@@ -177,6 +217,19 @@ name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
 [[package]]
+name = "cdk-rsx-crypto-hash"
+version = "0.1.0"
+dependencies = [
+ "blake2",
+ "blake3",
+ "hkdf",
+ "hmac",
+ "sha2",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
 name = "cdk-rsx-dcid"
 version = "0.1.0"
 dependencies = [
@@ -186,6 +239,44 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "cdk-rsx-engine-hylix"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-engine-hylix-derive",
+ "cdk-rsx-platform",
+ "ic_principal",
+ "sha2",
+]
+
+[[package]]
+name = "cdk-rsx-engine-hylix-derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "cdk-rsx-engine-nyxus"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-engine-nyxus-derive",
+ "cdk-rsx-platform",
+ "ic_principal",
+ "sha2",
+]
+
+[[package]]
+name = "cdk-rsx-engine-nyxus-derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -219,16 +310,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cdk-rsx-engine-nyxus"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx-engine-nyxus-derive",
- "cdk-rsx-platform",
- "ic_principal",
- "sha2",
-]
-
-[[package]]
 name = "cdk-rsx-memory-abi"
 version = "0.1.0"
 dependencies = [
@@ -245,15 +326,6 @@ dependencies = [
  "quote",
  "syn 2.0.119",
  "unicode-ident",
-]
-
-[[package]]
-name = "cdk-rsx-engine-nyxus-derive"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
@@ -285,6 +357,7 @@ dependencies = [
 name = "cdk-rsx-rechain"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "cdk-rsx",
  "cdk-rsx-collections",
  "cdk-rsx-common",
@@ -297,37 +370,17 @@ dependencies = [
  "ic-certification",
  "serde",
  "serde_cbor",
- "sha2",
-]
-
-[[package]]
-name = "cdk-rsx-engine-hylix"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx-platform",
- "cdk-rsx-engine-hylix-derive",
- "ic_principal",
- "sha2",
-]
-
-[[package]]
-name = "cdk-rsx-engine-hylix-derive"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
 name = "cdk-rsx-store"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-executor",
+ "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
+ "cdk-rsx-executor",
  "cdk-rsx-memory-abi",
  "cdk-rsx-platform",
- "cdk-rsx-engine-hylix",
  "cdk-rsx-store-derive",
  "sha2",
 ]
@@ -363,6 +416,7 @@ dependencies = [
 name = "cdk-rsx-takt-generator"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "cdk-rsx-collections",
  "cdk-rsx-common",
  "cdk-rsx-engine-nyxus",
@@ -373,7 +427,6 @@ dependencies = [
  "jsonschema",
  "serde",
  "serde_json",
- "sha2",
  "trybuild",
 ]
 
@@ -434,6 +487,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "constant_time_eq"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b"
+
+[[package]]
 name = "core_detect"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -490,6 +549,7 @@ checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
 dependencies = [
  "block-buffer",
  "crypto-common",
+ "subtle",
 ]
 
 [[package]]
@@ -545,6 +605,12 @@ name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
+
+[[package]]
+name = "find-msvc-tools"
+version = "0.1.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
 name = "fluent-uri"
@@ -651,15 +717,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
+name = "hkdf"
+version = "0.12.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
+dependencies = [
+ "hmac",
+]
+
+[[package]]
+name = "hmac"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
+dependencies = [
+ "digest",
+]
+
+[[package]]
 name = "ic-certification"
 version = "3.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "754e3037360152de7e5f2bd0ccf51db8864b6a03c5a2b4ffc6a65286c0e2ffa7"
 dependencies = [
+ "cdk-rsx-crypto-hash",
  "hex",
  "serde",
  "serde_bytes",
- "sha2",
 ]
 
 [[package]]
@@ -1173,6 +1255,7 @@ dependencies = [
 name = "rrt-fourcans-canister"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "cdk-rsx",
  "cdk-rsx-collections",
  "cdk-rsx-common",
@@ -1184,7 +1267,6 @@ dependencies = [
  "cdk-rsx-takt",
  "cdk-rsx-takt-generator",
  "serde",
- "sha2",
 ]
 
 [[package]]
@@ -1352,6 +1434,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "shlex"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+
+[[package]]
 name = "slotmap"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1408,6 +1496,12 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "subtle"
+version = "2.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "syn"
@@ -1732,6 +1826,12 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "zeroize"
+version = "1.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e13084392c5e4bc371903e2935a5eaeed24905a7511356b883835e18a78f6879"
 
 [[package]]
 name = "zmij"
