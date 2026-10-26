@@ -122,3 +122,49 @@ and run audit path is
 Those original absolute paths are currently absent. The preserved metadata and
 historical build cannot serve as a newly qualified current-source control after
 the workspace relocation or this hash transition.
+
+
+## Baseline publication and shared host repair
+
+Three fresh baseline artifacts were subsequently built from frozen
+`4e732ecdf6f9b62cc5ae868d75f411824bc85d0c`, using the exclusive warm
+`crypto/tmp/target`, pinned SDK `33f54b62` and qualified PocketIC `6a9a75ad`.
+Exact manifests, source closures, patches and launch plans are recorded in
+`rrt/tmp/hash-transition-20261026/before/baseline-context.json`.
+
+- Nyxus RRT Wasm: `acbcfbcc6f75b04bde2397f93918e48d123c3b8e07426276be219f49770cf02e`.
+- Hylix RRts Wasm: `6877df13f85cee362b8a5511b469e90d01c90bba82182fd862fb4acb2bbc7ecb`.
+- HRRT Wasm: `563df117ef34a879313fab59a3defb549ef3bff7d51e333e16370ac2cdff71b1`.
+
+HRRT initially failed its actual Wasm build with fourteen missing
+`reply_with_limits` expansions from the pinned SDK macros. Its baseline is
+therefore explicitly the base plus the approved two-file facade prerequisite,
+patch SHA-256 `bf5e233dea723a89482642044ff897828bb07f353631d51b7fc17263ebea4692`.
+The facade retains owned-Vec encoding, honors macro Limits, delegates ordinary
+reply through DEFAULT_LIMITS and adds no Store machinery. Main carries the same
+bytes. The approved host-only build repair also removes the arbitrary target
+subdirectory assertion so an explicitly leased global target can be reused.
+The first failed build and its original output remain preserved.
+
+Artifact checks verified 740 RRT, 672 RRts and 246 HRRT input/output hashes;
+twenty-five existing host tests passed. These are build and host gates, not
+Heavy16 execution results. No baseline Heavy16 run had started when the Cargo
+lease was returned for the SHA qualification window.
+
+`run-heavy.py` and `audit-heavy.mjs` now share one maintained three-family path.
+`heavy-artifact.mjs` keeps heap and persistent metadata distinct, requires the
+actual ordinary wasm64 command and rejects instrumentation. Full graph/work,
+transport, certification and trace accounting checks are unchanged. Heap Store
+fields must be absent/null; Nyxus/Hylix retain the closed catalog and KEEP gates.
+The selected source root owns the runtime host; the launch tool pins its own
+auditor/helper separately. This permits the immutable old-hash baseline host
+and the BLAKE3 candidate host to be selected independently without rewriting
+frozen files or manufacturing a typed-root contract for heap artifacts.
+
+Audits additionally retain implementation family, the archived verifier's hash
+contract label, source-closure digest, primary wall duration, root/workflow/queue
+latency summaries, complete simulated throughput and post-drain memory. Host
+wall time, simulated IC throughput and finished-entry instructions remain
+separate measures. Three host artifact-boundary tests and classification of all
+three actual baseline manifests pass; actual full-run checks remain pending
+an exclusive benchmark window.

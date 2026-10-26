@@ -54,8 +54,16 @@ def main():
     sdk = source / "cdk-rsx/ver1"
     manifest_path = artifact / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
-    assert manifest["format"] == "rrt-typed-root-artifacts-v1"
-    assert manifest["app"] == "fourcans" and manifest["features"] == []
+    assert manifest["app"] == "fourcans"
+    if manifest["format"] == "rrt-typed-root-artifacts-v1":
+        assert manifest["features"] == []
+        wasm_sha256 = manifest["wasmSha256"]
+    else:
+        assert manifest["format"] == "hrrt-heap-artifacts-v1"
+        assert manifest["implementation"] == "hrrt-ordinary-heap"
+        assert all("--features" not in command and "--page-profile" not in command
+                   for command in manifest["commands"])
+        wasm_sha256 = digest(artifact / "reactor_cell.wasm")
     assert manifest["sourceUnchangedDuringBuild"] is True
     dependencies = host_dependencies(source)
     pinned = {row["path"]: row["sha256"] for row in records(manifest)}
@@ -82,6 +90,9 @@ def main():
     for relative in ("tools/wire-client.mjs", "crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs"):
         pinned[str(sdk / relative)] = digest(sdk / relative)
     pinned[str(Path(__file__).resolve())] = digest(Path(__file__))
+    audit = Path(__file__).with_name("audit-heavy.mjs").resolve()
+    for path in (audit, audit.with_name("heavy-artifact.mjs")):
+        pinned[str(path)] = digest(path)
     runner = source / "rrt/bench/fourcans-rsx"
     server = manifest["server"]
     command = ["bun", "bench/benchmark.mjs", "--canisters=16", "--workload=heavy", "--rates=1000",
@@ -89,13 +100,15 @@ def main():
         "--concurrency=4096", "--callbacks=40", "--batch-bytes=1900000", "--max-rounds=1000",
         "--topology=same", "--memory-tracing=true", "--trace-scope=complete",
         f"--pocket-ic={server['path']}", f"--build-dir={artifact}",
-        f"--build-manifest={manifest_path}", f"--expected-wasm-sha256={manifest['wasmSha256']}",
+        f"--build-manifest={manifest_path}", f"--expected-wasm-sha256={wasm_sha256}",
         f"--results-dir={output}"]
     output.mkdir(parents=True, exist_ok=False)
     launch = {"command": command, "cwd": str(runner), "manifest_sha256": digest(manifest_path),
-        "wasm_sha256": manifest["wasmSha256"], "server_sha256": server["sha256"], "source_before": pinned,
+        "wasm_sha256": wasm_sha256, "server_sha256": server["sha256"], "source_before": pinned,
         "server_url": os.environ.get("RRT_PIC_SERVER_URL"), "runner_sha256": digest(Path(__file__)),
-        "host_dependencies": dependencies}
+        "host_dependencies": dependencies, "source_root": str(source),
+        "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip(),
+        "auditor": {"path": str(audit), "sha256": digest(audit)}}
     (output / "launch.json").write_text(json.dumps(launch, indent=2) + "\n")
     started = time.monotonic()
     with (output / "process.log").open("w") as log:
@@ -107,7 +120,6 @@ def main():
     (output / "process-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     assert process.returncode == 0, f"Heavy16 failed; see {output / 'process.log'}"
     assert not changed, f"inputs changed during Heavy16: {changed}"
-    audit = source / "rrt/tools/audit-heavy.mjs"
     with (output / "heavy16-audit.json").open("w") as report:
         subprocess.run(["node", str(audit), str(output), str(artifact)], cwd=source, check=True, stdout=report)
     print(output / "heavy16-audit.json")
