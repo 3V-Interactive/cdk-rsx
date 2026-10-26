@@ -1,9 +1,6 @@
 //! Protocol adaptation of official SABER f7f39e4d (public domain).
 use crate::polynomial::{self, Backend, Polynomial};
-use sha3::{
-    Digest, Sha3_256, Sha3_512, Shake128,
-    digest::{ExtendableOutput, Update, XofReader},
-};
+use sha3::{Digest, Sha3_256, Sha3_512};
 use subtle::{ConditionallySelectable, ConstantTimeEq};
 use zeroize::{Zeroize, Zeroizing};
 
@@ -31,10 +28,10 @@ fn sha512(data: &[u8]) -> [u8; 64] {
     digest[..].zeroize();
     out
 }
-fn xof(seed: &[u8]) -> sha3::Shake128Reader {
-    let mut h = Shake128::default();
-    h.update(seed);
-    h.finalize_xof()
+mod sponge;
+
+fn xof(seed: &[u8; 32]) -> sponge::Shake128 {
+    sponge::Shake128::from_seed(seed)
 }
 fn pack(poly: &Polynomial, bits: usize, out: &mut [u8]) {
     // Every protocol width has a fixed, byte-aligned group. Overlapping word

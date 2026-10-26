@@ -26,6 +26,14 @@
     {
       "url": "https://keccak.team/keccak_specs_summary.html",
       "finding": "SHAKE128 uses rate168, suffix0x1f, Keccak-f1600/24; SHA3-256 uses rate136/suffix0x06, SHA3-512 uses rate72/suffix0x06. A local sponge must preserve these exact contracts."
+    },
+    {
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "finding": "The private fixed32-byte absorber uses the standard SHAKE128 delimited suffix and final rate bit; no domain or permutation changes."
+    },
+    {
+      "url": "https://github.com/XKCP/XKCP/blob/master/lib/low/KeccakP-1600-times2/SIMD128/KeccakP-1600-times2-SIMD128.c",
+      "finding": "Read-only source research on paired Keccak states; no XKCP source copied or linked, no platform timing transferred to IC."
     }
   ],
   "source_findings": [
@@ -43,5 +51,17 @@
     "change": "Replace generic bit-reservoir pack/unpack with bounded fixed-width word groups, and specialize mu10/mu8 CBD loading while preserving scalar population counts.",
     "semantics": "Exact format and RNG request boundaries preserved; continuous SHAKE stream still advances320/256bytes per polynomial; no ambient randomness or secret-dependent branches/addresses. Owned secret buffers retain explicit erasure.",
     "validation": "6 unit tests and1 independent-C test passed. Adds independent bit-at-a-time fixed-width serialization checks and exhaustive1024-input mu10 CBD check. Root actual-Wasm qualification remains pending."
+  },
+  "round2": {
+    "change": "Replace generic SHAKE128 buffering with a private fixed32-byte-seed lazy sponge; reuse keccak::f1600 from the existing pinned transitive dependency as a direct dependency, approved by root. SHA3 remains unchanged.",
+    "source_finding": "sha3 0.10.9 macros.rs XofReaderCore::read_block serializes current168bytes and eagerly permutes the next block. Every discarded stream therefore computes one unused final Keccak state. The public core API cannot expose bytes without that eager permutation.",
+    "permutation_counts_only": {
+      "LightSABER": { "keygen": [23, 20], "encapsulate": [30, 28], "decapsulate": [24, 22] },
+      "SABER": { "keygen": [40, 37], "encapsulate": [50, 48], "decapsulate": [41, 39] },
+      "qualification": "Source-level counts only. These are not extrapolated IC instruction savings; root owns measured installed-Wasm qualification."
+    },
+    "safety": "Exactly32bytes are absorbed into25 initialized u64 lanes with rate168, suffix0x1f and finalbit0x80; keccak::f1600 retains24rounds. The little-endian byte view covers only168bytes of initialized200byte storage, never overlaps a mutation, and has a big-endian conversion path. Stream state is Zeroizing, inputs stay borrowed, control flow and addresses depend only on public lengths/positions.",
+    "boundary_tests": "4seed patterns;28output lengths cover0/1/31/32/167/168/169/255/256/319/320/321/335/336/337/415/416/417/639/640/671/672/673/767/768/1664/3744/4096. Tenreadchunk widths cover1/7/31/32/167/168/169/256/320/416, including empty reads, compared against RustCrypto SHAKE128.",
+    "validation": "7unit tests and1 independent-C test pass; officialKAT and100distinct C records/rank on all4backends remain exact. Native target15MiB. Private lock refresh only adds keccak to the SABER package dependency list; root composes the final lock, no lockfile committed here."
   }
 }
