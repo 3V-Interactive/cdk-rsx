@@ -14,11 +14,11 @@ import {execution} from './profile.mjs';
 import {queryExecution} from './radix-query-profile.mjs';
 import {createProofOracle} from './radix-proof-oracle.mjs';
 import {makeRadixCorpus, prepareCorpus, POPULATIONS, parameters, workspaceShape, recordIdentity} from './radix-vectors.mjs';
-import {summarizeCalls} from './radix.mjs';
+import {summarizeCalls, requireSameUpdatePacket} from './radix.mjs';
 
 export const BASE_BYTES = 1026, CHECKPOINT_BYTES = 1924;
 const QUERY = 'fresh_schnorr_radix_fast_query', UPDATE = 'fresh_schnorr_radix_fast_verify';
-const Q = parameters(16, 128, 6), U = parameters(16, 128, 7), Point = secp256k1.Point;
+const Q = parameters(16, 128, 6), Point = secp256k1.Point;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (_, value) => typeof value === 'bigint' ? value.toString() :
   value instanceof Uint8Array ? {base64: Buffer.from(value).toString('base64')} : value;
@@ -77,9 +77,14 @@ export function checkpointRejections(accepted, proof, incoming) {
     {id: 'truncated-checkpoint', records: accepted, proof: proof.slice(0, -1)}];
 }
 
-function validate(reply, {query = false, mode = 0, bytes, accepted} = {}) {
+export function checkpointUpdateArgs(records, proof, window = 7) {
+  const params = parameters(16, 128, window);
+  return [records, proof, params.digitBits, params.challengeBits, params.windowBits];
+}
+
+function validate(reply, {query = false, mode = 0, bytes, accepted, updateWindow = 7} = {}) {
   assert.equal(reply.ok, true, reply.error);
-  const p = query ? Q : U;
+  const p = query ? Q : parameters(16, 128, updateWindow);
   for (const [field, value] of Object.entries({digit_bits: 16, challenge_bits: 128, window_bits: p.windowBits,
     columns: 16, coefficient_bits: 148, logical_operations: query ? 105 : 100, prior_call_preparation: false,
     individual_checks: query ? 105 : 0, proof_bytes: bytes})) assert.equal(reply[field], value);
@@ -99,12 +104,13 @@ function validate(reply, {query = false, mode = 0, bytes, accepted} = {}) {
 export async function main(argv = process.argv.slice(2)) {
   const {values: opt} = parseArgs({args: argv, strict: true, options: {artifact: {type: 'string'}, out: {type: 'string'},
     'pocket-ic': {type: 'string'}, population: {type: 'string', default: 'distinct'}, corpus: {type: 'string'},
-    samples: {type: 'string', default: '3'}, help: {type: 'boolean'}}});
-  if (opt.help) {console.log('node crypto/bench/radix-checkpoints.mjs --artifact DIR --out NEW_DIR --pocket-ic BINARY --population distinct|ten-shared|ten-groups [--corpus FILE] [--samples 3]\nFixed b16/t128, query W6/update W7; base 1026B versus checkpoints 1924B.'); return;}
+    samples: {type: 'string', default: '3'}, 'update-window': {type: 'string', default: '7'}, help: {type: 'boolean'}}});
+  if (opt.help) {console.log('node crypto/bench/radix-checkpoints.mjs --artifact DIR --out NEW_DIR --pocket-ic BINARY --population distinct|ten-shared|ten-groups [--corpus FILE] [--samples 3] [--update-window 7]\nFixed b16/t128, query W6; update W2..W8 (default7); base 1026B versus checkpoints 1924B.'); return;}
   assert.ok(opt.artifact && opt.out && opt['pocket-ic'] && POPULATIONS.includes(opt.population));
   const count = Number(opt.samples); assert.ok(Number.isInteger(count) && count >= 1 && count <= 16);
+  const updateWindow = Number(opt['update-window']), U = parameters(16, 128, updateWindow);
   const output = resolve(opt.out); await mkdir(dirname(output), {recursive: true}); await mkdir(output);
-  const rows = [], diagnostics = []; let session;
+  const rows = [], diagnostics = [], callHistory = []; let session;
   try {
     const source = opt.corpus ? JSON.parse(await readFile(resolve(opt.corpus))) : makeRadixCorpus(opt.population);
     const population = prepareCorpus(source, undefined, opt.population), oracle = createProofOracle(population.accepted);
@@ -118,7 +124,8 @@ export async function main(argv = process.argv.slice(2)) {
       .map(async name => {const bytes = await readFile(resolve(HERE, name)); return [name, {bytes: bytes.length, sha256: sha(bytes)}];})));
     assert.equal(JSON.parse(await readFile(resolve(HERE, '../../tests/pocketic/node_modules/@noble/curves/package.json'))).version, '1.9.7');
     await save(join(output, 'host-receipt.json'), {argv, node: process.version, openssl: process.versions.openssl,
-      population: population.contract, sources: hostSources, oracle: oracle.receipt(), expectedBaseSha256: sha(base),
+      population: population.contract, queryParams: Q, updateParams: U,
+      sources: hostSources, oracle: oracle.receipt(), expectedBaseSha256: sha(base),
       expectedCheckpointSha256: sha(expected), scope: 'All oracle work happens before IC timing; every query receives105 full records and every update100 full records. No canister preparation or proof/verdict cache.'});
     const artifact = await loadArtifact(opt.artifact); await save(join(output, 'artifact.json'), artifact.receipt);
     for (const method of [QUERY, UPDATE]) assert.ok(artifact.iface.methods.some(m => m.name === method));
@@ -129,19 +136,20 @@ export async function main(argv = process.argv.slice(2)) {
     assert.equal(Buffer.from(installed.status.module_hash[0]).toString('hex'), sha(transport));
     await save(join(output, 'installation.json'), {canonicalWasmSha256: artifact.receipt.wasmSha256, transportSha256: sha(transport)});
     await mkdir(join(output, 'wire'));
-    async function call(label, method, args) {
+    async function call(label, method, args, target = id) {
       const query = method === QUERY, request = encodeWireArgs(artifact.iface, method, args);
       const sender = query ? Principal.selfAuthenticating(createHash('sha256').update(`checkpoint-query/${label}`).digest()) : Principal.anonymous();
       if (query) assert.equal(sender.toUint8Array().length, 29);
       await writeFile(join(output, 'wire', `${label}.request.wire`), request, {flag: 'wx'}); let response;
-      const capture = await traceCall(session, {canisterId: id, label, expectedCalls: 1, invoke: async () => {
-        response = await session.pic[query ? 'queryCall' : 'updateCall']({canisterId: id, method, sender, arg: request});
+      const capture = await traceCall(session, {canisterId: target, label, expectedCalls: 1, invoke: async () => {
+        response = await session.pic[query ? 'queryCall' : 'updateCall']({canisterId: target, method, sender, arg: request});
         return decodeWireResponse(artifact.iface, method, response);
       }});
       const turn = query ? queryExecution(capture, method, artifact.receipt.wasmSha256) : execution(capture, method);
       assert.equal(turn.module_hash, artifact.receipt.wasmSha256);
       await writeFile(join(output, 'wire', `${label}.response.wire`), response, {flag: 'wx'});
-      return {label, method, sender: sender.toText(), reply: capture.value, instructions: turn.instructions,
+      callHistory.push({label, method, canisterId: target.toText(), mode: query ? 'query' : 'update'});
+      return {label, method, canisterId: target.toText(), sender: sender.toText(), reply: capture.value, instructions: turn.instructions,
         heapPageInstructions: turn.page_access_instructions, hostMillis: capture.hostMillis, cycleDebit: capture.metadata.cycleDebit,
         executionAccounting: turn.executionAccounting, attempt: turn.attempt, disposition: turn.disposition, tracePath: capture.tracePath,
         requestBytes: request.length, requestSha256: sha(request), responseBytes: response.length, responseSha256: sha(response)};
@@ -154,11 +162,36 @@ export async function main(argv = process.argv.slice(2)) {
       validate(query.reply, {query: true, mode, bytes, accepted: population.accepted});
       oracle.assertProof(query.reply.proof.slice(0, BASE_BYTES), 16);
       assert.deepEqual(Buffer.from(query.reply.proof), Buffer.from(mode === 1 ? base : expected), 'Independent complete proof bytes');
-      const update = await call(`${kind}-s${sample}-update`, UPDATE, [query.reply.accepted, query.reply.proof, 16, 128, 7]);
-      validate(update.reply, {bytes}); rows.push({kind, sample, query, update});
+      const update = await call(`${kind}-s${sample}-update`, UPDATE, checkpointUpdateArgs(query.reply.accepted, query.reply.proof, updateWindow));
+      validate(update.reply, {bytes, updateWindow}); rows.push({kind, sample, query, update});
     }
+    const directId = await session.pic.createCanister({cycles: 10_000_000_000_000_000n});
+    assert.notEqual(directId.toText(), id.toText());
+    await session.pic.installCode({canisterId: directId, wasm: transport, arg: artifact.init});
+    const directInstalled = await inspectCanister(session, directId, {label: 'offchain-installed'});
+    assert.equal(Buffer.from(directInstalled.status.module_hash[0]).toString('hex'), sha(transport));
+    const directPrimer = await call('offchain-unmeasured-primer-noop', 'noop', [], directId); assert.equal(directPrimer.reply, null);
+    const directArgs = checkpointUpdateArgs(population.accepted, expected, updateWindow);
+    const reference = rows.filter(row => row.kind === 'checkpoints').at(-1).update;
+    const packet = encodeWireArgs(artifact.iface, UPDATE, directArgs);
+    const packetEquivalence = requireSameUpdatePacket(packet,
+      await readFile(join(output, 'wire', `${reference.label}.request.wire`)), reference);
+    const direct = await call('offchain-checkpoint-update', UPDATE, directArgs, directId);
+    validate(direct.reply, {bytes: CHECKPOINT_BYTES, updateWindow});
+    const history = callHistory.filter(row => row.canisterId === directId.toText());
+    assert.deepEqual(history.map(row => row.method), ['noop', UPDATE]); assert.ok(history.every(row => row.mode === 'update'));
+    const directFinished = await inspectCanister(session, directId, {label: 'offchain-finished'});
+    const directUpdate = {...summarizeCalls([direct]), noPriorQuery: true, queryCalls: 0, queryExecutions: 0,
+      proofSource: 'Independent host population and expected Noble1924-byte proof', packetEquivalence,
+      referenceUpdateInstructions: reference.instructions, wholeInstructionDelta: BigInt(direct.instructions) - BigInt(reference.instructions),
+      wholeInstructionRatio: Number(BigInt(direct.instructions)) / Number(BigInt(reference.instructions))};
+    await save(join(output, 'offchain-direct-update.json'), {status: 'PASS', population: population.contract,
+      canonicalWasmSha256: artifact.receipt.wasmSha256, canisterId: directId.toText(), updateParams: U,
+      noPriorQuery: true, queryCalls: 0, queryExecutions: 0, callHistory: history, proofSha256: sha(expected),
+      primer: {...directPrimer, measured: false, excludedFromSampleStatistics: true}, packetEquivalence,
+      update: direct, summary: directUpdate, installedInspection: directInstalled, finishedInspection: directFinished});
     for (const bad of checkpointRejections(population.accepted, expected, population.incoming)) {
-      const result = await call(`reject-${bad.id}`, UPDATE, [bad.records, bad.proof, 16, 128, 7]);
+      const result = await call(`reject-${bad.id}`, UPDATE, checkpointUpdateArgs(bad.records, bad.proof, updateWindow));
       assert.equal(result.reply.verified, false, bad.id); assert.equal(result.reply.logical_operations, 100);
       diagnostics.push({scenario: bad.id, ...result});
     }
@@ -170,10 +203,10 @@ export async function main(argv = process.argv.slice(2)) {
       query: summarizeCalls(rows.filter(r => r.kind === kind).map(r => r.query)),
       update: summarizeCalls(rows.filter(r => r.kind === kind).map(r => r.update))}]));
     await save(join(output, 'results.json'), {status: 'PASS', population: population.contract, queryParams: Q, updateParams: U,
-      baseProofBytes: BASE_BYTES, checkpointProofBytes: CHECKPOINT_BYTES, summary, rows, diagnostics,
+      baseProofBytes: BASE_BYTES, checkpointProofBytes: CHECKPOINT_BYTES, summary, directUpdate, rows, diagnostics,
       scope: 'Raw complete calls include decoding/preparation/page fees/reply/cleanup; no body/page/phase subtraction. Host elapsed time is a PocketIC diagnostic. Both proofs are independently reconstructed before timing.'});
     await save(join(output, 'summary.json'), {status: 'PASS', population: population.contract, queryParams: Q, updateParams: U,
-      baseProofBytes: BASE_BYTES, checkpointProofBytes: CHECKPOINT_BYTES, summary,
+      baseProofBytes: BASE_BYTES, checkpointProofBytes: CHECKPOINT_BYTES, summary, directUpdate,
       rejectionChecks: diagnostics.map(row => ({scenario: row.scenario, ok: row.reply.ok, verified: row.reply.verified, error: row.reply.error}))});
     console.log(`PASS ${population.id}: base update${summary.base.update.whole.median}, checkpoints update${summary.checkpoints.update.whole.median}; ${output}`);
   } catch (error) {await save(join(output, 'failure.json'), {error: String(error.stack ?? error), rows, diagnostics}); throw error;}
