@@ -167,6 +167,51 @@
           "afterSha256": "0adabdf42f0bb465d56343e50da1dd5960ce82683724eaaf23dfb3470ae2b243"
         }
       }
+    },
+    {
+      "path": "simd128-x25519-paired-limb.patch",
+      "sha256": "54a0349493f6de53025d885bc71a1ed759e35596ad1ae0c2e0faacce31fff5d7",
+      "scope": "X25519-only exact paired-limb field convolution, u32 square pre-scaling and fixed clamped-bit ladder specialization; shared Ed arithmetic and API unchanged. Source evidence is separate from installed instruction qualification.",
+      "sourceReceipt": "X25519-PAIRED-LIMB-SOURCE.json",
+      "sourceReceiptSha256": "dddf7b917fef5107fa3da88b1dc87aa00091475383a2b695d2cecfa4ebe01beb",
+      "changedFiles": {
+        "src/montgomery/simd128.rs": {
+          "beforeSha256": "4ef81b089c09508fdbe9e25eddfaf101532353b4ed3f50dd859d84c4efc9283e",
+          "afterSha256": "f85ea6a352446fe6e3a95febd202660bfe92e5e1562e5c6b94fd3d1088439582"
+        },
+        "src/montgomery/simd128/field.rs": {
+          "beforeSha256": "4631af52da044f179dca826312f67b003186507791a07d38f4d232f8119aa4db",
+          "afterSha256": "aa860e3f8cb608a98179d46204783de316cd3e47d80149cfa4e47ef7d6fedb2b"
+        },
+        "tools/check-x25519-kernel-source.py": {
+          "beforeSha256": "391b7ff86f5d9634beafb4859340afb1dc107f1be6a6d546ac93827d28df2cfa",
+          "afterSha256": "768775ff1ac321e3821b7a936a625baedd1920910cca22636b9d81835dd17839"
+        },
+        "tools/x25519-field/README.md": {
+          "beforeSha256": null,
+          "afterSha256": "37cb1d35f960c233f8266de97a78bc676d94d5b087875d70251de3b14861e3f0"
+        },
+        "tools/x25519-field/generate.py": {
+          "beforeSha256": null,
+          "afterSha256": "a9c6ca29eb30b2ab942b728e7d24f993190f3c6d5c3eb7ccd9f2dbab58a36f6c"
+        },
+        "tools/x25519-field/mul75-proof.json": {
+          "beforeSha256": null,
+          "afterSha256": "095515a5528c81c17d9c91791699aaeda4c64ddbad462aa09fe8714c057c72aa"
+        },
+        "tools/x25519-field/native-validation.json": {
+          "beforeSha256": null,
+          "afterSha256": "fc8640ac78a8bfab67738bfca612b4bc3fc7524c2a6e8368ee411b2dd141b9cd"
+        },
+        "tools/x25519-field/probe.py": {
+          "beforeSha256": null,
+          "afterSha256": "6741614e0b0e995490645dc3e79e898e97444253d846475406fbf340581183dd"
+        },
+        "tools/x25519-field/square32-proof.json": {
+          "beforeSha256": null,
+          "afterSha256": "5faa40234b86938a546593a9ee4207baad67072fe20702841f95104b01561c36"
+        }
+      }
     }
   ],
   "compiledFilesVerified": 60,
@@ -225,8 +270,8 @@
     "src/lib.rs": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4",
     "src/macros.rs": "2d848f7d36d69108f1ff0d641537c726bcefb40721f42ca2180176af14d081f3",
     "src/montgomery.rs": "bd530245bf70f1a436522cad618b4cd964483ea8f0e13633d13a9b0a5d36f2b0",
-    "src/montgomery/simd128.rs": "4ef81b089c09508fdbe9e25eddfaf101532353b4ed3f50dd859d84c4efc9283e",
-    "src/montgomery/simd128/field.rs": "4631af52da044f179dca826312f67b003186507791a07d38f4d232f8119aa4db",
+    "src/montgomery/simd128.rs": "f85ea6a352446fe6e3a95febd202660bfe92e5e1562e5c6b94fd3d1088439582",
+    "src/montgomery/simd128/field.rs": "aa860e3f8cb608a98179d46204783de316cd3e47d80149cfa4e47ef7d6fedb2b",
     "src/ristretto.rs": "ea4f8f8c3785a8ccf17013610582a8c73d59c60693cf5a6298030a10c142c352",
     "src/scalar.rs": "d60cd7ef2ef08072f9e073a43b3485a631dc732daf22054cceff00f96afaa4af",
     "src/traits.rs": "67dc6e016c53c69225200a8cd2e76f152783d23149a11b7306f5de7cff37d92c",
@@ -241,6 +286,13 @@
     "SIMD128-SHARED-SOURCE.json": "a432510a3f927b41c71431b82a1a9e9c7606455a285484566d8d9a6f1462a686",
     "X25519-SIMD128-ERASURE-SOURCE.json": "f8b8161df44cadf5394cb736b319a1c3642af61411aaa6a4f793aacf1f697cd8",
     "X25519-U32-KERNEL-SOURCE.json": "2d551ee28e3b69ec1b3cd45a084db8a52b80d4c7f615eb54323e634328fad23c",
-    "tools/check-x25519-kernel-source.py": "391b7ff86f5d9634beafb4859340afb1dc107f1be6a6d546ac93827d28df2cfa"
+    "tools/check-x25519-kernel-source.py": "768775ff1ac321e3821b7a936a625baedd1920910cca22636b9d81835dd17839",
+    "tools/x25519-field/README.md": "37cb1d35f960c233f8266de97a78bc676d94d5b087875d70251de3b14861e3f0",
+    "tools/x25519-field/generate.py": "a9c6ca29eb30b2ab942b728e7d24f993190f3c6d5c3eb7ccd9f2dbab58a36f6c",
+    "tools/x25519-field/mul75-proof.json": "095515a5528c81c17d9c91791699aaeda4c64ddbad462aa09fe8714c057c72aa",
+    "tools/x25519-field/native-validation.json": "fc8640ac78a8bfab67738bfca612b4bc3fc7524c2a6e8368ee411b2dd141b9cd",
+    "tools/x25519-field/probe.py": "6741614e0b0e995490645dc3e79e898e97444253d846475406fbf340581183dd",
+    "tools/x25519-field/square32-proof.json": "5faa40234b86938a546593a9ee4207baad67072fe20702841f95104b01561c36",
+    "X25519-PAIRED-LIMB-SOURCE.json": "dddf7b917fef5107fa3da88b1dc87aa00091475383a2b695d2cecfa4ebe01beb"
   }
 }

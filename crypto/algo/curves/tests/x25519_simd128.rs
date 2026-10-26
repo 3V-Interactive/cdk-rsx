@@ -202,6 +202,87 @@ fn independent_raw_clamp_and_one_local_match() {
 }
 
 #[test]
+fn clamped_suffix_preserves_prefix_bit3_and_encoding_boundaries() {
+    let mut p_minus_one = [255u8; 32];
+    p_minus_one[0] = 236;
+    p_minus_one[31] = 127;
+    let mut p = p_minus_one;
+    p[0] = 237;
+    let mut p_plus_one = p;
+    p_plus_one[0] = 238;
+    let mut p_plus_eighteen = p;
+    p_plus_eighteen[0] = 255;
+    let small = |u| {
+        let mut bytes = [0; 32];
+        bytes[0] = u;
+        bytes
+    };
+    let encodings = [
+        small(9),
+        small(0),
+        small(1),
+        p_minus_one,
+        p,
+        p_plus_one,
+        p_plus_eighteen,
+        small(2),
+    ];
+    for n in [1, 5, 100, 500] {
+        let private: Vec<_> = (0..n)
+            .map(|i| {
+                let mut key = [[0u8; 32], [255; 32], [0x55; 32], [0xaa; 32]][i % 4];
+                // Bit3 differs between neighboring lanes. The ignored low
+                // three bits vary too; clamping must erase only those bits.
+                key[0] = (key[0] & 0xf0) | (((i as u8) & 1) << 3) | ((i as u8) & 7);
+                key
+            })
+            .collect();
+        let peers: Vec<_> = (0..n)
+            .map(|i| {
+                let mut u = encodings[i % encodings.len()];
+                if i % 2 == 0 {
+                    u[31] ^= 128;
+                }
+                u
+            })
+            .collect();
+        check(&private, &peers);
+    }
+}
+
+#[test]
+fn forced_top_bit_ignores_all_four_raw_high_bit_combinations() {
+    let mut rng = Rng(0x544f_502d_4249_5431);
+    for n in [1, 5, 100, 500] {
+        let mut private = Vec::with_capacity(n);
+        let mut peers = Vec::with_capacity(n);
+        for group in 0..n.div_ceil(4) {
+            let key = rng.bytes();
+            let mut peer = rng.bytes();
+            if group % 5 == 0 {
+                peer = [0; 32];
+            }
+            for high in [0u8, 64, 128, 192] {
+                if private.len() < n {
+                    let mut alias = key;
+                    alias[31] = (alias[31] & 63) | high;
+                    private.push(alias);
+                    peers.push(peer);
+                }
+            }
+        }
+        check(&private, &peers);
+        for mode in [Inversion::PerFour, Inversion::Global] {
+            let (out, valid) = compute(&private, &peers, mode);
+            for (outputs, flags) in out.chunks(4).zip(valid.chunks(4)) {
+                assert!(outputs.iter().all(|value| *value == outputs[0]));
+                assert!(flags.iter().all(|value| *value == flags[0]));
+            }
+        }
+    }
+}
+
+#[test]
 fn bounds_failure_is_atomic() {
     let mut out = [[0xa5; 32]; 1];
     let mut valid = [true];

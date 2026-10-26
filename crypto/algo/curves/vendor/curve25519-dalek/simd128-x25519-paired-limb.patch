@@ -1,0 +1,1421 @@
+--- a/src/montgomery/simd128.rs
++++ b/src/montgomery/simd128.rs
+@@ -1,6 +1,7 @@
+ //! Experimental four-independent-ladder X25519 using existing Wasm SIMD128.
+ //!
+-//! Fixed 255 iterations; the four scalar bits select only per-lane masks. Every
++//! Fixed schedule for the complete clamped 255-bit scalar; secret bits select
++//! only per-lane masks. The final three zero bits use pure doublings. Every
+ //! multiplication uses exact unsigned 32x32 -> 64 products, with the serial32
+ //! radix25.5 carry schedule. No Edwards point validation is used for u inputs.
+ //! See the parent crate's X25519-SIMD128-SOURCE.json and research receipt.
+@@ -10,10 +11,10 @@
+ 
+ use crate::backend::serial::wasm_simd128::{
+     field::Fe,
+-    lanes::{V, pack},
++    lanes::{pack, V},
+ };
+ use crate::field::FieldElement;
+-use core::sync::atomic::{Ordering, compiler_fence};
++use core::sync::atomic::{compiler_fence, Ordering};
+ use subtle::ConstantTimeEq;
+ use zeroize::{Zeroize, Zeroizing};
+ 
+@@ -170,16 +171,37 @@
+     let u = public.map(|p| FieldElement::from_bytes(&p));
+     let mut q = SecretFields([
+         Fe::from_fields(u.each_ref()),
++        Fe::from_fields(u.each_ref()),
++        Fe::one(),
+         Fe::one(),
+         Fe::zero(),
+-        Fe::from_fields(u.each_ref()),
+-        Fe::one(),
+     ]);
+     let mut t = SecretFields([Fe::zero(); 9]);
+     let [u, x2, z2, x3, z3] = &mut q.0;
+     let [a, aa, b, bb, e, c, d, da, cb] = &mut t.0;
+-    let mut previous = [0u8; 4];
+-    for bit in (0..255).rev() {
++    // Bit254 is forced to one. The initialization above is exactly the old
++    // state after its known swap: (x2,z2)=(u,1), (x3,z3)=(1,0). Thus C=D=1,
++    // so DA=A and CB=B as field values. Normalize A with the existing bounded
++    // subtraction (A<=2R, zero<=R) instead of multiplying A and B by one.
++    // This preserves the companion coordinates themselves, even for u=0;
++    // no projective rescaling or exceptional-input assumption is used.
++    add_into(a, x2, z2);
++    square_into(aa, a);
++    sub_into(b, x2, z2);
++    square_into(bb, b);
++    sub_into(e, aa, bb);
++    sub_into(c, a, &Fe::zero());
++    add_into(d, c, b);
++    square_into(x3, d);
++    sub_into(d, c, b);
++    square_into(da, d);
++    mul_into(z3, u, da);
++    mul_into(x2, aa, bb);
++    a24_into(d, e);
++    add_into(a, aa, d);
++    mul_into(z2, e, a);
++    let mut previous = [1u8; 4];
++    for bit in (3..254).rev() {
+         let current = core::array::from_fn(|lane| (scalar[lane][bit / 8] >> (bit & 7)) & 1);
+         let m = mask(core::array::from_fn(|lane| current[lane] ^ previous[lane]));
+         swap(x2, x3, m);
+@@ -210,6 +232,22 @@
+     swap(x2, x3, m);
+     swap(z2, z3, m);
+     previous.zeroize();
++    // Clamping fixes bits2..0 to zero. The swap above is exactly the swap
++    // current=0 would perform at bit2. With previous=0 thereafter, no later
++    // swap changes x2/z2, whose doubling half never reads x3/z3 or C/D/DA/CB.
++    // Omit those companion calculations, including for degenerate u inputs;
++    // this uses the same field operations and does not assume a curve subgroup.
++    for _ in 0..3 {
++        add_into(a, x2, z2);
++        square_into(aa, a);
++        sub_into(b, x2, z2);
++        square_into(bb, b);
++        sub_into(e, aa, bb);
++        mul_into(x2, aa, bb);
++        a24_into(d, e);
++        add_into(a, aa, d);
++        mul_into(z2, e, a);
++    }
+     (*x2, *z2)
+ }
+ 
+@@ -247,11 +285,19 @@
+     for group in 0..len.div_ceil(4) {
+         let mut k = Zeroizing::new(core::array::from_fn(|lane| {
+             let i = group * 4 + lane;
+-            if i < len { scalar(i) } else { [0u8; 32] }
++            if i < len {
++                scalar(i)
++            } else {
++                [0u8; 32]
++            }
+         }));
+         let u = core::array::from_fn(|lane| {
+             let i = group * 4 + lane;
+-            if i < len { public[i] } else { [9u8; 32] }
++            if i < len {
++                public[i]
++            } else {
++                [9u8; 32]
++            }
+         });
+         let projective = SecretFields({
+             let (x, z) = ladder(&mut k, u);
+--- a/src/montgomery/simd128/field.rs
++++ b/src/montgomery/simd128/field.rs
+@@ -1,6 +1,6 @@
+ // Selected X25519 output-parameter kernels; shared Ed field is unchanged.
+-// Adapted verbatim arithmetic from Dalek4.1.3 serial32 / shared SIMD field,
+-// BSD-3-Clause. New carry variant has fixed u32x4 bounds documented below.
++// Dalek4.1.3 serial32 / shared SIMD field, BSD-3-Clause, with an exact
++// even/odd Karatsuba product. Carry/output bounds and subtraction are unchanged.
+ use crate::backend::serial::wasm_simd128::{field::Fe, lanes::*};
+ #[cfg(target_arch = "wasm32")]
+ use core::arch::wasm32::*;
+@@ -43,348 +43,310 @@
+         out.0[i] = narrow(z[i]);
+     }
+ }
++
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn wsub(a: Wide, b: Wide) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        Wide(u64x2_sub(a.0, b.0), u64x2_sub(a.1, b.1))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide(
++            core::array::from_fn(|i| a.0[i] - b.0[i]),
++            core::array::from_fn(|i| a.1[i] - b.1[i]),
++        )
++    }
++}
++
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn wscale(a: Wide, factor: u64) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        Wide(
++            u64x2_mul(a.0, u64x2_splat(factor)),
++            u64x2_mul(a.1, u64x2_splat(factor)),
++        )
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide(
++            core::array::from_fn(|i| a.0[i] * factor),
++            core::array::from_fn(|i| a.1[i] * factor),
++        )
++    }
++}
+ #[inline]
+ #[cfg_attr(
+     any(target_arch = "wasm32", target_arch = "wasm64"),
+     target_feature(enable = "simd128")
+ )]
+ pub(super) fn mul_into(out: &mut Fe, a: &Fe, b: &Fe) {
++    // Let t=2^51 and f=E(t)+2^26 O(t), with five even and odd limbs.
++    // Three cyclic convolutions modulo t^5=19 give A=E*G, B=O*H,
++    // C=(E+O)*(G+H). Even outputs are A+2tB (38B4 at limb0),
++    // odd outputs C-A-B. Every subtraction is nonnegative termwise.
++    // Inputs <=2*(radix-1+65536) keep (even+odd)*19 <2^32 and
++    // all convolution sums <2^62. The reconstructed z values are identical
++    // to the original 100-product formula, so reduction returns the same limbs.
+     let x = &a.0;
+     let y = &b.0;
+-    let x1_2 = add(x[1], x[1]);
+-    let x3_2 = add(x[3], x[3]);
+-    let x5_2 = add(x[5], x[5]);
+-    let x7_2 = add(x[7], x[7]);
+-    let x9_2 = add(x[9], x[9]);
+-    let y1_19 = scale(y[1], 19);
++    let s0 = add(x[0], x[1]);
++    let t0 = add(y[0], y[1]);
++    let s1 = add(x[2], x[3]);
++    let t1 = add(y[2], y[3]);
++    let s2 = add(x[4], x[5]);
++    let t2 = add(y[4], y[5]);
++    let s3 = add(x[6], x[7]);
++    let t3 = add(y[6], y[7]);
++    let s4 = add(x[8], x[9]);
++    let t4 = add(y[8], y[9]);
+     let y2_19 = scale(y[2], 19);
+     let y3_19 = scale(y[3], 19);
++    let t1_19 = add(y2_19, y3_19);
+     let y4_19 = scale(y[4], 19);
+     let y5_19 = scale(y[5], 19);
++    let t2_19 = add(y4_19, y5_19);
+     let y6_19 = scale(y[6], 19);
+     let y7_19 = scale(y[7], 19);
++    let t3_19 = add(y6_19, y7_19);
+     let y8_19 = scale(y[8], 19);
+     let y9_19 = scale(y[9], 19);
++    let t4_19 = add(y8_19, y9_19);
++    let a0 = wadd(
++        wadd(product(x[0], y[0]), product(x[2], y8_19)),
++        wadd(
++            product(x[4], y6_19),
++            wadd(product(x[6], y4_19), product(x[8], y2_19)),
++        ),
++    );
++    let b0 = wadd(
++        wadd(product(x[1], y[1]), product(x[3], y9_19)),
++        wadd(
++            product(x[5], y7_19),
++            wadd(product(x[7], y5_19), product(x[9], y3_19)),
++        ),
++    );
++    let c0 = wadd(
++        wadd(product(s0, t0), product(s1, t4_19)),
++        wadd(
++            product(s2, t3_19),
++            wadd(product(s3, t2_19), product(s4, t1_19)),
++        ),
++    );
++    let z1 = wsub(wsub(c0, a0), b0);
++    let a1 = wadd(
++        wadd(product(x[0], y[2]), product(x[2], y[0])),
++        wadd(
++            product(x[4], y8_19),
++            wadd(product(x[6], y6_19), product(x[8], y4_19)),
++        ),
++    );
++    let b1 = wadd(
++        wadd(product(x[1], y[3]), product(x[3], y[1])),
++        wadd(
++            product(x[5], y9_19),
++            wadd(product(x[7], y7_19), product(x[9], y5_19)),
++        ),
++    );
++    let c1 = wadd(
++        wadd(product(s0, t1), product(s1, t0)),
++        wadd(
++            product(s2, t4_19),
++            wadd(product(s3, t3_19), product(s4, t2_19)),
++        ),
++    );
++    let z3 = wsub(wsub(c1, a1), b1);
++    let z2 = wadd(a1, wadd(b0, b0));
++    let a2 = wadd(
++        wadd(product(x[0], y[4]), product(x[2], y[2])),
++        wadd(
++            product(x[4], y[0]),
++            wadd(product(x[6], y8_19), product(x[8], y6_19)),
++        ),
++    );
++    let b2 = wadd(
++        wadd(product(x[1], y[5]), product(x[3], y[3])),
++        wadd(
++            product(x[5], y[1]),
++            wadd(product(x[7], y9_19), product(x[9], y7_19)),
++        ),
++    );
++    let c2 = wadd(
++        wadd(product(s0, t2), product(s1, t1)),
++        wadd(
++            product(s2, t0),
++            wadd(product(s3, t4_19), product(s4, t3_19)),
++        ),
++    );
++    let z5 = wsub(wsub(c2, a2), b2);
++    let z4 = wadd(a2, wadd(b1, b1));
++    let a3 = wadd(
++        wadd(product(x[0], y[6]), product(x[2], y[4])),
++        wadd(
++            product(x[4], y[2]),
++            wadd(product(x[6], y[0]), product(x[8], y8_19)),
++        ),
++    );
++    let b3 = wadd(
++        wadd(product(x[1], y[7]), product(x[3], y[5])),
++        wadd(
++            product(x[5], y[3]),
++            wadd(product(x[7], y[1]), product(x[9], y9_19)),
++        ),
++    );
++    let c3 = wadd(
++        wadd(product(s0, t3), product(s1, t2)),
++        wadd(product(s2, t1), wadd(product(s3, t0), product(s4, t4_19))),
++    );
++    let z7 = wsub(wsub(c3, a3), b3);
++    let z6 = wadd(a3, wadd(b2, b2));
++    let a4 = wadd(
++        wadd(product(x[0], y[8]), product(x[2], y[6])),
++        wadd(
++            product(x[4], y[4]),
++            wadd(product(x[6], y[2]), product(x[8], y[0])),
++        ),
++    );
++    let b4 = wadd(
++        wadd(product(x[1], y[9]), product(x[3], y[7])),
++        wadd(
++            product(x[5], y[5]),
++            wadd(product(x[7], y[3]), product(x[9], y[1])),
++        ),
++    );
++    let c4 = wadd(
++        wadd(product(s0, t4), product(s1, t3)),
++        wadd(product(s2, t2), wadd(product(s3, t1), product(s4, t0))),
++    );
++    let z9 = wsub(wsub(c4, a4), b4);
++    let z8 = wadd(a4, wadd(b3, b3));
++    let z0 = wadd(a0, wscale(b4, 38));
++    reduce_into(out, [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(super) fn square_into(out: &mut Fe, a: &Fe) {
++    // Symmetry needs only55 products. Move each off-diagonal factor2 into
++    // an unsigned input limb, rather than doubling two widened result halves.
++    // Even limbs need at most2x, odd limbs at most4x: for inputs <=2R the
++    // largest pre-doubled limb is268959736 (<2^29). The separate *19 values
++    // also fitu32, so every widened product remains exact. Raw z coefficients
++    // and the fixed reduction/output envelope are unchanged.
++    let x = &a.0;
++    let x0_2 = add(x[0], x[0]);
++    let x1_2 = add(x[1], x[1]);
++    let x2_2 = add(x[2], x[2]);
++    let x3_2 = add(x[3], x[3]);
++    let x4_2 = add(x[4], x[4]);
++    let x5_2 = add(x[5], x[5]);
++    let x6_2 = add(x[6], x[6]);
++    let x7_2 = add(x[7], x[7]);
++    let x8_2 = add(x[8], x[8]);
++    let x9_2 = add(x[9], x[9]);
++    let x1_4 = add(x1_2, x1_2);
++    let x3_4 = add(x3_2, x3_2);
++    let x5_4 = add(x5_2, x5_2);
++    let x7_4 = add(x7_2, x7_2);
++    let y5_19 = scale(x[5], 19);
++    let y6_19 = scale(x[6], 19);
++    let y7_19 = scale(x[7], 19);
++    let y8_19 = scale(x[8], 19);
++    let y9_19 = scale(x[9], 19);
+     let z0 = wadd(
+         wadd(
+-            wadd(product(x[0], y[0]), product(x1_2, y9_19)),
+-            wadd(
+-                product(x[2], y8_19),
+-                wadd(product(x3_2, y7_19), product(x[4], y6_19)),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x5_2, y5_19), product(x[6], y4_19)),
+-            wadd(
+-                product(x7_2, y3_19),
+-                wadd(product(x[8], y2_19), product(x9_2, y1_19)),
+-            ),
++            product(x[0], x[0]),
++            wadd(product(x1_4, y9_19), product(x2_2, y8_19)),
++        ),
++        wadd(
++            product(x3_4, y7_19),
++            wadd(product(x4_2, y6_19), product(x5_2, y5_19)),
+         ),
+     );
+     let z1 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[1]), product(x[1], y[0])),
+-            wadd(
+-                product(x[2], y9_19),
+-                wadd(product(x[3], y8_19), product(x[4], y7_19)),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x[5], y6_19), product(x[6], y5_19)),
+-            wadd(
+-                product(x[7], y4_19),
+-                wadd(product(x[8], y3_19), product(x[9], y2_19)),
+-            ),
++        wadd(product(x0_2, x[1]), product(x2_2, y9_19)),
++        wadd(
++            product(x3_2, y8_19),
++            wadd(product(x4_2, y7_19), product(x5_2, y6_19)),
+         ),
+     );
+     let z2 = wadd(
+         wadd(
+-            wadd(product(x[0], y[2]), product(x1_2, y[1])),
+-            wadd(
+-                product(x[2], y[0]),
+-                wadd(product(x3_2, y9_19), product(x[4], y8_19)),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x5_2, y7_19), product(x[6], y6_19)),
+-            wadd(
+-                product(x7_2, y5_19),
+-                wadd(product(x[8], y4_19), product(x9_2, y3_19)),
+-            ),
++            product(x0_2, x[2]),
++            wadd(product(x1_2, x[1]), product(x3_4, y9_19)),
++        ),
++        wadd(
++            product(x4_2, y8_19),
++            wadd(product(x5_4, y7_19), product(x[6], y6_19)),
+         ),
+     );
+     let z3 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[3]), product(x[1], y[2])),
+-            wadd(
+-                product(x[2], y[1]),
+-                wadd(product(x[3], y[0]), product(x[4], y9_19)),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x[5], y8_19), product(x[6], y7_19)),
+-            wadd(
+-                product(x[7], y6_19),
+-                wadd(product(x[8], y5_19), product(x[9], y4_19)),
+-            ),
++        wadd(product(x0_2, x[3]), product(x1_2, x[2])),
++        wadd(
++            product(x4_2, y9_19),
++            wadd(product(x5_2, y8_19), product(x6_2, y7_19)),
+         ),
+     );
+     let z4 = wadd(
+         wadd(
+-            wadd(product(x[0], y[4]), product(x1_2, y[3])),
+-            wadd(
+-                product(x[2], y[2]),
+-                wadd(product(x3_2, y[1]), product(x[4], y[0])),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x5_2, y9_19), product(x[6], y8_19)),
+-            wadd(
+-                product(x7_2, y7_19),
+-                wadd(product(x[8], y6_19), product(x9_2, y5_19)),
+-            ),
++            product(x0_2, x[4]),
++            wadd(product(x1_4, x[3]), product(x[2], x[2])),
++        ),
++        wadd(
++            product(x5_4, y9_19),
++            wadd(product(x6_2, y8_19), product(x7_2, y7_19)),
+         ),
+     );
+     let z5 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[5]), product(x[1], y[4])),
+-            wadd(
+-                product(x[2], y[3]),
+-                wadd(product(x[3], y[2]), product(x[4], y[1])),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x[5], y[0]), product(x[6], y9_19)),
+-            wadd(
+-                product(x[7], y8_19),
+-                wadd(product(x[8], y7_19), product(x[9], y6_19)),
+-            ),
++        wadd(product(x0_2, x[5]), product(x1_2, x[4])),
++        wadd(
++            product(x2_2, x[3]),
++            wadd(product(x6_2, y9_19), product(x7_2, y8_19)),
+         ),
+     );
+     let z6 = wadd(
+         wadd(
+-            wadd(product(x[0], y[6]), product(x1_2, y[5])),
+-            wadd(
+-                product(x[2], y[4]),
+-                wadd(product(x3_2, y[3]), product(x[4], y[2])),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x5_2, y[1]), product(x[6], y[0])),
+-            wadd(
+-                product(x7_2, y9_19),
+-                wadd(product(x[8], y8_19), product(x9_2, y7_19)),
+-            ),
++            product(x0_2, x[6]),
++            wadd(product(x1_4, x[5]), product(x2_2, x[4])),
++        ),
++        wadd(
++            product(x3_2, x[3]),
++            wadd(product(x7_4, y9_19), product(x[8], y8_19)),
+         ),
+     );
+     let z7 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[7]), product(x[1], y[6])),
+-            wadd(
+-                product(x[2], y[5]),
+-                wadd(product(x[3], y[4]), product(x[4], y[3])),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x[5], y[2]), product(x[6], y[1])),
+-            wadd(
+-                product(x[7], y[0]),
+-                wadd(product(x[8], y9_19), product(x[9], y8_19)),
+-            ),
++        wadd(product(x0_2, x[7]), product(x1_2, x[6])),
++        wadd(
++            product(x2_2, x[5]),
++            wadd(product(x3_2, x[4]), product(x8_2, y9_19)),
+         ),
+     );
+     let z8 = wadd(
+         wadd(
+-            wadd(product(x[0], y[8]), product(x1_2, y[7])),
+-            wadd(
+-                product(x[2], y[6]),
+-                wadd(product(x3_2, y[5]), product(x[4], y[4])),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x5_2, y[3]), product(x[6], y[2])),
+-            wadd(
+-                product(x7_2, y[1]),
+-                wadd(product(x[8], y[0]), product(x9_2, y9_19)),
+-            ),
++            product(x0_2, x[8]),
++            wadd(product(x1_4, x[7]), product(x2_2, x[6])),
++        ),
++        wadd(
++            product(x3_4, x[5]),
++            wadd(product(x[4], x[4]), product(x9_2, y9_19)),
+         ),
+     );
+     let z9 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[9]), product(x[1], y[8])),
+-            wadd(
+-                product(x[2], y[7]),
+-                wadd(product(x[3], y[6]), product(x[4], y[5])),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x[5], y[4]), product(x[6], y[3])),
+-            wadd(
+-                product(x[7], y[2]),
+-                wadd(product(x[8], y[1]), product(x[9], y[0])),
+-            ),
+-        ),
+-    );
+-    reduce_into(out, [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
+-}
+-#[inline]
+-#[cfg_attr(
+-    any(target_arch = "wasm32", target_arch = "wasm64"),
+-    target_feature(enable = "simd128")
+-)]
+-pub(super) fn square_into(out: &mut Fe, a: &Fe) {
+-    let x = &a.0;
+-    let y = x;
+-    let x1_2 = add(x[1], x[1]);
+-    let x3_2 = add(x[3], x[3]);
+-    let x5_2 = add(x[5], x[5]);
+-    let x7_2 = add(x[7], x[7]);
+-    let x9_2 = add(x[9], x[9]);
+-    let y5_19 = scale(y[5], 19);
+-    let y6_19 = scale(y[6], 19);
+-    let y7_19 = scale(y[7], 19);
+-    let y8_19 = scale(y[8], 19);
+-    let y9_19 = scale(y[9], 19);
+-    let z0 = wadd(
+-        wadd(
+-            product(x[0], y[0]),
+-            wadd(
+-                wadd(product(x1_2, y9_19), product(x1_2, y9_19)),
+-                wadd(product(x[2], y8_19), product(x[2], y8_19)),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x3_2, y7_19), product(x3_2, y7_19)),
+-            wadd(
+-                wadd(product(x[4], y6_19), product(x[4], y6_19)),
+-                product(x5_2, y5_19),
+-            ),
+-        ),
+-    );
+-    let z1 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[1]), product(x[0], y[1])),
+-            wadd(product(x[2], y9_19), product(x[2], y9_19)),
+-        ),
+-        wadd(
+-            wadd(product(x[3], y8_19), product(x[3], y8_19)),
+-            wadd(
+-                wadd(product(x[4], y7_19), product(x[4], y7_19)),
+-                wadd(product(x[5], y6_19), product(x[5], y6_19)),
+-            ),
+-        ),
+-    );
+-    let z2 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[2]), product(x[0], y[2])),
+-            wadd(
+-                product(x1_2, y[1]),
+-                wadd(product(x3_2, y9_19), product(x3_2, y9_19)),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x[4], y8_19), product(x[4], y8_19)),
+-            wadd(
+-                wadd(product(x5_2, y7_19), product(x5_2, y7_19)),
+-                product(x[6], y6_19),
+-            ),
+-        ),
+-    );
+-    let z3 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[3]), product(x[0], y[3])),
+-            wadd(product(x[1], y[2]), product(x[1], y[2])),
+-        ),
+-        wadd(
+-            wadd(product(x[4], y9_19), product(x[4], y9_19)),
+-            wadd(
+-                wadd(product(x[5], y8_19), product(x[5], y8_19)),
+-                wadd(product(x[6], y7_19), product(x[6], y7_19)),
+-            ),
+-        ),
+-    );
+-    let z4 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[4]), product(x[0], y[4])),
+-            wadd(
+-                wadd(product(x1_2, y[3]), product(x1_2, y[3])),
+-                product(x[2], y[2]),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x5_2, y9_19), product(x5_2, y9_19)),
+-            wadd(
+-                wadd(product(x[6], y8_19), product(x[6], y8_19)),
+-                product(x7_2, y7_19),
+-            ),
+-        ),
+-    );
+-    let z5 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[5]), product(x[0], y[5])),
+-            wadd(product(x[1], y[4]), product(x[1], y[4])),
+-        ),
+-        wadd(
+-            wadd(product(x[2], y[3]), product(x[2], y[3])),
+-            wadd(
+-                wadd(product(x[6], y9_19), product(x[6], y9_19)),
+-                wadd(product(x[7], y8_19), product(x[7], y8_19)),
+-            ),
+-        ),
+-    );
+-    let z6 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[6]), product(x[0], y[6])),
+-            wadd(
+-                wadd(product(x1_2, y[5]), product(x1_2, y[5])),
+-                wadd(product(x[2], y[4]), product(x[2], y[4])),
+-            ),
+-        ),
+-        wadd(
+-            product(x3_2, y[3]),
+-            wadd(
+-                wadd(product(x7_2, y9_19), product(x7_2, y9_19)),
+-                product(x[8], y8_19),
+-            ),
+-        ),
+-    );
+-    let z7 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[7]), product(x[0], y[7])),
+-            wadd(product(x[1], y[6]), product(x[1], y[6])),
+-        ),
+-        wadd(
+-            wadd(product(x[2], y[5]), product(x[2], y[5])),
+-            wadd(
+-                wadd(product(x[3], y[4]), product(x[3], y[4])),
+-                wadd(product(x[8], y9_19), product(x[8], y9_19)),
+-            ),
+-        ),
+-    );
+-    let z8 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[8]), product(x[0], y[8])),
+-            wadd(
+-                wadd(product(x1_2, y[7]), product(x1_2, y[7])),
+-                wadd(product(x[2], y[6]), product(x[2], y[6])),
+-            ),
+-        ),
+-        wadd(
+-            wadd(product(x3_2, y[5]), product(x3_2, y[5])),
+-            wadd(product(x[4], y[4]), product(x9_2, y9_19)),
+-        ),
+-    );
+-    let z9 = wadd(
+-        wadd(
+-            wadd(product(x[0], y[9]), product(x[0], y[9])),
+-            wadd(product(x[1], y[8]), product(x[1], y[8])),
+-        ),
+-        wadd(
+-            wadd(product(x[2], y[7]), product(x[2], y[7])),
+-            wadd(
+-                wadd(product(x[3], y[6]), product(x[3], y[6])),
+-                wadd(product(x[4], y[5]), product(x[4], y[5])),
+-            ),
++        wadd(product(x0_2, x[9]), product(x1_2, x[8])),
++        wadd(
++            product(x2_2, x[7]),
++            wadd(product(x3_2, x[6]), product(x4_2, x[5])),
+         ),
+     );
+     reduce_into(out, [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
+--- a/tools/check-x25519-kernel-source.py
++++ b/tools/check-x25519-kernel-source.py
+@@ -1,7 +1,9 @@
+-"""Check the selected kernels retain the qualified field arithmetic."""
++"""Check current X-only formulas and unchanged carry/subtraction contracts."""
+ from pathlib import Path
+ import hashlib
+ import re
++import subprocess
++import sys
+ 
+ root = Path(__file__).resolve().parents[1]
+ source = root / "src/backend/serial/wasm_simd128/field.rs"
+@@ -21,11 +23,11 @@
+ def normalize(text):
+     return re.sub(r"\s+", "", text)
+ 
+-for name in ["mul", "square"]:
+-    original = body(reference, "pub fn " + name + "(")
+-    original = original.replace("self.0", "a.0").replace("reduce(", "reduce_into(out, ")
+-    target = "fn " + name + "_into("
+-    assert normalize(original) == normalize(body(candidate, target)), name
++checks = root / "tools/x25519-field"
++for flags in (("--check",), ("--square", "--check")):
++    subprocess.run([sys.executable, str(checks / "generate.py"), *flags], check=True)
++subprocess.run([sys.executable, str(checks / "probe.py")], check=True,
++               stdout=subprocess.DEVNULL)
+ original = body(reference, "pub(crate) fn reduce(")
+ original = original.replace("Fe(core::array::from_fn(|i| narrow(z[i])))", "for i in 0..10 { out.0[i] = narrow(z[i]); }")
+ assert normalize(original) == normalize(body(candidate, "fn reduce_into(")), "reduce"
+@@ -33,4 +35,4 @@
+ frozen = root.parents[3] / "research/experiments/x25519-output-kernels/2c3f3718-field.rs.txt"
+ assert hashlib.sha256(frozen.read_bytes()).hexdigest() == "f832812f5ac78c0019b7586b175a5632d0e7a07ba8c232abb299c49ec01b7ee8"
+ assert normalize(body(frozen.read_text(), "fn sub_narrow_into(")) == normalize(body(candidate, "fn sub_into(")), "selected narrow subtraction"
+-print("PASS: selected mul/square/carry and narrow-sub arithmetic match the qualified sources.")
++print("PASS: selected mul/square polynomial identities and bounds; unchanged carry/subtraction.")
+--- /dev/null
++++ b/tools/x25519-field/README.md
+@@ -0,0 +1,56 @@
++# X-only field candidate checks
++
++Starting point: harness `128860ace8349c6cbd1ab489f4d2c317e96308cb`.
++This local experiment changes only `montgomery/simd128/field.rs`; the shared
++Ed field, ladder, caller buffers and public API are unchanged.
++
++Candidate 1 uses 75 exact widening products for multiplication. With t=2^51,
++f=E(t)+2^26 O(t) and g=G(t)+2^26 H(t), compute A=EG, B=OH and
++C=(E+O)(G+H), each cyclic modulo t^5=19. Even coefficients are A+2tB,
++including 38B4 at index zero; odd coefficients are C−A−B. These reconstructed
++coefficients equal the original 100-term formula exactly. Carry, subtraction,
++square and a24 routines remain unchanged in this first candidate.
++
++The input envelope stays ≤2R, R_i=radix_i−1+65536. Every reconstructed
++coefficient is nonnegative. Maximum new pre-scaled sum is 3,830,185,908 <2^32;
++maximum u64 intermediate is 3,129,127,298,941,322,448 <2^62. Fixed reduction
++returns the same old limbs, including the possible small excess at limbs1/5.
++No branch, memory address or arithmetic schedule depends on secret data.
++This source analysis is not a formal or compiled constant-time proof.
++
++`generate.py --check` reproduces the multiplication expressions independently
++of formatting/comments. `probe.py` parses the actual Rust expressions, proves
++polynomial identity and nonnegative subtractions, checks exact u32/u64 bounds,
++propagates conservative carry intervals and compares 4,099 inputs per operation
++against Python arbitrary-precision modulo 2^255−19. `mul75-proof.json` freezes
++its field source hash and complete output. It is not a Wasm execution receipt.
++
++`crypto/algo/curves/tests/x25519_field.rs` includes the actual selected kernel
++and actual native checked lane helpers. Its independent direct 100-term u128
++convolution checks 8,224 lane inputs per operation, including reachable extrema;
++a separate test checks 8,224 subtraction cases across the advertised <3.5-radix
++input envelope. No new dependency or external code is introduced.
++
++Native validation uses the pinned SDK compiler, serial32 and optimized tests
++with overflow/debug assertions. The curves and HPKE suites pass: field checks,
++RFC7748 vectors/1000 iterations, all408 OpenSSL C answers, N100/N500/tails,
++zero/noncanonical/twist/clamp cases, RFC9180 exact outputs and fresh upstream
++HPKE context comparisons. No installed-Wasm cost or speedup is claimed here.
++Root owns emitted-code inspection and matched whole-call IC measurements;
++source product count alone does not establish a performance gain.
++
++Candidate 2 is a separate square-only follow-up. It retains55 products, moving
++all off-diagonal factors2 into u32 input limbs (at most4x for odd limbs, from
++their alternating-radix coefficient). The largest new doubled limb is
++268,959,736 <2^29; the largest square intermediate is
++2,248,848,820,973,077,548 <2^61. It removes45 wide-result doublings without
++the extra reconstruction costs of a proposed45-product Karatsuba square.
++Only the selected55-product square is implemented. Every raw z coefficient
++still matches the original square exactly; carry/sub/a24/add remain unchanged.
++
++`generate.py --square --check` checks this selected square. Its source-pinned
++`square32-proof.json` includes both final operations and unchanged helper hashes.
++Both candidates pass the same34 native tests and independent probe; the private
++native target is64 MiB. Compiled opcodes, memory copies, cost and constant-time
++control flow still require root's actual-target review. No speedup is inferred
++from the native timings or multiplication count.
+--- /dev/null
++++ b/tools/x25519-field/generate.py
+@@ -0,0 +1,99 @@
++#!/usr/bin/env python3
++"""Generate only the fixed Karatsuba multiplication body (no external code)."""
++from pathlib import Path
++import argparse
++
++ROOT = Path(__file__).resolve().parents[2]
++FIELD = ROOT / 'src/montgomery/simd128/field.rs'
++
++def add(terms):
++    if len(terms) == 1:
++        return terms[0]
++    k = len(terms) // 2
++    return f'wadd({add(terms[:k])}, {add(terms[k:])})'
++
++def convolution(k, side):
++    terms = []
++    for i in range(5):
++        for j in range(5):
++            if (i + j) % 5 != k:
++                continue
++            if side == 'a':
++                a = f'x[{2*i}]'; b = f'y[{2*j}]'; scaled = f'y{2*j}_19'
++            elif side == 'b':
++                a = f'x[{2*i+1}]'; b = f'y[{2*j+1}]'; scaled = f'y{2*j+1}_19'
++            else:
++                a = f's{i}'; b = f't{j}'; scaled = f't{j}_19'
++            if i + j >= 5:
++                b = scaled
++            terms.append(f'product({a}, {b})')
++    return add(terms)
++
++
++def body():
++    lines = ['    let x = &a.0;', '    let y = &b.0;']
++    for i in range(5):
++        lines.append(f'    let s{i} = add(x[{2*i}], x[{2*i+1}]);')
++        lines.append(f'    let t{i} = add(y[{2*i}], y[{2*i+1}]);')
++    for i in range(1, 5):
++        lines.append(f'    let y{2*i}_19 = scale(y[{2*i}], 19);')
++        lines.append(f'    let y{2*i+1}_19 = scale(y[{2*i+1}], 19);')
++        lines.append(f'    let t{i}_19 = add(y{2*i}_19, y{2*i+1}_19);')
++    for k in range(5):
++        for side in 'abc':
++            lines.append(f'    let {side}{k} = {convolution(k, side)};')
++        lines.append(f'    let z{2*k+1} = wsub(wsub(c{k}, a{k}), b{k});')
++        if k:
++            lines.append(f'    let z{2*k} = wadd(a{k}, wadd(b{k-1}, b{k-1}));')
++    lines.append('    let z0 = wadd(a0, wscale(b4, 38));')
++    lines.append('    reduce_into(out, [z0,z1,z2,z3,z4,z5,z6,z7,z8,z9])')
++    return '\n'.join(lines) + '\n'
++
++
++def square_body():
++    lines = ['    let x = &a.0;']
++    for i in range(10):
++        lines.append(f'    let x{i}_2 = add(x[{i}], x[{i}]);')
++    for i in [1,3,5,7]:
++        lines.append(f'    let x{i}_4 = add(x{i}_2, x{i}_2);')
++    for j in range(5,10):
++        lines.append(f'    let y{j}_19 = scale(x[{j}], 19);')
++    for k in range(10):
++        terms=[]
++        for i in range(10):
++            for j in range(i,10):
++                if (i+j)%10 != k:
++                    continue
++                factor=(2 if i%2 and j%2 else 1)*(2 if i!=j else 1)
++                left=f'x[{i}]' if factor==1 else f'x{i}_{factor}'
++                right=f'x[{j}]' if i+j < 10 else f'y{j}_19'
++                terms.append(f'product({left}, {right})')
++        lines.append(f'    let z{k} = {add(terms)};')
++    lines.append('    reduce_into(out, [z0,z1,z2,z3,z4,z5,z6,z7,z8,z9])')
++    return '\n'.join(lines) + '\n'
++
++def replace(source, name, text):
++    start = source.index('{', source.index('fn '+name+'(')) + 1
++    end, depth = start, 1
++    while depth:
++        depth += (source[end] == '{') - (source[end] == '}')
++        end += 1
++    return source[:start] + '\n' + text + source[end-1:]
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(); parser.add_argument('--square', action='store_true'); parser.add_argument('--check', action='store_true')
++    args = parser.parse_args()
++    source = FIELD.read_text()
++    name = 'square_into' if args.square else 'mul_into'
++    expected = square_body() if args.square else body()
++    if args.check:
++        import re
++        begin=source.index('{',source.index('fn '+name+'('))+1
++        end,depth=begin,1
++        while depth:
++            depth += (source[end]=='{')-(source[end]=='}'); end+=1
++        normalize=lambda text: re.sub(r',(?=[)\]])','',re.sub(r'\s+','',re.sub(r'//[^\n]*','',text)))
++        assert normalize(source[begin:end-1]) == normalize(expected)
++        print('PASS: generated '+name+' arithmetic matches source')
++    else:
++        FIELD.write_text(replace(source, name, expected))
+--- /dev/null
++++ b/tools/x25519-field/mul75-proof.json
+@@ -0,0 +1,121 @@
++{
++  "source_sha256": "2ea51dbf9949d17154972b76fc45c472bc76d11b0598f50cfa9d914e2aee4e5b",
++  "input_inclusive_bounds": [
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934
++  ],
++  "output_inclusive_bounds": [
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967
++  ],
++  "operations": {
++    "mul_into": {
++      "distinct_source_products": 75,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554905,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ]
++    },
++    "square_into": {
++      "distinct_source_products": 55,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554905,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ]
++    }
++  },
++  "maximum_intermediates": {
++    "add32": 3830185908,
++    "scale32": 2552627162,
++    "product64": 772122320517988656,
++    "add64": 3129127298941322448,
++    "sub64": 1739308135589872540,
++    "scale64": 859029657621627640
++  }
++}
+--- /dev/null
++++ b/tools/x25519-field/native-validation.json
+@@ -0,0 +1,19 @@
++{
++  "base": "128860ace8349c6cbd1ab489f4d2c317e96308cb",
++  "target_mib": 64,
++  "command": "cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-curves -p cdk-rsx-crypto-hpke --features cdk-rsx-crypto-curves/x25519-simd128,cdk-rsx-crypto-curves/dalek-serial32,cdk-rsx-crypto-hpke/x25519-simd128 --locked --offline -j4",
++  "overflow_and_debug_checks": true,
++  "test_logs": {
++    "mul75": {
++      "sha256": "e9b948a004bbbdf48da39e5d649d9073533faa46ec6018178edf2e5a06c9a062",
++      "passed": 34,
++      "failed": 0
++    },
++    "square32": {
++      "sha256": "e867969508440dea266841966621540694c8d8182788a44ff3c09f58e76bf85d",
++      "passed": 34,
++      "failed": 0
++    }
++  },
++  "actual_wasm_cost": "not measured in this lane"
++}
+--- /dev/null
++++ b/tools/x25519-field/probe.py
+@@ -0,0 +1,204 @@
++#!/usr/bin/env python3
++"""Source-pinned integer/polynomial proof probe; not a formal Wasm CT proof.
++
++Checks the actual new Rust expressions against a direct 100-term convolution,
++proves nonnegative reconstruction subtractions and all u32/u64 input bounds,
++and compares random field values with independent Python bigint modulo p.
++"""
++import argparse
++import ast
++import hashlib
++import json
++import random
++import re
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++FIELD = ROOT / 'src/montgomery/simd128/field.rs'
++BITS = [26, 25] * 5
++R = [(1 << b) - 1 + 65536 for b in BITS]
++INPUT = [2*r for r in R]
++P = (1 << 255) - 19
++OFFSETS = [sum(BITS[:i]) for i in range(10)]
++MAX = {}
++UNCHANGED_BODY_SHA256 = {'carry': '69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f', 'reduce_into': '3267c00a367fc170857874615b1623014a0e4cc15b7b19d5932334fe6265c6dc', 'add_into': 'f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6', 'a24_into': '2a1f44e893b10f47a1363fc9ed3a9edc491572bda53785b04d681e3287c7a024', 'sub_into': 'd30ca16168cf2c5ccfef81e67fdf86c68a0008cd6a474b00f2d3b7a66fd1647a'}
++
++
++def body(text, name):
++    begin = text.index('{', text.index('fn '+name+'(')) + 1
++    end, depth = begin, 1
++    while depth:
++        depth += (text[end] == '{') - (text[end] == '}')
++        end += 1
++    return text[begin:end-1]
++
++
++def pure(text):
++    return re.sub(r'\s+', '', re.sub(r'//[^\n]*', '', text))
++
++
++def upper(terms):
++    return sum(c * __import__('math').prod(INPUT[i % 10] for i in m)
++               for m, c in terms.items())
++
++
++class S:
++    def __init__(self, terms, width):
++        self.terms = {m: c for m, c in terms.items() if c}
++        assert all(c > 0 for c in self.terms.values()), 'negative intermediate polynomial'
++        self.width = width
++        self.maximum = upper(self.terms)
++        assert self.maximum < 1 << width, (width, self.maximum)
++
++
++def remember(label, n):
++    MAX[label] = max(MAX.get(label, 0), n)
++
++
++def combine(a, b, sign, width):
++    if not isinstance(a, S):
++        out = a + sign*b
++        assert 0 <= out < 1 << width
++        return out
++    terms = dict(a.terms)
++    for m, c in b.terms.items():
++        terms[m] = terms.get(m, 0) + sign*c
++    out = S(terms, width)
++    remember(('add' if sign > 0 else 'sub')+str(width), out.maximum)
++    return out
++
++
++def add(a, b): return combine(a, b, 1, 32)
++def wadd(a, b): return combine(a, b, 1, 64)
++def wsub(a, b): return combine(a, b, -1, 64)
++
++
++def times(a, n, width):
++    if not isinstance(a, S):
++        out = a*n
++        assert 0 <= out < 1 << width
++        return out
++    out = S({m: c*n for m, c in a.terms.items()}, width)
++    remember('scale'+str(width), out.maximum)
++    return out
++
++
++def scale(a, n): return times(a, n, 32)
++def wscale(a, n): return times(a, n, 64)
++
++
++def product(a, b):
++    if not isinstance(a, S):
++        assert 0 <= a < 1 << 32 and 0 <= b < 1 << 32
++        return a*b
++    assert a.width == b.width == 32
++    terms = {}
++    for ma, ca in a.terms.items():
++        for mb, cb in b.terms.items():
++            m = tuple(sorted(ma+mb))
++            terms[m] = terms.get(m, 0) + ca*cb
++    out = S(terms, 64)
++    remember('product64', out.maximum)
++    return out
++
++
++def operation(text, name):
++    source = re.sub(r'//[^\n]*', '', body(text, name))
++    statements = ['def op(x,y):']
++    products = set()
++    for name, expr in re.findall(r'let (\w+) = (.*?);', source, re.S):
++        if name in ('x','y'):
++            continue
++        tree = ast.parse(expr.strip(), mode='eval')
++        allowed = (ast.Expression,ast.Call,ast.Name,ast.Load,ast.Constant,ast.Subscript,ast.List)
++        assert all(isinstance(n,allowed) for n in ast.walk(tree))
++        for node in ast.walk(tree):
++            if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id == 'product':
++                products.add(ast.dump(node))
++        statements.append('    '+name+' = '+' '.join(expr.split()))
++    assert 'reduce_into(out,[z0,z1,z2,z3,z4,z5,z6,z7,z8,z9])' in pure(source)
++    statements.append('    return ['+','.join('z'+str(i) for i in range(10))+']')
++    env = {'__builtins__':{},'add':add,'wadd':wadd,'wsub':wsub,
++           'scale':scale,'wscale':wscale,'product':product}
++    exec('\n'.join(statements),env)
++    return env['op'], len(products)
++
++
++def oracle_coefficients(square):
++    z = [{} for _ in range(10)]
++    for i in range(10):
++        for j in range(10):
++            k = (i+j)%10
++            c = (2 if i%2 and j%2 else 1) * (19 if i+j >= 10 else 1)
++            m = tuple(sorted((i, j if square else j+10)))
++            z[k][m] = z[k].get(m,0) + c
++    return z
++
++
++def reduce(z):
++    z = list(z)
++    for i in [0,4,1,5,2,6,3,7,4,8]:
++        z[i+1] += z[i] >> BITS[i]
++        z[i] &= (1 << BITS[i])-1
++    z[0] += 19*(z[9] >> 25); z[9] &= (1 << 25)-1
++    z[1] += z[0] >> 26; z[0] &= (1 << 26)-1
++    assert all(v <= r for v,r in zip(z,R)), (z,R)
++    return z
++
++
++def reduce_bounds(z):
++    z=list(z)
++    for i in [0,4,1,5,2,6,3,7,4,8]:
++        z[i+1] += z[i] >> BITS[i]
++        assert z[i+1] < 1 << 64
++        z[i] = min(z[i],(1 << BITS[i])-1)
++    z[0] += 19*(z[9] >> 25)
++    z[9] = min(z[9],(1 << 25)-1)
++    z[1] += z[0] >> 26; z[0]=min(z[0],(1 << 26)-1)
++    assert all(v <= r for v,r in zip(z,R)), (z,R)
++    return z
++
++
++def integer(x): return sum(v << b for v,b in zip(x,OFFSETS))
++
++
++def main():
++    ap = argparse.ArgumentParser(); ap.add_argument('--out',type=Path); args=ap.parse_args()
++    text = FIELD.read_text()
++    for name, expected_hash in UNCHANGED_BODY_SHA256.items():
++        assert hashlib.sha256(pure(body(text,name)).encode()).hexdigest() == expected_hash, name
++    report = {'source_sha256':hashlib.sha256(FIELD.read_bytes()).hexdigest(),
++              'input_inclusive_bounds':INPUT,'output_inclusive_bounds':R,'operations':{}, 'unchanged_body_sha256':UNCHANGED_BODY_SHA256}
++    rng = random.Random(0x9325519)
++    all_maxima = {}
++    for name,square in [('mul_into',False),('square_into',True)]:
++        MAX.clear()
++        op,count = operation(text,name)
++        sx=[S({(i,):1},32) for i in range(10)]
++        sy=sx if square else [S({(i+10,):1},32) for i in range(10)]
++        coefficients=op(sx,sy)
++        expected=oracle_coefficients(square)
++        assert all(v.terms == expected[i] for i,v in enumerate(coefficients)), name
++        # Independent nonnegative-limb interval propagation through old carry.
++        maxima=[v.maximum for v in coefficients]
++        output=reduce(maxima)
++        cases=[([0]*10,[0]*10),(INPUT,INPUT),([r-1 for r in INPUT],[1]*10)]
++        cases += [([rng.randrange(r+1) for r in INPUT],
++                   [rng.randrange(r+1) for r in INPUT]) for _ in range(4096)]
++        for x,y in cases:
++            if square: y=x
++            z=op(x,y)
++            answer=reduce(z)
++            assert integer(answer)%P == integer(x)*integer(y)%P
++        report['operations'][name]={'distinct_source_products':count,
++            'raw_coefficient_identity':True,'all_intermediates_nonnegative':True,
++            'raw_coefficient_maxima':maxima,'checked_cases':len(cases),
++            'maximum_carry_output_probe':output, 'carry_output_inclusive_bounds':reduce_bounds(maxima), 'maximum_intermediates':dict(MAX)}
++        for key,value in MAX.items(): all_maxima[key] = max(all_maxima.get(key,0),value)
++    report['maximum_intermediates']=all_maxima
++    assert report['operations']['mul_into']['distinct_source_products']==75
++    if args.out:
++        args.out.write_text(json.dumps(report,indent=2)+'\n')
++    print(json.dumps(report,indent=2))
++
++if __name__=='__main__': main()
+--- /dev/null
++++ b/tools/x25519-field/square32-proof.json
+@@ -0,0 +1,142 @@
++{
++  "source_sha256": "aa860e3f8cb608a98179d46204783de316cd3e47d80149cfa4e47ef7d6fedb2b",
++  "input_inclusive_bounds": [
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934
++  ],
++  "output_inclusive_bounds": [
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967
++  ],
++  "operations": {
++    "mul_into": {
++      "distinct_source_products": 75,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554905,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ],
++      "maximum_intermediates": {
++        "add32": 3830185908,
++        "scale32": 2552627162,
++        "product64": 772122320517988656,
++        "add64": 3129127298941322448,
++        "sub64": 1739308135589872540,
++        "scale64": 859029657621627640
++      }
++    },
++    "square_into": {
++      "distinct_source_products": 55,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554905,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ],
++      "maximum_intermediates": {
++        "add32": 268959736,
++        "scale32": 2552627162,
++        "product64": 685884781913702552,
++        "add64": 2248848820973077548
++      }
++    }
++  },
++  "unchanged_body_sha256": {
++    "carry": "69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f",
++    "reduce_into": "3267c00a367fc170857874615b1623014a0e4cc15b7b19d5932334fe6265c6dc",
++    "add_into": "f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6",
++    "a24_into": "2a1f44e893b10f47a1363fc9ed3a9edc491572bda53785b04d681e3287c7a024",
++    "sub_into": "d30ca16168cf2c5ccfef81e67fdf86c68a0008cd6a474b00f2d3b7a66fd1647a"
++  },
++  "maximum_intermediates": {
++    "add32": 3830185908,
++    "scale32": 2552627162,
++    "product64": 772122320517988656,
++    "add64": 3129127298941322448,
++    "sub64": 1739308135589872540,
++    "scale64": 859029657621627640
++  }
++}

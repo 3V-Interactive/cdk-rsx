@@ -140,6 +140,14 @@ validation and implicit-rejection behavior.
 - [x] Measure matching before/after calls, review the combined winners and update
       the preferred choices; retain unsuccessful experiments separately.
 
+## Schnorr and X25519 round
+
+- [x] Profile the current N100 calls with complete charge accounting.
+- [x] Screen fewer-product field convolutions with closed limb/carry bounds.
+- [x] Specialize X25519's fixed clamped bits without changing any input policy.
+- [x] Reduce Schnorr bucket marshalling and repeated eligibility reads.
+- [x] Qualify combined winners on fresh N100/N500 calls and dependent controls.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

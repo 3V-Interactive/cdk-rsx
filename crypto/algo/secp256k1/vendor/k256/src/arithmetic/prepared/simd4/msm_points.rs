@@ -5,7 +5,7 @@
 //! coordinate constructor is exposed. Secret multiplication is unchanged.
 
 use super::super::super::{
-    projective::ENDOMORPHISM_BETA, AffinePoint, FieldElement, ProjectivePoint,
+    AffinePoint, FieldElement, ProjectivePoint, projective::ENDOMORPHISM_BETA,
 };
 use super::lanes::Word;
 use super::{PublicField1 as F1, PublicField4 as F4};
@@ -383,12 +383,43 @@ impl PublicSimdPoint4 {
     /// Four established madd-2004-hmv operations. Each exceptional lane is
     /// explicitly selected as identity, doubled point or unchanged operand.
     pub fn add_affine(&self, points: &[PublicSimdAffine; 4], negative: u8) -> Self {
+        self.add_affine_refs(points.each_ref(), negative)
+    }
+
+    /// Add indexed validated affine inputs without materializing affine values.
+    /// Only the active prefix is read; unused indices may be arbitrary.
+    pub fn add_affine_indexed(
+        &self,
+        points: &[PublicSimdAffine],
+        indices: &[usize; 4],
+        count: usize,
+        negative: u8,
+    ) -> Self {
+        self.add_affine_refs(Self::affine_refs_indexed(points, indices, count), negative)
+    }
+
+    fn affine_refs_indexed<'a>(
+        points: &'a [PublicSimdAffine],
+        indices: &[usize; 4],
+        count: usize,
+    ) -> [&'a PublicSimdAffine; 4] {
+        assert!(count <= 4, "at most four affine SIMD inputs");
+        core::array::from_fn(|lane| {
+            if lane < count {
+                &points[indices[lane]]
+            } else {
+                &PublicSimdAffine::IDENTITY
+            }
+        })
+    }
+
+    fn add_affine_refs(&self, points: [&PublicSimdAffine; 4], negative: u8) -> Self {
         let qinf = (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i));
         if qinf == 15 {
             return *self;
         }
-        let qx = F4::from_lanes(&points.map(|p| p.x));
-        let y = F4::from_lanes(&points.map(|p| p.y));
+        let qx = F4::from_lane_refs(points.map(|p| &p.x));
+        let y = F4::from_lane_refs(points.map(|p| &p.y));
         let qy = F4::select(&y, &y.negate(1), negative);
         if self.infinity == 15 {
             return Self::affine_coordinates(qx, qy, qinf);
@@ -450,6 +481,22 @@ impl PublicSimdPoint4 {
     /// PublicSimdPoint::is_affine_z1(), while this method checks the condition
     /// again. The returned coordinates retain X<=6,Y<=3,Z<=2.
     pub fn add_affine_z1(&self, points: &[PublicSimdAffine; 4], negative: u8) -> Self {
+        self.add_affine_z1_refs(points.each_ref(), negative)
+    }
+
+    /// Checked unit-Z addition with borrowed indexed affine inputs. Bounds and
+    /// fallback are identical to add_affine_z1; no unchecked point is imported.
+    pub fn add_affine_z1_indexed(
+        &self,
+        points: &[PublicSimdAffine],
+        indices: &[usize; 4],
+        count: usize,
+        negative: u8,
+    ) -> Self {
+        self.add_affine_z1_refs(Self::affine_refs_indexed(points, indices, count), negative)
+    }
+
+    fn add_affine_z1_refs(&self, points: [&PublicSimdAffine; 4], negative: u8) -> Self {
         let qinf = (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i));
         if qinf == 15 {
             return *self;
@@ -461,11 +508,11 @@ impl PublicSimdPoint4 {
         }
         let z_one = z_mismatch.eq(Word::splat(0)).bits();
         if finite & !z_one != 0 {
-            return self.add_affine(points, negative);
+            return self.add_affine_refs(points, negative);
         }
 
-        let qx = F4::from_lanes(&points.map(|p| p.x));
-        let y = F4::from_lanes(&points.map(|p| p.y));
+        let qx = F4::from_lane_refs(points.map(|p| &p.x));
+        let y = F4::from_lane_refs(points.map(|p| &p.y));
         let qy = F4::select(&y, &y.negate(1), negative);
         if self.infinity == 15 {
             return Self::affine_coordinates(qx, qy, qinf);

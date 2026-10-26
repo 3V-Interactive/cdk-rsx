@@ -1,6 +1,7 @@
 //! Experimental four-independent-ladder X25519 using existing Wasm SIMD128.
 //!
-//! Fixed 255 iterations; the four scalar bits select only per-lane masks. Every
+//! Fixed schedule for the complete clamped 255-bit scalar; secret bits select
+//! only per-lane masks. The final three zero bits use pure doublings. Every
 //! multiplication uses exact unsigned 32x32 -> 64 products, with the serial32
 //! radix25.5 carry schedule. No Edwards point validation is used for u inputs.
 //! See the parent crate's X25519-SIMD128-SOURCE.json and research receipt.
@@ -10,10 +11,10 @@ use field::{a24_into, add_into, mul_into, square_into, sub_into};
 
 use crate::backend::serial::wasm_simd128::{
     field::Fe,
-    lanes::{V, pack},
+    lanes::{pack, V},
 };
 use crate::field::FieldElement;
-use core::sync::atomic::{Ordering, compiler_fence};
+use core::sync::atomic::{compiler_fence, Ordering};
 use subtle::ConstantTimeEq;
 use zeroize::{Zeroize, Zeroizing};
 
@@ -170,16 +171,37 @@ fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
     let u = public.map(|p| FieldElement::from_bytes(&p));
     let mut q = SecretFields([
         Fe::from_fields(u.each_ref()),
-        Fe::one(),
-        Fe::zero(),
         Fe::from_fields(u.each_ref()),
         Fe::one(),
+        Fe::one(),
+        Fe::zero(),
     ]);
     let mut t = SecretFields([Fe::zero(); 9]);
     let [u, x2, z2, x3, z3] = &mut q.0;
     let [a, aa, b, bb, e, c, d, da, cb] = &mut t.0;
-    let mut previous = [0u8; 4];
-    for bit in (0..255).rev() {
+    // Bit254 is forced to one. The initialization above is exactly the old
+    // state after its known swap: (x2,z2)=(u,1), (x3,z3)=(1,0). Thus C=D=1,
+    // so DA=A and CB=B as field values. Normalize A with the existing bounded
+    // subtraction (A<=2R, zero<=R) instead of multiplying A and B by one.
+    // This preserves the companion coordinates themselves, even for u=0;
+    // no projective rescaling or exceptional-input assumption is used.
+    add_into(a, x2, z2);
+    square_into(aa, a);
+    sub_into(b, x2, z2);
+    square_into(bb, b);
+    sub_into(e, aa, bb);
+    sub_into(c, a, &Fe::zero());
+    add_into(d, c, b);
+    square_into(x3, d);
+    sub_into(d, c, b);
+    square_into(da, d);
+    mul_into(z3, u, da);
+    mul_into(x2, aa, bb);
+    a24_into(d, e);
+    add_into(a, aa, d);
+    mul_into(z2, e, a);
+    let mut previous = [1u8; 4];
+    for bit in (3..254).rev() {
         let current = core::array::from_fn(|lane| (scalar[lane][bit / 8] >> (bit & 7)) & 1);
         let m = mask(core::array::from_fn(|lane| current[lane] ^ previous[lane]));
         swap(x2, x3, m);
@@ -210,6 +232,22 @@ fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
     swap(x2, x3, m);
     swap(z2, z3, m);
     previous.zeroize();
+    // Clamping fixes bits2..0 to zero. The swap above is exactly the swap
+    // current=0 would perform at bit2. With previous=0 thereafter, no later
+    // swap changes x2/z2, whose doubling half never reads x3/z3 or C/D/DA/CB.
+    // Omit those companion calculations, including for degenerate u inputs;
+    // this uses the same field operations and does not assume a curve subgroup.
+    for _ in 0..3 {
+        add_into(a, x2, z2);
+        square_into(aa, a);
+        sub_into(b, x2, z2);
+        square_into(bb, b);
+        sub_into(e, aa, bb);
+        mul_into(x2, aa, bb);
+        a24_into(d, e);
+        add_into(a, aa, d);
+        mul_into(z2, e, a);
+    }
     (*x2, *z2)
 }
 
@@ -247,11 +285,19 @@ fn run(
     for group in 0..len.div_ceil(4) {
         let mut k = Zeroizing::new(core::array::from_fn(|lane| {
             let i = group * 4 + lane;
-            if i < len { scalar(i) } else { [0u8; 32] }
+            if i < len {
+                scalar(i)
+            } else {
+                [0u8; 32]
+            }
         }));
         let u = core::array::from_fn(|lane| {
             let i = group * 4 + lane;
-            if i < len { public[i] } else { [9u8; 32] }
+            if i < len {
+                public[i]
+            } else {
+                [9u8; 32]
+            }
         });
         let projective = SecretFields({
             let (x, z) = ladder(&mut k, u);

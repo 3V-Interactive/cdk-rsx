@@ -1,0 +1,25 @@
+{
+  "scope": "X25519-only exact paired-limb field convolution, u32 square pre-scaling and fixed clamped-bit ladder specialization; shared Ed arithmetic and API unchanged. Source evidence is separate from installed instruction qualification.",
+  "baseNewstack": "128860ace8349c6cbd1ab489f4d2c317e96308cb",
+  "candidateCommits": [
+    "9c5f2916b8fa80357d72dcbb24bfeea9764903ff",
+    "5f872fbf7b4bc89b6765102b5bab38eda00c4e16",
+    "e1b9c2a72f8b91c021158e6dde7d0de1cff41142",
+    "f617aa17bd7f6cfdfef768d18932f5cead03635c"
+  ],
+  "compiledSourceHashes": {
+    "src/montgomery/simd128.rs": "f85ea6a352446fe6e3a95febd202660bfe92e5e1562e5c6b94fd3d1088439582",
+    "src/montgomery/simd128/field.rs": "aa860e3f8cb608a98179d46204783de316cd3e47d80149cfa4e47ef7d6fedb2b"
+  },
+  "layer": {
+    "path": "simd128-x25519-paired-limb.patch",
+    "sha256": "54a0349493f6de53025d885bc71a1ed759e35596ad1ae0c2e0faacce31fff5d7"
+  },
+  "checks": [
+    "tools/check-x25519-kernel-source.py",
+    "tools/x25519-field/probe.py",
+    "tools/x25519-field/generate.py --check",
+    "tools/x25519-field/generate.py --square --check"
+  ],
+  "qualification": "Source-composition evidence only. Installed costs and targeted compiled-code review are recorded separately in crypto/research/benchmarks/2026-10-26-schnorr-x25519.md; source operation counts do not establish performance."
+}

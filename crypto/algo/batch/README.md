@@ -72,7 +72,9 @@ The hint API is public-input only and has no signing or secret-arithmetic path.
 The optional `wasm-msm-simd` feature exposes public
 [`simd_msm`](src/simd_msm.rs) verification. Its radix-26 field retains carry
 intermediates in paired u64x2 vectors. Point-indexed gather/scatter packs four
-independent bucket updates directly from caller storage; finite-lane masks skip
+independent bucket updates directly from caller storage. Affine inputs are
+borrowed by checked indices instead of copied into temporary point arrays;
+finite-lane masks skip
 irrelevant normalization and selection work while preserving exceptional cases.
 Four bucket-sum streams retain the exact digit weights through the final sum.
 
@@ -85,8 +87,10 @@ there is no retained key, point or result cache.
 
 The scheduler selects once from public encoded-term density, including GLV
 expansion and the generator term. At `encoded_terms <= 8 * buckets`, its bounded
-descriptor queue groups current identity or literal-Z=1 buckets for checked
-affine-pair addition. The point helper rechecks the representation and falls
+descriptor queue uses a conservative first-assignment bitmap to group known
+affine buckets for checked affine-pair addition. Every updated target loses its
+hint; later accidental unit-Z values take the generic path. The point helper
+rechecks the representation and falls
 back to ordinary mixed addition when needed. Denser calls use the generic
 descriptor queue without that classification. Both routes preserve every term,
 raw/hint check and full fallback policy. See the [carry](../secp256k1/SIMD128-CARRY.md),

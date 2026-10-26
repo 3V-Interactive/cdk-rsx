@@ -1,0 +1,248 @@
+   Compiling curve25519-dalek v4.1.3 (/srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek)
+warning: use of deprecated method `digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+   --> algo/curves/vendor/curve25519-dalek/src/scalar.rs:676:48
+    |
+676 |         output.copy_from_slice(hash.finalize().as_slice());
+    |                                                ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `digest::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+   --> algo/curves/vendor/curve25519-dalek/src/ristretto.rs:771:45
+    |
+771 |         output_bytes.copy_from_slice(output.as_slice());
+    |                                             ^^^^^^^^
+
+warning: associated items `add`, `sub`, `neg`, and `select` are never used
+   --> algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/field.rs:136:12
+    |
+ 43 | impl Fe {
+    | ------- associated items in this implementation
+...
+136 |     pub fn add(&self, b: &Self) -> Self {
+    |            ^^^
+...
+144 |     pub fn sub(&self, b: &Self) -> Self {
+    |            ^^^
+...
+162 |     pub fn neg(&self) -> Self {
+    |            ^^^
+...
+170 |     pub fn select(a: &Self, b: &Self, c: &Self, d: &Self) -> Self {
+    |            ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `choose` is never used
+   --> algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/lanes.rs:103:15
+    |
+103 | pub(crate) fn choose(a: V, b: V, c: V, d: V) -> V {
+    |               ^^^^^^
+
+warning: function `widen` is never used
+   --> algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/lanes.rs:120:15
+    |
+120 | pub(crate) fn widen(a: V) -> Wide {
+    |               ^^^^^
+
+   Compiling x25519-dalek v2.0.1 (/srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/curves/vendor/x25519-dalek)
+   Compiling ed25519-dalek v2.2.0 (/srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/curves/vendor/ed25519-dalek)
+   Compiling x25519-dalek v2.0.1
+warning: unexpected `cfg` condition value: `bench`
+  --> algo/curves/vendor/x25519-dalek/src/lib.rs:18:13
+   |
+18 | #![cfg_attr(feature = "bench", feature(test))]
+   |             ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, `getrandom`, `precomputed-tables`, `reusable_secrets`, `serde`, `static_secrets`, and `zeroize`
+   = help: consider adding `bench` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling hpke v0.13.0
+warning: `x25519-dalek` (lib) generated 1 warning
+   Compiling cdk-rsx-crypto-curves v0.1.0 (/srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/curves)
+   Compiling cdk-rsx-crypto-hpke v0.1.0 (/srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/hpke)
+warning: use of deprecated associated function `chacha20poly1305::aead::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:380:51
+    |
+380 |                 .encrypt_in_place_detached(Nonce::from_slice(&nonce), aad, body)
+    |                                                   ^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `chacha20poly1305::aead::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:412:28
+    |
+412 |                     Nonce::from_slice(&nonce),
+    |                            ^^^^^^^^^^
+
+warning: use of deprecated associated function `chacha20poly1305::aead::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:415:26
+    |
+415 |                     Tag::from_slice(tag),
+    |                          ^^^^^^^^^^
+
+warning: use of deprecated associated function `chacha20poly1305::aead::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:443:51
+    |
+443 |                 .encrypt_in_place_detached(Nonce::from_slice(nonce), aad, body)
+    |                                                   ^^^^^^^^^^
+
+warning: use of deprecated associated function `chacha20poly1305::aead::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:462:28
+    |
+462 |                     Nonce::from_slice(nonce),
+    |                            ^^^^^^^^^^
+
+warning: use of deprecated associated function `chacha20poly1305::aead::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:465:26
+    |
+465 |                     Tag::from_slice(tag),
+    |                          ^^^^^^^^^^
+
+warning: `cdk-rsx-crypto-hpke` (lib) generated 6 warnings
+warning: `curve25519-dalek` (lib) generated 5 warnings
+warning: function `unpack` is never used
+  --> /srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/lanes.rs:83:15
+   |
+83 | pub(crate) fn unpack(a: V) -> [u32; 4] {
+   |               ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `choose` is never used
+   --> /srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/lanes.rs:103:15
+    |
+103 | pub(crate) fn choose(a: V, b: V, c: V, d: V) -> V {
+    |               ^^^^^^
+
+warning: function `widen` is never used
+   --> /srv/shared/code/newstack/playground/crypto-r9-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/lanes.rs:120:15
+    |
+120 | pub(crate) fn widen(a: V) -> Wide {
+    |               ^^^^^
+
+warning: use of deprecated associated function `hpke::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:380:51
+    |
+380 |                 .encrypt_in_place_detached(Nonce::from_slice(&nonce), aad, body)
+    |                                                   ^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `hpke::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:412:28
+    |
+412 |                     Nonce::from_slice(&nonce),
+    |                            ^^^^^^^^^^
+
+warning: use of deprecated associated function `hpke::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:415:26
+    |
+415 |                     Tag::from_slice(tag),
+    |                          ^^^^^^^^^^
+
+warning: use of deprecated associated function `hpke::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:443:51
+    |
+443 |                 .encrypt_in_place_detached(Nonce::from_slice(nonce), aad, body)
+    |                                                   ^^^^^^^^^^
+
+warning: use of deprecated associated function `hpke::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:462:28
+    |
+462 |                     Nonce::from_slice(nonce),
+    |                            ^^^^^^^^^^
+
+warning: use of deprecated associated function `hpke::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> algo/hpke/src/lib.rs:465:26
+    |
+465 |                     Tag::from_slice(tag),
+    |                          ^^^^^^^^^^
+
+warning: `cdk-rsx-crypto-curves` (test "x25519_field") generated 3 warnings
+warning: `cdk-rsx-crypto-hpke` (lib test) generated 6 warnings
+    Finished `test` profile [optimized] target(s) in 3.64s
+     Running unittests src/lib.rs (crypto/tmp/r9-x-field-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/d2e1be2d3388ea73/out/cdk_rsx_crypto_curves-d2e1be2d3388ea73)
+
+running 10 tests
+test ed25519::tests::rfc8032_empty_message_and_prepared_parity ... ok
+test ed25519::tests::prime_order_batch_matches_singles_and_rejects_malformed ... ok
+test x25519::tests::rfc7748_agreement_and_noncontributory_inputs ... ok
+test x25519::tests::experimental_batch_preserves_each_result_including_zero_denominators ... ok
+test ed25519::tests::strict_boundaries_and_padding_parity ... ok
+test x25519::tests::independent_batches_match_hundred_fresh_scalar_operations ... ok
+test x25519::tests::rfc7748_iteration_vectors ... ok
+test ed25519::tests::exact_halving_membership_matches_order_multiplication ... ok
+test ed25519::tests::affine_msm_matches_naive_and_upstream_at_actual_sizes ... ok
+test ed25519::tests::fresh_batch_full_transcript_and_complete_fallback ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.58s
+
+     Running tests/independent_vectors.rs (crypto/tmp/r9-x-field-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/179ab84519d52a4d/out/independent_vectors-179ab84519d52a4d)
+
+running 2 tests
+test independent_signing_answers ... ok
+test independent_mixed_order_and_mode_domains ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/simd128_wycheproof.rs (crypto/tmp/r9-x-field-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/6843c6ddcf78e0dc/out/simd128_wycheproof-6843c6ddcf78e0dc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/x25519_field.rs (crypto/tmp/r9-x-field-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/65d5491659c2f2d1/out/x25519_field-65d5491659c2f2d1)
+
+running 2 tests
+test subtraction_keeps_full_advertised_unsigned_envelope ... ok
+test every_kernel_matches_direct_coefficients_at_reachable_bounds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/x25519_simd128.rs (crypto/tmp/r9-x-field-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/33853638ef072d28/out/x25519_simd128-33853638ef072d28)
+
+running 8 tests
+test bounds_failure_is_atomic ... ok
+test rfc7748_alice_bob_and_two_scalar_vectors ... ok
+test rfc_input_mask_noncanonical_aliases_low_order_and_twists ... ok
+test independent_openssl_c_oracle_covers_full_cohort_and_encoding_boundaries ... ok
+test mixed_zero_in_each_lane_does_not_skip_other_lanes ... ok
+test independent_raw_clamp_and_one_local_match ... ok
+test random_independent_100_and_500_full_outputs_and_tails ... ok
+test rfc7748_iteration_1_and_1000 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+     Running unittests src/lib.rs (crypto/tmp/r9-x-field-native/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-hpke/e359922448cb638a/out/cdk_rsx_crypto_hpke-e359922448cb638a)
+
+running 12 tests
+test tests::aead_length_preflight_rejects_the_backend_panic_window_without_allocation ... ok
+test tests::exported_independent_aead_is_separate_and_bounded ... ok
+test tests::complete_operations_reject_setup_or_authentication_and_wipe_the_body ... ok
+test tests::independent_upstream_receiver_and_export_match ... ok
+test tests::last_permitted_sequence_succeeds_then_errors_do_not_advance_it ... ok
+test tests::alias_transcripts_low_order_and_failure_recovery ... ok
+test tests::rfc9180_base_kem_schedule_seal_open_export ... ok
+test simd128::tests::rfc9180_base_vector_and_public_derivation ... ok
+test simd128::tests::mixed_zero_peers_do_not_skip_neighbors_and_bounds_are_atomic ... ok
+test simd128::tests::c_agreement_oracles_preserve_exact_encodings_and_every_lane ... ok
+test experimental::tests::hundred_fresh_establishments_match_scalar_and_preserve_record_sequences ... ok
+test simd128::tests::every_fresh_context_matches_scalar_and_independent_upstream ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+   Doc-tests cdk_rsx_crypto_curves
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_crypto_hpke
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

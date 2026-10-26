@@ -1,5 +1,14 @@
 # secp256k1
 
+The private public-verification SIMD field uses exact paired-limb Karatsuba
+multiplication and a separately specialized schoolbook square. A compile-time
+choice shares the carry/reduction code; there is no runtime arithmetic selector.
+Polynomial and interval checks cover both paths. This matters on the IC: fewer
+products can still cost more after reconstruction, as the
+[current optimization experiment](../../research/experiments/2026-10-26-schnorr-x25519/README.md)
+shows. Secret signing/key-agreement arithmetic is separate and unchanged.
+
+
 The [wide public-generator experiment](GENERATOR-WIDE.md) compares fresh-key
 packed-Q verification with default G windows 8/10/12 and isolated optional G14. It includes all input checks and
 Q preparation in the call and uses a reproducible interleaved public

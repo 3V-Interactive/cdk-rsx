@@ -1,0 +1,742 @@
+{
+  "format": "r9-candidate-evidence-v1",
+  "status": "Candidate native/source archive; initial screen note retained; final IC selection pending",
+  "base": "128860ace8349c6cbd1ab489f4d2c317e96308cb",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "patches": [
+    {
+      "worker": "schnorr-msm",
+      "commit": "24db3014a94bf38e9ddad5f60ebb58eee935e0da",
+      "parents": [
+        "128860ace8349c6cbd1ab489f4d2c317e96308cb"
+      ],
+      "subject": "perf(crypto): borrow indexed affine inputs during SIMD bucket updates",
+      "path": "source/schnorr-msm-24db3014.patch.gz",
+      "patch_sha256": "adae87eb0d0bda03b09b487eadd4e7478ca5a6e051c00556e038dc484b016fce",
+      "gzip_sha256": "ac08437a126fb36d4f2410b22b5eaaa0602c8ad11c19c8132a74edf2c929eb2c",
+      "patch_bytes": 10835,
+      "gzip_bytes": 3148,
+      "status": "Retained in selected candidate for full qualification; no standalone per-commit IC speed attribution."
+    },
+    {
+      "worker": "schnorr-msm",
+      "commit": "cfd6ac6e0d8f555431bcbe74ea2eb278497c0042",
+      "parents": [
+        "24db3014a94bf38e9ddad5f60ebb58eee935e0da"
+      ],
+      "subject": "perf(crypto): track first-affine bucket eligibility with a bitmap",
+      "path": "source/schnorr-msm-cfd6ac6e.patch.gz",
+      "patch_sha256": "6d87c1cac39ca0e5231031ef07bb42bd451a3ae6e8a0476bba0c364a87119d0f",
+      "gzip_sha256": "159420bae948d5f5fbfefac36afed81e5e0bf9730b078dda9aa1ea54850310d7",
+      "patch_bytes": 4617,
+      "gzip_bytes": 1679,
+      "status": "Retained in selected candidate for full qualification; no standalone per-commit IC speed attribution."
+    },
+    {
+      "worker": "secp-field",
+      "commit": "a6a59d2e27a26365cf7f96ddbca5e508c64dfc9e",
+      "parents": [
+        "128860ace8349c6cbd1ab489f4d2c317e96308cb"
+      ],
+      "subject": "Use signed paired-limb Karatsuba in public SIMD field convolution",
+      "path": "source/secp-field-a6a59d2e.patch.gz",
+      "patch_sha256": "23415440e16c272900e56d43476ba658b94d60a16a9c0dc3faf0c5a1ebf7ec7e",
+      "gzip_sha256": "d297d4d2b4f7dfb1ab3e38bf01315ff8b5fdc405ff9f8bb0dba46495b609c609",
+      "patch_bytes": 28143,
+      "gzip_bytes": 8361,
+      "status": "Initial generic square-carry variant rejected for ECDSA tradeoff; its75-product multiplier retained only with561b9c10 correction."
+    },
+    {
+      "worker": "x-field",
+      "commit": "9c5f2916b8fa80357d72dcbb24bfeea9764903ff",
+      "parents": [
+        "128860ace8349c6cbd1ab489f4d2c317e96308cb"
+      ],
+      "subject": "Use exact even-odd Karatsuba for X25519 SIMD field multiplication",
+      "path": "source/x-field-9c5f2916.patch.gz",
+      "patch_sha256": "1dca97ee3624b1d6706d9112c7690a2e6db20fa18f8b15c76f0f9e752d1894b5",
+      "gzip_sha256": "9536a7f22680196854c9e4f2832707948f0eb7de9c7c190124f0e051d5e85a8d",
+      "patch_bytes": 34418,
+      "gzip_bytes": 9222,
+      "status": "Retained in selected candidate for full qualification; no standalone per-commit IC speed attribution."
+    },
+    {
+      "worker": "x-field",
+      "commit": "5f872fbf7b4bc89b6765102b5bab38eda00c4e16",
+      "parents": [
+        "9c5f2916b8fa80357d72dcbb24bfeea9764903ff"
+      ],
+      "subject": "Pre-double bounded X25519 square inputs before exact widening products",
+      "path": "source/x-field-5f872fbf.patch.gz",
+      "patch_sha256": "0b16d21092dd50282c8610cc2f29896902d0b28e6b822c3789d9502dc6dad2c7",
+      "gzip_sha256": "832ce35aa52fb13aaf5bf4be7ff6f149fc7e87a96bc182a9e52c1afde1d2ab0f",
+      "patch_bytes": 22790,
+      "gzip_bytes": 6047,
+      "status": "Retained in selected candidate for full qualification; no standalone per-commit IC speed attribution."
+    },
+    {
+      "worker": "x-ladder",
+      "commit": "e1b9c2a72f8b91c021158e6dde7d0de1cff41142",
+      "parents": [
+        "128860ace8349c6cbd1ab489f4d2c317e96308cb"
+      ],
+      "subject": "Replace clamped X25519 suffix ladder additions with pure doubles",
+      "path": "source/x-ladder-e1b9c2a7.patch.gz",
+      "patch_sha256": "0eb5c88b3f18d7a024dc4fe31d2be515238e0f4b70833a2b97294058449da895",
+      "gzip_sha256": "f0c26845f4f41c247f000b93a6fa2e9a42c1fcae732b27a89c59b78c91206cd1",
+      "patch_bytes": 5965,
+      "gzip_bytes": 2411,
+      "status": "Retained in selected candidate for full qualification; no standalone per-commit IC speed attribution."
+    },
+    {
+      "worker": "x-ladder",
+      "commit": "f617aa17bd7f6cfdfef768d18932f5cead03635c",
+      "parents": [
+        "e1b9c2a72f8b91c021158e6dde7d0de1cff41142"
+      ],
+      "subject": "Specialize the fixed X25519 top-bit ladder step",
+      "path": "source/x-ladder-f617aa17.patch.gz",
+      "patch_sha256": "a97d9f4c660157a3173c32a575465e373b69a033697393fcd8cd5ca97066967a",
+      "gzip_sha256": "7b5a7662c801a3a62c29bba8a5f3c926a8877735403588e2f4066d56267aee06",
+      "patch_bytes": 4735,
+      "gzip_bytes": 2059,
+      "status": "Retained in selected candidate for full qualification; no standalone per-commit IC speed attribution."
+    },
+    {
+      "worker": "secp-field",
+      "commit": "561b9c101226750d1e68617c80886c6d704652e4",
+      "parents": [
+        "a6a59d2e27a26365cf7f96ddbca5e508c64dfc9e"
+      ],
+      "subject": "Specialize public field squaring with shared schoolbook carry inputs",
+      "path": "source/secp-field-561b9c10.patch.gz",
+      "patch_sha256": "3b0ecc5804567ee600bca065aab9787c49f36dd0d9b17c65134a62a5011e67e7",
+      "gzip_sha256": "75e9395a01a85326fe8b732b108a90c799c33bb2d345c71ac457c5227417a146",
+      "patch_bytes": 16260,
+      "gzip_bytes": 5001,
+      "status": "Corrected75M/55S candidate selected for full qualification; target costs not yet final."
+    }
+  ],
+  "receipts_and_logs": [
+    {
+      "worker": "schnorr-msm",
+      "original_path": "playground/crypto-r9-20261026/schnorr-msm/crypto/tmp/r9-source-native-review.json",
+      "archived_path": "native/schnorr-msm/r9-source-native-review.json",
+      "bytes": 2902,
+      "sha256": "138ee14b3a3a1233967eb44e8878b5ef5a33e3b236a25814e4ec7885183d243c"
+    },
+    {
+      "worker": "schnorr-msm",
+      "original_path": "playground/crypto-r9-20261026/schnorr-msm/crypto/tmp/r9-bitmap-batch.log",
+      "archived_path": "native/schnorr-msm/r9-bitmap-batch.log.txt",
+      "bytes": 18761,
+      "sha256": "7b77af1ccae458249d8baca25fe78a7f60fd5b14bae8bf94d20b1b2500d6e5d1",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 32,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "schnorr-msm",
+      "original_path": "playground/crypto-r9-20261026/schnorr-msm/crypto/tmp/r9-borrowed-batch.log",
+      "archived_path": "native/schnorr-msm/r9-borrowed-batch.log.txt",
+      "bytes": 19911,
+      "sha256": "dc5e14395d8af683f2e050c4e3f86753c9f7afa52be988ddf7e2c88cd15e3f37",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 32,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "schnorr-msm",
+      "original_path": "playground/crypto-r9-20261026/schnorr-msm/crypto/tmp/r9-borrowed-secp.log",
+      "archived_path": "native/schnorr-msm/r9-borrowed-secp.log.txt",
+      "bytes": 17659,
+      "sha256": "575bdc3a9e2dfd82ade2ca56e59ed8a9c7305729f0aa89d64906379189f1dbdc",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 54,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "schnorr-msm",
+      "original_path": "playground/crypto-r9-20261026/schnorr-msm/crypto/tmp/r9-schedule-parity.txt",
+      "archived_path": "native/schnorr-msm/r9-schedule-parity.txt",
+      "bytes": 148,
+      "sha256": "c419c05502964f017fabcace0a848e2ed269c02e42f1ec151b3db41a2dddb58f"
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds-final.json",
+      "archived_path": "native/secp-field/r9-field/karatsuba-bounds-final.json",
+      "bytes": 2653,
+      "sha256": "467d603ca76d20d1d35fef4cd1f4e698443e0baf6e379ce95586a778616d029e"
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds.json",
+      "archived_path": "native/secp-field/r9-field/karatsuba-bounds.json",
+      "bytes": 2653,
+      "sha256": "f7ae946f14134598b89819b21f83e9a4c8c7ff86cdd8b6a0595adcb7941ca210"
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle/receipt.json",
+      "archived_path": "native/secp-field/r9-field/karatsuba-final-oracle/receipt.json",
+      "bytes": 1567,
+      "sha256": "7c08299b1f752b4f351b51057bc1904908f223e14948be2469a5e671a8870956"
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle/receipt.json",
+      "archived_path": "native/secp-field/r9-field/karatsuba-oracle/receipt.json",
+      "bytes": 1555,
+      "sha256": "2c24f474b83ac0aa7eb906d708a2f51b53d78e21adbe3de677fe260099ce6280"
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/receipt.json",
+      "archived_path": "native/secp-field/r9-field/receipt.json",
+      "bytes": 5937,
+      "sha256": "fa1f63b7c39a4feed8585ad27e7c84c35e514602d21dedbc21ccee3578b8a470"
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds-final.log",
+      "archived_path": "native/secp-field/r9-field/karatsuba-bounds-final.json",
+      "bytes": 2653,
+      "sha256": "467d603ca76d20d1d35fef4cd1f4e698443e0baf6e379ce95586a778616d029e",
+      "test_result_lines": []
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds.log",
+      "archived_path": "native/secp-field/r9-field/karatsuba-bounds.json",
+      "bytes": 2653,
+      "sha256": "f7ae946f14134598b89819b21f83e9a4c8c7ff86cdd8b6a0595adcb7941ca210",
+      "test_result_lines": []
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle.log",
+      "archived_path": "native/secp-field/r9-field/karatsuba-final-oracle/receipt.json",
+      "bytes": 1567,
+      "sha256": "7c08299b1f752b4f351b51057bc1904908f223e14948be2469a5e671a8870956",
+      "test_result_lines": []
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-native.log",
+      "archived_path": "native/secp-field/r9-field/karatsuba-native.log.txt",
+      "bytes": 20112,
+      "sha256": "cf387afa90edf9e1f721c17fedab8b14f37d7b1255a5265c9a731e25212ca722",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 31,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 54,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle.log",
+      "archived_path": "native/secp-field/r9-field/karatsuba-oracle/receipt.json",
+      "bytes": 1555,
+      "sha256": "2c24f474b83ac0aa7eb906d708a2f51b53d78e21adbe3de677fe260099ce6280",
+      "test_result_lines": []
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-sparse-native.log",
+      "archived_path": "native/secp-field/r9-field/karatsuba-sparse-native.log.txt",
+      "bytes": 10029,
+      "sha256": "c50cb7caac723a4bdd7c588a6c1e0562cf2f1f2d3ef35b9e0373040c03a7e046",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/proof-mutations.txt",
+      "archived_path": "native/secp-field/r9-field/proof-mutations.txt",
+      "bytes": 86,
+      "sha256": "59115380450df239b9197a35ec267795e87e8bd63ade99e37dfab5f578ecb742"
+    },
+    {
+      "worker": "secp-field",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/proof-tool-tests.log",
+      "archived_path": "native/secp-field/r9-field/proof-tool-tests.log.txt",
+      "bytes": 100,
+      "sha256": "cc4ce8d54ec0f6a2d972abf34157488e5e132e9d71efaebb422979f2bf3356f8",
+      "test_result_lines": []
+    },
+    {
+      "worker": "x-field",
+      "original_path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-mul75-proof.json",
+      "archived_path": "native/x-field/r9-field-mul75-proof.json",
+      "bytes": 2588,
+      "sha256": "095515a5528c81c17d9c91791699aaeda4c64ddbad462aa09fe8714c057c72aa"
+    },
+    {
+      "worker": "x-field",
+      "original_path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-square32-proof.json",
+      "archived_path": "native/x-field/r9-field-square32-proof.json",
+      "bytes": 3477,
+      "sha256": "b08ac16a126993917470ad4ca345531b72bcd45283774f82a7644e9977c89d65"
+    },
+    {
+      "worker": "x-field",
+      "original_path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-mul75-native.log",
+      "archived_path": "native/x-field/r9-field-mul75-native.log.txt",
+      "bytes": 14465,
+      "sha256": "e9b948a004bbbdf48da39e5d649d9073533faa46ec6018178edf2e5a06c9a062",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "x-field",
+      "original_path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-mul75-proof.log",
+      "archived_path": "native/x-field/r9-field-mul75-proof.json",
+      "bytes": 2588,
+      "sha256": "095515a5528c81c17d9c91791699aaeda4c64ddbad462aa09fe8714c057c72aa",
+      "test_result_lines": []
+    },
+    {
+      "worker": "x-field",
+      "original_path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-square32-native.log",
+      "archived_path": "native/x-field/r9-field-square32-native.log.txt",
+      "bytes": 12689,
+      "sha256": "e867969508440dea266841966621540694c8d8182788a44ff3c09f58e76bf85d",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "x-field",
+      "original_path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-square32-proof.log",
+      "archived_path": "native/x-field/r9-field-square32-proof.log.txt",
+      "bytes": 3477,
+      "sha256": "5faa40234b86938a546593a9ee4207baad67072fe20702841f95104b01561c36",
+      "test_result_lines": []
+    },
+    {
+      "worker": "x-ladder",
+      "original_path": "playground/crypto-r9-20261026/x-ladder/crypto/tmp/x-r9-tail-full-tests.log",
+      "archived_path": "native/x-ladder/x-r9-tail-full-tests.log.txt",
+      "bytes": 5655,
+      "sha256": "09e3b4cc59373001fee8a80916ef7441fde23f8f4227068426de849f47517409",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "x-ladder",
+      "original_path": "playground/crypto-r9-20261026/x-ladder/crypto/tmp/x-r9-tail-tests.log",
+      "archived_path": "native/x-ladder/x-r9-tail-tests.log.txt",
+      "bytes": 4674,
+      "sha256": "6ff21de7a22ab8bb355a1b1c7b082155f7eb0bde24168347d4af3f6de850bb2a",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "x-ladder",
+      "original_path": "playground/crypto-r9-20261026/x-ladder/crypto/tmp/x-r9-top-tail-full-tests.log",
+      "archived_path": "native/x-ladder/x-r9-top-tail-full-tests.log.txt",
+      "bytes": 5727,
+      "sha256": "bff47789df8a9f3ed5bf70689d1ffe045686a5d8413bc9a92dac9fe7b441f509",
+      "test_result_lines": [
+        {
+          "status": "ok",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    },
+    {
+      "worker": "integration",
+      "original_path": "crypto/tmp/r9-20261026/integrated-native.json",
+      "archived_path": "native/integration/integrated-native.json",
+      "bytes": 526,
+      "sha256": "ec9ed389cd2c53cf442f648a3071fbbab0b221013fecccc899c2fbfd0ad0de1d"
+    },
+    {
+      "worker": "integration",
+      "original_path": "crypto/tmp/r9-20261026/integrated-native.log",
+      "archived_path": "native/integration/integrated-native.log.txt",
+      "bytes": 71345,
+      "sha256": "17f5b612594ab76660641df68d359e9ce7c7569505e9e97e0d1320bae9e4bc6c"
+    },
+    {
+      "worker": "integration",
+      "original_path": "crypto/tmp/r9-20261026/combined-build.json",
+      "archived_path": "native/integration/combined-build.json",
+      "bytes": 5458,
+      "sha256": "3b7dfee27cf971c367b25d6ed6337ca9ed66c7f56383d07f43a3cf07e2779c0a"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/mul-bounds.json",
+      "archived_path": "native/secp-field/561b9c10/mul-bounds.json",
+      "bytes": 2812,
+      "sha256": "13b9949e2d76f8148f9c0b5c3a375a3f84881e3e36d1b2a516484abaf94e51d6"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle/receipt.json",
+      "archived_path": "native/secp-field/561b9c10/oracle/receipt.json",
+      "bytes": 1537,
+      "sha256": "f67fdc801ac319b2cf4980365cebe3b81d4bc10667ed27bace10364ab9083da7"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/receipt.json",
+      "archived_path": "native/secp-field/561b9c10/receipt.json",
+      "bytes": 9002,
+      "sha256": "95e3752ff3b3c8b2d08e2f2e831af224c75652695622ad9c98c871d9b2ab8f74"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/square-bounds.json",
+      "archived_path": "native/secp-field/561b9c10/square-bounds.json",
+      "bytes": 2799,
+      "sha256": "002ebd5aa2d3dae06c57679991dd0192e62867335e819064f37dc62bee1514fd"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/mul-bounds.log",
+      "archived_path": "native/secp-field/561b9c10/mul-bounds.json",
+      "bytes": 2812,
+      "sha256": "13b9949e2d76f8148f9c0b5c3a375a3f84881e3e36d1b2a516484abaf94e51d6"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/native.log",
+      "archived_path": "native/secp-field/561b9c10/native.log.txt",
+      "bytes": 19333,
+      "sha256": "3fbdb2c05dabc6e693928b2e40f98d7a2133ff1d514b8e27e86c0902f76facc8"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle.log",
+      "archived_path": "native/secp-field/561b9c10/oracle/receipt.json",
+      "bytes": 1537,
+      "sha256": "f67fdc801ac319b2cf4980365cebe3b81d4bc10667ed27bace10364ab9083da7"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/proof-tests.log",
+      "archived_path": "native/secp-field/561b9c10/proof-tests.log.txt",
+      "bytes": 102,
+      "sha256": "5610bb341ae4df72930d9f88afd8d925eec567770a8ccf6387603ee214544c29"
+    },
+    {
+      "worker": "secp-field",
+      "revision": "561b9c101226750d1e68617c80886c6d704652e4",
+      "original_path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/square-bounds.log",
+      "archived_path": "native/secp-field/561b9c10/square-bounds.json",
+      "bytes": 2799,
+      "sha256": "002ebd5aa2d3dae06c57679991dd0192e62867335e819064f37dc62bee1514fd"
+    },
+    {
+      "worker": "integration",
+      "revision": "final2",
+      "original_path": "crypto/tmp/r9-20261026/final-native.json",
+      "archived_path": "native/integration/final2/final-native.json",
+      "bytes": 191,
+      "sha256": "33047520846642c92f7b3e45c9057c11af37af201af44fe84d7cb4fd61316ebe"
+    },
+    {
+      "worker": "integration",
+      "revision": "final2",
+      "original_path": "crypto/tmp/r9-20261026/final-native.log",
+      "archived_path": "native/integration/final2/final-native.log.txt",
+      "bytes": 70717,
+      "sha256": "6ea3873840ec466e487ca1b38f18a42d0084186735f4471b57af17c83a27cf5e"
+    },
+    {
+      "worker": "integration",
+      "revision": "final2",
+      "original_path": "crypto/tmp/r9-20261026/final2-build.json",
+      "archived_path": "native/integration/final2/final2-build.json",
+      "bytes": 5200,
+      "sha256": "f62ff9254dd362e4c29d442bf8fc70a0ae3def1a98a9a71487331797ccbcf518"
+    },
+    {
+      "worker": "integration",
+      "revision": "final2",
+      "original_path": "crypto/tmp/r9-20261026/final2-build.log",
+      "archived_path": "native/integration/final2/final2-build.log.txt",
+      "bytes": 58342,
+      "sha256": "25f791c9a56e3ab61fb6449e0ebec0309bbfa03c009b06d6396a66d0bc4c3f1b"
+    },
+    {
+      "worker": "integration",
+      "revision": "failed-README-guard",
+      "original_path": "crypto/tmp/r9-20261026/final-build-attempt1-sourceguard.json",
+      "archived_path": "native/integration/failed-README-guard/final-build-attempt1-sourceguard.json",
+      "bytes": 916,
+      "sha256": "d03d19dfa835c94d5fdc009113fa358eae32b3b3ef308edba06084c5f2b5d4cf"
+    },
+    {
+      "worker": "integration",
+      "revision": "failed-README-guard",
+      "original_path": "crypto/tmp/r9-20261026/final-build-attempt1-sourceguard.log",
+      "archived_path": "native/integration/failed-README-guard/final-build-attempt1-sourceguard.log.txt",
+      "bytes": 59773,
+      "sha256": "439c34021b0fca0e4d82a984b1fcdf0c7642374304738699cbbe0212bd1c895a"
+    }
+  ],
+  "unique_archived_native_files": 37,
+  "integration": {
+    "passed": 315,
+    "ignored": 1,
+    "suites": 39,
+    "unchanged_source_cargo_bin_patch_inputs": 488,
+    "receipt": "native/integration/integrated-native.json",
+    "log": "native/integration/integrated-native.log.txt",
+    "build_receipt": "native/integration/combined-build.json",
+    "candidate_artifact": "crypto/bench/artifacts/r9-combined-candidate-20261026",
+    "candidate_wasm_sha256": "45bdc7a0471b484306ca415c57bb40ecc5171a911e411769ddf4bc113e1e8dd9",
+    "screen_status": "Initial combined screen captured; bounded correction and selection pending",
+    "source_guard_failure": "First final build correctly stopped after a README changed during input capture; no artifact published. Separate failed-README-guard receipt/log retained; final2 retry sourceUnchanged=true."
+  },
+  "scope": "Original receipts/logs preserved byte-for-byte. Same-hash JSON/stdout duplicates share one archived file, with every original path recorded. No target/cache/binary/corpus-output directories copied. Receipt-internal original paths retain their historical workspace meaning; this map supplies durable local navigation. Seven patches are exact commit diffs, excluding later integration/provenance edits. No existing assets or PDFs were removed.",
+  "screening": {
+    "initial_combined_wasm": "45bdc7a0471b484306ca415c57bb40ecc5171a911e411769ddf4bc113e1e8dd9",
+    "status": "Initial single-sample screen; not final selection",
+    "ecdsa_dense_N100_whole": 116039747,
+    "baseline_ecdsa_dense_N100_whole": 115914363,
+    "regression_percent": 0.10816951131414146,
+    "followup": "561b9c10 retains75M proposal and restores fast55S via compile-time carry specialization; canonical measurement pending",
+    "scheduler_only_ablation": "Pending; do not attribute combined results to individual commits"
+  },
+  "selected_candidate": {
+    "status": "Selected for final triplicate/error qualification; best promotion pending root GO",
+    "wasm_sha256": "f998b04946c7ba0a12804ae2f875fddc41f025197cb12b72880c0745553ef4cc",
+    "artifact": "crypto/bench/artifacts/r9-selected-final2-20261026",
+    "corrected_public_field": "561b9c101226750d1e68617c80886c6d704652e4",
+    "screen_N100_Schnorr_whole": 59045253,
+    "screen_N500_Schnorr_whole": 226797404,
+    "screen_N100_X25519_whole": 69581849,
+    "screen_N100_ECDSA_whole": 114639953,
+    "scope": "Initial positive target screen only; final sample arrays/body/pages/error coverage not yet frozen."
+  }
+}

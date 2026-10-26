@@ -68,6 +68,40 @@ fn simd4_radix26_scalar_model_matches_k256_all_operations_and_magnitude8() {
         }
     }
 }
+
+#[test]
+fn simd4_paired_convolution_sparse_diagonals_and_signed_cancellation() {
+    fn limb(index: usize) -> [u8; 32] {
+        let mut bytes = [0u8; 32];
+        for bit in 26 * index..(26 * (index + 1)).min(256) {
+            bytes[31 - bit / 8] |= 1 << (bit % 8);
+        }
+        bytes
+    }
+    for i in 0..10 {
+        for j in 0..10 {
+            let left = native(&limb(i));
+            let left_pair = native(&limb(i ^ 1));
+            let right = native(&limb(j));
+            let right_pair = native(&limb(j ^ 1));
+            let a = [left, left_pair, left, (left + left_pair).normalize()];
+            let b = [right, right_pair, right_pair, (right + right_pair).normalize()];
+            // These include same-sign, opposite-sign and exact-zero pair
+            // differences, with sparse output in every convolution degree.
+            // Compare with the complete independent scalar field backend.
+            let va = F4::from_canonical_bytes(&a.map(|v| v.to_bytes().into())).unwrap();
+            let vb = F4::from_canonical_bytes(&b.map(|v| v.to_bytes().into())).unwrap();
+            for magnitude in [1, 8] {
+                let x = va.mul_small(magnitude);
+                let y = vb.mul_small(magnitude);
+                equal(x.mul(&y), core::array::from_fn(|lane| {
+                    a[lane].mul_single(magnitude) * b[lane].mul_single(magnitude)
+                }));
+                equal(x.square(), a.map(|v| v.mul_single(magnitude).square()));
+            }
+        }
+    }
+}
 #[test]
 fn simd4_field_canonical_boundaries_zero_masks_and_carry_edges() {
     let p = [
