@@ -96,11 +96,11 @@ same artifact; page fees remain included.
       scalar acceptance policy; actual 100-signer comparison.
 - [x] X25519: constant-time four-ladder implementation and native RFC/differential
       checks, shared fixed-schedule field arithmetic.
-- [ ] X25519: canonical Wasm execution, constant-time source/compiled review and
+- [x] X25519: canonical Wasm execution, constant-time source/compiled review and
       actual 100-agreement comparison.
-- [ ] ML-KEM-512/768: qualify widening and Q15 SIMD NTT arithmetic on IC against
+- [x] ML-KEM-512/768: qualify widening and Q15 SIMD NTT arithmetic on IC against
       scalar controls, preserving FIPS 203 implicit rejection.
-- [ ] LightSABER/SABER: integrate and qualify complete scalar/SIMD schoolbook,
+- [x] LightSABER/SABER: integrate and qualify complete scalar/SIMD schoolbook,
       Karatsuba and Toom-Cook KEMs; retain official-vector/reference evidence.
 - [ ] Modified ECDSA HSS/NMVR: measure SIMD positive-equation research prototype;
       this does not resolve the separate construction/soundness questions.
@@ -111,13 +111,13 @@ Keep before/after evidence for complete 100-operation calls, including imports,
 workspace allocation and erasure. Preserve all encodings, randomness consumption,
 validation and implicit-rejection behavior.
 
-- [ ] LightSABER round 1: register-resident polynomial convolution, then measure
+- [x] LightSABER round 1: register-resident polynomial convolution, then measure
       complete keygen/encapsulation/decapsulation against the frozen baseline.
-- [ ] LightSABER round 2: fixed-width packing and CBD sampling; combine measured
+- [x] LightSABER round 2: fixed-width packing and CBD sampling; combine measured
       winners and rerun the complete operations.
-- [ ] LightSABER round 3: lazy SHAKE squeezing and borrowed/workspace layouts;
-      profile the combined result and retain improvements that survive full calls.
-- [ ] X25519: remove measured ladder copies and test fused field/state updates,
+- [x] LightSABER round 3: lazy SHAKE squeezing and widened SIMD interpolation;
+      measure the combined result and retain improvements that survive full calls.
+- [x] X25519: remove measured ladder copies and test fused field/state updates,
       preserving constant-time control flow and explicit secret-buffer erasure.
 
 ## Qualification matrix

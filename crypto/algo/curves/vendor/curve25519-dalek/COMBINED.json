@@ -130,9 +130,33 @@
           "afterSha256": "f9b63bc054bb8a5f5639fd4da24dc9d9963e745e7afd24b6bb4dc574ed56a4ae"
         }
       }
+    },
+    {
+      "path": "simd128-x25519-u32-kernel.patch",
+      "sha256": "bfd58cd91870d74552de349d9c1225ebd33d9551a991a5cbb60d6121dc31a80c",
+      "scope": "Selected X25519 direct-output/u32-carry field kernels plus supporting arithmetic-source checker; existing APIs and shared Ed field are preserved.",
+      "sourceReceipt": "X25519-U32-KERNEL-SOURCE.json",
+      "sourceReceiptSha256": "2d551ee28e3b69ec1b3cd45a084db8a52b80d4c7f615eb54323e634328fad23c",
+      "contributingCommits": [
+        "20190e8c1621b6d1163708b7eb08ea6439b28f73"
+      ],
+      "changedFiles": {
+        "src/montgomery/simd128.rs": {
+          "beforeSha256": "f9b63bc054bb8a5f5639fd4da24dc9d9963e745e7afd24b6bb4dc574ed56a4ae",
+          "afterSha256": "4ef81b089c09508fdbe9e25eddfaf101532353b4ed3f50dd859d84c4efc9283e"
+        },
+        "src/montgomery/simd128/field.rs": {
+          "beforeSha256": null,
+          "afterSha256": "4631af52da044f179dca826312f67b003186507791a07d38f4d232f8119aa4db"
+        },
+        "tools/check-x25519-kernel-source.py": {
+          "beforeSha256": null,
+          "afterSha256": "391b7ff86f5d9634beafb4859340afb1dc107f1be6a6d546ac93827d28df2cfa"
+        }
+      }
     }
   ],
-  "compiledFilesVerified": 59,
+  "compiledFilesVerified": 60,
   "compiledFileHashes": {
     "Cargo.toml": "f97c5e94e7b2c6ae3bacc68b315ce7c859c8d4fb0fba68e7b83cff98ea160a25",
     "Cargo.toml.orig": "7b2379b5faff3579525dcd8f676bfb6b2408364b7b3e3996d9f8e09eb8624381",
@@ -188,19 +212,22 @@
     "src/lib.rs": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4",
     "src/macros.rs": "2d848f7d36d69108f1ff0d641537c726bcefb40721f42ca2180176af14d081f3",
     "src/montgomery.rs": "bd530245bf70f1a436522cad618b4cd964483ea8f0e13633d13a9b0a5d36f2b0",
-    "src/montgomery/simd128.rs": "f9b63bc054bb8a5f5639fd4da24dc9d9963e745e7afd24b6bb4dc574ed56a4ae",
+    "src/montgomery/simd128.rs": "4ef81b089c09508fdbe9e25eddfaf101532353b4ed3f50dd859d84c4efc9283e",
+    "src/montgomery/simd128/field.rs": "4631af52da044f179dca826312f67b003186507791a07d38f4d232f8119aa4db",
     "src/ristretto.rs": "ea4f8f8c3785a8ccf17013610582a8c73d59c60693cf5a6298030a10c142c352",
     "src/scalar.rs": "d60cd7ef2ef08072f9e073a43b3485a631dc732daf22054cceff00f96afaa4af",
     "src/traits.rs": "67dc6e016c53c69225200a8cd2e76f152783d23149a11b7306f5de7cff37d92c",
     "src/window.rs": "2124ce6436f9c9b753605c406de00443002a9f2c81cf2a24cbd0df0f7885f219"
   },
   "historicalExperimentReceipt": "ED-BATCH.json",
-  "note": "ED-BATCH, NEWSTACK, SIMD128-SOURCE and X25519-SIMD128-SOURCE retain their independent historical receipts. The first four immutable layers end at the original Ed fixed/dense SIMD verification source. The appended simd128-x25519 layer records shared-field visibility/header composition, root higher-order target_feature closure fixes and the experimental fixed-schedule X25519 module. SIMD128-SHARED-SOURCE records current composition without rewriting older source pins. Ordered replay from PORT-SOURCE and final compiledFileHashes define the current compiled state. Supporting receipt/generator hashes are verified separately; compiled-source patch replay does not execute the generator. The final simd128-x25519-erasure layer records local scalar-copy guarding and mutable borrowing; its independent source receipt preserves the preceding composition history.",
+  "note": "ED-BATCH, NEWSTACK, SIMD128-SOURCE and X25519-SIMD128-SOURCE retain their independent historical receipts. The first four immutable layers end at the original Ed fixed/dense SIMD verification source. The appended simd128-x25519 layer records shared-field visibility/header composition, root higher-order target_feature closure fixes and the experimental fixed-schedule X25519 module. SIMD128-SHARED-SOURCE records current composition without rewriting older source pins. Ordered replay from PORT-SOURCE and final compiledFileHashes define the current compiled state. Supporting receipt/generator hashes are verified separately; compiled-source patch replay does not execute the generator. The final simd128-x25519-erasure layer records local scalar-copy guarding and mutable borrowing; its independent source receipt preserves the preceding composition history. The appended simd128-x25519-u32-kernel layer selects the direct-output/u32-carry kernels behind the existing APIs and adds their source-equivalence checker. X25519-U32-KERNEL-SOURCE links the frozen private experiment and independent review without treating those historical measurements as qualification of a new selected artifact.",
   "supportingFileHashes": {
     "SIMD128-SOURCE.json": "53bd9974c728b875a026fe87072b7fb7cde6af4594007f908a5714b574b87336",
     "tools/generate-simd128-field.py": "0080ad25801945b26008d7fdf53131797a29f504704c6dc8a976ad6c0dc689e0",
     "X25519-SIMD128-SOURCE.json": "4014f3767cb8164a63e36cd37d90cb68666a290e392f0401ef8dd19b2e907058",
     "SIMD128-SHARED-SOURCE.json": "a432510a3f927b41c71431b82a1a9e9c7606455a285484566d8d9a6f1462a686",
-    "X25519-SIMD128-ERASURE-SOURCE.json": "f8b8161df44cadf5394cb736b319a1c3642af61411aaa6a4f793aacf1f697cd8"
+    "X25519-SIMD128-ERASURE-SOURCE.json": "f8b8161df44cadf5394cb736b319a1c3642af61411aaa6a4f793aacf1f697cd8",
+    "X25519-U32-KERNEL-SOURCE.json": "2d551ee28e3b69ec1b3cd45a084db8a52b80d4c7f615eb54323e634328fad23c",
+    "tools/check-x25519-kernel-source.py": "391b7ff86f5d9634beafb4859340afb1dc107f1be6a6d546ac93827d28df2cfa"
   }
 }

@@ -1,0 +1,1649 @@
+{
+  "oracle": "OpenSSL 3.4.3 30 Sep 2025",
+  "library": "/nix/store/2fxp204b9jh1s3lpggdlnws44vvzw1w9-openssl-3.4.3/lib/libcrypto.so.3",
+  "library_sha256": "4c1db4ceb811c1be556a4bb71af4a6ed746dfd8b628232e291844fa9e76e9854",
+  "fixture_sha256": "80397ec044328526d32895eae52224b5b7eb2892450eb55b8a8ae4a49b577b29",
+  "records": 408,
+  "record_bytes": 97,
+  "schema": "private32 || peer-u32 || expected32 || valid-u8; synthetic native test fixture only",
+  "valid": 392,
+  "rows": [
+    {
+      "label": "independent-0",
+      "valid": true
+    },
+    {
+      "label": "independent-1",
+      "valid": true
+    },
+    {
+      "label": "independent-2",
+      "valid": true
+    },
+    {
+      "label": "independent-3",
+      "valid": true
+    },
+    {
+      "label": "independent-4",
+      "valid": true
+    },
+    {
+      "label": "independent-5",
+      "valid": true
+    },
+    {
+      "label": "independent-6",
+      "valid": true
+    },
+    {
+      "label": "independent-7",
+      "valid": true
+    },
+    {
+      "label": "independent-8",
+      "valid": true
+    },
+    {
+      "label": "independent-9",
+      "valid": true
+    },
+    {
+      "label": "independent-10",
+      "valid": true
+    },
+    {
+      "label": "independent-11",
+      "valid": true
+    },
+    {
+      "label": "independent-12",
+      "valid": true
+    },
+    {
+      "label": "independent-13",
+      "valid": true
+    },
+    {
+      "label": "independent-14",
+      "valid": true
+    },
+    {
+      "label": "independent-15",
+      "valid": true
+    },
+    {
+      "label": "independent-16",
+      "valid": true
+    },
+    {
+      "label": "independent-17",
+      "valid": true
+    },
+    {
+      "label": "independent-18",
+      "valid": true
+    },
+    {
+      "label": "independent-19",
+      "valid": true
+    },
+    {
+      "label": "independent-20",
+      "valid": true
+    },
+    {
+      "label": "independent-21",
+      "valid": true
+    },
+    {
+      "label": "independent-22",
+      "valid": true
+    },
+    {
+      "label": "independent-23",
+      "valid": true
+    },
+    {
+      "label": "independent-24",
+      "valid": true
+    },
+    {
+      "label": "independent-25",
+      "valid": true
+    },
+    {
+      "label": "independent-26",
+      "valid": true
+    },
+    {
+      "label": "independent-27",
+      "valid": true
+    },
+    {
+      "label": "independent-28",
+      "valid": true
+    },
+    {
+      "label": "independent-29",
+      "valid": true
+    },
+    {
+      "label": "independent-30",
+      "valid": true
+    },
+    {
+      "label": "independent-31",
+      "valid": true
+    },
+    {
+      "label": "independent-32",
+      "valid": true
+    },
+    {
+      "label": "independent-33",
+      "valid": true
+    },
+    {
+      "label": "independent-34",
+      "valid": true
+    },
+    {
+      "label": "independent-35",
+      "valid": true
+    },
+    {
+      "label": "independent-36",
+      "valid": true
+    },
+    {
+      "label": "independent-37",
+      "valid": true
+    },
+    {
+      "label": "independent-38",
+      "valid": true
+    },
+    {
+      "label": "independent-39",
+      "valid": true
+    },
+    {
+      "label": "independent-40",
+      "valid": true
+    },
+    {
+      "label": "independent-41",
+      "valid": true
+    },
+    {
+      "label": "independent-42",
+      "valid": true
+    },
+    {
+      "label": "independent-43",
+      "valid": true
+    },
+    {
+      "label": "independent-44",
+      "valid": true
+    },
+    {
+      "label": "independent-45",
+      "valid": true
+    },
+    {
+      "label": "independent-46",
+      "valid": true
+    },
+    {
+      "label": "independent-47",
+      "valid": true
+    },
+    {
+      "label": "independent-48",
+      "valid": true
+    },
+    {
+      "label": "independent-49",
+      "valid": true
+    },
+    {
+      "label": "independent-50",
+      "valid": true
+    },
+    {
+      "label": "independent-51",
+      "valid": true
+    },
+    {
+      "label": "independent-52",
+      "valid": true
+    },
+    {
+      "label": "independent-53",
+      "valid": true
+    },
+    {
+      "label": "independent-54",
+      "valid": true
+    },
+    {
+      "label": "independent-55",
+      "valid": true
+    },
+    {
+      "label": "independent-56",
+      "valid": true
+    },
+    {
+      "label": "independent-57",
+      "valid": true
+    },
+    {
+      "label": "independent-58",
+      "valid": true
+    },
+    {
+      "label": "independent-59",
+      "valid": true
+    },
+    {
+      "label": "independent-60",
+      "valid": true
+    },
+    {
+      "label": "independent-61",
+      "valid": true
+    },
+    {
+      "label": "independent-62",
+      "valid": true
+    },
+    {
+      "label": "independent-63",
+      "valid": true
+    },
+    {
+      "label": "independent-64",
+      "valid": true
+    },
+    {
+      "label": "independent-65",
+      "valid": true
+    },
+    {
+      "label": "independent-66",
+      "valid": true
+    },
+    {
+      "label": "independent-67",
+      "valid": true
+    },
+    {
+      "label": "independent-68",
+      "valid": true
+    },
+    {
+      "label": "independent-69",
+      "valid": true
+    },
+    {
+      "label": "independent-70",
+      "valid": true
+    },
+    {
+      "label": "independent-71",
+      "valid": true
+    },
+    {
+      "label": "independent-72",
+      "valid": true
+    },
+    {
+      "label": "independent-73",
+      "valid": true
+    },
+    {
+      "label": "independent-74",
+      "valid": true
+    },
+    {
+      "label": "independent-75",
+      "valid": true
+    },
+    {
+      "label": "independent-76",
+      "valid": true
+    },
+    {
+      "label": "independent-77",
+      "valid": true
+    },
+    {
+      "label": "independent-78",
+      "valid": true
+    },
+    {
+      "label": "independent-79",
+      "valid": true
+    },
+    {
+      "label": "independent-80",
+      "valid": true
+    },
+    {
+      "label": "independent-81",
+      "valid": true
+    },
+    {
+      "label": "independent-82",
+      "valid": true
+    },
+    {
+      "label": "independent-83",
+      "valid": true
+    },
+    {
+      "label": "independent-84",
+      "valid": true
+    },
+    {
+      "label": "independent-85",
+      "valid": true
+    },
+    {
+      "label": "independent-86",
+      "valid": true
+    },
+    {
+      "label": "independent-87",
+      "valid": true
+    },
+    {
+      "label": "independent-88",
+      "valid": true
+    },
+    {
+      "label": "independent-89",
+      "valid": true
+    },
+    {
+      "label": "independent-90",
+      "valid": true
+    },
+    {
+      "label": "independent-91",
+      "valid": true
+    },
+    {
+      "label": "independent-92",
+      "valid": true
+    },
+    {
+      "label": "independent-93",
+      "valid": true
+    },
+    {
+      "label": "independent-94",
+      "valid": true
+    },
+    {
+      "label": "independent-95",
+      "valid": true
+    },
+    {
+      "label": "independent-96",
+      "valid": true
+    },
+    {
+      "label": "independent-97",
+      "valid": true
+    },
+    {
+      "label": "independent-98",
+      "valid": true
+    },
+    {
+      "label": "independent-99",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-0-high0",
+      "valid": false
+    },
+    {
+      "label": "noncanonical-0-high1",
+      "valid": false
+    },
+    {
+      "label": "noncanonical-1-high0",
+      "valid": false
+    },
+    {
+      "label": "noncanonical-1-high1",
+      "valid": false
+    },
+    {
+      "label": "noncanonical-2-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-2-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-3-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-3-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-4-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-4-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-5-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-5-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-6-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-6-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-7-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-7-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-8-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-8-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-9-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-9-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-10-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-10-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-11-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-11-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-12-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-12-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-13-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-13-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-14-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-14-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-15-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-15-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-16-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-16-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-17-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-17-high1",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-18-high0",
+      "valid": true
+    },
+    {
+      "label": "noncanonical-18-high1",
+      "valid": true
+    },
+    {
+      "label": "u-bit-0",
+      "valid": false
+    },
+    {
+      "label": "u-bit-1",
+      "valid": true
+    },
+    {
+      "label": "u-bit-2",
+      "valid": true
+    },
+    {
+      "label": "u-bit-3",
+      "valid": true
+    },
+    {
+      "label": "u-bit-4",
+      "valid": true
+    },
+    {
+      "label": "u-bit-5",
+      "valid": true
+    },
+    {
+      "label": "u-bit-6",
+      "valid": true
+    },
+    {
+      "label": "u-bit-7",
+      "valid": true
+    },
+    {
+      "label": "u-bit-8",
+      "valid": true
+    },
+    {
+      "label": "u-bit-9",
+      "valid": true
+    },
+    {
+      "label": "u-bit-10",
+      "valid": true
+    },
+    {
+      "label": "u-bit-11",
+      "valid": true
+    },
+    {
+      "label": "u-bit-12",
+      "valid": true
+    },
+    {
+      "label": "u-bit-13",
+      "valid": true
+    },
+    {
+      "label": "u-bit-14",
+      "valid": true
+    },
+    {
+      "label": "u-bit-15",
+      "valid": true
+    },
+    {
+      "label": "u-bit-16",
+      "valid": true
+    },
+    {
+      "label": "u-bit-17",
+      "valid": true
+    },
+    {
+      "label": "u-bit-18",
+      "valid": true
+    },
+    {
+      "label": "u-bit-19",
+      "valid": true
+    },
+    {
+      "label": "u-bit-20",
+      "valid": true
+    },
+    {
+      "label": "u-bit-21",
+      "valid": true
+    },
+    {
+      "label": "u-bit-22",
+      "valid": true
+    },
+    {
+      "label": "u-bit-23",
+      "valid": true
+    },
+    {
+      "label": "u-bit-24",
+      "valid": true
+    },
+    {
+      "label": "u-bit-25",
+      "valid": true
+    },
+    {
+      "label": "u-bit-26",
+      "valid": true
+    },
+    {
+      "label": "u-bit-27",
+      "valid": true
+    },
+    {
+      "label": "u-bit-28",
+      "valid": true
+    },
+    {
+      "label": "u-bit-29",
+      "valid": true
+    },
+    {
+      "label": "u-bit-30",
+      "valid": true
+    },
+    {
+      "label": "u-bit-31",
+      "valid": true
+    },
+    {
+      "label": "u-bit-32",
+      "valid": true
+    },
+    {
+      "label": "u-bit-33",
+      "valid": true
+    },
+    {
+      "label": "u-bit-34",
+      "valid": true
+    },
+    {
+      "label": "u-bit-35",
+      "valid": true
+    },
+    {
+      "label": "u-bit-36",
+      "valid": true
+    },
+    {
+      "label": "u-bit-37",
+      "valid": true
+    },
+    {
+      "label": "u-bit-38",
+      "valid": true
+    },
+    {
+      "label": "u-bit-39",
+      "valid": true
+    },
+    {
+      "label": "u-bit-40",
+      "valid": true
+    },
+    {
+      "label": "u-bit-41",
+      "valid": true
+    },
+    {
+      "label": "u-bit-42",
+      "valid": true
+    },
+    {
+      "label": "u-bit-43",
+      "valid": true
+    },
+    {
+      "label": "u-bit-44",
+      "valid": true
+    },
+    {
+      "label": "u-bit-45",
+      "valid": true
+    },
+    {
+      "label": "u-bit-46",
+      "valid": true
+    },
+    {
+      "label": "u-bit-47",
+      "valid": true
+    },
+    {
+      "label": "u-bit-48",
+      "valid": true
+    },
+    {
+      "label": "u-bit-49",
+      "valid": true
+    },
+    {
+      "label": "u-bit-50",
+      "valid": true
+    },
+    {
+      "label": "u-bit-51",
+      "valid": true
+    },
+    {
+      "label": "u-bit-52",
+      "valid": true
+    },
+    {
+      "label": "u-bit-53",
+      "valid": true
+    },
+    {
+      "label": "u-bit-54",
+      "valid": true
+    },
+    {
+      "label": "u-bit-55",
+      "valid": true
+    },
+    {
+      "label": "u-bit-56",
+      "valid": true
+    },
+    {
+      "label": "u-bit-57",
+      "valid": true
+    },
+    {
+      "label": "u-bit-58",
+      "valid": true
+    },
+    {
+      "label": "u-bit-59",
+      "valid": true
+    },
+    {
+      "label": "u-bit-60",
+      "valid": true
+    },
+    {
+      "label": "u-bit-61",
+      "valid": true
+    },
+    {
+      "label": "u-bit-62",
+      "valid": true
+    },
+    {
+      "label": "u-bit-63",
+      "valid": true
+    },
+    {
+      "label": "u-bit-64",
+      "valid": true
+    },
+    {
+      "label": "u-bit-65",
+      "valid": true
+    },
+    {
+      "label": "u-bit-66",
+      "valid": true
+    },
+    {
+      "label": "u-bit-67",
+      "valid": true
+    },
+    {
+      "label": "u-bit-68",
+      "valid": true
+    },
+    {
+      "label": "u-bit-69",
+      "valid": true
+    },
+    {
+      "label": "u-bit-70",
+      "valid": true
+    },
+    {
+      "label": "u-bit-71",
+      "valid": true
+    },
+    {
+      "label": "u-bit-72",
+      "valid": true
+    },
+    {
+      "label": "u-bit-73",
+      "valid": true
+    },
+    {
+      "label": "u-bit-74",
+      "valid": true
+    },
+    {
+      "label": "u-bit-75",
+      "valid": true
+    },
+    {
+      "label": "u-bit-76",
+      "valid": true
+    },
+    {
+      "label": "u-bit-77",
+      "valid": true
+    },
+    {
+      "label": "u-bit-78",
+      "valid": true
+    },
+    {
+      "label": "u-bit-79",
+      "valid": true
+    },
+    {
+      "label": "u-bit-80",
+      "valid": true
+    },
+    {
+      "label": "u-bit-81",
+      "valid": true
+    },
+    {
+      "label": "u-bit-82",
+      "valid": true
+    },
+    {
+      "label": "u-bit-83",
+      "valid": true
+    },
+    {
+      "label": "u-bit-84",
+      "valid": true
+    },
+    {
+      "label": "u-bit-85",
+      "valid": true
+    },
+    {
+      "label": "u-bit-86",
+      "valid": true
+    },
+    {
+      "label": "u-bit-87",
+      "valid": true
+    },
+    {
+      "label": "u-bit-88",
+      "valid": true
+    },
+    {
+      "label": "u-bit-89",
+      "valid": true
+    },
+    {
+      "label": "u-bit-90",
+      "valid": true
+    },
+    {
+      "label": "u-bit-91",
+      "valid": true
+    },
+    {
+      "label": "u-bit-92",
+      "valid": true
+    },
+    {
+      "label": "u-bit-93",
+      "valid": true
+    },
+    {
+      "label": "u-bit-94",
+      "valid": true
+    },
+    {
+      "label": "u-bit-95",
+      "valid": true
+    },
+    {
+      "label": "u-bit-96",
+      "valid": true
+    },
+    {
+      "label": "u-bit-97",
+      "valid": true
+    },
+    {
+      "label": "u-bit-98",
+      "valid": true
+    },
+    {
+      "label": "u-bit-99",
+      "valid": true
+    },
+    {
+      "label": "u-bit-100",
+      "valid": true
+    },
+    {
+      "label": "u-bit-101",
+      "valid": true
+    },
+    {
+      "label": "u-bit-102",
+      "valid": true
+    },
+    {
+      "label": "u-bit-103",
+      "valid": true
+    },
+    {
+      "label": "u-bit-104",
+      "valid": true
+    },
+    {
+      "label": "u-bit-105",
+      "valid": true
+    },
+    {
+      "label": "u-bit-106",
+      "valid": true
+    },
+    {
+      "label": "u-bit-107",
+      "valid": true
+    },
+    {
+      "label": "u-bit-108",
+      "valid": true
+    },
+    {
+      "label": "u-bit-109",
+      "valid": true
+    },
+    {
+      "label": "u-bit-110",
+      "valid": true
+    },
+    {
+      "label": "u-bit-111",
+      "valid": true
+    },
+    {
+      "label": "u-bit-112",
+      "valid": true
+    },
+    {
+      "label": "u-bit-113",
+      "valid": true
+    },
+    {
+      "label": "u-bit-114",
+      "valid": true
+    },
+    {
+      "label": "u-bit-115",
+      "valid": true
+    },
+    {
+      "label": "u-bit-116",
+      "valid": true
+    },
+    {
+      "label": "u-bit-117",
+      "valid": true
+    },
+    {
+      "label": "u-bit-118",
+      "valid": true
+    },
+    {
+      "label": "u-bit-119",
+      "valid": true
+    },
+    {
+      "label": "u-bit-120",
+      "valid": true
+    },
+    {
+      "label": "u-bit-121",
+      "valid": true
+    },
+    {
+      "label": "u-bit-122",
+      "valid": true
+    },
+    {
+      "label": "u-bit-123",
+      "valid": true
+    },
+    {
+      "label": "u-bit-124",
+      "valid": true
+    },
+    {
+      "label": "u-bit-125",
+      "valid": true
+    },
+    {
+      "label": "u-bit-126",
+      "valid": true
+    },
+    {
+      "label": "u-bit-127",
+      "valid": true
+    },
+    {
+      "label": "u-bit-128",
+      "valid": true
+    },
+    {
+      "label": "u-bit-129",
+      "valid": true
+    },
+    {
+      "label": "u-bit-130",
+      "valid": true
+    },
+    {
+      "label": "u-bit-131",
+      "valid": true
+    },
+    {
+      "label": "u-bit-132",
+      "valid": true
+    },
+    {
+      "label": "u-bit-133",
+      "valid": true
+    },
+    {
+      "label": "u-bit-134",
+      "valid": true
+    },
+    {
+      "label": "u-bit-135",
+      "valid": true
+    },
+    {
+      "label": "u-bit-136",
+      "valid": true
+    },
+    {
+      "label": "u-bit-137",
+      "valid": true
+    },
+    {
+      "label": "u-bit-138",
+      "valid": true
+    },
+    {
+      "label": "u-bit-139",
+      "valid": true
+    },
+    {
+      "label": "u-bit-140",
+      "valid": true
+    },
+    {
+      "label": "u-bit-141",
+      "valid": true
+    },
+    {
+      "label": "u-bit-142",
+      "valid": true
+    },
+    {
+      "label": "u-bit-143",
+      "valid": true
+    },
+    {
+      "label": "u-bit-144",
+      "valid": true
+    },
+    {
+      "label": "u-bit-145",
+      "valid": true
+    },
+    {
+      "label": "u-bit-146",
+      "valid": true
+    },
+    {
+      "label": "u-bit-147",
+      "valid": true
+    },
+    {
+      "label": "u-bit-148",
+      "valid": true
+    },
+    {
+      "label": "u-bit-149",
+      "valid": true
+    },
+    {
+      "label": "u-bit-150",
+      "valid": true
+    },
+    {
+      "label": "u-bit-151",
+      "valid": true
+    },
+    {
+      "label": "u-bit-152",
+      "valid": true
+    },
+    {
+      "label": "u-bit-153",
+      "valid": true
+    },
+    {
+      "label": "u-bit-154",
+      "valid": true
+    },
+    {
+      "label": "u-bit-155",
+      "valid": true
+    },
+    {
+      "label": "u-bit-156",
+      "valid": true
+    },
+    {
+      "label": "u-bit-157",
+      "valid": true
+    },
+    {
+      "label": "u-bit-158",
+      "valid": true
+    },
+    {
+      "label": "u-bit-159",
+      "valid": true
+    },
+    {
+      "label": "u-bit-160",
+      "valid": true
+    },
+    {
+      "label": "u-bit-161",
+      "valid": true
+    },
+    {
+      "label": "u-bit-162",
+      "valid": true
+    },
+    {
+      "label": "u-bit-163",
+      "valid": true
+    },
+    {
+      "label": "u-bit-164",
+      "valid": true
+    },
+    {
+      "label": "u-bit-165",
+      "valid": true
+    },
+    {
+      "label": "u-bit-166",
+      "valid": true
+    },
+    {
+      "label": "u-bit-167",
+      "valid": true
+    },
+    {
+      "label": "u-bit-168",
+      "valid": true
+    },
+    {
+      "label": "u-bit-169",
+      "valid": true
+    },
+    {
+      "label": "u-bit-170",
+      "valid": true
+    },
+    {
+      "label": "u-bit-171",
+      "valid": true
+    },
+    {
+      "label": "u-bit-172",
+      "valid": true
+    },
+    {
+      "label": "u-bit-173",
+      "valid": true
+    },
+    {
+      "label": "u-bit-174",
+      "valid": true
+    },
+    {
+      "label": "u-bit-175",
+      "valid": true
+    },
+    {
+      "label": "u-bit-176",
+      "valid": true
+    },
+    {
+      "label": "u-bit-177",
+      "valid": true
+    },
+    {
+      "label": "u-bit-178",
+      "valid": true
+    },
+    {
+      "label": "u-bit-179",
+      "valid": true
+    },
+    {
+      "label": "u-bit-180",
+      "valid": true
+    },
+    {
+      "label": "u-bit-181",
+      "valid": true
+    },
+    {
+      "label": "u-bit-182",
+      "valid": true
+    },
+    {
+      "label": "u-bit-183",
+      "valid": true
+    },
+    {
+      "label": "u-bit-184",
+      "valid": true
+    },
+    {
+      "label": "u-bit-185",
+      "valid": true
+    },
+    {
+      "label": "u-bit-186",
+      "valid": true
+    },
+    {
+      "label": "u-bit-187",
+      "valid": true
+    },
+    {
+      "label": "u-bit-188",
+      "valid": true
+    },
+    {
+      "label": "u-bit-189",
+      "valid": true
+    },
+    {
+      "label": "u-bit-190",
+      "valid": true
+    },
+    {
+      "label": "u-bit-191",
+      "valid": true
+    },
+    {
+      "label": "u-bit-192",
+      "valid": true
+    },
+    {
+      "label": "u-bit-193",
+      "valid": true
+    },
+    {
+      "label": "u-bit-194",
+      "valid": true
+    },
+    {
+      "label": "u-bit-195",
+      "valid": true
+    },
+    {
+      "label": "u-bit-196",
+      "valid": true
+    },
+    {
+      "label": "u-bit-197",
+      "valid": true
+    },
+    {
+      "label": "u-bit-198",
+      "valid": true
+    },
+    {
+      "label": "u-bit-199",
+      "valid": true
+    },
+    {
+      "label": "u-bit-200",
+      "valid": true
+    },
+    {
+      "label": "u-bit-201",
+      "valid": true
+    },
+    {
+      "label": "u-bit-202",
+      "valid": true
+    },
+    {
+      "label": "u-bit-203",
+      "valid": true
+    },
+    {
+      "label": "u-bit-204",
+      "valid": true
+    },
+    {
+      "label": "u-bit-205",
+      "valid": true
+    },
+    {
+      "label": "u-bit-206",
+      "valid": true
+    },
+    {
+      "label": "u-bit-207",
+      "valid": true
+    },
+    {
+      "label": "u-bit-208",
+      "valid": true
+    },
+    {
+      "label": "u-bit-209",
+      "valid": true
+    },
+    {
+      "label": "u-bit-210",
+      "valid": true
+    },
+    {
+      "label": "u-bit-211",
+      "valid": true
+    },
+    {
+      "label": "u-bit-212",
+      "valid": true
+    },
+    {
+      "label": "u-bit-213",
+      "valid": true
+    },
+    {
+      "label": "u-bit-214",
+      "valid": true
+    },
+    {
+      "label": "u-bit-215",
+      "valid": true
+    },
+    {
+      "label": "u-bit-216",
+      "valid": true
+    },
+    {
+      "label": "u-bit-217",
+      "valid": true
+    },
+    {
+      "label": "u-bit-218",
+      "valid": true
+    },
+    {
+      "label": "u-bit-219",
+      "valid": true
+    },
+    {
+      "label": "u-bit-220",
+      "valid": true
+    },
+    {
+      "label": "u-bit-221",
+      "valid": true
+    },
+    {
+      "label": "u-bit-222",
+      "valid": true
+    },
+    {
+      "label": "u-bit-223",
+      "valid": true
+    },
+    {
+      "label": "u-bit-224",
+      "valid": true
+    },
+    {
+      "label": "u-bit-225",
+      "valid": true
+    },
+    {
+      "label": "u-bit-226",
+      "valid": true
+    },
+    {
+      "label": "u-bit-227",
+      "valid": true
+    },
+    {
+      "label": "u-bit-228",
+      "valid": true
+    },
+    {
+      "label": "u-bit-229",
+      "valid": true
+    },
+    {
+      "label": "u-bit-230",
+      "valid": true
+    },
+    {
+      "label": "u-bit-231",
+      "valid": true
+    },
+    {
+      "label": "u-bit-232",
+      "valid": true
+    },
+    {
+      "label": "u-bit-233",
+      "valid": true
+    },
+    {
+      "label": "u-bit-234",
+      "valid": true
+    },
+    {
+      "label": "u-bit-235",
+      "valid": true
+    },
+    {
+      "label": "u-bit-236",
+      "valid": true
+    },
+    {
+      "label": "u-bit-237",
+      "valid": true
+    },
+    {
+      "label": "u-bit-238",
+      "valid": true
+    },
+    {
+      "label": "u-bit-239",
+      "valid": true
+    },
+    {
+      "label": "u-bit-240",
+      "valid": true
+    },
+    {
+      "label": "u-bit-241",
+      "valid": true
+    },
+    {
+      "label": "u-bit-242",
+      "valid": true
+    },
+    {
+      "label": "u-bit-243",
+      "valid": true
+    },
+    {
+      "label": "u-bit-244",
+      "valid": true
+    },
+    {
+      "label": "u-bit-245",
+      "valid": true
+    },
+    {
+      "label": "u-bit-246",
+      "valid": true
+    },
+    {
+      "label": "u-bit-247",
+      "valid": true
+    },
+    {
+      "label": "u-bit-248",
+      "valid": true
+    },
+    {
+      "label": "u-bit-249",
+      "valid": true
+    },
+    {
+      "label": "u-bit-250",
+      "valid": true
+    },
+    {
+      "label": "u-bit-251",
+      "valid": true
+    },
+    {
+      "label": "u-bit-252",
+      "valid": true
+    },
+    {
+      "label": "u-bit-253",
+      "valid": true
+    },
+    {
+      "label": "u-bit-254",
+      "valid": true
+    },
+    {
+      "label": "u-bit-255",
+      "valid": false
+    },
+    {
+      "label": "boundary-0-0",
+      "valid": false
+    },
+    {
+      "label": "boundary-0-1",
+      "valid": false
+    },
+    {
+      "label": "boundary-0-57896044618658097711785492504343953926634992332820282019728792003956564819948",
+      "valid": false
+    },
+    {
+      "label": "boundary-0-57896044618658097711785492504343953926634992332820282019728792003956564819949",
+      "valid": false
+    },
+    {
+      "label": "boundary-0-57896044618658097711785492504343953926634992332820282019728792003956564819950",
+      "valid": false
+    },
+    {
+      "label": "boundary-0-57896044618658097711785492504343953926634992332820282019728792003956564819967",
+      "valid": true
+    },
+    {
+      "label": "boundary-0-115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "valid": true
+    },
+    {
+      "label": "boundary-255-0",
+      "valid": false
+    },
+    {
+      "label": "boundary-255-1",
+      "valid": false
+    },
+    {
+      "label": "boundary-255-57896044618658097711785492504343953926634992332820282019728792003956564819948",
+      "valid": false
+    },
+    {
+      "label": "boundary-255-57896044618658097711785492504343953926634992332820282019728792003956564819949",
+      "valid": false
+    },
+    {
+      "label": "boundary-255-57896044618658097711785492504343953926634992332820282019728792003956564819950",
+      "valid": false
+    },
+    {
+      "label": "boundary-255-57896044618658097711785492504343953926634992332820282019728792003956564819967",
+      "valid": true
+    },
+    {
+      "label": "boundary-255-115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "valid": true
+    }
+  ],
+  "primary_api_docs": [
+    "https://docs.openssl.org/3.6/man3/EVP_PKEY_new/",
+    "https://docs.openssl.org/3.6/man7/EVP_PKEY-X25519/"
+  ],
+  "license": "No OpenSSL implementation is copied; oracle outputs from synthetic inputs are frozen for native tests."
+}

@@ -7,4 +7,5 @@
 !/algo/rsa/fixtures/*.bin
 !/algo/mlkem/tests/vectors/*.bin
 !/algo/saber/tests/vectors/kat0-entropy.bin
+!/bench/cases/src/mlkem_simd/kat.bin
 !/algo/**/vendor/**/Cargo.toml.orig

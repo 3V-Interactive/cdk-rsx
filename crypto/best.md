@@ -3,8 +3,9 @@
 These choices cover the measured standard algorithms and distinct workload
 contracts. Every table cost is **100 operations in one update**, with valid
 inputs. Paired costs follow the paired operation/case order; hint-mode lists
-follow the stated mode order. They are actual whole-call means, including SDK and page fees; no controls or page charges are
-subtracted. A lower cost for another output, population or acceptance policy is
+follow the stated mode order. They are actual whole-call means unless explicitly
+shown as first → median3, including SDK and page fees; no controls or page
+charges are subtracted. A lower cost for another output, population or acceptance policy is
 a separate contract.
 
 **FULL** includes incoming payloads, Wire decoding and replies. **STAGED**
@@ -90,11 +91,12 @@ blocks, while the live cohort groups records. The paired Poly1305 live winner
 uses **two 64-bit lanes**. SIMD width is 128 bits even in wasm64; its gains do not
 change the actual 100-operation count.
 
-The selected strict Ed25519 path and the new ECDSA/Schnorr paths use explicit
-128-bit Wasm SIMD field arithmetic. Other published Ed25519 operations and the
-X25519 rows below retain their measured serial32 scope. The newer X25519 SIMD
-candidate awaits separate error/tail and constant-time qualification. Upstream
-AVX2/AVX-512 targets x86_64; a global `+simd128` flag alone is not SIMD evidence.
+The selected strict Ed25519, ECDSA/Schnorr and qualified X25519 agreement paths
+use explicit 128-bit Wasm SIMD field arithmetic. Other published Ed25519
+operations, X25519 public derivations and the earlier HPKE compositions retain
+their measured backend scope. X25519 SIMD is opt-in; its targeted compiled-code
+review is not a formal constant-time proof. Upstream AVX2/AVX-512 targets x86_64;
+a global `+simd128` flag alone is not SIMD evidence.
 
 ## User-key derivation
 
@@ -175,8 +177,9 @@ retained-key fixtures use public test keys and do not define a key-reuse protoco
 | Contract | Best measured case(s) | Whole instructions / 100 | Boundary and actual input → output |
 |---|---|---:|---|
 | X25519 independent public derivations | [x25519.keygen.independent.fresh-call.batch-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 51,927,802 | STAGED/in-call; 100 raw secret 32B imports/public derivations → public 32B each; shared final inversion and scratch included. |
-| X25519 independent agreement | [x25519.dh.independent.fresh-call.scalar-cohort](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 202,676,562 | STAGED/in-call; 100 secret 32B/peer32 pairs → shared32 each; raw import included; scalar beats matched batch204,569,774. |
-| X25519 one local key,100 peers | [x25519.dh.batch-inversion-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 189,428,640 | PRIOR local-secret object; peer32 → shared32; shared final inversion; matched scalar costs 202,651,795. |
+| X25519 independent agreement | [x25519.dh.independent.fresh-call.simd128.global-inverse](research/x25519-simd128/2026-10-26-selected-qualification.md) | 73,686,374 | STAGED/in-call; 100 raw secret32/peer32 pairs → shared32 + per-row nonzero flag; import/clamp, global inversion scratch and owned wiping/drop included. |
+| X25519 fresh one-local-key agreement | [x25519.dh.one-local-key.fresh-call.simd128.global-inverse](research/x25519-simd128/2026-10-26-selected-qualification.md) | 73,685,757 | STAGED/in-call; one raw local secret32 + 100 peers32 → shared32 + flag per peer; import/clamp and owned scratch wiping/drop included. |
+| X25519 retained local key,100 peers | [x25519.dh.batch-inversion-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 189,428,640 | PRIOR local-secret object; peer32 → shared32; shared final inversion; matched scalar costs 202,651,795. |
 | DHKEM(X25519) DeriveKeyPair | [dhkem.x25519.keygen](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 69,914,487 | STAGED; caller IKM 32B → secret/public 32B; RFC 9180 derivation included. |
 | DHKEM recipient import | [dhkem.x25519.recipient.import](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 65,553,753 | STAGED; raw secret 32B import and public derivation inside run → recipient context/public 32B; no earlier recipient cache. |
 | DHKEM fresh encapsulation | [dhkem.x25519.encap.fresh-call.batch-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 266,331,976 | STAGED/in-call; distinct recipient public 32B and ephemeral IKM 32B → enc 32B +shared32; ephemeral derivations/scratch included. |
@@ -184,19 +187,41 @@ retained-key fixtures use public test keys and do not define a key-reuse protoco
 | Fresh HPKE sender / receiver setup | [hpke.base.sender.setup.fresh-call.batch-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [hpke.base.receiver.setup.fresh-call.batch-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 278,853,295 / 274,460,539 | STAGED/in-call; 100 independent contexts; public info 29B hashed once in call, receiver public derivation included; sender produces enc 32B. |
 | Fresh HPKE setup+seal / setup+open | [hpke.base.single.seal.fresh-call.batch-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [hpke.base.single.open.fresh-call.batch-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 279,015,525 / 274,639,164 | STAGED/in-call; X25519/HKDF-SHA256/ChaCha20-Poly1305; info 29B/AAD 30B, body 256 ↔ enc 32B +ciphertext 256B +tag 16B; fresh setup included. |
 | Common-recipient HPKE epoch | [hpke.base.receiver.setup.epoch-key-in-call.scalar-cohort](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 221,497,891 | STAGED/in-call; one recipient public derivation/info preparation,100 independent establishments; scalar beats matched batch223,986,003. |
-| ML-KEM-512 /768 key generation | [mlkem512.keygen](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [mlkem768.keygen](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 112,322,730 / 179,097,756 | STAGED; entropy 64B → public 800B/1184 +secret 1632B/2400; fixed FIPS 203 widths, no 256-byte message. |
-| ML-KEM-512 /768 fresh encapsulation | [mlkem512.encapsulate-fresh-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [mlkem768.encapsulate-fresh-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 126,305,030 / 195,863,164 | STAGED; checked public import per record +entropy 32B → ciphertext 768B/1088 +shared32. |
-| ML-KEM-512 /768 fresh decapsulation | [mlkem512.decapsulate-fresh-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [mlkem768.decapsulate-fresh-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 170,476,692 / 256,570,120 | STAGED; checked secret import1632/2400 +ciphertext 768B/1088 → shared32; implicit rejection retained. |
-| ML-KEM-512 /768 shared-key expanded encapsulation | [mlkem512.encapsulate-expanded-same-call-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [mlkem768.encapsulate-expanded-same-call-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 83,679,579 / 113,692,516 | STAGED/in-call; one checked public import/matrix expansion,100 distinct entropy/ciphertexts; shared32 each. |
-| ML-KEM-512 /768 shared-key expanded decapsulation | [mlkem512.decapsulate-expanded-same-call-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [mlkem768.decapsulate-expanded-same-call-key](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 121,970,630 / 165,109,757 | STAGED/in-call; one checked secret import/matrix expansion,100 ciphertexts → shared32 each; differs from 100 fresh keys. |
+| Experimental LightSABER keygen | [lightsaber-keygen-simd-toom4-fresh](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-lightsaber-optimization-checkpoint) | 67,102,103 | STAGED/in-call; three seed32 values → public672/secret1568; final checkpoint5, three identical valid samples. |
+| Experimental LightSABER fresh encapsulation | [lightsaber-encapsulate-simd-toom4-fresh](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-lightsaber-optimization-checkpoint) | 85,973,327 | STAGED/in-call; fresh public672 import + seed32 → ciphertext736/shared32; full construction/drop included. |
+| Experimental LightSABER fresh decapsulation | [lightsaber-decapsulate-simd-toom4-fresh](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-lightsaber-optimization-checkpoint) | 101,016,659 | STAGED/in-call; fresh secret1568 import + ciphertext736 → shared32; full implicit-rejection algorithm, three valid samples. |
+| Experimental SABER keygen / encap / decap | [saber-keygen-simd-toom4-fresh](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-saber-rank-3) / [saber-encapsulate-simd-toom4-fresh](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-saber-rank-3) / [saber-decapsulate-simd-toom4-fresh](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-saber-rank-3) | 127,605,997 / 153,793,003 / 174,157,859 | STAGED/in-call; three identical valid samples per operation; public992/secret2304/ciphertext1088/shared32; keygen three seed32 values, encap seed32; fresh imports. |
+| ML-KEM-512 /768 Q15 key generation | [mlkem512.simd128-keygen](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) / [mlkem768.simd128-keygen](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) | 90,328,526 → 92,122,926 / 146,214,556 → 148,858,556 | STAGED; first → median3 for each parameter; entropy64 → public800/1184 +secret1632/2400; fixed FIPS 203 widths. |
+| ML-KEM-512 /768 Q15 fresh encapsulation | [mlkem512.simd128-encapsulate-fresh-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) / [mlkem768.simd128-encapsulate-fresh-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) | 98,356,330 → 98,936,130 / 156,619,964 → 157,435,764 | STAGED; checked fresh public import +entropy32 → ciphertext768/1088 +shared32; first → median3. |
+| ML-KEM-512 /768 Q15 fresh decapsulation | [mlkem512.simd128-decapsulate-fresh-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) / [mlkem768.simd128-decapsulate-fresh-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) | 126,112,690 → 126,125,490 / 195,510,320 → 195,523,120 | STAGED; checked fresh secret import1632/2400 +ciphertext768/1088 → shared32; first → median3; implicit rejection retained. |
+| ML-KEM-512 /768 Q15 shared-key expanded encapsulation | [mlkem512.simd128-encapsulate-expanded-same-call-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) / [mlkem768.simd128-encapsulate-expanded-same-call-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) | 55,785,279 → 56,365,079 / 74,518,816 → 75,334,616 | STAGED/in-call; one checked public import/matrix expansion,100 distinct entropy/ciphertexts → shared32 each; first → median3. |
+| ML-KEM-512 /768 Q15 shared-key expanded decapsulation | [mlkem512.simd128-decapsulate-expanded-same-call-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) / [mlkem768.simd128-decapsulate-expanded-same-call-key](research/benchmarks/2026-10-26-pqc-x25519-qualification.md#qualified-ml-kem-q15-and-output-lifetimes) | 77,602,137 → 77,614,937 / 104,031,564 → 104,044,364 | STAGED/in-call; one checked secret import/matrix expansion,100 ciphertexts → shared32 each; first → median3; differs from 100 fresh keys. |
 | ML-KEM-512 /768 public-key import | [mlkem512.public-key-decode](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [mlkem768.public-key-decode](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 8,589,126 / 12,312,328 | STAGED; encoded public 800B/1184 → checked public-key objects. |
 | ML-KEM-512 /768 secret-key import | [mlkem512.secret-key-decode](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) / [mlkem768.secret-key-decode](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 20,078,922 / 29,350,524 | STAGED; encoded secret 1632B/2400 → checked secret-key objects. |
 
-X25519 remains the agreement primitive in the measured HPKE suite. Batch
-conversion helps public derivation and some complete compositions; it does not
-win independent scalar agreement or common-recipient setup above. ML-KEM
-implicit rejection returns a secret for correctly sized corrupt inputs, rather
-than an authenticated-decryption acceptance flag.
+X25519 remains the agreement primitive in the measured HPKE suite. Its new
+selected N100 SIMD/global agreement wins against the matched independent scalar
+control by 63.64%, and the one-local-key scalar/global control by 61.11%. The earlier
+public-derivation and HPKE rows keep their own measured compositions; this does
+not establish their cost with a new DH backend. Inputs remain staged, and tiny
+SIMD cohorts can lose. See the [selected default qualification](research/x25519-simd128/2026-10-26-selected-qualification.md) and [earlier PQC/X measurements](research/benchmarks/2026-10-26-pqc-x25519-qualification.md).
+
+LightSABER/SABER are experimental Round-3 KEMs, separate from standardized
+ML-KEM. Final LightSABER valid and integrated invalid/mixed decapsulation each
+pass three identical samples; invalid/mixed whole costs are 101,016,765 /
+101,016,659. SABER rank3 also passes three identical samples for all valid
+operations and invalid/mixed decapsulation; the latter whole costs are
+174,157,965 / 174,157,859, with full implicit-rejection outputs checked.
+
+The Q15 ML-KEM choices pass independent actual-target gates: 18 uncached
+invocations, 72 checks over eight official vectors, plus all measured full
+outputs. **First → median3** separates empty output slots from replacing and
+wiping the prior cohort’s retained outputs inside samples 2/3. Key import/context
+construction remains fresh; no key-context or successful-gate cache is used.
+Earlier one-sample comparisons remain first-versus-first. Setup/KAT costs are
+separate from these staged run costs and pinned in the report. ML-KEM implicit
+rejection returns a secret for correctly sized corrupt inputs, rather than an
+authenticated-decryption acceptance flag.
 
 ## Explicit retained-context contracts
 

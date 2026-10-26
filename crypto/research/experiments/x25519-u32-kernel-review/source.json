@@ -1,0 +1,72 @@
+{
+  "review_date": "2026-10-26",
+  "reviewer_lane": "crypto_rsa_opt",
+  "candidate_commit": "2c3f3718d4e57244d319e190214a553c59378ede",
+  "arithmetic_commit": "995cdf03a08e18a30e5dee09b25477fa1b175739",
+  "vendor": "curve25519-dalek 4.1.3",
+  "upstream_revision": "5312a0311ec40df95be953eacfa8a11b9a34bc54",
+  "license": "BSD-3-Clause",
+  "read_only_code_review": true,
+  "builds_and_servers_started": 0,
+  "source_sha256": {
+    "crypto/algo/curves/vendor/curve25519-dalek/src/montgomery/simd128/kernels/field.rs": "f832812f5ac78c0019b7586b175a5632d0e7a07ba8c232abb299c49ec01b7ee8",
+    "crypto/algo/curves/vendor/curve25519-dalek/src/montgomery/simd128/kernels/mod.rs": "1a7ed36676c7e5b16f39cb9e1d50bc3a5a0552b8c1e0ce7ad6c96d887fe3da14",
+    "crypto/algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/field.rs": "267e27b3aac6e61baacf81b2cda47634050d95deb8df636597e50476ec31cb6a",
+    "crypto/algo/curves/vendor/curve25519-dalek/src/backend/serial/wasm_simd128/lanes.rs": "af0cb7a0554f0e6cef18a09ad896b662d1c9e8142bd6929704facb89572f3fe1",
+    "crypto/algo/curves/vendor/curve25519-dalek/src/montgomery/simd128.rs": "0adfbce7057771f55b5b8557d30a21bf049fbee0f4d58c860b9f64f4492dbe10",
+    "crypto/algo/curves/vendor/curve25519-dalek/src/backend/serial/u32/field.rs": "1aaefdbf121a7f9787ff6b2e5c370eca97d5a45f1c76df627f5cd430f7b7323d",
+    "crypto/algo/curves/tests/x25519-oracles/openssl-x25519.dat": "80397ec044328526d32895eae52224b5b7eb2892450eb55b8a8ae4a49b577b29",
+    "crypto/algo/curves/src/x25519/simd128.rs": "1c5a9afd8544902705262d9d8e37f715d674b6f74c8107a56e50018b75f6163e",
+    "crypto/algo/curves/tests/x25519_simd128.rs": "8fd3ad463d56019a04ff8887a285c3e6e33257dcf334fc85a37e30510ad9008e",
+    "crypto/algo/curves/tests/x25519-oracles/SOURCE.json": "0b8bd72e54fc3a043927282118aa4f0bc2a937fb70ada402d3b20d2ff00e42cf",
+    "crypto/algo/curves/tests/x25519-oracles/generate.py": "42bc1e3c306918d4e36a4e29aa08fd3664f74e39db75543e3c54b38dc252f1e8",
+    "crypto/algo/curves/vendor/curve25519-dalek/src/lib.rs": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4",
+    "crypto/algo/curves/vendor/curve25519-dalek/build.rs": "643ff6c68e64f70893a1156675d258901aa2fc3b6f62212ba89706cb78571715",
+    "crypto/algo/curves/vendor/curve25519-dalek/LICENSE": "cca0bd3c4fcdba74145ef9d49c62337e2c9fbf9368288f11d0547f1b0273219f",
+    "crypto/algo/curves/vendor/curve25519-dalek/X25519-SIMD128-SOURCE.json": "4014f3767cb8164a63e36cd37d90cb68666a290e392f0401ef8dd19b2e907058",
+    "crypto/algo/curves/vendor/curve25519-dalek/tools/check-x25519-kernel-source.py": "0b9c5f2d65b5dee0b73540fe1f23cd8596cf0611d83c58ae0e5ea301fc2c79be"
+  },
+  "existing_receipts": {
+    "crypto/bench/artifacts/r4-x25519-kernels-20261026-r3/crypto-bench.build.json": {
+      "bytes": 4182,
+      "sha256": "6e054e911409c0ee7cf9e7434d392bc51ffdec7cc159d87f6662be591c7f840c"
+    },
+    "crypto/bench/artifacts/r4-x25519-kernels-20261026-r3/crypto-bench.source-archive.json.gz": {
+      "bytes": 43657925,
+      "sha256": "3266a712cb59a0c95477eaa1ce0f9e09a1edd772adb37ce3c8aded23d58c1573"
+    },
+    "crypto/bench/artifacts/r4-x25519-kernels-20261026-r3/crypto-bench.wasm": {
+      "bytes": 3263186,
+      "sha256": "7ce9feb40a7b229b6ad3375e5efc6f2a7189c8781b9619f10cc1f9a174212f9f"
+    },
+    "crypto/bench/results/r4-x25519-kernels-20261026-valid-n100/results.json": {
+      "bytes": 277366,
+      "sha256": "2009507fd530e93522ef56244f6b00872f8340d42154b0a377ef01a7714104c2"
+    },
+    "crypto/bench/results/r4-x25519-kernels-20261026-boundaries/results.json": {
+      "bytes": 2284330,
+      "sha256": "a5588cb2c0fb3184cb919cd7ab9115e478e126271da61d0add57d9f4db9d5634"
+    }
+  },
+  "existing_result_summary": {
+    "crypto/bench/results/r4-x25519-kernels-20261026-valid-n100/results.json": {
+      "status": "PASS",
+      "plannedRows": 12,
+      "measuredRows": 12
+    },
+    "crypto/bench/results/r4-x25519-kernels-20261026-boundaries/results.json": {
+      "status": "PASS",
+      "plannedRows": 216,
+      "measuredRows": 216
+    }
+  },
+  "compiled_configuration": {
+    "target": "wasm64-unknown-unknown",
+    "features": [
+      "dalek-serial32",
+      "x25519-simd128"
+    ],
+    "source_unchanged_during_build": true
+  },
+  "qualification_note": "Existing artifact/results are pinned references, not a new reviewer execution. No claim that pure-Python probes qualify Wasm or prove security."
+}

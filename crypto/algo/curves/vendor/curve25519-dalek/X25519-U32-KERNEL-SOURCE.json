@@ -1,0 +1,150 @@
+{
+  "date": "2026-10-26",
+  "scope": "Selected direct-output/u32-carry X25519 field kernels behind the existing four-record bulk agreement APIs. This receipt composes selected source with the frozen six-layer root base; historical experiments/receipts remain unchanged.",
+  "upstream_package": "curve25519-dalek4.1.3",
+  "upstream_revision": "5312a0311ec40df95be953eacfa8a11b9a34bc54",
+  "license": "BSD-3-Clause",
+  "license_file": "LICENSE",
+  "selected_commit": "20190e8c1621b6d1163708b7eb08ea6439b28f73",
+  "historical_receipts": [
+    {
+      "path": "X25519-SIMD128-SOURCE.json",
+      "sha256": "4014f3767cb8164a63e36cd37d90cb68666a290e392f0401ef8dd19b2e907058"
+    },
+    {
+      "path": "SIMD128-SHARED-SOURCE.json",
+      "sha256": "a432510a3f927b41c71431b82a1a9e9c7606455a285484566d8d9a6f1462a686"
+    },
+    {
+      "path": "X25519-SIMD128-ERASURE-SOURCE.json",
+      "sha256": "f8b8161df44cadf5394cb736b319a1c3642af61411aaa6a4f793aacf1f697cd8"
+    }
+  ],
+  "current_compiled_source_hashes": {
+    "src/montgomery/simd128.rs": "4ef81b089c09508fdbe9e25eddfaf101532353b4ed3f50dd859d84c4efc9283e",
+    "src/montgomery/simd128/field.rs": "4631af52da044f179dca826312f67b003186507791a07d38f4d232f8119aa4db"
+  },
+  "supporting_source_checker": {
+    "path": "tools/check-x25519-kernel-source.py",
+    "sha256": "391b7ff86f5d9634beafb4859340afb1dc107f1be6a6d546ac93827d28df2cfa",
+    "result": "PASS: selected mul/square/carry and narrow-sub arithmetic match the qualified sources.",
+    "scope": "Text/normalized-arithmetic equivalence assertions against pinned shared field and frozen experimental subtraction, executed read-only without a build. This does not prove compiled constant-time behavior."
+  },
+  "integration": [
+    "Use explicit output parameters and the selected fixed u32 carry subtraction directly in the existing fixed-schedule X25519 ladder.",
+    "Keep agree_independent, agree_one_local, Inversion::PerFour/Global and caller-owned input/output/scratch contracts. No Kernel selector variants or additional experimental public kernel APIs are compiled in root.",
+    "Retain Zeroizing local scalar cohort and mutable ladder borrowing from the preceding erasure layer.",
+    "Shared Ed25519 SIMD field and all other compiled vendor files are byte-identical to the preceding inventory. The new child field is X25519-specific.",
+    "The appended patch also replays the new supporting source-checker script; its hash is included separately from the compiled-file inventory."
+  ],
+  "external_research_pins": [
+    {
+      "path": "crypto/research/experiments/x25519-output-kernels/selection.json",
+      "sha256": "a7bfa5f8b9dfd9ee44735cbc21ed537fca64faaf6473f19bb9c66e6910b3cb8f"
+    },
+    {
+      "path": "crypto/research/experiments/x25519-output-kernels/2c3f3718-field.rs.txt",
+      "sha256": "f832812f5ac78c0019b7586b175a5632d0e7a07ba8c232abb299c49ec01b7ee8"
+    },
+    {
+      "path": "crypto/research/experiments/x25519-output-kernels/2c3f3718-experiment.patch.gz",
+      "sha256": "ecb5da54a82fd618b4f5f97847c0dbe9bb35821554f2f06793ef342723e74b90"
+    },
+    {
+      "path": "crypto/research/experiments/x25519-u32-kernel-review/FREEZE.json",
+      "sha256": "def8e61e2da017ab5ae138fb425ec51e7b3aa6f89319c898fff77aad3a6a8c0c"
+    },
+    {
+      "path": "crypto/research/experiments/x25519-u32-kernel-review/source.json",
+      "sha256": "a29cb32a7936b2186bc6c8cd3efc0bafbdacd13273225a2cb0aa219b3b9b1739"
+    },
+    {
+      "path": "crypto/research/experiments/x25519-u32-kernel-review/review.txt",
+      "sha256": "5354fa35edec9794ba475abafdd44f778a1552c9766b05b885fd93547165812a"
+    }
+  ],
+  "qualification_boundary": "Selected root runtime qualification PASS in the pinned R6 artifact/report below, using the unchanged parent/child source hashes. The earlier private experiment and independent source/math review remain separate evidence. Qualification is targeted to the documented existing APIs/workload and does not constitute a formal or external constant-time proof.",
+  "layer": {
+    "path": "simd128-x25519-u32-kernel.patch",
+    "sha256": "bfd58cd91870d74552de349d9c1225ebd33d9551a991a5cbb60d6121dc31a80c",
+    "previous_compiled_files": 59,
+    "current_compiled_files": 60
+  },
+  "root_runtime_qualification": {
+    "date": "2026-10-26",
+    "status": "PASS",
+    "report": {
+      "path": "crypto/bench/results/r6-selected-x25519-20261026-analysis/qualification.json",
+      "sha256": "ac99df489e7a38e79a78b8ed420db5435f26c203caee89ef5f197f76c6b94525"
+    },
+    "artifact": {
+      "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r6-selected-x25519-20261026",
+      "installed_sha256": "b07c3c4cb6636be658514db38889f53018e15638f6f232876534a5761667671a",
+      "raw_sha256": "4689e4055bd04e411b360ba5abd8a193c054fff50706cc609f6d63472bdc9ce3",
+      "origin_map_sha256": "1afe95beeb8575e03f41e173a19920ac9c3b7758fac24098ea3815b8c3ddfe0e",
+      "source_before_inventory_sha256": "baa8abc9d6a7b6693995509f3d02fbd3feb501d22366761a1c6557147ca04154"
+    },
+    "pocket_ic_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "compiled_source_hashes": {
+      "src/montgomery/simd128.rs": "4ef81b089c09508fdbe9e25eddfaf101532353b4ed3f50dd859d84c4efc9283e",
+      "src/montgomery/simd128/field.rs": "4631af52da044f179dca826312f67b003186507791a07d38f4d232f8119aa4db"
+    },
+    "primary_coverage": {
+      "logical_operations_per_call": 100,
+      "case_count": 8,
+      "samples_per_case": 3,
+      "all_output_checks_passed": true,
+      "all_samples_identical": true
+    },
+    "edge_coverage": {
+      "rows": 24,
+      "batches": [
+        1,
+        5,
+        500
+      ],
+      "patterns": [
+        "invalid",
+        "mixed"
+      ],
+      "matched_inversion_checksum_parity_groups": 12,
+      "all_output_checks_passed": true
+    },
+    "compiled_review": {
+      "raw_installed_body_matches": 11,
+      "full_disassembly_sha256": "2e7ff392e20cacbd44e99a0d7fa8d6ddbf76bb98ed4b9eed1efd76b325964ac5",
+      "ladder_frame_bytes": 2256,
+      "ladder_conditional_branches": 2,
+      "ladder_memory_copy_sites_inside_bit_loop": 0,
+      "scope": "Targeted source/compiled Wasm review; public codec/bit-loop counters only, no secret-dependent branch/address found. Not a formal or external constant-time proof."
+    },
+    "scope": "Selected existing public API; eight original case IDs. Raw inputs/expected answers/caller output allocation staged; imports/clamping/context/scratch allocation/wiping/drop inside run. Whole-call includes checking/reply/runtime/page fees. This is not ingress of100 raw key pairs as Wire bytes. No instruction/page subtraction or extrapolation.",
+    "result_receipts": [
+      {
+        "path": "crypto/bench/results/r6-selected-x25519-20261026-valid-n100/results.json",
+        "sha256": "119ab78be69fd89a600f4744ad57de95a726d644425449ef57a669c84bc4be09"
+      },
+      {
+        "path": "crypto/bench/results/r6-selected-x25519-20261026-inversion-edges/results.json",
+        "sha256": "fbe061a3ca38ff2d5c5ed4075d33975dfbd1ff331d9c4dc6916e317de2c54b6e"
+      }
+    ],
+    "documentation": [
+      "crypto/research/x25519-simd128/2026-10-26-selected-qualification.md",
+      "crypto/algo/curves/X25519-SIMD128.md"
+    ],
+    "independent_math_review": {
+      "path": "/srv/shared/code/newstack/crypto/research/experiments/x25519-u32-kernel-review",
+      "freeze_sha256": "def8e61e2da017ab5ae138fb425ec51e7b3aa6f89319c898fff77aad3a6a8c0c",
+      "scope": "Pinned to2c3f3718; source-equivalence checker proves selected arithmetic bodies unchanged."
+    },
+    "profile_boundary": "These R6 selected-root calls are measured and unprofiled. The earlier frozen2c3f3718 profile has its own ledger/completeness scope; it is not represented as the exact R6 ledger.",
+    "metadata_timing": {
+      "status_added_after_measurement": true,
+      "artifact_archived_pending_receipt_sha256": "67756d78ca2d1563b540fc53a4ee96adcb1a406ea2f705c33e6ca63425d19d44",
+      "artifact_source_before_inventory_path": "/srv/shared/code/newstack/crypto/bench/artifacts/r6-selected-x25519-20261026/crypto-bench.source-before.json",
+      "artifact_source_archive_sha256": "a70379da4f209b5e16e15384ec41913a3459a091bd3c4a866f1c09e18cd8d514",
+      "explanation": "The immutable R6 source archive/inventory captured this receipt while qualification was pending. This uncommitted root metadata status was updated after measurements; no compiled source, artifact bytes, historical receipt or patch was changed."
+    }
+  }
+}

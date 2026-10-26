@@ -1,0 +1,38 @@
+{
+  "scope": "Independent X25519 explicit-output/u32 subtraction source and math review",
+  "candidate_commit": "2c3f3718d4e57244d319e190214a553c59378ede",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2470,
+      "sha256": "5db1b1bad82fabc88a5ab96a490373efa67a85202b491fe620c2a9d58232fde2"
+    },
+    {
+      "path": "probe-receipt.json",
+      "bytes": 3419,
+      "sha256": "e1327d270f7e509de8b8199edef38333dccc412828d5c97e4e0f8110118e74e8"
+    },
+    {
+      "path": "probe.py",
+      "bytes": 13755,
+      "sha256": "ee75c08fc8ad1894528d3494c8aef8222e58ecdc21a1c0dd589fe3c82b04500e"
+    },
+    {
+      "path": "review.txt",
+      "bytes": 6861,
+      "sha256": "5354fa35edec9794ba475abafdd44f778a1552c9766b05b885fd93547165812a"
+    },
+    {
+      "path": "source.json",
+      "bytes": 4403,
+      "sha256": "a29cb32a7936b2186bc6c8cd3efc0bafbdacd13273225a2cb0aa219b3b9b1739"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 671,
+      "sha256": "b7d8606128ed544533ce3082a610e91a43374a668e5a4f26f55bf699678f817f"
+    }
+  ],
+  "total_file_bytes": 31579,
+  "limitations": "No formal security or constant-time proof; no Rust build or IC execution by reviewer."
+}

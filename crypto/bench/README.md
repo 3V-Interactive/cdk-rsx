@@ -104,6 +104,13 @@ belongs to the individual case. The driver retains all returned checksums, not
 case's retained last/full output checks provide complementary evidence; a
 checksum transcript alone is not an independent cryptographic oracle.
 
+Samples reuse the staged operation. A case that retains owned outputs for its
+post-clock check may drop and wipe the previous output cohort during samples
+2/3. That retirement belongs to those measured calls; it is not a prepared-key
+cache. For such cases, report the first sample and the steady-state median
+separately. `fresh-message` describes message-local warming, not empty output
+storage. The ML-KEM tables record this distinction explicitly.
+
 `fresh-message` means no explicit same-message warmup. Borrowing metadata or
 allocating scratch can touch a 64 KiB region also containing inputs, so this is
 not a guarantee of cold input pages. `same-message-warm` runs and checks a full

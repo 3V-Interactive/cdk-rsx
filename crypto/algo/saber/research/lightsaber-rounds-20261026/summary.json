@@ -1,0 +1,67 @@
+{
+  "created_utc": "2026-10-26T00:56:09.748289+00:00",
+  "scope": "Three qualified polynomial-kernel rounds; full LightSABER winner also includes separately owned packing/lazy-SHAKE changes",
+  "base": "9cada875c87475e637f0c6cf80ea30f84688515c",
+  "code_commits": [
+    "9359b75d2c116829283f38334f35234757ed3ee8",
+    "f9543ae32d0b1fa30ab5fa822dd7958d08e6f546",
+    "d3b471ee9b0ff4f5b8d92b2e9be9688e85d09df6"
+  ],
+  "qualified_composed_source": "31bde1eab2b85d6e6625282bee25618a1587ad7f",
+  "qualified_wasm_sha256": "5940bcd7bedfe07c3c57442be8ab5d3bb500b1b12a3beffa0176c7091546668c",
+  "complete_calls": [
+    {
+      "phase": "keygen",
+      "actual_operations": 100,
+      "baseline_whole": 108698403,
+      "final_whole": 67102103,
+      "reduction_percent": 38.267627538189316
+    },
+    {
+      "phase": "encapsulate",
+      "actual_operations": 100,
+      "baseline_whole": 135228027,
+      "final_whole": 85973327,
+      "reduction_percent": 36.42344053426144
+    },
+    {
+      "phase": "decapsulate",
+      "actual_operations": 100,
+      "baseline_whole": 168498959,
+      "final_whole": 101016659,
+      "reduction_percent": 40.04909015491307
+    }
+  ],
+  "polynomial100": {
+    "baseline_whole": 14381414,
+    "round1_whole": 12600614,
+    "round2_whole": 10083414,
+    "round3_whole": 9768314,
+    "final_body": 7835337,
+    "unchanged_heap_page_instructions": 1120000
+  },
+  "checks": {
+    "actual_samples": 3,
+    "all_samples_identical": true,
+    "group_len": 100,
+    "iterations": 1,
+    "all_retained_outputs_checked": true,
+    "own_native_unit_tests": 7,
+    "independent_C_transcript_records_per_parameter": 100,
+    "independent_C_unreduced_full16bit_product_pairs": 100,
+    "composed_native_report": "Integrator reports10 native cases plus independent C full-guard/C100 and all28 fixtures passing"
+  },
+  "source_review": {
+    "reviewer": "crypto_hpke_opt (read-only)",
+    "finding": null,
+    "reviewed_simd_sha256": "728d7732fa2af918340ea992a1972b6f8be327b91e8a4761cd69d6154ba529ea",
+    "verified": "Unsigned16 extension, signed half-difference, wrapping32 inverse products and logical shifts, low16 lane packing, u16 assignment boundaries,128-entry/final-zero bound"
+  },
+  "native_log_hashes": {
+    "round3-native.log": "7b362e88a3cf12a133e230a1f7feb2c906eeff0060fa6cf025f131c4cbd1126c",
+    "round1-native.log": "1f2c4ebd4a76fbde672e1fb45fd948f92f1114ed25e2356ba4909c53382851c4",
+    "round2-native.log": "5dbbd7ebbca710a88dc1cea03136e4dd5204dffaa0d5f723b3560d1fde289878"
+  },
+  "native_cache_path": "/srv/shared/code/newstack/playground/crypto-lanes-20261025-r4/saber_simd/crypto/tmp/saber-native-target",
+  "constraints": "Only polynomial.rs, polynomial/simd.rs and targeted tests/research changed. No own Wasm/PIC, registry, lockfile, SDK, protocol, RNG, validation or implicit-rejection changes."
+}

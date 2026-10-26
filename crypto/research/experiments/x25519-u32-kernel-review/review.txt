@@ -1,0 +1,104 @@
+Frozen independent review receipt — 2026-10-26
+Reviewer lane: crypto_rsa_opt
+Candidate: 2c3f3718d4e57244d319e190214a553c59378ede
+Arithmetic delta: 995cdf03a08e18a30e5dee09b25477fa1b175739
+Finding: no introduced correctness or source-level secret-dependent branch /
+address defect found within the scope below. No source changes requested.
+
+Scope
+The new montgomery/simd128/kernels/{field.rs,mod.rs}, their wrapper exports,
+shared lane primitives, scalar32 codec and parent ladder/output/inversion were
+read. The final commit's lib.rs change only enables the existing Wasm64 SIMD
+intrinsic feature gate. Shared Ed25519 field/lane arithmetic is unchanged.
+The checked source files and existing receipts are pinned in source.json.
+
+Arithmetic and an inductive, reachable-input envelope
+Let B alternate 2^26,2^25, and set inclusive R_i=B_i-1+65536. All intervals
+are nonnegative, independent across limbs: no favorable carry correlation is
+assumed. Decode's exact load3/load4 upper bounds, including the ignored high
+input bit, reduce below B. The explicit-output mul/square/wide-sub expressions
+and carry body are mechanically compared with the pinned shared implementation.
+The probe evaluates the exact parsed multiplication/squaring expressions on
+inputs [0,2R] and checks every u32 scaling/doubling, u64 product/sum, carry,
+fold and final u64-to-u32 narrowing. Reductions return below R. The extra
+post-reduction values at limbs1/5 are retained, rather than assuming every
+limb is strictly below its radix. For the conservative product envelope they
+are at most 33555194 and 33554905; other odd limbs are at most 33554431 and
+even limbs at most 67108863. All ten final narrowings are exact.
+
+The ladder state u,x2,z2,x3,z3 starts below R. Swaps preserve that property.
+A=X2+Z2 and C=X3+Z3 are at most2R. AA,BB are at mostR; B,E,D are reduced
+subtractions of R-bounded operands. DA=D*A and CB=C*B return toR. The sum
+DA+CB is at most2R; its square and the squared reduced difference return toR.
+The U product and AA*BB return toR. Multiplication of E by121665 uses widened
+32x32-to64 products, then reduces toR. AA+a24E is at most2R, so the final
+E*(AA+a24E) also returns toR. This proves the envelope through every bit and
+any swap choice without enumerating secret scalars. The mutable A/B/C/D
+reuse occurs after their final consumers; it preserves the parent dataflow.
+
+The common envelope is closed for repeated square/mul, so it also covers the
+parent's fixed inversion chain and arbitrary-length vector prefix/reverse
+products. Scalar32 inversion is the existing Dalek leaf with its documented
+reduced output contract. Codec serialization reduces once more before its
+fixed canonical carry pass. Native/other scalar backends use the existing
+canonical byte conversion; the built candidate explicitly selects serial32.
+
+Narrow subtraction, including a larger advertised envelope
+For each independent limb a,b in [0,3.5B-1], the 16p bias exceeds b, including
+limb0 where p0=B0-19. Therefore unsigned subtraction cannot underflow. Bias
+addition and every carry addition are checked in u32, not inferred from wide
+arithmetic. The exact source carry order 0,4,1,5,2,6,3,7,4,8,fold,0 is retained.
+Peak narrow addition is1308622850<2^31, each carry<=19<32, and final c*19<=361.
+The narrow and wide interval outputs agree and return below R. The 16p bias
+is exactly zero modulo p, so this computes a-b in the field. Separate finite
+extreme/random probes check exact limbs and modular equality. The largest
+product pre-scale is2552627162: it exceeds2^31 but uses unsigned u32x4
+semantics and is below2^32. All unsigned widening products are exact; the
+shuffle gathers the low32 parts of values already proved below2^32.
+
+RFC input and output policy
+FieldElement::from_bytes masks bit255 and accepts p..p+18 as the corresponding
+field elements. There is no new canonical-u, Edwards, curve-membership, sign
+or subgroup restriction. Both main/twist u inputs follow the same ladder.
+Clamping runs on every owned raw scalar group, including one-local mode; raw
+caller inputs remain borrowed and unchanged. All 408 frozen OpenSSL answers
+(392 nonzero) independently match a Python integer RFC ladder. All19 aliases
+and both high-bit versions match their canonical representatives. Twenty-three
+source-product limb-model ladders retain intermediate representation through
+zero/one, p-1/p/p+1/p+18/maximal inputs, scalar extremes and selected random /
+single-bit rows. Every output is canonically encoded; validity is the exact
+constant-time all-zero output comparison, with no aggregate acceptance rule.
+
+Inversion, exceptional inputs and cohort handling
+The candidate run body mechanically matches the parent after replacing its
+public kernel dispatch with the parent ladder call. PerFour uses the unchanged
+fixed p-2 chain, so inversion of zero yields zero. Global replaces each zero
+denominator with one using a field-zero mask, retains the mask, computes a
+fixed four-lane scalar inverse, then restores zero while recovering each
+inverse. A zero or padded lane cannot poison another lane. Scratch prefixes
+and denominators use closed R-bounded products. The public cohort length alone
+selects padded scalar/peer loads and output-tail stores. All four lanes and
+their inversion are evaluated; a rejected record does not skip other records.
+Exact slice/scratch length checks precede all writes. Empty and incomplete
+groups retain the parent behavior. No previous-call key/workspace is trusted.
+
+Source control flow, bounds and erasure
+All loop lengths and array indices depend on public bit/limb/lane counters or
+cohort lengths. Secret scalar bits form0/1 masks, then fixed-address bitselect
+swaps. Field operations have fixed schedules. Kernel, const NARROW and inversion
+branches are public. Scalar-zero tests, zero substitutions and output equality
+use the existing constant-time field/subtle leaves. Public bounds errors occur
+before arithmetic. No new secret-dependent branch or lookup was found at source
+level. The guarded scalar buffer, SecretFields and Scratch cleanup remain in
+the same ownership/drop flow as the parent. Arithmetic temporary copies,
+registers and spills are not claimed to be universally erased.
+
+Coverage and limits
+The pure-Python probe passes1548 modular arithmetic comparisons,2051 subtraction
+cases,23 limb-model ladders,408 independent C records and76 RFC alias checks.
+It is a reviewed mathematical model and finite differential test, not a formal
+translation/proof of Rust or Wasm. Native tests and216 installed rows were
+reported and are source-pinned but were not rerun by this reviewer. The parent
+owns compiled branch/address review, actual SIMD instruction inspection and IC
+performance qualification. No Cargo/native build, cache allocation, server,
+SDK/runtime mutation or source algorithm edit occurred during this review.

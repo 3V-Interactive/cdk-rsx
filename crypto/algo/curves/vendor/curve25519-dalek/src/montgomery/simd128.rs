@@ -5,9 +5,12 @@
 //! radix25.5 carry schedule. No Edwards point validation is used for u inputs.
 //! See the parent crate's X25519-SIMD128-SOURCE.json and research receipt.
 
+mod field;
+use field::{a24_into, add_into, mul_into, square_into, sub_into};
+
 use crate::backend::serial::wasm_simd128::{
-    field::{Fe, reduce},
-    lanes::{V, pack, product},
+    field::Fe,
+    lanes::{V, pack},
 };
 use crate::field::FieldElement;
 use core::sync::atomic::{Ordering, compiler_fence};
@@ -132,14 +135,6 @@ fn mask(bits: [u8; 4]) -> V {
 }
 
 #[inline]
-fn mul_a24(a: &Fe) -> Fe {
-    // A reduced limb (<2^27) times 121665 exceeds u32. In particular, never use
-    // lanes::scale here: it intentionally returns only the low32 product.
-    let c = pack([121665; 4]);
-    reduce(core::array::from_fn(|i| product(a.0[i], c)))
-}
-
-#[inline]
 fn square_n(mut x: Fe, n: usize) -> Fe {
     for _ in 0..n {
         x = x.square();
@@ -172,46 +167,50 @@ fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
         bytes[31] &= 127;
         bytes[31] |= 64;
     }
-    // FieldElement's RFC7748 codec ignores bit255 and accepts p..p+18. No
-    // canonical-coordinate, curve-membership, sign or subgroup check belongs
-    // here. Raw peer bytes are public, including coordinates on the twist.
     let u = public.map(|p| FieldElement::from_bytes(&p));
     let mut q = SecretFields([
-        Fe::from_fields([&u[0], &u[1], &u[2], &u[3]]),
+        Fe::from_fields(u.each_ref()),
         Fe::one(),
         Fe::zero(),
-        Fe::from_fields([&u[0], &u[1], &u[2], &u[3]]),
+        Fe::from_fields(u.each_ref()),
         Fe::one(),
     ]);
-    let mut previous = [0u8; 4];
     let mut t = SecretFields([Fe::zero(); 9]);
+    let [u, x2, z2, x3, z3] = &mut q.0;
+    let [a, aa, b, bb, e, c, d, da, cb] = &mut t.0;
+    let mut previous = [0u8; 4];
     for bit in (0..255).rev() {
         let current = core::array::from_fn(|lane| (scalar[lane][bit / 8] >> (bit & 7)) & 1);
         let m = mask(core::array::from_fn(|lane| current[lane] ^ previous[lane]));
-        let [_, x2, z2, x3, z3] = &mut q.0;
         swap(x2, x3, m);
         swap(z2, z3, m);
         previous = current;
-        t.0[0] = q.0[1].add(&q.0[2]); // A
-        t.0[1] = t.0[0].square(); // AA
-        t.0[2] = q.0[1].sub(&q.0[2]); // B
-        t.0[3] = t.0[2].square(); // BB
-        t.0[4] = t.0[1].sub(&t.0[3]); // E
-        t.0[5] = q.0[3].add(&q.0[4]); // C
-        t.0[6] = q.0[3].sub(&q.0[4]); // D
-        t.0[7] = t.0[6].mul(&t.0[0]); // DA
-        t.0[8] = t.0[5].mul(&t.0[2]); // CB
-        q.0[3] = t.0[7].add(&t.0[8]).square();
-        q.0[4] = q.0[0].mul(&t.0[7].sub(&t.0[8]).square());
-        q.0[1] = t.0[1].mul(&t.0[3]);
-        q.0[2] = t.0[4].mul(&t.0[1].add(&mul_a24(&t.0[4])));
+        add_into(a, x2, z2);
+        square_into(aa, a);
+        sub_into(b, x2, z2);
+        square_into(bb, b);
+        sub_into(e, aa, bb);
+        add_into(c, x3, z3);
+        sub_into(d, x3, z3);
+        mul_into(da, d, a);
+        mul_into(cb, c, b);
+        // A/B/C/D are dead after DA/CB; reuse their guarded slots, never create
+        // an unguarded named field-result buffer or alias an input/output borrow.
+        add_into(a, da, cb);
+        square_into(x3, a);
+        sub_into(b, da, cb);
+        square_into(c, b);
+        mul_into(z3, u, c);
+        mul_into(x2, aa, bb);
+        a24_into(d, e);
+        add_into(a, aa, d);
+        mul_into(z2, e, a);
     }
     let m = mask(previous);
-    let [_, x2, z2, x3, z3] = &mut q.0;
     swap(x2, x3, m);
     swap(z2, z3, m);
     previous.zeroize();
-    (q.0[1], q.0[2])
+    (*x2, *z2)
 }
 
 fn output(group: usize, x: &Fe, z_inverse: &Fe, output: &mut [[u8; 32]], valid: &mut [bool]) {
@@ -365,7 +364,9 @@ mod tests {
         let x = [0u8, 1, 19, 255].map(|b| FieldElement::from_bytes(&[b; 32]));
         let f = Fe::from_fields(x.each_ref());
         let inv = invert(&f).fields();
-        let scaled = mul_a24(&f).fields();
+        let mut scaled = Fe::zero();
+        a24_into(&mut scaled, &f);
+        let scaled = scaled.fields();
         let c = FieldElement::from_bytes(&{
             let mut b = [0; 32];
             b[..4].copy_from_slice(&121665u32.to_le_bytes());

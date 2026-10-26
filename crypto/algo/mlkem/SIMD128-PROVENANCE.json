@@ -89,5 +89,27 @@
       "q15": 10
     },
     "same_static_tables": true
+  },
+  "actual_target_kat": {
+    "leaf": "crypto/bench/cases/src/mlkem_simd/kat.rs",
+    "payload": "crypto/bench/cases/src/mlkem_simd/kat.bin",
+    "metadata": "crypto/bench/cases/src/mlkem_simd/KAT-PROVENANCE.json",
+    "generator": "crypto/bench/cases/tools/generate-mlkem-simd-kat.py",
+    "static_payload_bytes": 10304,
+    "payload_sha256": "29d81e19bce6b138cbbbc5ec27f42b1337d0f85b6fe849cb33d00a192643df8e",
+    "candidate_arithmetic_used_in_generation": false,
+    "gate_before_normal_fixture": true,
+    "gate_in_measured_run": false,
+    "gate_success_cache": false,
+    "paths": [
+      "official keygen public/secret full encodings",
+      "official encapsulation full ciphertext/shared key raw and expanded",
+      "official valid decapsulation complete shared key raw and expanded",
+      "official corrupted-ciphertext complete rejection key raw and expanded",
+      "noncanonical public and secret coefficients rejected"
+    ],
+    "independent_rejection_confirmation": "Python hashlib SHAKE256(z||c) matches every published rejection-key byte",
+    "scope": "cryptographic SHA256 commitments cover all output bytes; not literal expected-output arrays; actual target setup success remains to be captured by integrator",
+    "target_compilation_prerequisite": "PQC integration9cada875 contains the wasm64 simd_wasm64 nightly gate; this followup does not modify that gate or any arithmetic."
   }
 }
