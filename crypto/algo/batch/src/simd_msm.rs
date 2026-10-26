@@ -213,8 +213,7 @@ fn weighted_bucket_streams(
     sums: &PublicSimdPoint4,
     running: &PublicSimdPoint4,
 ) -> PublicSimdPoint4 {
-    let doubled = running.double();
-    let tripled = doubled.add(running);
+    let (doubled, tripled) = running.double_and_triple();
     let mut correction = PublicSimdPoint4::select(running, &doubled, 2);
     correction = PublicSimdPoint4::select(&correction, &tripled, 1);
     correction = PublicSimdPoint4::select(&correction, &PublicSimdPoint4::identity(), 8);

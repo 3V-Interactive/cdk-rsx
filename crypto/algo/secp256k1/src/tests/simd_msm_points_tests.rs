@@ -26,6 +26,49 @@ fn point(index: u64) -> ProjectivePoint {
 }
 
 #[test]
+fn fused_double_and_triple_matches_scalar_with_identity_masks_and_long_lazy_chains() {
+    let g = ProjectivePoint::GENERATOR;
+    let special = [
+        g,
+        -g,
+        g.double(),
+        g.endomorphism(),
+        point(88001),
+        point(88002),
+    ];
+    for first in 0..special.len() {
+        let base = core::array::from_fn(|lane| special[(first + lane) % special.len()]);
+        for mask in 0..16 {
+            let expected = core::array::from_fn(|lane| {
+                if mask & (1 << lane) == 0 {
+                    base[lane]
+                } else {
+                    ProjectivePoint::IDENTITY
+                }
+            });
+            let input = P4::select(&packed(&base), &P4::identity(), mask);
+            let (doubled, tripled) = input.double_and_triple();
+            check(&doubled, &expected.map(|point| point.double()));
+            check(&tripled, &expected.map(|point| point * Scalar::from(3u64)));
+        }
+    }
+    let mut expected = core::array::from_fn(|lane| point(88100 + lane as u64));
+    let mut actual = packed(&expected);
+    for turn in 0..256 {
+        // Repeated general additions and negations carry the existing lazy
+        // X<=6,Y<=3,Z<=2 representations into the fused formula.
+        let inputs = core::array::from_fn(|lane| point(88200 + 4 * turn + lane as u64));
+        actual = actual.add(&packed(&inputs)).negate();
+        expected = core::array::from_fn(|lane| -(expected[lane] + inputs[lane]));
+        let (doubled, tripled) = actual.double_and_triple();
+        check(&doubled, &expected.map(|point| point.double()));
+        check(&tripled, &expected.map(|point| point * Scalar::from(3u64)));
+        actual = if turn % 2 == 0 { doubled } else { tripled };
+        expected = expected.map(|point| point * Scalar::from(if turn % 2 == 0 { 2u64 } else { 3 }));
+    }
+}
+
+#[test]
 fn simd_point4_matches_scalar_jacobian_boundaries_full_width_and_long_chains() {
     let g = ProjectivePoint::GENERATOR;
     let special = [
@@ -386,7 +429,12 @@ fn scalar_bucket_assignment_matches_complete_group_for_all_affine_constructors()
     let mut points = std::vec![ProjectivePoint::IDENTITY, ProjectivePoint::GENERATOR];
     points.extend((0..100).map(|i| point(90000 + i)));
     for original in points {
-        for p in [original, -original, original.endomorphism(), -original.endomorphism()] {
+        for p in [
+            original,
+            -original,
+            original.endomorphism(),
+            -original.endomorphism(),
+        ] {
             // Negating an affine point directly may leave a lazy, noncanonical
             // Y. Both public scratch conversions must normalize it correctly.
             for native in [p.to_affine(), -(-p).to_affine()] {
