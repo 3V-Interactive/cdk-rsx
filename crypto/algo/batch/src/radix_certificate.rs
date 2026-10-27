@@ -419,9 +419,64 @@ fn bounded_coefficient(
     challenges: &[Challenge; MAX_COLUMNS],
 ) -> Result<Scalar, Error> {
     let bytes: [u8; 32] = scalar.to_bytes().into();
+    let sum = if params.digit_bits() <= 28 {
+        // For b<=28, the sum D of all scalar digits is <2^32, including
+        // the partial top digit. Accumulate each product diagonal in u64 and
+        // carry only once after all columns, rather than after every digit.
+        if params.challenge_bits() == 128 {
+            accumulate_lazy::<4>(&bytes, params, challenges)
+        } else {
+            accumulate_lazy::<5>(&bytes, params, challenges)
+        }
+    } else {
+        accumulate_wide(&bytes, params, challenges)?
+    };
+    let bits = params.coefficient_bits();
+    if sum[bits / 32] >> (bits % 32) != 0 || sum[bits / 32 + 1..].iter().any(|v| *v != 0) {
+        return Err(Error::Arithmetic);
+    }
+    let mut encoded = [0u8; 32];
+    for (word, limb) in encoded.rchunks_exact_mut(4).zip(sum) {
+        word.copy_from_slice(&limb.to_be_bytes());
+    }
+    // The proven <=195-bit integer fits below n. Checked conversion prevents
+    // any accidental field reduction or truncation from hiding an overflow.
+    Option::<Scalar>::from(Scalar::from_repr(encoded.into())).ok_or(Error::Arithmetic)
+}
+
+fn accumulate_lazy<const LIMBS: usize>(
+    bytes: &[u8; 32],
+    params: Params,
+    challenges: &[Challenge; MAX_COLUMNS],
+) -> [u32; 8] {
+    let mut products = [0u64; LIMBS];
+    for (column, challenge) in challenges[..params.columns()].iter().enumerate() {
+        let d = u64::from(digit(bytes, column, params));
+        for (sum, r) in products.iter_mut().zip(&challenge.limbs[..LIMBS]) {
+            *sum += u64::from(*r) * d;
+        }
+    }
+    let mut sum = [0; 8];
+    let mut carry = 0u64;
+    for (out, product) in sum.iter_mut().zip(products) {
+        // product<=D*(2^32-1), carry<=D-1, hence their sum is
+        // <=D*2^32-1<2^64. The final carry is <2^32 as well.
+        let value = product + carry;
+        *out = value as u32;
+        carry = value >> 32;
+    }
+    sum[LIMBS] = carry as u32;
+    sum
+}
+
+fn accumulate_wide(
+    bytes: &[u8; 32],
+    params: Params,
+    challenges: &[Challenge; MAX_COLUMNS],
+) -> Result<[u32; 8], Error> {
     let mut sum = [0u32; 8];
     for (column, challenge) in challenges[..params.columns()].iter().enumerate() {
-        let d = u64::from(digit(&bytes, column, params));
+        let d = u64::from(digit(bytes, column, params));
         let mut carry = 0u64;
         for (i, r) in challenge.limbs.iter().enumerate() {
             // (2^32-1)^2 + (2^32-1) + carry <= 2^64-1.
@@ -438,17 +493,7 @@ fn bounded_coefficient(
             return Err(Error::Arithmetic);
         }
     }
-    let bits = params.coefficient_bits();
-    if sum[bits / 32] >> (bits % 32) != 0 || sum[bits / 32 + 1..].iter().any(|v| *v != 0) {
-        return Err(Error::Arithmetic);
-    }
-    let mut encoded = [0u8; 32];
-    for (word, limb) in encoded.rchunks_exact_mut(4).zip(sum) {
-        word.copy_from_slice(&limb.to_be_bytes());
-    }
-    // The proven <=195-bit integer fits below n. Checked conversion prevents
-    // any accidental field reduction or truncation from hiding an overflow.
-    Option::<Scalar>::from(Scalar::from_repr(encoded.into())).ok_or(Error::Arithmetic)
+    Ok(sum)
 }
 
 fn relation_is_identity(
@@ -516,6 +561,8 @@ pub fn verify(
     )
 }
 
+#[cfg(test)]
+mod coefficient_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
