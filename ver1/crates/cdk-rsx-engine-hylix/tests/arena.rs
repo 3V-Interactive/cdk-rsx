@@ -170,8 +170,9 @@ fn fixed_record_read_combines_header_and_payload_and_growth_does_not_fill() {
     })
     .unwrap();
     let memory = arena.into_memory();
-    // Open reads the anchor; the frame fills one shared header/payload segment.
-    assert_eq!(memory.reads.get() - before, 2);
+    // Open reads the anchor; the frame reads protected slab metadata and one
+    // shared object-header/payload segment.
+    assert_eq!(memory.reads.get() - before, 3);
     assert_eq!(bytes, [41; 128]);
     let mut arena = Arena::open(memory, CONTRACT).unwrap();
     arena.allocate(4_000_000).unwrap();

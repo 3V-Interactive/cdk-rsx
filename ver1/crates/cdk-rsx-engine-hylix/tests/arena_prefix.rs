@@ -69,6 +69,17 @@ fn fresh() -> (Arena<Checked>, Trace) {
     )
 }
 
+fn payload_reads(trace: &Trace, block: Block) -> Vec<Read> {
+    let metadata = ((block.generation() >> 24) << 4) / 4096 * 4096;
+    trace
+        .reads
+        .borrow()
+        .iter()
+        .copied()
+        .filter(|read| read.at != metadata)
+        .collect()
+}
+
 #[test]
 fn segment_fills_are_initialized_and_repeat_reads_lend_the_cached_bytes() {
     let (mut arena, trace) = fresh();
@@ -110,7 +121,7 @@ fn segment_fills_are_initialized_and_repeat_reads_lend_the_cached_bytes() {
                     zeroed: true,
                 });
             }
-            assert_eq!(&*trace.reads.borrow(), &wanted);
+            assert_eq!(payload_reads(&trace, block), wanted);
             assert!(trace.writes.borrow().is_empty());
             trace.reset();
             let mut copied = vec![77; len + 4];
@@ -246,8 +257,8 @@ fn visitor_unwind_releases_segment_pin_and_provider_read_borrow() {
     })
     .unwrap();
     assert_eq!(
-        &*trace.reads.borrow(),
-        &[Read {
+        payload_reads(&trace, block),
+        vec![Read {
             at: block.offset() - 16,
             len: 4096,
             zeroed: true
@@ -303,8 +314,8 @@ fn nested_visitors_and_failed_segment_fills_preserve_outer_bytes_and_errors() {
             Err(Error::InvalidInput("outer"))
         );
         assert_eq!(
-            &*trace.reads.borrow(),
-            &[Read {
+            payload_reads(&trace, block),
+            vec![Read {
                 at: block.offset() - 16,
                 len: 4096,
                 zeroed: true
