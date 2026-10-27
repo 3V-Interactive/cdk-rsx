@@ -1,6 +1,6 @@
 # Native Nyxus useful graph work
 
-The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/graphs.md) owns application usage and API
+The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/graphs.md) owns application usage and API
 scope. This fixture documents its workload and qualification commands.
 
 This standalone wasm64 fixture owns a `NyxusGraph` in a private lab memory beneath
@@ -24,12 +24,30 @@ complete IC costs.
 The independent JavaScript oracle uses ordinary Maps and a queue. Every measured
 result's exact counts, labelled/weighted checksum, work, prior-value checksum and
 revision must match it. These count/checksum reductions are benchmark diagnostics,
-not ID-returning intersection, traversal, top-K or path APIs. Native `neighbors`
+implemented by this fixture's [diagnostics module](src/diagnostics.rs) over the
+SDK's public adjacency API. They do not provide ID-returning intersection,
+traversal, top-K or path APIs. Native `neighbors`
 returns actual sorted edge/vertex IDs. Native tests compare every retained edge
 and reverse list against an independent std model. Wire options use `null` and `{some:value}`;
 the actual paginated endpoint exercises None and Some(0), preserving zero. Its
 explicit validation page maximum is 128 edges, inside the bounded Wire reply
 node/allocation budgets.
+
+The fixture owns the `GraphDiagnostics` extension, `Reduction` and
+`TraversalScratch`, including their native oracle tests. Intersection budgets
+count consumed comparisons; candidate budgets apply to each candidate. Neighbor
+reductions use one shared edge budget. Impact is unweighted BFS through the
+requested hop range, including its source, with edge and discovered-vertex limits.
+Exhaustion returns `complete=false`, which is inconclusive. Each call finishes
+synchronously and saves no resumable position.
+
+Impact scratch uses an exact dense-ID bitset and current/next level frontiers.
+Backing is reused between searches within a synchronous caller scope, and every
+search resets membership. `capacity_bytes` counts bitset/frontier element backing,
+excluding container headers, allocator overhead and other caller temporaries.
+Historical baseline scratch reports were queue-only and excluded visited B-tree
+nodes; they are explicitly partial. The IC's observed heap regions remain a
+separate complete-execution metric.
 
 Build primary and `reject-contract` companions through the pinned canonical
 builder, offline and locked, while holding the agreed shared target lease.
