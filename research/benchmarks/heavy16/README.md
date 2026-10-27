@@ -3,8 +3,11 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
-The [capability and recovery qualification](bench-2026-10-27-parity.md) records
-the latest matched RRT/RRts workload comparison and its latency tradeoffs. The
+The [Takt authoring qualification](bench-2026-10-27-takt-ux.md) records the
+latest matched RRT/RRts controls: unchanged instructions, work, latency and
+capacity after build-time authoring improvements. The
+[capability and recovery qualification](bench-2026-10-27-parity.md) retains the
+earlier lifecycle coverage and its separate latency tradeoffs. The
 [hash transition](bench-2026-10-26-hash-transition.md) retains the earlier
 per-family controls and heap-only qualification. The
 [Showtime qualification](bench-2026-10-24-showtime.md) retains its separate
