@@ -6,6 +6,89 @@ fn empty_actor(store: &Store) -> Actor<Root1> {
 }
 
 #[test]
+fn root_publication_preserves_a_nonfirst_identity_and_empty_root_is_canonical() {
+    let store = Store::default();
+    assert_eq!(store.root(), Identity::NONE);
+    assert_eq!(store.root_contract(), Err(Error::NotInstalled));
+    assert!(matches!(store.open(&R1), Err(Error::NotInstalled)));
+    let mut published = None;
+    let actor = store
+        .install(&R1, |cx| {
+            let before = cx.create(&LEAF, 21)?;
+            let root = cx.create(&R1, 10)?;
+            let after = cx.create(&LEAF, 22)?;
+            published = Some(root.reference().identity());
+            let children = root.reference().children(cx, &R1)?;
+            children.entries.attach(cx, 1, before)?;
+            children.entries.attach(cx, 2, after)?;
+            Ok(root)
+        })
+        .unwrap();
+    let identity = published.unwrap();
+    assert_eq!((identity.slot, identity.generation), (1, 2));
+    assert_eq!(store.root(), identity);
+    assert_eq!(actor.root().identity(), identity);
+    assert_eq!(store.open(&R1).unwrap().root().identity(), identity);
+    actor
+        .read(|cx, root| {
+            assert_eq!(*root.read(cx, &R1)?, 10);
+            let children = root.children(cx, &R1)?;
+            for (key, value) in [(1, 21), (2, 22)] {
+                let child = children.entries.reference(cx, &key)?.unwrap();
+                assert_eq!(*child.read(cx, &LEAF)?, value);
+            }
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn foreign_root_rejection_keeps_roots_separate_and_retires_the_candidate() {
+    let foreign_store = Store::default();
+    let foreign_actor = empty_actor(&foreign_store);
+    let foreign = foreign_actor.root();
+    let store = Store::default();
+    let mut candidate = None;
+    let result = store.install(&R1, |cx| {
+        let mut ticket = cx.create(&R1, 99)?;
+        candidate = Some(ticket.reference());
+        // Internal fault injection retains the local frame brand but supplies
+        // a live foreign identity. Resolution must reject before publication.
+        ticket.reference = foreign;
+        Ok(ticket)
+    });
+    assert!(matches!(result, Err(Error::WrongNamespace)));
+    assert_eq!(store.root(), Identity::NONE);
+    assert_eq!(store.root_contract(), Err(Error::NotInstalled));
+    assert_eq!(foreign_store.root(), foreign.identity());
+    store
+        .read(|cx| {
+            assert!(matches!(
+                candidate.unwrap().read(cx, &R1),
+                Err(Error::Stale)
+            ));
+            Ok(())
+        })
+        .unwrap();
+    let actor = empty_actor(&store);
+    assert_eq!(store.root(), actor.root().identity());
+    assert_ne!(store.root().namespace, foreign.identity.namespace);
+    actor
+        .read(|cx, root| {
+            assert_eq!(*root.read(cx, &R1)?, 10);
+            assert!(matches!(foreign.read(cx, &R1), Err(Error::WrongNamespace)));
+            Ok(())
+        })
+        .unwrap();
+    foreign_actor
+        .read(|cx, root| {
+            assert_eq!(*root.read(cx, &R1)?, 10);
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
 fn retired_slots_reuse_in_lifo_order_and_revoke_even_rebound_stale_references() {
     let store = Store::default();
     let actor = empty_actor(&store);
