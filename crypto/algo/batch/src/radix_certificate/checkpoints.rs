@@ -175,7 +175,7 @@ mod tests {
 
     #[test]
     fn identities_cancellations_and_canonical_suffix_are_exact() {
-        for b in [8, 16, 32] {
+        for b in [8, 12, 16, 19, 20, 24, 26, 32] {
             let params = Params::new(b, 128).unwrap();
             let mut columns = [Term::ZERO; MAX_COLUMNS];
             let mut suffix = vec![0; proof_bytes(params) - params.proof_bytes()];
@@ -185,7 +185,7 @@ mod tests {
                     let power = if case == 1 {
                         usize::from(b)
                     } else {
-                        256 - usize::from(b)
+                        usize::from(b) * (params.columns() - 1)
                     };
                     let mut g = ProjectivePoint::GENERATOR;
                     for _ in 0..power {
@@ -205,9 +205,32 @@ mod tests {
                     let mut bad = suffix.clone();
                     bad[0] = 1;
                     assert!(decode(&bad, &mut saved[..params.columns() - 2]).is_err());
+                    if (params.columns() - 2) % 8 != 0 {
+                        let mut bad = suffix.clone();
+                        *bad.last_mut().unwrap() |= 128;
+                        assert!(decode(&bad, &mut saved[..params.columns() - 2]).is_err());
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn checkpoint_bitmap_spare_bits_are_canonical_for_every_supported_width() {
+        for b in 8..=32 {
+            let params = Params::new(b, 128).unwrap();
+            let count = params.columns() - 2;
+            let points = vec![AffinePoint::IDENTITY; count];
+            let mut suffix = vec![0; proof_bytes(params) - params.proof_bytes()];
+            encode(&points, &mut suffix);
+            let mut decoded = vec![AffinePoint::GENERATOR; count];
+            decode(&suffix, &mut decoded).unwrap();
+            assert_eq!(points, decoded);
+            if count % 8 != 0 {
+                for bit in count % 8..8 {
                     let mut bad = suffix.clone();
-                    *bad.last_mut().unwrap() |= 128;
-                    assert!(decode(&bad, &mut saved[..params.columns() - 2]).is_err());
+                    *bad.last_mut().unwrap() |= 1 << bit;
+                    assert!(decode(&bad, &mut decoded).is_err());
                 }
             }
         }

@@ -4,7 +4,8 @@
 
 use super::{
     Error, MAX_COLUMNS, Params, RadixWorkspace, bounded_coefficient, challenges, decode_columns,
-    digit, encode_columns, prepare, proof_seed, reconstruction_is_identity, relation_is_identity,
+    digit, encode_columns, prepare, proof_seed, prove_column, reconstruction_is_identity,
+    relation_is_identity,
 };
 use crate::{Scalar, msm, schnorr_hints, simd_msm};
 use k256::elliptic_curve::{PrimeField, group::prime::PrimeCurveAffine};
@@ -176,7 +177,7 @@ fn add_integer(left: &Scalar, right: &Scalar, bound: usize) -> Result<(Scalar, u
 fn packed_digits(scalar: &Scalar, params: Params, first: usize, width: usize) -> Scalar {
     let bytes = scalar.to_bytes().into();
     let mut limbs = [0u64; 4];
-    for lane in 0..4 {
+    for lane in 0..(params.columns() - first).min(4) {
         let value = u64::from(digit(&bytes, first + lane, params));
         let offset = lane * width;
         let word = offset / 64;
@@ -222,14 +223,26 @@ pub fn prove_grouped(
     let width = usize::from(params.digit_bits()) + ceiling_log2(groups.largest);
     let fold_columns = groups.worthwhile_for_prover(params, window);
     for first in (0..params.columns()).step_by(4) {
+        let lanes = (params.columns() - first).min(4);
         let points = if !fold_columns {
+            if lanes == 1 {
+                columns[first] = prove_column(
+                    &workspace.terms[..count],
+                    params,
+                    first,
+                    workspace.checks,
+                    &mut workspace.msm,
+                    window,
+                )?;
+                continue;
+            }
             simd_msm::weighted_msm_radix4_vartime(
                 &workspace.terms[..count],
                 &mut workspace.msm,
                 window,
                 usize::from(params.digit_bits()),
                 first,
-                4,
+                lanes,
             )
         } else {
             // Pack already-derived original digits into four wider integer
@@ -243,18 +256,30 @@ pub fn prove_grouped(
                     scalar: packed_digits(&original.scalar, params, first, width),
                 };
             }
-            let (used, _) = groups.fold(&mut workspace.checks[..count], 4 * width, 0)?;
+            let (used, _) = groups.fold(&mut workspace.checks[..count], lanes * width, 0)?;
+            if lanes == 1 {
+                let live = usize::from(params.digit_bits())
+                    .min(256 - first * usize::from(params.digit_bits()));
+                columns[first] = simd_msm::weighted_msm_bounded_vartime(
+                    &workspace.checks[..used],
+                    &mut workspace.msm,
+                    window,
+                    live + ceiling_log2(groups.largest),
+                )
+                .map_err(Error::Msm)?;
+                continue;
+            }
             simd_msm::weighted_msm_radix4_vartime(
                 &workspace.checks[..used],
                 &mut workspace.msm,
                 window,
                 width,
                 0,
-                4,
+                lanes,
             )
         }
         .map_err(Error::Msm)?;
-        columns[first..first + 4].copy_from_slice(&points);
+        columns[first..first + lanes].copy_from_slice(&points[..lanes]);
     }
     encode_columns(&columns, params, proof);
     Ok(())

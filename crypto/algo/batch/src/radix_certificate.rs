@@ -35,7 +35,7 @@ pub struct Params {
 
 impl Params {
     pub fn new(digit_bits: u8, challenge_bits: u16) -> Result<Self, Error> {
-        if !matches!(digit_bits, 8 | 16 | 32) || !matches!(challenge_bits, 128 | 160) {
+        if !(8..=32).contains(&digit_bits) || !matches!(challenge_bits, 128 | 160) {
             return Err(Error::Parameters);
         }
         Ok(Self {
@@ -51,22 +51,22 @@ impl Params {
         self.challenge_bits
     }
     pub const fn columns(self) -> usize {
-        256 / self.digit_bits as usize
+        256usize.div_ceil(self.digit_bits as usize)
     }
     pub const fn proof_bytes(self) -> usize {
         64 * self.columns() + self.columns().div_ceil(8)
     }
 
     /// Exact strict upper bound on c=sum(r_j*d_ij), before signed recoding's
-    /// additional carry bit. All supported column counts are powers of two.
+    /// guard bits. For m columns, c < m*2^(t+b) <= 2^(t+b+ceil(log2 m)).
     pub const fn coefficient_bits(self) -> usize {
         self.challenge_bits as usize
             + self.digit_bits as usize
-            + self.columns().trailing_zeros() as usize
+            + (usize::BITS - (self.columns() - 1).leading_zeros()) as usize
     }
 
     /// The unchanged backend allows at most 1001 terms. Extra proof bases mean
-    /// 484, 492 or 496 records for b=8,16,32, respectively; all support N100.
+    /// a parameter-dependent record bound; every supported width admits N100.
     pub const fn max_batch(self) -> usize {
         (msm::MAX_TERMS - 1 - self.columns()) / 2
     }
@@ -150,13 +150,28 @@ fn prepare(
 }
 
 fn digit(bytes: &[u8; 32], column: usize, params: Params) -> u32 {
-    let width = params.digit_bits() as usize / 8;
-    let end = 32 - column * width;
-    let mut value = 0u32;
-    for byte in &bytes[end - width..end] {
-        value = (value << 8) | u32::from(*byte);
+    let width = usize::from(params.digit_bits());
+    let offset = column * width;
+    if offset >= 256 {
+        return 0;
     }
-    value
+    let end = 32 - offset / 8;
+    match width {
+        8 => return u32::from(bytes[end - 1]),
+        16 => return u32::from(u16::from_be_bytes(bytes[end - 2..end].try_into().unwrap())),
+        32 => return u32::from_be_bytes(bytes[end - 4..end].try_into().unwrap()),
+        _ => {}
+    }
+    let bits = width.min(256 - offset);
+    let shift = offset % 8;
+    let first = offset / 8;
+    // At most 32 live bits plus seven alignment bits fit inside this u64.
+    // The partial most-significant column reads only available source bytes.
+    let mut value = 0u64;
+    for byte in 0..(bits + shift).div_ceil(8) {
+        value |= u64::from(bytes[31 - first - byte]) << (8 * byte);
+    }
+    ((value >> shift) & ((1u64 << bits) - 1)) as u32
 }
 
 fn encode_affine(column: usize, point: &AffinePoint, params: Params, proof: &mut [u8]) {
@@ -179,7 +194,7 @@ fn normalize_and_encode<const N: usize>(
 ) {
     let points: &[PublicSimdPoint; N] = columns[..N].try_into().unwrap();
     let affine = PublicSimdPoint::batch_to_affine(points);
-    for (column, point) in affine.iter().enumerate() {
+    for (column, point) in affine.iter().take(params.columns()).enumerate() {
         encode_affine(column, point, params, proof);
     }
 }
@@ -188,10 +203,36 @@ fn encode_columns(columns: &[PublicSimdPoint; MAX_COLUMNS], params: Params, proo
     proof.fill(0);
     match params.columns() {
         8 => normalize_and_encode::<8>(columns, params, proof),
+        11 => normalize_and_encode::<11>(columns, params, proof),
+        13 => normalize_and_encode::<13>(columns, params, proof),
+        14 => normalize_and_encode::<14>(columns, params, proof),
         16 => normalize_and_encode::<16>(columns, params, proof),
-        32 => normalize_and_encode::<32>(columns, params, proof),
-        _ => unreachable!(),
+        _ => normalize_and_encode::<MAX_COLUMNS>(columns, params, proof),
     }
+}
+
+fn prove_column(
+    terms: &[Term],
+    params: Params,
+    column: usize,
+    checks: &mut [Term],
+    scratch: &mut simd_msm::Workspace<'_>,
+    window: Window,
+) -> Result<PublicSimdPoint, Error> {
+    for (original, short) in terms.iter().zip(checks.iter_mut()) {
+        *short = Term {
+            point: original.point,
+            scalar: Scalar::from(u64::from(digit(
+                &original.scalar.to_bytes().into(),
+                column,
+                params,
+            ))),
+        };
+    }
+    let bits =
+        usize::from(params.digit_bits()).min(256 - column * usize::from(params.digit_bits()));
+    simd_msm::weighted_msm_bounded_vartime(&checks[..terms.len()], scratch, window, bits)
+        .map_err(Error::Msm)
 }
 
 /// Reference control: compute m separate post-filter small-scalar MSMs and
@@ -213,26 +254,14 @@ pub fn prove_reference_columns(
     let count = 2 * items.len() + 1;
     let mut columns = [PublicSimdPoint::IDENTITY; MAX_COLUMNS];
     for (column, result) in columns[..params.columns()].iter_mut().enumerate() {
-        for (original, short) in workspace.terms[..count]
-            .iter()
-            .zip(workspace.checks.iter_mut())
-        {
-            *short = Term {
-                point: original.point,
-                scalar: Scalar::from(u64::from(digit(
-                    &original.scalar.to_bytes().into(),
-                    column,
-                    params,
-                ))),
-            };
-        }
-        *result = simd_msm::weighted_msm_bounded_vartime(
-            &workspace.checks[..count],
+        *result = prove_column(
+            &workspace.terms[..count],
+            params,
+            column,
+            workspace.checks,
             &mut workspace.msm,
             window,
-            usize::from(params.digit_bits()),
-        )
-        .map_err(Error::Msm)?;
+        )?;
     }
     encode_columns(&columns, params, proof);
     Ok(())
@@ -263,16 +292,30 @@ pub fn prove(
     }
     let mut columns = [PublicSimdPoint::IDENTITY; MAX_COLUMNS];
     for first in (0..params.columns()).step_by(4) {
+        let lanes = (params.columns() - first).min(4);
+        if lanes == 1 {
+            // A lone partial top column can fill SIMD bucket lanes within its
+            // own MSM and use only its actual live bits (b20 has 16 live bits).
+            columns[first] = prove_column(
+                &workspace.terms[..count],
+                params,
+                first,
+                workspace.checks,
+                &mut workspace.msm,
+                window,
+            )?;
+            continue;
+        }
         let points = simd_msm::weighted_msm_radix4_vartime(
             &workspace.terms[..count],
             &mut workspace.msm,
             window,
             usize::from(params.digit_bits()),
             first,
-            4,
+            lanes,
         )
         .map_err(Error::Msm)?;
-        columns[first..first + 4].copy_from_slice(&points);
+        columns[first..first + lanes].copy_from_slice(&points[..lanes]);
     }
     encode_columns(&columns, params, proof);
     Ok(())
@@ -475,3 +518,5 @@ pub fn verify(
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod width_tests;
