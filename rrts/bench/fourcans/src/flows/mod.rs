@@ -1,5 +1,11 @@
 //! Borrowed workflow service composition on the caller's existing actor frame.
 pub mod memory;
+use crate::workflows::{
+    child::memory::current as child_mem, fanout::memory::current as fanout_mem,
+    local::memory::current as local_mem, parallel::memory::current as parallel_mem,
+    relay::memory::current as relay_mem, scheduled::memory::current as scheduled_mem,
+    sequence::memory::current as sequence_mem,
+};
 use crate::{
     ledger, wire,
     workflows::{self, Seed, Services},
@@ -24,16 +30,13 @@ pub enum Workflow {
 }
 pub struct Flows {
     runtime: Rc<flow::Runtime>,
-    local: Rc<flow::Engine<workflows::local::data::Progress, workflows::local::data::Error>>,
-    parallel:
-        Rc<flow::Engine<workflows::parallel::data::Progress, workflows::parallel::data::Error>>,
-    sequence:
-        Rc<flow::Engine<workflows::sequence::data::Progress, workflows::sequence::data::Error>>,
-    scheduled:
-        Rc<flow::Engine<workflows::scheduled::data::Progress, workflows::scheduled::data::Error>>,
-    child: Rc<flow::Engine<workflows::child::data::Progress, workflows::child::data::Error>>,
-    fanout: Rc<flow::Engine<workflows::fanout::data::Progress, workflows::fanout::data::Error>>,
-    relay: Rc<flow::Engine<workflows::relay::data::Progress, workflows::relay::data::Error>>,
+    local: Rc<flow::Engine<local_mem::Progress, local_mem::Error>>,
+    parallel: Rc<flow::Engine<parallel_mem::Progress, parallel_mem::Error>>,
+    sequence: Rc<flow::Engine<sequence_mem::Progress, sequence_mem::Error>>,
+    scheduled: Rc<flow::Engine<scheduled_mem::Progress, scheduled_mem::Error>>,
+    child: Rc<flow::Engine<child_mem::Progress, child_mem::Error>>,
+    fanout: Rc<flow::Engine<fanout_mem::Progress, fanout_mem::Error>>,
+    relay: Rc<flow::Engine<relay_mem::Progress, relay_mem::Error>>,
     commands: Rc<ledger::Commands>,
     coordinator: Rc<flow::coordination::Coordinator>,
     reactor: Rc<cdk_rsx_reactor::Reactor>,
@@ -48,7 +51,8 @@ impl Flows {
         coordinator: Rc<flow::coordination::Coordinator>,
         reactor: Rc<cdk_rsx_reactor::Reactor>,
     ) -> Result<Rc<Self>> {
-        if cdk_rsx_store::hylix::read(reference, access, &memory::v1::KEY)?.concurrent != concurrent {
+        if cdk_rsx_store::hylix::read(reference, access, &memory::v1::KEY)?.concurrent != concurrent
+        {
             return Err(cdk_rsx_common::Error::InvalidInput(
                 "saved workflow concurrency differs",
             ));
@@ -118,42 +122,25 @@ impl Flows {
             reactor,
         }))
     }
-    pub fn local(
-        &self,
-    ) -> &Rc<flow::Engine<workflows::local::data::Progress, workflows::local::data::Error>> {
+    pub fn local(&self) -> &Rc<flow::Engine<local_mem::Progress, local_mem::Error>> {
         &self.local
     }
-    pub fn parallel(
-        &self,
-    ) -> &Rc<flow::Engine<workflows::parallel::data::Progress, workflows::parallel::data::Error>>
-    {
+    pub fn parallel(&self) -> &Rc<flow::Engine<parallel_mem::Progress, parallel_mem::Error>> {
         &self.parallel
     }
-    pub fn sequence(
-        &self,
-    ) -> &Rc<flow::Engine<workflows::sequence::data::Progress, workflows::sequence::data::Error>>
-    {
+    pub fn sequence(&self) -> &Rc<flow::Engine<sequence_mem::Progress, sequence_mem::Error>> {
         &self.sequence
     }
-    pub fn scheduled(
-        &self,
-    ) -> &Rc<flow::Engine<workflows::scheduled::data::Progress, workflows::scheduled::data::Error>>
-    {
+    pub fn scheduled(&self) -> &Rc<flow::Engine<scheduled_mem::Progress, scheduled_mem::Error>> {
         &self.scheduled
     }
-    pub fn child(
-        &self,
-    ) -> &Rc<flow::Engine<workflows::child::data::Progress, workflows::child::data::Error>> {
+    pub fn child(&self) -> &Rc<flow::Engine<child_mem::Progress, child_mem::Error>> {
         &self.child
     }
-    pub fn fanout(
-        &self,
-    ) -> &Rc<flow::Engine<workflows::fanout::data::Progress, workflows::fanout::data::Error>> {
+    pub fn fanout(&self) -> &Rc<flow::Engine<fanout_mem::Progress, fanout_mem::Error>> {
         &self.fanout
     }
-    pub fn relay(
-        &self,
-    ) -> &Rc<flow::Engine<workflows::relay::data::Progress, workflows::relay::data::Error>> {
+    pub fn relay(&self) -> &Rc<flow::Engine<relay_mem::Progress, relay_mem::Error>> {
         &self.relay
     }
     pub fn runtime(&self) -> &Rc<flow::Runtime> {
@@ -171,49 +158,49 @@ impl Flows {
             self.local.clone(),
             factories::local::Factory(self.clone()),
             self.reactor.clone(),
-            |_| workflows::local::data::Error::Transport,
+            |_| local_mem::Error::Transport,
         )?;
         flow::driver::attach(
             store.clone(),
             self.parallel.clone(),
             factories::parallel::Factory(self.clone()),
             self.reactor.clone(),
-            |_| workflows::parallel::data::Error::Transport,
+            |_| parallel_mem::Error::Transport,
         )?;
         flow::driver::attach(
             store.clone(),
             self.sequence.clone(),
             factories::sequence::Factory(self.clone()),
             self.reactor.clone(),
-            |_| workflows::sequence::data::Error::Transport,
+            |_| sequence_mem::Error::Transport,
         )?;
         flow::driver::attach(
             store.clone(),
             self.scheduled.clone(),
             factories::scheduled::Factory(self.clone()),
             self.reactor.clone(),
-            |_| workflows::scheduled::data::Error::Transport,
+            |_| scheduled_mem::Error::Transport,
         )?;
         flow::driver::attach(
             store.clone(),
             self.child.clone(),
             factories::child::Factory(self.clone()),
             self.reactor.clone(),
-            |_| workflows::child::data::Error::Transport,
+            |_| child_mem::Error::Transport,
         )?;
         flow::driver::attach(
             store.clone(),
             self.fanout.clone(),
             factories::fanout::Factory(self.clone()),
             self.reactor.clone(),
-            |_| workflows::fanout::data::Error::Transport,
+            |_| fanout_mem::Error::Transport,
         )?;
         flow::driver::attach(
             store.clone(),
             self.relay.clone(),
             factories::relay::Factory(self.clone()),
             self.reactor.clone(),
-            |_| workflows::relay::data::Error::Transport,
+            |_| relay_mem::Error::Transport,
         )?;
         Ok(())
     }
@@ -243,58 +230,27 @@ impl Flows {
     }
 }
 impl<A: Access> FlowsView<'_, A> {
-    pub fn local(
-        &self,
-    ) -> flow::EngineView<'_, A, workflows::local::data::Progress, workflows::local::data::Error>
-    {
+    pub fn local(&self) -> flow::EngineView<'_, A, local_mem::Progress, local_mem::Error> {
         self.service.local.view(self.access)
     }
-    pub fn parallel(
-        &self,
-    ) -> flow::EngineView<
-        '_,
-        A,
-        workflows::parallel::data::Progress,
-        workflows::parallel::data::Error,
-    > {
+    pub fn parallel(&self) -> flow::EngineView<'_, A, parallel_mem::Progress, parallel_mem::Error> {
         self.service.parallel.view(self.access)
     }
-    pub fn sequence(
-        &self,
-    ) -> flow::EngineView<
-        '_,
-        A,
-        workflows::sequence::data::Progress,
-        workflows::sequence::data::Error,
-    > {
+    pub fn sequence(&self) -> flow::EngineView<'_, A, sequence_mem::Progress, sequence_mem::Error> {
         self.service.sequence.view(self.access)
     }
     pub fn scheduled(
         &self,
-    ) -> flow::EngineView<
-        '_,
-        A,
-        workflows::scheduled::data::Progress,
-        workflows::scheduled::data::Error,
-    > {
+    ) -> flow::EngineView<'_, A, scheduled_mem::Progress, scheduled_mem::Error> {
         self.service.scheduled.view(self.access)
     }
-    pub fn child(
-        &self,
-    ) -> flow::EngineView<'_, A, workflows::child::data::Progress, workflows::child::data::Error>
-    {
+    pub fn child(&self) -> flow::EngineView<'_, A, child_mem::Progress, child_mem::Error> {
         self.service.child.view(self.access)
     }
-    pub fn fanout(
-        &self,
-    ) -> flow::EngineView<'_, A, workflows::fanout::data::Progress, workflows::fanout::data::Error>
-    {
+    pub fn fanout(&self) -> flow::EngineView<'_, A, fanout_mem::Progress, fanout_mem::Error> {
         self.service.fanout.view(self.access)
     }
-    pub fn relay(
-        &self,
-    ) -> flow::EngineView<'_, A, workflows::relay::data::Progress, workflows::relay::data::Error>
-    {
+    pub fn relay(&self) -> flow::EngineView<'_, A, relay_mem::Progress, relay_mem::Error> {
         self.service.relay.view(self.access)
     }
     pub fn runtime(&self) -> flow::runtime::RuntimeView<'_, A> {
@@ -400,43 +356,43 @@ impl<'a, 's> FlowsView<'a, Scope<'s>> {
         match kind {
             Workflow::Local => self.local().send(
                 &self.local_definition(),
-                workflows::local::data::Progress::Request(input.into()),
+                local_mem::Progress::Request(input.into()),
                 now,
                 32,
             ),
             Workflow::Parallel => self.parallel().send(
                 &self.parallel_definition(),
-                workflows::parallel::data::Progress::Request(input.into()),
+                parallel_mem::Progress::Request(input.into()),
                 now,
                 32,
             ),
             Workflow::Sequence => self.sequence().send(
                 &self.sequence_definition(),
-                workflows::sequence::data::Progress::Request(input.into()),
+                sequence_mem::Progress::Request(input.into()),
                 now,
                 32,
             ),
             Workflow::Scheduled => self.scheduled().send(
                 &self.scheduled_definition(),
-                workflows::scheduled::data::Progress::Request(input.into()),
+                scheduled_mem::Progress::Request(input.into()),
                 now,
                 32,
             ),
             Workflow::Child => self.child().send(
                 &self.child_definition(),
-                workflows::child::data::Progress::Request(input.into()),
+                child_mem::Progress::Request(input.into()),
                 now,
                 32,
             ),
             Workflow::Fanout => self.fanout().send(
                 &self.fanout_definition(),
-                workflows::fanout::data::Progress::Request(input.into()),
+                fanout_mem::Progress::Request(input.into()),
                 now,
                 32,
             ),
             Workflow::Relay => self.relay().send(
                 &self.relay_definition(),
-                workflows::relay::data::Progress::Request(input.into()),
+                relay_mem::Progress::Request(input.into()),
                 now,
                 32,
             ),
@@ -590,8 +546,8 @@ mod factories {
         use super::*;
         pub struct Factory(pub Rc<Flows>);
         impl flow::DefinitionFactory for Factory {
-            type Data = workflows::local::data::Progress;
-            type Error = workflows::local::data::Error;
+            type Data = local_mem::Progress;
+            type Error = local_mem::Error;
             type View<'a, 's>
                 = workflows::local::generated::Workflow<
                 workflows::local::operations::Operations<FlowsView<'a, Scope<'s>>>,
@@ -608,8 +564,8 @@ mod factories {
         use super::*;
         pub struct Factory(pub Rc<Flows>);
         impl flow::DefinitionFactory for Factory {
-            type Data = workflows::parallel::data::Progress;
-            type Error = workflows::parallel::data::Error;
+            type Data = parallel_mem::Progress;
+            type Error = parallel_mem::Error;
             type View<'a, 's>
                 = workflows::parallel::generated::Workflow<
                 workflows::parallel::operations::Operations<FlowsView<'a, Scope<'s>>>,
@@ -626,8 +582,8 @@ mod factories {
         use super::*;
         pub struct Factory(pub Rc<Flows>);
         impl flow::DefinitionFactory for Factory {
-            type Data = workflows::sequence::data::Progress;
-            type Error = workflows::sequence::data::Error;
+            type Data = sequence_mem::Progress;
+            type Error = sequence_mem::Error;
             type View<'a, 's>
                 = workflows::sequence::generated::Workflow<
                 workflows::sequence::operations::Operations<FlowsView<'a, Scope<'s>>>,
@@ -644,8 +600,8 @@ mod factories {
         use super::*;
         pub struct Factory(pub Rc<Flows>);
         impl flow::DefinitionFactory for Factory {
-            type Data = workflows::scheduled::data::Progress;
-            type Error = workflows::scheduled::data::Error;
+            type Data = scheduled_mem::Progress;
+            type Error = scheduled_mem::Error;
             type View<'a, 's>
                 = workflows::scheduled::generated::Workflow<
                 workflows::scheduled::operations::Operations<FlowsView<'a, Scope<'s>>>,
@@ -662,8 +618,8 @@ mod factories {
         use super::*;
         pub struct Factory(pub Rc<Flows>);
         impl flow::DefinitionFactory for Factory {
-            type Data = workflows::child::data::Progress;
-            type Error = workflows::child::data::Error;
+            type Data = child_mem::Progress;
+            type Error = child_mem::Error;
             type View<'a, 's>
                 = workflows::child::generated::Workflow<
                 workflows::child::operations::Operations<FlowsView<'a, Scope<'s>>>,
@@ -680,8 +636,8 @@ mod factories {
         use super::*;
         pub struct Factory(pub Rc<Flows>);
         impl flow::DefinitionFactory for Factory {
-            type Data = workflows::fanout::data::Progress;
-            type Error = workflows::fanout::data::Error;
+            type Data = fanout_mem::Progress;
+            type Error = fanout_mem::Error;
             type View<'a, 's>
                 = workflows::fanout::generated::Workflow<
                 workflows::fanout::operations::Operations<FlowsView<'a, Scope<'s>>>,
@@ -698,8 +654,8 @@ mod factories {
         use super::*;
         pub struct Factory(pub Rc<Flows>);
         impl flow::DefinitionFactory for Factory {
-            type Data = workflows::relay::data::Progress;
-            type Error = workflows::relay::data::Error;
+            type Data = relay_mem::Progress;
+            type Error = relay_mem::Error;
             type View<'a, 's>
                 = workflows::relay::generated::Workflow<
                 workflows::relay::operations::Operations<FlowsView<'a, Scope<'s>>>,

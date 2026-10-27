@@ -21,27 +21,27 @@
   },
   {
     "line": 6,
-    "path": "/Coordination"
+    "path": "/Types/Operations"
   },
   {
     "line": 7,
-    "path": "/Types"
+    "path": "/Coordination"
   },
   {
     "line": 8,
-    "path": "/Types"
+    "path": "/Types/Data"
   },
   {
     "line": 9,
-    "path": "/Types"
+    "path": "/Types/Error"
   },
   {
     "line": 10,
-    "path": "/Types/Memory"
+    "path": "/Types"
   },
   {
     "line": 11,
-    "path": "/Workflow"
+    "path": "/Types/Memory"
   },
   {
     "line": 12,
@@ -53,7 +53,7 @@
   },
   {
     "line": 14,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 15,
@@ -61,23 +61,23 @@
   },
   {
     "line": 16,
-    "path": "/States/Schedule"
-  },
-  {
-    "line": 17,
-    "path": "/States/Await"
-  },
-  {
-    "line": 18,
-    "path": "/States/Done"
-  },
-  {
-    "line": 19,
     "path": "/States"
   },
   {
+    "line": 17,
+    "path": "/States/Schedule"
+  },
+  {
+    "line": 18,
+    "path": "/States/Await"
+  },
+  {
+    "line": 19,
+    "path": "/States/Done"
+  },
+  {
     "line": 20,
-    "path": "/Types/Data"
+    "path": "/States"
   },
   {
     "line": 21,
@@ -85,35 +85,35 @@
   },
   {
     "line": 22,
-    "path": "/Progress/Request"
-  },
-  {
-    "line": 23,
-    "path": "/Progress/Result"
-  },
-  {
-    "line": 24,
     "path": "/Types/Data"
   },
   {
+    "line": 23,
+    "path": "/Progress/0"
+  },
+  {
+    "line": 24,
+    "path": "/Progress/1"
+  },
+  {
     "line": 25,
-    "path": "/Progress"
+    "path": "/Types/Data"
   },
   {
     "line": 26,
-    "path": "/Progress/Request"
-  },
-  {
-    "line": 27,
-    "path": "/Progress/Result"
-  },
-  {
-    "line": 28,
     "path": "/Progress"
   },
   {
+    "line": 27,
+    "path": "/Progress/0"
+  },
+  {
+    "line": 28,
+    "path": "/Progress/1"
+  },
+  {
     "line": 29,
-    "path": "/States"
+    "path": "/Progress"
   },
   {
     "line": 30,
@@ -121,23 +121,23 @@
   },
   {
     "line": 31,
-    "path": "/States/Schedule"
-  },
-  {
-    "line": 32,
-    "path": "/States/Await"
-  },
-  {
-    "line": 33,
-    "path": "/States/Done"
-  },
-  {
-    "line": 34,
     "path": "/States"
   },
   {
+    "line": 32,
+    "path": "/States/Schedule"
+  },
+  {
+    "line": 33,
+    "path": "/States/Await"
+  },
+  {
+    "line": 34,
+    "path": "/States/Done"
+  },
+  {
     "line": 35,
-    "path": "/Types/Operations"
+    "path": "/States"
   },
   {
     "line": 36,
@@ -157,11 +157,11 @@
   },
   {
     "line": 40,
-    "path": "/Workflow"
+    "path": "/Types/Operations"
   },
   {
     "line": 41,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 42,
@@ -181,15 +181,15 @@
   },
   {
     "line": 46,
-    "path": "/States/Schedule"
+    "path": "/States"
   },
   {
     "line": 47,
-    "path": "/States/Schedule/Input"
+    "path": "/States/Schedule"
   },
   {
     "line": 48,
-    "path": "/States/Schedule"
+    "path": "/States/Schedule/Input"
   },
   {
     "line": 49,
@@ -197,15 +197,15 @@
   },
   {
     "line": 50,
-    "path": "/States/Await"
+    "path": "/States/Schedule"
   },
   {
     "line": 51,
-    "path": "/States/Await/Input"
+    "path": "/States/Await"
   },
   {
     "line": 52,
-    "path": "/States/Await"
+    "path": "/States/Await/Input"
   },
   {
     "line": 53,
@@ -213,15 +213,15 @@
   },
   {
     "line": 54,
-    "path": "/States/Done"
+    "path": "/States/Await"
   },
   {
     "line": 55,
-    "path": "/States/Done/Input"
+    "path": "/States/Done"
   },
   {
     "line": 56,
-    "path": "/States/Done"
+    "path": "/States/Done/Input"
   },
   {
     "line": 57,
@@ -229,19 +229,19 @@
   },
   {
     "line": 58,
-    "path": "/States"
+    "path": "/States/Done"
   },
   {
     "line": 59,
-    "path": "/Defaults"
+    "path": "/States"
   },
   {
     "line": 60,
-    "path": "/States/Schedule/TimeoutMillis"
+    "path": "/Defaults"
   },
   {
     "line": 61,
-    "path": "/States"
+    "path": "/States/Schedule/TimeoutMillis"
   },
   {
     "line": 62,
@@ -273,19 +273,19 @@
   },
   {
     "line": 69,
-    "path": "/States/Schedule/Retry"
+    "path": "/States"
   },
   {
     "line": 70,
-    "path": "/States/Schedule/Retry/0"
-  },
-  {
-    "line": 71,
     "path": "/States/Schedule/Retry"
   },
   {
+    "line": 71,
+    "path": "/States/Schedule/Retry/0"
+  },
+  {
     "line": 72,
-    "path": "/States"
+    "path": "/States/Schedule/Retry"
   },
   {
     "line": 73,
@@ -309,7 +309,7 @@
   },
   {
     "line": 78,
-    "path": "/States/Await/Event"
+    "path": "/States"
   },
   {
     "line": 79,
@@ -321,7 +321,7 @@
   },
   {
     "line": 81,
-    "path": "/States"
+    "path": "/States/Await/Event"
   },
   {
     "line": 82,
@@ -329,7 +329,7 @@
   },
   {
     "line": 83,
-    "path": "/States/Await/Event"
+    "path": "/States"
   },
   {
     "line": 84,
@@ -341,7 +341,7 @@
   },
   {
     "line": 86,
-    "path": "/States"
+    "path": "/States/Await/Event"
   },
   {
     "line": 87,
@@ -357,7 +357,7 @@
   },
   {
     "line": 90,
-    "path": "/Receive"
+    "path": "/States"
   },
   {
     "line": 91,
@@ -373,30 +373,54 @@
   },
   {
     "line": 94,
-    "path": "/Types/Operations"
+    "path": "/Receive"
   },
   {
     "line": 95,
-    "path": "/Types/Operations"
+    "path": "/Defaults"
   },
   {
     "line": 96,
-    "path": "/Types/Operations"
+    "path": "/Defaults/Retry/0/When"
   },
   {
     "line": 97,
-    "path": "/Types/Operations"
+    "path": "/Defaults/Retry/0/Backoff"
   },
   {
     "line": 98,
-    "path": "/Types/Operations"
+    "path": "/Coordination/Reactor"
   },
   {
     "line": 99,
-    "path": "/Types/Operations"
+    "path": "/Defaults"
   },
   {
     "line": 100,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 101,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 102,
+    "path": "/States/Schedule/Child"
+  },
+  {
+    "line": 103,
+    "path": "/Coordination/Reactor"
+  },
+  {
+    "line": 104,
+    "path": "/Coordination/Reactor"
+  },
+  {
+    "line": 105,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 106,
     "path": "/Storage"
   }
 ]

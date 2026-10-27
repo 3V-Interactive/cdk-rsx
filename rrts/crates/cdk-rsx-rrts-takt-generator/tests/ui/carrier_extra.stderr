@@ -11,8 +11,8 @@ error[E0004]: non-exhaustive patterns: `&memory::Progress::Unlisted(_)` not cove
 note: `memory::Progress` defined here
   --> tests/ui/../fixtures/domain.rs
    |
-   |  pub enum Progress{Start(Start)=0,Intermediate(Intermediate)=1,First(First)=2,Second(Second)=3,Result(Result)=4,Failure(Failure)=5,$...
-   |           ^^^^^^^^
+   | pub enum Progress{Start(Start)=0,Intermediate(Intermediate)=1,First(First)=2,Second(Second)=3,Result(Result)=4,Failure(Failure)=5,$(...
+   |          ^^^^^^^^
    |
   ::: tests/ui/carrier_extra.rs:4:22
    |
@@ -24,6 +24,6 @@ note: `memory::Progress` defined here
    = note: the matched value is of type `&memory::Progress`
 help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
    |
-36 ~ Progress::Failure(payload) => { let _: &M::Failure = payload; },
-37 ~ &memory::Progress::Unlisted(_) => todo!(),
+37 ~ Progress::Failure(payload) => { let _: &<Progress as M::__takt_Progress::Failure>::Payload = payload; },
+38 ~ &memory::Progress::Unlisted(_) => todo!(),
    |

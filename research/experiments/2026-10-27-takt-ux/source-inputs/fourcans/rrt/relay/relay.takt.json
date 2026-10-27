@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../../../generator/schema/workflow-v1.schema.json",
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "reactor.fourcans.relay",
+    "Version": 1
+  },
+  "Modules": {
+    "M": "./memory/lib",
+    "R": "./Rules",
+    "O": "./Operations"
+  },
+  "Types": {
+    "Memory": "M.Mem.Memory",
+    "Data": "M.Mem.Progress",
+    "Error": "M.Mem.Error",
+    "Operations": "O.Operations"
+  },
+  "Progress": {
+    "Request": "M.Mem.Request",
+    "Branch": "M.Mem.Branch"
+  },
+  "Inspection": {
+    "Tag": "Relay",
+    "Authorize": "R.authorized",
+    "Details": "R.details",
+    "Error": "R.error",
+    "StatusType": "R.Status",
+    "Status": "R.status"
+  },
+  "Defaults": {
+    "OnExhausted": "Pause",
+    "TimeoutMillis": 30000,
+    "Retry": [
+      {
+        "When": "R.retryable",
+        "Backoff": {
+          "IntervalMillis": 250,
+          "MaxDelayMillis": 2000,
+          "MaxRetries": 5
+        }
+      }
+    ]
+  },
+  "States": {
+    "A0": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Request",
+      "Handler": "ops.audit",
+      "Next": "B1",
+      "Capabilities": [
+        "Dispatch",
+        "Clock"
+      ]
+    },
+    "B1": {
+      "Type": "Transform",
+      "Input": "Request",
+      "Output": "Branch",
+      "Handler": "R.left",
+      "Next": "B1Dispatch"
+    },
+    "B1Dispatch": {
+      "Type": "Remote",
+      "Operation": "ops.branch",
+      "Contract": "R.contract",
+      "Next": "A2"
+    },
+    "A2": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Request",
+      "Handler": "ops.audit",
+      "Next": "C3",
+      "Capabilities": [
+        "Dispatch",
+        "Clock"
+      ]
+    },
+    "C3": {
+      "Type": "Transform",
+      "Input": "Request",
+      "Output": "Branch",
+      "Handler": "R.right",
+      "Next": "C3Dispatch"
+    },
+    "C3Dispatch": {
+      "Type": "Remote",
+      "Operation": "ops.branch",
+      "Contract": "R.contract",
+      "Next": "A4"
+    },
+    "A4": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Request",
+      "Handler": "ops.audit",
+      "Next": "D5",
+      "Capabilities": [
+        "Dispatch",
+        "Clock"
+      ]
+    },
+    "D5": {
+      "Type": "Transform",
+      "Input": "Request",
+      "Output": "Branch",
+      "Handler": "R.last",
+      "Next": "D5Dispatch"
+    },
+    "D5Dispatch": {
+      "Type": "Remote",
+      "Operation": "ops.branch",
+      "Contract": "R.contract",
+      "Next": "C6"
+    },
+    "C6": {
+      "Type": "Transform",
+      "Input": "Request",
+      "Output": "Branch",
+      "Handler": "R.right",
+      "Next": "C6Dispatch"
+    },
+    "C6Dispatch": {
+      "Type": "Remote",
+      "Operation": "ops.branch",
+      "Contract": "R.contract",
+      "Next": "B7"
+    },
+    "B7": {
+      "Type": "Transform",
+      "Input": "Request",
+      "Output": "Branch",
+      "Handler": "R.left",
+      "Next": "B7Dispatch"
+    },
+    "B7Dispatch": {
+      "Type": "Remote",
+      "Operation": "ops.branch",
+      "Contract": "R.contract",
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed",
+      "Input": "Request"
+    }
+  },
+  "StartAt": "A0"
+}

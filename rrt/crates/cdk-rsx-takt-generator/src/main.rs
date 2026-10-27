@@ -79,7 +79,7 @@ fn check_project(args: &[String]) -> Result<(), String> {
         let line = line.map_err(|error| format!("reading cargo check diagnostics: {error}"))?;
         match serde_json::from_str::<serde_json::Value>(&line) {
             Ok(value) if value["reason"] == "compiler-message" => {
-                eprint!("{}", diagnostics::format_rustc(&value["message"], &base));
+                eprint!("{}", diagnostics::format_cargo_message(&value, &base));
             }
             Ok(_) => (),
             Err(_) => eprintln!("{line}"),

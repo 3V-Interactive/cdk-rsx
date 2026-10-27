@@ -3,6 +3,7 @@
 #[allow(unused_imports)] use crate::memory as M;
 #[allow(unused_imports)] use crate::operations as O;
 #[allow(unused_imports)] use crate::rules as R;
+#[allow(unused_imports)] use O::Operations as __TaktDeclaredOperations;
 #[allow(unused_imports)] use flow::coordination::{ReactorBinding as _,Coordination as _};
 pub type Progress = M::Progress;
 pub type Error = M::Error;
@@ -19,25 +20,25 @@ NodeDescriptor { id: 2, name: "Done", label: "Done", kind: "Succeed" },
 ];
 // An exhaustive match proves that JSON and the version-owned enum agree.
 #[allow(dead_code)] fn check_carrier(value: &Progress) { match value {
-Progress::Request(payload) => { let _: &M::Request = payload; },
-Progress::Result(payload) => { let _: &M::Result = payload; },
+Progress::Request(payload) => { let _: &<Progress as M::__takt_Progress::Request>::Payload = payload; },
+Progress::Result(payload) => { let _: &<Progress as M::__takt_Progress::Result>::Payload = payload; },
 } }
 #[allow(non_snake_case)] pub mod ports { use super::*;
-pub fn request()->flow::Port<Progress,M::Request> { flow::Port {put:Progress::Request,get:|value|if let Progress::Request(payload)=value{Some(payload)}else{None}} }
-pub fn result()->flow::Port<Progress,M::Result> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
+pub fn request()->flow::Port<Progress,<Progress as M::__takt_Progress::Request>::Payload> { flow::Port {put:Progress::Request,get:|value|if let Progress::Request(payload)=value{Some(payload)}else{None}} }
+pub fn result()->flow::Port<Progress,<Progress as M::__takt_Progress::Result>::Payload> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
 }
 /// Typed migration references from this exact compiled graph.
 #[allow(non_snake_case)] pub mod nodes { use super::*;
-pub fn Schedule<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Request> { unsafe { flow::migration::Node::from_compiled(0,ports::request(),flow::migration::Shape::Local) } }
-pub fn Await<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Request> { unsafe { flow::migration::Node::from_compiled(1,ports::request(),flow::migration::Shape::Await) } }
-pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(2,ports::result(),flow::migration::Shape::Plain) } }
+pub fn Schedule<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Request>::Payload> { unsafe { flow::migration::Node::from_compiled(0,ports::request(),flow::migration::Shape::Local) } }
+pub fn Await<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Request>::Payload> { unsafe { flow::migration::Node::from_compiled(1,ports::request(),flow::migration::Shape::Await) } }
+pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Result>::Payload> { unsafe { flow::migration::Node::from_compiled(2,ports::result(),flow::migration::Shape::Plain) } }
 }
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
 type Data = Progress; type Error = Error;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
-const SIGNATURE:Option<[u8;32]>=Some([142, 182, 139, 168, 110, 227, 145, 249, 219, 180, 33, 58, 25, 29, 127, 37, 236, 122, 50, 72, 159, 152, 21, 100, 72, 137, 70, 222, 6, 137, 105, 79]);
+const SIGNATURE:Option<[u8;32]>=Some([45, 234, 27, 152, 97, 54, 245, 210, 251, 123, 8, 154, 106, 116, 39, 250, 163, 243, 4, 245, 198, 56, 217, 166, 223, 209, 3, 65, 174, 37, 19, 131]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
 0 => flow::NodeKind::Local,
 1 => flow::NodeKind::Await,
@@ -45,15 +46,15 @@ _ => flow::NodeKind::Control } }
 fn step(&self, node:u32, input:&Progress, context:&flow::Context)->flow::Step<Progress,Error> { match node {
 0 => {
 let Progress::Request(value) = input else { panic!("Takt carrier does not match installed node") };
-let child=self.operations.child();let event:flow::Event<M::Request,M::Result>=R::event;let reply=self.operations.coordinator().schedule(context,&child,value,(event.source)(value)).expect("child scheduling storage failure");flow::Step::Local{reply:match reply{flow::Known::Ok(output)=>{let output:M::Request=output;flow::Known::Ok(Progress::Request(output))},flow::Known::Err(error)=>flow::Known::Err(error)},next:Some(1)}
+let child=self.operations.child();let event:flow::Event<<Progress as M::__takt_Progress::Request>::Payload,<Progress as M::__takt_Progress::Result>::Payload>=R::event;let reply=self.operations.coordinator().schedule(context,&child,value,(event.source)(value)).expect("child scheduling storage failure");flow::Step::Local{reply:match reply{flow::Known::Ok(output)=>{let output:<Progress as M::__takt_Progress::Request>::Payload=output;flow::Known::Ok(Progress::Request(output))},flow::Known::Err(error)=>flow::Known::Err(error)},next:Some(1)}
 },
 1 => {
 let Progress::Request(value) = input else { panic!("Takt carrier does not match installed node") };
-let event: flow::Event<M::Request, M::Result> = R::event; flow::Step::Await { producer:(event.source)(value), next:Some(2) }
+let event: flow::Event<<Progress as M::__takt_Progress::Request>::Payload, <Progress as M::__takt_Progress::Result>::Payload> = R::event; flow::Step::Await { producer:(event.source)(value), next:Some(2) }
 },
 2 => {
 let Progress::Result(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::Result = value.clone(); flow::Step::Succeed(Progress::Result(output))
+let output: <Progress as M::__takt_Progress::Result>::Payload = value.clone(); flow::Step::Succeed(Progress::Result(output))
 },
 _ => panic!("invalid installed Takt node") } }
 fn policy(&self,node:u32)->flow::TaskPolicy { match node {
@@ -77,23 +78,28 @@ _=>None}}
 fn event_source(&self,node:u32,input:&Progress)->Option<flow::Principal>{match node{
 1=>{
 let Progress::Request(value) = input else { panic!("Takt carrier does not match installed node") };
-let event:flow::Event<M::Request,M::Result>=R::event;Some((event.source)(value))},
+let event:flow::Event<<Progress as M::__takt_Progress::Request>::Payload,<Progress as M::__takt_Progress::Result>::Payload>=R::event;Some((event.source)(value))},
 _=>None}}
 fn event(&self,node:u32,input:&Progress,producer:cdk_rsx_takt::Principal,bytes:&[u8])->Option<Progress> { match node {
 1 => {
 let Progress::Request(value) = input else { panic!("Takt carrier does not match installed node") };
-let event:flow::Event<M::Request,M::Result>=R::event; if (event.source)(value)!=producer {return None}; let output=(event.receive)(value,bytes)?; Some(Progress::Result(output)) },
+let event:flow::Event<<Progress as M::__takt_Progress::Request>::Payload,<Progress as M::__takt_Progress::Result>::Payload>=R::event; if (event.source)(value)!=producer {return None}; let output=(event.receive)(value,bytes)?; Some(Progress::Result(output)) },
 _=>None } }
 fn join(&self,node:u32,input:&Progress,branches:&[Progress])->Progress { match node {
 _=>input.clone() } }
 }
 pub mod client { use super::*; pub type Input=R::Wire; pub const CLIENT:super::flow::coordination::Client<Input>=super::flow::coordination::Client::new(super::WORKFLOW_ID,super::DEFINITION_VERSION); }
 impl<Ops:Bindings> Workflow<Ops>{
-pub fn receive(&self,reactor:&cdk_rsx_reactor::ReactorView<'_,cdk_rsx_store::Scope<'_>>,context:cdk_rsx_reactor::Context,bytes:&[u8],send:impl FnOnce(Progress)->flow::Outcome<u64>)->cdk_rsx_common::Result<cdk_rsx_reactor::Decision<Vec<u8>>>{flow::coordination::Receiver::<R::Wire>::new(WORKFLOW_ID,DEFINITION_VERSION).dispatch(reactor,context,bytes,|context,value|R::authorize(context, value),|value|R::topic(value),|value|{let output:M::Request=R::map(value);let output:M::Request=output;send(Progress::Request(output))})}
+pub fn receive(&self,reactor:&cdk_rsx_reactor::ReactorView<'_,cdk_rsx_store::Scope<'_>>,context:cdk_rsx_reactor::Context,bytes:&[u8],send:impl FnOnce(Progress)->flow::Outcome<u64>)->cdk_rsx_common::Result<cdk_rsx_reactor::Decision<Vec<u8>>>{flow::coordination::Receiver::<R::Wire>::new(WORKFLOW_ID,DEFINITION_VERSION).dispatch(reactor,context,bytes,|context,value|R::authorize(context, value),|value|R::topic(value),|value|{let output:<Progress as M::__takt_Progress::Request>::Payload=R::map(value);let output:<Progress as M::__takt_Progress::Request>::Payload=output;send(Progress::Request(output))})}
 }
+impl<Ops:Bindings> Workflow<Ops>{ #[allow(dead_code,unused_variables)] fn __takt_check_declared_references(&self,error:&Error){
+let _:bool=R::all(error);
+let _:flow::Backoff=flow::Backoff { interval_millis:1,multiplier:2,max_delay_millis:3,max_retries:3 };
+fn coordination<T:flow::coordination::Coordination>(_:&T){} coordination(&self.operations.coordinator());
+}}
 /// Implement on the application's scoped Operations value. Every edge is statically typed.
 #[allow(non_snake_case)] pub trait Bindings {
-fn child(&self) -> flow::coordination::Child<'_,M::Request,Error>;
+fn child(&self) -> flow::coordination::Child<'_,<Progress as M::__takt_Progress::Request>::Payload,Error>;
 type ReactorCoordinator<'a>:flow::coordination::Coordination where Self:'a;
 fn coordinator(&self)->Self::ReactorCoordinator<'_>;
 }

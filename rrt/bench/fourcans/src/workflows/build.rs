@@ -1,49 +1,14 @@
-//! Include from the canister's build.rs, then call generate().
+//! Compile workflow graphs against their selected frozen memory modules.
 pub fn generate() -> Result<(), Box<dyn std::error::Error>> {
-    use cdk_rsx_takt_generator::{OperationPorts, RustBindings, build};
-    use std::collections::BTreeMap;
-    for (name, source) in [
-        ("local", include_str!("local/local.takt.json")),
-        ("parallel", include_str!("parallel/parallel.takt.json")),
-        ("sequence", include_str!("sequence/sequence.takt.json")),
-        ("scheduled", include_str!("scheduled/scheduled.takt.json")),
-        ("child", include_str!("child/child.takt.json")),
-        ("fanout", include_str!("fanout/fanout.takt.json")),
-        ("relay", include_str!("relay/relay.takt.json")),
-    ] {
-        let modules = [
-            ("M", format!("crate::workflows::{name}::data")),
-            ("R", format!("crate::workflows::{name}::rules")),
-            ("O", format!("crate::workflows::{name}::operations")),
-        ]
-        .into_iter()
-        .map(|(key, value)| (key.into(), value))
-        .collect();
-        let operation_ports = match name {
-            "parallel" | "fanout" => BTreeMap::from([(
-                "ops.branch".into(),
-                OperationPorts {
-                    input: "Branch".into(),
-                    output: "Reply".into(),
-                },
-            )]),
-            "relay" => BTreeMap::from([(
-                "ops.branch".into(),
-                OperationPorts {
-                    input: "Branch".into(),
-                    output: "Request".into(),
-                },
-            )]),
-            _ => BTreeMap::new(),
-        };
-        build(
-            format!("src/workflows/{name}/{name}.takt.json"),
-            source,
-            &RustBindings {
-                modules,
-                operation_ports,
-            },
-        )?;
-    }
+    use cdk_rsx_takt_generator::{build_workflows, workflow};
+    build_workflows([
+        workflow!("src/workflows/local/local.takt.json"),
+        workflow!("src/workflows/parallel/parallel.takt.json"),
+        workflow!("src/workflows/sequence/sequence.takt.json"),
+        workflow!("src/workflows/scheduled/scheduled.takt.json"),
+        workflow!("src/workflows/child/child.takt.json"),
+        workflow!("src/workflows/fanout/fanout.takt.json"),
+        workflow!("src/workflows/relay/relay.takt.json"),
+    ])?;
     Ok(())
 }

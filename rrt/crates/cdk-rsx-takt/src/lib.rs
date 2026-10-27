@@ -6,6 +6,7 @@
 //! tracked in the isolated experiment's evidence, separately from source tests.
 #![feature(arbitrary_self_types_pointers)]
 pub mod adapters;
+mod authoring;
 pub mod coordination;
 pub mod driver;
 mod engine;

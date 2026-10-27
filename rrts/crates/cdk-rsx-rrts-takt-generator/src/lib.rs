@@ -1,15 +1,19 @@
 //! Build-time Takt format-1 validation and typed Rust generation.
 //!
-//! Workflow JSON owns the graph. Application data modules own typed heap payloads.
+//! Workflow JSON owns the graph. Versioned application memory modules own the payload types.
 //! No JSON parser, schema validator or symbol registry is linked into a canister.
 
+pub mod diagnostics;
 mod emit;
 mod parse;
+mod registration;
+mod scaffold;
 mod validate;
-pub mod diagnostics;
 
 pub use emit::{Generated, RustBindings, SourceLine, generate};
 pub use parse::parse;
+pub use registration::{Workflow, WorkflowError, build_workflows, write_workflows};
+pub use scaffold::{Scaffold, ScaffoldReport};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{fmt, path::Path};
@@ -92,25 +96,4 @@ pub fn write_generated(output: &Path, generated: &Generated) -> std::io::Result<
         serde_json::to_vec_pretty(&generated.source_map)?,
     )?;
     Ok(())
-}
-
-/// Cargo integration with compiler-tracked JSON, normally `include_str!(...)`.
-/// Runtime file reads behind `rerun-if-changed` alone are only mtime-tracked by
-/// Cargo, even with content fingerprints. The supplied source is authoritative;
-/// `document` names its output and retains ordinary Cargo rerun tracking.
-pub fn build(
-    document: impl AsRef<Path>,
-    source: &str,
-    bindings: &RustBindings,
-) -> Result<std::path::PathBuf, Box<dyn std::error::Error>> {
-    let document = document.as_ref();
-    let name = generated_name(document)?;
-    println!("cargo::rerun-if-changed={}", document.display());
-    let generated = generate(source, bindings)?;
-    let output = std::path::PathBuf::from(
-        std::env::var_os("OUT_DIR").ok_or("OUT_DIR is set only in Cargo build scripts")?,
-    )
-    .join(format!("{name}.rs"));
-    write_generated(&output, &generated)?;
-    Ok(output)
 }

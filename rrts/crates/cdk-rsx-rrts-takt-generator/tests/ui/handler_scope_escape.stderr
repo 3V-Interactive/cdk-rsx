@@ -4,8 +4,8 @@ error: lifetime may not live long enough
  7 |         &self,
    |         ----- has type `&Operations<'1>`
 ...
-11 |         async move { cdk_rsx_takt::Reply::Ok(value + *self.0) }
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'static`
+11 |         async move { cdk_rsx_takt::Reply::Resolved(cdk_rsx_takt::Known::Ok(value + *self.0)) }
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'static`
 
 error: lifetime may not live long enough
   --> tests/ui/handler_scope_escape.rs:11:9
@@ -13,8 +13,8 @@ error: lifetime may not live long enough
  7 |         &self,
    |         - let's call the lifetime of this reference `'2`
 ...
-11 |         async move { cdk_rsx_takt::Reply::Ok(value + *self.0) }
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'2` must outlive `'static`
+11 |         async move { cdk_rsx_takt::Reply::Resolved(cdk_rsx_takt::Known::Ok(value + *self.0)) }
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'2` must outlive `'static`
    |
 help: consider changing `impl Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + 'static`'s explicit `'static` bound to the lifetime of argument `self`
    |

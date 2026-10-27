@@ -3,6 +3,7 @@
 #[allow(unused_imports)] use crate::memory as M;
 #[allow(unused_imports)] use crate::operations as O;
 #[allow(unused_imports)] use crate::rules as R;
+#[allow(unused_imports)] use O::Operations as __TaktDeclaredOperations;
 #[allow(unused_imports)] use flow::coordination::{ReactorBinding as _,Coordination as _};
 pub type Progress = M::Progress;
 pub type Error = M::Error;
@@ -28,42 +29,42 @@ NodeDescriptor { id: 11, name: "Failed", label: "Failed", kind: "Fail" },
 ];
 // An exhaustive match proves that JSON and the version-owned enum agree.
 #[allow(dead_code)] fn check_carrier(value: &Progress) { match value {
-Progress::Start(payload) => { let _: &M::Start = payload; },
-Progress::Intermediate(payload) => { let _: &M::Intermediate = payload; },
-Progress::First(payload) => { let _: &M::First = payload; },
-Progress::Second(payload) => { let _: &M::Second = payload; },
-Progress::Result(payload) => { let _: &M::Result = payload; },
-Progress::Failure(payload) => { let _: &M::Failure = payload; },
+Progress::Start(payload) => { let _: &<Progress as M::__takt_Progress::Start>::Payload = payload; },
+Progress::Intermediate(payload) => { let _: &<Progress as M::__takt_Progress::Intermediate>::Payload = payload; },
+Progress::First(payload) => { let _: &<Progress as M::__takt_Progress::First>::Payload = payload; },
+Progress::Second(payload) => { let _: &<Progress as M::__takt_Progress::Second>::Payload = payload; },
+Progress::Result(payload) => { let _: &<Progress as M::__takt_Progress::Result>::Payload = payload; },
+Progress::Failure(payload) => { let _: &<Progress as M::__takt_Progress::Failure>::Payload = payload; },
 } }
 #[allow(non_snake_case)] pub mod ports { use super::*;
-pub fn start()->flow::Port<Progress,M::Start> { flow::Port {put:Progress::Start,get:|value|if let Progress::Start(payload)=value{Some(payload)}else{None}} }
-pub fn intermediate()->flow::Port<Progress,M::Intermediate> { flow::Port {put:Progress::Intermediate,get:|value|if let Progress::Intermediate(payload)=value{Some(payload)}else{None}} }
-pub fn first()->flow::Port<Progress,M::First> { flow::Port {put:Progress::First,get:|value|if let Progress::First(payload)=value{Some(payload)}else{None}} }
-pub fn second()->flow::Port<Progress,M::Second> { flow::Port {put:Progress::Second,get:|value|if let Progress::Second(payload)=value{Some(payload)}else{None}} }
-pub fn result()->flow::Port<Progress,M::Result> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
-pub fn failure()->flow::Port<Progress,M::Failure> { flow::Port {put:Progress::Failure,get:|value|if let Progress::Failure(payload)=value{Some(payload)}else{None}} }
+pub fn start()->flow::Port<Progress,<Progress as M::__takt_Progress::Start>::Payload> { flow::Port {put:Progress::Start,get:|value|if let Progress::Start(payload)=value{Some(payload)}else{None}} }
+pub fn intermediate()->flow::Port<Progress,<Progress as M::__takt_Progress::Intermediate>::Payload> { flow::Port {put:Progress::Intermediate,get:|value|if let Progress::Intermediate(payload)=value{Some(payload)}else{None}} }
+pub fn first()->flow::Port<Progress,<Progress as M::__takt_Progress::First>::Payload> { flow::Port {put:Progress::First,get:|value|if let Progress::First(payload)=value{Some(payload)}else{None}} }
+pub fn second()->flow::Port<Progress,<Progress as M::__takt_Progress::Second>::Payload> { flow::Port {put:Progress::Second,get:|value|if let Progress::Second(payload)=value{Some(payload)}else{None}} }
+pub fn result()->flow::Port<Progress,<Progress as M::__takt_Progress::Result>::Payload> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
+pub fn failure()->flow::Port<Progress,<Progress as M::__takt_Progress::Failure>::Payload> { flow::Port {put:Progress::Failure,get:|value|if let Progress::Failure(payload)=value{Some(payload)}else{None}} }
 }
 /// Typed migration references from this exact compiled graph.
 #[allow(non_snake_case)] pub mod nodes { use super::*;
-pub fn Prepare<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Start> { unsafe { flow::migration::Node::from_compiled(0,ports::start(),flow::migration::Shape::Plain) } }
-pub fn Apply<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Intermediate> { unsafe { flow::migration::Node::from_compiled(1,ports::intermediate(),flow::migration::Shape::Local) } }
-pub fn Decide<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Intermediate> { unsafe { flow::migration::Node::from_compiled(2,ports::intermediate(),flow::migration::Shape::Plain) } }
-pub fn Delay<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(3,ports::first(),flow::migration::Shape::Wait{next:Some(4)}) } }
-pub fn Fork<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(4,ports::second(),flow::migration::Shape::Parallel{branches:&[5,7],scopes:&[&[5,6],&[7,8]],next:Some(9)}).with_parallel_results(&[|value|(ports::first().get)(value).is_some(),|value|(ports::second().get)(value).is_some()]) } }
-pub fn BranchOne<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(5,ports::first(),flow::migration::Shape::Plain) } }
-pub fn ReturnOne<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(6,ports::second(),flow::migration::Shape::Plain) } }
-pub fn BranchTwo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(7,ports::second(),flow::migration::Shape::Plain) } }
-pub fn ReturnTwo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(8,ports::first(),flow::migration::Shape::Plain) } }
-pub fn Event<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(9,ports::result(),flow::migration::Shape::Await) } }
-pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(10,ports::result(),flow::migration::Shape::Plain) } }
-pub fn Failed<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Failure> { unsafe { flow::migration::Node::from_compiled(11,ports::failure(),flow::migration::Shape::Plain) } }
+pub fn Prepare<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Start>::Payload> { unsafe { flow::migration::Node::from_compiled(0,ports::start(),flow::migration::Shape::Plain) } }
+pub fn Apply<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Intermediate>::Payload> { unsafe { flow::migration::Node::from_compiled(1,ports::intermediate(),flow::migration::Shape::Local) } }
+pub fn Decide<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Intermediate>::Payload> { unsafe { flow::migration::Node::from_compiled(2,ports::intermediate(),flow::migration::Shape::Plain) } }
+pub fn Delay<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::First>::Payload> { unsafe { flow::migration::Node::from_compiled(3,ports::first(),flow::migration::Shape::Wait{next:Some(4)}) } }
+pub fn Fork<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Second>::Payload> { unsafe { flow::migration::Node::from_compiled(4,ports::second(),flow::migration::Shape::Parallel{branches:&[5,7],scopes:&[&[5,6],&[7,8]],next:Some(9)}).with_parallel_results(&[|value|(ports::first().get)(value).is_some(),|value|(ports::second().get)(value).is_some()]) } }
+pub fn BranchOne<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::First>::Payload> { unsafe { flow::migration::Node::from_compiled(5,ports::first(),flow::migration::Shape::Plain) } }
+pub fn ReturnOne<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Second>::Payload> { unsafe { flow::migration::Node::from_compiled(6,ports::second(),flow::migration::Shape::Plain) } }
+pub fn BranchTwo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Second>::Payload> { unsafe { flow::migration::Node::from_compiled(7,ports::second(),flow::migration::Shape::Plain) } }
+pub fn ReturnTwo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::First>::Payload> { unsafe { flow::migration::Node::from_compiled(8,ports::first(),flow::migration::Shape::Plain) } }
+pub fn Event<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Result>::Payload> { unsafe { flow::migration::Node::from_compiled(9,ports::result(),flow::migration::Shape::Await) } }
+pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Result>::Payload> { unsafe { flow::migration::Node::from_compiled(10,ports::result(),flow::migration::Shape::Plain) } }
+pub fn Failed<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Failure>::Payload> { unsafe { flow::migration::Node::from_compiled(11,ports::failure(),flow::migration::Shape::Plain) } }
 }
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
 type Data = Progress; type Error = Error;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
-const SIGNATURE:Option<[u8;32]>=Some([90, 149, 151, 72, 13, 229, 215, 231, 190, 85, 212, 181, 223, 30, 160, 37, 194, 238, 166, 81, 163, 217, 6, 20, 138, 27, 23, 9, 35, 164, 190, 198]);
+const SIGNATURE:Option<[u8;32]>=Some([248, 83, 20, 189, 136, 18, 238, 183, 113, 189, 13, 219, 248, 162, 142, 172, 207, 90, 117, 30, 180, 219, 71, 186, 7, 126, 238, 133, 12, 128, 124, 216]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
 1 => flow::NodeKind::Local,
 9 => flow::NodeKind::Await,
@@ -71,56 +72,56 @@ _ => flow::NodeKind::Control } }
 fn step(&self, node:u32, input:&Progress, context:&flow::Context)->flow::Step<Progress,Error> { match node {
 0 => {
 let Progress::Start(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::Intermediate = R::prepare(value);
-let output: M::Intermediate = output; flow::Step::Next { node: 1, data: Progress::Intermediate(output) }
+let output: <Progress as M::__takt_Progress::Intermediate>::Payload = R::prepare(value);
+let output: <Progress as M::__takt_Progress::Intermediate>::Payload = output; flow::Step::Next { node: 1, data: Progress::Intermediate(output) }
 },
 1 => {
 let Progress::Intermediate(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: flow::Known<M::Intermediate, Error> = self.operations.apply(context, value);
-flow::Step::Local { reply: match output { flow::Known::Ok(output) => { let output: M::Intermediate = output; flow::Known::Ok(Progress::Intermediate(output)) }, flow::Known::Err(error) => flow::Known::Err(error) }, next: Some(2) }
+let output: flow::Known<<Progress as M::__takt_Progress::Intermediate>::Payload, Error> = self.operations.apply(context, value);
+flow::Step::Local { reply: match output { flow::Known::Ok(output) => { let output: <Progress as M::__takt_Progress::Intermediate>::Payload = output; flow::Known::Ok(Progress::Intermediate(output)) }, flow::Known::Err(error) => flow::Known::Err(error) }, next: Some(2) }
 },
 2 => {
 let Progress::Intermediate(value) = input else { panic!("Takt carrier does not match installed node") };
-if let Some(output) = R::ready(value) { let output: M::First = output; return flow::Step::Next { node: 3, data: Progress::First(output) }; }
-if let Some(output) = R::rejected(value) { let output: M::Failure = output; return flow::Step::Next { node: 11, data: Progress::Failure(output) }; }
+if let Some(output) = R::ready(value) { let output: <Progress as M::__takt_Progress::First>::Payload = output; return flow::Step::Next { node: 3, data: Progress::First(output) }; }
+if let Some(output) = R::rejected(value) { let output: <Progress as M::__takt_Progress::Failure>::Payload = output; return flow::Step::Next { node: 11, data: Progress::Failure(output) }; }
 panic!("no matching declared Takt choice route")
 },
 3 => {
 let Progress::First(value) = input else { panic!("Takt carrier does not match installed node") };
-let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow::Delay::Until(at) => at }; let output: M::Second = value.clone(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(output) }
+let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow::Delay::Until(at) => at }; let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(output) }
 },
 4 => {
 let Progress::Second(value) = input else { panic!("Takt carrier does not match installed node") };
 let mut branches = Vec::new();
-let output: M::First = value.clone(); branches.push((5, Progress::First(output)));
-let output: M::Second = value.clone(); branches.push((7, Progress::Second(output)));
+let output: <Progress as M::__takt_Progress::First>::Payload = value.clone(); branches.push((5, Progress::First(output)));
+let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone(); branches.push((7, Progress::Second(output)));
 flow::Step::Parallel { branches, next: Some(9) }
 },
 5 => {
 let Progress::First(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::Second = R::branch_one(value);
-let output: M::Second = output; flow::Step::Next { node: 6, data: Progress::Second(output) }
+let output: <Progress as M::__takt_Progress::Second>::Payload = R::branch_one(value);
+let output: <Progress as M::__takt_Progress::Second>::Payload = output; flow::Step::Next { node: 6, data: Progress::Second(output) }
 },
 6 => {
 let Progress::Second(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::First = value.clone(); flow::Step::Succeed(Progress::First(output))
+let output: <Progress as M::__takt_Progress::First>::Payload = value.clone(); flow::Step::Succeed(Progress::First(output))
 },
 7 => {
 let Progress::Second(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::First = R::branch_two(value);
-let output: M::First = output; flow::Step::Next { node: 8, data: Progress::First(output) }
+let output: <Progress as M::__takt_Progress::First>::Payload = R::branch_two(value);
+let output: <Progress as M::__takt_Progress::First>::Payload = output; flow::Step::Next { node: 8, data: Progress::First(output) }
 },
 8 => {
 let Progress::First(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::Second = value.clone(); flow::Step::Succeed(Progress::Second(output))
+let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone(); flow::Step::Succeed(Progress::Second(output))
 },
 9 => {
 let Progress::Result(value) = input else { panic!("Takt carrier does not match installed node") };
-let event: flow::Event<M::Result, M::Result> = R::finished; flow::Step::Await { producer:(event.source)(value), next:Some(10) }
+let event: flow::Event<<Progress as M::__takt_Progress::Result>::Payload, <Progress as M::__takt_Progress::Result>::Payload> = R::finished; flow::Step::Await { producer:(event.source)(value), next:Some(10) }
 },
 10 => {
 let Progress::Result(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::Result = value.clone(); flow::Step::Succeed(Progress::Result(output))
+let output: <Progress as M::__takt_Progress::Result>::Payload = value.clone(); flow::Step::Succeed(Progress::Result(output))
 },
 11 => {
 let Progress::Failure(value) = input else { panic!("Takt carrier does not match installed node") };
@@ -140,7 +141,7 @@ let _=node;false}
 fn catch(&self,node:u32,input:&Progress,failure:&flow::Failure<Error>)->Option<(u32,Progress)> { let flow::Failure::App(error)=failure else {return None}; match node {
 1 => {
 let Progress::Intermediate(value) = input else { panic!("Takt carrier does not match installed node") };
-if R::all(error) { let output:M::Failure=R::failure(value, error); return Some((11,Progress::Failure(output))); }
+if R::all(error) { let output:<Progress as M::__takt_Progress::Failure>::Payload=R::failure(value, error); return Some((11,Progress::Failure(output))); }
 None },
 _=>None } }
 fn retry_rule(&self,node:u32,failure:&flow::Failure<Error>)->Option<(u8,flow::Backoff)> { match node {
@@ -155,24 +156,28 @@ _=>None}}
 fn event_source(&self,node:u32,input:&Progress)->Option<flow::Principal>{match node{
 9=>{
 let Progress::Result(value) = input else { panic!("Takt carrier does not match installed node") };
-let event:flow::Event<M::Result,M::Result>=R::finished;Some((event.source)(value))},
+let event:flow::Event<<Progress as M::__takt_Progress::Result>::Payload,<Progress as M::__takt_Progress::Result>::Payload>=R::finished;Some((event.source)(value))},
 _=>None}}
 fn event(&self,node:u32,input:&Progress,producer:cdk_rsx_takt::Principal,bytes:&[u8])->Option<Progress> { match node {
 9 => {
 let Progress::Result(value) = input else { panic!("Takt carrier does not match installed node") };
-let event:flow::Event<M::Result,M::Result>=R::finished; if (event.source)(value)!=producer {return None}; let output=(event.receive)(value,bytes)?; Some(Progress::Result(output)) },
+let event:flow::Event<<Progress as M::__takt_Progress::Result>::Payload,<Progress as M::__takt_Progress::Result>::Payload>=R::finished; if (event.source)(value)!=producer {return None}; let output=(event.receive)(value,bytes)?; Some(Progress::Result(output)) },
 _=>None } }
 fn join(&self,node:u32,input:&Progress,branches:&[Progress])->Progress { match node {
 4 => {
 let Progress::Second(value) = input else { panic!("Takt carrier does not match installed node") };
-let mut merged:M::Second=value.clone();
+let mut merged:<Progress as M::__takt_Progress::Second>::Payload=value.clone();
 let Progress::First(result)=&branches[0] else {panic!("invalid Takt branch result carrier")}; let value=&merged; merged=R::merge(value, result);
 let Progress::Second(result)=&branches[1] else {panic!("invalid Takt branch result carrier")}; let value=&merged; merged=R::merge(value, result);
-let output:M::Result=merged; Progress::Result(output) },
+let output:<Progress as M::__takt_Progress::Result>::Payload=merged; Progress::Result(output) },
 _=>input.clone() } }
 }
+impl<Ops:Bindings> Workflow<Ops>{ #[allow(dead_code,unused_variables)] fn __takt_check_declared_references(&self,error:&Error){
+let _:bool=R::all(error);
+let _:flow::Backoff=flow::Backoff { interval_millis:2,multiplier:2,max_delay_millis:100,max_retries:3 };
+}}
 /// Implement on the application's scoped Operations value. Every edge is statically typed.
 #[allow(non_snake_case)] pub trait Bindings {
-fn apply(&self, context: &flow::Context, value: &M::Intermediate) -> flow::Known<M::Intermediate, Error>;
+fn apply(&self, context: &flow::Context, value: &<Progress as M::__takt_Progress::Intermediate>::Payload) -> flow::Known<<Progress as M::__takt_Progress::Intermediate>::Payload, Error>;
 }
 pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 16384; settings.max_error_bytes = 1024; settings.trace_events = 0; settings }

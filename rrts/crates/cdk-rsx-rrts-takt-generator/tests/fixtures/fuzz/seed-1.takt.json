@@ -16,11 +16,11 @@
     "Memory": "B.Memory",
     "Operations": "P.Operations"
   },
-  "Progress": {
-    "Input": "B.Input",
-    "Stage": "B.Stage",
-    "Finished": "B.Finished"
-  },
+  "Progress": [
+    "Input",
+    "Stage",
+    "Finished"
+  ],
   "Defaults": {
     "TimeoutMillis": 10000,
     "CallTimeoutMillis": 10000
@@ -34,7 +34,9 @@
     "N001": {
       "Type": "Transform",
       "Operation": "ops.finish",
-      "Next": "N000"
+      "Next": "N000",
+      "Input": "Stage",
+      "Output": "Finished"
     },
     "N002": {
       "Type": "Read",
@@ -59,7 +61,9 @@
     "N004": {
       "Type": "Transform",
       "Operation": "ops.add3",
-      "Next": "N003"
+      "Next": "N003",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N005": {
       "Type": "Succeed",
@@ -68,7 +72,9 @@
     "N006": {
       "Type": "Transform",
       "Operation": "ops.add2",
-      "Next": "N005"
+      "Next": "N005",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N007": {
       "Type": "Remote",
@@ -91,7 +97,9 @@
     "N008": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N007"
+      "Next": "N007",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N009": {
       "Type": "Parallel",
@@ -150,7 +158,9 @@
     "N014": {
       "Type": "Transform",
       "Operation": "ops.add2",
-      "Next": "N013"
+      "Next": "N013",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N015": {
       "Type": "Remote",
@@ -197,12 +207,16 @@
     "N017": {
       "Type": "Transform",
       "Operation": "ops.decrement",
-      "Next": "N016"
+      "Next": "N016",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N018": {
       "Type": "Transform",
       "Operation": "ops.loop1",
-      "Next": "N016"
+      "Next": "N016",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N019": {
       "Type": "Wait",
@@ -239,5 +253,6 @@
         }
       ]
     }
-  }
+  },
+  "$schema": "../../../schema/workflow-v1.schema.json"
 }

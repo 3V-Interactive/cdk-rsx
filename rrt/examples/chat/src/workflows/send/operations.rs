@@ -1,4 +1,5 @@
-use super::{SendView, error, generated, memory::current as M};
+pub(super) use super::SendView;
+use super::{error, generated, memory::current as M};
 use crate::{
     chat::{Action, Command, Operation, Rejection},
     wire,

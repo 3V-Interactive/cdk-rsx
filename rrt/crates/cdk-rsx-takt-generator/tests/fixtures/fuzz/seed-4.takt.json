@@ -16,11 +16,11 @@
     "Memory": "B.Memory",
     "Operations": "P.Operations"
   },
-  "Progress": {
-    "Input": "B.Input",
-    "Stage": "B.Stage",
-    "Finished": "B.Finished"
-  },
+  "Progress": [
+    "Input",
+    "Stage",
+    "Finished"
+  ],
   "Defaults": {
     "TimeoutMillis": 10000,
     "CallTimeoutMillis": 10000
@@ -34,12 +34,16 @@
     "N001": {
       "Type": "Transform",
       "Operation": "ops.finish",
-      "Next": "N000"
+      "Next": "N000",
+      "Input": "Stage",
+      "Output": "Finished"
     },
     "N002": {
       "Type": "Transform",
       "Operation": "ops.add5",
-      "Next": "N001"
+      "Next": "N001",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N003": {
       "Type": "Remote",
@@ -68,7 +72,9 @@
     "N005": {
       "Type": "Transform",
       "Operation": "ops.add2",
-      "Next": "N004"
+      "Next": "N004",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N006": {
       "Type": "Local",
@@ -87,7 +93,9 @@
     "N008": {
       "Type": "Transform",
       "Operation": "ops.add2",
-      "Next": "N007"
+      "Next": "N007",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N009": {
       "Type": "Remote",
@@ -120,12 +128,16 @@
     "N010": {
       "Type": "Transform",
       "Operation": "ops.add3",
-      "Next": "N009"
+      "Next": "N009",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N011": {
       "Type": "Transform",
       "Operation": "ops.add4",
-      "Next": "N010"
+      "Next": "N010",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N012": {
       "Type": "Remote",
@@ -158,7 +170,9 @@
     "N013": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N012"
+      "Next": "N012",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N014": {
       "Type": "Succeed",
@@ -167,12 +181,16 @@
     "N015": {
       "Type": "Transform",
       "Operation": "ops.add1",
-      "Next": "N014"
+      "Next": "N014",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N016": {
       "Type": "Transform",
       "Operation": "ops.add3",
-      "Next": "N015"
+      "Next": "N015",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N017": {
       "Type": "Remote",
@@ -195,7 +213,9 @@
     "N018": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N017"
+      "Next": "N017",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N019": {
       "Type": "Succeed",
@@ -218,7 +238,9 @@
     "N022": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N021"
+      "Next": "N021",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N023": {
       "Type": "Parallel",
@@ -235,7 +257,9 @@
     "N024": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N023"
+      "Next": "N023",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N025": {
       "Type": "Parallel",
@@ -286,12 +310,16 @@
     "N028": {
       "Type": "Transform",
       "Operation": "ops.decrement",
-      "Next": "N027"
+      "Next": "N027",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N029": {
       "Type": "Transform",
       "Operation": "ops.loop1",
-      "Next": "N027"
+      "Next": "N027",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N030": {
       "Type": "Choice",
@@ -310,12 +338,16 @@
     "N031": {
       "Type": "Transform",
       "Operation": "ops.decrement",
-      "Next": "N030"
+      "Next": "N030",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N032": {
       "Type": "Transform",
       "Operation": "ops.loop2",
-      "Next": "N030"
+      "Next": "N030",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N033": {
       "Type": "Wait",
@@ -342,7 +374,9 @@
     "N035": {
       "Type": "Transform",
       "Operation": "ops.add4",
-      "Next": "N029"
+      "Next": "N029",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N036": {
       "Type": "Choice",
@@ -389,5 +423,6 @@
         }
       ]
     }
-  }
+  },
+  "$schema": "../../../schema/workflow-v1.schema.json"
 }

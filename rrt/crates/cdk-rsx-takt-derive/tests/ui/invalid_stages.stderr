@@ -20,4 +20,4 @@ error: Takt Progress stages must be tuple variants with exactly one payload
  --> tests/ui/invalid_stages.rs:6:5
   |
 6 |     Record { value: u64 },
-  |     ^^^^^^^^^^^^^^^^^^^^
+  |     ^^^^^^^^^^^^^^^^^^^^^

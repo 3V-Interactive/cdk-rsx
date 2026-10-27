@@ -38,6 +38,9 @@ invoke the generator. Do not hand-edit generated Rust. RRT also has
 examples; HRRT has a separate heap Chat port. RRts currently contains Fourcans
 and its supporting libraries, rather than stable ports of every RRT example.
 
+See [Takt authoring](takt-authoring.md) for RRT/RRts graph and memory contracts,
+build-script registration, compiler diagnostics and scaffolding.
+
 The maintained [Fourcans host harness](../rrt/bench/fourcans-rsx/) owns load,
 exact-work checks, canonical block/certificate verification and trace handling.
 The [Chat host harness](../rrt/bench/chat-rsx/) owns its workload and pinned

@@ -3,31 +3,5 @@
     "B": "crate::memory",
     "D": "crate::rules",
     "P": "crate::operations"
-  },
-  "operation_ports": {
-    "ops.finish": {
-      "input": "Stage",
-      "output": "Finished"
-    },
-    "ops.add3": {
-      "input": "Stage",
-      "output": "Stage"
-    },
-    "ops.add2": {
-      "input": "Stage",
-      "output": "Stage"
-    },
-    "ops.mark": {
-      "input": "Stage",
-      "output": "Stage"
-    },
-    "ops.decrement": {
-      "input": "Stage",
-      "output": "Stage"
-    },
-    "ops.loop1": {
-      "input": "Stage",
-      "output": "Stage"
-    }
   }
 }

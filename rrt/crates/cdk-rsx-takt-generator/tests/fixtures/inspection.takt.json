@@ -5,7 +5,7 @@
     "Version": 1
   },
   "Modules": {
-    "M": "./memory/lib",
+    "M": "./memory/v1",
     "R": "./Rules",
     "O": "./Operations"
   },
@@ -15,14 +15,14 @@
     "Memory": "M.Memory",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Start": "M.Start",
-    "Intermediate": "M.Intermediate",
-    "First": "M.First",
-    "Second": "M.Second",
-    "Result": "M.Result",
-    "Failure": "M.Failure"
-  },
+  "Progress": [
+    "Start",
+    "Intermediate",
+    "First",
+    "Second",
+    "Result",
+    "Failure"
+  ],
   "Defaults": {
     "Retry": [
       {
@@ -148,5 +148,6 @@
     "StatusType": "R.Status",
     "Status": "R.status",
     "ArchiveAccess": "CurrentOwner"
-  }
+  },
+  "$schema": "../../schema/workflow-v1.schema.json"
 }

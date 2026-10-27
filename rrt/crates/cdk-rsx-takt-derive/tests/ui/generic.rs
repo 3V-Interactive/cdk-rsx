@@ -35,6 +35,20 @@ where
     Carrier::Owned(value)
 }
 
+#[allow(non_camel_case_types)]
+mod shadowed_module {
+    #[derive(cdk_rsx_takt_derive::Progress)]
+    pub enum Progress<__takt_Progress> {
+        Request(__takt_Progress),
+    }
+
+    pub fn payload() -> u64 {
+        let payload: <Progress<u64> as self::__takt_Progress::Request>::Payload = 11;
+        let Progress::Request(payload) = Progress::Request(payload);
+        payload
+    }
+}
+
 fn main() {
     let data = [1u8, 2, 3];
     let carrier = borrowed::<u8, 3>(&data);
@@ -48,4 +62,5 @@ fn main() {
         unreachable!()
     };
     assert_eq!(value, 7u16);
+    assert_eq!(shadowed_module::payload(), 11);
 }

@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../generator/schema/workflow-v1.schema.json",
+  "$schema": "../../../../../crates/cdk-rsx-takt-generator/schema/workflow-v1.schema.json",
   "FormatVersion": 1,
   "Workflow": {
     "Id": "reactor.fourcans.child",
@@ -16,9 +16,9 @@
     "Error": "M.Error",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Request": "M.Request"
-  },
+  "Progress": [
+    "Request"
+  ],
   "Inspection": {
     "Tag": "Child",
     "Authorize": "R.authorized",

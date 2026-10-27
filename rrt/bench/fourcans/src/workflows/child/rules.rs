@@ -1,5 +1,5 @@
 #![allow(non_snake_case, non_upper_case_globals)]
-use super::data as M;
+use super::memory::current as M;
 use cdk_rsx::Principal;
 use cdk_rsx::wire::Nat;
 use cdk_rsx_takt as flow;

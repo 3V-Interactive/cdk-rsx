@@ -35,7 +35,9 @@ mod memory {
         pub total: u64,
     }
     #[repr(C, u8)]
-    #[derive(Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
+    #[derive(
+        Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged, cdk_rsx_takt::Progress,
+    )]
     pub enum Progress {
         Input(Input) = 0,
         Stage(Stage) = 1,

@@ -5,7 +5,7 @@
     "Version": 1
   },
   "Modules": {
-    "M": "./memory/lib",
+    "M": "./memory/v1",
     "R": "./Rules",
     "O": "./Operations"
   },
@@ -15,10 +15,10 @@
     "Memory": "M.Memory",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Request": "M.Request",
-    "Result": "M.Result"
-  },
+  "Progress": [
+    "Request",
+    "Result"
+  ],
   "Inspection": {
     "Tag": "Remote",
     "Authorize": "R.authorize",
@@ -45,11 +45,14 @@
       "Type": "Remote",
       "Operation": "ops.send",
       "Contract": "R.contract",
-      "Next": "Done"
+      "Next": "Done",
+      "Input": "Request",
+      "Output": "Result"
     },
     "Done": {
       "Type": "Succeed",
       "Input": "Result"
     }
-  }
+  },
+  "$schema": "../../schema/workflow-v1.schema.json"
 }

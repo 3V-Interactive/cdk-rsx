@@ -15,7 +15,7 @@ fn document() -> Value {
         "Progress": ["Request"],
         "StartAt": "Run",
         "States": {
-            "Run": {"Type": "Local", "Input": "Request", "Output": "Request", "Handler": "ops.run", "Next": "Done"},
+            "Run": {"Type": "Local", "Capabilities": ["Read"], "Input": "Request", "Output": "Request", "Handler": "ops.run", "Next": "Done"},
             "Done": {"Type": "Succeed", "Input": "Request"}
         }
     })
@@ -48,6 +48,10 @@ fn draft_uses_generated_handler_signatures_and_leaves_schema_to_the_author() {
 fn remote_handler_draft_returns_a_future_and_does_not_invent_participant_contracts() {
     let mut document = document();
     document["States"]["Run"]["Type"] = "Remote".into();
+    document["States"]["Run"]
+        .as_object_mut()
+        .unwrap()
+        .remove("Capabilities");
     document["States"]["Run"]["Contract"] = "R.contract".into();
     let source = document.to_string();
     let scaffold = Workflow::new("src/workflows/local/local.takt.json", &source)
@@ -87,6 +91,52 @@ fn shared_modules_are_referenced_without_creating_local_replacements() {
     assert!(!scaffold.files.contains_key(Path::new("rules.rs")));
     assert!(!scaffold.files[Path::new("mod.rs")].contains("pub mod rules;"));
     assert!(scaffold.files[Path::new("operations.rs")].contains("use crate::shared::rules as R;"));
+}
+
+#[test]
+fn reserved_module_filenames_reject_the_plan_before_writing() {
+    for module in [
+        "./mod",
+        "./Mod",
+        "./memory",
+        "./Memory",
+        "./generated",
+        "./Generated",
+    ] {
+        let mut document = document();
+        document["Modules"]["O"] = module.into();
+        let source = document.to_string();
+        let error = Workflow::new("src/workflows/local/local.takt.json", &source)
+            .scaffold()
+            .unwrap_err();
+        assert_eq!(error.error.0.len(), 1, "{module}: {error}");
+        assert_eq!(error.error.0[0].path, "/Modules/O", "{module}: {error}");
+        assert!(
+            error.error.0[0]
+                .message
+                .contains("reserves mod, memory and generated"),
+            "{module}: {error}"
+        );
+    }
+}
+
+#[test]
+fn raw_identifier_overrides_cannot_bypass_reserved_filenames() {
+    let source = document().to_string();
+    for module in ["r#mod", "r#memory", "r#generated"] {
+        let error = Workflow::new("src/workflows/local/local.takt.json", &source)
+            .module("O", format!("crate::workflows::local::{module}"))
+            .scaffold()
+            .unwrap_err();
+        assert_eq!(error.error.0.len(), 1, "{module}: {error}");
+        assert_eq!(error.error.0[0].path, "/Modules/O", "{module}: {error}");
+        assert!(
+            error.error.0[0]
+                .message
+                .contains("reserves mod, memory and generated"),
+            "{module}: {error}"
+        );
+    }
 }
 
 #[test]

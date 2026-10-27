@@ -1,25 +1,25 @@
 {
-  "$schema": "../../../../../generator/schema/workflow-v1.schema.json",
+  "$schema": "../../../../../crates/cdk-rsx-rrts-takt-generator/schema/workflow-v1.schema.json",
   "FormatVersion": 1,
   "Workflow": {
     "Id": "reactor.fourcans.relay",
     "Version": 1
   },
   "Modules": {
-    "M": "./memory/lib",
+    "M": "./memory/v1",
     "R": "./Rules",
     "O": "./Operations"
   },
   "Types": {
-    "Memory": "M.Mem.Memory",
-    "Data": "M.Mem.Progress",
-    "Error": "M.Mem.Error",
+    "Memory": "M.Memory",
+    "Data": "M.Progress",
+    "Error": "M.Error",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Request": "M.Mem.Request",
-    "Branch": "M.Mem.Branch"
-  },
+  "Progress": [
+    "Request",
+    "Branch"
+  ],
   "Inspection": {
     "Tag": "Relay",
     "Authorize": "R.authorized",
@@ -65,7 +65,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "A2"
+      "Next": "A2",
+      "Input": "Branch",
+      "Output": "Request"
     },
     "A2": {
       "Type": "Local",
@@ -89,7 +91,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "A4"
+      "Next": "A4",
+      "Input": "Branch",
+      "Output": "Request"
     },
     "A4": {
       "Type": "Local",
@@ -113,7 +117,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "C6"
+      "Next": "C6",
+      "Input": "Branch",
+      "Output": "Request"
     },
     "C6": {
       "Type": "Transform",
@@ -126,7 +132,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "B7"
+      "Next": "B7",
+      "Input": "Branch",
+      "Output": "Request"
     },
     "B7": {
       "Type": "Transform",
@@ -139,7 +147,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done"
+      "Next": "Done",
+      "Input": "Branch",
+      "Output": "Request"
     },
     "Done": {
       "Type": "Succeed",

@@ -35,16 +35,13 @@ pub enum Error {
     Transport = 2,
 }
 #[repr(C, u8)]
-#[derive(Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
+#[derive(
+    Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged, cdk_rsx_takt::Progress,
+)]
 pub enum Progress {
     Request(Request) = 0,
     Branch(Branch) = 1,
 }
-#[allow(non_snake_case)]
-pub mod Mem {
-    pub use super::{Branch, Error, Progress, Request, Memory};
-}
-
 // Logical admission sizes preserve the source record/variant framing without encoding.
 impl PayloadSize for Request {
     fn payload_bytes(&self) -> usize {
