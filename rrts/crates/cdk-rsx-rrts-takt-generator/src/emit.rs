@@ -730,11 +730,10 @@ impl<'a> Emitter<'a> {
         // The error is an associated type, allowing each reducer's typed error
         // without naming its implementation or erasing it to a string.
         let error = format!("DispatchError{id}");
-        self.methods
-            .insert(format!("__dispatch_error_{id}"), format!("type {error};"));
+        self.method(format!("__dispatch_error_{id}"), format!("type {error};"), &format!("{path}/Dispatch/Submit"));
         let submit = self.call(
             dispatch["Submit"].as_str().unwrap(),
-            &[("action", action)],
+            &[("action", action.clone())],
             &format!("cdk_rsx_common::Result<Result<u64,Self::{error}>>"),
             &format!("{path}/Dispatch/Submit"),
         )?;
@@ -745,7 +744,7 @@ impl<'a> Emitter<'a> {
             &format!("{path}/Dispatch/Error"),
         )?;
         Ok(format!(
-            "match {plan} {{ flow::DispatchPlan::Done(output)=>flow::Known::Ok(output),flow::DispatchPlan::Reject(error)=>flow::Known::Err(error),flow::DispatchPlan::Dispatch{{action,on_success}}=>match {submit}.expect(\"Rechain dispatch storage failure\") {{Ok(block)=>flow::Known::Ok(on_success(block)),Err(error)=>flow::Known::Err({map})}} }}"
+            "{{let plan:flow::DispatchPlan<{action},{output},Error>={plan};match plan {{ flow::DispatchPlan::Done(output)=>flow::Known::Ok(output),flow::DispatchPlan::Reject(error)=>flow::Known::Err(error),flow::DispatchPlan::Dispatch{{action,on_success}}=>match {submit}.expect(\"Rechain dispatch storage failure\") {{Ok(block)=>flow::Known::Ok(on_success(block)),Err(error)=>flow::Known::Err({map})}} }} }}"
         ))
     }
     fn prepare_call(&mut self, name: &str, node: &Value, path: &str) -> Result<String, Error> {
@@ -798,7 +797,7 @@ impl<'a> Emitter<'a> {
             )
         };
         Ok(format!(
-            "match {plan} {{flow::RemotePlan::Reply(reply)=>flow::RemotePreparation::Reply(reply),flow::RemotePlan::Call{{canister,args}}=>flow::RemotePreparation::Request({{{body}}})}}"
+            "{{let plan:flow::RemotePlan<{request},{output},Error>={plan};match plan {{flow::RemotePlan::Reply(reply)=>flow::RemotePreparation::Reply(reply),flow::RemotePlan::Call{{canister,args}}=>flow::RemotePreparation::Request({{{body}}})}}}}"
         ))
     }
     fn send_errors(&mut self) -> Result<(), Error> {
@@ -1126,7 +1125,7 @@ impl<'a> Emitter<'a> {
             if node["Type"] != "Remote" || node.get("Handler").is_some() {
                 continue;
             }
-            let path = format!("/States/{}/Operation", pointer(name));
+            let path = format!("/States/{}/{}", pointer(name), if node.get("Call").is_some() { "Call/Reply" } else { "Operation" });
             self.add(format!("{id} => {{"), &path);
             self.unpack(name, &path);
             let next = node.get("Next").and_then(Value::as_str);
@@ -1137,6 +1136,7 @@ impl<'a> Emitter<'a> {
                     .unwrap_or_else(|| self.output(name))
             });
             let ty = self.ty(target);
+            let output = self.ty(self.output(name));
             let packed = next
                 .map(|n| self.pack_input(n, "output"))
                 .unwrap_or_else(|| self.packed(target, "output"));
@@ -1156,7 +1156,7 @@ impl<'a> Emitter<'a> {
                 "operation.reply(value,bytes,context)".into()
             };
             self.add(
-                format!("flow::map_reply({reply},|output|{{let output:{ty}=output;{packed}}}) }},"),
+                format!("let reply:flow::Reply<{output},Error>={reply};flow::map_reply(reply,|output|{{let output:{ty}=output;{packed}}}) }},"),
                 &path,
             );
         }

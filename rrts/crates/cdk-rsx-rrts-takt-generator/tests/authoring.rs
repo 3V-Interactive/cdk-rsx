@@ -181,3 +181,30 @@ fn scoped_handler_reuse_leaves_projection_equality_to_rustc() {
         "/States/Second/Handler",
     );
 }
+
+#[test]
+fn recipes_check_declared_request_action_and_reply_types_at_their_use() {
+    let mut document = graph();
+    document["StartAt"] = json!("Send");
+    document["States"]["Send"] = json!({
+        "Type": "Remote", "Input": "Request", "Output": "Result", "Contract": "R.contract", "Next": "Apply",
+        "Call": {"Interface": "R.Service", "Method": "send", "RequestType": "R.Arguments", "ReplyType": "R.Response", "Request": "R.prepare", "Reply": "R.reply"}
+    });
+    document["States"]["Apply"] = json!({
+        "Type": "Local", "Input": "Request", "Output": "Result", "Capabilities": ["Dispatch"], "Next": "Done",
+        "Dispatch": {"ActionType": "R.Action", "Plan": "R.plan", "Submit": "ops.submit", "Error": "ops.error"}
+    });
+    let generated = generate(&document.to_string(), &bindings()).unwrap();
+    assert!(generated.code.contains("let plan:flow::RemotePlan<R::Arguments,<Progress as M::__takt_Progress::Result>::Payload,Error>=R::prepare(value);"));
+    assert!(generated.code.contains("let plan:flow::DispatchPlan<R::Action,<Progress as M::__takt_Progress::Result>::Payload,Error>=R::plan(context, value);"));
+    mapped(
+        &document,
+        "let reply:flow::Reply<<Progress as M::__takt_Progress::Result>::Payload,Error>=R::reply(value, result);",
+        "/States/Send/Call/Reply",
+    );
+    mapped(
+        &document,
+        "type DispatchError",
+        "/States/Apply/Dispatch/Submit",
+    );
+}
