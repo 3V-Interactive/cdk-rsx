@@ -256,6 +256,51 @@ fn partial_acknowledgement_releases_exactly_the_accepted_prefix_then_continues_i
 }
 
 #[test]
+fn writes_after_partial_acknowledgement_do_not_extend_the_frozen_cleanup_target() {
+    let h = Harness::new(capacity(10));
+    h.seed(5);
+    h.register(destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    let (mut request,): (AppendRequest,) = cdk_rsx_wire::decode(&transfer.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
+    request.blocks.truncate(2);
+    let ack = h.actor.with(|cx, _| Ok(h.archive.view(cx).append(source(), request).unwrap().unwrap())).unwrap();
+    assert_eq!(h.finish(&transfer, ack).unwrap().remaining, 2);
+
+    h.actor.with(|cx, _| {
+        for id in 5..7 {
+            assert_eq!(h.history.view(cx).dispatch::<Business, _>(&id, &(), id, |_, _| Ok(())).unwrap(), Ok(id));
+        }
+        Ok(())
+    }).unwrap();
+    assert_eq!(h.stats().next_index, 7);
+    assert_eq!(h.stats().local_records, 5);
+
+    // A fresh trigger would settle to endpoint 6. This cleanup still finishes
+    // its original endpoint 4, rather than chasing the new business writes.
+    let next = prepared(h.prepare());
+    let (request,): (AppendRequest,) = cdk_rsx_wire::decode(&next.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
+    assert_eq!(request.start, 2);
+    assert_eq!(request.blocks.len(), 2);
+    let moved = h.finish(&next, h.send(&next, &h.archive)).unwrap();
+    assert_eq!(moved.remaining, 0);
+    assert_eq!(h.stats().first_index, 4);
+    assert_eq!(h.stats().local_records, 3);
+    assert_eq!(h.prepare(), TransferStatus::Idle);
+
+    // A later round observes new work only after the frozen target completed.
+    h.actor.with(|cx, _| {
+        assert_eq!(h.history.view(cx).dispatch::<Business, _>(&7, &(), 7, |_, _| Ok(())).unwrap(), Ok(7));
+        Ok(())
+    }).unwrap();
+    let fresh = prepared(h.prepare());
+    let (request,): (AppendRequest,) = cdk_rsx_wire::decode(&fresh.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
+    assert_eq!(request.start, 4);
+    assert_eq!(request.blocks.len(), 3);
+    assert_eq!(h.finish(&fresh, h.send(&fresh, &h.archive)).unwrap().remaining, 0);
+    assert_eq!(h.stats().first_index, 7);
+}
+
+#[test]
 fn zero_progress_full_reply_preserves_records_and_frozen_empty_capacity() {
     let h = Harness::new(capacity(10));
     h.seed(5);

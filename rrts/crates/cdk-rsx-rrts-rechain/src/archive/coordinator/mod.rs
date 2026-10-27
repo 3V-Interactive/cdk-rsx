@@ -160,7 +160,7 @@ impl View<'_, Scope<'_>> {
         if !stats.recorded { return Ok(Err(Error::UnrecordedChain)); }
         if end < stats.first_index || end > stats.next_index { return Ok(Err(Error::InvalidRange)); }
         let saved = self.state.read()?;
-        let end = saved.targets.get(&chain).map_or(end, |target| end.max(*target));
+        let end = saved.targets.get(&chain).map_or(end, |target| *target);
         if end == stats.first_index { return Ok(Ok(TransferStatus::Idle)); }
         let freeze_target = saved.targets.get(&chain).is_none_or(|target| *target != end);
         drop(saved);
