@@ -134,3 +134,14 @@ These additions contain source inputs and UI fixtures only. The integration
 owner generates `reused.rs` and its source map through the normal CLI, registers
 the compiler cases and records actual outcomes. This lane did not handwrite
 generated Rust or run Cargo.
+
+The separate `reused-remote.takt.json` graph reuses one `ops.send` handler with
+`Request` inputs. Its first node declares `Request` output and its second declares
+`Result` output, while both successors accept `Request`. The positive fixture
+uses equal `u64` payloads and polls the second handler's owned future through its
+generated bridge. The negative fixture changes only `ResultType` to `u32`.
+Handler input/output and successor inputs remain `u64`, so compilation must
+specifically reject the second node's declared output. This covers the emitted
+output annotation rather than relying on a failing handler argument or final
+constructor. The integration owner generates `reused-remote.rs` and its map,
+registers both UI fixtures and records the compiler results.
