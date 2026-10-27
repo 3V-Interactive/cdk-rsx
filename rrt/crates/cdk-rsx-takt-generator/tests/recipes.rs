@@ -323,7 +323,7 @@ fn generated_recipe_fixture_is_current() {
 #[test]
 fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_common::Result<()> {
     const DEADLINE: u64 = 1_000_000_000;
-    for first_at in [DEADLINE, DEADLINE - 500_000] {
+    for first_at in [DEADLINE, DEADLINE - 100_000_000] {
         let host = support::Harness::new()?;
         let workflow = workflow();
         assert_eq!(workflow.policy(2).safety, flow::Safety::Idempotent);
@@ -351,8 +351,11 @@ fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_c
                 assert_eq!(workflow.operations.submitted.get(), 1);
                 assert_eq!(first.nodes[0].phase, flow::Phase::RetryWait);
                 let retry_at = first.nodes[0].wake_at.unwrap();
-                assert!(retry_at >= DEADLINE);
-                support::pump(&engine, &workflow, retry_at)?;
+                assert_eq!(retry_at, first_at + 1_000_000);
+                assert!(retry_at < DEADLINE, "retry is admitted within the saved horizon");
+                // The scheduler turn arrives late; admission before expiry is
+                // not permission to run the same effect after its deadline.
+                support::pump(&engine, &workflow, DEADLINE)?;
             }
             assert_eq!(workflow.operations.plans.get(), u32::from(first_at < DEADLINE));
             assert_eq!(workflow.operations.submitted.get(), u32::from(first_at < DEADLINE));

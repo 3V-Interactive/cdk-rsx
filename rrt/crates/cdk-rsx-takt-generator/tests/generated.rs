@@ -145,7 +145,7 @@ impl generated::Bindings for RejectingLocal {
 fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_common::Result<()> {
     use cdk_rsx_takt::{BlockReason, Phase, Problem};
     const DEADLINE: u64 = 1_000_000_000;
-    for first_at in [DEADLINE, DEADLINE - 1_000_000] {
+    for first_at in [DEADLINE, DEADLINE - 100_000_000] {
         let host = support::Harness::new()?;
         let workflow = generated::Workflow::new(RejectingLocal(std::cell::Cell::new(0)));
         host.with(|engine| {
@@ -156,8 +156,11 @@ fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_c
                 assert_eq!(workflow.operations.0.get(), 1);
                 assert_eq!(first.nodes[0].phase, Phase::RetryWait);
                 let retry_at = first.nodes[0].wake_at.unwrap();
-                assert!(retry_at >= DEADLINE);
-                support::pump(&engine, &workflow, retry_at)?;
+                assert_eq!(retry_at, first_at + 2_000_000);
+                assert!(retry_at < DEADLINE, "retry is admitted within the saved horizon");
+                // The scheduler turn arrives late; admission before expiry is
+                // not permission to run the same effect after its deadline.
+                support::pump(&engine, &workflow, DEADLINE)?;
             }
             assert_eq!(workflow.operations.0.get(), u32::from(first_at < DEADLINE));
             let blocked = engine.snapshot(id)?.unwrap();
