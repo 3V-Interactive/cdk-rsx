@@ -39,7 +39,8 @@ payloads share this cache. Within a frame, misses read a
 complete segment; header checks and payload access then reuse its coherent
 bytes. Cold validation can additionally read a protected metadata segment. A
 disposable decoded allocator and bounded slab cache avoid repeated metadata
-decoding. Slab changes accumulate in decoded entries until mutable eviction or
+decoding. Hot read admission borrows the cached descriptor instead of copying
+it, releasing the loan before payload access. Slab changes accumulate until mutable eviction or
 frame completion; an immutable miss never evicts a dirty entry. Only clean
 entries survive commit, and frame discard invalidates both caches. Generation
 and logical bounds are still checked. FIFO eviction skips pinned immutable slices, with
