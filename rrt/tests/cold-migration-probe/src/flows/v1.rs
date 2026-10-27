@@ -1,7 +1,10 @@
 //! Frozen executable source and local-work interpretation for graph one.
 use cdk_rsx_takt::{Context, Definition, Step};
-pub const CONTRACT: [u8; 32] =
-    cdk_rsx_memory_abi::semantic_source("cold-migration/definition/v1", &[include_str!("v1.rs")]);
+pub const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+    "cold-migration/definition/v1",
+    &[include_str!("v1.rs")],
+    &[crate::configuration::v1::CONTRACT],
+);
 pub struct Flow;
 impl Definition for Flow {
     type Data = u64;
@@ -25,4 +28,8 @@ impl Definition for Flow {
             Step::Succeed(*input)
         }
     }
+}
+
+pub fn input(at: u64) -> u64 {
+    at
 }

@@ -78,10 +78,10 @@ coverage, not an admitted Wasm predecessor or a pending-work KEEP claim.
 ## Explicit remaining limits
 
 The ordinary full-drain KEEP gate and the unchanged-local-work exception remain
-unchanged. This experiment does not add a new root catalog predecessor, relax
-SDK callback/executor/controller guards, or claim that a changed active workflow
-can pass actual KEEP. A host must provide a separately admitted upgrade lifecycle
-before using this converter during installation.
+unchanged. The library does not add a root catalog predecessor or relax SDK
+callback/executor/controller guards. A host must provide a separately admitted
+upgrade lifecycle before using this converter during installation; the isolated
+fixture below supplies an explicit predecessor for its own cold local graph.
 
 Task carrying with unchanged participant/local contracts, retry counters, saved
 replies and uncertainty is not implemented. Such work needs its source runner;
@@ -107,15 +107,14 @@ converter as an isolated experiment and retain the proven runtime fixes.
 
 ## Isolated two-image IC qualification fixture
 
-At root's request, `rrt/tests/cold-migration-probe` now attempts one concrete
-actual-IC boundary without changing library execution or SDK guards. It uses
-`#[root(state = App, previous = [root::memory::v1::Memory])]` in the second
-image, with the same complete frozen definition/host policies in both images.
-The first image validates and suspends only its own existing local definition.
-The second admits its declared source catalog, delegates the workflow child to
-`memory::evolve`, binds the target once, validates its target local definition,
-and only then arms the shared Reactor controller. It has no custom ABI admission
-export and no task, producer or remote-effect exception.
+`rrt/tests/cold-migration-probe` attempts one concrete actual-IC boundary without
+changing library execution or SDK guards. Its second image uses
+`#[root(state = App, previous = [root::memory::v1::Memory])]`. The first image
+validates and suspends only its own existing local definition. The second admits
+its declared source catalog, delegates the workflow child to `memory::evolve`,
+binds the target once, validates its target local definition, and only then arms
+the shared Reactor controller. There is no custom ABI admission export or task,
+producer or remote-effect exception.
 
 The source graph is a timed wait followed by success with u64 data. The target
 uses u128, distinct node IDs and graph version two; conversion adds seven to the
@@ -126,7 +125,28 @@ without repeated conversion, undeclared downgrade rejection/rollback, resumed
 original timer and fresh target admission. Thirty-day bounded result retention
 keeps the terminal control through its twenty-day simulated wait.
 
-`rrt/tools/cold-migration-lifecycle.mjs` passed Node syntax checking in this lane.
-No Cargo, canonical build or PocketIC command was run here. The source is an
-unqualified isolated fixture until the root execution owner records the exact
-native/build/actual-IC outcomes. This adds no Hylix or attempted-task capability.
+Root reported that the initial two-image pair passed five lifecycle checks at
+qualification `3b8f4b98` with a runner byte-comparison correction. Review then
+found that this pair placed both definitions and future converter source in the
+shared root policies. That run did not establish an unknown-future target.
+
+The revised source binds `flows::v1::CONTRACT` only to frozen Root V1 through its
+memory dependency and binds graph two only to Root V2. Each graph pins its own
+complete source/input mapper and the frozen configuration actually used by the
+runtime. Shared root policies are only the SDK's automatic runtime/Collections/
+Wire policies. The old image cfg-excludes graph two, root V2 and the converter;
+its catalog neither compiles nor hashes them. The new image compiles the exact
+frozen Root V1 and source definition to admit that predecessor. No shared
+include_str captures host files containing future branches.
+
+This uses existing SDK semantics: store-derive hashes `dependencies` into
+`ModuleMemory::CONTRACT`, exposes that value as `CatalogSpec::SEMANTIC`, and the
+Store catalog includes those semantics recursively. Root's `previous` admission
+uses the predecessor catalog with the unchanged automatic runtime policies.
+The `contracts` query and runner compare the actual old catalog/module/definition
+digests with the new image's compiled predecessor and require distinct target
+digests. The initial passing artifacts do not qualify this revised pair.
+
+No Cargo, canonical build or PocketIC command was run in this lane. The revised
+fixture awaits fresh root-owned qualification. This adds no Hylix or attempted-task
+capability and does not weaken any runtime, controller or SDK gate.
