@@ -40,20 +40,39 @@ pub(crate) struct Slot {
 pub struct PhysicalDirectory {
     namespace: u64,
     next_generation: u64,
-    root: Identity,
-    slots: std::vec::Vec<Slot, Nyxus>,
     // Zero ends the list. The u32 slot-count bound leaves slot+1 representable
     // on every target, including when its links occupy a vacant pointer word.
     free_head: u32,
+    // make_root resolves its same-scope ticket before publishing the root, so
+    // its namespace is always this directory's. Keep its exact slot/generation.
+    root_slot: u64,
+    root_generation: u64,
+    slots: std::vec::Vec<Slot, Nyxus>,
 }
+// Keep the directory within its original 64-byte Nyxus allocation budget.
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(std::mem::size_of::<PhysicalDirectory>() <= 64);
+
 impl PhysicalDirectory {
     fn empty(namespace: u64) -> Self {
         Self {
             namespace,
             next_generation: 0,
-            root: Identity::NONE,
-            slots: std::vec::Vec::new_in(Nyxus),
             free_head: 0,
+            root_slot: 0,
+            root_generation: 0,
+            slots: std::vec::Vec::new_in(Nyxus),
+        }
+    }
+    fn root(&self) -> Identity {
+        if self.root_generation == 0 {
+            Identity::NONE
+        } else {
+            Identity {
+                namespace: self.namespace,
+                slot: self.root_slot,
+                generation: self.root_generation,
+            }
         }
     }
 }
@@ -220,7 +239,7 @@ impl Store {
             (
                 d.namespace,
                 d.next_generation,
-                d.root,
+                d.root(),
                 d.slots.to_vec(),
                 d.free_head,
             )
@@ -244,7 +263,7 @@ impl Store {
         }
     }
     pub(crate) fn root(&self) -> Identity {
-        self.directory(|d| d.root)
+        self.directory(|d| d.root())
     }
     pub fn root_contract(&self) -> Result<[u8; 32]> {
         self.healthy()?;
@@ -255,7 +274,10 @@ impl Store {
         Ok(self.slot(root)?.semantic)
     }
     pub(crate) fn set_root(&self, identity: Identity) {
-        self.directory(|d| d.root = identity);
+        self.directory(|d| {
+            d.root_slot = identity.slot;
+            d.root_generation = identity.generation;
+        });
     }
     pub(crate) fn slot(&self, id: Identity) -> Result<Slot> {
         self.healthy()?;
