@@ -1,4 +1,4 @@
-// Derived from the shared frozen-artifact verifier at d01a3320; native graph package closure.
+// Derived from the shared frozen-artifact verifier at d01a3320.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile,readdir,stat} from 'node:fs/promises';
@@ -43,30 +43,6 @@ export function verifyArchivedSources(sources,archive) {
   return {root,files:actual};
 }
 
-/** Independent framing of the actual archived package and macro closure. */
-export function archivedCollectionPolicy(archive) {
-  const packageName='cdk-rsx-graph-nyxus',macroName='cdk-rsx-source-policy';
-  const manifests=[...archive.files.keys()].filter(path=>path.endsWith(`/ver1/crates/${packageName}/Cargo.toml`));
-  assert.equal(manifests.length,1,'Expected one archived package source root');
-  const packageRoot=dirname(manifests[0]),macroRoot=join(dirname(packageRoot),macroName);
-  const inputs=[];
-  for(const [path,bytes] of archive.files) {
-    if(path===join(macroRoot,'Cargo.toml'))inputs.push(['implementation/Cargo.toml',bytes]);
-    if(path===join(macroRoot,'src/lib.rs'))inputs.push(['implementation/src/lib.rs',bytes]);
-    if(path===join(packageRoot,'Cargo.toml'))inputs.push(['package/Cargo.toml',bytes]);
-    if(path.startsWith(packageRoot+'/src/')&&path.endsWith('.rs'))inputs.push([`package/${relative(packageRoot,path)}`,bytes]);
-  }
-  assert.ok(inputs.length>3,'Missing archived collection/macro closure');
-  for(const required of ['implementation/Cargo.toml','implementation/src/lib.rs','package/Cargo.toml'])assert.equal(inputs.filter(([name])=>name===required).length,1,required);
-  inputs.sort(([left],[right])=>left<right?-1:left>right?1:0);
-  const hash=createHash('sha256').update(Buffer.from('cdk-rsx-package-source-policy-v1\0'));
-  for(const [name,bytes] of inputs) {
-    const encoded=Buffer.from(name),size=Buffer.alloc(8);size.writeBigUInt64LE(BigInt(encoded.length));
-    hash.update(size);hash.update(encoded);size.writeBigUInt64LE(BigInt(bytes.length));hash.update(size);hash.update(bytes);
-  }
-  return hash.digest('hex');
-}
-
 /** Verify immutable canonical outputs and embedded source, without live inputs. */
 export async function verifyFrozenArtifact(manifestPath) {
   guardPath(manifestPath);assert.ok(manifestPath.endsWith('.manifest.json'));
@@ -89,8 +65,7 @@ export async function verifyFrozenArtifact(manifestPath) {
   const archived=verifyArchivedSources(manifest.sources,archive);
   assert.deepEqual(JSON.parse(needed('.build.json')),manifest.canonicalBuild);
   assert.deepEqual(manifest.features,manifest.canonicalBuild.features);
-  return {manifest,outputs,filesChecked:outputs.size+archived.files.size,
-    archivedCollectionPolicy:archivedCollectionPolicy(archived),sourceFiles:archived.files.size};
+  return {manifest,outputs,filesChecked:outputs.size+archived.files.size,sourceFiles:archived.files.size};
 }
 
 export async function loadArtifact(path,label,validateInterface) {
@@ -100,5 +75,5 @@ export async function loadArtifact(path,label,validateInterface) {
   const checked=await verifyFrozenArtifact(manifest),stem=manifest.slice(0,-'.manifest.json'.length);
   const wasmPath=stem+'.wasm',ifacePath=stem+'.wire.json',wasm=checked.outputs.get(wasmPath),wireBytes=checked.outputs.get(ifacePath),iface=JSON.parse(wireBytes);
   validateInterface(iface);
-  return {wasm,iface,init:encodeWireInit(iface,[]),receipt:{label,manifestPath:manifest,manifestSha256:sha(await readFile(manifest)),wasmPath,wasmSha256:sha(wasm),interfacePath:ifacePath,interfaceSha256:sha(wireBytes),filesChecked:checked.filesChecked,sourceFiles:checked.sourceFiles,archivedCollectionPolicy:checked.archivedCollectionPolicy,sourceVerification:'Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.',commit:checked.manifest.commit,features:checked.manifest.features}};
+  return {wasm,iface,init:encodeWireInit(iface,[]),receipt:{label,manifestPath:manifest,manifestSha256:sha(await readFile(manifest)),wasmPath,wasmSha256:sha(wasm),interfacePath:ifacePath,interfaceSha256:sha(wireBytes),filesChecked:checked.filesChecked,sourceFiles:checked.sourceFiles,sourceVerification:'Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.',commit:checked.manifest.commit,features:checked.manifest.features}};
 }

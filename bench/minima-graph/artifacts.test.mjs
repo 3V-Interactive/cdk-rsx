@@ -5,7 +5,8 @@ import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {gzipSync} from 'node:zlib';
-import {archivedCollectionPolicy,verifyArchivedSources,verifyFrozenArtifact} from './artifacts.mjs';
+import {verifyArchivedSources,verifyFrozenArtifact} from './artifacts.mjs';
+import {verifyFrozenArtifact as verifyNyxusArtifact} from '../nyxus-graph/artifacts.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 function fixture() {
@@ -30,24 +31,10 @@ test('archive proof rejects tampered, duplicate, missing and ambiguous source en
   for(const mutate of mutations){const value=fixture();mutate(value);assert.throws(()=>verifyArchivedSources(value.sources,value.archive));}
 });
 
-test('package policy uses the SDK package closure across repository locations',()=>{
-  const entries=[['ver1/crates/cdk-rsx-source-policy/Cargo.toml','macro manifest'],
-    ['ver1/crates/cdk-rsx-source-policy/src/lib.rs','macro source'],
-    ['ver1/crates/cdk-rsx-collections-minima/Cargo.toml','package manifest'],
-    ['ver1/crates/cdk-rsx-collections-minima/src/lib.rs','package source']];
-  const archive=prefix=>({files:new Map(entries.map(([path,value])=>[prefix+path,Buffer.from(value)]))});
-  const original=archive('/recorded/sdk/'),separate=archive('/recorded/factory/cdk-rsx/');
-  assert.equal(archivedCollectionPolicy(original),archivedCollectionPolicy(separate));
-  separate.files.set('/another/ver1/crates/cdk-rsx-collections-minima/Cargo.toml',Buffer.from('duplicate package'));
-  assert.throws(()=>archivedCollectionPolicy(separate),/one archived package source root/);
-});
-
 async function bundle(directory) {
   const sourceRoot='/recorded/graph/root/',contents={
-    'ver1/crates/cdk-rsx-source-policy/Cargo.toml':'macro manifest',
-    'ver1/crates/cdk-rsx-source-policy/src/lib.rs':'macro source',
-    'ver1/crates/cdk-rsx-collections-minima/Cargo.toml':'package manifest',
-    'ver1/crates/cdk-rsx-collections-minima/src/lib.rs':'package source',
+    'Cargo.toml':'fixture manifest',
+    'src/lib.rs':'fixture source',
   };
   const sources=Object.entries(contents).map(([path,text])=>({path:sourceRoot+path,bytes:Buffer.byteLength(text),sha256:sha(text)}));
   const archive={format:'cdk-rsx-exact-source-v1',recorded_build_root:sourceRoot,commit:'freeze',files:Object.entries(contents).map(([path,text])=>({path,bytes:Buffer.byteLength(text),sha256:sha(text),contents_base64:Buffer.from(text).toString('base64')}))};
@@ -62,10 +49,10 @@ test('immutable artifact verification rejects changed outputs and a missing arch
   const directory=await mkdtemp(join(tmpdir(),'graph-artifact-test-'));
   try {
     const {stem,manifest}=await bundle(directory);
-    const checked=await verifyFrozenArtifact(stem+'.manifest.json');assert.equal(checked.sourceFiles,4);assert.match(checked.archivedCollectionPolicy,/^[0-9a-f]{64}$/);
+    for(const verify of [verifyFrozenArtifact,verifyNyxusArtifact]){const checked=await verify(stem+'.manifest.json');assert.equal(checked.sourceFiles,2);}
     const original=await readFile(stem+'.wasm');await writeFile(stem+'.wasm',Buffer.from('tampered wasm'));
-    await assert.rejects(()=>verifyFrozenArtifact(stem+'.manifest.json'),/changed/);
+    for(const verify of [verifyFrozenArtifact,verifyNyxusArtifact])await assert.rejects(()=>verify(stem+'.manifest.json'),/changed/);
     await writeFile(stem+'.wasm',original);manifest.outputs=manifest.outputs.filter(record=>!record.path.endsWith('.source-archive.json.gz'));
-    await writeFile(stem+'.manifest.json',JSON.stringify(manifest));await assert.rejects(()=>verifyFrozenArtifact(stem+'.manifest.json'),/Missing canonical output/);
+    await writeFile(stem+'.manifest.json',JSON.stringify(manifest));for(const verify of [verifyFrozenArtifact,verifyNyxusArtifact])await assert.rejects(()=>verify(stem+'.manifest.json'),/Missing canonical output/);
   } finally {await rm(directory,{recursive:true,force:true});}
 });

@@ -34,14 +34,13 @@ node --test bench/minima-graph/*.test.mjs
 node bench/minima-graph/run.mjs --self-test
 node bench/minima-graph/run.mjs --artifact /absolute/good \
   --reject-artifact /absolute/reject --out /absolute/new/results \
-  --policy INDEPENDENT_FROZEN_GRAPH_POLICY_HEX \
-  --pocket-ic /home/devbox/.local/bin/pocket-ic
+  --pocket-ic /qualified/frozen/path/pocket-ic
 ```
 
 This experiment pins PocketIC SHA-256
-`360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67`.
-Its owned server uses automatic ports and no viewer. The older `2e1dae35...`
-measurement binary remains a distinct historical control. Session receipts retain
+`6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`,
+as selected by [the measurement helper](measurement.mjs).
+Its owned server uses automatic ports and no viewer. Session receipts retain
 binary, catalog, client and subnet configuration identities. Every selected
 operation warms once, then captures 32 fresh awaited physical updates by default.
 Arguments `--samples`, `--vertices`, `--kinds` and `--shapes` select an explicitly
@@ -87,18 +86,18 @@ with 1 MiB of decoded admission and 32,768 traversal nodes for up to 1,024
 neighbor records. Native roundtrips check every endpoint's hard count, maximum
 integer widths, optional zero/absent values and traversal statuses.
 
-The status endpoint returns the selected graph layout's compiled `CONTRACT`. The runner
-requires `--policy` from the independent frozen-source length-framed digest audit
-and checks the actual guest bytes before population and after each successful
-upgrade. Generated files alone are not accepted as proof of the installed policy.
-The guest checks are saved explicitly in `guest-policy-checks.ndjson`.
+The status endpoint reports the selected graph layout's compiled `CONTRACT`:
+kind 0 is frozen CSR/CSC, 1 packed, 2 paged and 3 delta. Before selection, kind 255
+reports a zero contract. These are diagnostic identities, saved with graph status
+in `guest-policy-observations.ndjson`. KEEP checks compare status across the
+upgrade; the wrong-contract companion exercises root catalog rejection before
+retained state opens.
 
 The graph loader verifies every canonical output and matches the embedded source
 archive to the original source receipts, including exact bytes and unique paths.
-It recomputes the collection policy from that archived closure, so a frozen
-artifact can be measured after the live checkout changes. Active host scripts
-have a separate receipt and must stay unchanged throughout a run. The global SDK
-live-input verifier remains unchanged.
+This lets a frozen artifact be measured after the live checkout changes. Active
+host scripts have a separate receipt and must stay unchanged throughout a run.
+The global SDK live-input verifier remains unchanged.
 
 Host endpoint arguments use Wire options, `null` or `{some: value}`. The generated
 descriptor fixture tests every option-bearing endpoint and preserves both absent
