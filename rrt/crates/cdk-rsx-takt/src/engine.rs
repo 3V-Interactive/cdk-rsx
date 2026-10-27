@@ -15,9 +15,11 @@ use cdk_rsx_store::{
 };
 use std::{cell::RefCell, ops::Deref, rc::Rc};
 
-struct PayloadSizing<D, E> {
+struct DefinitionState<D, E> {
     data: Option<fn(&D) -> usize>,
     error: Option<fn(&E) -> usize>,
+    // Immutable compiled input witness and its namespace-bound identity.
+    local: std::cell::Cell<Option<([u8; 32], [u8; 32])>>,
 }
 
 pub struct Engine<D: PayloadContract, E: PayloadContract> {
@@ -25,11 +27,13 @@ pub struct Engine<D: PayloadContract, E: PayloadContract> {
     settings: Settings,
     state: Memory<Mem::Workflow<D, E>>,
     runtime: Rc<Runtime>,
-    payload_sizing: std::cell::OnceCell<PayloadSizing<D, E>>,
-    // Immutable compiled input witness and its namespace-bound identity. Both
-    // are transient; no per-record metadata or repeated hashing is required.
-    local_definition: std::cell::Cell<Option<([u8; 32], [u8; 32])>>,
+    // Default definitions need neither custom bounds nor a local KEEP witness.
+    // Keep their optional transient state behind one otherwise-empty pointer.
+    definition: std::cell::OnceCell<Box<DefinitionState<D, E>>>,
 }
+#[cfg(test)]
+#[path = "engine_layout_tests.rs"]
+mod layout_tests;
 /// Query/update operations on one already-open actor frame.
 pub struct EngineView<'a, A: Access, D: PayloadContract, E: PayloadContract> {
     engine: &'a Engine<D, E>,
@@ -72,8 +76,7 @@ where
             settings,
             state: Mem::Workflow::bind(reference),
             runtime,
-            payload_sizing: std::cell::OnceCell::new(),
-            local_definition: std::cell::Cell::new(None),
+            definition: std::cell::OnceCell::new(),
         })
     }
     pub fn view<'a, A: Access>(&'a self, access: &'a A) -> EngineView<'a, A, D, E> {
@@ -91,18 +94,20 @@ where
     /// driver does this at startup; raw hosts must also bind after reopening
     /// memory, before delivering replies or resolving saved work.
     pub fn bind_definition<F: Definition<Data = D, Error = E>>(&self) -> Result<Option<[u8; 32]>> {
-        // The ordinary PayloadSize path compiles this entire branch away.
-        if F::DATA_BYTES.is_some() || F::ERROR_BYTES.is_some() {
-            self.payload_sizing.get_or_init(|| PayloadSizing {
-                data: F::DATA_BYTES,
-                error: F::ERROR_BYTES,
-            });
-        }
         let (signature, identity) = const { definition_signature::<F>() };
+        // The ordinary PayloadSize/no-local-KEEP path compiles to this return.
+        if F::DATA_BYTES.is_none() && F::ERROR_BYTES.is_none() && F::LOCAL_UPGRADE_SOURCE.is_none() {
+            return Ok(signature);
+        }
+        let definition = self.definition.get_or_init(|| Box::new(DefinitionState {
+            data: F::DATA_BYTES,
+            error: F::ERROR_BYTES,
+            local: std::cell::Cell::new(None),
+        }));
         if F::LOCAL_UPGRADE_SOURCE.is_none() {
             return Ok(signature);
         }
-        if let Some((expected, bound)) = self.local_definition.get() {
+        if let Some((expected, bound)) = definition.local.get() {
             if expected != identity {
                 return Err(Error::InvalidInput("bound local-work definition differs"));
             }
@@ -113,7 +118,7 @@ where
         let bound = cdk_rsx_memory_abi::semantic_contract(
             "takt/namespace-bound-local-definition/v1", &[], &[identity, namespace],
         );
-        self.local_definition.set(Some((identity, bound)));
+        definition.local.set(Some((identity, bound)));
         Ok(Some(bound))
     }
     pub fn namespace(&self) -> Result<u64> {
@@ -502,13 +507,13 @@ impl<
         F::ERROR_BYTES.map_or_else(|| Self::fits(v, max), |size| size(v) <= max as usize)
     }
     fn callback_data_fits(&self, value: &D) -> bool {
-        self.payload_sizing.get().and_then(|s| s.data).map_or_else(
+        self.definition.get().and_then(|s| s.data).map_or_else(
             || Self::fits(value, self.settings.max_data_bytes),
             |size| size(value) <= self.settings.max_data_bytes as usize,
         )
     }
     fn callback_error_fits(&self, value: &E) -> bool {
-        self.payload_sizing.get().and_then(|s| s.error).map_or_else(
+        self.definition.get().and_then(|s| s.error).map_or_else(
             || Self::fits(value, self.settings.max_error_bytes),
             |size| size(value) <= self.settings.max_error_bytes as usize,
         )
