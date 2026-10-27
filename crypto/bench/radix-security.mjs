@@ -14,7 +14,7 @@ import {loadArtifact, sha} from './artifacts.mjs';
 import {execution} from './profile.mjs';
 import {FIELD, ORDER} from './schnorr-wire-vectors.mjs';
 import {makeRadixCorpus, prepareCorpus, parameters, workspaceShape} from './radix-vectors.mjs';
-import {transcriptHash, batchWeights, bip340Challenge, proofColumns, encodeColumns,
+import {taggedHash, transcriptHash, batchWeights, bip340Challenge, proofColumns, encodeColumns,
   reconstructColumns, createProofOracle} from './radix-proof-oracle.mjs';
 import {checkpointLayout, checkpointProof, decodePointSlots, encodePointSlots, CHECKPOINT_TRANSPORTS} from './radix-checkpoints.mjs';
 import {packRadixRecords, PACKED_RECORD_BYTES} from './radix-packed.mjs';
@@ -139,6 +139,30 @@ export function cancellationWitness(valid, oldWeighted = false, digitBits = 16) 
     oldWeights: old.weights.map(String), firstScalarDelta: String(firstDelta)}};
 }
 
+/** Independent public algebra for the verifier's exact indexed Fiat-Shamir
+ * column relation. It accepts false statements so attacks can prove which
+ * check must reject, without importing or relaxing a Rust verifier. */
+export function columnRelation(records, proof, digitBits = 16, challengeBits = 128, suppliedWeights = null) {
+  const params = parameters(digitBits, challengeBits, 7), statement = untrustedStatementTerms(records, suppliedWeights);
+  const prefix = proof.slice(0, params.proofBytes), columns = decodePointSlots(prefix, params.columns);
+  const challengeWidth = Buffer.alloc(2); challengeWidth.writeUInt16LE(challengeBits);
+  const columnCount = Buffer.alloc(4); columnCount.writeUInt32LE(params.columns);
+  const termCount = Buffer.alloc(4); termCount.writeUInt32LE(statement.terms.length);
+  const seed = taggedHash('newstack/BIP340/radix-certificate/secp256k1/v1/R-P-pairs-then-G/unsigned-LE-digits/XY-BE-identity-LSB',
+    Uint8Array.of(digitBits), challengeWidth, columnCount, termCount, statement.transcript, prefix);
+  const challenges = columns.map((_, j) => {
+    const index = Buffer.alloc(4); index.writeUInt32LE(j);
+    return integer(taggedHash('newstack/BIP340/radix-certificate/secp256k1/v1/column-challenge', seed, index).slice(0, challengeBits / 8));
+  });
+  const mask = (1n << BigInt(digitBits)) - 1n;
+  const coefficients = statement.terms.map(term => challenges.reduce((sum, challenge, j) =>
+    sum + challenge * (term.scalar >> BigInt(digitBits * j) & mask), 0n));
+  assert.ok(coefficients.every(value => value < ORDER));
+  let point = statement.terms.reduce((sum, term, i) => sum.add(multiply(term.point, coefficients[i])), Point.ZERO);
+  for (let j = 0; j < columns.length; j++) point = point.subtract(multiply(columns[j], challenges[j]));
+  return {point, seed, challenges, coefficients};
+}
+
 export function securityCaseArgs(row) {
   return [row.transport === 'records' ? row.records : row.packed, row.proof,
     row.digitBits, row.challengeBits, row.windowBits];
@@ -215,9 +239,26 @@ export function buildSecurityPlan(seed = SECURITY_SEED) {
     const witness = falseEquationWitness(records); add(id, {records, proof: witness.proof, evidence: witness.receipt});
   }
   for (const oldWeighted of [false, true]) {
-    const attack = cancellationWitness(distinct.accepted.slice(0, 3), oldWeighted);
+    const original = distinct.accepted.slice(0, 3), attack = cancellationWitness(original, oldWeighted);
     add(`untrusted-cancellation-${oldWeighted ? 'old-transcript' : 'all-one'}`,
       {records: attack.records, proof: attack.proof, evidence: attack.receipt});
+    if (oldWeighted) {
+      const old = untrustedStatementTerms(original), cancelled = untrustedStatementTerms(attack.records, old.weights);
+      assert.deepEqual(cancelled.terms.map(term => term.scalar), old.terms.map(term => term.scalar));
+      assert.ok(cancelled.terms.every((term, i) => term.point.equals(old.terms[i].point)));
+      const proof = honest(original, 16).proof, relation = columnRelation(attack.records, proof);
+      assert.ok(checkpointRelations(proof, 16).every(Boolean));
+      assert.equal(relation.point.is0(), false);
+      add('untrusted-cancellation-old-transcript-original-proof', {records: attack.records, proof, evidence: {
+        producer: 'Original independent honest proof, unchanged after old-weight-cancelling s mutations',
+        singles: attack.receipt.singles, oldTranscriptSha256: attack.receipt.oldTranscriptSha256,
+        transcriptSha256: attack.receipt.transcriptSha256, originalProofUnchanged: true,
+        oldPreparedTermsUnchanged: true, oldWeightedEquationIdentity: true, currentWeightedEquationIdentity: false,
+        terminalIdentity: true, everyCheckpointRecurrence: true, currentColumnRelationIdentity: false,
+        currentRelationSec1: Buffer.from(relation.point.toBytes(false)).toString('hex'),
+        currentRelationSeed: Buffer.from(relation.seed).toString('hex'), currentColumnChallenges: relation.challenges.map(String),
+      }});
+    }
   }
   const other = distinct.accepted.slice(1).concat(distinct.accepted[0]);
   add('binding-transplanted-proof', {proof: honest(other, 16).proof, evidence: {allSinglesValid: true, source: 'rotated ordered statement'}});
@@ -280,11 +321,11 @@ export function buildSecurityPlan(seed = SECURITY_SEED) {
     add(`wire-${wireMutation}`, {wireMutation, allowSdkTrap: true, evidence: {malformedWireEnvelope: true}});
   for (const [key, oracle] of oracleCache) oracles.push({statementPackedSha256: key, ...oracle.receipt()});
   assert.equal(new Set([...valid, ...rejects].map(row => row.id)).size, valid.length + rejects.length);
-  const recoveryAfter = ['checkpoint-wrong-slot-13', 'untrusted-cancellation-old-transcript',
+  const recoveryAfter = ['checkpoint-wrong-slot-13', 'untrusted-cancellation-old-transcript-original-proof',
     'bitmap-base-spare-bit-b20', 'length-packed-101-records', 'wire-truncate-envelope', 'wire-extra-envelope-byte'];
   assert.ok(recoveryAfter.every(id => rejects.some(row => row.id === id)));
   const applicationCalls = 2 * valid.length + rejects.length + recoveryAfter.length;
-  assert.ok(applicationCalls >= 50 && applicationCalls <= 100, `Bounded application call count: ${applicationCalls}`);
+  assert.ok(applicationCalls >= 50 && applicationCalls <= 104, `Bounded application call count: ${applicationCalls}`);
   return {schema: 'radix-security-plan-v1', seed, valid, rejects, recoveryAfter, oracles,
     corpora: {distinct: distinct.corpus, repeated: repeated.corpus}, applicationCalls,
     scope: 'Implementation adversarial tests, not a cryptographic proof or Fiat-Shamir audit. No performance comparison.'};
