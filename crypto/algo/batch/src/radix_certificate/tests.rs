@@ -9,7 +9,7 @@ fn window(bits: u8) -> Window {
     Window::new(bits).unwrap()
 }
 
-fn with_radix<T>(
+pub(super) fn with_radix<T>(
     count: usize,
     params: Params,
     four: bool,
@@ -38,7 +38,7 @@ fn with_radix<T>(
     })
 }
 
-fn encode_points(params: Params, points: &[AffinePoint]) -> Vec<u8> {
+pub(super) fn encode_points(params: Params, points: &[AffinePoint]) -> Vec<u8> {
     assert_eq!(points.len(), params.columns());
     let mut proof = vec![0; params.proof_bytes()];
     for (i, point) in points.iter().enumerate() {
@@ -95,7 +95,7 @@ fn scalar_horner_matches_padded_simd_for_real_columns_identity_and_cancellation(
     }
     let rows = cohort(3, 32);
     let items: Vec<_> = rows.iter().map(|row| row.hinted(true)).collect();
-    for b in [8, 16, 32] {
+    for b in [8, 16, 19, 20, 24, 32] {
         let params = Params::new(b, 128).unwrap();
         with_radix(rows.len(), params, true, |workspace| {
             let mut proof = vec![0; params.proof_bytes()];
@@ -128,7 +128,7 @@ fn scalar_horner_matches_padded_simd_for_real_columns_identity_and_cancellation(
         columns[params.columns() - 1].point = AffinePoint::GENERATOR;
         check(params, &columns, false);
         let mut top_q = ProjectivePoint::GENERATOR;
-        for _ in 0..(256 - usize::from(b)) {
+        for _ in 0..(usize::from(b) * (params.columns() - 1)) {
             top_q = top_q.double();
         }
         columns[0].point = (-top_q).to_affine();
@@ -397,8 +397,8 @@ fn fiat_shamir_framing_matches_independent_python_hash_vectors_and_binds_every_b
 }
 
 #[test]
-fn exact_integer_accumulation_hits_all_six_top_bounds_without_field_wrap() {
-    for b in [8, 16, 32] {
+fn exact_integer_accumulation_hits_every_supported_top_bound_without_field_wrap() {
+    for b in 8..=32 {
         for t in [128, 160] {
             let params = Params::new(b, t).unwrap();
             let mut bytes = [0u8; 32];
@@ -431,7 +431,7 @@ fn exact_integer_accumulation_hits_all_six_top_bounds_without_field_wrap() {
                         )))
                 });
                 assert_eq!(scalar, expected);
-                if original == -Scalar::ONE {
+                if original == almost_all_digits {
                     let bit = params.coefficient_bits() - 1;
                     assert_ne!(
                         scalar.to_bytes()[31 - bit / 8] & (1 << (bit % 8)),
@@ -442,7 +442,9 @@ fn exact_integer_accumulation_hits_all_six_top_bounds_without_field_wrap() {
             }
             let actual_maximum =
                 bounded_coefficient(&almost_all_digits, params, &coefficients).unwrap();
-            let digit_sum = params.columns() as u64 * ((1u64 << b) - 1);
+            let top_bits = 256 - usize::from(b) * (params.columns() - 1);
+            let digit_sum =
+                (params.columns() - 1) as u64 * ((1u64 << b) - 1) + ((1u64 << top_bits) - 1);
             // Also check the mathematical all-maximal-digit bound, though the
             // corresponding 256-bit all-ones original scalar is not canonical.
             let mathematical_maximum = maximum * Scalar::from(digit_sum);

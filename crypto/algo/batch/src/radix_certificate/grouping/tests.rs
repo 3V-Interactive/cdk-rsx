@@ -92,11 +92,11 @@ fn grouping_preserves_proof_bytes_for_ten_shared_91_unique_ten_groups_and_distin
 }
 
 #[test]
-fn grouping_all_six_parameters_and_noncontiguous_order_match_original_columns() {
+fn grouping_partial_top_columns_and_noncontiguous_order_match_original_columns() {
     let keys: Vec<_> = (0..20).map(|i| i % 2).collect();
     let rows = rows_for_keys(&keys);
     let mut items: Vec<_> = rows.iter().map(|row| row.hinted(true)).collect();
-    for b in [8, 16, 32] {
+    for b in [8, 16, 19, 20, 24, 32] {
         for t in [128, 160] {
             let params = Params::new(b, t).unwrap();
             with_scratch(rows.len(), params, |workspace| {
@@ -302,7 +302,7 @@ fn grouping_packed_maximal_digits_never_carry_between_columns() {
     let mut bytes = [255; 32];
     bytes[15] = 253;
     let original = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
-    for b in [8, 16, 32] {
+    for b in 8..=32 {
         let params = Params::new(b, 160).unwrap();
         let q = params.max_batch();
         let width = usize::from(b) + ceiling_log2(q);
