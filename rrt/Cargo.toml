@@ -6,6 +6,7 @@ members = [
     "crates/cdk-rsx-reactor",
     "crates/cdk-rsx-rechain",
     "crates/cdk-rsx-takt",
+    "crates/cdk-rsx-takt-derive",
     "crates/cdk-rsx-takt-generator",
     "examples/chat",
     "examples/rechain-basic",
@@ -40,6 +41,7 @@ cdk-rsx-timers = { path = "../cdk-rsx/ver1/crates/cdk-rsx-timers" }
 cdk-rsx-reactor = { path = "crates/cdk-rsx-reactor" }
 cdk-rsx-rechain = { path = "crates/cdk-rsx-rechain" }
 cdk-rsx-takt = { path = "crates/cdk-rsx-takt" }
+cdk-rsx-takt-derive = { path = "crates/cdk-rsx-takt-derive" }
 cdk-rsx-takt-generator = { path = "crates/cdk-rsx-takt-generator" }
 candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
 serde = { version = "1", features = ["derive", "rc"] }
