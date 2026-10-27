@@ -83,6 +83,8 @@ Choose additional lifecycle fixtures according to the change:
 | --- | --- |
 | Root admission, declared predecessor and restore failure | [Root authoring probe](../tests/canisters/root-authoring-probe/) with [`root-authoring-lifecycle.mjs`](../tests/pocketic/root-authoring-lifecycle.mjs) |
 | Registered transient teardown and Runtime recovery | Root authoring probe with [`transient-recovery.mjs`](../tests/pocketic/transient-recovery.mjs) |
+| Committed Store directory retirement, KEEP and bounded refill | [Shop](../tests/canisters/shop/README.md) with [`store-directory-lifecycle.mjs`](../tests/pocketic/store-directory-lifecycle.mjs); public business keys/values, not opaque Store slots |
+| Minima and Hylix sharing one physical stable provider through KEEP and rollback | [Engine composition probe](../tests/canisters/engine-composition-probe/README.md) with [`engine-composition-lifecycle.mjs`](../tests/pocketic/engine-composition-lifecycle.mjs) |
 | Sparse wasm32 growth, allocation at the address cap, rollback and KEEP | [Memory limit probe](../tests/canisters/memory-limit-probe/) with [`memory-limit-lifecycle.mjs`](../tests/pocketic/memory-limit-lifecycle.mjs) |
 | Hylix records, interpretation rejection and stable rollback | [Hylix probe](../tests/canisters/hylix-probe/) with [`hylix-lifecycle.mjs`](../tests/pocketic/hylix-lifecycle.mjs) |
 | Hylix owner transfer and consuming map conversion | Hylix probe with [`hylix-ownership.mjs`](../tests/pocketic/hylix-ownership.mjs) |
