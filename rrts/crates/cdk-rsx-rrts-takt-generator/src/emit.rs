@@ -10,14 +10,17 @@ use std::collections::BTreeMap;
 #[serde(deny_unknown_fields)]
 pub struct RustBindings {
     pub modules: BTreeMap<String, String>,
-    #[serde(default)]
-    pub operation_ports: BTreeMap<String, OperationPorts>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct OperationPorts {
-    pub input: String,
-    pub output: String,
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct OperationStages {
+    input: String,
+    output: String,
+    kind: String,
+}
+#[derive(Clone, Debug)]
+struct Method {
+    declaration: String,
+    path: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -41,12 +44,12 @@ struct Emitter<'a> {
     bindings: &'a RustBindings,
     nodes: Vec<(&'a str, &'a Value)>,
     ids: BTreeMap<&'a str, usize>,
-    methods: BTreeMap<String, String>,
+    methods: BTreeMap<String, Method>,
     lines: Vec<String>,
     map: Vec<SourceLine>,
     /// A successful branch terminal repacks into the declared Result carrier.
     returns: BTreeMap<&'a str, &'a str>,
-    operation_ports: BTreeMap<String, OperationPorts>,
+    operations: BTreeMap<String, OperationStages>,
 }
 impl<'a> Emitter<'a> {
     fn new(doc: &'a Value, bindings: &'a RustBindings) -> Result<Self, Error> {
@@ -92,7 +95,7 @@ impl<'a> Emitter<'a> {
             .iter()
             .map(|(n, v)| (n.as_str(), v))
             .collect();
-        let mut operation_ports = BTreeMap::new();
+        let mut operations = BTreeMap::new();
         for (name, node) in &nodes {
             let path = format!("/States/{}", pointer(name));
             if node["Contract"]
@@ -111,40 +114,24 @@ impl<'a> Emitter<'a> {
                 {
                     errors.push(Diagnostic {path:format!("{path}/Operation"),message:"prebuilt Rust adapters require a typed operation injected as ops.method".into()});
                 } else {
-                    let selected = bindings
-                        .operation_ports
-                        .get(operation)
-                        .cloned()
-                        .or_else(|| {
-                            let progress = doc["Progress"].as_object().unwrap();
-                            (progress.len() == 1).then(|| {
-                                let tag = progress.keys().next().unwrap().clone();
-                                OperationPorts {
-                                    input: tag.clone(),
-                                    output: tag,
-                                }
-                            })
-                        });
-                    match selected {
-                        Some(ports) if doc["Progress"].get(&ports.input).is_some() && doc["Progress"].get(&ports.output).is_some()=>{operation_ports.insert(operation.to_owned(),ports);},
-                        _=>errors.push(Diagnostic {path:format!("{path}/Operation"),message:"prebuilt operation with multiple carrier stages needs concrete Rust operation_ports input/output tags".into()}),
+                    let stages = OperationStages {
+                        input: node["Input"].as_str().unwrap().to_owned(),
+                        output: node["Output"].as_str().unwrap().to_owned(),
+                        kind: node["Type"].as_str().unwrap().to_owned(),
+                    };
+                    if let Some(prior) = operations.insert(operation.to_owned(), stages.clone()) {
+                        if prior != stages {
+                            errors.push(Diagnostic {path:format!("{path}/Operation"),message:format!("{operation} is used with incompatible node kinds or Input/Output stages")});
+                        }
                     }
                 }
             }
         }
         let mut associated_names = BTreeMap::new();
-        for operation in operation_ports.keys() {
+        for operation in operations.keys() {
             let name = associated(operation.strip_prefix("ops.").unwrap());
             if let Some(prior) = associated_names.insert(name, operation) {
                 errors.push(Diagnostic {path: "/Types/Operations".into(), message: format!("Rust associated adapter names collide for {prior} and {operation}; choose distinct operation method names")});
-            }
-        }
-        for operation in bindings.operation_ports.keys() {
-            if !operation_ports.contains_key(operation) {
-                errors.push(Diagnostic {
-                    path: "/Types/Operations".into(),
-                    message: format!("unused Rust operation_ports binding: {operation}"),
-                });
             }
         }
         for alias in doc["Modules"].as_object().unwrap().keys() {
@@ -193,7 +180,7 @@ impl<'a> Emitter<'a> {
             lines: Vec::new(),
             map: Vec::new(),
             returns,
-            operation_ports,
+            operations,
         })
     }
     fn add(&mut self, source: impl Into<String>, path: &str) {
@@ -207,19 +194,16 @@ impl<'a> Emitter<'a> {
         }
     }
     fn ty(&self, tag: &str) -> String {
-        symbol(self.doc["Progress"][tag].as_str().unwrap())
+        let (owner, carrier) = self.doc["Types"]["Data"].as_str().unwrap().rsplit_once('.').unwrap();
+        format!("<Progress as {}::__takt_{carrier}::{}>::Payload", symbol(owner), ident(tag))
     }
     fn input(&self, name: &str) -> &str {
         let node = &self.doc["States"][name];
-        node["Input"]
-            .as_str()
-            .unwrap_or_else(|| &self.operation_ports[node["Operation"].as_str().unwrap()].input)
+        node["Input"].as_str().unwrap()
     }
     fn output(&self, name: &str) -> &str {
         let node = &self.doc["States"][name];
-        node["Output"]
-            .as_str()
-            .unwrap_or_else(|| &self.operation_ports[node["Operation"].as_str().unwrap()].output)
+        node["Output"].as_str().unwrap()
     }
     fn operation(&self, name: &str) -> String {
         format!(
@@ -294,14 +278,7 @@ impl<'a> Emitter<'a> {
                     .collect::<Vec<_>>()
                     .join(", ")
             );
-            if let Some(prior) = self.methods.insert(method.clone(), signature.clone()) {
-                if prior != signature {
-                    return Err(failure(
-                        path,
-                        format!("{reference} is used with incompatible concrete signatures"),
-                    ));
-                }
-            }
+            self.method(method.clone(), signature, path);
             Ok(format!("self.operations.{method}({names})"))
         } else {
             Ok(format!("{}({names})", symbol(reference)))
@@ -314,8 +291,13 @@ impl<'a> Emitter<'a> {
             Ok(symbol(reference))
         }
     }
+    fn method(&mut self, name: String, declaration: String, path: &str) {
+        // Different stage projections can resolve to the same concrete type.
+        // Keep one declaration; rustc checks every typed call and result.
+        self.methods.entry(name).or_insert_with(|| Method { declaration, path: path.into() });
+    }
     fn destructure(&mut self, tag: &str, path: &str) {
-        if self.doc["Progress"].as_object().unwrap().len() == 1 {
+        if self.doc["Progress"].as_array().unwrap().len() == 1 {
             self.add(format!("let Progress::{}(value)=input;", ident(tag)), path);
         } else {
             self.add(format!("let Progress::{}(value) = input else {{ panic!(\"Takt carrier does not match installed node\") }};",ident(tag)),path);
@@ -333,15 +315,19 @@ impl<'a> Emitter<'a> {
                 &format!("/Modules/{alias}"),
             );
         }
+        // Resolve the declared name without instantiating scoped/generic
+        // Operations or constraining the Workflow<Ops> implementation family.
+        self.add(
+            format!("#[allow(unused_imports)] use {} as __TaktDeclaredOperations;", symbol(self.doc["Types"]["Operations"].as_str().unwrap())),
+            "/Types/Operations",
+        );
         self.add("#[allow(unused_imports)] use flow::coordination::{ReactorBinding as _,Coordination as _};", "/Coordination");
         self.add(
-            format!(
-                "pub type Progress = {};\npub type Error = {};\npub type Engine = flow::Engine<Progress,Error>;",
-                symbol(self.doc["Types"]["Data"].as_str().unwrap()),
-                symbol(self.doc["Types"]["Error"].as_str().unwrap())
-            ),
-            "/Types",
+            format!("pub type Progress = {};", symbol(self.doc["Types"]["Data"].as_str().unwrap())),
+            "/Types/Data",
         );
+        self.add(format!("pub type Error = {};", symbol(self.doc["Types"]["Error"].as_str().unwrap())), "/Types/Error");
+        self.add("pub type Engine = flow::Engine<Progress,Error>;", "/Types");
         self.add(
             format!(
                 "#[allow(dead_code)] fn check_memory(value:{}) -> flow::memory::current::Workflow<Progress,Error> {{ value }}",
@@ -362,23 +348,24 @@ impl<'a> Emitter<'a> {
             );
         }
         self.add("];", "/States");
-        for (_, node) in self.nodes.clone() {
+        for (name, node) in self.nodes.clone() {
             if let Some(contract) = node["Contract"].as_str() {
                 self.add(
                     format!("const _:()={}.validate();", symbol(contract)),
-                    "/States",
+                    &format!("/States/{}/Contract", pointer(name)),
                 );
             }
         }
         self.add("// An exhaustive match proves that JSON and the version-owned enum agree.\n#[allow(dead_code)] fn check_carrier(value: &Progress) { match value {","/Types/Data");
-        for (tag, _) in self.doc["Progress"].as_object().unwrap() {
+        for (index, tag) in self.doc["Progress"].as_array().unwrap().iter().enumerate() {
+            let tag = tag.as_str().unwrap();
             self.add(
                 format!(
                     "Progress::{}(payload) => {{ let _: &{} = payload; }},",
                     ident(tag),
                     self.ty(tag)
                 ),
-                &format!("/Progress/{tag}"),
+                &format!("/Progress/{index}"),
             );
         }
         self.add("} }", "/Types/Data");
@@ -386,30 +373,24 @@ impl<'a> Emitter<'a> {
             "#[allow(non_snake_case)] pub mod ports { use super::*;",
             "/Progress",
         );
-        for (tag, _) in self.doc["Progress"].as_object().unwrap() {
+        for (index, tag) in self.doc["Progress"].as_array().unwrap().iter().enumerate() {
+            let tag = tag.as_str().unwrap();
             let method = ident(&format!("{}{}", tag[..1].to_ascii_lowercase(), &tag[1..]));
             let variant = ident(tag);
             let ty = self.ty(tag);
-            let get = if self.doc["Progress"].as_object().unwrap().len() == 1 {
+            let get = if self.doc["Progress"].as_array().unwrap().len() == 1 {
                 format!("{{let Progress::{variant}(payload)=value;Some(payload)}}")
             } else {
                 format!("if let Progress::{variant}(payload)=value{{Some(payload)}}else{{None}}")
             };
-            self.add(format!("pub fn {method}()->flow::Port<Progress,{ty}> {{ flow::Port {{put:Progress::{variant},get:|value|{get}}} }}"),&format!("/Progress/{tag}"));
+            self.add(format!("pub fn {method}()->flow::Port<Progress,{ty}> {{ flow::Port {{put:Progress::{variant},get:|value|{get}}} }}"),&format!("/Progress/{index}"));
         }
         self.add("}", "/Progress");
         self.node_references();
-        for (operation, ports) in self.operation_ports.clone() {
+        for (operation, ports) in self.operations.clone() {
             let method = ident(&operation[4..]);
             let associated = associated(&operation[4..]);
-            let kind = self
-                .nodes
-                .iter()
-                .find(|(_, node)| node["Operation"] == operation)
-                .unwrap()
-                .1["Type"]
-                .as_str()
-                .unwrap();
+            let kind = &ports.kind;
             let operation_trait = if kind == "Remote" || kind == "Local" {
                 format!(
                     "flow::{kind}Operation<Progress,Error,Input={},Output={}>",
@@ -423,7 +404,9 @@ impl<'a> Emitter<'a> {
                     self.ty(&ports.output)
                 )
             };
-            self.methods.insert(method.clone(),format!("type {associated}<'a>: {operation_trait} where Self:'a;\nfn {method}(&self)->Self::{associated}<'_>;"));
+            let path = self.nodes.iter().find_map(|(name, node)|
+                (node["Operation"] == operation).then(|| format!("/States/{}/Operation", pointer(name)))).unwrap();
+            self.method(method.clone(),format!("type {associated}<'a>: {operation_trait} where Self:'a;\nfn {method}(&self)->Self::{associated}<'_>;"), &path);
         }
         self.add("pub struct Workflow<Ops> { pub operations: Ops }\nimpl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }\n#[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {\ntype Data = Progress; type Error = Error;\nconst ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;", "/Types/Operations");
         self.add(
@@ -470,9 +453,10 @@ impl<'a> Emitter<'a> {
         self.add("}", "/States");
         self.inspection_profile()?;
         self.receive()?;
+        self.declared_references()?;
         self.add("/// Implement on the application's scoped Operations value. Every edge is statically typed.\n#[allow(non_snake_case)] pub trait Bindings {", "/Types/Operations");
         for method in self.methods.values().cloned().collect::<Vec<_>>() {
-            self.add(method, "/Types/Operations");
+            self.add(method.declaration, &method.path);
         }
         self.add("}", "/Types/Operations");
         if self.methods.is_empty() {
@@ -851,10 +835,9 @@ impl<'a> Emitter<'a> {
                 "ReactorBinding"
             };
             let method = ident(method);
-            self.methods.insert(method.clone(),format!("type {name}<'a>:flow::coordination::{bound} where Self:'a;\nfn {method}(&self)->Self::{name}<'_>;"));
+            self.method(method.clone(),format!("type {name}<'a>:flow::coordination::{bound} where Self:'a;\nfn {method}(&self)->Self::{name}<'_>;"),path);
             Ok(format!("self.operations.{method}()"))
         } else {
-            let _ = path;
             Ok(symbol(reference))
         }
     }
@@ -938,6 +921,43 @@ impl<'a> Emitter<'a> {
             }
         }
         Ok(())
+    }
+    /// Defaults can be overridden everywhere, and Coordination may have no
+    /// scheduling node yet. Their declared names/signatures still belong to
+    /// the compiled contract. This private, uncalled body has no runtime path.
+    fn declared_references(&mut self) -> Result<(), Error> {
+        if self.doc.get("Defaults").is_none() && self.doc.get("Coordination").is_none() {
+            return Ok(());
+        }
+        self.add("impl<Ops:Bindings> Workflow<Ops>{ #[allow(dead_code,unused_variables)] fn __takt_check_declared_references(&self,error:&Error){", "/Defaults");
+        if let Some(reference) = self.doc["Defaults"].as_str() {
+            let value = self.value(reference, "flow::Policy<Error>", "/Defaults")?;
+            self.add(format!("let _:flow::Policy<Error>={value};"), "/Defaults");
+        }
+        for (index, rule) in array(self.doc["Defaults"].get("Retry")).enumerate() {
+            let path = format!("/Defaults/Retry/{index}");
+            let when = self.call(rule["When"].as_str().unwrap(), &[("error", "&Error".into())], "bool", &format!("{path}/When"))?;
+            self.add(format!("let _:bool={when};"), &format!("{path}/When"));
+            let backoff = self.backoff(&rule["Backoff"], &format!("{path}/Backoff"))?;
+            self.add(format!("let _:flow::Backoff={backoff};"), &format!("{path}/Backoff"));
+        }
+        if let Some(reference) = self.doc["Coordination"]["Reactor"].as_str() {
+            let reactor = self.reactor(reference, "/Coordination/Reactor")?;
+            self.add(format!("fn coordination<T:flow::coordination::Coordination>(_:&T){{}} coordination(&{reactor});"), "/Coordination/Reactor");
+        }
+        self.add("}}", "/Defaults");
+        Ok(())
+    }
+    fn backoff(&mut self, value: &Value, path: &str) -> Result<String, Error> {
+        if let Some(reference) = value.as_str() {
+            return self.value(reference, "flow::Backoff", path);
+        }
+        let multiplier = value["Backoff"].as_u64().unwrap_or(2);
+        let retries = value["MaxRetries"].as_u64().unwrap_or(3);
+        if multiplier > u32::MAX as u64 || retries > u32::MAX as u64 {
+            return Err(failure(path, "Rust retry multiplier and count must fit u32"));
+        }
+        Ok(format!("flow::Backoff {{ interval_millis:{},multiplier:{multiplier},max_delay_millis:{},max_retries:{retries} }}", value["IntervalMillis"], value["MaxDelayMillis"]))
     }
     fn policies(&mut self) -> Result<(), Error> {
         self.add(
@@ -1092,23 +1112,7 @@ impl<'a> Emitter<'a> {
                     "bool",
                     &format!("{path}/{i}/When"),
                 )?;
-                let backoff = if let Some(reference) = rule["Backoff"].as_str() {
-                    self.value(reference, "flow::Backoff", &format!("{path}/{i}/Backoff"))?
-                } else {
-                    let b = &rule["Backoff"];
-                    let multiplier = b["Backoff"].as_u64().unwrap_or(2);
-                    let retries = b["MaxRetries"].as_u64().unwrap_or(3);
-                    if multiplier > u32::MAX as u64 || retries > u32::MAX as u64 {
-                        return Err(failure(
-                            &path,
-                            "Rust retry multiplier and count must fit u32",
-                        ));
-                    }
-                    format!(
-                        "flow::Backoff {{ interval_millis:{},multiplier:{multiplier},max_delay_millis:{},max_retries:{retries} }}",
-                        b["IntervalMillis"], b["MaxDelayMillis"]
-                    )
-                };
+                let backoff = self.backoff(&rule["Backoff"], &format!("{path}/{i}/Backoff"))?;
                 self.add(format!("if match failure {{ flow::Failure::App(error)=>{when}, flow::Failure::Unknown|flow::Failure::Timeout=>true,flow::Failure::Capacity=>false }} {{ return Some(({i},{backoff})); }}"),&format!("{path}/{i}"));
             }
             self.add("None },", &path);
@@ -1198,7 +1202,7 @@ impl<'a> Emitter<'a> {
                 &format!("impl std::future::Future<Output=flow::Reply<{output_ty},Error>>+'static"),
                 &path,
             )?;
-            self.add(format!("let future={call};Some(Box::pin(async move{{reply(flow::map_reply(future.await,|output|{{let output:{dest_ty}=output;{packed}}}));}}))}},"),&path);
+            self.add(format!("let future={call};Some(Box::pin(async move{{reply(flow::map_reply(future.await,|output|{{let output:{output_ty}=output;let output:{dest_ty}=output;{packed}}}));}}))}},"),&path);
         }
         self.add("_=>None}}", "/States");
         Ok(())

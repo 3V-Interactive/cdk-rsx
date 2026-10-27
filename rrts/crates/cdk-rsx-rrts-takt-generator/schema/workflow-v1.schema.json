@@ -74,17 +74,12 @@
       "additionalProperties": false
     },
     "Progress": {
-      "description": "Persisted variant tags and concrete Motoko payload types owned by Types.Memory. Generates typed Ports over the selected memory carrier; the compiler checks its exact variant shape.",
-      "type": "object",
-      "minProperties": 1,
-      "maxProperties": 128,
-      "propertyNames": {
-        "pattern": "^[A-Z][A-Za-z0-9_]*$",
-        "maxLength": 128
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/symbol"
-      }
+      "description": "Variant names in the version-owned Progress enum. Rust derives payload types from that enum; compilation checks its exact variant set.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/progressTag"}
     },
     "Defaults": {
       "oneOf": [
@@ -918,7 +913,9 @@
       "oneOf": [
         {
           "required": [
-            "Operation"
+            "Operation",
+            "Input",
+            "Output"
           ],
           "properties": {
             "Operation": {}
@@ -931,22 +928,6 @@
                 ],
                 "properties": {
                   "Handler": {}
-                }
-              },
-              {
-                "required": [
-                  "Input"
-                ],
-                "properties": {
-                  "Input": {}
-                }
-              },
-              {
-                "required": [
-                  "Output"
-                ],
-                "properties": {
-                  "Output": {}
                 }
               }
             ]
@@ -975,7 +956,7 @@
       ]
     },
     "effectBinding": {
-      "description": "Use exactly one prebuilt Operation, Handler, remote Call or local Dispatch. Generated forms require canonical Input/Output tags and may supply SafeUntil.",
+      "description": "Use exactly one prebuilt Operation, Handler, remote Call or local Dispatch with explicit Input/Output tags. Generated forms may supply SafeUntil.",
       "type": "object",
       "properties": {
         "Operation": {},
@@ -1020,46 +1001,7 @@
           }
         }
       ],
-      "if": {
-        "required": [
-          "Operation"
-        ],
-        "properties": {
-          "Operation": {}
-        }
-      },
-      "then": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "Input"
-              ],
-              "properties": {
-                "Input": {}
-              }
-            },
-            {
-              "required": [
-                "Output"
-              ],
-              "properties": {
-                "Output": {}
-              }
-            }
-          ]
-        }
-      },
-      "else": {
-        "required": [
-          "Input",
-          "Output"
-        ],
-        "properties": {
-          "Input": {},
-          "Output": {}
-        }
-      },
+      "required": ["Input", "Output"],
       "dependentSchemas": {
         "SafeUntil": {
           "not": {
