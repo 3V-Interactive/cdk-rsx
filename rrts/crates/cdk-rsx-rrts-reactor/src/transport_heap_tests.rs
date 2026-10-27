@@ -548,3 +548,125 @@ fn newer_reader_stays_stored_unpolled_and_survives_service_rebinding() -> Result
         Ok(())
     })
 }
+
+    fn bind_reader(actor: Actor<TestMemory>, reader_version: u32) -> Result<Harness> {
+        let reactor = actor.read(|scope, root| {
+            let children = root.children(scope, &TEST_KEY)?;
+            let runtime_ref = children.runtime.reference(scope)?.unwrap();
+            let reactor_ref = children.reactor.reference(scope)?.unwrap();
+            let canister = Memory::bind(runtime_ref, &memory::RUNTIME_KEY)
+                .view(scope).read()?.canister;
+            let settings = Memory::bind(reactor_ref, &memory::REACTOR_KEY)
+                .view(scope).read()?.settings;
+            Ok((|| -> Result<_> {
+                let runtime = Runtime::bind(scope, runtime_ref, canister, reader_version,
+                    Scheduler::new(settings.scheduler)?)?;
+                Reactor::bind(scope, reactor_ref, settings, runtime)
+            })())
+        })??;
+        Ok(Harness { actor, reactor })
+    }
+
+    #[test]
+    fn compatible_reader_restoration_promotes_exact_frames_once_and_rejects_downgrade() -> Result<()> {
+        let old = actor(1);
+        let peer = Principal::from_slice(&[2]);
+        let batch = Batch {
+            version: 1,
+            segments: vec![Segment {
+                priority: Priority::Interactive,
+                frames: (1..=2).map(|sequence| Frame {
+                    sequence,
+                    origin: Origin { caller: Principal::anonymous(), issuer: peer,
+                        operation: vec![0, 255, 7] },
+                    required_reader: sequence as u32 + 1,
+                    payload: Payload::Notify { route: "frozen.notify.v1".into(),
+                        body: vec![0, 255, sequence as u8] },
+                }).collect(),
+            }],
+        };
+        old.with(|r| {
+            r.add_peer(peer, 0)?;
+            assert_eq!(r.receive_fixture(peer, batch.clone(), 37, 0)?,
+                Acknowledgement::Accepted(vec![Prefix {
+                    priority: Priority::Interactive, accepted: 2,
+                }]));
+            assert!(r.assert_drained().is_err());
+            r.assert_reader_upgrade_ready()?;
+            assert_eq!(r.runtime.incoming_readiness(u64::MAX).priority, None);
+            assert!(!r.resume(IncomingKey { sender: peer,
+                priority: Priority::Interactive, sequence: 1 }, 90)?);
+            Ok(())
+        })?;
+        let saved_store = old.actor.store().clone();
+        drop(old);
+        let new = bind_reader(saved_store.open(&TEST_KEY)?, 2)?;
+        new.with(|r| {
+            assert_eq!(r.restore_reader(100)?, 1);
+            assert_eq!(r.restore_reader(100)?, 0);
+            let inbox = r.inbox(None, 10)?;
+            assert_eq!(inbox.entries[0].due, Some(37));
+            assert_eq!(inbox.entries[0].waiting_for_upgrade, None);
+            assert_eq!(inbox.entries[1].waiting_for_upgrade, Some(3));
+            assert_eq!(r.runtime.incoming_readiness(36).deadline, Some(37));
+            assert!(r.assert_reader_upgrade_ready().is_err());
+            let mut delivered = 0;
+            assert!(r.process_one(Priority::Interactive, 100, |context, route, body| {
+                assert_eq!(context.peer, peer);
+                assert_eq!(context.origin, batch.segments[0].frames[0].origin);
+                assert_eq!(route, "frozen.notify.v1");
+                assert_eq!(body, [0, 255, 1]);
+                delivered += 1;
+                Ok(Decision::Reply(vec![]))
+            })?);
+            assert_eq!(delivered, 1);
+            assert!(!r.process_one(Priority::Interactive, 100, |_, _, _| unreachable!())?);
+            assert_eq!(r.receive_fixture(peer, batch.clone(), 100, 0)?,
+                Acknowledgement::Accepted(vec![Prefix {
+                    priority: Priority::Interactive, accepted: 2,
+                }]));
+            assert_eq!(r.stats()?.incoming, 1);
+            assert_eq!(r.stats()?.processed, 1);
+            r.assert_reader_upgrade_ready()?;
+            Ok(())
+        })?;
+        drop(new);
+        assert!(matches!(bind_reader(saved_store.open(&TEST_KEY)?, 1),
+            Err(Error::InvalidInput("Reactor reader version cannot decrease"))));
+        let third = bind_reader(saved_store.open(&TEST_KEY)?, 3)?;
+        third.with(|r| {
+            assert_eq!(r.restore_reader(200)?, 1);
+            assert!(r.process_one(Priority::Interactive, 200, |_, _, body| {
+                assert_eq!(body, [0, 255, 2]);
+                Ok(Decision::Reply(vec![]))
+            })?);
+            assert_eq!(r.stats()?.processed, 2);
+            assert_eq!(r.stats()?.incoming, 0);
+            r.assert_drained()
+        })
+    }
+
+    #[test]
+    fn reader_upgrade_boundary_rejects_ready_blocked_and_addressed_work() -> Result<()> {
+        let h = actor(1);
+        let peer = Principal::from_slice(&[2]);
+        h.with(|r| {
+            r.add_peer(peer, 0)?;
+            r.receive_fixture(peer, Batch {
+                version: 1,
+                segments: vec![Segment { priority: Priority::Interactive,
+                    frames: vec![Frame { sequence: 1, origin: origin(&r), required_reader: 1,
+                        payload: Payload::Notify { route: "blocked".into(), body: vec![8] } }] }],
+            }, 0, 0)?;
+            assert!(r.assert_reader_upgrade_ready().is_err());
+            r.process_one(Priority::Interactive, 0, |_, _, _| Ok(Decision::Blocked))?;
+            assert_eq!(r.runtime.incoming_readiness(u64::MAX).priority, None);
+            assert!(r.assert_reader_upgrade_ready().is_err());
+            r.resume(IncomingKey { sender: peer, priority: Priority::Interactive, sequence: 1 }, 0)?;
+            r.process_one(Priority::Interactive, 0, |_, _, _| Ok(Decision::Reply(vec![])))?;
+            r.assert_reader_upgrade_ready()?;
+            r.open(peer, CompletionKind::Event)?;
+            assert!(r.assert_reader_upgrade_ready().is_err());
+            Ok(())
+        })
+    }

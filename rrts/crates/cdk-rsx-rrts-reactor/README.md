@@ -19,6 +19,21 @@ not end an outstanding physical callback. Controller shutdown and the actor's
 full-drain check precede KEEP; SDK cleanup opens a fresh Store frame after a
 real callback trap.
 
+A host can explicitly opt into a narrower reader-upgrade KEEP boundary with
+`ReactorView::assert_reader_upgrade_ready` and
+`ic::shutdown_for_reader_upgrade`. All business work must be drained separately;
+only unblocked inbox frames requiring a newer reader may remain. Outgoing frames,
+addresses, watches, subscriptions, publications and physical calls still block
+that boundary. Ordinary `assert_drained` and `ic::shutdown` remain strict.
+
+Cold restoration binds the same or a greater installed reader generation, then
+calls `ReactorView<Scope>::restore_reader(now)` once before starting the controller.
+It schedules newly supported frames using their original deadlines and saves the
+advanced reader floor. Repeating restoration adds no readiness entries. Queued
+bytes, sequence prefixes and blocked work are unchanged; downgrades reject.
+The generation asserts installed capabilities. It never converts a positional
+Wire contract or permits decoding a changed schema under an existing route.
+
 The `spec/` protocol models remain useful checks of delivery, ordering,
 subscriptions, reservations and scheduling. They do not establish Rust lifetime
 or compiled-ABI safety. Native tests and actual IC fixtures cover those separate
