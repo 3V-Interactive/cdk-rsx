@@ -20,7 +20,18 @@ pub struct Transfer {
     /// Exact normal-method parameter tuple, persisted before the first send.
     pub bytes: Vec<u8>,
 }
-impl Transfer { pub const METHOD: &'static str = "append_blocks"; }
+impl Transfer {
+    pub const METHOD: &'static str = "append_blocks";
+    /// Ordinary typed SDK endpoints accept this exact saved parameter tuple.
+    /// Construct outside a Store frame and poll under the shared physical-call
+    /// permit; the host decodes `response.wire::<AppendResponse>()` and finishes
+    /// in a new frame. Call timeout never authorizes replacing these bytes.
+    pub fn call(&self) -> cdk_rsx::call::Call<'static, '_> {
+        cdk_rsx::call::Call::bounded_wait(self.destination, Self::METHOD)
+            .with_raw_args(&self.bytes)
+            .with_response_limits(cdk_rsx_reactor::wire::ACK_LIMITS)
+    }
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TransferStatus { Idle, NeedArchive, Prepared(Transfer) }
 #[derive(Clone, Debug, PartialEq, Eq)]

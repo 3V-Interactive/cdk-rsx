@@ -275,3 +275,22 @@ fn zero_progress_full_reply_preserves_records_and_frozen_empty_capacity() {
         Ok(())
     }).unwrap();
 }
+
+#[test]
+fn saved_transfer_interoperates_with_normal_sdk_wire_arguments_and_reply() {
+    let h = Harness::new(capacity(10));
+    h.seed(5);
+    h.register(destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    let exact_bytes = transfer.bytes.clone();
+    let call = transfer.call();
+    drop(call); // The host alone owns polling/physical callback permits.
+    assert_eq!(transfer.bytes, exact_bytes);
+    let (request,): (AppendRequest,) = cdk_rsx::decode_arguments_with_limits(
+        &transfer.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
+    let response = h.actor.with(|cx, _| Ok(h.archive.view(cx).append(source(), request).unwrap())).unwrap();
+    let reply = cdk_rsx::encode_reply_with_limits(response.clone(), cdk_rsx_reactor::wire::ACK_LIMITS).unwrap();
+    let decoded: AppendResponse = cdk_rsx::wire::decode(&reply, cdk_rsx_reactor::wire::ACK_LIMITS).unwrap();
+    assert_eq!(decoded, response);
+    assert_eq!(h.finish(&transfer, decoded.unwrap()).unwrap().count, 4);
+}

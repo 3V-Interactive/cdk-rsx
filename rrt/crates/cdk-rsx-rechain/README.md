@@ -62,8 +62,12 @@ belongs to Store; these capacities do not claim a physical page quota.
 code explicitly provisions empty archives and registers their frozen capacities.
 `prepare_retention` freezes a count-based settle target; `prepare_prefix` supports
 an explicit maintenance target. `pending`/`prepare` return the exact persisted
-normal-method Wire tuple, including after reopen. Execute those bytes with the
-shared Reactor's physical permits, then call `finish` in a new Store write frame.
+normal-method Wire tuple, including after reopen. `Transfer::call` supplies them
+verbatim through `with_raw_args` to an ordinary typed SDK `append_blocks` endpoint.
+The SDK's ordinary request/reply contract is unframed Wire; Reactor's explicit
+raw method-ID framing does not apply here. Poll the call under the shared
+Reactor's physical permits, decode `AppendResponse` with `response.wire()`, then
+call `finish` in a new Store write frame.
 Only a validated acknowledgement releases the accepted local prefix. A missing,
 rejected or invalid acknowledgement leaves the same request and source blocks
 intact. Reclaimed history uses a retained queue; retirement touches the accepted
