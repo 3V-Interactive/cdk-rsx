@@ -280,8 +280,8 @@ export function buildSecurityPlan(seed = SECURITY_SEED) {
     add(`wire-${wireMutation}`, {wireMutation, allowSdkTrap: true, evidence: {malformedWireEnvelope: true}});
   for (const [key, oracle] of oracleCache) oracles.push({statementPackedSha256: key, ...oracle.receipt()});
   assert.equal(new Set([...valid, ...rejects].map(row => row.id)).size, valid.length + rejects.length);
-  const recoveryAfter = ['checkpoint-wrong-slot-13', 'untrusted-cancellation-old-transcript', 'parity-odd-nonce-y',
-    'bitmap-base-spare-bit-b20', 'length-packed-101-records', 'wire-extra-envelope-byte'];
+  const recoveryAfter = ['checkpoint-wrong-slot-13', 'untrusted-cancellation-old-transcript',
+    'bitmap-base-spare-bit-b20', 'length-packed-101-records', 'wire-truncate-envelope', 'wire-extra-envelope-byte'];
   assert.ok(recoveryAfter.every(id => rejects.some(row => row.id === id)));
   const applicationCalls = 2 * valid.length + rejects.length + recoveryAfter.length;
   assert.ok(applicationCalls >= 50 && applicationCalls <= 100, `Bounded application call count: ${applicationCalls}`);
@@ -338,8 +338,26 @@ export function validateSecurityReply(reply, row) {
 }
 
 export function isExpectedSdkTrap(terminal, measurement) {
-  return terminal?.Err?.reject_code === 5 && measurement?.summary.instructionTotalsComplete === true &&
-    measurement.trace.executions.some(row => /trap/i.test(row.outcome ?? ''));
+  const rejection = terminal?.Err, summary = measurement?.summary, rows = measurement?.trace?.executions;
+  if (!rejection || Object.hasOwn(terminal, 'Ok') || rejection.reject_code !== 'CanisterError' ||
+    rejection.error_code !== 'CanisterCalledTrap' || rejection.certified !== true ||
+    typeof rejection.reject_message !== 'string') return false;
+  // This is the exact SDK argument-admission trap, not an arbitrary crypto
+  // panic. The pinned server wraps that same message in its certified reject.
+  const trapLine = "Canister called `ic0.trap` with message: 'invalid or excessive Wire arguments'";
+  if (!/^Error from Canister [a-z0-9-]+: /.test(rejection.reject_message) ||
+    rejection.reject_message.split('\n')[0].replace(/^Error from Canister [a-z0-9-]+: /, '') !== trapLine) return false;
+  if (summary?.instructionTotalsComplete !== true || summary.memoryDetailsComplete !== true || summary.truncated !== false ||
+    summary.runtimeCostsTruncated !== false || summary.subnetRuntimeCostsTruncated !== false ||
+    summary.runtimeCostTotalsIncomplete !== false || summary.subnetRuntimeCostTotalsIncomplete !== false ||
+    summary.droppedExecutions !== '0' || summary.droppedInstructions !== '0' || summary.droppedInstructionsIncomplete !== false ||
+    summary.missingExecutionRows !== 0 || summary.cacheOrNoWasmExecution !== false || !Array.isArray(rows) || rows.length !== 1) return false;
+  const row = rows[0];
+  return row.api_type === 'update' && row.function === `canister_update ${CHECKPOINT_TRANSPORTS.packed.update}` &&
+    row.outcome === 'error' && row.attempt?.status === 'completed' && row.disposition?.state === 'discarded' &&
+    row.attempt.instructions_available === true && row.attempt.memory_details_available === true &&
+    row.attempt.slice_details_truncated === false && row.detail_truncated === false &&
+    typeof row.message === 'string' && row.message.split('\n')[0] === trapLine;
 }
 
 export async function main(argv = process.argv.slice(2)) {
@@ -405,7 +423,7 @@ export async function main(argv = process.argv.slice(2)) {
       }
       const terminal = received?.terminal ?? callError?.ingressStatus;
       const result = {label, method, canisterId: id.toText(), mode: 'update', queryCalls: 0,
-        expectation: primer ? 'excluded noop' : row.expect, excludedNoop: primer,
+        expectation: primer ? 'excluded noop' : row.expect, excludedNoop: primer, recovery: row.recovery === true,
         requestBytes: request.length, requestSha256: sha(request), responseBytes: received?.response.length ?? null,
         responseSha256: received ? sha(received.response) : null, terminal, reply: capture.value ?? null,
         pendingStatuses: received?.pendingStatuses ?? callError?.pendingStatuses ?? null,
