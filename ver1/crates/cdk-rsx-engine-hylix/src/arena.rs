@@ -1,6 +1,6 @@
 use crate::{Codec, Error, HylixValue, Result};
 use cdk_rsx_platform::memory::Memory;
-use core::cell::RefCell;
+use core::cell::{Cell, RefCell};
 
 /// A nonowning stable allocation identity. Copying or dropping it does not
 /// transfer or end ownership. The compiled owner decides when to deallocate.
@@ -151,6 +151,7 @@ pub struct Arena<M: Memory> {
     // Both decoded caches are disposable, including after a query or unwind.
     allocator: RefCell<Option<Allocator>>,
     slab_cache: RefCell<[Option<(u64, Slab)>; DESCRIPTOR_CACHE_ENTRIES]>,
+    dirty_slabs: Cell<u16>,
 }
 const MAGIC: [u8; 8] = crate::HYLIX_FORMAT;
 const ANCHOR_BYTES: u64 = 4096;
@@ -170,6 +171,9 @@ const DESCRIPTOR_BYTES: u64 = 64;
 // Direct mapping keeps decoded authority bounded without a heap allocation or
 // list walk. Every descriptor has exactly one possible cache slot.
 const DESCRIPTOR_CACHE_ENTRIES: usize = 16;
+const _: () = assert!(
+    DESCRIPTOR_CACHE_ENTRIES.is_power_of_two() && DESCRIPTOR_CACHE_ENTRIES <= u16::BITS as usize
+);
 // The high forty bits identify a permanently protected descriptor in 16-byte
 // units. Low bits never wrap: an exhausted descriptor is permanently retired.
 const COUNTER_BITS: u32 = 24;
@@ -297,6 +301,7 @@ impl<M: Memory> Arena<M> {
             working: crate::working_set::WorkingSet::new(memory, config)?,
             allocator: RefCell::new(None),
             slab_cache: RefCell::new([None; DESCRIPTOR_CACHE_ENTRIES]),
+            dirty_slabs: Cell::new(0),
         };
         arena.working.grow(PAGE_BYTES);
         let mut anchor = [0; ANCHOR_USED];
@@ -327,6 +332,7 @@ impl<M: Memory> Arena<M> {
             working: crate::working_set::WorkingSet::new(memory, config)?,
             allocator: RefCell::new(None),
             slab_cache: RefCell::new([None; DESCRIPTOR_CACHE_ENTRIES]),
+            dirty_slabs: Cell::new(0),
         };
         let mut anchor = [0; ANCHOR_USED];
         arena.working.read(0, &mut anchor)?;
@@ -492,12 +498,43 @@ impl<M: Memory> Arena<M> {
         let mut bytes = [0; DESCRIPTOR_BYTES as usize];
         self.working.read(at, &mut bytes)?;
         let slab = Slab::decode(&bytes);
-        self.slab_cache.borrow_mut()[slot] = Some((at, slab));
+        // An immutable read cannot flush dirty metadata. A colliding miss
+        // therefore reads through without replacing pending canonical state.
+        if self.dirty_slabs.get() & (1 << slot) == 0 {
+            self.slab_cache.borrow_mut()[slot] = Some((at, slab));
+        }
         Ok(slab)
     }
+    fn flush_slab(&mut self, slot: usize) {
+        let bit = 1 << slot;
+        if self.dirty_slabs.get() & bit != 0 {
+            let (at, slab) = self.slab_cache.get_mut()[slot].unwrap();
+            self.persist(at, &slab.encode());
+            self.dirty_slabs.set(self.dirty_slabs.get() & !bit);
+        }
+    }
+    fn publish_slabs(&mut self) {
+        while self.dirty_slabs.get() != 0 {
+            self.flush_slab(self.dirty_slabs.get().trailing_zeros() as usize);
+        }
+    }
     fn save_slab(&mut self, at: u64, slab: Slab) {
-        self.persist(at, &slab.encode());
-        self.slab_cache.get_mut()[Self::cache_slot(at)] = Some((at, slab));
+        let slot = Self::cache_slot(at);
+        if !self.working.active() {
+            // Raw mutation remains synchronous and leaves only clean cache.
+            self.persist(at, &slab.encode());
+            self.dirty_slabs.set(self.dirty_slabs.get() & !(1 << slot));
+        } else {
+            if !self.working.writable() {
+                self.working
+                    .abort(Error::InvalidInput("read-only Hylix working set"));
+            }
+            if self.slab_cache.get_mut()[slot].is_some_and(|(cached, _)| cached != at) {
+                self.flush_slab(slot);
+            }
+            self.dirty_slabs.set(self.dirty_slabs.get() | (1 << slot));
+        }
+        self.slab_cache.get_mut()[slot] = Some((at, slab));
     }
     fn admitted_slab(&self, block: Block) -> Result<Slab> {
         Self::address(block)?;
@@ -897,6 +934,7 @@ impl<M: Memory> Storage for Arena<M> {
         if !self.working.active() || !self.working.writable() {
             return Err(Error::InvalidInput("no writable working set"));
         }
+        self.publish_slabs();
         self.publish_allocator();
         self.working.finish()
     }
@@ -904,6 +942,7 @@ impl<M: Memory> Storage for Arena<M> {
         self.working.discard();
         *self.allocator.borrow_mut() = None;
         self.slab_cache.borrow_mut().fill(None);
+        self.dirty_slabs.set(0);
     }
     fn allocate(&mut self, len: u64) -> Result<Block> {
         if len == 0 {
@@ -1115,6 +1154,7 @@ mod allocator_tests {
     struct CountedDescriptors {
         memory: VecMemory,
         reads: std::rc::Rc<core::cell::Cell<usize>>,
+        writes: std::rc::Rc<core::cell::Cell<usize>>,
     }
     // SAFETY: each provider owns its image, and clones copy bytes independently.
     // The shared counter cannot inspect or change the image outside Memory.
@@ -1134,6 +1174,7 @@ mod allocator_tests {
             self.memory.read(at, out)
         }
         fn write(&mut self, at: u64, bytes: &[u8]) -> cdk_rsx_platform::memory::MemoryResult<()> {
+            self.writes.set(self.writes.get() + 1);
             self.memory.write(at, bytes)
         }
     }
@@ -1203,6 +1244,202 @@ mod allocator_tests {
         assert_eq!(arena.len(replacement).unwrap(), 3_000);
     }
 
+    fn buffered_descriptor<M: Memory>(arena: &Arena<M>, at: u64) -> Slab {
+        let mut bytes = [0; DESCRIPTOR_BYTES as usize];
+        arena.working.read(at, &mut bytes).unwrap();
+        Slab::decode(&bytes)
+    }
+
+    #[test]
+    fn dirty_descriptor_survives_immutable_collision_and_flushes_before_mutable_replacement() {
+        let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
+        let first = arena.allocate(8).unwrap();
+        let large: Vec<_> = (0..DESCRIPTOR_CACHE_ENTRIES)
+            .map(|_| arena.allocate(3_000).unwrap())
+            .collect();
+        let collision = *large.last().unwrap();
+        let first_at = Arena::<VecMemory>::descriptor(first);
+        let collision_at = Arena::<VecMemory>::descriptor(collision);
+        let slot = Arena::<VecMemory>::cache_slot(first_at);
+        assert_eq!(slot, Arena::<VecMemory>::cache_slot(collision_at));
+        let before = buffered_descriptor(&arena, first_at).counter;
+        arena.frame_begin(true).unwrap();
+        let added: Vec<_> = (0..32).map(|_| arena.allocate(8).unwrap()).collect();
+        assert!(
+            added
+                .iter()
+                .all(|block| Arena::<VecMemory>::descriptor(*block) == first_at)
+        );
+        assert_eq!(
+            arena.slab(first_at).unwrap().counter,
+            before + added.len() as u32
+        );
+        assert_eq!(
+            buffered_descriptor(&arena, first_at).counter,
+            before,
+            "repeated metadata changes remain decoded until eviction or finish"
+        );
+        assert_eq!(arena.len(collision).unwrap(), 3_000);
+        assert_eq!(arena.slab_cache.borrow()[slot].unwrap().0, first_at);
+        assert_ne!(
+            arena.dirty_slabs.get() & (1 << slot),
+            0,
+            "an immutable miss must not replace pending canonical metadata"
+        );
+        for block in &added {
+            assert_eq!(arena.len(*block).unwrap(), 8);
+        }
+        arena.deallocate(collision).unwrap();
+        assert_eq!(
+            buffered_descriptor(&arena, first_at).counter,
+            before + added.len() as u32,
+            "mutable replacement first publishes the dirty colliding descriptor"
+        );
+        assert_eq!(arena.slab_cache.borrow()[slot].unwrap().0, collision_at);
+        assert!(arena.len(collision).is_err());
+        for block in &added {
+            assert_eq!(arena.len(*block).unwrap(), 8);
+        }
+        arena.frame_finish().unwrap();
+        assert_eq!(
+            arena.dirty_slabs.get(),
+            0,
+            "only clean decoded metadata survives commit"
+        );
+        let arena = Arena::open(arena.into_memory(), [61; 32]).unwrap();
+        assert_eq!(arena.len(first).unwrap(), 8);
+        for block in &added {
+            assert_eq!(arena.len(*block).unwrap(), 8);
+        }
+        assert!(arena.len(collision).is_err());
+    }
+
+    #[test]
+    fn read_only_descriptor_save_aborts_before_changing_cached_metadata() {
+        let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
+        let block = arena.allocate(8).unwrap();
+        let snapshot = arena.into_memory();
+        let mut arena = Arena::open(snapshot.clone(), [61; 32]).unwrap();
+        let at = Arena::<VecMemory>::descriptor(block);
+        let original = arena.slab(at).unwrap();
+        arena.frame_begin(false).unwrap();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            arena.save_slab(
+                at,
+                Slab {
+                    live: 0,
+                    ..original
+                },
+            );
+        }));
+        assert!(result.is_err());
+        assert_eq!(arena.dirty_slabs.get(), 0);
+        assert_eq!(
+            arena.slab_cache.borrow()[Arena::<VecMemory>::cache_slot(at)]
+                .unwrap()
+                .1
+                .encode(),
+            original.encode(),
+            "read-only rejection precedes the RAM metadata mutation"
+        );
+        // Inspect only the rejection boundary, then dispose the failed image.
+        drop(arena);
+        let arena = Arena::open(snapshot, [61; 32]).unwrap();
+        assert_eq!(arena.len(block).unwrap(), 8);
+    }
+
+    #[derive(Clone, Default)]
+    struct PartialDescriptorWrite {
+        memory: VecMemory,
+        fail: std::rc::Rc<Cell<bool>>,
+        writes: std::rc::Rc<Cell<usize>>,
+    }
+    // SAFETY: images are exclusively owned and independently cloned. Shared
+    // controls can fail a write but cannot mutate image bytes outside Memory.
+    unsafe impl Memory for PartialDescriptorWrite {
+        fn len(&self) -> u64 {
+            self.memory.len()
+        }
+        fn grow_to(&mut self, len: u64) -> cdk_rsx_platform::memory::MemoryResult<()> {
+            self.memory.grow_to(len)
+        }
+        fn read(&self, at: u64, out: &mut [u8]) -> cdk_rsx_platform::memory::MemoryResult<()> {
+            self.memory.read(at, out)
+        }
+        fn write(&mut self, at: u64, bytes: &[u8]) -> cdk_rsx_platform::memory::MemoryResult<()> {
+            self.writes.set(self.writes.get() + 1);
+            if self.fail.replace(false) {
+                self.memory.write(at, &bytes[..bytes.len().min(56)])?;
+                return Err(Error::Capacity);
+            }
+            self.memory.write(at, bytes)
+        }
+    }
+
+    #[test]
+    fn partial_descriptor_finish_failure_aborts_and_host_restores_complete_snapshot() {
+        let memory = PartialDescriptorWrite::default();
+        let fail = memory.fail.clone();
+        let writes = memory.writes.clone();
+        let mut arena = Arena::format(memory, [61; 32]).unwrap();
+        let first = arena.allocate(8).unwrap();
+        arena.write(first, 0, &[53; 8]).unwrap();
+        let snapshot = arena.into_memory();
+        let mut arena = Arena::open(snapshot.clone(), [61; 32]).unwrap();
+        let before = writes.get();
+        arena.frame_begin(true).unwrap();
+        let pending = arena.allocate(8).unwrap();
+        assert_eq!(writes.get(), before);
+        assert_ne!(arena.dirty_slabs.get(), 0);
+        fail.set(true);
+        let result =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| arena.frame_finish()));
+        assert!(
+            result.is_err(),
+            "a partial metadata flush must not return into a committable frame"
+        );
+        assert_eq!(writes.get(), before + 1);
+        drop(arena);
+        fail.set(false);
+        let arena = Arena::open(snapshot, [61; 32]).unwrap();
+        assert_eq!(arena.len(first).unwrap(), 8);
+        assert!(arena.len(pending).is_err());
+        let mut bytes = [0; 8];
+        arena.read(first, 0, &mut bytes).unwrap();
+        assert_eq!(bytes, [53; 8]);
+    }
+
+    #[test]
+    fn discard_and_drop_never_flush_pending_decoded_descriptors() {
+        let memory = CountedDescriptors::default();
+        let writes = memory.writes.clone();
+        let mut arena = Arena::format(memory, [61; 32]).unwrap();
+        let committed = arena.allocate(8).unwrap();
+        let snapshot = arena.into_memory();
+        for discard in [false, true] {
+            let mut arena = Arena::open(snapshot.clone(), [61; 32]).unwrap();
+            let before = writes.get();
+            arena.frame_begin(true).unwrap();
+            let pending = arena.allocate(8).unwrap();
+            assert_ne!(arena.dirty_slabs.get(), 0);
+            if discard {
+                arena.frame_discard();
+                assert_eq!(arena.dirty_slabs.get(), 0);
+                assert!(arena.slab_cache.borrow().iter().all(Option::is_none));
+                assert!(arena.len(pending).is_err());
+                assert_eq!(arena.len(committed).unwrap(), 8);
+            }
+            drop(arena);
+            assert_eq!(
+                writes.get(),
+                before,
+                "teardown cannot publish abandoned metadata or payload"
+            );
+        }
+        let arena = Arena::open(snapshot, [61; 32]).unwrap();
+        assert_eq!(arena.len(committed).unwrap(), 8);
+    }
+
     #[test]
     fn descriptor_cache_is_disposable_and_tracks_unscoped_reassignment() {
         let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
@@ -1238,6 +1475,7 @@ mod allocator_tests {
         let mut slab = arena.slab(old_at).unwrap();
         slab.counter = COUNTER_MAX - 1;
         arena.save_slab(old_at, slab);
+        arena.frame_begin(true).unwrap();
         let last = arena.allocate(8).unwrap();
         assert_eq!(last.generation & COUNTER_MAX as u64, COUNTER_MAX as u64);
         assert_eq!(Arena::<VecMemory>::descriptor(last), old_at);
@@ -1266,6 +1504,8 @@ mod allocator_tests {
         assert!(arena.len(last).is_err());
         assert!(arena.deallocate(last).is_err());
         assert_eq!(arena.len(pinned).unwrap(), 8);
+        arena.frame_finish().unwrap();
+        assert_eq!(arena.dirty_slabs.get(), 0);
         let mut arena = Arena::open(arena.into_memory(), [61; 32]).unwrap();
         assert!(arena.read(last, 0, &mut [0; 1]).is_err());
         arena.deallocate(new).unwrap();
