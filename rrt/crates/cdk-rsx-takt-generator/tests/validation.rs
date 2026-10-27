@@ -91,10 +91,12 @@ fn target_bindings_reject_unused_ports() {
 
 #[test]
 fn payload_bounds_reject_scoped_operation_callbacks_at_build_time() {
+    let bindings = serde_json::from_str(include_str!("fixtures/remote-bindings.json")).unwrap();
     for field in ["DataBytes", "ErrorBytes"] {
         let mut document = parse(include_str!("fixtures/policy.takt.json")).unwrap();
         document["Storage"][field] = json!("ops.size");
-        let error = check(&document.to_string()).unwrap_err();
+        assert!(check(&document.to_string()).is_ok(), "the graph is language-neutral");
+        let error = cdk_rsx_takt_generator::generate(&document.to_string(), &bindings).unwrap_err();
         assert!(error.0.iter().any(|diagnostic|
             diagnostic.path == format!("/Storage/{field}")
                 && diagnostic.message.contains("pure module functions")), "{error}");

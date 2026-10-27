@@ -44,6 +44,16 @@ Generation also emits a compiler witness that the JSON Types.Memory marker is
 the exact workflow carrier for its Data/Error. A negative compiler fixture names
 a valid but different memory marker. This adds no runtime memory/schema check.
 
+The generator follow-up uses the evolution lane's cold migration API. Each
+definition exposes `nodes::<State><Ops>()` references carrying the exact input
+port, numeric ID and function-free shape. Parallel branch membership, including
+nested work, is computed during generation from the validated graph. Normal
+execution performs no new traversal. Arbitrary source names receive distinct
+Rust names; numeric fallback names are reserved to prevent collisions.
+Generated inspection profiles carry the same definition signature as executable
+wiring, so the inspector can refuse a graph projection for mismatched saved
+state. These follow-up outputs require the evolution module before compiling.
+
 ## Root-owned validation
 
 Build generator binaries first, then regenerate complete fixtures through their

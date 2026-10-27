@@ -232,7 +232,7 @@ impl Emitter<'_> {
             ),
             "/Inspection",
         );
-        self.add("pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;", "/Inspection");
+        self.add(format!("{}const SIGNATURE:Option<[u8;32]>=Some({:?});", "pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;", definition_signature(self.doc, self.bindings)), "/Inspection");
         let snapshot = "&flow::Snapshot<Progress,Error>".to_owned();
         let authorize = self.call(
             profile["Authorize"].as_str().unwrap(),

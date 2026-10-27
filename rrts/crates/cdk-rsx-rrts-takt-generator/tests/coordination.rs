@@ -122,6 +122,9 @@ mod operations {
 #[test]
 fn generated_child_uses_real_successor_visit_and_authenticates_event() {
     let w = generated::Workflow::new(operations::Operations);
+    assert_eq!(w.policy(0).safety, flow::Safety::Idempotent);
+    assert_eq!(generated::nodes::Schedule::<operations::Operations>().shape(), flow::migration::Shape::Local);
+    assert_eq!(generated::nodes::Await::<operations::Operations>().shape(), flow::migration::Shape::Await);
     let context = flow::Context {
         key: flow::Key::default(),
         attempt: 1,
