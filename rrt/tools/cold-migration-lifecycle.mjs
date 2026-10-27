@@ -30,6 +30,7 @@ const session=await createSession({stateDirectory:join(source,'rrt/tmp/pocketic-
 const pass=name=>{checks.push(name);console.log(name)};
 const actor=(id,artifact)=>createWireActor({pic,canisterId:id,interface:artifact.iface});
 const workflow=async(app,id)=>(await app.workflow(id))?.some;
+const contracts=async app=>Object.fromEntries(Object.entries(await app.contracts()).map(([name,bytes])=>[name,Array.from(bytes)]));
 async function until(name,test) {
   for(let round=0;round<200;round++) {if(await test()) return; await pic.tick()}
   throw new Error(`did not settle: ${name}`);
@@ -43,6 +44,11 @@ try {
   const id=await pic.createCanister({cycles:100_000_000_000_000n});
   await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:encodeWireInit(artifacts.v1.iface,[])});
   let app=actor(id,artifacts.v1);
+  const sourceContracts=snapshots.sourceContracts=await contracts(app);
+  assert.deepEqual(sourceContracts.root,sourceContracts.previous_root);
+  assert.deepEqual(sourceContracts.definition,sourceContracts.previous_definition);
+  assert.deepEqual(sourceContracts.catalog,sourceContracts.previous_catalog);
+  for(const digest of Object.values(sourceContracts)) assert.equal(digest.length,32);
   assert.deepEqual(await app.state(),{revision:1,carrier_bits:64,pending:0,logical:0,physical:0,callback_units:0,permits:0});
   const terminal=await app.launch(0n);
   await until('source terminal result',async()=>(await workflow(app,terminal))?.result?.some==='0');
@@ -59,6 +65,13 @@ try {
   pass('old image retains an absolute twenty-day local wait with no tasks, effects or trace recording');
   await keep(id,artifacts.v2); app=actor(id,artifacts.v2);
   const state=await app.state(), after=snapshots.targetWaiting=await workflow(app,pending);
+  const targetContracts=snapshots.targetContracts=await contracts(app);
+  assert.deepEqual(targetContracts.previous_root,sourceContracts.root);
+  assert.deepEqual(targetContracts.previous_definition,sourceContracts.definition);
+  assert.deepEqual(targetContracts.previous_catalog,sourceContracts.catalog);
+  assert.notDeepEqual(targetContracts.root,sourceContracts.root);
+  assert.notDeepEqual(targetContracts.definition,sourceContracts.definition);
+  assert.notDeepEqual(targetContracts.catalog,sourceContracts.catalog);
   assert.deepEqual(state,{revision:2,carrier_bits:128,pending:1,logical:0,physical:0,callback_units:0,permits:0});
   assert.equal(after.version,2); assert.equal(after.step.some,10);
   assert.equal(after.input,String(wake+7n)); assert.equal(after.wake.some,wake);
@@ -68,8 +81,9 @@ try {
   const afterTerminal=snapshots.targetTerminal=await workflow(app,terminal);
   assert.equal(afterTerminal.result.some,'7'); assert.equal(afterTerminal.version,beforeTerminal.version);
   assert.deepEqual(afterTerminal.finished,beforeTerminal.finished); assert.deepEqual(afterTerminal.expires,beforeTerminal.expires);
-  pass('declared predecessor catalog admits u64 to u128 owner conversion before binding graph version two');
+  pass('frozen source-only predecessor catalog admits an unpredeclared u128 target before binding graph version two');
   await keep(id,artifacts.v2); app=actor(id,artifacts.v2);
+  assert.deepEqual(await contracts(app),targetContracts);
   assert.deepEqual(await workflow(app,pending),after); assert.deepEqual(await workflow(app,terminal),afterTerminal);
   pass('same-target KEEP reopens the converted owner without repeating conversion or changing the deadline');
   await assert.rejects(()=>keep(id,artifacts.v1), error=>{
@@ -77,6 +91,7 @@ try {
     return /root catalog rejected|Canister trapped: unreachable[\s\S]*CanisterTrapped/.test(String(error));
   });
   assert.deepEqual(await app.state(),state); assert.deepEqual(await workflow(app,pending),after);
+  assert.deepEqual(await contracts(app),targetContracts);
   pass('old image rejects an undeclared target catalog and IC rollback preserves the migrated state');
   const remaining=wake-await app.now();
   await pic.advanceTime(Number((remaining-1_000_000n)/1_000_000n)); await pic.tick();

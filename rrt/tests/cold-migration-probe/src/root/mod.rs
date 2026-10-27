@@ -1,46 +1,24 @@
 //! Declarative root catalogs and one owner-delegated predecessor transition.
 #[cfg_attr(not(feature = "revision2"), cdk_rsx::root(
     state = App, init = initialize, restore = restore, check = check_upgrade,
-    shutdown = shutdown, error = cdk_rsx_common::Error,
-    policies = [crate::flows::v1::CONTRACT, crate::flows::v2::CONTRACT, HOST_CONTRACT]
+    shutdown = shutdown, error = cdk_rsx_common::Error
 ))]
 #[cfg_attr(feature = "revision2", cdk_rsx::root(
     state = App, init = initialize, restore = restore, check = check_upgrade,
     shutdown = shutdown, error = cdk_rsx_common::Error,
-    previous = [crate::root::memory::v1::Memory],
-    policies = [crate::flows::v1::CONTRACT, crate::flows::v2::CONTRACT, HOST_CONTRACT]
+    previous = [crate::root::memory::v1::Memory]
 ))]
 pub mod memory;
-use crate::{State, WorkflowState, flows};
+use crate::configuration::v1 as Configuration;
+use crate::{Contracts, State, WorkflowState, flows};
 use cdk_rsx::Principal;
 use cdk_rsx_common::{Error, Result};
 use cdk_rsx_store::{Access, Actor, ModuleMemory, ReadScope, Scope, Store};
 use memory::current as Mem;
 use std::rc::Rc;
 
-const HOST_CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
-    "cold-migration/host/v1",
-    &[
-        include_str!("mod.rs"),
-        include_str!("../lib.rs"),
-        include_str!("../flows/mod.rs"),
-        include_str!("../evolution.rs"),
-    ],
-);
-pub const NAMESPACE: u64 = 41;
-pub fn workflow_settings() -> cdk_rsx_takt::Settings {
-    cdk_rsx_takt::Settings {
-        max_pending: 8,
-        max_concurrent: 1,
-        max_nodes: 4,
-        max_results: 8,
-        result_retention_nanos: 30 * 86_400_000_000_000,
-        ..Default::default()
-    }
-}
-fn reactor_settings() -> cdk_rsx_reactor::Settings {
-    Default::default()
-}
+use crate::configuration::v1::reactor_settings;
+pub use crate::configuration::v1::{NAMESPACE, workflow_settings};
 fn memory_error(error: Error) -> cdk_rsx_store::Error {
     match error {
         Error::Memory(error) => error,
@@ -68,8 +46,12 @@ fn initialize((): ()) -> Result<()> {
         let children = root.reference().children(scope, &Mem::KEY)?;
         children.reactor_runtime.attach(
             scope,
-            cdk_rsx_reactor::new_runtime_memory(scope, crate::self_id(), 1)
-                .map_err(memory_error)?,
+            cdk_rsx_reactor::new_runtime_memory(
+                scope,
+                crate::self_id(),
+                Configuration::READER_VERSION,
+            )
+            .map_err(memory_error)?,
         )?;
         children.reactor.attach(
             scope,
@@ -163,7 +145,7 @@ fn bind(actor: Actor<Mem::Memory>) -> Result<App> {
                 scope,
                 reactor_runtime,
                 crate::self_id(),
-                1,
+                Configuration::READER_VERSION,
                 scheduler.clone(),
             )?;
             let reactor = cdk_rsx_reactor::Reactor::bind(
@@ -175,15 +157,7 @@ fn bind(actor: Actor<Mem::Memory>) -> Result<App> {
             Ok((runtime, reactor))
         })())
     })??;
-    let takt = cdk_rsx_takt::Runtime::bind(
-        takt,
-        cdk_rsx_takt::RuntimeSettings {
-            max_pending: 8,
-            max_concurrent: 1,
-            max_physical: 1,
-        },
-        scheduler,
-    )?;
+    let takt = cdk_rsx_takt::Runtime::bind(takt, Configuration::runtime_settings(), scheduler)?;
     let engine = Rc::new(cdk_rsx_takt::Engine::bind(
         workflow,
         NAMESPACE,
@@ -230,6 +204,19 @@ impl AppView<'_, ReadScope<'_>> {
     }
 }
 impl<A: Access> AppView<'_, A> {
+    pub fn contracts(&self) -> Contracts {
+        const PREVIOUS: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<memory::v1::Memory>();
+        Contracts {
+            root: Mem::Memory::CONTRACT.to_vec(),
+            previous_root: memory::v1::Memory::CONTRACT.to_vec(),
+            definition: <flows::Current as cdk_rsx_takt::Definition>::LOCAL_UPGRADE_SOURCE
+                .unwrap()
+                .to_vec(),
+            previous_definition: crate::flows::v1::CONTRACT.to_vec(),
+            catalog: __cdk_rsx_catalog_digest().to_vec(),
+            previous_catalog: PREVIOUS.digest(__CDK_RSX_POLICIES).to_vec(),
+        }
+    }
     pub fn state(&self) -> Result<State> {
         let bindings = &self.service.bindings;
         let stats = bindings.takt.view(self.access()).stats()?;

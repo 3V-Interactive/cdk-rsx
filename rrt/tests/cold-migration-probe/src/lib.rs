@@ -1,6 +1,8 @@
 //! Two-image qualification fixture for an admitted cold local definition change.
 #![feature(arbitrary_self_types_pointers)]
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code, unused_imports))]
+mod configuration;
+#[cfg(feature = "revision2")]
 mod evolution;
 mod flows;
 pub mod root;
@@ -15,6 +17,19 @@ pub(crate) fn self_id() -> Principal {
     {
         Principal::from_slice(&[1])
     }
+}
+#[derive(Debug, Serialize, Deserialize, cdk_rsx::WireType)]
+pub struct Contracts {
+    pub root: Vec<u8>,
+    pub previous_root: Vec<u8>,
+    pub definition: Vec<u8>,
+    pub previous_definition: Vec<u8>,
+    pub catalog: Vec<u8>,
+    pub previous_catalog: Vec<u8>,
+}
+#[query]
+fn contracts() -> Contracts {
+    root::read(|view| Ok(view.contracts()))
 }
 #[derive(Debug, Serialize, Deserialize, cdk_rsx::WireType)]
 pub struct State {

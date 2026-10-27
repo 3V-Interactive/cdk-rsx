@@ -8,5 +8,8 @@ cdk_rsx_store::module_children! {
         pub(in crate::root) workflow: ChildSlot<cdk_rsx_takt::memory::v1::Workflow<u128, u32>>,
     }
 }
-#[cdk_rsx_store::memory(owner = crate::root, data = (), children = Children)]
+#[cdk_rsx_store::memory(
+    owner = crate::root, data = (), children = Children,
+    dependencies = [crate::flows::v2::CONTRACT]
+)]
 pub struct Memory;

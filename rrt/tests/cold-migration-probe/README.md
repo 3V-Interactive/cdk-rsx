@@ -16,8 +16,20 @@ The graph contains only an absolute timed wait followed by success. Conversion
 adds seven to its stored data, while the entered wait retains its original
 absolute deadline. The target success doubles that data, making target execution
 observable. Terminal results convert separately and retain their original finish
-and expiry times. The root policies include both frozen definitions and complete
-host/conversion source bytes, identically in both images.
+and expiry times.
+
+Each frozen root owns only its version's definition interpretation through a
+memory `dependencies` contract. Graph one pins its complete source, input mapping
+and frozen configuration. The runtime actually reads that configuration, including
+namespace, payload bounds, reader version and scheduler limits. Root V2 pins graph
+two; its declared predecessor remains the exact Root V1 and graph-one contracts.
+Shared root policies contain only the SDK's automatic runtime/Collections/Wire
+policies. V1 does not compile graph two, root V2 or the converter, and its catalog
+hashes none of their sources. The target does not need to be known by the old image.
+
+The `contracts` query exposes current and frozen-source module, definition and
+complete catalog digests. The runner compares the actual old image's catalog with
+the new image's compiled predecessor and checks that the target digests differ.
 
 Build with the canonical SDK builder from this source root, using one leased
 Cargo target and fresh output directories. The root execution owner must update
@@ -39,7 +51,8 @@ node rrt/tools/cold-migration-lifecycle.mjs \
 ```
 
 The runner checks a twenty-day wait upgraded after five days, changed carrier and
-graph identity, preserved node/visit identity, terminal conversion/expiry, a second
+graph identity, exact frozen predecessor digests, preserved node/visit identity,
+terminal conversion/expiry, a second
 same-target KEEP, undeclared downgrade rejection/rollback, original timer resume
 and fresh target admission. It records exact verified artifacts and its owned IC
 instance. Passing this fixture would qualify this cold local boundary only;
