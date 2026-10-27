@@ -731,3 +731,42 @@ fn service_binding_does_not_pin_detached_history_module() {
         })
         .unwrap();
 }
+
+#[test]
+fn startup_configuration_can_raise_capacity_and_add_a_chain_without_rewriting_history() {
+    let chain = runtime(Limits { max_local_records: 1, ..Default::default() });
+    chain.dispatch::<Business, _>(&Action(3), &(), 0, |_, _| Ok(())).unwrap().unwrap();
+    let tip = chain.stats(0).unwrap().unwrap().phash;
+    let configs = [
+        ChainConfig::of::<Business>("renamed", "updated admission", Limits { max_local_records: 8, ..Default::default() }),
+        ChainConfig { id: 4, name: "new", description: "new chain", limits: Limits::default() },
+    ];
+    let store = chain.actor.store().clone();
+    drop(chain);
+    let actor = store.open(&ROOT_KEY).unwrap();
+    actor.with(|cx, root| {
+        let module = root.children(cx, &ROOT_KEY)?.history.reference(cx)?.unwrap();
+        memory::configure(cx, module, &configs).unwrap();
+        let runtime = Runtime::bind(cx, module, &configs).unwrap();
+        assert_eq!(runtime.view(cx).stats(0).unwrap().unwrap().phash, tip);
+        assert_eq!(runtime.view(cx).stats(4).unwrap().unwrap().next_index, 0);
+        assert_eq!(runtime.view(cx).dispatch::<Business, _>(&Action(4), &(), 1, |_, _| Ok(())).unwrap(), Ok(1));
+        let blocks = runtime.view(cx).get_blocks(0, &[TransactionRange { start: 0, length: 2 }]).unwrap().unwrap();
+        assert_eq!(blocks.blocks[1].block.phash, tip);
+        Ok(())
+    }).unwrap();
+}
+
+#[test]
+fn configuration_rejections_precede_all_mutation_and_keep_permanent_recording_contract() {
+    let chain = runtime(Limits::default());
+    chain.dispatch::<Business, _>(&Action(1), &(), 0, |_, _| Ok(())).unwrap().unwrap();
+    chain.actor.with(|cx, root| {
+        let module = root.children(cx, &ROOT_KEY)?.history.reference(cx)?.unwrap();
+        let invalid = [ChainConfig::of::<Business>("changed", "changed", Limits { record: false, ..Default::default() })];
+        assert!(memory::configure(cx, module, &invalid).is_err());
+        assert!(memory::configure(cx, module, &[]).is_err());
+        assert!(Runtime::bind(cx, module, &configs(Limits::default())).is_ok());
+        Ok(())
+    }).unwrap();
+}

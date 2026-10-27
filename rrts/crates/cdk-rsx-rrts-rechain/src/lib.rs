@@ -3,6 +3,7 @@ use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     hylix::binding::{Memory as Binding, MemoryView},
 };
+pub mod archive;
 pub mod block;
 pub mod certification;
 pub mod cleanup;
@@ -179,7 +180,7 @@ impl<A: Access> View<'_, A> {
             .ok_or(Error::Corrupt("missing Rechain chain"))?;
         Ok(Some(Stats {
             chain: id,
-            first_index: 0,
+            first_index: state.first,
             next_index: state.next,
             local_records: state.history.len() as u64,
             local_bytes: state.local_bytes,
@@ -214,11 +215,11 @@ impl<A: Access> View<'_, A> {
         let mut bytes = 512u64;
         'requests: for request in requests {
             let end = request.start.saturating_add(request.length).min(next);
-            for index in request.start..end {
+            for index in request.start.max(state.first)..end {
                 if blocks.len() == 1000 {
                     break 'requests;
                 }
-                let Some(saved) = state.history.get(index as usize) else {
+                let Some(saved) = state.history.get((index - state.first) as usize) else {
                     break;
                 };
                 let cost = saved.payload.len() as u64
@@ -246,6 +247,30 @@ impl<A: Access> View<'_, A> {
     }
 }
 impl View<'_, Scope<'_>> {
+    // Only the archive coordinator can release a retained prefix after a
+    // source/chain/range/hash-bound acknowledgement. The business tip and next
+    // counter are permanent and do not change when local storage is reclaimed.
+    pub(crate) fn release_archived_prefix(&self, id: u8, start: u64, count: u64,
+        hash: Option<block::Hash>) -> Result<()> {
+        let mut saved = self.state.write()?;
+        let mut state = saved.chains.get_mut(&id).ok_or(Error::Corrupt("missing Rechain chain"))?;
+        if state.first != start || count > state.history.len() as u64 {
+            return Err(Error::Corrupt("archive prefix changed during transfer"));
+        }
+        if count > 0 {
+            let tail = state.history.get(count as usize - 1).expect("checked archive prefix");
+            let block = block::Block { payload: tail.payload.as_slice().to_vec(), phash: tail.phash.get() };
+            if hash != Some(block.hash()) { return Err(Error::Corrupt("archive prefix hash differs")); }
+        }
+        for _ in 0..count {
+            let block = state.history.pop_front().expect("checked archive prefix");
+            state.local_bytes -= block.payload.len() as u64;
+            cdk_rsx_common::hylix::retire(block);
+        }
+        state.first += count;
+        Ok(())
+    }
+
     pub fn dispatch<C: Chain, R: Commit<C::Action>>(
         &self,
         action: &C::Action,

@@ -43,6 +43,7 @@ pub struct ChainState {
     pub(crate) description: String,
     pub(crate) limits: SavedLimits,
     pub(crate) history: Queue<StoredBlock>,
+    pub(crate) first: u64,
     pub(crate) next: u64,
     pub(crate) phash: ParentHash,
     pub(crate) local_bytes: u64,
