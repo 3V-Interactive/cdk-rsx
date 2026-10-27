@@ -16,11 +16,11 @@
     "Memory": "B.Memory",
     "Operations": "P.Operations"
   },
-  "Progress": {
-    "Input": "B.Input",
-    "Stage": "B.Stage",
-    "Finished": "B.Finished"
-  },
+  "Progress": [
+    "Input",
+    "Stage",
+    "Finished"
+  ],
   "Defaults": {
     "TimeoutMillis": 10000,
     "CallTimeoutMillis": 10000
@@ -34,7 +34,9 @@
     "N001": {
       "Type": "Transform",
       "Operation": "ops.finish",
-      "Next": "N000"
+      "Next": "N000",
+      "Input": "Stage",
+      "Output": "Finished"
     },
     "N002": {
       "Type": "Local",
@@ -49,7 +51,9 @@
     "N003": {
       "Type": "Transform",
       "Operation": "ops.add5",
-      "Next": "N002"
+      "Next": "N002",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N004": {
       "Type": "Remote",
@@ -102,17 +106,23 @@
     "N007": {
       "Type": "Transform",
       "Operation": "ops.decrement",
-      "Next": "N006"
+      "Next": "N006",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N008": {
       "Type": "Transform",
       "Operation": "ops.loop1",
-      "Next": "N006"
+      "Next": "N006",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N009": {
       "Type": "Transform",
       "Operation": "ops.add2",
-      "Next": "N008"
+      "Next": "N008",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N010": {
       "Type": "Succeed",
@@ -131,7 +141,9 @@
     "N012": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N011"
+      "Next": "N011",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N013": {
       "Type": "Succeed",
@@ -146,7 +158,9 @@
     "N015": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N014"
+      "Next": "N014",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N016": {
       "Type": "Succeed",
@@ -173,17 +187,23 @@
     "N019": {
       "Type": "Transform",
       "Operation": "ops.decrement",
-      "Next": "N018"
+      "Next": "N018",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N020": {
       "Type": "Transform",
       "Operation": "ops.loop1",
-      "Next": "N018"
+      "Next": "N018",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N021": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N020"
+      "Next": "N020",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N022": {
       "Type": "Succeed",
@@ -206,7 +226,9 @@
     "N025": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N024"
+      "Next": "N024",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N026": {
       "Type": "Parallel",
@@ -223,7 +245,9 @@
     "N027": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N026"
+      "Next": "N026",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N028": {
       "Type": "Parallel",
@@ -245,7 +269,9 @@
     "N029": {
       "Type": "Transform",
       "Operation": "ops.mark",
-      "Next": "N028"
+      "Next": "N028",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N030": {
       "Type": "Parallel",
@@ -296,12 +322,16 @@
     "N033": {
       "Type": "Transform",
       "Operation": "ops.decrement",
-      "Next": "N032"
+      "Next": "N032",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N034": {
       "Type": "Transform",
       "Operation": "ops.loop1",
-      "Next": "N032"
+      "Next": "N032",
+      "Input": "Stage",
+      "Output": "Stage"
     },
     "N035": {
       "Type": "Local",
@@ -378,5 +408,6 @@
         }
       ]
     }
-  }
+  },
+  "$schema": "../../../schema/workflow-v1.schema.json"
 }

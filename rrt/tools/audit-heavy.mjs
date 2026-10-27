@@ -74,7 +74,7 @@ if(heap){
  assert.deepEqual(manifest.canonicalBuild.profile,{lto:'thin',codegen_units:1,opt_level:3,panic:'abort'});
  assert.equal(manifest.canonicalBuild.runtime,'typed-root');assert.equal(manifest.canonicalBuild.cargo_fingerprint,'content');
 }
-const graphHashes={
+const heapGraphHashes={
   "rrt/bench/fourcans/src/workflows/child/child.takt.json": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
   "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
   "rrt/bench/fourcans/src/workflows/local/local.takt.json": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
@@ -83,6 +83,25 @@ const graphHashes={
   "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
   "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7"
 };
+const nyxusGraphHashes={
+  "rrt/bench/fourcans/src/workflows/child/child.takt.json": "03d787c6b1330ca8caab972812b34f8e693ed72d5c8e2f80694e8680effd84e2",
+  "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "3f67a750871e23d9386653a79195b1854a0aa6ecce4767f2cade4829b62bdd0a",
+  "rrt/bench/fourcans/src/workflows/local/local.takt.json": "f21a00fce632ddba898ee7c36be97f008a6d31e52b8f1b016e792317f6e54474",
+  "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json": "62e772b4c47674a20ff71ecfba8ab643b56d8cf47bc0b65ccae2600f108250ca",
+  "rrt/bench/fourcans/src/workflows/relay/relay.takt.json": "222c636ddc7e5d5c244f25ea5215ef49b693736eafcba264fad18dabf4368229",
+  "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "504ca34aca7c532a489c306e5a9d0d39d37b4cbb4a49824a3cd86efa4052a07e",
+  "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "8617737e1c24bb33475f89370efd9a75fd860715df053d2ee3a3a5fae3ac139d"
+};
+const hylixGraphHashes={
+  "rrt/bench/fourcans/src/workflows/child/child.takt.json": "4009fc02b606fac3ab16fa8b197bea7df416f24c1ff0eb0770362c51fef97380",
+  "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "81bb0bb2d55aa7135b33d75d160537676275845b20d4afdd5335e876976338df",
+  "rrt/bench/fourcans/src/workflows/local/local.takt.json": "f99bba54c00889dc640be2f0e47ef9f9ccd06b64263220a70a362a0c0fb6e5d8",
+  "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json": "ddbf7c52f90db49b45466861fa6319d392db8bbe9a99f96863584b05d1d92c09",
+  "rrt/bench/fourcans/src/workflows/relay/relay.takt.json": "75e02dc2931530d72f36e3f21b76186e724143de1ce68a86ff79e611034b26d1",
+  "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "41c50b5e226d0386853e178f7cc96fc6156bf7e71ce0fdb47c93b321c472497c",
+  "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "13bd0405c886ebb1c13b6a849e111cea86b195047ff869ad756e83863ae751ff"
+};
+const graphHashes=heap?heapGraphHashes:(graphFamily==='rrts'?hylixGraphHashes:nyxusGraphHashes);
 for(const [nativePath,hash] of Object.entries(graphHashes)){
  const path=nativePath.replace(/^rrt\//,`${graphFamily}/`);
  const row=sourceRows.find(row=>row.path===join(graphSourceRoot,path));assert.ok(row,`missing workload graph: ${path}`);assert.equal(row.sha256,hash,path);
@@ -235,7 +254,7 @@ console.log(JSON.stringify({status:'PASS',source_commit:manifest.commit??launch.
  artifact_output_verification:omittedExecutables.length?'metadata-only; executable bytes omitted from archive':'all output bytes',
  omitted_executables:omittedExecutables,
  artifact_sha256:wasmSha256,block_hash_contract:blockHashContract,source_closure_sha256:sha(JSON.stringify(sourceRows)),result_sha256:sha(resultBytes),loader_sha256:recordedLoader.sha256,
- build_input_files:sourceRows.length,byte_identical_workflow_graphs:Object.keys(graphHashes).length,
+ build_input_files:sourceRows.length,pinned_workflow_graphs:Object.keys(graphHashes).length,
  exact_work:expectedWork,checked_trace_rows:seen.size,primary:totals.primary,complete:totals.completed,tail,functions,
  primary_rounds:run.rounds,tail_rounds:run.maintenanceTail.rounds,complete_rounds:run.completedWithMaintenance.rounds,
  primary_millis:run.simulatedMillis,primary_wall_millis:run.wallMillis,process_host_seconds:receipt.process_host_seconds,

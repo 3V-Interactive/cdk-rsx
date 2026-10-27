@@ -146,3 +146,45 @@ fn handwritten_rust_and_missing_maps_preserve_original_diagnostics() {
         "original rustc diagnostic\n"
     );
 }
+
+#[test]
+fn cargo_relative_spans_use_the_packages_manifest_directory() {
+    let directory = Directory::new();
+    let wrapper = directory.0.join("wrapper");
+    let package = directory.0.join("package");
+    fs::create_dir(&wrapper).unwrap();
+    fs::create_dir_all(package.join("src")).unwrap();
+    let document = package.join("relative.takt.json");
+    let output = package.join("src/generated.rs");
+    let source = r#"{"Types":{"Operations":"O.Missing"}}"#;
+    fs::write(&document, source).unwrap();
+    cdk_rsx_takt_generator::write_generated(
+        &output,
+        &Generated {
+            code: "use O::Missing;\n".into(),
+            source_map: vec![SourceLine {
+                line: 1,
+                path: "/Types/Operations".into(),
+            }],
+        },
+    )
+    .unwrap();
+    diagnostics::write_source(&output, &document, source).unwrap();
+    let mut event = json!({
+        "reason": "compiler-message",
+        "package_id": "path+file:///package#0.1.0",
+        "manifest_path": package.join("Cargo.toml"),
+        "target": {"kind": ["lib"], "src_path": package.join("src/lib.rs")},
+        "message": {
+            "level": "error", "message": "unresolved import", "code": {"code": "E0432"},
+            "spans": [{"file_name": "src/generated.rs", "line_start": 1, "is_primary": true}],
+            "rendered": "original rustc diagnostic\n"
+        }
+    });
+    assert!(!diagnostics::format_rustc(&event["message"], &wrapper).contains("/Types/Operations"));
+    assert!(diagnostics::format_cargo_message(&event, &wrapper).contains("/Types/Operations"));
+    event["manifest_path"] = json!("../package/Cargo.toml");
+    assert!(diagnostics::format_cargo_message(&event, &wrapper).contains("/Types/Operations"));
+    event.as_object_mut().unwrap().remove("manifest_path");
+    assert!(diagnostics::format_cargo_message(&event, &package).contains("/Types/Operations"));
+}

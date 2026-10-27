@@ -409,7 +409,18 @@ dependencies = [
  "cdk-rsx-memory-abi",
  "cdk-rsx-reactor",
  "cdk-rsx-store",
+ "cdk-rsx-takt-derive",
  "serde",
+]
+
+[[package]]
+name = "cdk-rsx-takt-derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+ "trybuild",
 ]
 
 [[package]]

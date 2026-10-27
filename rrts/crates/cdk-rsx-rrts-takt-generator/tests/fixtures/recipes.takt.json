@@ -5,7 +5,7 @@
     "Version": 1
   },
   "Modules": {
-    "M": "./memory/lib",
+    "M": "./memory/v1",
     "R": "./Rules",
     "O": "./Operations",
     "I": "./interface"
@@ -16,10 +16,10 @@
     "Memory": "M.Memory",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Request": "M.Request",
-    "Result": "M.Result"
-  },
+  "Progress": [
+    "Request",
+    "Result"
+  ],
   "Defaults": {
     "Retry": [
       {
@@ -88,7 +88,9 @@
       "Next": "Read",
       "Capabilities": [
         "State"
-      ]
+      ],
+      "Input": "Request",
+      "Output": "Result"
     },
     "Read": {
       "Type": "Read",
@@ -96,16 +98,21 @@
       "Next": "Transform",
       "Capabilities": [
         "Read"
-      ]
+      ],
+      "Input": "Request",
+      "Output": "Result"
     },
     "Transform": {
       "Type": "Transform",
       "Operation": "ops.transform",
-      "Next": "Done"
+      "Next": "Done",
+      "Input": "Request",
+      "Output": "Result"
     },
     "Done": {
       "Type": "Succeed",
       "Input": "Result"
     }
-  }
+  },
+  "$schema": "../../schema/workflow-v1.schema.json"
 }

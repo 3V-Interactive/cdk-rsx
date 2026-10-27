@@ -68,8 +68,8 @@ impl<D: flow::PayloadContract + PayloadSize + Clone, E: flow::PayloadContract + 
     Engines<D, E>
 {
     fn new(first: flow::Settings, second: flow::Settings) -> cdk_rsx_common::Result<Self> {
-        let store = cdk_rsx_common::hylix::initialize(cdk_rsx_store::Store::default(), [0xa9; 32])
-            .unwrap();
+        let store =
+            cdk_rsx_common::hylix::initialize(cdk_rsx_store::Store::default(), [0xa9; 32]).unwrap();
         let actor = store.install(&GraphMemory::<D, E>::KEY, |scope| {
             let root = scope.create(&GraphMemory::<D, E>::KEY, ())?;
             let children = root
@@ -242,7 +242,8 @@ fn complete_child(host: &Host) {
     let Some((plan, target)) = pending else {
         return;
     };
-    let child_input: scheduled::data::Request = flow::decode_message(&plan.input).unwrap();
+    let child_input: scheduled::memory::current::Request =
+        flow::decode_message(&plan.input).unwrap();
     let job = child_input.job;
     let child_host = Host {
         state: host.state.clone(),
@@ -250,10 +251,10 @@ fn complete_child(host: &Host) {
     };
     let definition =
         scheduled::generated::Workflow::new(scheduled::operations::Operations::new(&child_host));
-    let scheduled::data::Progress::Request(result) = run(
+    let scheduled::memory::current::Progress::Request(result) = run(
         &child_host,
         &definition,
-        scheduled::data::Progress::Request(child_input),
+        scheduled::memory::current::Progress::Request(child_input),
     );
     let event = flow::coordination::Event {
         target: target.into(),
@@ -320,7 +321,11 @@ fn all_seven_source_graphs_have_the_same_effect_counts() {
             let host = Host::new();
             let def =
                 $module::generated::Workflow::new($module::operations::Operations::new(&host));
-            let result = run(&host, &def, $module::data::Progress::Request(seed().into()));
+            let result = run(
+                &host,
+                &def,
+                $module::memory::current::Progress::Request(seed().into()),
+            );
             assert_eq!(
                 host.state.borrow().effects.len(),
                 $count,
@@ -329,24 +334,24 @@ fn all_seven_source_graphs_have_the_same_effect_counts() {
             result
         }};
     }
-    let local::data::Progress::Request(local) = check!(local, 2);
+    let local::memory::current::Progress::Request(local) = check!(local, 2);
     assert_eq!(local.blocks.len(), 2);
-    let parallel::data::Progress::Request(parallel) = check!(parallel, 3) else {
+    let parallel::memory::current::Progress::Request(parallel) = check!(parallel, 3) else {
         panic!()
     };
     assert_eq!(parallel.blocks.len(), 3);
-    let sequence::data::Progress::Request(sequence) = check!(sequence, 4);
+    let sequence::memory::current::Progress::Request(sequence) = check!(sequence, 4);
     assert_eq!(sequence.blocks.len(), 4);
-    let scheduled::data::Progress::Request(scheduled) = check!(scheduled, 1);
+    let scheduled::memory::current::Progress::Request(scheduled) = check!(scheduled, 1);
     assert_eq!(scheduled.blocks.len(), 1);
-    let child::data::Progress::Request(child) = check!(child, 2);
+    let child::memory::current::Progress::Request(child) = check!(child, 2);
     assert_eq!(child.blocks.len(), 2);
-    let fanout::data::Progress::Request(fanout) = check!(fanout, 1) else {
+    let fanout::memory::current::Progress::Request(fanout) = check!(fanout, 1) else {
         panic!()
     };
     assert_eq!(fanout.observations, 12);
     assert_eq!(fanout.observed_total, 0);
-    let relay::data::Progress::Request(relay) = check!(relay, 8) else {
+    let relay::memory::current::Progress::Request(relay) = check!(relay, 8) else {
         panic!()
     };
     assert_eq!(relay.hop, 8);
@@ -358,22 +363,26 @@ fn even_scheduled_jobs_add_the_original_remote_maintenance_audit() {
     let def = scheduled::generated::Workflow::new(scheduled::operations::Operations::new(&host));
     let mut seed = seed();
     seed.units = 4;
-    run(&host, &def, scheduled::data::Progress::Request(seed.into()));
+    run(
+        &host,
+        &def,
+        scheduled::memory::current::Progress::Request(seed.into()),
+    );
     assert_eq!(host.state.borrow().effects.len(), 2);
 }
 #[test]
 fn scheduled_wire_round_trip_preserves_finite_child_fields() {
-    let request: scheduled::data::Request = seed().into();
+    let request: scheduled::memory::current::Request = seed().into();
     let bytes = flow::encode_message(&request).unwrap();
-    let decoded: scheduled::data::Request = flow::decode_message(&bytes).unwrap();
+    let decoded: scheduled::memory::current::Request = flow::decode_message(&bytes).unwrap();
     assert_eq!(decoded, request);
     let mut trailing = bytes;
     trailing.push(0);
-    assert!(flow::decode_message::<scheduled::data::Request>(&trailing).is_err());
+    assert!(flow::decode_message::<scheduled::memory::current::Request>(&trailing).is_err());
     let mut oversized = request;
     oversized.topic = vec![0; 257];
     let bytes = flow::encode_message(&oversized).unwrap();
-    assert!(flow::decode_message::<scheduled::data::Request>(&bytes).is_err());
+    assert!(flow::decode_message::<scheduled::memory::current::Request>(&bytes).is_err());
 }
 
 #[test]
@@ -383,13 +392,19 @@ fn source_framed_payload_sizes_match_exact_admission_boundaries() {
             let host = Host::new();
             let def =
                 $module::generated::Workflow::new($module::operations::Operations::new(&host));
-            let mut request: $module::data::Request = seed().into();
+            let mut request: $module::memory::current::Request = seed().into();
             request.topic = vec![1, 2, 3];
             request.blocks = vec![11, 12];
-            let value = $module::data::Progress::Request(request);
+            let value = $module::memory::current::Progress::Request(request);
             assert_eq!(value.payload_bytes(), $bytes, stringify!($module));
-            assert_eq!($module::data::Error::Transport.payload_bytes(), 16);
-            let engines = Engines::<$module::data::Progress, $module::data::Error>::new(
+            assert_eq!(
+                $module::memory::current::Error::Transport.payload_bytes(),
+                16
+            );
+            let engines = Engines::<
+                $module::memory::current::Progress,
+                $module::memory::current::Error,
+            >::new(
                 flow::Settings {
                     max_data_bytes: $bytes - 1,
                     ..Default::default()
@@ -425,15 +440,15 @@ fn source_framed_payload_sizes_match_exact_admission_boundaries() {
     boundary!(parallel, 323);
     boundary!(fanout, 355);
     boundary!(relay, 339);
-    assert_eq!(parallel::data::Kind::Reserve.payload_bytes(), 16);
-    let parent: parallel::data::Request = seed().into();
-    let branch = parallel::data::Branch {
+    assert_eq!(parallel::memory::current::Kind::Reserve.payload_bytes(), 16);
+    let parent: parallel::memory::current::Request = seed().into();
+    let branch = parallel::memory::current::Branch {
         request: parent,
         target: Principal::anonymous(),
-        kind: parallel::data::Kind::Reserve,
+        kind: parallel::memory::current::Kind::Reserve,
     };
     assert_eq!(branch.payload_bytes(), 362); // framed record36 + request280 + Principal30 + Kind16
-    let reply = parallel::data::Reply {
+    let reply = parallel::memory::current::Reply {
         block: 0,
         caller: Principal::anonymous(),
     };

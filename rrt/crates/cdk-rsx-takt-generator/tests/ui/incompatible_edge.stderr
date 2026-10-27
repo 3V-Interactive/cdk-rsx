@@ -1,15 +1,15 @@
 error[E0308]: mismatched types
   --> tests/ui/../fixtures/controls.rs
    |
-   | if let Some(output) = R::ready(value) { let output: M::First = output; return flow::Step::Next { node: 3, data: Progress::First(outp...
-   |                                                     --------   ^^^^^^ expected `u32`, found `u64`
-   |                                                     |
-   |                                                     expected due to this
+   | ...(value) { let output: <Progress as M::__takt_Progress::First>::Payload = output; return flow::Step::Next { node: 3, data: Progres...
+   |                          ------------------------------------------------   ^^^^^^ expected `u32`, found `u64`
+   |                          |
+   |                          expected due to this
    |
 help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
    |
-84 | if let Some(output) = R::ready(value) { let output: M::First = output.try_into().unwrap(); return flow::Step::Next { node: 3, data: Progress::First(output) }; }
-   |                                                                      ++++++++++++++++++++
+85 | if let Some(output) = R::ready(value) { let output: <Progress as M::__takt_Progress::First>::Payload = output.try_into().unwrap(); return flow::Step::Next { node: 3, data: Progress::First(output) }; }
+   |                                                                                                              ++++++++++++++++++++
 
 error[E0308]: mismatched types
  --> tests/ui/../fixtures/controls.rs
@@ -30,36 +30,36 @@ note: function defined here
 error[E0308]: mismatched types
   --> tests/ui/../fixtures/controls.rs
    |
-   | ...Delay::Until(at) => at }; let output: M::Second = value.clone(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(...
-   |                                          ---------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
-   |                                          |
-   |                                          expected due to this
+   | ...at }; let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone(); flow::Step::Wait { until, next: Some(4), dat...
+   |                      -------------------------------------------------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
+   |                      |
+   |                      expected due to this
    |
 help: you can convert a `u32` to a `u64`
    |
-90 | let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow::Delay::Until(at) => at }; let output: M::Second = value.clone().into(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(output) }
-   |                                                                                                                                                                                                     +++++++
+91 | let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow::Delay::Until(at) => at }; let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone().into(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(output) }
+   |                                                                                                                                                                                                                                             +++++++
 
 error[E0308]: mismatched types
   --> tests/ui/../fixtures/controls.rs
    |
-   | let output: M::First = value.clone(); branches.push((5, Progress::First(output)));
-   |             --------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
+   | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone(); branches.push((5, Progress::First(output)));
+   |             ------------------------------------------------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
    |             |
    |             expected due to this
    |
 help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
    |
-95 | let output: M::First = value.clone().try_into().unwrap(); branches.push((5, Progress::First(output)));
-   |                                     ++++++++++++++++++++
+96 | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone().try_into().unwrap(); branches.push((5, Progress::First(output)));
+   |                                                                             ++++++++++++++++++++
 
 error[E0308]: mismatched types
  --> tests/ui/../fixtures/controls.rs
   |
-  | let output: M::Second = R::branch_one(value);
-  |                         ------------- ^^^^^ expected `&u64`, found `&u32`
-  |                         |
-  |                         arguments to this function are incorrect
+  | let output: <Progress as M::__takt_Progress::Second>::Payload = R::branch_one(value);
+  |                                                                 ------------- ^^^^^ expected `&u64`, found `&u32`
+  |                                                                 |
+  |                                                                 arguments to this function are incorrect
   |
   = note: expected reference `&u64`
              found reference `&u32`
@@ -72,41 +72,41 @@ note: function defined here
 error[E0308]: mismatched types
    --> tests/ui/../fixtures/controls.rs
     |
-    | let output: M::First = value.clone(); flow::Step::Succeed(Progress::First(output))
-    |             --------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
+    | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone(); flow::Step::Succeed(Progress::First(output))
+    |             ------------------------------------------------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
     |             |
     |             expected due to this
     |
 help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
     |
-106 | let output: M::First = value.clone().try_into().unwrap(); flow::Step::Succeed(Progress::First(output))
-    |                                     ++++++++++++++++++++
+107 | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone().try_into().unwrap(); flow::Step::Succeed(Progress::First(output))
+    |                                                                             ++++++++++++++++++++
 
 error[E0308]: mismatched types
    --> tests/ui/../fixtures/controls.rs
     |
-    | let output: M::First = R::branch_two(value);
-    |             --------   ^^^^^^^^^^^^^^^^^^^^ expected `u32`, found `u64`
+    | let output: <Progress as M::__takt_Progress::First>::Payload = R::branch_two(value);
+    |             ------------------------------------------------   ^^^^^^^^^^^^^^^^^^^^ expected `u32`, found `u64`
     |             |
     |             expected due to this
     |
 help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
     |
-110 | let output: M::First = R::branch_two(value).try_into().unwrap();
-    |                                            ++++++++++++++++++++
+111 | let output: <Progress as M::__takt_Progress::First>::Payload = R::branch_two(value).try_into().unwrap();
+    |                                                                                    ++++++++++++++++++++
 
 error[E0308]: mismatched types
    --> tests/ui/../fixtures/controls.rs
     |
-    | let output: M::Second = value.clone(); flow::Step::Succeed(Progress::Second(output))
-    |             ---------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
+    | let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone(); flow::Step::Succeed(Progress::Second(output))
+    |             -------------------------------------------------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
     |             |
     |             expected due to this
     |
 help: you can convert a `u32` to a `u64`
     |
-115 | let output: M::Second = value.clone().into(); flow::Step::Succeed(Progress::Second(output))
-    |                                      +++++++
+116 | let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone().into(); flow::Step::Succeed(Progress::Second(output))
+    |                                                                              +++++++
 
 error[E0308]: mismatched types
  --> tests/ui/../fixtures/controls.rs

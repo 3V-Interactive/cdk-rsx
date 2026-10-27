@@ -104,10 +104,11 @@ impl Workflow<'_> {
             if local == memory {
                 continue;
             }
-            if local.contains("::") || ["memory", "generated"].contains(&local) {
+            let filename = local.strip_prefix("r#").unwrap_or(local);
+            if local.contains("::") || ["mod", "memory", "generated"].contains(&filename) {
                 return Err(self.error(failure(
                     format!("/Modules/{alias}"),
-                    "scaffolding reserves memory and generated, and supports other immediate workflow modules; create other layouts by hand",
+                    "scaffolding reserves mod, memory and generated, and supports other immediate workflow modules; create other layouts by hand",
                 )));
             }
             declarations.insert(local.to_owned());
@@ -129,10 +130,7 @@ impl Workflow<'_> {
                     "//! Implement the pure symbols referenced through JSON module {alias}.\n//! Pass all inputs explicitly; effects belong in Operations.\n{imports}"
                 )
             };
-            files.insert(
-                PathBuf::from(format!("{}.rs", local.strip_prefix("r#").unwrap_or(local))),
-                source,
-            );
+            files.insert(PathBuf::from(format!("{filename}.rs")), source);
         }
         files.insert(
             PathBuf::from("mod.rs"),

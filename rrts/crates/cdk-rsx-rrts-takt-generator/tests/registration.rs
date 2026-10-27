@@ -15,7 +15,7 @@ fn document() -> Value {
         "Progress": ["Request"],
         "StartAt": "Run",
         "States": {
-            "Run": {"Type": "Local", "Input": "Request", "Output": "Request", "Handler": "ops.run", "Next": "Done"},
+            "Run": {"Type": "Local", "Capabilities": ["Read"], "Input": "Request", "Output": "Request", "Handler": "ops.run", "Next": "Done"},
             "Done": {"Type": "Succeed", "Input": "Request"}
         }
     })
@@ -154,7 +154,7 @@ fn module_resolution_rejects_crate_escape_and_non_module_segments() {
 fn prebuilt_operation_ports_come_from_the_graph() {
     let mut document = document();
     document["Progress"] = json!(["Request", "Result"]);
-    document["States"]["Run"] = json!({"Type":"Local", "Operation":"ops.run", "Input":"Request", "Output":"Result", "Next":"Done"});
+    document["States"]["Run"] = json!({"Type":"Local", "Capabilities":["Read"], "Operation":"ops.run", "Input":"Request", "Output":"Result", "Next":"Done"});
     document["States"]["Done"]["Input"] = "Result".into();
     let source = document.to_string();
     let workflow = Workflow::new("src/workflows/local/local.takt.json", &source);

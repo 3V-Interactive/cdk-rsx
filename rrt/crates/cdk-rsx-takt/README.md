@@ -5,6 +5,13 @@ Typed durable workflow execution on one shared Reactor scheduler/runtime.
 records. Each typed engine owns one module; executions and nodes use native
 retained collections rather than individual Store resources.
 
+For JSON workflows, keep payloads and the complete carrier in the workflow's
+handwritten `memory/vN.rs` and derive `cdk_rsx_takt::Progress`. JSON lists stage
+names and explicit operation `Input`/`Output` tags. Register with the generator's
+`build_workflows` and build-only `workflow!`, then include the definition with
+`cdk_rsx_takt::workflow!("name")`. See [Takt authoring](../../../docs/takt-authoring.md)
+for registration, type checks, diagnostics and create-only scaffolding.
+
 Definitions, reducers and custom size functions run outside saved-row mutable
 loans. Short callback-free commits edit existing rows directly. Payloads are
 immutable after admission, and size functions must be pure and truthful.

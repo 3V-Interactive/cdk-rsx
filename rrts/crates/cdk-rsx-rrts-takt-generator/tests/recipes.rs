@@ -10,7 +10,9 @@ mod memory {
     pub type Request = u64;
     pub type Result = u64;
     #[repr(C, u8)]
-    #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+    #[derive(
+        Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, cdk_rsx_takt::Progress,
+    )]
     pub enum Progress {
         Request(Request) = 0,
         Result(Result) = 1,
@@ -328,7 +330,9 @@ fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_c
         let workflow = workflow();
         assert_eq!(workflow.policy(2).safety, flow::Safety::Idempotent);
         host.with(|engine| {
-            let id = engine.send(&workflow, memory::Progress::Request(2), 0, 20)?.unwrap();
+            let id = engine
+                .send(&workflow, memory::Progress::Request(2), 0, 20)?
+                .unwrap();
             for step in 0..2 {
                 let mut ticket = None;
                 for _ in 0..32 {
@@ -339,7 +343,10 @@ fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_c
                 }
                 let ticket = ticket.expect("generated remote predecessor must launch");
                 assert!(engine.reply(&ticket, flow::Reply::Ok(memory::Progress::Request(2)), 0)?);
-                assert_eq!(engine.physical_exit(&ticket)?, ticket.request.transport() != flow::Transport::Reactor);
+                assert_eq!(
+                    engine.physical_exit(&ticket)?,
+                    ticket.request.transport() != flow::Transport::Reactor
+                );
                 assert!(matches!(engine.run_one(&workflow, 0)?, flow::Run::Progress));
                 assert_eq!(engine.snapshot(id)?.unwrap().nodes[0].step, step + 1);
             }
@@ -352,16 +359,31 @@ fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_c
                 assert_eq!(first.nodes[0].phase, flow::Phase::RetryWait);
                 let retry_at = first.nodes[0].wake_at.unwrap();
                 assert_eq!(retry_at, first_at + 1_000_000);
-                assert!(retry_at < DEADLINE, "retry is admitted within the saved horizon");
+                assert!(
+                    retry_at < DEADLINE,
+                    "retry is admitted within the saved horizon"
+                );
                 // The scheduler turn arrives late; admission before expiry is
                 // not permission to run the same effect after its deadline.
                 support::pump(&engine, &workflow, DEADLINE)?;
             }
-            assert_eq!(workflow.operations.plans.get(), u32::from(first_at < DEADLINE));
-            assert_eq!(workflow.operations.submitted.get(), u32::from(first_at < DEADLINE));
+            assert_eq!(
+                workflow.operations.plans.get(),
+                u32::from(first_at < DEADLINE)
+            );
+            assert_eq!(
+                workflow.operations.submitted.get(),
+                u32::from(first_at < DEADLINE)
+            );
             let blocked = engine.snapshot(id)?.unwrap();
-            assert_eq!(blocked.nodes[0].phase, flow::Phase::Blocked(flow::BlockReason::RetryExhausted));
-            assert_eq!(engine.resume(blocked.nodes[0].key, DEADLINE + 1_000_000)?, Err(flow::Problem::UnsafeRetry));
+            assert_eq!(
+                blocked.nodes[0].phase,
+                flow::Phase::Blocked(flow::BlockReason::RetryExhausted)
+            );
+            assert_eq!(
+                engine.resume(blocked.nodes[0].key, DEADLINE + 1_000_000)?,
+                Err(flow::Problem::UnsafeRetry)
+            );
             Ok(())
         })?;
     }

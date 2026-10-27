@@ -8,7 +8,7 @@ impl generated::Bindings for Operations<'_> {
         _context: cdk_rsx_takt::Context,
         value: u64,
     ) -> impl std::future::Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + 'static {
-        async move { cdk_rsx_takt::Reply::Ok(value + *self.0) }
+        async move { cdk_rsx_takt::Reply::Resolved(cdk_rsx_takt::Known::Ok(value + *self.0)) }
     }
 }
 fn main() {}

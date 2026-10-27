@@ -3,6 +3,7 @@
 #[allow(unused_imports)] use crate::memory as M;
 #[allow(unused_imports)] use crate::operations as O;
 #[allow(unused_imports)] use crate::rules as R;
+#[allow(unused_imports)] use O::Operations as __TaktDeclaredOperations;
 #[allow(unused_imports)] use flow::coordination::{ReactorBinding as _,Coordination as _};
 pub type Progress = M::Progress;
 pub type Error = M::Error;
@@ -19,24 +20,24 @@ NodeDescriptor { id: 1, name: "Done", label: "Done", kind: "Succeed" },
 const _:()=R::contract.validate();
 // An exhaustive match proves that JSON and the version-owned enum agree.
 #[allow(dead_code)] fn check_carrier(value: &Progress) { match value {
-Progress::Request(payload) => { let _: &M::Request = payload; },
-Progress::Result(payload) => { let _: &M::Result = payload; },
+Progress::Request(payload) => { let _: &<Progress as M::__takt_Progress::Request>::Payload = payload; },
+Progress::Result(payload) => { let _: &<Progress as M::__takt_Progress::Result>::Payload = payload; },
 } }
 #[allow(non_snake_case)] pub mod ports { use super::*;
-pub fn request()->flow::Port<Progress,M::Request> { flow::Port {put:Progress::Request,get:|value|if let Progress::Request(payload)=value{Some(payload)}else{None}} }
-pub fn result()->flow::Port<Progress,M::Result> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
+pub fn request()->flow::Port<Progress,<Progress as M::__takt_Progress::Request>::Payload> { flow::Port {put:Progress::Request,get:|value|if let Progress::Request(payload)=value{Some(payload)}else{None}} }
+pub fn result()->flow::Port<Progress,<Progress as M::__takt_Progress::Result>::Payload> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
 }
 /// Typed migration references from this exact compiled graph.
 #[allow(non_snake_case)] pub mod nodes { use super::*;
-pub fn Send<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Request> { unsafe { flow::migration::Node::from_compiled(0,ports::request(),flow::migration::Shape::Remote) } }
-pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(1,ports::result(),flow::migration::Shape::Plain) } }
+pub fn Send<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Request>::Payload> { unsafe { flow::migration::Node::from_compiled(0,ports::request(),flow::migration::Shape::Remote) } }
+pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,<Progress as M::__takt_Progress::Result>::Payload> { unsafe { flow::migration::Node::from_compiled(1,ports::result(),flow::migration::Shape::Plain) } }
 }
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
 type Data = Progress; type Error = Error;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
-const SIGNATURE:Option<[u8;32]>=Some([122, 138, 138, 254, 213, 220, 69, 61, 143, 244, 88, 69, 0, 121, 85, 43, 121, 117, 55, 126, 15, 78, 39, 143, 141, 119, 37, 158, 182, 252, 40, 189]);
+const SIGNATURE:Option<[u8;32]>=Some([72, 152, 199, 247, 29, 208, 87, 20, 222, 28, 101, 171, 242, 177, 25, 159, 3, 245, 245, 94, 138, 134, 192, 73, 86, 54, 194, 160, 89, 235, 161, 132]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
 0 => flow::NodeKind::Remote,
 _ => flow::NodeKind::Control } }
@@ -44,11 +45,11 @@ fn step(&self, node:u32, input:&Progress, context:&flow::Context)->flow::Step<Pr
 0 => {
 const { let actual=<Ops::OperationSend<'_> as flow::RemoteOperation<Progress,Error>>::SAFETY; assert!(matches!((actual,R::contract.safety),(flow::Safety::ReadOnly,flow::Safety::ReadOnly)|(flow::Safety::Idempotent,flow::Safety::Idempotent)|(flow::Safety::Reconcile,flow::Safety::Reconcile)),"operation and participant safety differ"); }
 let operation=self.operations.send(); let value=(operation.input().get)(input).expect("Takt operation carrier mismatch");
-match operation.prepare(context,value) { flow::RemotePreparation::Request(request)=>flow::Step::Remote {request,next:Some(1)}, flow::RemotePreparation::Reply(reply)=>flow::Step::RemoteReply {reply:flow::map_reply(reply,|output|{let output:M::Result=output; Progress::Result(output)}),next:Some(1)} }
+match operation.prepare(context,value) { flow::RemotePreparation::Request(request)=>flow::Step::Remote {request,next:Some(1)}, flow::RemotePreparation::Reply(reply)=>flow::Step::RemoteReply {reply:flow::map_reply(reply,|output|{let output:<Progress as M::__takt_Progress::Result>::Payload=output; Progress::Result(output)}),next:Some(1)} }
 },
 1 => {
 let Progress::Result(value) = input else { panic!("Takt carrier does not match installed node") };
-let output: M::Result = value.clone(); flow::Step::Succeed(Progress::Result(output))
+let output: <Progress as M::__takt_Progress::Result>::Payload = value.clone(); flow::Step::Succeed(Progress::Result(output))
 },
 _ => panic!("invalid installed Takt node") } }
 fn policy(&self,node:u32)->flow::TaskPolicy { match node {
@@ -75,7 +76,7 @@ fn reply(&self,node:u32,input:&Progress,bytes:&[u8],context:&flow::Context)->flo
 0 => {
 const { let actual=<Ops::OperationSend<'_> as flow::RemoteOperation<Progress,Error>>::SAFETY; assert!(matches!((actual,R::contract.safety),(flow::Safety::ReadOnly,flow::Safety::ReadOnly)|(flow::Safety::Idempotent,flow::Safety::Idempotent)|(flow::Safety::Reconcile,flow::Safety::Reconcile)),"operation and participant safety differ"); }
 let operation=self.operations.send(); let value=(operation.input().get)(input).expect("Takt operation carrier mismatch");
-flow::map_reply(operation.reply(value,bytes,context),|output|{let output:M::Result=output;Progress::Result(output)}) },
+let reply:flow::Reply<<Progress as M::__takt_Progress::Result>::Payload,Error>=operation.reply(value,bytes,context);flow::map_reply(reply,|output|{let output:<Progress as M::__takt_Progress::Result>::Payload=output;Progress::Result(output)}) },
 _=>flow::Reply::Unknown } }
 fn handler(&self,node:u32,input:Progress,context:flow::Context,reply:flow::ReplySink<Progress,Error>)->Option<flow::HandlerFuture>{match node{
 _=>None}}
@@ -86,8 +87,9 @@ _=>None } }
 fn join(&self,node:u32,input:&Progress,branches:&[Progress])->Progress { match node {
 _=>input.clone() } }
 }
-pub type InspectionStatus=R::Status;pub const INSPECTION_TAG:&str="Remote";
-pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;const SIGNATURE:Option<[u8;32]>=Some([122, 138, 138, 254, 213, 220, 69, 61, 143, 244, 88, 69, 0, 121, 85, 43, 121, 117, 55, 126, 15, 78, 39, 143, 141, 119, 37, 158, 182, 252, 40, 189]);
+pub type InspectionStatus=R::Status;
+pub const INSPECTION_TAG:&str="Remote";
+pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;const SIGNATURE:Option<[u8;32]>=Some([72, 152, 199, 247, 29, 208, 87, 20, 222, 28, 101, 171, 242, 177, 25, 159, 3, 245, 245, 94, 138, 134, 192, 73, 86, 54, 194, 160, 89, 235, 161, 132]);
 fn authorize(&self,caller:flow::Principal,snapshot:&flow::Snapshot<Progress,Error>)->bool{R::authorize(caller, snapshot)}
 fn status(&self,snapshot:&flow::Snapshot<Progress,Error>)->InspectionStatus{R::status(snapshot)}
 fn details(&self,value:&Progress)->Vec<flow::inspector::Field>{R::details(value).into_iter().map(|field|flow::inspector::Field{name:field.name,text:field.text}).collect()}
@@ -105,9 +107,12 @@ Some(i::GraphView{workflowId:WORKFLOW_ID.into(),version:DEFINITION_VERSION.into(
 #[allow(non_snake_case)] pub trait InspectionBindings{
 }
 impl InspectionBindings for (){} pub fn profile()->Profile{Profile::new(())}
+impl<Ops:Bindings> Workflow<Ops>{ #[allow(dead_code,unused_variables)] fn __takt_check_declared_references(&self,error:&Error){
+let _:flow::Policy<Error>=R::policy;
+}}
 /// Implement on the application's scoped Operations value. Every edge is statically typed.
 #[allow(non_snake_case)] pub trait Bindings {
-type OperationSend<'a>: flow::RemoteOperation<Progress,Error,Input=M::Request,Output=M::Result> where Self:'a;
+type OperationSend<'a>: flow::RemoteOperation<Progress,Error,Input=<Progress as M::__takt_Progress::Request>::Payload,Output=<Progress as M::__takt_Progress::Result>::Payload> where Self:'a;
 fn send(&self)->Self::OperationSend<'_>;
 }
 pub fn settings(mut settings: flow::Settings) -> flow::Settings { settings.max_data_bytes = 10000; settings.max_error_bytes = 1000; settings.trace_events = 0; settings }

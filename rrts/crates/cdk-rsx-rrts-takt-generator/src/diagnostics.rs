@@ -318,3 +318,21 @@ pub fn format_rustc(message: &Value, base: &Path) -> String {
     }
     rendered
 }
+
+/// Cargo runs rustc from each package directory, which can differ from the
+/// project-check wrapper's working directory. OUT_DIR spans remain absolute.
+pub fn format_cargo_message(event: &Value, fallback_base: &Path) -> String {
+    let manifest = event["manifest_path"].as_str().map(|path| {
+        let path = Path::new(path);
+        if path.is_absolute() {
+            path.to_owned()
+        } else {
+            fallback_base.join(path)
+        }
+    });
+    let base = manifest
+        .as_deref()
+        .and_then(Path::parent)
+        .unwrap_or(fallback_base);
+    format_rustc(&event["message"], base)
+}

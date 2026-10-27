@@ -397,6 +397,7 @@ dependencies = [
  "cdk-rsx-rrts-common",
  "cdk-rsx-rrts-reactor",
  "cdk-rsx-store",
+ "cdk-rsx-takt-derive",
  "serde",
 ]
 
@@ -444,6 +445,15 @@ dependencies = [
 [[package]]
 name = "cdk-rsx-sys"
 version = "0.1.0"
+
+[[package]]
+name = "cdk-rsx-takt-derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "cdk-rsx-timers"

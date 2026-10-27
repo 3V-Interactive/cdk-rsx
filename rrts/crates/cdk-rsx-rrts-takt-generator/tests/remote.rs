@@ -9,7 +9,9 @@ mod memory {
     pub type Request = u64;
     pub type Result = u64;
     #[repr(C, u8)]
-    #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+    #[derive(
+        Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, cdk_rsx_takt::Progress,
+    )]
     pub enum Progress {
         Request(Request) = 0,
         Result(Result) = 1,
@@ -295,8 +297,18 @@ fn named_policy_overrides_and_custom_estimators_are_applied() {
         3
     );
     assert!(w.retry_rule(0, &flow::Failure::Capacity).is_none());
-    assert_eq!(<policy_generated::Workflow<operations::Operations> as Definition>::DATA_BYTES.unwrap()(&memory::Progress::Request(5)), 24);
-    assert_eq!(<policy_generated::Workflow<operations::Operations> as Definition>::ERROR_BYTES.unwrap()(&memory::Error::Rejected), 16);
+    assert_eq!(
+        <policy_generated::Workflow<operations::Operations> as Definition>::DATA_BYTES.unwrap()(
+            &memory::Progress::Request(5)
+        ),
+        24
+    );
+    assert_eq!(
+        <policy_generated::Workflow<operations::Operations> as Definition>::ERROR_BYTES.unwrap()(
+            &memory::Error::Rejected
+        ),
+        16
+    );
     let bindings = serde_json::from_str(include_str!("fixtures/remote-bindings.json")).unwrap();
     let output =
         cdk_rsx_takt_generator::generate(include_str!("fixtures/policy.takt.json"), &bindings)

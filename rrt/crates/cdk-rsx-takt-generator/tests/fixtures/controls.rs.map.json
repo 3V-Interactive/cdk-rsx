@@ -21,27 +21,27 @@
   },
   {
     "line": 6,
-    "path": "/Coordination"
+    "path": "/Types/Operations"
   },
   {
     "line": 7,
-    "path": "/Types"
+    "path": "/Coordination"
   },
   {
     "line": 8,
-    "path": "/Types"
+    "path": "/Types/Data"
   },
   {
     "line": 9,
-    "path": "/Types"
+    "path": "/Types/Error"
   },
   {
     "line": 10,
-    "path": "/Types/Memory"
+    "path": "/Types"
   },
   {
     "line": 11,
-    "path": "/Workflow"
+    "path": "/Types/Memory"
   },
   {
     "line": 12,
@@ -53,7 +53,7 @@
   },
   {
     "line": 14,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 15,
@@ -61,59 +61,59 @@
   },
   {
     "line": 16,
-    "path": "/States/Prepare"
-  },
-  {
-    "line": 17,
-    "path": "/States/Apply"
-  },
-  {
-    "line": 18,
-    "path": "/States/Decide"
-  },
-  {
-    "line": 19,
-    "path": "/States/Delay"
-  },
-  {
-    "line": 20,
-    "path": "/States/Fork"
-  },
-  {
-    "line": 21,
-    "path": "/States/BranchOne"
-  },
-  {
-    "line": 22,
-    "path": "/States/ReturnOne"
-  },
-  {
-    "line": 23,
-    "path": "/States/BranchTwo"
-  },
-  {
-    "line": 24,
-    "path": "/States/ReturnTwo"
-  },
-  {
-    "line": 25,
-    "path": "/States/Event"
-  },
-  {
-    "line": 26,
-    "path": "/States/Done"
-  },
-  {
-    "line": 27,
-    "path": "/States/Failed"
-  },
-  {
-    "line": 28,
     "path": "/States"
   },
   {
+    "line": 17,
+    "path": "/States/Prepare"
+  },
+  {
+    "line": 18,
+    "path": "/States/Apply"
+  },
+  {
+    "line": 19,
+    "path": "/States/Decide"
+  },
+  {
+    "line": 20,
+    "path": "/States/Delay"
+  },
+  {
+    "line": 21,
+    "path": "/States/Fork"
+  },
+  {
+    "line": 22,
+    "path": "/States/BranchOne"
+  },
+  {
+    "line": 23,
+    "path": "/States/ReturnOne"
+  },
+  {
+    "line": 24,
+    "path": "/States/BranchTwo"
+  },
+  {
+    "line": 25,
+    "path": "/States/ReturnTwo"
+  },
+  {
+    "line": 26,
+    "path": "/States/Event"
+  },
+  {
+    "line": 27,
+    "path": "/States/Done"
+  },
+  {
+    "line": 28,
+    "path": "/States/Failed"
+  },
+  {
     "line": 29,
-    "path": "/Types/Data"
+    "path": "/States"
   },
   {
     "line": 30,
@@ -121,67 +121,67 @@
   },
   {
     "line": 31,
-    "path": "/Progress/Start"
-  },
-  {
-    "line": 32,
-    "path": "/Progress/Intermediate"
-  },
-  {
-    "line": 33,
-    "path": "/Progress/First"
-  },
-  {
-    "line": 34,
-    "path": "/Progress/Second"
-  },
-  {
-    "line": 35,
-    "path": "/Progress/Result"
-  },
-  {
-    "line": 36,
-    "path": "/Progress/Failure"
-  },
-  {
-    "line": 37,
     "path": "/Types/Data"
   },
   {
+    "line": 32,
+    "path": "/Progress/0"
+  },
+  {
+    "line": 33,
+    "path": "/Progress/1"
+  },
+  {
+    "line": 34,
+    "path": "/Progress/2"
+  },
+  {
+    "line": 35,
+    "path": "/Progress/3"
+  },
+  {
+    "line": 36,
+    "path": "/Progress/4"
+  },
+  {
+    "line": 37,
+    "path": "/Progress/5"
+  },
+  {
     "line": 38,
-    "path": "/Progress"
+    "path": "/Types/Data"
   },
   {
     "line": 39,
-    "path": "/Progress/Start"
-  },
-  {
-    "line": 40,
-    "path": "/Progress/Intermediate"
-  },
-  {
-    "line": 41,
-    "path": "/Progress/First"
-  },
-  {
-    "line": 42,
-    "path": "/Progress/Second"
-  },
-  {
-    "line": 43,
-    "path": "/Progress/Result"
-  },
-  {
-    "line": 44,
-    "path": "/Progress/Failure"
-  },
-  {
-    "line": 45,
     "path": "/Progress"
   },
   {
+    "line": 40,
+    "path": "/Progress/0"
+  },
+  {
+    "line": 41,
+    "path": "/Progress/1"
+  },
+  {
+    "line": 42,
+    "path": "/Progress/2"
+  },
+  {
+    "line": 43,
+    "path": "/Progress/3"
+  },
+  {
+    "line": 44,
+    "path": "/Progress/4"
+  },
+  {
+    "line": 45,
+    "path": "/Progress/5"
+  },
+  {
     "line": 46,
-    "path": "/States"
+    "path": "/Progress"
   },
   {
     "line": 47,
@@ -189,59 +189,59 @@
   },
   {
     "line": 48,
-    "path": "/States/Prepare"
-  },
-  {
-    "line": 49,
-    "path": "/States/Apply"
-  },
-  {
-    "line": 50,
-    "path": "/States/Decide"
-  },
-  {
-    "line": 51,
-    "path": "/States/Delay"
-  },
-  {
-    "line": 52,
-    "path": "/States/Fork"
-  },
-  {
-    "line": 53,
-    "path": "/States/BranchOne"
-  },
-  {
-    "line": 54,
-    "path": "/States/ReturnOne"
-  },
-  {
-    "line": 55,
-    "path": "/States/BranchTwo"
-  },
-  {
-    "line": 56,
-    "path": "/States/ReturnTwo"
-  },
-  {
-    "line": 57,
-    "path": "/States/Event"
-  },
-  {
-    "line": 58,
-    "path": "/States/Done"
-  },
-  {
-    "line": 59,
-    "path": "/States/Failed"
-  },
-  {
-    "line": 60,
     "path": "/States"
   },
   {
+    "line": 49,
+    "path": "/States/Prepare"
+  },
+  {
+    "line": 50,
+    "path": "/States/Apply"
+  },
+  {
+    "line": 51,
+    "path": "/States/Decide"
+  },
+  {
+    "line": 52,
+    "path": "/States/Delay"
+  },
+  {
+    "line": 53,
+    "path": "/States/Fork"
+  },
+  {
+    "line": 54,
+    "path": "/States/BranchOne"
+  },
+  {
+    "line": 55,
+    "path": "/States/ReturnOne"
+  },
+  {
+    "line": 56,
+    "path": "/States/BranchTwo"
+  },
+  {
+    "line": 57,
+    "path": "/States/ReturnTwo"
+  },
+  {
+    "line": 58,
+    "path": "/States/Event"
+  },
+  {
+    "line": 59,
+    "path": "/States/Done"
+  },
+  {
+    "line": 60,
+    "path": "/States/Failed"
+  },
+  {
     "line": 61,
-    "path": "/Types/Operations"
+    "path": "/States"
   },
   {
     "line": 62,
@@ -261,11 +261,11 @@
   },
   {
     "line": 66,
-    "path": "/Workflow"
+    "path": "/Types/Operations"
   },
   {
     "line": 67,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 68,
@@ -285,63 +285,63 @@
   },
   {
     "line": 72,
-    "path": "/States/Prepare"
+    "path": "/States"
   },
   {
     "line": 73,
-    "path": "/States/Prepare/Input"
-  },
-  {
-    "line": 74,
-    "path": "/States/Prepare/Handler"
-  },
-  {
-    "line": 75,
-    "path": "/States/Prepare/Next"
-  },
-  {
-    "line": 76,
     "path": "/States/Prepare"
   },
   {
+    "line": 74,
+    "path": "/States/Prepare/Input"
+  },
+  {
+    "line": 75,
+    "path": "/States/Prepare/Handler"
+  },
+  {
+    "line": 76,
+    "path": "/States/Prepare/Next"
+  },
+  {
     "line": 77,
-    "path": "/States/Apply"
+    "path": "/States/Prepare"
   },
   {
     "line": 78,
-    "path": "/States/Apply/Input"
-  },
-  {
-    "line": 79,
-    "path": "/States/Apply/Handler"
-  },
-  {
-    "line": 80,
-    "path": "/States/Apply/Next"
-  },
-  {
-    "line": 81,
     "path": "/States/Apply"
   },
   {
+    "line": 79,
+    "path": "/States/Apply/Input"
+  },
+  {
+    "line": 80,
+    "path": "/States/Apply/Handler"
+  },
+  {
+    "line": 81,
+    "path": "/States/Apply/Next"
+  },
+  {
     "line": 82,
-    "path": "/States/Decide"
+    "path": "/States/Apply"
   },
   {
     "line": 83,
-    "path": "/States/Decide/Input"
+    "path": "/States/Decide"
   },
   {
     "line": 84,
-    "path": "/States/Decide/Routes/0"
+    "path": "/States/Decide/Input"
   },
   {
     "line": 85,
-    "path": "/States/Decide/Routes/1"
+    "path": "/States/Decide/Routes/0"
   },
   {
     "line": 86,
-    "path": "/States/Decide"
+    "path": "/States/Decide/Routes/1"
   },
   {
     "line": 87,
@@ -349,15 +349,15 @@
   },
   {
     "line": 88,
-    "path": "/States/Delay"
+    "path": "/States/Decide"
   },
   {
     "line": 89,
-    "path": "/States/Delay/Input"
+    "path": "/States/Delay"
   },
   {
     "line": 90,
-    "path": "/States/Delay"
+    "path": "/States/Delay/Input"
   },
   {
     "line": 91,
@@ -365,27 +365,27 @@
   },
   {
     "line": 92,
-    "path": "/States/Fork"
+    "path": "/States/Delay"
   },
   {
     "line": 93,
-    "path": "/States/Fork/Input"
+    "path": "/States/Fork"
   },
   {
     "line": 94,
-    "path": "/States/Fork"
+    "path": "/States/Fork/Input"
   },
   {
     "line": 95,
-    "path": "/States/Fork/Branches/0/StartAt"
+    "path": "/States/Fork"
   },
   {
     "line": 96,
-    "path": "/States/Fork/Branches/1/StartAt"
+    "path": "/States/Fork/Branches/0/StartAt"
   },
   {
     "line": 97,
-    "path": "/States/Fork"
+    "path": "/States/Fork/Branches/1/StartAt"
   },
   {
     "line": 98,
@@ -393,35 +393,35 @@
   },
   {
     "line": 99,
-    "path": "/States/BranchOne"
+    "path": "/States/Fork"
   },
   {
     "line": 100,
-    "path": "/States/BranchOne/Input"
-  },
-  {
-    "line": 101,
-    "path": "/States/BranchOne/Handler"
-  },
-  {
-    "line": 102,
-    "path": "/States/BranchOne/Next"
-  },
-  {
-    "line": 103,
     "path": "/States/BranchOne"
   },
   {
+    "line": 101,
+    "path": "/States/BranchOne/Input"
+  },
+  {
+    "line": 102,
+    "path": "/States/BranchOne/Handler"
+  },
+  {
+    "line": 103,
+    "path": "/States/BranchOne/Next"
+  },
+  {
     "line": 104,
-    "path": "/States/ReturnOne"
+    "path": "/States/BranchOne"
   },
   {
     "line": 105,
-    "path": "/States/ReturnOne/Input"
+    "path": "/States/ReturnOne"
   },
   {
     "line": 106,
-    "path": "/States/ReturnOne"
+    "path": "/States/ReturnOne/Input"
   },
   {
     "line": 107,
@@ -429,35 +429,35 @@
   },
   {
     "line": 108,
-    "path": "/States/BranchTwo"
+    "path": "/States/ReturnOne"
   },
   {
     "line": 109,
-    "path": "/States/BranchTwo/Input"
-  },
-  {
-    "line": 110,
-    "path": "/States/BranchTwo/Handler"
-  },
-  {
-    "line": 111,
-    "path": "/States/BranchTwo/Next"
-  },
-  {
-    "line": 112,
     "path": "/States/BranchTwo"
   },
   {
+    "line": 110,
+    "path": "/States/BranchTwo/Input"
+  },
+  {
+    "line": 111,
+    "path": "/States/BranchTwo/Handler"
+  },
+  {
+    "line": 112,
+    "path": "/States/BranchTwo/Next"
+  },
+  {
     "line": 113,
-    "path": "/States/ReturnTwo"
+    "path": "/States/BranchTwo"
   },
   {
     "line": 114,
-    "path": "/States/ReturnTwo/Input"
+    "path": "/States/ReturnTwo"
   },
   {
     "line": 115,
-    "path": "/States/ReturnTwo"
+    "path": "/States/ReturnTwo/Input"
   },
   {
     "line": 116,
@@ -465,15 +465,15 @@
   },
   {
     "line": 117,
-    "path": "/States/Event"
+    "path": "/States/ReturnTwo"
   },
   {
     "line": 118,
-    "path": "/States/Event/Input"
+    "path": "/States/Event"
   },
   {
     "line": 119,
-    "path": "/States/Event"
+    "path": "/States/Event/Input"
   },
   {
     "line": 120,
@@ -481,15 +481,15 @@
   },
   {
     "line": 121,
-    "path": "/States/Done"
+    "path": "/States/Event"
   },
   {
     "line": 122,
-    "path": "/States/Done/Input"
+    "path": "/States/Done"
   },
   {
     "line": 123,
-    "path": "/States/Done"
+    "path": "/States/Done/Input"
   },
   {
     "line": 124,
@@ -497,15 +497,15 @@
   },
   {
     "line": 125,
-    "path": "/States/Failed"
+    "path": "/States/Done"
   },
   {
     "line": 126,
-    "path": "/States/Failed/Input"
+    "path": "/States/Failed"
   },
   {
     "line": 127,
-    "path": "/States/Failed"
+    "path": "/States/Failed/Input"
   },
   {
     "line": 128,
@@ -513,19 +513,19 @@
   },
   {
     "line": 129,
-    "path": "/States"
+    "path": "/States/Failed"
   },
   {
     "line": 130,
-    "path": "/Defaults"
+    "path": "/States"
   },
   {
     "line": 131,
-    "path": "/States/Apply/TimeoutMillis"
+    "path": "/Defaults"
   },
   {
     "line": 132,
-    "path": "/States"
+    "path": "/States/Apply/TimeoutMillis"
   },
   {
     "line": 133,
@@ -533,7 +533,7 @@
   },
   {
     "line": 134,
-    "path": "/States/Apply/SafeUntil"
+    "path": "/States"
   },
   {
     "line": 135,
@@ -545,7 +545,7 @@
   },
   {
     "line": 137,
-    "path": "/States"
+    "path": "/States/Apply/SafeUntil"
   },
   {
     "line": 138,
@@ -561,7 +561,7 @@
   },
   {
     "line": 141,
-    "path": "/States/Apply/Catch"
+    "path": "/States"
   },
   {
     "line": 142,
@@ -569,15 +569,15 @@
   },
   {
     "line": 143,
-    "path": "/States/Apply/Catch/0"
-  },
-  {
-    "line": 144,
     "path": "/States/Apply/Catch"
   },
   {
+    "line": 144,
+    "path": "/States/Apply/Catch/0"
+  },
+  {
     "line": 145,
-    "path": "/States"
+    "path": "/States/Apply/Catch"
   },
   {
     "line": 146,
@@ -585,19 +585,19 @@
   },
   {
     "line": 147,
-    "path": "/States/Apply/Retry"
+    "path": "/States"
   },
   {
     "line": 148,
-    "path": "/States/Apply/Retry/0"
-  },
-  {
-    "line": 149,
     "path": "/States/Apply/Retry"
   },
   {
+    "line": 149,
+    "path": "/States/Apply/Retry/0"
+  },
+  {
     "line": 150,
-    "path": "/States"
+    "path": "/States/Apply/Retry"
   },
   {
     "line": 151,
@@ -621,7 +621,7 @@
   },
   {
     "line": 156,
-    "path": "/States/Event/Event"
+    "path": "/States"
   },
   {
     "line": 157,
@@ -633,7 +633,7 @@
   },
   {
     "line": 159,
-    "path": "/States"
+    "path": "/States/Event/Event"
   },
   {
     "line": 160,
@@ -641,7 +641,7 @@
   },
   {
     "line": 161,
-    "path": "/States/Event/Event"
+    "path": "/States"
   },
   {
     "line": 162,
@@ -653,7 +653,7 @@
   },
   {
     "line": 164,
-    "path": "/States"
+    "path": "/States/Event/Event"
   },
   {
     "line": 165,
@@ -661,7 +661,7 @@
   },
   {
     "line": 166,
-    "path": "/States/Fork/Branches"
+    "path": "/States"
   },
   {
     "line": 167,
@@ -673,19 +673,19 @@
   },
   {
     "line": 169,
-    "path": "/States/Fork/Branches/0/Result"
+    "path": "/States/Fork/Branches"
   },
   {
     "line": 170,
-    "path": "/States/Fork/Branches/1/Result"
+    "path": "/States/Fork/Branches/0/Result"
   },
   {
     "line": 171,
-    "path": "/States/Fork/Next"
+    "path": "/States/Fork/Branches/1/Result"
   },
   {
     "line": 172,
-    "path": "/States"
+    "path": "/States/Fork/Next"
   },
   {
     "line": 173,
@@ -693,22 +693,42 @@
   },
   {
     "line": 174,
-    "path": "/Types/Operations"
+    "path": "/States"
   },
   {
     "line": 175,
-    "path": "/Types/Operations"
+    "path": "/Defaults"
   },
   {
     "line": 176,
-    "path": "/Types/Operations"
+    "path": "/Defaults/Retry/0/When"
   },
   {
     "line": 177,
-    "path": "/Types/Operations"
+    "path": "/Defaults/Retry/0/Backoff"
   },
   {
     "line": 178,
+    "path": "/Defaults"
+  },
+  {
+    "line": 179,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 180,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 181,
+    "path": "/States/Apply/Handler"
+  },
+  {
+    "line": 182,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 183,
     "path": "/Storage"
   }
 ]

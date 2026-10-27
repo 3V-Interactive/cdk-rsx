@@ -2,9 +2,7 @@
 use cdk_rsx::Principal;
 use cdk_rsx_collections::nyxus::{NyxusData, SharedSlice, SharedString};
 use cdk_rsx_common::PayloadSize;
-use cdk_rsx_store::{
-    ChildSlot, Detached, ModuleRef, Scope,
-};
+use cdk_rsx_store::{ChildSlot, Detached, ModuleRef, Scope};
 #[repr(transparent)]
 #[derive(Clone, Debug, PartialEq, Eq, NyxusData)]
 pub struct Error(SharedString);
@@ -39,7 +37,9 @@ pub struct Request {
     pub failure: Error,
 }
 #[repr(C, u8)]
-#[derive(Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
+#[derive(
+    Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged, cdk_rsx_takt::Progress,
+)]
 pub enum Progress {
     Request(Request) = 0,
 }
@@ -108,10 +108,9 @@ pub fn new<'s>(
         },
     )?;
     let children = detached.reference().children(scope, &KEY)?;
-    children.engine.attach(
-        scope,
-        WorkflowMemory::create(scope)?,
-    )?;
+    children
+        .engine
+        .attach(scope, WorkflowMemory::create(scope)?)?;
     drop(children);
     Ok(detached)
 }

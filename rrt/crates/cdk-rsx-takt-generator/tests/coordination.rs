@@ -9,7 +9,9 @@ mod memory {
     pub type Request = u64;
     pub type Result = u64;
     #[repr(C, u8)]
-    #[derive(Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
+    #[derive(
+        Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged, cdk_rsx_takt::Progress,
+    )]
     pub enum Progress {
         Request(Request) = 0,
         Result(Result) = 1,
@@ -123,8 +125,14 @@ mod operations {
 fn generated_child_uses_real_successor_visit_and_authenticates_event() {
     let w = generated::Workflow::new(operations::Operations);
     assert_eq!(w.policy(0).safety, flow::Safety::Idempotent);
-    assert_eq!(generated::nodes::Schedule::<operations::Operations>().shape(), flow::migration::Shape::Local);
-    assert_eq!(generated::nodes::Await::<operations::Operations>().shape(), flow::migration::Shape::Await);
+    assert_eq!(
+        generated::nodes::Schedule::<operations::Operations>().shape(),
+        flow::migration::Shape::Local
+    );
+    assert_eq!(
+        generated::nodes::Await::<operations::Operations>().shape(),
+        flow::migration::Shape::Await
+    );
     let context = flow::Context {
         key: flow::Key::default(),
         attempt: 1,

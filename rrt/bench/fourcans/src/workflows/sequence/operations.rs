@@ -1,5 +1,5 @@
 #![allow(non_snake_case)]
-use super::{data as M, generated};
+use super::{generated, memory::current as M};
 use crate::{
     wire,
     workflows::{self as shared, Seed, Services},

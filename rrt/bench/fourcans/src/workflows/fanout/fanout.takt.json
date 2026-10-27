@@ -1,26 +1,26 @@
 {
-  "$schema": "../../../../../generator/schema/workflow-v1.schema.json",
+  "$schema": "../../../../../crates/cdk-rsx-takt-generator/schema/workflow-v1.schema.json",
   "FormatVersion": 1,
   "Workflow": {
     "Id": "reactor.fourcans.fanout",
     "Version": 1
   },
   "Modules": {
-    "M": "./memory/lib",
+    "M": "./memory/v1",
     "R": "./Rules",
     "O": "./Operations"
   },
   "Types": {
-    "Memory": "M.Mem.Memory",
-    "Data": "M.Mem.Progress",
-    "Error": "M.Mem.Error",
+    "Memory": "M.Memory",
+    "Data": "M.Progress",
+    "Error": "M.Error",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Request": "M.Mem.Request",
-    "Branch": "M.Mem.Branch",
-    "Reply": "M.Mem.Reply"
-  },
+  "Progress": [
+    "Request",
+    "Branch",
+    "Reply"
+  ],
   "Inspection": {
     "Tag": "Fanout",
     "Authorize": "R.authorized",
@@ -122,7 +122,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done0"
+      "Next": "Done0",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done0": {
       "Type": "Succeed",
@@ -139,7 +141,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done1"
+      "Next": "Done1",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done1": {
       "Type": "Succeed",
@@ -156,7 +160,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done2"
+      "Next": "Done2",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done2": {
       "Type": "Succeed",
@@ -173,7 +179,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done3"
+      "Next": "Done3",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done3": {
       "Type": "Succeed",
@@ -190,7 +198,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done4"
+      "Next": "Done4",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done4": {
       "Type": "Succeed",
@@ -207,7 +217,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done5"
+      "Next": "Done5",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done5": {
       "Type": "Succeed",
@@ -224,7 +236,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done6"
+      "Next": "Done6",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done6": {
       "Type": "Succeed",
@@ -241,7 +255,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done7"
+      "Next": "Done7",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done7": {
       "Type": "Succeed",
@@ -258,7 +274,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done8"
+      "Next": "Done8",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done8": {
       "Type": "Succeed",
@@ -275,7 +293,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done9"
+      "Next": "Done9",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done9": {
       "Type": "Succeed",
@@ -292,7 +312,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done10"
+      "Next": "Done10",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done10": {
       "Type": "Succeed",
@@ -309,7 +331,9 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "Done11"
+      "Next": "Done11",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Done11": {
       "Type": "Succeed",

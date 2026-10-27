@@ -1,7 +1,7 @@
 //! Complete immutable workflow payload/error contract for this first memory version.
 use cdk_rsx::Principal;
-use std::vec::Vec;
 use cdk_rsx_common::PayloadSize;
+use std::vec::Vec;
 #[repr(C)]
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Request {
@@ -35,16 +35,13 @@ pub enum Error {
     Transport = 2,
 }
 #[repr(C, u8)]
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, cdk_rsx_takt::Progress,
+)]
 pub enum Progress {
     Request(Request) = 0,
     Branch(Branch) = 1,
 }
-#[allow(non_snake_case)]
-pub mod Mem {
-    pub use super::{Branch, Error, Progress, Request, Memory};
-}
-
 // Logical admission sizes preserve the source record/variant framing without encoding.
 impl PayloadSize for Request {
     fn payload_bytes(&self) -> usize {

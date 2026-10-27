@@ -10,7 +10,8 @@ mod memory {
     pub type Result = u64;
     #[repr(C, u8)]
     #[derive(Clone, serde::Serialize, serde::Deserialize)]
-    pub enum Progress {
+    #[derive(cdk_rsx_takt::Progress)]
+pub enum Progress {
         Request(u64) = 0,
         Result(u64) = 1,
     }

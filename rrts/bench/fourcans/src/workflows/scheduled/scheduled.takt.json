@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../generator/schema/workflow-v1.schema.json",
+  "$schema": "../../../../../crates/cdk-rsx-rrts-takt-generator/schema/workflow-v1.schema.json",
   "FormatVersion": 1,
   "Workflow": {
     "Id": "reactor.fourcans.scheduled",
@@ -16,9 +16,9 @@
     "Error": "M.Error",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Request": "M.Request"
-  },
+  "Progress": [
+    "Request"
+  ],
   "Inspection": {
     "Tag": "Scheduled",
     "Authorize": "R.authorized",
@@ -68,7 +68,9 @@
       "Type": "Remote",
       "Operation": "ops.auditRemote",
       "Contract": "R.contract",
-      "Next": "Audit"
+      "Next": "Audit",
+      "Input": "Request",
+      "Output": "Request"
     },
     "Audit": {
       "Type": "Local",

@@ -80,7 +80,7 @@ fn expand(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
     let implementations = stages.iter().map(|(stage, payload)| {
         quote! {
             #[automatically_derived]
-            impl #impl_generics #module::#stage for #name #type_generics #where_clause {
+            impl #impl_generics self::#module::#stage for #name #type_generics #where_clause {
                 type Payload = #payload;
             }
         }

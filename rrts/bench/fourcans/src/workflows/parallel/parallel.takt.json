@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../generator/schema/workflow-v1.schema.json",
+  "$schema": "../../../../../crates/cdk-rsx-rrts-takt-generator/schema/workflow-v1.schema.json",
   "FormatVersion": 1,
   "Workflow": {
     "Id": "reactor.fourcans.parallel",
@@ -16,11 +16,11 @@
     "Error": "M.Error",
     "Operations": "O.Operations"
   },
-  "Progress": {
-    "Request": "M.Request",
-    "Branch": "M.Branch",
-    "Reply": "M.Reply"
-  },
+  "Progress": [
+    "Request",
+    "Branch",
+    "Reply"
+  ],
   "Inspection": {
     "Tag": "Parallel",
     "Authorize": "R.authorized",
@@ -79,13 +79,17 @@
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "LeftDone"
+      "Next": "LeftDone",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "Deliver": {
       "Type": "Remote",
       "Operation": "ops.branch",
       "Contract": "R.contract",
-      "Next": "RightDone"
+      "Next": "RightDone",
+      "Input": "Branch",
+      "Output": "Reply"
     },
     "LeftDone": {
       "Type": "Succeed",

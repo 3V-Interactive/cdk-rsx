@@ -1,5 +1,5 @@
 #![allow(non_snake_case)]
-use super::{data as M, generated};
+use super::{generated, memory::current as M};
 use crate::{
     wire,
     workflows::{self as shared, Seed, Services},
@@ -111,7 +111,7 @@ impl<S: Services> generated::Bindings for Operations<S> {
     fn schedule(&self) -> flow::coordination::Child<'_, M::Request, M::Error> {
         flow::coordination::Child {
             request: Box::new(|r| {
-                let child = super::super::scheduled::data::Request {
+                let child = super::super::scheduled::memory::current::Request {
                     caller: r.caller,
                     run: r.run,
                     job: r.job,
