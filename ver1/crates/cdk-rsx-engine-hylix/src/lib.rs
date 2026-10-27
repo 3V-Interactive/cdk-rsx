@@ -13,7 +13,7 @@ pub mod plain;
 mod working_set;
 
 /// Hylix allocator anchor layout, separate from application record contracts.
-pub const HYLIX_FORMAT: [u8; 8] = *b"RSXBUF01";
+pub const HYLIX_FORMAT: [u8; 8] = *b"RSXBUF02";
 pub const HYLIX_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
     "../Cargo.toml",
     "lib.rs",

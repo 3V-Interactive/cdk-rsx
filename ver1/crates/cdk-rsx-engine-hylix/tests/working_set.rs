@@ -115,7 +115,7 @@ fn hot_rows_load_once_flush_one_span_and_reopen_cold() {
     })
     .unwrap();
     #[cfg(feature = "working-set-profile")]
-    assert_eq!(arena.working_set_stats().misses, 1);
+    assert_eq!(arena.working_set_stats().misses, 2); // cold descriptor and payload
 }
 
 #[test]
@@ -294,10 +294,19 @@ fn allocator_anchor_batches_across_data_eviction_and_reopens_with_exact_reuse() 
     );
     using(&mut arena, || {
         with_storage(|s| {
-            for old in freed.iter().rev() {
+            let mut holes: std::collections::BTreeMap<_, _> = freed
+                .iter()
+                .map(|old| (old.offset(), old.generation()))
+                .collect();
+            for _ in &freed {
                 let new = s.allocate(96)?;
-                assert_eq!(new.offset(), old.offset(), "persisted LIFO reuse order");
-                assert!(new.generation() > rows.last().unwrap().generation());
+                let old_generation = holes
+                    .remove(&new.offset())
+                    .expect("reuse a persisted free slot");
+                assert_ne!(new.generation(), old_generation);
+            }
+            assert!(holes.is_empty());
+            for old in &freed {
                 assert!(s.len(*old).is_err());
             }
             Ok(())
@@ -467,7 +476,11 @@ fn native_typed_records_keep_only_offsets_and_reopen_without_saved_pointers() {
             Ok(())
         })
         .unwrap();
-    assert_eq!(traffic.reads.get() - reads, 1);
+    assert_eq!(
+        traffic.reads.get() - reads,
+        2,
+        "protected descriptor and record segments"
+    );
     eprintln!("plain-record: {:?}", arena.working_set_stats());
 }
 
@@ -496,16 +509,17 @@ fn every_small_slab_allocation_keeps_its_header_and_payload_in_one_segment() {
 }
 
 #[test]
-fn exhausted_generation_rejects_before_changing_allocator_bytes() {
+fn oversized_request_rejects_before_changing_allocator_bytes() {
     let mut arena = Arena::format(VecMemory::new(), [13; 32]).unwrap();
     let live = arena.allocate(16).unwrap();
     arena.write(live, 0, &[7; 16]).unwrap();
-    let mut memory = arena.into_memory();
-    memory.write(48, &u64::MAX.to_le_bytes()).unwrap();
+    let memory = arena.into_memory();
     let before = memory.clone().into_bytes();
     let mut arena = Arena::open(memory, [13; 32]).unwrap();
-    let result = using(&mut arena, || with_storage(|s| s.allocate(32).map(|_| ())));
-    assert_eq!(result, Err(Error::Overflow));
+    let result = using(&mut arena, || {
+        with_storage(|s| s.allocate(u64::MAX).map(|_| ()))
+    });
+    assert_eq!(result, Err(Error::Capacity));
     assert_eq!(arena.into_memory().into_bytes(), before);
 }
 
@@ -630,7 +644,7 @@ fn unscoped_writes_allocation_resize_and_root_changes_invalidate_clean_aliases()
             s.read(extra, 0, &mut added)?;
             assert_eq!(added, [11; 128]);
             let next = s.allocate(64)?;
-            assert!(next.generation() > resized.generation());
+            assert_ne!(next.generation(), resized.generation());
             Ok(())
         })
     })
@@ -675,8 +689,8 @@ fn read_frame_may_hit_clean_cache_then_discards_without_writes() {
     .unwrap();
     assert_eq!(
         traffic.reads.get(),
-        reads + 1,
-        "query exit releases all Global cache backing"
+        reads + 2,
+        "query exit releases descriptor and payload cache backing"
     );
 }
 

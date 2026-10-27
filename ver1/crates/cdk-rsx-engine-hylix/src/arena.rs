@@ -144,61 +144,131 @@ pub trait Storage {
     }
 }
 
-/// One stable offset space with class-local slabs and bounded working segments.
-/// Headers and application bytes share the same coherent segment buffers.
+/// One stable offset space with reusable slabs and bounded working segments.
+/// Protected descriptors are authoritative; headers and payloads use coherent bytes.
 pub struct Arena<M: Memory> {
     working: crate::working_set::WorkingSet<M>,
-    // This decoded anchor is disposable, including after a query or unwind.
-    // Every changed field is published before a writable frame completes.
+    // Both decoded caches are disposable, including after a query or unwind.
     allocator: RefCell<Option<Allocator>>,
+    slab_cache: RefCell<Option<(u64, Slab)>>,
 }
 const MAGIC: [u8; 8] = crate::HYLIX_FORMAT;
 const ANCHOR_BYTES: u64 = 4096;
 const HEADER_BYTES: u64 = 16;
 const END_AT: u64 = 40;
-const GENERATION_AT: u64 = 48;
-const ROOT_AT: u64 = 56;
-const BINS_AT: u64 = 80;
-const BIN_BYTES: u64 = 24;
+const ROOT_AT: u64 = 88;
+const SEGMENT_AT: usize = 104;
+const BINS_AT: u64 = 112;
 const BINS: usize = 53;
-const ANCHOR_USED: usize = BINS_AT as usize + BINS * BIN_BYTES as usize;
+const FREE_BINS: usize = 64;
+const FREES_AT: u64 = BINS_AT + BINS as u64 * 8;
+const ANCHOR_USED: usize = FREES_AT as usize + FREE_BINS * 8;
 const PAGE_BYTES: u64 = 65_536;
 const LIVE: u64 = 1 << 63;
 const LENGTH_MASK: u64 = (1 << 56) - 1;
+const DESCRIPTOR_BYTES: u64 = 64;
+// The high forty bits identify a permanently protected descriptor in 16-byte
+// units. Low bits never wrap: an exhausted descriptor is permanently retired.
+const COUNTER_BITS: u32 = 24;
+const COUNTER_MAX: u32 = (1 << COUNTER_BITS) - 1;
+const DESCRIPTOR_MAX: u64 = ((1u64 << (64 - COUNTER_BITS)) - 1) << 4;
 #[derive(Clone, Copy)]
 struct Header {
     generation: u64,
     len: u64,
     class: usize,
 }
-#[derive(Clone, Copy)]
-struct Bin {
-    head: u64,
-    cursor: u64,
-    limit: u64,
+#[derive(Clone, Copy, Default)]
+struct Slab {
+    base: u64,
+    span: u64,
+    before: u64,
+    after: u64,
+    prev: u64,
+    next: u64,
+    first: u32,
+    counter: u32,
+    class: usize,
+    live: u16,
+    cursor: u16,
+    free: u16,
+}
+impl Slab {
+    fn decode(bytes: &[u8]) -> Self {
+        let word = |at| u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap());
+        let counters = word(48);
+        let packed = word(56);
+        Self {
+            base: word(0),
+            span: word(8),
+            before: word(16),
+            after: word(24),
+            prev: word(32),
+            next: word(40),
+            first: counters as u32,
+            counter: (counters >> 32) as u32,
+            class: (packed & 255) as usize,
+            live: (packed >> 8) as u16,
+            cursor: (packed >> 24) as u16,
+            free: (packed >> 40) as u16,
+        }
+    }
+    fn encode(self) -> [u8; DESCRIPTOR_BYTES as usize] {
+        let mut bytes = [0; DESCRIPTOR_BYTES as usize];
+        for (at, word) in [
+            self.base,
+            self.span,
+            self.before,
+            self.after,
+            self.prev,
+            self.next,
+            self.first as u64 | (self.counter as u64) << 32,
+            self.class as u64
+                | (self.live as u64) << 8
+                | (self.cursor as u64) << 24
+                | (self.free as u64) << 40,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            bytes[at * 8..at * 8 + 8].copy_from_slice(&word.to_le_bytes());
+        }
+        bytes
+    }
+    fn available(self) -> bool {
+        self.counter < COUNTER_MAX && (self.free != 0 || (self.cursor as u64) < self.slots())
+    }
+    fn slots(self) -> u64 {
+        self.span / (32u64 << self.class)
+    }
 }
 struct Allocator {
     end: u64,
-    generation: u64,
-    bins: [Bin; BINS],
+    tail: u64,
+    descriptor_cursor: u64,
+    descriptor_limit: u64,
+    descriptor_free: u64,
+    free_mask: u64,
+    bins: [u64; BINS],
+    frees: [u64; FREE_BINS],
     dirty_bins: u64,
+    dirty_frees: u64,
     dirty_common: bool,
 }
 impl Allocator {
     fn decode(anchor: &[u8]) -> Self {
         let word = |at: usize| u64::from_le_bytes(anchor[at..at + 8].try_into().unwrap());
         Self {
-            end: word(END_AT as usize),
-            generation: word(GENERATION_AT as usize),
-            bins: core::array::from_fn(|class| {
-                let at = BINS_AT as usize + class * BIN_BYTES as usize;
-                Bin {
-                    head: word(at),
-                    cursor: word(at + 8),
-                    limit: word(at + 16),
-                }
-            }),
+            end: word(40),
+            tail: word(48),
+            descriptor_cursor: word(56),
+            descriptor_limit: word(64),
+            descriptor_free: word(72),
+            free_mask: word(80),
+            bins: core::array::from_fn(|class| word(BINS_AT as usize + class * 8)),
+            frees: core::array::from_fn(|bin| word(FREES_AT as usize + bin * 8)),
             dirty_bins: 0,
+            dirty_frees: 0,
             dirty_common: false,
         }
     }
@@ -218,6 +288,7 @@ impl<M: Memory> Arena<M> {
         let mut arena = Self {
             working: crate::working_set::WorkingSet::new(memory, config)?,
             allocator: RefCell::new(None),
+            slab_cache: RefCell::new(None),
         };
         arena.working.grow(PAGE_BYTES);
         let mut anchor = [0; ANCHOR_USED];
@@ -227,7 +298,8 @@ impl<M: Memory> Arena<M> {
         // supported segment size. No payload ever aliases anchor metadata.
         let frontier = ANCHOR_BYTES.max(arena.working.segment_bytes() as u64);
         anchor[40..48].copy_from_slice(&frontier.to_le_bytes());
-        anchor[72..80].copy_from_slice(&(arena.working.segment_bytes() as u64).to_le_bytes());
+        anchor[SEGMENT_AT..SEGMENT_AT + 8]
+            .copy_from_slice(&(arena.working.segment_bytes() as u64).to_le_bytes());
         arena.persist(0, &anchor);
         *arena.allocator.get_mut() = Some(Allocator::decode(&anchor));
         Ok(arena)
@@ -246,6 +318,7 @@ impl<M: Memory> Arena<M> {
         let arena = Self {
             working: crate::working_set::WorkingSet::new(memory, config)?,
             allocator: RefCell::new(None),
+            slab_cache: RefCell::new(None),
         };
         let mut anchor = [0; ANCHOR_USED];
         arena.working.read(0, &mut anchor)?;
@@ -254,7 +327,7 @@ impl<M: Memory> Arena<M> {
         }
         let end = u64::from_le_bytes(anchor[40..48].try_into().unwrap());
         let segment = arena.working.segment_bytes() as u64;
-        if u64::from_le_bytes(anchor[72..80].try_into().unwrap()) != segment {
+        if u64::from_le_bytes(anchor[SEGMENT_AT..SEGMENT_AT + 8].try_into().unwrap()) != segment {
             return Err(Error::UnsupportedFormat);
         }
         if end < ANCHOR_BYTES.max(segment)
@@ -263,11 +336,8 @@ impl<M: Memory> Arena<M> {
         {
             return Err(Error::Corrupt("Hylix arena end"));
         }
-        let root = Block::decode(&anchor[56..72])?;
+        let root = Block::decode(&anchor[ROOT_AT as usize..ROOT_AT as usize + Block::SIZE])?;
         if !root.is_null() {
-            if root.generation > u64::from_le_bytes(anchor[48..56].try_into().unwrap()) {
-                return Err(Error::Corrupt("Hylix root generation"));
-            }
             arena.header(root)?;
         }
         *arena.allocator.borrow_mut() = Some(Allocator::decode(&anchor));
@@ -328,30 +398,47 @@ impl<M: Memory> Arena<M> {
             return;
         };
         if allocator.dirty_common {
-            let mut common = [0; 16];
-            common[..8].copy_from_slice(&allocator.end.to_le_bytes());
-            common[8..].copy_from_slice(&allocator.generation.to_le_bytes());
+            let mut common = [0; 48];
+            for (at, word) in [
+                allocator.end,
+                allocator.tail,
+                allocator.descriptor_cursor,
+                allocator.descriptor_limit,
+                allocator.descriptor_free,
+                allocator.free_mask,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                common[at * 8..at * 8 + 8].copy_from_slice(&word.to_le_bytes());
+            }
             if let Err(error) = self.working.write(END_AT, &common) {
                 self.working.abort(error);
             }
             allocator.dirty_common = false;
         }
-        // Only changed classes are visited, once each, regardless of the
-        // number of allocations or frees performed by the frame.
-        while allocator.dirty_bins != 0 {
-            let class = allocator.dirty_bins.trailing_zeros() as usize;
-            let bin = allocator.bins[class];
-            let mut bytes = [0; BIN_BYTES as usize];
-            bytes[..8].copy_from_slice(&bin.head.to_le_bytes());
-            bytes[8..16].copy_from_slice(&bin.cursor.to_le_bytes());
-            bytes[16..].copy_from_slice(&bin.limit.to_le_bytes());
-            if let Err(error) = self
-                .working
-                .write(BINS_AT + class as u64 * BIN_BYTES, &bytes)
-            {
-                self.working.abort(error);
+        for (dirty, heads, at) in [
+            (
+                &mut allocator.dirty_bins,
+                allocator.bins.as_slice(),
+                BINS_AT,
+            ),
+            (
+                &mut allocator.dirty_frees,
+                allocator.frees.as_slice(),
+                FREES_AT,
+            ),
+        ] {
+            while *dirty != 0 {
+                let bin = dirty.trailing_zeros() as usize;
+                if let Err(error) = self
+                    .working
+                    .write(at + bin as u64 * 8, &heads[bin].to_le_bytes())
+                {
+                    self.working.abort(error);
+                }
+                *dirty &= !(1 << bin);
             }
-            allocator.dirty_bins &= !(1 << class);
         }
     }
     fn persist(&mut self, at: u64, bytes: &[u8]) {
@@ -368,6 +455,321 @@ impl<M: Memory> Arena<M> {
                 self.working.abort(Error::Capacity);
             };
             self.working.grow(rounded);
+        }
+    }
+    fn must<T>(&self, result: Result<T>) -> T {
+        result.unwrap_or_else(|error| self.working.abort(error))
+    }
+    fn descriptor(block: Block) -> u64 {
+        (block.generation >> COUNTER_BITS) << 4
+    }
+    fn slab(&self, at: u64) -> Result<Slab> {
+        if let Some((cached, slab)) = *self.slab_cache.borrow() {
+            if cached == at {
+                return Ok(slab);
+            }
+        }
+        if at < ANCHOR_BYTES.max(self.working.segment_bytes() as u64)
+            || !at.is_multiple_of(DESCRIPTOR_BYTES)
+            || at
+                .checked_add(DESCRIPTOR_BYTES)
+                .is_none_or(|end| end > self.working.len())
+        {
+            return Err(Error::Corrupt("Hylix slab descriptor"));
+        }
+        let mut bytes = [0; DESCRIPTOR_BYTES as usize];
+        self.working.read(at, &mut bytes)?;
+        let slab = Slab::decode(&bytes);
+        *self.slab_cache.borrow_mut() = Some((at, slab));
+        Ok(slab)
+    }
+    fn save_slab(&mut self, at: u64, slab: Slab) {
+        self.persist(at, &slab.encode());
+        *self.slab_cache.get_mut() = Some((at, slab));
+    }
+    fn admitted_slab(&self, block: Block) -> Result<Slab> {
+        Self::address(block)?;
+        let slab = self.slab(Self::descriptor(block))?;
+        let counter = (block.generation & COUNTER_MAX as u64) as u32;
+        if slab.base == 0
+            || slab.first == 0
+            || slab.live == 0
+            || slab.class >= BINS
+            || counter < slab.first
+            || counter > slab.counter
+            || slab.counter > COUNTER_MAX
+        {
+            return Err(Error::Corrupt("stale Hylix block"));
+        }
+        let span = 32u64 << slab.class;
+        let base = block.offset - HEADER_BYTES;
+        if slab.span != span.max(self.working.segment_bytes() as u64)
+            || base < slab.base
+            || !(base - slab.base).is_multiple_of(span)
+            || (base - slab.base) / span >= slab.cursor as u64
+            || slab
+                .base
+                .checked_add(slab.span)
+                .is_none_or(|end| end > self.working.len())
+        {
+            return Err(Error::Corrupt("Hylix block capacity"));
+        }
+        Ok(slab)
+    }
+    // Descriptor pages are permanent islands. Starting a new island breaks
+    // the physical extent chain: no coalesce can turn metadata into payload.
+    fn take_descriptor(&mut self) -> (u64, Slab) {
+        let free = self.allocator.get_mut().as_ref().unwrap().descriptor_free;
+        if free != 0 {
+            let slab = self.must(self.slab(free));
+            let allocator = self.allocator.get_mut().as_mut().unwrap();
+            allocator.descriptor_free = slab.next;
+            allocator.dirty_common = true;
+            return (
+                free,
+                Slab {
+                    counter: slab.counter,
+                    ..Slab::default()
+                },
+            );
+        }
+        let allocator = self.allocator.get_mut().as_ref().unwrap();
+        if allocator.descriptor_cursor == allocator.descriptor_limit {
+            let base = allocator.end;
+            if base > DESCRIPTOR_MAX {
+                self.working.abort(Error::Capacity);
+            }
+            let end = self.must(
+                base.checked_add(self.working.segment_bytes() as u64)
+                    .ok_or(Error::Capacity),
+            );
+            self.grow(end);
+            let allocator = self.allocator.get_mut().as_mut().unwrap();
+            allocator.end = end;
+            allocator.tail = 0;
+            allocator.descriptor_cursor = base;
+            allocator.descriptor_limit = end;
+        }
+        let allocator = self.allocator.get_mut().as_mut().unwrap();
+        let at = allocator.descriptor_cursor;
+        if at > DESCRIPTOR_MAX {
+            self.working.abort(Error::Capacity);
+        }
+        allocator.descriptor_cursor += DESCRIPTOR_BYTES;
+        allocator.dirty_common = true;
+        (at, Slab::default())
+    }
+    fn retire_descriptor(&mut self, at: u64, slab: Slab) {
+        let mut inactive = Slab {
+            counter: slab.counter,
+            ..Slab::default()
+        };
+        if slab.counter < COUNTER_MAX {
+            let allocator = self.allocator.get_mut().as_mut().unwrap();
+            inactive.next = allocator.descriptor_free;
+            allocator.descriptor_free = at;
+            allocator.dirty_common = true;
+        }
+        self.save_slab(at, inactive);
+    }
+    fn remove_list(&mut self, mut slab: Slab, free: bool) -> Slab {
+        if slab.prev != 0 {
+            let mut prev = self.must(self.slab(slab.prev));
+            prev.next = slab.next;
+            self.save_slab(slab.prev, prev);
+        } else {
+            let allocator = self.allocator.get_mut().as_mut().unwrap();
+            if free {
+                let bin = Self::free_bin(slab.span);
+                allocator.frees[bin] = slab.next;
+                allocator.dirty_frees |= 1 << bin;
+                if slab.next == 0 {
+                    allocator.free_mask &= !(1 << bin);
+                }
+                allocator.dirty_common = true;
+            } else {
+                allocator.bins[slab.class] = slab.next;
+                allocator.dirty_bins |= 1 << slab.class;
+            }
+        }
+        if slab.next != 0 {
+            let mut next = self.must(self.slab(slab.next));
+            next.prev = slab.prev;
+            self.save_slab(slab.next, next);
+        }
+        slab.prev = 0;
+        slab.next = 0;
+        slab
+    }
+    fn insert_list(&mut self, at: u64, mut slab: Slab, free: bool) {
+        let allocator = self.allocator.get_mut().as_mut().unwrap();
+        slab.prev = 0;
+        if free {
+            let bin = Self::free_bin(slab.span);
+            slab.next = allocator.frees[bin];
+            allocator.frees[bin] = at;
+            allocator.free_mask |= 1 << bin;
+            allocator.dirty_frees |= 1 << bin;
+            allocator.dirty_common = true;
+        } else {
+            slab.next = allocator.bins[slab.class];
+            allocator.bins[slab.class] = at;
+            allocator.dirty_bins |= 1 << slab.class;
+        }
+        if slab.next != 0 {
+            let mut next = self.must(self.slab(slab.next));
+            next.prev = at;
+            self.save_slab(slab.next, next);
+        }
+        self.save_slab(at, slab);
+    }
+    fn free_bin(span: u64) -> usize {
+        (63 - span.leading_zeros()) as usize
+    }
+    fn link_extent(&mut self, at: u64, slab: Slab) {
+        if slab.before != 0 {
+            let mut before = self.must(self.slab(slab.before));
+            before.after = at;
+            self.save_slab(slab.before, before);
+        }
+        if slab.after != 0 {
+            let mut after = self.must(self.slab(slab.after));
+            after.before = at;
+            self.save_slab(slab.after, after);
+        }
+    }
+    fn claim_slab(&mut self, class: usize, span: u64) -> (u64, Slab) {
+        let needed = span.max(self.working.segment_bytes() as u64);
+        let allocator = self.allocator.get_mut().as_ref().unwrap();
+        let available = allocator.free_mask & (u64::MAX << Self::free_bin(needed));
+        if available != 0 {
+            let bin = available.trailing_zeros() as usize;
+            let old_at = allocator.frees[bin];
+            let old = self.must(self.slab(old_at));
+            let (at, mut slab) = if old.counter == COUNTER_MAX {
+                let (at, fresh) = self.take_descriptor();
+                (
+                    at,
+                    Slab {
+                        counter: fresh.counter,
+                        ..old
+                    },
+                )
+            } else {
+                (old_at, old)
+            };
+            // Obtain split metadata before publishing any part of the split.
+            let remainder = if old.span > needed {
+                Some(self.take_descriptor())
+            } else {
+                None
+            };
+            slab = self.remove_list(slab, true);
+            if at != old_at {
+                self.link_extent(at, slab);
+                let allocator = self.allocator.get_mut().as_mut().unwrap();
+                if allocator.tail == old_at {
+                    allocator.tail = at;
+                    allocator.dirty_common = true;
+                }
+                self.retire_descriptor(old_at, old);
+            }
+            if let Some((rest_at, rest)) = remainder {
+                let rest = Slab {
+                    base: slab.base + needed,
+                    span: slab.span - needed,
+                    before: at,
+                    after: slab.after,
+                    counter: rest.counter,
+                    ..Slab::default()
+                };
+                slab.span = needed;
+                slab.after = rest_at;
+                if rest.after != 0 {
+                    let mut after = self.must(self.slab(rest.after));
+                    after.before = rest_at;
+                    self.save_slab(rest.after, after);
+                }
+                let allocator = self.allocator.get_mut().as_mut().unwrap();
+                if allocator.tail == at {
+                    allocator.tail = rest_at;
+                    allocator.dirty_common = true;
+                }
+                self.insert_list(rest_at, rest, true);
+            }
+            slab.class = class;
+            slab.first = slab.counter + 1;
+            slab.live = 0;
+            slab.cursor = 0;
+            slab.free = 0;
+            (at, slab)
+        } else {
+            let (at, fresh) = self.take_descriptor();
+            let allocator = self.allocator.get_mut().as_ref().unwrap();
+            let base = allocator.end;
+            let before = allocator.tail;
+            let end = self.must(base.checked_add(needed).ok_or(Error::Capacity));
+            self.grow(end);
+            let slab = Slab {
+                base,
+                span: needed,
+                before,
+                class,
+                first: fresh.counter + 1,
+                counter: fresh.counter,
+                ..Slab::default()
+            };
+            self.link_extent(at, slab);
+            let allocator = self.allocator.get_mut().as_mut().unwrap();
+            allocator.end = end;
+            allocator.tail = at;
+            allocator.dirty_common = true;
+            (at, slab)
+        }
+    }
+    fn release_slab(&mut self, at: u64, mut slab: Slab) {
+        // Invalidate the canonical descriptor before any former payload can be
+        // admitted to another class. Old interior headers are never authority.
+        slab.first = 0;
+        slab.live = 0;
+        slab.cursor = 0;
+        slab.free = 0;
+        self.save_slab(at, slab);
+        if slab.before != 0 {
+            let before = self.must(self.slab(slab.before));
+            if before.first == 0 {
+                self.remove_list(before, true);
+                let old_at = slab.before;
+                slab.base = before.base;
+                slab.span = self.must(slab.span.checked_add(before.span).ok_or(Error::Capacity));
+                slab.before = before.before;
+                self.retire_descriptor(old_at, before);
+            }
+        }
+        if slab.after != 0 {
+            let after = self.must(self.slab(slab.after));
+            if after.first == 0 {
+                self.remove_list(after, true);
+                let old_at = slab.after;
+                slab.span = self.must(slab.span.checked_add(after.span).ok_or(Error::Capacity));
+                slab.after = after.after;
+                self.retire_descriptor(old_at, after);
+            }
+        }
+        let allocator = self.allocator.get_mut().as_mut().unwrap();
+        if slab.base + slab.span == allocator.end {
+            allocator.end = slab.base;
+            allocator.tail = slab.before;
+            allocator.dirty_common = true;
+            if slab.before != 0 {
+                let mut before = self.must(self.slab(slab.before));
+                before.after = 0;
+                self.save_slab(slab.before, before);
+            }
+            self.retire_descriptor(at, slab);
+        } else {
+            self.link_extent(at, slab);
+            self.insert_list(at, slab, true);
         }
     }
     fn layout(len: u64) -> Result<(usize, u64)> {
@@ -394,7 +796,7 @@ impl<M: Memory> Arena<M> {
         }
         Ok(())
     }
-    fn decode_header(&self, block: Block, bytes: &[u8]) -> Result<Header> {
+    fn decode_header(&self, block: Block, slab: Slab, bytes: &[u8]) -> Result<Header> {
         // The caller checks the handle's address before reading these bytes.
         let generation = u64::from_le_bytes(bytes[..8].try_into().unwrap());
         let packed = u64::from_le_bytes(bytes[8..16].try_into().unwrap());
@@ -404,7 +806,8 @@ impl<M: Memory> Arena<M> {
             return Err(Error::Corrupt("stale Hylix block"));
         }
         let capacity = (32u64 << class) - HEADER_BYTES;
-        if len > capacity
+        if class != slab.class
+            || len > capacity
             || block
                 .offset
                 .checked_add(capacity)
@@ -418,11 +821,14 @@ impl<M: Memory> Arena<M> {
             class,
         })
     }
-    fn header(&self, block: Block) -> Result<Header> {
-        Self::address(block)?;
+    fn allocation(&self, block: Block) -> Result<(Header, Slab)> {
+        let slab = self.admitted_slab(block)?;
         let mut bytes = [0; 16];
         self.working.read(block.offset - HEADER_BYTES, &mut bytes)?;
-        self.decode_header(block, &bytes)
+        Ok((self.decode_header(block, slab, &bytes)?, slab))
+    }
+    fn header(&self, block: Block) -> Result<Header> {
+        self.allocation(block).map(|(header, _)| header)
     }
     fn save_header(&mut self, block: Block, header: Header) {
         let mut bytes = [0; 16];
@@ -480,6 +886,7 @@ impl<M: Memory> Storage for Arena<M> {
     fn frame_discard(&self) {
         self.working.discard();
         *self.allocator.borrow_mut() = None;
+        *self.slab_cache.borrow_mut() = None;
     }
     fn allocate(&mut self, len: u64) -> Result<Block> {
         if len == 0 {
@@ -487,61 +894,57 @@ impl<M: Memory> Storage for Arena<M> {
         }
         let (class, span) = Self::layout(len)?;
         self.allocator_mutation()?;
-        let allocator = self.allocator.get_mut().as_ref().unwrap();
-        // Establish the fallible generation boundary before changing a bin.
-        let generation = allocator.generation.checked_add(1).ok_or(Error::Overflow)?;
-        let mut bin = allocator.bins[class];
-        let mut end = allocator.end;
-        let base;
-        if bin.head != 0 {
-            let head = bin.head;
-            if head < ANCHOR_BYTES || !head.is_multiple_of(32) {
-                return Err(Error::Corrupt("Hylix free head"));
-            }
-            let mut free = [0; 16];
-            self.working.read(head, &mut free)?;
-            let next = u64::from_le_bytes(free[..8].try_into().unwrap());
-            if u64::from_le_bytes(free[8..].try_into().unwrap()) != (class as u64) << 56 {
-                return Err(Error::Corrupt("Hylix free class"));
-            }
-            bin.head = next;
-            base = head;
+        let head = self.allocator.get_mut().as_ref().unwrap().bins[class];
+        let (at, mut slab, listed) = if head == 0 {
+            let (at, slab) = self.claim_slab(class, span);
+            (at, slab, false)
         } else {
-            let mut cursor = bin.cursor;
-            if cursor == bin.limit {
-                cursor = end;
-                let slab = span.max(self.working.segment_bytes() as u64);
-                let next = cursor.checked_add(slab).ok_or(Error::Capacity)?;
-                self.grow(next);
-                end = next;
-                bin.limit = next;
-            } else if cursor > bin.limit
-                || bin.limit > self.working.len()
-                || !cursor.is_multiple_of(32)
-            {
-                return Err(Error::Corrupt("Hylix slab cursor"));
+            let slab = self.slab(head)?;
+            if slab.first == 0 || slab.class != class || !slab.available() {
+                return Err(Error::Corrupt("Hylix partial slab"));
             }
-            bin.cursor = cursor + span;
-            base = cursor;
-        }
-        let allocator = self.allocator.get_mut().as_mut().unwrap();
-        allocator.end = end;
-        allocator.generation = generation;
-        allocator.bins[class] = bin;
-        allocator.dirty_common = true;
-        allocator.dirty_bins |= 1 << class;
-        let block = Block {
-            offset: base + HEADER_BYTES,
-            generation,
+            (head, slab, true)
         };
+        let index = if slab.free != 0 {
+            let index = slab.free - 1;
+            let mut bytes = [0; 8];
+            self.must(
+                self.working
+                    .read(slab.base + index as u64 * span, &mut bytes),
+            );
+            let free = u64::from_le_bytes(bytes);
+            if free > slab.slots() {
+                self.working.abort(Error::Corrupt("Hylix free slot"));
+            }
+            slab.free = free as u16;
+            index
+        } else {
+            let index = slab.cursor;
+            slab.cursor += 1;
+            index
+        };
+        slab.counter += 1;
+        slab.live += 1;
+        let block = Block {
+            offset: slab.base + index as u64 * span + HEADER_BYTES,
+            generation: (at >> 4) << COUNTER_BITS | slab.counter as u64,
+        };
+        if listed && !slab.available() {
+            slab = self.remove_list(slab, false);
+        }
         self.save_header(
             block,
             Header {
-                generation,
+                generation: block.generation,
                 len,
                 class,
             },
         );
+        if !listed && slab.available() {
+            self.insert_list(at, slab, false);
+        } else {
+            self.save_slab(at, slab);
+        }
         if !self.working.active() {
             self.publish_allocator();
         }
@@ -551,16 +954,28 @@ impl<M: Memory> Storage for Arena<M> {
         if block.is_null() {
             return Ok(());
         }
-        let header = self.header(block)?;
+        let (_, mut slab) = self.allocation(block)?;
         self.allocator_mutation()?;
-        let head = self.allocator.get_mut().as_ref().unwrap().bins[header.class].head;
-        let mut free = [0; 16];
-        free[..8].copy_from_slice(&head.to_le_bytes());
-        free[8..].copy_from_slice(&((header.class as u64) << 56).to_le_bytes());
-        self.persist(block.offset - HEADER_BYTES, &free);
-        let allocator = self.allocator.get_mut().as_mut().unwrap();
-        allocator.bins[header.class].head = block.offset - HEADER_BYTES;
-        allocator.dirty_bins |= 1 << header.class;
+        let at = Self::descriptor(block);
+        let listed = slab.available();
+        slab.live -= 1;
+        if slab.live == 0 {
+            if listed {
+                slab = self.remove_list(slab, false);
+            }
+            self.release_slab(at, slab);
+        } else {
+            let base = block.offset - HEADER_BYTES;
+            let mut free = [0; 16];
+            free[..8].copy_from_slice(&(slab.free as u64).to_le_bytes());
+            self.persist(base, &free);
+            slab.free = ((base - slab.base) / (32u64 << slab.class) + 1) as u16;
+            if !listed && slab.available() {
+                self.insert_list(at, slab, false);
+            } else {
+                self.save_slab(at, slab);
+            }
+        }
         if !self.working.active() {
             self.publish_allocator();
         }
@@ -641,7 +1056,7 @@ impl<M: Memory> Storage for Arena<M> {
         visit: &mut dyn FnMut(&[u8]) -> Result<()>,
     ) -> Result<()> {
         if self.working.active() && !block.is_null() {
-            Self::address(block)?;
+            let slab = self.admitted_slab(block)?;
             let header_at = block.offset - HEADER_BYTES;
             let segment = self.working.segment_bytes() as u64;
             let remaining = segment - (header_at & (segment - 1));
@@ -653,7 +1068,7 @@ impl<M: Memory> Storage for Arena<M> {
                 // One initialized segment loan validates the live allocation
                 // and lends its payload without a second cache lookup/pin.
                 return self.working.visit(header_at, span as usize, |bytes| {
-                    let header = self.decode_header(block, bytes)?;
+                    let header = self.decode_header(block, slab, bytes)?;
                     let offset = Self::payload_address(block, header, at, len)?;
                     visit(&bytes[(offset - header_at) as usize..])
                 });
@@ -666,5 +1081,80 @@ impl<M: Memory> Storage for Arena<M> {
         let offset = self.checked_address(block, at, bytes.len())?;
         self.persist(offset, bytes);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod allocator_tests {
+    use super::*;
+    use cdk_rsx_platform::memory::VecMemory;
+
+    #[test]
+    fn descriptor_cache_is_disposable_and_tracks_unscoped_reassignment() {
+        let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
+        let old = arena.allocate(8).unwrap();
+        arena.write(old, 0, &[41; 8]).unwrap();
+        arena.frame_begin(false).unwrap();
+        assert_eq!(arena.len(old).unwrap(), 8);
+        assert!(arena.slab_cache.borrow().is_some());
+        arena.frame_discard();
+        assert!(arena.slab_cache.borrow().is_none());
+        assert!(arena.allocator.borrow().is_none());
+        assert_eq!(arena.len(old).unwrap(), 8);
+        arena.deallocate(old).unwrap();
+        let new = arena.allocate(3_000).unwrap();
+        assert_eq!(new.offset, old.offset);
+        assert!(arena.len(old).is_err());
+        arena.write(new, 0, &[43; 8]).unwrap();
+        arena.set_root(new).unwrap();
+        let arena = Arena::open(arena.into_memory(), [61; 32]).unwrap();
+        assert_eq!(arena.root().unwrap(), new);
+        assert!(arena.len(old).is_err());
+        let mut bytes = [0; 8];
+        arena.read(new, 0, &mut bytes).unwrap();
+        assert_eq!(bytes, [43; 8]);
+    }
+
+    #[test]
+    fn counter_exhaustion_seals_live_slab_and_replaces_its_identity_on_reuse() {
+        let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
+        let old = arena.allocate(8).unwrap();
+        arena.write(old, 0, &[7; 8]).unwrap();
+        let old_at = Arena::<VecMemory>::descriptor(old);
+        let mut slab = arena.slab(old_at).unwrap();
+        slab.counter = COUNTER_MAX - 1;
+        arena.save_slab(old_at, slab);
+        let last = arena.allocate(8).unwrap();
+        assert_eq!(last.generation & COUNTER_MAX as u64, COUNTER_MAX as u64);
+        assert_eq!(Arena::<VecMemory>::descriptor(last), old_at);
+        let pinned = arena.allocate(8).unwrap();
+        assert_ne!(Arena::<VecMemory>::descriptor(pinned), old_at);
+        let mut bytes = [0; 8];
+        arena.read(old, 0, &mut bytes).unwrap();
+        assert_eq!(bytes, [7; 8]);
+        arena.deallocate(old).unwrap();
+        arena.deallocate(last).unwrap();
+        let new = arena.allocate(3_000).unwrap();
+        assert_eq!(new.offset, old.offset);
+        assert_ne!(Arena::<VecMemory>::descriptor(new), old_at);
+        let retired = arena.slab(old_at).unwrap();
+        assert_eq!(
+            (retired.base, retired.first, retired.counter),
+            (0, 0, COUNTER_MAX)
+        );
+        // Even exact old live-header bytes inside a valid new payload cannot
+        // restore the permanently retired descriptor's authority.
+        let at = last.offset - HEADER_BYTES - new.offset;
+        let mut header = [0; 16];
+        header[..8].copy_from_slice(&last.generation.to_le_bytes());
+        header[8..].copy_from_slice(&(LIVE | 8).to_le_bytes());
+        arena.write(new, at, &header).unwrap();
+        assert!(arena.len(last).is_err());
+        assert!(arena.deallocate(last).is_err());
+        assert_eq!(arena.len(pinned).unwrap(), 8);
+        let mut arena = Arena::open(arena.into_memory(), [61; 32]).unwrap();
+        assert!(arena.read(last, 0, &mut [0; 1]).is_err());
+        arena.deallocate(new).unwrap();
+        arena.deallocate(pinned).unwrap();
     }
 }
