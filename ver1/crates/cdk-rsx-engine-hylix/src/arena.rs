@@ -148,10 +148,13 @@ pub trait Storage {
 /// Protected descriptors are authoritative; headers and payloads use coherent bytes.
 pub struct Arena<M: Memory> {
     working: crate::working_set::WorkingSet<M>,
-    // Both decoded caches are disposable, including after a query or unwind.
+    // Decoded caches are disposable, including after a query or unwind.
     allocator: RefCell<Option<Allocator>>,
     slab_cache: RefCell<[Option<(u64, Slab)>; DESCRIPTOR_CACHE_ENTRIES]>,
     dirty_slabs: Cell<u16>,
+    // Only canonical admission or a successful live-header write installs an
+    // entry. Every deallocate invalidates the exact token before any release.
+    header_cache: RefCell<[Option<(Block, Header)>; HEADER_CACHE_ENTRIES]>,
 }
 const MAGIC: [u8; 8] = crate::HYLIX_FORMAT;
 const ANCHOR_BYTES: u64 = 4096;
@@ -171,6 +174,8 @@ const DESCRIPTOR_BYTES: u64 = 64;
 // Direct mapping keeps decoded authority bounded without a heap allocation or
 // list walk. Every descriptor has exactly one possible cache slot.
 const DESCRIPTOR_CACHE_ENTRIES: usize = 16;
+const HEADER_CACHE_ENTRIES: usize = 16;
+const _: () = assert!(HEADER_CACHE_ENTRIES.is_power_of_two());
 const _: () = assert!(
     DESCRIPTOR_CACHE_ENTRIES.is_power_of_two() && DESCRIPTOR_CACHE_ENTRIES <= u16::BITS as usize
 );
@@ -254,6 +259,11 @@ impl Slab {
 const _: () = assert!(core::mem::size_of::<Slab>() == DESCRIPTOR_BYTES as usize);
 const _: () =
     assert!(core::mem::size_of::<[Option<(u64, Slab)>; DESCRIPTOR_CACHE_ENTRIES]>() <= 1280);
+const _: () = assert!(
+    core::mem::size_of::<[Option<(u64, Slab)>; DESCRIPTOR_CACHE_ENTRIES]>()
+        + core::mem::size_of::<[Option<(Block, Header)>; HEADER_CACHE_ENTRIES]>()
+        <= 2048
+);
 struct Allocator {
     end: u64,
     tail: u64,
@@ -302,6 +312,7 @@ impl<M: Memory> Arena<M> {
             allocator: RefCell::new(None),
             slab_cache: RefCell::new([None; DESCRIPTOR_CACHE_ENTRIES]),
             dirty_slabs: Cell::new(0),
+            header_cache: RefCell::new([None; HEADER_CACHE_ENTRIES]),
         };
         arena.working.grow(PAGE_BYTES);
         let mut anchor = [0; ANCHOR_USED];
@@ -333,6 +344,7 @@ impl<M: Memory> Arena<M> {
             allocator: RefCell::new(None),
             slab_cache: RefCell::new([None; DESCRIPTOR_CACHE_ENTRIES]),
             dirty_slabs: Cell::new(0),
+            header_cache: RefCell::new([None; HEADER_CACHE_ENTRIES]),
         };
         let mut anchor = [0; ANCHOR_USED];
         arena.working.read(0, &mut anchor)?;
@@ -899,6 +911,32 @@ impl<M: Memory> Arena<M> {
             class,
         })
     }
+    fn header_cache_slot(block: Block) -> usize {
+        // A token contains both its nonwrapping local counter and protected
+        // descriptor identity. Fold descriptor groups and counter high bits so
+        // fixed-size nodes and descriptors sixteen apart do not share one set.
+        let descriptor = block.generation >> (COUNTER_BITS + 2);
+        let mixed = block.generation ^ (block.generation >> 4) ^ descriptor ^ (descriptor >> 4);
+        mixed as usize & (HEADER_CACHE_ENTRIES - 1)
+    }
+    fn cached_header(&self, block: Block) -> Option<Header> {
+        let cache = self.header_cache.borrow();
+        if let Some((cached, header)) = cache[Self::header_cache_slot(block)].as_ref() {
+            if *cached == block {
+                return Some(*header);
+            }
+        }
+        None
+    }
+    fn cache_header(&self, block: Block, header: Header) {
+        self.header_cache.borrow_mut()[Self::header_cache_slot(block)] = Some((block, header));
+    }
+    fn invalidate_header(&mut self, block: Block) {
+        let entry = &mut self.header_cache.get_mut()[Self::header_cache_slot(block)];
+        if entry.as_ref().is_some_and(|(cached, _)| *cached == block) {
+            *entry = None;
+        }
+    }
     fn admitted_header(&self, block: Block, class: u8) -> Result<Header> {
         let mut bytes = [0; 16];
         self.working.read(block.offset - HEADER_BYTES, &mut bytes)?;
@@ -909,8 +947,13 @@ impl<M: Memory> Arena<M> {
         Ok((self.admitted_header(block, slab.class)?, slab))
     }
     fn header(&self, block: Block) -> Result<Header> {
+        if let Some(header) = self.cached_header(block) {
+            return Ok(header);
+        }
         let class = self.admitted_class(block)?;
-        self.admitted_header(block, class)
+        let header = self.admitted_header(block, class)?;
+        self.cache_header(block, header);
+        Ok(header)
     }
     fn save_header(&mut self, block: Block, header: Header) {
         let mut bytes = [0; 16];
@@ -918,6 +961,9 @@ impl<M: Memory> Arena<M> {
         bytes[8..]
             .copy_from_slice(&(LIVE | (header.class as u64) << 56 | header.len).to_le_bytes());
         self.persist(block.offset - HEADER_BYTES, &bytes);
+        // Only Arena mutates live headers. Publish the known value after its
+        // coherent write; a failed write traps before this cache can change.
+        self.header_cache.get_mut()[Self::header_cache_slot(block)] = Some((block, header));
     }
     pub(crate) fn checked_address(&self, block: Block, at: u64, len: usize) -> Result<u64> {
         if block.is_null() && at == 0 && len == 0 {
@@ -971,6 +1017,7 @@ impl<M: Memory> Storage for Arena<M> {
         *self.allocator.borrow_mut() = None;
         self.slab_cache.borrow_mut().fill(None);
         self.dirty_slabs.set(0);
+        self.header_cache.borrow_mut().fill(None);
     }
     fn allocate(&mut self, len: u64) -> Result<Block> {
         if len == 0 {
@@ -1040,6 +1087,9 @@ impl<M: Memory> Storage for Arena<M> {
         }
         let (_, mut slab) = self.allocation(block)?;
         self.allocator_mutation()?;
+        // Every retired token loses its only possible cached entry before any
+        // header, slab or extent can be released or reused by another owner.
+        self.invalidate_header(block);
         let at = Self::descriptor(block);
         let listed = slab.available();
         slab.live -= 1;
@@ -1139,6 +1189,10 @@ impl<M: Memory> Storage for Arena<M> {
         len: usize,
         visit: &mut dyn FnMut(&[u8]) -> Result<()>,
     ) -> Result<()> {
+        if let Some(header) = self.cached_header(block) {
+            let offset = Self::payload_address(block, header, at, len)?;
+            return self.working.visit(offset, len, visit);
+        }
         if self.working.active() && !block.is_null() {
             let class = self.admitted_class(block)?;
             let header_at = block.offset - HEADER_BYTES;
@@ -1153,6 +1207,7 @@ impl<M: Memory> Storage for Arena<M> {
                 // and lends its payload without a second cache lookup/pin.
                 return self.working.visit(header_at, span as usize, |bytes| {
                     let header = self.decode_header(block, class, bytes)?;
+                    self.cache_header(block, header);
                     let offset = Self::payload_address(block, header, at, len)?;
                     visit(&bytes[(offset - header_at) as usize..])
                 });
@@ -1160,6 +1215,7 @@ impl<M: Memory> Storage for Arena<M> {
             // Crossing ranges retain the same protected admission instead of
             // re-entering checked_address and repeating descriptor validation.
             let header = self.admitted_header(block, class)?;
+            self.cache_header(block, header);
             let offset = Self::payload_address(block, header, at, len)?;
             return self.working.visit(offset, len, visit);
         }
@@ -1182,6 +1238,7 @@ mod allocator_tests {
     struct CountedDescriptors {
         memory: VecMemory,
         reads: std::rc::Rc<core::cell::Cell<usize>>,
+        headers: std::rc::Rc<core::cell::Cell<usize>>,
         writes: std::rc::Rc<core::cell::Cell<usize>>,
     }
     // SAFETY: each provider owns its image, and clones copy bytes independently.
@@ -1198,6 +1255,9 @@ mod allocator_tests {
             // reads and protected descriptor fills are exactly 64 bytes.
             if out.len() == DESCRIPTOR_BYTES as usize {
                 self.reads.set(self.reads.get() + 1);
+            }
+            if out.len() == HEADER_BYTES as usize {
+                self.headers.set(self.headers.get() + 1);
             }
             self.memory.read(at, out)
         }
@@ -1219,11 +1279,11 @@ mod allocator_tests {
         arena.frame_discard();
         let before = reads.get();
         for row in &rows[..DESCRIPTOR_CACHE_ENTRIES] {
-            assert_eq!(arena.len(*row).unwrap(), 3_000);
+            assert_eq!(arena.admitted_class(*row).unwrap(), 7);
         }
         assert_eq!(reads.get() - before, DESCRIPTOR_CACHE_ENTRIES);
         for row in rows[..DESCRIPTOR_CACHE_ENTRIES].iter().rev() {
-            assert_eq!(arena.len(*row).unwrap(), 3_000);
+            assert_eq!(arena.admitted_class(*row).unwrap(), 7);
         }
         assert_eq!(
             reads.get() - before,
@@ -1239,7 +1299,7 @@ mod allocator_tests {
             Arena::<CountedDescriptors>::cache_slot(last_at)
         );
         for (n, row) in [last, rows[0], last].into_iter().enumerate() {
-            assert_eq!(arena.len(row).unwrap(), 3_000);
+            assert_eq!(arena.admitted_class(row).unwrap(), 7);
             assert_eq!(
                 reads.get() - before,
                 DESCRIPTOR_CACHE_ENTRIES + n + 1,
@@ -1307,7 +1367,7 @@ mod allocator_tests {
             before,
             "repeated metadata changes remain decoded until eviction or finish"
         );
-        assert_eq!(arena.len(collision).unwrap(), 3_000);
+        assert_eq!(arena.admitted_class(collision).unwrap(), 7);
         assert_eq!(arena.slab_cache.borrow()[slot].unwrap().0, first_at);
         assert_ne!(
             arena.dirty_slabs.get() & (1 << slot),
@@ -1525,6 +1585,248 @@ mod allocator_tests {
                 assert!(arena.slab_cache.borrow().iter().all(Option::is_none));
             }
         }
+    }
+
+    #[test]
+    fn cached_headers_track_bounds_reuse_and_read_only_resize_without_backing_reads() {
+        let memory = CountedDescriptors::default();
+        let reads = memory.reads.clone();
+        let headers = memory.headers.clone();
+        let writes = memory.writes.clone();
+        let mut arena = Arena::format(memory, [61; 32]).unwrap();
+        let block = arena.allocate(31).unwrap();
+        arena.write(block, 0, &[67; 31]).unwrap();
+        let before = (reads.get(), headers.get());
+        for _ in 0..3 {
+            assert_eq!(arena.len(block).unwrap(), 31);
+        }
+        assert_eq!(
+            (reads.get(), headers.get()),
+            before,
+            "known live headers need no descriptor or object-header read"
+        );
+        let wrong_offset = Block {
+            offset: block.offset + 32,
+            ..block
+        };
+        assert_eq!(
+            Arena::<CountedDescriptors>::header_cache_slot(wrong_offset),
+            Arena::<CountedDescriptors>::header_cache_slot(block)
+        );
+        assert!(
+            arena.len(wrong_offset).is_err(),
+            "generation alone is not a cache key"
+        );
+        assert_eq!(arena.cached_header(block).unwrap().len, 31);
+        assert_eq!(arena.resize(block, 17).unwrap(), block);
+        assert_eq!(arena.len(block).unwrap(), 17);
+        let mut untouched = [77; 2];
+        assert_eq!(arena.read(block, 16, &mut untouched), Err(Error::Bounds));
+        assert_eq!(untouched, [77; 2]);
+        assert_eq!(arena.write(block, 17, &[1]), Err(Error::Bounds));
+        assert_eq!(arena.resize(block, 48).unwrap(), block);
+        arena.write(block, 17, &[71; 31]).unwrap();
+        let mut bytes = [0; 48];
+        arena.read(block, 0, &mut bytes).unwrap();
+        assert_eq!(&bytes[..17], &[67; 17]);
+        assert_eq!(&bytes[17..], &[71; 31]);
+        arena.deallocate(block).unwrap();
+        assert!(arena.cached_header(block).is_none());
+        let replacement = arena.allocate(31).unwrap();
+        assert_eq!(replacement.offset, block.offset);
+        assert_ne!(replacement.generation, block.generation);
+        assert!(arena.len(block).is_err());
+        arena.frame_discard();
+        let before = (reads.get(), headers.get());
+        assert_eq!(arena.len(replacement).unwrap(), 31);
+        assert_eq!(
+            (reads.get() - before.0, headers.get() - before.1),
+            (1, 1),
+            "a miss still validates protected metadata and the complete object header"
+        );
+        assert_eq!(arena.len(replacement).unwrap(), 31);
+        assert_eq!((reads.get() - before.0, headers.get() - before.1), (1, 1));
+        let snapshot = arena.into_memory();
+        let mut arena = Arena::open(snapshot.clone(), [61; 32]).unwrap();
+        assert_eq!(arena.len(replacement).unwrap(), 31);
+        arena.frame_begin(false).unwrap();
+        let before = writes.get();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            arena.resize(replacement, 17)
+        }));
+        assert!(result.is_err());
+        assert_eq!(
+            arena.cached_header(replacement).unwrap().len,
+            31,
+            "a rejected header write cannot publish its cached length"
+        );
+        assert_eq!(writes.get(), before);
+        drop(arena);
+        let arena = Arena::open(snapshot, [61; 32]).unwrap();
+        assert_eq!(arena.len(replacement).unwrap(), 31);
+    }
+
+    #[test]
+    fn fixed_slab_header_keys_spread_and_exact_invalidation_preserves_a_colliding_live_key() {
+        let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
+        let rows: Vec<_> = (0..64).map(|_| arena.allocate(3_000).unwrap()).collect();
+        let nearby: std::collections::BTreeSet<_> = rows[..16]
+            .iter()
+            .map(|block| Arena::<VecMemory>::header_cache_slot(*block))
+            .collect();
+        let distant: std::collections::BTreeSet<_> = rows
+            .iter()
+            .step_by(16)
+            .map(|block| Arena::<VecMemory>::header_cache_slot(*block))
+            .collect();
+        assert!(
+            nearby.len() >= 12,
+            "fixed 4-KiB allocation strides must use multiple cache sets"
+        );
+        assert!(
+            distant.len() >= 3,
+            "fold descriptor groups beyond the low four index bits"
+        );
+        let mut seen = [None; HEADER_CACHE_ENTRIES];
+        let mut pair = None;
+        for block in &rows {
+            let slot = Arena::<VecMemory>::header_cache_slot(*block);
+            if let Some(previous) = seen[slot] {
+                pair = Some((previous, *block));
+                break;
+            }
+            seen[slot] = Some(*block);
+        }
+        let (retired, live) = pair.unwrap();
+        arena.header(live).unwrap();
+        assert!(arena.cached_header(live).is_some());
+        arena.deallocate(retired).unwrap();
+        assert!(
+            arena.cached_header(live).is_some(),
+            "invalidating one full Block must not evict a different live token at its index"
+        );
+        assert!(arena.len(retired).is_err());
+        assert_eq!(arena.len(live).unwrap(), 3_000);
+    }
+
+    #[test]
+    fn cached_tokens_cannot_resurrect_from_imitated_headers_after_empty_slab_coalescing() {
+        let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
+        let rows: Vec<_> = (0..8).map(|_| arena.allocate(600).unwrap()).collect();
+        let suffix = arena.allocate(7).unwrap();
+        let stale = [rows[1], rows[5]];
+        for block in stale {
+            arena.header(block).unwrap();
+        }
+        for block in stale {
+            assert!(arena.cached_header(block).is_some());
+        }
+        for block in &rows {
+            arena.deallocate(*block).unwrap();
+        }
+        for block in &rows {
+            assert!(arena.cached_header(*block).is_none());
+        }
+        let large = arena.allocate(8_000).unwrap();
+        let mut expected = vec![41; 8_000];
+        for block in stale {
+            let at = (block.offset - HEADER_BYTES - large.offset) as usize;
+            expected[at..at + 8].copy_from_slice(&block.generation.to_le_bytes());
+            expected[at + 8..at + 16].copy_from_slice(&(LIVE | (5 << 56) | 600).to_le_bytes());
+        }
+        arena.write(large, 0, &expected).unwrap();
+        for block in stale {
+            assert!(arena.len(block).is_err());
+            assert!(arena.deallocate(block).is_err());
+            assert!(arena.resize(block, 7).is_err());
+            let mut output = [77; 1];
+            assert!(arena.read(block, 0, &mut output).is_err());
+            assert_eq!(output, [77]);
+            assert!(arena.write(block, 0, &[1]).is_err());
+            assert!(arena.copy_bytes(block, 0, large, 0, 1).is_err());
+            assert!(
+                arena
+                    .read_with(block, 0, 1, &mut |_| panic!(
+                        "stale cached token reached callback"
+                    ))
+                    .is_err()
+            );
+        }
+        let mut actual = vec![0; 8_000];
+        arena.read(large, 0, &mut actual).unwrap();
+        assert_eq!(actual, expected);
+        assert_eq!(arena.len(suffix).unwrap(), 7);
+        let arena = Arena::open(arena.into_memory(), [61; 32]).unwrap();
+        for block in stale {
+            assert!(arena.len(block).is_err());
+        }
+        assert_eq!(arena.len(large).unwrap(), 8_000);
+    }
+
+    #[test]
+    fn header_cache_loans_end_before_nested_visitors_and_query_error_or_unwind_discards_them() {
+        let memory = CountedDescriptors::default();
+        let writes = memory.writes.clone();
+        let mut arena = Arena::format(memory, [61; 32]).unwrap();
+        let first = arena.allocate(31).unwrap();
+        arena.write(first, 0, &[79; 31]).unwrap();
+        let mut collision = None;
+        for _ in 0..HEADER_CACHE_ENTRIES * 2 {
+            let block = arena.allocate(7).unwrap();
+            arena.write(block, 0, &[83]).unwrap();
+            if Arena::<CountedDescriptors>::header_cache_slot(block)
+                == Arena::<CountedDescriptors>::header_cache_slot(first)
+            {
+                collision = Some(block);
+                break;
+            }
+        }
+        let collision = collision.unwrap();
+        let snapshot = arena.into_memory();
+        let arena = Arena::open(snapshot.clone(), [61; 32]).unwrap();
+        arena.header(first).unwrap();
+        let before = writes.get();
+        let error = Error::InvalidInput("visitor");
+        let result = crate::using_read(&arena, || {
+            arena.read_with(first, 0, 31, &mut |outer| {
+                assert_eq!(outer, &[79; 31]);
+                assert!(arena.header_cache.try_borrow_mut().is_ok());
+                arena.read_with(collision, 0, 1, &mut |inner| {
+                    assert_eq!(inner, &[83]);
+                    assert!(arena.header_cache.try_borrow_mut().is_ok());
+                    Ok(())
+                })?;
+                assert_eq!(outer, &[79; 31]);
+                Err(error.clone())
+            })
+        });
+        assert_eq!(result, Err(error));
+        assert!(arena.header_cache.borrow().iter().all(Option::is_none));
+        assert_eq!(writes.get(), before);
+        drop(arena);
+        let mut arena = Arena::open(snapshot.clone(), [61; 32]).unwrap();
+        let mut pending = Block::NULL;
+        let before = writes.get();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _: Result<()> = crate::using(&mut arena, || {
+                crate::with_storage(|storage| -> Result<()> {
+                    pending = storage.allocate(8)?;
+                    storage.write(pending, 0, &[89; 8])?;
+                    panic!("abort after installing a pending header");
+                })
+            });
+        }));
+        assert!(result.is_err());
+        assert!(!pending.is_null());
+        assert!(arena.header_cache.borrow().iter().all(Option::is_none));
+        assert_eq!(arena.dirty_slabs.get(), 0);
+        assert_eq!(writes.get(), before);
+        drop(arena);
+        let arena = Arena::open(snapshot, [61; 32]).unwrap();
+        assert!(arena.len(pending).is_err());
+        let mut bytes = [0; 31];
+        arena.read(first, 0, &mut bytes).unwrap();
+        assert_eq!(bytes, [79; 31]);
     }
 
     #[test]
