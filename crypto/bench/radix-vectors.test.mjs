@@ -3,7 +3,7 @@ import test from 'node:test';
 import {schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {makeCorpus, records} from './schnorr-wire-vectors.mjs';
 import {prepareCorpus, parameters, matrix, recordIdentity, rejectionCases, validateQuery, validateUpdate,
-  workspaceShape, PROVER_MODES} from './radix-vectors.mjs';
+  workspaceShape, PROVER_MODES, DIGIT_BITS, SCREEN_DIGIT_BITS} from './radix-vectors.mjs';
 import {integerStats, summarizeCalls, queryParameters, parseProfileKinds, PROFILE_KINDS} from './radix.mjs';
 
 test('query105 has100 distinct exact baseline records and five well-formed false equations', () => {
@@ -34,12 +34,22 @@ test('query105 has100 distinct exact baseline records and five well-formed false
 test('parameter screen keeps both challenge sizes and exact proof/coefficient sizes', () => {
   const cells = matrix(); assert.equal(cells.length, 42);
   assert.equal(new Set(cells.map(cell => JSON.stringify(cell))).size, 42);
-  for (const [b, proofBytes, c] of [[8, 2052, 141], [16, 1026, 148], [32, 513, 163]]) {
+  assert.deepEqual(SCREEN_DIGIT_BITS, [8, 16, 32]);
+  assert.deepEqual(DIGIT_BITS, Array.from({length: 25}, (_, i) => i + 8));
+  for (const [b, proofBytes, c] of [[8, 2052, 141], [16, 1026, 148], [19, 898, 151],
+    [20, 834, 152], [24, 706, 156], [32, 513, 163]]) {
     assert.equal(parameters(b, 128, 7).proofBytes, proofBytes);
     assert.equal(parameters(b, 128, 7).coefficientBits, c);
     assert.equal(parameters(b, 160, 7).coefficientBits, c + 32);
   }
-  for (const args of [[4, 128, 7], [8, 64, 7], [8, 128, 1], [8, 128, 9]]) assert.throws(() => parameters(...args));
+  for (const b of DIGIT_BITS) {
+    const params = parameters(b, 160, 6), columns = Math.ceil(256 / b);
+    assert.equal(params.columns, columns);
+    assert.equal(params.coefficientBits, 160 + b + Math.ceil(Math.log2(columns)));
+    assert.equal(params.proofBytes, 64 * columns + Math.ceil(columns / 8));
+  }
+  for (const args of [[7, 128, 7], [33, 128, 7], [16.5, 128, 7], [NaN, 128, 7],
+    [8, 64, 7], [8, 128, 1], [8, 128, 9]]) assert.throws(() => parameters(...args));
 });
 
 test('reply validation checks all accepted bytes and forbids filter control proof work', () => {

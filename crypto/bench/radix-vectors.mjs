@@ -5,7 +5,8 @@ import {makeSchnorrRecord, records, validateCorpus, validateSchnorrRecords} from
 export const QUERY_RECORDS = 105;
 export const ACCEPTED_RECORDS = 100;
 export const REJECTED_INDICES = Object.freeze([100, 101, 102, 103, 104]);
-export const DIGIT_BITS = Object.freeze([8, 16, 32]);
+export const DIGIT_BITS = Object.freeze(Array.from({length: 25}, (_, i) => i + 8));
+export const SCREEN_DIGIT_BITS = Object.freeze([8, 16, 32]);
 export const CHALLENGE_BITS = Object.freeze([128, 160]);
 export const WINDOWS = Object.freeze([2, 3, 4, 5, 6, 7, 8]);
 export const PROVER_MODES = Object.freeze({columns: 0, 'four-columns': 1});
@@ -45,7 +46,7 @@ export function parameters(digitBits, challengeBits, windowBits) {
 }
 
 export function matrix() {
-  return DIGIT_BITS.flatMap(b => CHALLENGE_BITS.flatMap(t => WINDOWS.map(w => parameters(b, t, w))));
+  return SCREEN_DIGIT_BITS.flatMap(b => CHALLENGE_BITS.flatMap(t => WINDOWS.map(w => parameters(b, t, w))));
 }
 
 /** Each named population owns its exact signer multiplicity contract. Standard

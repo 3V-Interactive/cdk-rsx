@@ -16,15 +16,27 @@ import {createProofOracle} from './radix-proof-oracle.mjs';
 import {makeRadixCorpus, prepareCorpus, POPULATIONS, parameters, workspaceShape, recordIdentity} from './radix-vectors.mjs';
 import {summarizeCalls, requireSameUpdatePacket} from './radix.mjs';
 
-export const BASE_BYTES = 1026, CHECKPOINT_BYTES = 1924;
 const QUERY = 'fresh_schnorr_radix_fast_query', UPDATE = 'fresh_schnorr_radix_fast_verify';
-const Q = parameters(16, 128, 6), Point = secp256k1.Point;
+const Point = secp256k1.Point;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (_, value) => typeof value === 'bigint' ? value.toString() :
   value instanceof Uint8Array ? {base64: Buffer.from(value).toString('base64')} : value;
 const save = (path, value) => writeFile(path, JSON.stringify(value, json, 2) + '\n', {flag: 'wx'});
 
+export function checkpointLayout(digitBits) {
+  const {columns, proofBytes} = parameters(digitBits, 128, 7), checkpointCount = columns - 2;
+  const checkpointSuffixBytes = 64 * checkpointCount + Math.ceil(checkpointCount / 8);
+  return {columns, checkpointCount, baseProofBytes: proofBytes, checkpointSuffixBytes,
+    checkpointProofBytes: proofBytes + checkpointSuffixBytes};
+}
+
+export function checkpointParameters(digitBits = 16, challengeBits = 128, queryWindow = 6, updateWindow = 7) {
+  return {queryParams: parameters(digitBits, challengeBits, queryWindow),
+    updateParams: parameters(digitBits, challengeBits, updateWindow), proofLayout: checkpointLayout(digitBits)};
+}
+
 export function decodePointSlots(bytes, count) {
+  assert.ok(Number.isInteger(count) && count >= 1 && count <= 32);
   assert.equal(bytes.length, 64 * count + Math.ceil(count / 8));
   if (count % 8) assert.equal(bytes.at(-1) >> (count % 8), 0, 'Unused identity bits must be zero');
   return Array.from({length: count}, (_, i) => {
@@ -37,6 +49,7 @@ export function decodePointSlots(bytes, count) {
 }
 
 export function encodePointSlots(points) {
+  assert.ok(points.length >= 1 && points.length <= 32);
   const out = Buffer.alloc(64 * points.length + Math.ceil(points.length / 8));
   for (let i = 0; i < points.length; i++) {
     if (points[i].is0()) out[64 * points.length + (i >> 3)] |= 1 << (i & 7);
@@ -48,24 +61,30 @@ export function encodePointSlots(points) {
   return out;
 }
 
-/** Independent Noble Horner recurrence, encoded in ascending H1..H14 order. */
-export function checkpointProof(base) {
-  assert.equal(base.length, BASE_BYTES);
-  const columns = decodePointSlots(base, 16), saved = Array(14);
-  let point = columns[15];
-  for (let j = 14; j >= 1; j--) {
-    for (let bit = 0; bit < 16; bit++) point = point.double();
+/** Independent Noble Horner recurrence, encoded in ascending H1..H(m-2) order. */
+export function checkpointProof(base, digitBits = 16) {
+  const layout = checkpointLayout(digitBits);
+  assert.equal(base.length, layout.baseProofBytes);
+  const columns = decodePointSlots(base, layout.columns), saved = Array(layout.checkpointCount);
+  let point = columns.at(-1);
+  for (let j = layout.columns - 2; j >= 1; j--) {
+    for (let bit = 0; bit < digitBits; bit++) point = point.double();
     point = point.add(columns[j]); saved[j - 1] = point;
   }
   return Uint8Array.from(Buffer.concat([Buffer.from(base), encodePointSlots(saved)]));
 }
 
-export function checkpointRejections(accepted, proof, incoming) {
-  const checkpoints = decodePointSlots(proof.slice(BASE_BYTES), 14);
-  checkpoints[6] = checkpoints[6].equals(Point.BASE) ? Point.BASE.double() : Point.BASE;
-  const wrong = Uint8Array.from(Buffer.concat([Buffer.from(proof.slice(0, BASE_BYTES)), encodePointSlots(checkpoints)]));
-  const flag = Uint8Array.from(proof); flag[BASE_BYTES + 14 * 64] ^= 1;
-  const unused = Uint8Array.from(proof); unused[unused.length - 1] |= 128;
+export function checkpointRejections(accepted, proof, incoming, digitBits = 16) {
+  const {baseProofBytes, checkpointProofBytes, checkpointCount, columns} = checkpointLayout(digitBits);
+  assert.equal(proof.length, checkpointProofBytes);
+  const checkpoints = decodePointSlots(proof.slice(baseProofBytes), checkpointCount), index = Math.floor(checkpointCount / 2);
+  checkpoints[index] = checkpoints[index].equals(Point.BASE) ? Point.BASE.double() : Point.BASE;
+  const wrong = Uint8Array.from(Buffer.concat([Buffer.from(proof.slice(0, baseProofBytes)), encodePointSlots(checkpoints)]));
+  const flag = Uint8Array.from(proof); flag[baseProofBytes + checkpointCount * 64] ^= 1;
+  const unused = Uint8Array.from(proof);
+  // When the suffix has no unused bit, the base bitmap does: its count differs by two.
+  if (checkpointCount % 8) unused[unused.length - 1] |= 1 << (checkpointCount % 8);
+  else unused[baseProofBytes - 1] |= 1 << (columns % 8);
   const order = structuredClone(accepted); [order[0], order[1]] = [order[1], order[0]];
   const message = structuredClone(accepted); message[37].message[0] ^= 1;
   const invalid = structuredClone(accepted); invalid[99] = structuredClone(incoming[100]);
@@ -77,18 +96,17 @@ export function checkpointRejections(accepted, proof, incoming) {
     {id: 'truncated-checkpoint', records: accepted, proof: proof.slice(0, -1)}];
 }
 
-export function checkpointUpdateArgs(records, proof, window = 7) {
-  const params = parameters(16, 128, window);
+export function checkpointUpdateArgs(records, proof, params = parameters(16, 128, 7)) {
+  assert.deepEqual(params, parameters(params.digitBits, params.challengeBits, params.windowBits));
   return [records, proof, params.digitBits, params.challengeBits, params.windowBits];
 }
 
-function validate(reply, {query = false, mode = 0, bytes, accepted, updateWindow = 7} = {}) {
+function validate(reply, params, {query = false, mode = 0, bytes, accepted} = {}) {
   assert.equal(reply.ok, true, reply.error);
-  const p = query ? Q : parameters(16, 128, updateWindow);
-  for (const [field, value] of Object.entries({digit_bits: 16, challenge_bits: 128, window_bits: p.windowBits,
-    columns: 16, coefficient_bits: 148, logical_operations: query ? 105 : 100, prior_call_preparation: false,
+  for (const [field, value] of Object.entries({digit_bits: params.digitBits, challenge_bits: params.challengeBits, window_bits: params.windowBits,
+    columns: params.columns, coefficient_bits: params.coefficientBits, logical_operations: query ? 105 : 100, prior_call_preparation: false,
     individual_checks: query ? 105 : 0, proof_bytes: bytes})) assert.equal(reply[field], value);
-  for (const [key, value] of Object.entries(workspaceShape(p, query ? 1 : 0))) assert.equal(reply[`workspace_${key}`], value);
+  for (const [key, value] of Object.entries(workspaceShape(params, query ? 1 : 0))) assert.equal(reply[`workspace_${key}`], value);
   assert.ok(BigInt(reply.workspace_bytes) > 0n);
   if (query) {
     assert.equal(reply.prover_mode, mode); assert.equal(reply.filter_only, false); assert.equal(reply.proof_generated, true);
@@ -104,17 +122,21 @@ function validate(reply, {query = false, mode = 0, bytes, accepted, updateWindow
 export async function main(argv = process.argv.slice(2)) {
   const {values: opt} = parseArgs({args: argv, strict: true, options: {artifact: {type: 'string'}, out: {type: 'string'},
     'pocket-ic': {type: 'string'}, population: {type: 'string', default: 'distinct'}, corpus: {type: 'string'},
-    samples: {type: 'string', default: '3'}, 'update-window': {type: 'string', default: '7'}, help: {type: 'boolean'}}});
-  if (opt.help) {console.log('node crypto/bench/radix-checkpoints.mjs --artifact DIR --out NEW_DIR --pocket-ic BINARY --population distinct|ten-shared|ten-groups [--corpus FILE] [--samples 3] [--update-window 7]\nFixed b16/t128, query W6; update W2..W8 (default7); base 1026B versus checkpoints 1924B.'); return;}
+    samples: {type: 'string', default: '3'}, 'digit-bits': {type: 'string', default: '16'},
+    'challenge-bits': {type: 'string', default: '128'}, 'query-window': {type: 'string', default: '6'},
+    'update-window': {type: 'string', default: '7'}, help: {type: 'boolean'}}});
+  if (opt.help) {console.log('node crypto/bench/radix-checkpoints.mjs --artifact DIR --out NEW_DIR --pocket-ic BINARY --population distinct|ten-shared|ten-groups [--corpus FILE] [--samples 3] [--digit-bits 16] [--challenge-bits 128] [--query-window 6] [--update-window 7]\nDigit width8..32, challenge width128/160, query/update windows2..8. Defaults b16/t128/QW6/UW7: base1026B, checkpoints1924B.'); return;}
   assert.ok(opt.artifact && opt.out && opt['pocket-ic'] && POPULATIONS.includes(opt.population));
   const count = Number(opt.samples); assert.ok(Number.isInteger(count) && count >= 1 && count <= 16);
-  const updateWindow = Number(opt['update-window']), U = parameters(16, 128, updateWindow);
+  const {queryParams: Q, updateParams: U, proofLayout} = checkpointParameters(Number(opt['digit-bits']),
+    Number(opt['challenge-bits']), Number(opt['query-window']), Number(opt['update-window']));
+  const {baseProofBytes, checkpointProofBytes} = proofLayout;
   const output = resolve(opt.out); await mkdir(dirname(output), {recursive: true}); await mkdir(output);
   const rows = [], diagnostics = [], callHistory = []; let session;
   try {
     const source = opt.corpus ? JSON.parse(await readFile(resolve(opt.corpus))) : makeRadixCorpus(opt.population);
     const population = prepareCorpus(source, undefined, opt.population), oracle = createProofOracle(population.accepted);
-    const base = oracle.expectedProof(16), expected = checkpointProof(base);
+    const base = oracle.expectedProof(Q.digitBits), expected = checkpointProof(base, Q.digitBits);
     await save(join(output, 'generated-corpus.json'), population.corpus);
     const hostSources = Object.fromEntries(await Promise.all(['radix-checkpoints.mjs', 'radix.mjs', 'radix-vectors.mjs',
       'schnorr-wire-vectors.mjs', 'radix-proof-oracle.mjs', 'radix-query-profile.mjs', 'profile.mjs', 'artifacts.mjs',
@@ -124,7 +146,7 @@ export async function main(argv = process.argv.slice(2)) {
       .map(async name => {const bytes = await readFile(resolve(HERE, name)); return [name, {bytes: bytes.length, sha256: sha(bytes)}];})));
     assert.equal(JSON.parse(await readFile(resolve(HERE, '../../tests/pocketic/node_modules/@noble/curves/package.json'))).version, '1.9.7');
     await save(join(output, 'host-receipt.json'), {argv, node: process.version, openssl: process.versions.openssl,
-      population: population.contract, queryParams: Q, updateParams: U,
+      population: population.contract, queryParams: Q, updateParams: U, proofLayout,
       sources: hostSources, oracle: oracle.receipt(), expectedBaseSha256: sha(base),
       expectedCheckpointSha256: sha(expected), scope: 'All oracle work happens before IC timing; every query receives105 full records and every update100 full records. No canister preparation or proof/verdict cache.'});
     const artifact = await loadArtifact(opt.artifact); await save(join(output, 'artifact.json'), artifact.receipt);
@@ -157,13 +179,14 @@ export async function main(argv = process.argv.slice(2)) {
     const primer = await call('unmeasured-primer-noop', 'noop', []); assert.equal(primer.reply, null);
     await save(join(output, 'primer.json'), {...primer, measured: false, excludedFromSampleStatistics: true});
     for (let sample = 0; sample < count; sample++) for (const mode of sample % 2 ? [2, 1] : [1, 2]) {
-      const kind = mode === 1 ? 'base' : 'checkpoints', bytes = mode === 1 ? BASE_BYTES : CHECKPOINT_BYTES;
-      const query = await call(`${kind}-s${sample}-query`, QUERY, [population.incoming, 16, 128, 6, false, mode]);
-      validate(query.reply, {query: true, mode, bytes, accepted: population.accepted});
-      oracle.assertProof(query.reply.proof.slice(0, BASE_BYTES), 16);
+      const kind = mode === 1 ? 'base' : 'checkpoints', bytes = mode === 1 ? baseProofBytes : checkpointProofBytes;
+      const query = await call(`${kind}-s${sample}-query`, QUERY,
+        [population.incoming, Q.digitBits, Q.challengeBits, Q.windowBits, false, mode]);
+      validate(query.reply, Q, {query: true, mode, bytes, accepted: population.accepted});
+      oracle.assertProof(query.reply.proof.slice(0, baseProofBytes), Q.digitBits);
       assert.deepEqual(Buffer.from(query.reply.proof), Buffer.from(mode === 1 ? base : expected), 'Independent complete proof bytes');
-      const update = await call(`${kind}-s${sample}-update`, UPDATE, checkpointUpdateArgs(query.reply.accepted, query.reply.proof, updateWindow));
-      validate(update.reply, {bytes, updateWindow}); rows.push({kind, sample, query, update});
+      const update = await call(`${kind}-s${sample}-update`, UPDATE, checkpointUpdateArgs(query.reply.accepted, query.reply.proof, U));
+      validate(update.reply, U, {bytes}); rows.push({kind, sample, query, update});
     }
     const directId = await session.pic.createCanister({cycles: 10_000_000_000_000_000n});
     assert.notEqual(directId.toText(), id.toText());
@@ -171,42 +194,42 @@ export async function main(argv = process.argv.slice(2)) {
     const directInstalled = await inspectCanister(session, directId, {label: 'offchain-installed'});
     assert.equal(Buffer.from(directInstalled.status.module_hash[0]).toString('hex'), sha(transport));
     const directPrimer = await call('offchain-unmeasured-primer-noop', 'noop', [], directId); assert.equal(directPrimer.reply, null);
-    const directArgs = checkpointUpdateArgs(population.accepted, expected, updateWindow);
+    const directArgs = checkpointUpdateArgs(population.accepted, expected, U);
     const reference = rows.filter(row => row.kind === 'checkpoints').at(-1).update;
     const packet = encodeWireArgs(artifact.iface, UPDATE, directArgs);
     const packetEquivalence = requireSameUpdatePacket(packet,
       await readFile(join(output, 'wire', `${reference.label}.request.wire`)), reference);
     const direct = await call('offchain-checkpoint-update', UPDATE, directArgs, directId);
-    validate(direct.reply, {bytes: CHECKPOINT_BYTES, updateWindow});
+    validate(direct.reply, U, {bytes: checkpointProofBytes});
     const history = callHistory.filter(row => row.canisterId === directId.toText());
     assert.deepEqual(history.map(row => row.method), ['noop', UPDATE]); assert.ok(history.every(row => row.mode === 'update'));
     const directFinished = await inspectCanister(session, directId, {label: 'offchain-finished'});
     const directUpdate = {...summarizeCalls([direct]), noPriorQuery: true, queryCalls: 0, queryExecutions: 0,
-      proofSource: 'Independent host population and expected Noble1924-byte proof', packetEquivalence,
+      proofSource: `Independent host population and expected Noble${checkpointProofBytes}-byte proof`, packetEquivalence,
       referenceUpdateInstructions: reference.instructions, wholeInstructionDelta: BigInt(direct.instructions) - BigInt(reference.instructions),
       wholeInstructionRatio: Number(BigInt(direct.instructions)) / Number(BigInt(reference.instructions))};
     await save(join(output, 'offchain-direct-update.json'), {status: 'PASS', population: population.contract,
-      canonicalWasmSha256: artifact.receipt.wasmSha256, canisterId: directId.toText(), updateParams: U,
+      canonicalWasmSha256: artifact.receipt.wasmSha256, canisterId: directId.toText(), updateParams: U, proofLayout,
       noPriorQuery: true, queryCalls: 0, queryExecutions: 0, callHistory: history, proofSha256: sha(expected),
       primer: {...directPrimer, measured: false, excludedFromSampleStatistics: true}, packetEquivalence,
       update: direct, summary: directUpdate, installedInspection: directInstalled, finishedInspection: directFinished});
-    for (const bad of checkpointRejections(population.accepted, expected, population.incoming)) {
-      const result = await call(`reject-${bad.id}`, UPDATE, checkpointUpdateArgs(bad.records, bad.proof, updateWindow));
+    for (const bad of checkpointRejections(population.accepted, expected, population.incoming, U.digitBits)) {
+      const result = await call(`reject-${bad.id}`, UPDATE, checkpointUpdateArgs(bad.records, bad.proof, U));
       assert.equal(result.reply.verified, false, bad.id); assert.equal(result.reply.logical_operations, 100);
       diagnostics.push({scenario: bad.id, ...result});
     }
     await inspectCanister(session, id, {label: 'finished'});
-    await save(join(output, 'oracle.json'), {oracle: oracle.receipt(), checkedCompleteProofs: rows.length,
+    await save(join(output, 'oracle.json'), {oracle: oracle.receipt(), checkedCompleteProofs: rows.length, proofLayout,
       expectedBaseSha256: sha(base), expectedCheckpointSha256: sha(expected),
       canonicalWasmSha256: artifact.receipt.wasmSha256, serverBinarySha256: session.receipt.binarySha256});
     const summary = Object.fromEntries(['base', 'checkpoints'].map(kind => [kind, {
       query: summarizeCalls(rows.filter(r => r.kind === kind).map(r => r.query)),
       update: summarizeCalls(rows.filter(r => r.kind === kind).map(r => r.update))}]));
     await save(join(output, 'results.json'), {status: 'PASS', population: population.contract, queryParams: Q, updateParams: U,
-      baseProofBytes: BASE_BYTES, checkpointProofBytes: CHECKPOINT_BYTES, summary, directUpdate, rows, diagnostics,
+      baseProofBytes, checkpointProofBytes, proofLayout, summary, directUpdate, rows, diagnostics,
       scope: 'Raw complete calls include decoding/preparation/page fees/reply/cleanup; no body/page/phase subtraction. Host elapsed time is a PocketIC diagnostic. Both proofs are independently reconstructed before timing.'});
     await save(join(output, 'summary.json'), {status: 'PASS', population: population.contract, queryParams: Q, updateParams: U,
-      baseProofBytes: BASE_BYTES, checkpointProofBytes: CHECKPOINT_BYTES, summary, directUpdate,
+      baseProofBytes, checkpointProofBytes, proofLayout, summary, directUpdate,
       rejectionChecks: diagnostics.map(row => ({scenario: row.scenario, ok: row.reply.ok, verified: row.reply.verified, error: row.reply.error}))});
     console.log(`PASS ${population.id}: base update${summary.base.update.whole.median}, checkpoints update${summary.checkpoints.update.whole.median}; ${output}`);
   } catch (error) {await save(join(output, 'failure.json'), {error: String(error.stack ?? error), rows, diagnostics}); throw error;}
