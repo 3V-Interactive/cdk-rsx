@@ -157,13 +157,53 @@ and has no executable values, functions or allocations. The runtime crates add
 only a macro reexport. Compile fixtures are present; this lane did not run them.
 Application source changes and physical-artifact qualification remain separate.
 
-Registration lane reports that its resolver leaves the emitter unchanged and
-tests byte-identical generated code/source maps for identical resolved
-`RustBindings`. The validation lane's working implementation keeps source-token
-location indexing, JSON-map descriptors and Cargo diagnostics in the host
-generator. Its unused default/coordination witnesses have no runtime call site.
-Final registration/validation commits and the integrated app rewrite remain to
-be inspected before recording their final implementation result.
+Validation commit `a8c13087f1a3761888fdf488c20f68209ce0075c` passes source review
+for runtime erasure and saved-layout boundaries. Source-token indexing, Cargo
+execution/diagnostics and descriptors stay in the host generator. Descriptors
+bind the source, generated Rust and source map by hash; original rustc rendering
+is preserved. New default/coordination checks live in a private uncalled method.
+Per-method source pointers now identify originating state/policy references.
+Both engines receive identical changes. No runtime owner, state field, policy
+branch, timer, callback or participant operation is added.
+
+Review found and resolved a generator issue: two stages may contain the same
+payload type even though their associated-type projections have different
+spellings. Reused handlers now retain one trait declaration and let Rust check
+all actual typed calls, rather than rejecting projection strings. The async
+remote-handler path also adds a declared-output type annotation before its
+existing successor annotation. This is an ordinary move/type check with no new
+effect or allocation. Positive shared-payload/reused-handler compilation and
+negative mismatched remote-output compilation remain root execution gates.
+
+Followup `320e47982e3bc6299dfaf6510c4a8ff705eae156` resolves the remaining
+concrete source findings. Dispatch associated-error insertion uses the new
+source-aware method map correctly. Typed `RemotePlan`, `Reply` and `DispatchPlan`
+bindings enforce declared request/output/action types before existing matching,
+encoding and successor mapping. A typed endpoint alone did not constrain the
+separately encoded arguments of a module-valued request planner; type spellings
+used only to request scoped trait signatures could disappear for ordinary
+module functions. The fixes add only ordinary type annotations/local bindings,
+with no runtime parser, state, effect or allocation path. `Call.Reply` also
+receives its own source pointer. Both engines have identical changes. Native
+compiler and final-artifact checks remain separate from this source pass.
+
+Registration commit `5d9d674a63e39c16226977bf874ffa8702b6a78d` passes source
+review. Resolution and scaffolding stay in the host generator. Registration
+retains compiler-tracked `include_str!` content, resolves exact Rust module
+bindings and leaves emission to the same generator. Tests compare complete
+generated code/maps for manual and conventional bindings. Batch graph/binding/
+name checks precede output replacement. Create-only scaffolding preserves every
+existing source file and leaves a memory-version authoring TODO; it invents no
+schema, field, participant contract or migration. Both engines' new modules
+match. This lane did not execute those tests.
+
+The integrated app rewrite, root-added runtime include macro and final artifact
+results remain separate root-owned gates. Integration must attach source
+descriptors to every supported author-check build path: these commits alone do
+not change the old low-level `build()` helper. The removed old-format independent
+definition-fingerprint vector should be replaced with a new-shape vector if that
+framing guard is retained. The supplied graph comparison procedure must be
+applied to the actual integrated rewrite, rather than assumed from lane scope.
 
 One scope limit is deliberate: an import witness for `Types.Operations` checks
 path resolution/accessibility without instantiating its possibly generic type
