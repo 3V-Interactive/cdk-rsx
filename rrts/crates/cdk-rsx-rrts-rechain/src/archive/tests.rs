@@ -1,0 +1,277 @@
+use super::*;
+use crate::{Chain, ChainConfig, Runtime, TransactionRange};
+use coordinator::{Error as TransferError, Moved};
+
+struct Business;
+impl Chain for Business { const ID: u8 = 0; type Action = u64; }
+fn source() -> Principal { Principal::from_slice(&[1]) }
+fn destination() -> Principal { Principal::from_slice(&[2]) }
+fn second_destination() -> Principal { Principal::from_slice(&[3]) }
+fn capacity(records: u64) -> Limits { Limits { max_records: records, max_bytes: 1_000_000, max_payload_bytes: 1_000_000 } }
+fn configs() -> [ChainConfig<'static>; 1] {
+    [ChainConfig::of::<Business>("main", "archive fixture", crate::Limits { max_local_records: 5, ..Default::default() })]
+}
+struct Root;
+cdk_rsx_store::module_children! { struct Children {
+    history: cdk_rsx_store::ChildSlot<crate::memory::Memory>,
+    coordinator: cdk_rsx_store::ChildSlot<coordinator::memory::Memory>,
+    archive: cdk_rsx_store::ChildSlot<memory::Memory>,
+    second: cdk_rsx_store::ChildSlot<memory::Memory>,
+    reader: cdk_rsx_store::ChildSlot<crate::reader::memory::Memory>,
+} }
+unsafe impl cdk_rsx_store::ModuleMemory for Root {
+    type Data = ();
+    type Children = Children;
+    const CONTRACT: [u8; 32] = [121; 32];
+    fn physical_contract() -> [u8; 32] { [122; 32] }
+}
+const KEY: cdk_rsx_store::MemoryKey<Root> = unsafe { cdk_rsx_store::MemoryKey::new() };
+struct Harness {
+    actor: cdk_rsx_store::Actor<Root>, history: Rc<Runtime>, coordinator: Rc<Coordinator>,
+    archive: Rc<Store>, second: Rc<Store>,
+}
+impl Harness {
+    fn new(first_capacity: Limits) -> Self {
+        let store = cdk_rsx_common::hylix::initialize(cdk_rsx_store::Store::default(), [0xb2; 32]).unwrap();
+        let actor = store.install(&KEY, |cx| {
+            let root = cx.create(&KEY, ())?;
+            let children = root.reference().children(cx, &KEY)?;
+            children.history.attach(cx, crate::memory::new(cx, &configs()).unwrap())?;
+            children.coordinator.attach(cx, coordinator::memory::new(cx, source(), 2, 4).unwrap())?;
+            children.archive.attach(cx, memory::new(cx, source(), first_capacity).unwrap())?;
+            children.second.attach(cx, memory::new(cx, source(), capacity(10)).unwrap())?;
+            children.reader.attach(cx, crate::reader::memory::new(cx, source(), 0, crate::reader::Start::At(0)).unwrap())?;
+            Ok(root)
+        }).unwrap();
+        Self::bind(actor, first_capacity)
+    }
+    fn bind(actor: cdk_rsx_store::Actor<Root>, first_capacity: Limits) -> Self {
+        let (history, coordinator, archive, second) = actor.read(|cx, root| {
+            let children = root.children(cx, &KEY)?;
+            Ok((Runtime::bind(cx, children.history.reference(cx)?.unwrap(), &configs()).unwrap(),
+                Coordinator::bind(cx, children.coordinator.reference(cx)?.unwrap(), source()).unwrap(),
+                Store::bind(cx, children.archive.reference(cx)?.unwrap(), source(), first_capacity).unwrap(),
+                Store::bind(cx, children.second.reference(cx)?.unwrap(), source(), capacity(10)).unwrap()))
+        }).unwrap();
+        Self { actor, history, coordinator, archive, second }
+    }
+    fn seed(&self, count: u64) {
+        self.actor.with(|cx, _| {
+            for value in 0..count {
+                assert_eq!(self.history.view(cx).dispatch::<Business, _>(&value, &(), value, |_, _| Ok(())).unwrap(), Ok(value));
+            }
+            Ok(())
+        }).unwrap();
+    }
+    fn register(&self, destination: Principal, limits: Limits) {
+        self.actor.with(|cx, _| Ok(self.coordinator.view(cx).register(destination, limits).unwrap().unwrap())).unwrap();
+    }
+    fn prepare(&self) -> TransferStatus {
+        self.actor.with(|cx, _| Ok(self.coordinator.view(cx).prepare_retention(self.history.view(cx), 0,
+            Retention { max_records: 3, settle_records: 1 }).unwrap().unwrap())).unwrap()
+    }
+    fn send(&self, transfer: &Transfer, server: &Store) -> Acknowledgement {
+        let (request,): (AppendRequest,) = cdk_rsx_wire::decode(&transfer.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
+        self.actor.with(|cx, _| Ok(server.view(cx).append(source(), request).unwrap().unwrap())).unwrap()
+    }
+    fn finish(&self, transfer: &Transfer, ack: Acknowledgement) -> core::result::Result<Moved, TransferError> {
+        self.actor.with(|cx, _| Ok(self.coordinator.view(cx).finish(self.history.view(cx), transfer.destination, Ok(ack)).unwrap())).unwrap()
+    }
+    fn stats(&self) -> crate::Stats {
+        self.actor.read(|cx, _| Ok(self.history.view(cx).stats(0).unwrap().unwrap())).unwrap()
+    }
+    fn pending(&self) -> Option<Transfer> {
+        self.actor.read(|cx, _| Ok(self.coordinator.view(cx).pending().unwrap())).unwrap()
+    }
+}
+fn prepared(status: TransferStatus) -> Transfer { let TransferStatus::Prepared(transfer) = status else { panic!("transfer not prepared") }; transfer }
+
+#[test]
+fn lost_reply_retries_exact_bytes_after_reopen_and_releases_only_the_acknowledged_prefix() {
+    let h = Harness::new(capacity(2));
+    h.seed(5);
+    let tip = h.stats().phash;
+    h.actor.with(|cx, _| {
+        assert_eq!(h.history.view(cx).dispatch::<Business, _>(&5, &(), 5, |_, _| Ok(())).unwrap(),
+            Err(crate::DispatchError::Rechain(crate::LibraryError::StorageFull)));
+        Ok(())
+    }).unwrap();
+    assert_eq!(h.prepare(), TransferStatus::NeedArchive);
+    h.register(destination(), capacity(2));
+    let transfer = prepared(h.prepare());
+    let first_reply = h.send(&transfer, &h.archive);
+    assert_eq!(first_reply.accepted, 2);
+    assert!(first_reply.full);
+    assert_eq!(h.stats().first_index, 0, "send alone releases no local records");
+    let store = h.actor.store().clone();
+    drop(h);
+    let h = Harness::bind(store.open(&KEY).unwrap(), capacity(2));
+    assert_eq!(h.pending(), Some(transfer.clone()));
+    assert_eq!(prepared(h.prepare()), transfer);
+    let retry_reply = h.send(&transfer, &h.archive);
+    assert_eq!(retry_reply, first_reply);
+    assert_eq!(h.finish(&transfer, retry_reply).unwrap().remaining, 2);
+    assert_eq!(h.stats().first_index, 2);
+    assert_eq!(h.stats().next_index, 5);
+    assert_eq!(h.stats().local_records, 3);
+    assert_eq!(h.stats().phash, tip);
+    assert!(h.pending().is_none());
+    assert_eq!(h.prepare(), TransferStatus::NeedArchive);
+    h.register(second_destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    // The original settle target remains 4 even though local size is now at
+    // the trigger threshold and a fresh cleanup would otherwise be idle.
+    let ack = h.send(&transfer, &h.second);
+    assert_eq!(ack.accepted, 2);
+    assert_eq!(h.finish(&transfer, ack).unwrap().remaining, 0);
+    assert_eq!(h.stats().first_index, 4);
+    assert_eq!(h.stats().local_records, 1);
+    assert_eq!(h.prepare(), TransferStatus::Idle);
+    h.actor.with(|cx, _| {
+        assert_eq!(h.history.view(cx).dispatch::<Business, _>(&5, &(), 5, |_, _| Ok(())).unwrap(), Ok(5));
+        let reply = h.history.view(cx).get_blocks(0, &[TransactionRange { start: 5, length: 1 }]).unwrap().unwrap();
+        assert_eq!(reply.blocks[0].block.phash, tip);
+        Ok(())
+    }).unwrap();
+}
+
+#[test]
+fn invalid_acknowledgements_keep_the_pending_identity_and_local_blocks() {
+    let h = Harness::new(capacity(10));
+    h.seed(5);
+    h.register(destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    let ack = h.send(&transfer, &h.archive);
+    let mut invalid = Vec::new();
+    let mut value = ack.clone(); value.source = destination(); invalid.push(value);
+    let mut value = ack.clone(); value.chain = 1; invalid.push(value);
+    let mut value = ack.clone(); value.start += 1; invalid.push(value);
+    let mut value = ack.clone(); value.next += 1; invalid.push(value);
+    let mut value = ack.clone(); value.accepted += 1; invalid.push(value);
+    let mut value = ack.clone(); value.first_index += 1; invalid.push(value);
+    let mut value = ack.clone(); value.chain_records += 1; invalid.push(value);
+    let mut value = ack.clone(); value.total_records += 1; invalid.push(value);
+    let mut value = ack.clone(); value.total_bytes += 1; invalid.push(value);
+    let mut value = ack.clone(); value.last_hash = Some([9; 32]); invalid.push(value);
+    for invalid in invalid {
+        assert_eq!(h.finish(&transfer, invalid), Err(TransferError::InvalidAcknowledgement));
+        assert_eq!(h.pending(), Some(transfer.clone()));
+        assert_eq!(h.stats().first_index, 0);
+        assert_eq!(h.stats().local_records, 5);
+    }
+    assert_eq!(h.finish(&Transfer { destination: second_destination(), bytes: transfer.bytes.clone() }, ack.clone()), Err(TransferError::WrongDestination));
+    assert_eq!(h.finish(&transfer, ack).unwrap().count, 4);
+}
+
+#[test]
+fn archive_authentication_capacity_and_complete_request_validation() {
+    let h = Harness::new(Limits { max_bytes: 2, ..capacity(10) });
+    h.seed(4);
+    let blocks = h.actor.read(|cx, _| Ok(h.history.view(cx).get_blocks(0,
+        &[TransactionRange { start: 0, length: 4 }]).unwrap().unwrap().blocks.into_iter().map(|b| b.block).collect::<Vec<_>>())).unwrap();
+    let request = AppendRequest { chain: 0, start: 0, blocks: blocks.clone() };
+    h.actor.with(|cx, _| {
+        let server = h.archive.view(cx);
+        assert_eq!(server.append(destination(), request.clone()).unwrap(), Err(Error::Unauthorized));
+        let mut malformed = request.clone(); malformed.blocks[3].phash = Some([3; 32]);
+        assert_eq!(server.append(source(), malformed).unwrap(), Err(Error::ParentMismatch(3)));
+        assert_eq!(server.total_records().unwrap(), 0);
+        let ack = server.append(source(), request.clone()).unwrap().unwrap();
+        assert_eq!(ack.accepted, 2);
+        assert!(ack.full);
+        assert_eq!(server.total_records().unwrap(), 2);
+        assert_eq!(server.total_bytes().unwrap(), 2);
+        assert_eq!(server.append(source(), request.clone()).unwrap().unwrap(), ack);
+        let mut conflicting = request.clone(); conflicting.blocks[0].payload = block::encode(&9u64).unwrap();
+        assert_eq!(server.append(source(), conflicting).unwrap(), Err(Error::ConflictingRetry(0)));
+        assert_eq!(server.total_records().unwrap(), 2);
+        Ok(())
+    }).unwrap();
+}
+
+#[test]
+fn queries_and_reader_replay_cross_rotated_archives_without_changing_permanent_blocks() {
+    let h = Harness::new(capacity(2));
+    h.seed(5);
+    h.register(destination(), capacity(2));
+    let transfer = prepared(h.prepare());
+    h.finish(&transfer, h.send(&transfer, &h.archive)).unwrap();
+    h.register(second_destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    h.finish(&transfer, h.send(&transfer, &h.second)).unwrap();
+    let reader = h.actor.read(|cx, root| Ok(crate::reader::Reader::bind(cx,
+        root.children(cx, &KEY)?.reader.reference(cx)?.unwrap(), source(), 0,
+        crate::reader::Limits::default()).unwrap())).unwrap();
+    let mut poll = h.actor.with(|cx, _| Ok(reader.view(cx).begin().unwrap())).unwrap();
+    while let Some(request) = poll.next_request() {
+        let (ranges, selected) = request.args();
+        let response = h.actor.read(|cx, _| {
+            if request.callback().principal == source() {
+                Ok(h.coordinator.view(cx).get_blocks(h.history.view(cx), &ranges, selected).unwrap())
+            } else if request.callback().principal == destination() {
+                Ok(h.archive.view(cx).get_blocks(&ranges, selected.unwrap()).unwrap())
+            } else {
+                assert_eq!(request.callback().principal, second_destination());
+                Ok(h.second.view(cx).get_blocks(&ranges, selected.unwrap()).unwrap())
+            }
+        }).unwrap();
+        poll.accept(request, response).unwrap();
+    }
+    h.actor.with(|cx, _| {
+        let applied = reader.view(cx).apply::<u64, ()>(poll, |actions, first| {
+            assert_eq!(first, 0); assert_eq!(actions, [0, 1, 2, 3, 4]);
+            crate::reader::ReadResult::Ok(5)
+        }).unwrap().unwrap();
+        assert_eq!(applied.next, 5);
+        assert_eq!(reader.view(cx).cursor().unwrap().hash, h.history.view(cx).stats(0).unwrap().unwrap().phash);
+        let info = h.coordinator.view(cx).chain_info(h.history.view(cx), source(), &wire::GetChainInfoArgs { from: None }, Some(0)).unwrap().unwrap();
+        assert_eq!(info.archives.len(), 3);
+        assert_eq!(info.archives[1].canister_id, destination());
+        assert_eq!(info.archives[2].canister_id, second_destination());
+        Ok(())
+    }).unwrap();
+}
+
+#[test]
+fn partial_acknowledgement_releases_exactly_the_accepted_prefix_then_continues_its_target() {
+    let h = Harness::new(capacity(10));
+    h.seed(5);
+    h.register(destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    let (mut request,): (AppendRequest,) = cdk_rsx_wire::decode(&transfer.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
+    // Controlled archive fixture: emulate an additional physical bound that
+    // accepted only the first two records of the original four-record batch.
+    request.blocks.truncate(2);
+    let ack = h.actor.with(|cx, _| Ok(h.archive.view(cx).append(source(), request).unwrap().unwrap())).unwrap();
+    assert_eq!(ack.accepted, 2);
+    let moved = h.finish(&transfer, ack).unwrap();
+    assert_eq!(moved.remaining, 2);
+    assert_eq!(h.stats().first_index, 2);
+    let next = prepared(h.prepare());
+    let (request,): (AppendRequest,) = cdk_rsx_wire::decode(&next.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
+    assert_eq!(request.start, 2);
+    assert_eq!(request.blocks.len(), 2);
+    assert_eq!(h.finish(&next, h.send(&next, &h.archive)).unwrap().remaining, 0);
+    assert_eq!(h.stats().first_index, 4);
+}
+
+#[test]
+fn zero_progress_full_reply_preserves_records_and_frozen_empty_capacity() {
+    let h = Harness::new(capacity(10));
+    h.seed(5);
+    h.register(destination(), capacity(10));
+    let transfer = prepared(h.prepare());
+    let zero = Acknowledgement { source: source(), chain: 0, start: 0, next: 0, accepted: 0,
+        first_index: 0, chain_records: 0, total_records: 0, total_bytes: 0, last_hash: None, full: false };
+    assert_eq!(h.finish(&transfer, zero.clone()), Err(TransferError::InvalidAcknowledgement));
+    assert_eq!(h.finish(&transfer, Acknowledgement { full: true, ..zero }).unwrap().count, 0);
+    assert_eq!(h.stats().local_records, 5);
+    assert_eq!(h.prepare(), TransferStatus::NeedArchive);
+    h.register(destination(), capacity(10));
+    assert_eq!(h.prepare(), TransferStatus::NeedArchive, "same empty full destination cannot restart itself");
+    h.actor.with(|cx, root| {
+        assert_eq!(h.coordinator.view(cx).register(destination(), capacity(20)).unwrap(), Err(TransferError::Capacity));
+        assert!(Store::bind(cx, root.children(cx, &KEY)?.archive.reference(cx)?.unwrap(), source(), capacity(20)).is_err());
+        Ok(())
+    }).unwrap();
+}
