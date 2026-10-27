@@ -192,6 +192,8 @@ pub struct NodeSnapshot<D, E> {
 pub struct Snapshot<D, E> {
     pub id: u64,
     pub version: u32,
+    /// Saved executable identity; a numeric version alone cannot identify a graph.
+    pub signature: Option<[u8; 32]>,
     pub input: D,
     pub status: crate::Status<D, E>,
     pub created_at: u64,
@@ -341,6 +343,7 @@ impl<
         Ok(Some(Snapshot {
             id: e.id,
             version: e.version,
+            signature: e.signature.into_option(),
             input: (*e.input).clone(),
             status: Self::load_status(&e.status),
             created_at: e.created_at,
