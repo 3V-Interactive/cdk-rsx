@@ -12,6 +12,7 @@ members = [
     "tests/arena-probe",
     "tests/callback-probe",
     "tests/pending-local-probe",
+    "tests/reader-upgrade-probe",
     "tests/fourcans-wire-verify",
     "bench/fourcans",
 ]

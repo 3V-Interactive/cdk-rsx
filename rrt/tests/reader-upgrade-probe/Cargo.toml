@@ -1,0 +1,29 @@
+[package]
+name = "rrt-reader-upgrade-probe-canister"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "wire-interface"
+path = "src/bin/wire.rs"
+
+[features]
+reader-two = []
+
+[dependencies]
+cdk-rsx-engine-nyxus.workspace = true
+cdk-rsx.workspace = true
+cdk-rsx-store.workspace = true
+cdk-rsx-common.workspace = true
+cdk-rsx-collections.workspace = true
+cdk-rsx-memory-abi.workspace = true
+cdk-rsx-reactor.workspace = true
+serde.workspace = true
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+cdk-rsx-platform.workspace = true
