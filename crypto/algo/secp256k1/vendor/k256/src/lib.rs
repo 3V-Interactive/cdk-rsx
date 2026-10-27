@@ -175,4 +175,6 @@ pub use arithmetic::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd
 #[cfg(feature = "arithmetic")]
 pub use arithmetic::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
 #[cfg(feature = "arithmetic")]
+pub use arithmetic::{PublicXyzzPoint, PublicXyzzPoint4};
+#[cfg(feature = "arithmetic")]
 pub use arithmetic::PublicSchnorrChunkWorkspace;

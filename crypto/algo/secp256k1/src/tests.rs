@@ -686,3 +686,4 @@ fn public_inversion_backends_match_on_order_and_bit_boundaries() {
 mod simd4_field_tests;
 #[path = "tests/simd_msm_points_tests.rs"]
 mod simd_msm_points_tests;
+mod xyzz_tests;

@@ -11,6 +11,10 @@ use super::lanes::Word;
 use super::{PublicField1 as F1, PublicField4 as F4};
 use elliptic_curve::group::prime::PrimeCurveAffine;
 
+#[path = "xyzz.rs"]
+mod xyzz;
+pub use xyzz::{PublicXyzzPoint, PublicXyzzPoint4};
+
 #[path = "schnorr_independent.rs"]
 mod schnorr_independent;
 pub use schnorr_independent::PublicSchnorrChunkWorkspace;
