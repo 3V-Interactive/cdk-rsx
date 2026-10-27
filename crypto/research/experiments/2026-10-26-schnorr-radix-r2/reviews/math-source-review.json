@@ -1,0 +1,52 @@
+{
+  "format": "newstack-crypto-readonly-math-source-review-v1",
+  "created_utc": "2026-10-26T23:30:49.024843+00:00",
+  "reviewer": "radix_r2_math_review",
+  "source_root": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration",
+  "head": "10f27bbdfe6855a3d11cde57ad2f43c183c6e73b",
+  "status": "PASS_SOURCE_REVIEW_NO_MATHEMATICAL_BUG_FOUND",
+  "source_sha256": {
+    "crypto/algo/batch/src/radix_certificate/grouping.rs": "98d7d61b76604a2d6ae0d8aae4d7e30ee796abf0c8f4837b8793eb4e1385ba3b",
+    "crypto/algo/batch/src/radix_certificate/grouping/tests.rs": "b6b77c66e8389782f6f51b716e29be5548d3b5706aba600ce65859948bb9c560",
+    "crypto/algo/batch/src/radix_certificate/checkpoints.rs": "64901eb7acf14a01c97fec65679e97594d12667ce08c8136cc9727af13231842",
+    "crypto/algo/batch/src/radix_certificate.rs": "38c0eacf9b1315c390459b88b67a31ea6df77736caa21f7102401190357a9cfc",
+    "crypto/algo/batch/src/simd_msm.rs": "7abe3d5c9d440fba93864b0d8bc51a3a6305ad44bb5c663a9ba91357a9d0983f",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "a03ff932fb36594a5083a21b9dc133884e39d88e597f088b2bcd402a30e052bf",
+    "crypto/algo/secp256k1/src/tests/simd_msm_points_tests.rs": "adae13580e1e606eac4d245ba5baf11f735e1cab47a29ffff827d36b367e20d2"
+  },
+  "reviewed_properties": {
+    "grouping": [
+      "Every original row is freshly validated before public-X grouping; full canonical key bytes determine equality after the bounded hash probe.",
+      "Only P slots are folded; original R/P/G memory, ordered statement, batch weights, canonical k scalars and proof-seed original term count stay fixed.",
+      "Verifier computes each c from original digits and challenges before exact positive integer addition. Eight-u32 carry, actual bit length, caller bound and canonical Scalar conversion are checked.",
+      "Bound S+ceil(log2(q)) is at most204 bits for supported parameters, below n. Original proof terms remain at or below the original S schedule. Actual group width never understates a scalar.",
+      "Producer packs four original digits into fields B=b+ceil(log2(q_max)); every group field sum q*(2^b-1) is strictly below2^B, so no carry changes another column. Four fields fit within164 bits.",
+      "The generic radix4 kernel extracts all four B-bit fields exactly and reserves two recoding guard bits; R/G fields keep their original digits.",
+      "P folding happens before forward compaction. Representative indices refer to earlier original P slots, so compaction cannot overwrite an unread source.",
+      "Hash table has at least2N slots and N inserts, so collision probing terminates with bounded work. Existing encoding scratch is overwritten only after representatives have been copied into private fixed storage."
+    ],
+    "checkpoints": [
+      "Producer stores H_j at saved[j-1], with H_(m-1)=W_(m-1). Verifier checks every H_j=2^b*H_(j+1)+W_j for j=0..m-2, with H_0=identity.",
+      "All checkpoint coordinates, identity zero-fill and unused bitmap bits are checked. Both finite Y parities are accepted.",
+      "Only the original canonical prefix enters unchanged Fiat-Shamir derivation; extra recurrences are deterministic exact checks and require no new random-coefficient claim.",
+      "Integrated verifier invokes grouped relation only after fresh original preparation and exact checkpoint reconstruction."
+    ],
+    "fused_double_triple": [
+      "At Z2=2YZ the original point is (D,8C,Z2), where D=4XY^2 and C=Y^4. Common-Z addition against2P yields3P with H=X2-D,R=Y2-8C.",
+      "For a finite prime-order point H cannot vanish: that would give2P=+/-P, requiring order1 or3. Identity lanes are explicitly restored.",
+      "D and8C are weak-normalized; X2<=4,Y2<=1,Z2<=2,H<=6,R<=3; output X3<=6,Y3<=3,Z3<=1. Every multiplication/square operand is at most8."
+    ],
+    "eleven_multiply_general_add": [
+      "I=(2H)^2,J=H*I,R=2r,V=U1*I gives X=4Xold,Y=8Yold,Z=2Zold, so the doubled representation is exactly the same curve point.",
+      "Temporary Y magnitude4 is weak-normalized before return. Z bracket magnitude<=5 and H<=3; the largest multiplication operand is8.",
+      "Identity, equal and opposite handling remains explicit; doubled r has exactly the same zero status because2 is invertible in F_p."
+    ]
+  },
+  "limitations": [
+    "This is source/math review, not a cryptographic audit of Fiat-Shamir composition or the outer BIP340 batch assumptions.",
+    "No compilation, tests, benchmark build or PocketIC server was run by this reviewer. Root owns native, artifact and complete-call IC qualification.",
+    "The vendor k256 package is excluded from the crypto workspace; its private maximal-lazy tests need an explicit vendor test gate. Wrapper identity-mask and long-chain tests are separate.",
+    "All-distinct grouping has hash/indexing overhead; selection and performance require complete-call measurements including page charges.",
+    "The ordinary aggregate control remains ungrouped; repeated-key gains must not all be attributed solely to the certificate."
+  ]
+}

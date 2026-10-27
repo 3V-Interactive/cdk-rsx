@@ -1,4 +1,4 @@
-# Fresh sixteen-row Q-table interning candidate
+# Fresh sixteen-row Q-table interning
 
 `verify_fresh_g12` now interns equal admitted public points only inside its
 current bounded chunk. `verify_fresh_g12_reference` retains the old per-row
@@ -35,5 +35,7 @@ Kernel tests compare the reference on repeated and distinct points, opposite
 parities, lazy negations, identity P, fingerprint collisions, partial lengths,
 capacity errors and changed keys across calls. Wrapper tests cover105 rows with
 ten-signature key groups, mixed invalid equations, malformed duplicate hints,
-compacted rows and scalar tails, against exact single verification. Root owns
-native and IC qualification; this source candidate has no measured gain yet.
+compacted rows and scalar tails, against exact single verification. The
+[qualification report](../../../../../../../../../research/benchmarks/2026-10-26-schnorr-radix-r2.md) records native/vendor checks and
+matched complete-call measurements, including distinct and interleaved keys.
+The representation and reuse scope described here are unchanged by qualification.

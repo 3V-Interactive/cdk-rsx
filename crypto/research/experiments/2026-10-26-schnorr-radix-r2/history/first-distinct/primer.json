@@ -1,0 +1,55 @@
+{
+  "label": "unmeasured-primer-noop",
+  "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+  "method": "noop",
+  "measured": false,
+  "mode": "update",
+  "sender": "2vxsx-fae",
+  "reply": null,
+  "requestBytes": 0,
+  "requestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "requestPath": "wire/unmeasured-primer-noop.request.wire",
+  "responseBytes": 0,
+  "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "responsePath": "wire/unmeasured-primer-noop.response.wire",
+  "instructions": "163211",
+  "heapPageInstructions": "160000",
+  "hostMillis": 54.00913500000024,
+  "cycleDebit": "6776422",
+  "independentProofOracle": null,
+  "executionAccounting": {
+    "physicalAttempts": 1,
+    "committedMessageInstructions": "163211",
+    "committedAttemptRoundInstructions": "163211",
+    "allAttemptRoundInstructions": "163211",
+    "discardedAttemptRoundInstructions": "0",
+    "allAttemptPageInstructions": "160000",
+    "allAttemptMemoryDetailsAvailable": true,
+    "discardedAttempts": []
+  },
+  "attempt": {
+    "attempt_id": "1",
+    "status": "completed",
+    "slice_count": "1",
+    "total_round_instructions": "163211",
+    "slices": [
+      {
+        "slice_index": "0",
+        "event": "finished",
+        "instructions": "163211",
+        "instruction_kind": "round_instructions"
+      }
+    ],
+    "slice_details_truncated": false,
+    "memory_details_available": true,
+    "instructions_available": true
+  },
+  "disposition": {
+    "logical_execution_id": "1",
+    "state": "committed",
+    "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+  },
+  "tracePath": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/traces/unmeasured-primer-noop/trace.json.gz",
+  "excludedFromSampleStatistics": true,
+  "noCryptoPreparation": true
+}

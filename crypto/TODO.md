@@ -196,6 +196,20 @@ validation and implicit-rejection behavior.
       grinding/commitment assumptions and outer batch policy before production
       use. IC performance qualification does not close this security review.
 
+## Radix repeated-key and scheduling round
+
+- [x] Qualify distinct keys, one key used ten times, ten groups of ten and an
+      interleaved repeat cohort, preserving full messages/nonces and proof bytes.
+- [x] Fold original radix digits and exact relation coefficients with checked
+      wider bounds; retain the original transcript and all input checks.
+- [x] Reuse fresh key tables only within bounded independent-check chunks.
+- [x] Fix top-window scheduling from actual recoded magnitudes and compare
+      arithmetic variants using complete calls.
+- [x] Qualify exact SIMD checkpoint reconstruction, independent host proof bytes
+      and zero-query fresh-canister updates; retain the smaller-proof choice.
+- [x] Preserve matched before/after, rejected candidates and window selection in
+      the [second-round report](research/benchmarks/2026-10-26-schnorr-radix-r2.md).
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

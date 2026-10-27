@@ -20,6 +20,17 @@ requires at least `4*(2*N+1)` encodings/affines and `4*B` buckets. Scratch is
 borrowed and rebuilt per call. Protocol parameters support b=8/16/32 and
 t=128/160; `params.max_batch()` reports the parameter-dependent record bound.
 
+The [repeated-key round](../../research/benchmarks/2026-10-26-schnorr-radix-r2.md)
+qualifies `prove_grouped` and `verify_grouped`: all original inputs are freshly
+checked, while repeated P contributions are combined only after their radix
+mapping. They preserve the ordinary certificate bytes and borrowed workspace.
+The optional `checkpoints` module appends exactly checked intermediate Horner
+points, then verifies those recurrences in SIMD. At b16 this grows the proof
+from 1,026B to 1,924B and trades extra producer work for cheaper replicated
+verification. `checkpoints::proof_bytes(params)` sizes the complete buffer;
+`extend` appends to an existing column proof, and `verify` checks the full packet.
+The [folding notes](RADIX-GROUPING.md) describe exact bounds and producer policy.
+
 This `no_std`, allocation-free crate provides exact independent BIP340
 verification, weighted aggregate verification and an experimental explicit-R
 ECDSA* control. The aggregate coefficient/API security policy remains under review. Native vector correctness

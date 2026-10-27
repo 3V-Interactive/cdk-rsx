@@ -63,26 +63,32 @@ See the [R13 report](research/benchmarks/2026-10-26-schnorr-independent-r13.md) 
 
 ## Experimental query/off-chain batch certificate
 
-For 100 distinct BIP340 signers with existing P/R hints, the
-[radix certificate experiment](research/benchmarks/2026-10-26-schnorr-radix.md)
-selects b16/t128, query W6 and update W7. It reduces replicated verification by
-**17.82%** against its matched ordinary aggregate control. This is an additional
-Fiat–Shamir proof protocol requiring independent security review; it does not
-replace the standard BIP340 contract above.
+The [second radix round](research/benchmarks/2026-10-26-schnorr-radix-r2.md)
+selects fresh within-call key reuse, exact repeated-base folding and optional
+SIMD Horner checkpoints. It retains b16/t128 and query W6. This remains an
+experimental Fiat–Shamir proof requiring independent security review.
 
-| Complete call | Whole instructions | Additional certificate |
-|---|---:|---:|
-| Ordinary matched aggregate update, 100 | 57,207,852 | None |
-| Selected certificate update, 100 | **47,015,059** | **1,026B** |
-| Query: check 105, reject five, produce certificate | 175,383,537 | 1,026B |
-| Query: same independent filtering alone | 113,287,765 | None |
+| Complete call / population | Update with 1,026B proof | Update with 1,924B proof | Query producing 1,924B proof | Update window |
+|---|---:|---:|---:|---:|
+| 100 distinct keys | 46,746,230 | **46,316,453** | 178,708,574 | 6 |
+| Ten signatures share one key + 90 other keys | 46,119,685 | **45,689,908** | 177,613,012 | 7 |
+| Ten keys, ten signatures each | 36,540,500 | **36,110,723** | 153,424,082 | 6 |
 
-The update includes all incoming records, checks and fresh scratch; it needs no
-prior query or retained key/result cache. An independently produced off-chain
-packet passed on a fresh canister at the same update cost. Query preparation is
-extra work, so the combined query-plus-update total increases. A 513B variant
-costs 48,794,038 update instructions. Larger proof budgets up to 10KiB remain
-available for future experiments; they are not automatically cheaper.
+Every update receives 100 full records with distinct messages/nonces and
+existing P/R hints. Every query checks 105 records and rejects five. No prior
+query, key table or result cache contributes. Independently produced off-chain
+packets passed on fresh canisters at identical update costs. Checkpoints save
+429,777 update instructions and add 3,486,509 query instructions compared with
+the smaller proof; choose the smaller proof for lower total preparation work.
+
+Against the previous certificate winner on matched populations, the fastest
+updates save 1.49% / 2.33% / 22.05%. The all-distinct result is 19.04% below the
+original ordinary aggregate control of 57,207,852. Repeated-key ordering affects
+chunk-local query reuse; the report separately qualifies interleaved records.
+Use `radix_certificate::{prove_grouped, verify_grouped}` for the smaller proof,
+or `checkpoints::{proof_bytes, extend, verify}` for the larger exact witness.
+The [first-round evidence](research/benchmarks/2026-10-26-schnorr-radix.md)
+retains the earlier 47,015,059-instruction result.
 
 ## Key generation, signing and public-key processing
 

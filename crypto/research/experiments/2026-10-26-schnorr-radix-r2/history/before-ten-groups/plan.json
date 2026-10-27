@@ -1,0 +1,104 @@
+{
+  "population": {
+    "id": "ten-groups",
+    "accepted": {
+      "records": 100,
+      "uniquePublicKeys": 10,
+      "uniqueMessages": 100,
+      "uniqueSignatures": 100,
+      "uniqueNonces": 100,
+      "uniqueTuples": 100,
+      "keyMultiplicities": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "query": {
+      "records": 105,
+      "uniquePublicKeys": 15,
+      "uniqueMessages": 105,
+      "uniqueSignatures": 105,
+      "uniqueNonces": 105,
+      "uniqueTuples": 105,
+      "keyMultiplicities": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "expectedRejectedIndices": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "messageBytes": 32,
+    "extras": "Five separate signer keys; only their message[0] changes in the actual query"
+  },
+  "variant": "current",
+  "endpoints": {
+    "query": "fresh_schnorr_radix_query",
+    "update": "fresh_schnorr_radix_verify"
+  },
+  "primaryUpdateParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 7,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "primaryQueryParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 6,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "queryWindowOverride": 6,
+  "profileKinds": [
+    "filter",
+    "query",
+    "update",
+    "baseline"
+  ],
+  "provers": [
+    "four-columns"
+  ],
+  "samples": 3,
+  "screen": [],
+  "matrixSamples": 1,
+  "selectedBestSamples": 3,
+  "baselineBackend": 6,
+  "baselineRecords": 100,
+  "offchainDirect": {
+    "samples": 1,
+    "freshSecondCanister": true,
+    "queryCalls": 0,
+    "proofSource": "Independent host oracle"
+  },
+  "selection": "Lowest complete update instructions; choose the cheapest observed query producer with the same digit/challenge width and the selected query window. Query and update parameters and totals remain separate.",
+  "phaseScope": "Body/filter/proof counters are raw overlapping subsets. All encoding, decoding, reply, temporary retirement and actual page fees remain in complete-call traces."
+}
