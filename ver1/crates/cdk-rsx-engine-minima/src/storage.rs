@@ -505,6 +505,29 @@ impl core::ops::Index<usize> for PageDirectory {
     }
 }
 
+/// The two private destinations that take ownership of bulk-claimed pages.
+/// Reserve before physical mutation so publication cannot allocate mid-batch.
+trait PageSink {
+    fn reserve_pages(&mut self, additional: usize);
+    fn push_page(&mut self, page: Page);
+}
+impl PageSink for PageDirectory {
+    fn reserve_pages(&mut self, additional: usize) {
+        self.reserve(self.len() + additional);
+    }
+    fn push_page(&mut self, page: Page) {
+        self.push(page);
+    }
+}
+impl PageSink for RetainedVec<Page> {
+    fn reserve_pages(&mut self, additional: usize) {
+        self.reserve(additional);
+    }
+    fn push_page(&mut self, page: Page) {
+        self.push(page);
+    }
+}
+
 /// A collection's private, move-only block directory and owning identity.
 /// Empty descriptors claim no stable blocks. Collection Drop retires only its
 /// own blocks; unrelated collections and Hylix pages remain untouched.
@@ -862,36 +885,64 @@ impl<M: Memory> Shared<M> {
     fn claim_into(&self, directory: &mut PageDirectory, blocks: usize) -> Result<()> {
         let count = blocks - directory.len();
         let mut authority = self.root.inner.authority.borrow_mut();
+        let mut memory = self.memory.borrow_mut();
+        let Authority { slots, free, .. } = &mut *authority;
+        Self::claim_pages(slots, free, &mut *memory, directory, count)
+    }
+
+    fn grow_linear(&self, pages: usize) -> Result<()> {
+        let mut authority = self.root.inner.authority.borrow_mut();
+        let count = pages.saturating_sub(authority.linear.len());
+        if count == 0 {
+            return Ok(());
+        }
+        let mut memory = self.memory.borrow_mut();
+        let Authority {
+            slots,
+            free,
+            linear,
+            ..
+        } = &mut *authority;
+        Self::claim_pages(slots, free, &mut *memory, linear, count)
+    }
+
+    fn claim_pages(
+        slots: &mut RetainedVec<Slot>,
+        free_head: &mut u64,
+        memory: &mut M,
+        destination: &mut impl PageSink,
+        count: usize,
+    ) -> Result<()> {
         // Examine only the free-list prefix this request will consume. Check
         // every changing generation before any byte or ownership mutation.
-        let mut free = authority.free;
+        let mut free = *free_head;
         let mut reused = 0;
         while free != 0 && reused < count {
-            let slot = authority.slots[(free - 1) as usize];
+            let slot = slots[(free - 1) as usize];
             slot.generation.checked_add(1).ok_or(Error::Overflow)?;
             free = slot.next_free;
             reused += 1;
         }
         let fresh = count - reused;
-        let end = u64::try_from(authority.slots.len())
+        let end = u64::try_from(slots.len())
             .ok()
             .and_then(|len| len.checked_add(fresh as u64))
             .and_then(|len| len.checked_add(1))
             .and_then(|len| len.checked_mul(BLOCK_BYTES))
             .ok_or(Error::Capacity)?;
-        // The directory is already reserved. Reserve the exact additional slot
-        // count before physical mutation; no retained buffer grows in the loop.
-        authority.slots.reserve(fresh);
-        let mut memory = self.memory.borrow_mut();
+        // Reserve both retained destinations after arithmetic preflight and
+        // before physical mutation. No retained buffer grows in the loop.
+        destination.reserve_pages(count);
+        slots.reserve(fresh);
         if fresh != 0 {
             memory
                 .grow_to(end)
                 .unwrap_or_else(|error| memory.abort(error));
         }
         for _ in 0..count {
-            let page = if authority.free != 0 {
-                let physical = authority.free;
-                let slot = &mut authority.slots[(physical - 1) as usize];
+            let page = if *free_head != 0 {
+                let physical = *free_head;
+                let slot = &mut slots[(physical - 1) as usize];
                 // Preflight checked this exact prefix under the same exclusive
                 // authority loan. Nothing can change a later free generation.
                 let generation = slot.generation + 1;
@@ -900,15 +951,15 @@ impl<M: Memory> Shared<M> {
                     generation,
                     next_free: LIVE,
                 };
-                authority.free = next_free;
-                Self::clear(&mut *memory, physical);
+                *free_head = next_free;
+                Self::clear(memory, physical);
                 Page {
                     physical,
                     generation,
                 }
             } else {
-                let physical = authority.slots.len() as u64 + 1;
-                authority.slots.push(Slot {
+                let physical = slots.len() as u64 + 1;
+                slots.push(Slot {
                     generation: 1,
                     next_free: LIVE,
                 });
@@ -917,7 +968,7 @@ impl<M: Memory> Shared<M> {
                     generation: 1,
                 }
             };
-            directory.push(page);
+            destination.push_page(page);
         }
         Ok(())
     }
@@ -1004,7 +1055,6 @@ impl<M: Memory> Storage for Arena<M> {
         if blocks <= collection.blocks.len() {
             return Ok(());
         }
-        collection.blocks.reserve(blocks);
         self.shared
             .claim_into(&mut collection.blocks, blocks)
             .unwrap_or_else(|error| self.shared.memory.borrow().abort(error));
@@ -1091,20 +1141,10 @@ unsafe impl<M: Memory> Memory for HylixMemory<M> {
         self.shared.root.inner.authority.borrow().linear.len() as u64 * BLOCK_BYTES
     }
     fn grow_to(&mut self, bytes: u64) -> Result<()> {
-        let pages = bytes.div_ceil(BLOCK_BYTES);
-        while self.len() / BLOCK_BYTES < pages {
-            let page = self
-                .shared
-                .claim()
-                .unwrap_or_else(|error| self.abort(error));
-            self.shared
-                .root
-                .inner
-                .authority
-                .borrow_mut()
-                .linear
-                .push(page);
-        }
+        let pages = usize::try_from(bytes.div_ceil(BLOCK_BYTES)).map_err(|_| Error::Capacity)?;
+        self.shared
+            .grow_linear(pages)
+            .unwrap_or_else(|error| self.abort(error));
         Ok(())
     }
     fn read(&self, mut at: u64, mut out: &mut [u8]) -> Result<()> {
@@ -1153,6 +1193,18 @@ unsafe impl<M: Memory> Memory for HylixMemory<M> {
 mod tests {
     use super::*;
     use cdk_rsx_platform::memory::VecMemory;
+
+    #[test]
+    fn linear_no_growth_never_borrows_the_physical_provider() {
+        let arena = Arena::format(VecMemory::new()).unwrap();
+        let mut linear = arena.hylix_memory();
+        linear.grow_to(2 * BLOCK_BYTES).unwrap();
+        let _provider = arena.shared.memory.borrow_mut();
+        for bytes in [0, 1, BLOCK_BYTES, 2 * BLOCK_BYTES] {
+            linear.grow_to(bytes).unwrap();
+        }
+        assert_eq!(linear.len(), 2 * BLOCK_BYTES);
+    }
 
     #[test]
     fn no_growth_validates_root_without_dispatching_provider_growth() {
@@ -1568,5 +1620,36 @@ mod tests {
         assert_eq!(collection.blocks[0].generation, 1);
         drop(collection);
         assert_eq!(root.allocated_blocks(), 0);
+    }
+
+    #[test]
+    fn linear_bulk_growth_preserves_reuse_generations_and_excludes_exhausted_slots() {
+        let mut arena = Arena::format(VecMemory::new()).unwrap();
+        let root = arena.root();
+        let owner = root.owner().unwrap();
+        let mut exhausted = arena.allocate(owner).unwrap();
+        exhausted.page.generation = u64::MAX;
+        root.inner.authority.borrow_mut().slots[0].generation = u64::MAX;
+        drop(exhausted); // physical 1 cannot enter the free list
+        let mut last_reuse = arena.allocate(owner).unwrap();
+        last_reuse.page.generation = u64::MAX - 1;
+        root.inner.authority.borrow_mut().slots[1].generation = u64::MAX - 1;
+        drop(last_reuse); // physical 2 has one valid reuse left
+        let mut linear = arena.hylix_memory();
+        linear.grow_to(2 * BLOCK_BYTES).unwrap();
+        {
+            let authority = root.inner.authority.borrow();
+            assert_eq!(authority.linear[0].physical, 2);
+            assert_eq!(authority.linear[0].generation, u64::MAX);
+            assert_eq!(authority.linear[1].physical, 3);
+            assert_eq!(authority.linear[1].generation, 1);
+            assert_eq!(authority.slots[0].generation, u64::MAX);
+            assert_ne!(authority.slots[0].next_free, LIVE);
+        }
+        let unrelated = arena.allocate(owner).unwrap();
+        assert_eq!(unrelated.page.physical, 4);
+        assert_eq!(root.allocated_blocks(), 3);
+        drop(unrelated);
+        root.retire_owner(owner);
     }
 }
