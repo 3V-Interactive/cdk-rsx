@@ -1,5 +1,5 @@
 //! Complete first-version Rechain history representation. No executable state.
-use cdk_rsx_collections::nyxus::{Map, NyxusData, String, Vec};
+use cdk_rsx_collections::nyxus::{Map, NyxusData, Queue, String, Vec};
 
 /// The fixed optional-hash carrier avoids relying on a Rust enum layout.
 #[repr(C)]
@@ -42,7 +42,7 @@ pub struct ChainState {
     pub(crate) name: String,
     pub(crate) description: String,
     pub(crate) limits: SavedLimits,
-    pub(crate) history: Vec<StoredBlock>,
+    pub(crate) history: Queue<StoredBlock>,
     pub(crate) next: u64,
     pub(crate) phash: ParentHash,
     pub(crate) local_bytes: u64,

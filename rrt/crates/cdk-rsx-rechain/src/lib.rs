@@ -310,7 +310,7 @@ impl View<'_, Scope<'_>> {
                     .ok_or(Error::Corrupt("missing Rechain chain"))?;
                 state.local_bytes += payload.len() as u64;
                 state.phash = ParentHash::from_option(Some(hash));
-                state.history.push(StoredBlock {
+                state.history.push_back(StoredBlock {
                     payload,
                     phash: ParentHash::from_option(block.phash),
                 });

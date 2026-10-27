@@ -26,7 +26,7 @@ pub fn new<'s>(scope: &Scope<'s>, configs: &[ChainConfig<'_>]) -> Result<Detache
                     name: c.name.into(),
                     description: c.description.into(),
                     limits: limits(c.limits),
-                    history: cdk_rsx_collections::nyxus::Vec::new(),
+                    history: cdk_rsx_collections::nyxus::Queue::new(),
                     next: 0,
                     phash: v1::ParentHash::default(),
                     local_bytes: 0,

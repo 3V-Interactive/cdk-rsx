@@ -525,10 +525,10 @@ fn root_reopen_preserves_history_hashes_and_nyxus_payload_addresses() {
             let view = chain.service.state.view(cx);
             let data = view.read()?;
             let state = &data.chains[&0];
-            let history = state.history.as_ptr() as usize;
+            let history = state.history.as_slices().0.as_ptr() as usize;
             let payload = state.history[0].payload.as_ptr() as usize;
             assert!(cdk_rsx_engine_nyxus::contains(
-                history..history + std::mem::size_of_val(state.history.as_slice())
+                history..history + std::mem::size_of_val(state.history.as_slices().0)
             ));
             for saved in &state.history {
                 let start = saved.payload.as_ptr() as usize;
@@ -588,7 +588,7 @@ fn root_reopen_preserves_history_hashes_and_nyxus_payload_addresses() {
             assert_eq!(view.stats(0).unwrap().unwrap().phash, parent);
             let binding = service.state.view(cx);
             let state = binding.read()?;
-            assert_eq!(state.chains[&0].history.as_ptr() as usize, history);
+            assert_eq!(state.chains[&0].history.as_slices().0.as_ptr() as usize, history);
             assert_eq!(
                 state.chains[&0].history[0].payload.as_ptr() as usize,
                 payload
