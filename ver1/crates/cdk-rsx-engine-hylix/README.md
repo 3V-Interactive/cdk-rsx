@@ -7,26 +7,41 @@ an actor scope is active. Select Hylix explicitly with `memory(..., hylix)` for
 a complete Data record. Its collection facades live in
 `cdk_rsx_collections::hylix`.
 
-`Arena<M>` exclusively owns a platform `Memory` provider. Its `RSXBUF01` anchor
-holds the compiled 32-byte contract, slab frontier, generation counter, optional
-root, segment size and each class's free head/cursor/limit. Opening checks the
-anchor, segment geometry and optional root without scanning allocations or
-reconstructing schemas. Cache capacity is transient policy, not stored geometry.
+`Arena<M>` exclusively owns a platform `Memory` provider. Its `RSXBUF02` anchor
+holds the compiled 32-byte contract, logical frontier, extent/descriptor lists,
+optional root and segment geometry. Protected 64-byte slab descriptors occupy
+permanent metadata segments separate from payloads. Opening checks the anchor,
+segment geometry and optional root without scanning allocations or reconstructing
+schemas. Cache capacity is transient policy, not stored geometry.
 
 Every allocation has a 16-byte packed header. A nonowning `Block` stores its
 stable64 offset and generation in another 16 bytes. Requests use power-of-two size
-classes starting at 32 total bytes. Each class reuses freed blocks or fills its
-own slab, reserving at least one segment at a time. Small headers and payloads
-fit in one segment. There is no coalescing or physical stable-memory shrink.
-Resize preserves existing bytes, keeps the identity within capacity, and
-otherwise copies through a bounded 4-KiB buffer. New or newly exposed bytes must
-be initialized before publication.
+classes starting at 32 total bytes. Partially occupied slabs reuse slots within
+their class. Final release returns an empty extent for reuse across classes;
+larger free extents split, and adjacent free extents coalesce within the chains
+separated by protected metadata segments. A request needs one suitable contiguous
+extent. Releasing a free tail can retreat the logical frontier; physical stable
+memory does not shrink. Small headers and payloads fit in one segment. Resize
+keeps the identity within capacity and otherwise copies existing bytes through a
+bounded 4-KiB buffer. New or newly exposed bytes require initialization before
+publication.
+
+Block generation is opaque: its high 40 bits identify the protected descriptor
+in 16-byte units, and its low 24 bits are a descriptor-local counter. It has no
+global ordering. Descriptor admission checks the active lifetime and slot before
+reading the payload header, so old header bytes inside reused payloads cannot
+revive a stale identity. Counters never wrap; an exhausted descriptor cannot
+issue another allocation identity, while its existing live blocks remain valid.
 
 The default byte cache holds at most 256 initialized, aligned 4-KiB segments:
-1 MiB of payload plus table/FIFO/owner metadata. Within a frame, misses read a
+1 MiB of segment backing plus table/FIFO/owner metadata. Allocator metadata and
+payloads share this cache. Within a frame, misses read a
 complete segment; header checks and payload access then reuse its coherent
-bytes. Generation and logical bounds are still checked. FIFO eviction skips
-pinned immutable slices, with scoped uncached scratch if every entry is pinned.
+bytes. Cold validation can additionally read a protected metadata segment. A
+disposable decoded allocator and one last-descriptor cache avoid repeated loads
+of the same metadata; discarding a frame invalidates both. Generation and logical
+bounds are still checked. FIFO eviction skips pinned immutable slices, with
+scoped uncached scratch if every entry is pinned.
 `read_with` lends a checked segment slice for a range within one segment;
 crossing ranges assemble transient scratch. No borrowed slice can escape.
 `Storage::copy_bytes` validates both complete live-generation ranges before
@@ -59,9 +74,12 @@ module values remain separate and last only one synchronous frame.
 `Storage` implementations and wrappers must provide `frame_begin`,
 `frame_finish` and `frame_discard`. Store scopes activate them through
 `using`/`using_read`: pending owner retirement and module publication precede the
-final segment flush. Ordinary returned errors still finalize; unwinding discards
-buffers and production rollback belongs to the IC. Queries may reuse clean
-update buffers but discard all cache backing on exit and never flush. Unscoped
+final segment flush. Ordinary returned business errors still finalize. A failing
+`frame_finish` after callback execution traps instead of returning an error that
+could commit retained ownership without stable publication. Pre-entry provider
+rejection can return normally. Unwinding discards buffers and production rollback
+belongs to the IC. Queries may reuse clean update buffers but discard all cache
+backing on exit and never flush. Unscoped
 raw mutation/growth invalidates clean aliases. Provider extraction and
 root/provider teardown discard all Global cache backing before KEEP.
 Mutation failures abort through the provider. There is no journal or local

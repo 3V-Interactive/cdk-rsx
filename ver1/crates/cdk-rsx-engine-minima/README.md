@@ -93,8 +93,11 @@ let hylix = cdk_rsx_engine_hylix::Arena::format(
 ```
 
 The single leased `hylix_memory()` image is virtually contiguous; its pages map
-to disjoint physical blocks from the same authority. Existing Hylix/Nyxus paths
-are unchanged. Never acquire a second independent `StableMemory` provider.
+to disjoint physical blocks from the same authority. Image growth claims only
+missing whole pages through the same bulk acquisition path as collection growth,
+preserving existing mappings and per-page generations. An already satisfied
+growth request returns without borrowing the physical provider. Never acquire a
+second independent `StableMemory` provider.
 
 Release the transient Arena and Hylix provider during root teardown before
 KEEP. Their byte capability is not persisted in Root. After catalog admission,
