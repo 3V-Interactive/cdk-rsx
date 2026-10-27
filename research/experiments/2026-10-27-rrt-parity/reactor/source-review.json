@@ -1,0 +1,134 @@
+{
+  "date": "2026-10-27",
+  "scope": "Read-only source review; no compiler, model checker, server or benchmark was run by this lane.",
+  "sources": [
+    {
+      "repository": "showtime",
+      "head": "2290693887cf462a89da3c644e3d6ed5ea281624",
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "be3002c0554af878b56a0ee9d17efd404fe3434e559f2c67af684157900385e5",
+          "dirty": false
+        },
+        {
+          "path": "models/rrt-adapter/ReactorAdapter.tla",
+          "sha256": "f6344097617b99217e3b7b064a9d825d372d473a44ed0ac6de9fb8808bf232d7",
+          "dirty": false
+        },
+        {
+          "path": "models/rrt-adapter/AdapterProof.tla",
+          "sha256": "b8e1caa69a19aaafac6f253a94cd82529fb05480d2bbae5739a03eb646540486",
+          "dirty": false
+        },
+        {
+          "path": "models/rrt-adapter/README.md",
+          "sha256": "148490ef5b97ce2d6e81d6e7bed542eaea787368305b11c04008b737c00d7d66",
+          "dirty": false
+        },
+        {
+          "path": "models/capacity/RollingDebtKernel.tla",
+          "sha256": "b1fe9bd5de3f5c24d9056cfef5605613421a6c2c7c7136f9df4d989f9c1cb816",
+          "dirty": false
+        },
+        {
+          "path": "models/capacity/QuotaKernel.tla",
+          "sha256": "64e072149aef5affb6de2585548a9d7bf26f6249c2c50ae6d29633e6a7bb19b4",
+          "dirty": false
+        },
+        {
+          "path": "models/capacity/CallBudget.tla",
+          "sha256": "db29b2ed27fd89ce5e089cd057c222dd9d463a5601d8655a2d8cda88a0c191c7",
+          "dirty": false
+        },
+        {
+          "path": "research/architecture/physical-call-terminality.md",
+          "sha256": "a7d189f5fce1c19b74fa705265e6e4502055cab7a120b09bd714feab252502d5",
+          "dirty": false
+        },
+        {
+          "path": "research/verification/reactor-rechain-model.md",
+          "sha256": "354417bf848ef0895ac20c060b93fccf048cf6d8b6e085c93db7495e01df4c32",
+          "dirty": false
+        },
+        {
+          "path": "canister/src/runtime/mod.rs",
+          "sha256": "2d875bfaa6c0e3f756fd0fbc4e5d710e318f39af87728dbfd1ea8ac459bd988f",
+          "dirty": true
+        },
+        {
+          "path": "canister/src/runtime/quota.rs",
+          "sha256": "edba6b5c7081adeaea816465e438e10a33c409f64d84938cc67ee95a2d997a59",
+          "dirty": false
+        },
+        {
+          "path": "canister/src/runtime/bootstrap.rs",
+          "sha256": "0172a7e752db0b5a383be1ac8fb603b3ad919ae32d160df723368fc1b0b247ee",
+          "dirty": true
+        }
+      ]
+    },
+    {
+      "repository": "ic",
+      "head": "49a94778d9aff90139cadc4f9c14b98b2aae42a4",
+      "files": [
+        {
+          "path": "rs/execution_environment/src/execution/upgrade.rs",
+          "sha256": "cd2c70caeb97d391c9b11f08b94dd8269ec33de5a260959656364922752b1fb3",
+          "dirty": false
+        },
+        {
+          "path": "rs/execution_environment/src/execution/install_code.rs",
+          "sha256": "b8ee4cc06cf84ef1cfbe63e33f897e0060541a78f2d000bb1c941d6cd9e97c13",
+          "dirty": false
+        },
+        {
+          "path": "rs/execution_environment/src/execution/response.rs",
+          "sha256": "66ca92fd68c4edab37667663446d87256f37c73ab0a9a6e26b2fd45d4a2f6466",
+          "dirty": true
+        },
+        {
+          "path": "rs/replicated_state/src/canister_state/system_state.rs",
+          "sha256": "8d62ca060d036930c08ec285f294fa693185cda30e880e3c3ddbe1a65d721613",
+          "dirty": true
+        },
+        {
+          "path": "rs/replicated_state/src/canister_state/queues.rs",
+          "sha256": "4fa5e8702b5ec28bfd0b98c4c7560e83dfc7b8e61ed06840e277dadb7d0dec42",
+          "dirty": false
+        }
+      ]
+    },
+    {
+      "repository": "sdk",
+      "head": "33f54b62b46a6693ff6e193a752e052eaa124884",
+      "files": [
+        {
+          "path": "ver1/crates/cdk-rsx/src/call.rs",
+          "sha256": "2585c749c2848dfa7b93764707fb47d6428761c9768366507b952da9221d16fd",
+          "dirty": false
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-macros/src/root.rs",
+          "sha256": "ad010ca229be741553500473d0fc21889767eef2d62e508eea2849ef6501f2d7",
+          "dirty": false
+        },
+        {
+          "path": "docs/convention.md",
+          "sha256": "771e0646e87f5e97d2498f7dcf4445415f086df970ccfebac87b23456cf92cbd",
+          "dirty": false
+        },
+        {
+          "path": "docs/upgrades.md",
+          "sha256": "b01fdf64ef6ab23fa7069a8718302bc9b8bb064b260837206c58c45f89116ce5",
+          "dirty": false
+        },
+        {
+          "path": "docs/wire.md",
+          "sha256": "9d1719481d5a95d299724506ce5c3fbc82744b5419a56ddac8e11f1d661b962e",
+          "dirty": false
+        }
+      ]
+    }
+  ]
+}
