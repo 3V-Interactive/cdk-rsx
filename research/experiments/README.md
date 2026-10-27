@@ -32,6 +32,7 @@ directory with a README stating method, source identity, result and limits.
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
 | [2026-10-27-takt-ux](2026-10-27-takt-ux/README.md) | Takt authoring improvements |
+| [2026-10-27-sdk-crate-cleanup](2026-10-27-sdk-crate-cleanup/README.md) | SDK crate cleanup — 27 October 2026 |
 | [2026-10-27-rrt-port-audit](2026-10-27-rrt-port-audit/README.md) | RRT port completeness and logic audit |
 | [2026-10-27-rrt-parity](2026-10-27-rrt-parity/README.md) | RRT capability and recovery work |
 | [2026-10-26-takt-reactor-blake3](2026-10-26-takt-reactor-blake3/README.md) | Takt, Reactor and independent host hash transition — 26 October 2026 |

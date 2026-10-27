@@ -1,0 +1,7 @@
+{
+  "sdk_before": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "harness_before": "8d0dbdd7",
+  "worktree": "/dev/shm/newstack-takt-ux-20261027/integration",
+  "qualified_controls": "/dev/shm/newstack-takt-ux-20261027/results/after-{rrt,rrts}",
+  "purpose": "Obvious SDK crate cleanup without removing required optional features or broad upgrade-policy proofs"
+}

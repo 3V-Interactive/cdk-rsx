@@ -1,0 +1,1056 @@
+warning: unused workspace dependency `candid`
+  --> Cargo.toml:46:1
+   |
+46 | candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `candid`
+warning: workspace (manifest) generated 1 warning
+   Compiling cdk-rsx-page-profile v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-page-profile)
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256)
+   Compiling cdk-rsx-executor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor)
+   Compiling cdk-rsx-timers v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-sys v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-sys)
+   Compiling blake3 v1.8.7 (/dev/shm/newstack-takt-ux-20261027/integration/crypto/algo/hash/vendor/blake3)
+   Compiling cdk-rsx-macros v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros)
+   Compiling cdk-rsx-engine-nyxus-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive)
+   Compiling cdk-rsx-engine-hylix-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive)
+   Compiling cdk-rsx-memory-abi-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive)
+   Compiling cdk-rsx-store-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-collections-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-derive)
+   Compiling cdk-rsx-platform v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-wire v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-store v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-ic-wire v0.5.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire)
+   Compiling cdk-rsx-takt-generator v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-takt-generator)
+   Compiling cdk-rsx-crypto-hash v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/crypto/algo/hash)
+   Compiling cdk-rsx-dcid v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-dcid)
+   Compiling cdk-rsx v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx)
+   Compiling ic-certification v3.2.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/vendor/ic-certification)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/ic-certification/src/hash_tree/mod.rs:445:21
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<Storage> {
+    |                     ^^^^^                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<'_, Storage> {
+    |                                                               +++
+
+   Compiling rrt-fourcans-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/bench/fourcans)
+   Compiling rrt-chat-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/examples/chat)
+warning: `ic-certification` (lib) generated 1 warning (run `cargo fix --lib -p ic-certification` to apply 1 suggestion)
+   Compiling cdk-rsx-common v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-common)
+   Compiling rrt-arena-probe-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/tests/arena-probe)
+   Compiling cdk-rsx-reactor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-reactor)
+   Compiling cdk-rsx-takt v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-takt)
+   Compiling cdk-rsx-rechain v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-rechain)
+warning: unused import: `cdk_rsx::Principal`
+ --> crates/cdk-rsx-rechain/src/ic.rs:6:5
+  |
+6 | use cdk_rsx::Principal;
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling rrt-reader-upgrade-probe-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/tests/reader-upgrade-probe)
+warning: unused import: `cdk_rsx_common::Result`
+  --> tests/reader-upgrade-probe/src/lib.rs:10:5
+   |
+10 | use cdk_rsx_common::Result;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rrt-reader-upgrade-probe-canister` (lib test) generated 1 warning (1 duplicate)
+warning: `rrt-reader-upgrade-probe-canister` (lib) generated 1 warning (run `cargo fix --lib -p rrt-reader-upgrade-probe-canister` to apply 1 suggestion)
+warning: method `take` is never used
+  --> crates/cdk-rsx-rechain/src/archive/coordinator/memory/v1.rs:42:44
+   |
+38 | impl PendingSlot {
+   | ---------------- method in this implementation
+...
+42 |     pub(in crate::archive::coordinator) fn take(&mut self) -> Option<Pending> {
+   |                                            ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-rechain` (lib) generated 2 warnings (run `cargo fix --lib -p cdk-rsx-rechain` to apply 1 suggestion)
+   Compiling rrt-rechain-basic-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/examples/rechain-basic)
+warning: function `route` is never used
+ --> examples/rechain-basic/src/lib.rs:9:4
+  |
+9 | fn route(
+  |    ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `reactor_self` is never used
+   --> examples/rechain-basic/src/lib.rs:170:4
+    |
+170 | fn reactor_self() -> std::result::Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: field `runtime` is never read
+  --> examples/rechain-basic/src/root/mod.rs:23:5
+   |
+21 | struct Services {
+   |        -------- field in this struct
+22 |     reactor: Rc<cdk_rsx_reactor::Reactor>,
+23 |     runtime: Rc<cdk_rsx_reactor::Runtime>,
+   |     ^^^^^^^
+
+warning: function `install_app` is never used
+   --> examples/rechain-basic/src/root/mod.rs:187:4
+    |
+187 | fn install_app(root: Rc<Root>) -> Result<()> {
+    |    ^^^^^^^^^^^
+
+warning: function `initialize` is never used
+   --> examples/rechain-basic/src/root/mod.rs:198:4
+    |
+198 | fn initialize((): ()) -> Result<()> {
+    |    ^^^^^^^^^^
+
+warning: function `restore` is never used
+   --> examples/rechain-basic/src/root/mod.rs:201:4
+    |
+201 | fn restore() -> Result<()> {
+    |    ^^^^^^^
+
+warning: function `check_upgrade` is never used
+   --> examples/rechain-basic/src/root/mod.rs:214:4
+    |
+214 | fn check_upgrade() -> Result<()> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `clear_app` is never used
+   --> examples/rechain-basic/src/root/mod.rs:231:4
+    |
+231 | fn clear_app() {
+    |    ^^^^^^^^^
+
+warning: function `app_clear` is never used
+   --> examples/rechain-basic/src/root/mod.rs:240:4
+    |
+240 | fn app_clear() -> bool {
+    |    ^^^^^^^^^
+
+warning: static `TRANSIENT_ROOTS` is never used
+   --> examples/rechain-basic/src/root/mod.rs:243:8
+    |
+243 | static TRANSIENT_ROOTS: &[TransientRoot] = &[
+    |        ^^^^^^^^^^^^^^^
+
+warning: function `shutdown` is never used
+   --> examples/rechain-basic/src/root/mod.rs:260:4
+    |
+260 | fn shutdown() -> Result<()> {
+    |    ^^^^^^^^
+
+   Compiling rrt-pending-local-probe-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/tests/pending-local-probe)
+   Compiling rrt-callback-probe-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/tests/callback-probe)
+   Compiling rrt-cold-migration-probe-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/tests/cold-migration-probe)
+warning: `cdk-rsx-rechain` (lib test) generated 2 warnings (2 duplicates)
+warning: function `dataBytes` should have a snake case name
+  --> crates/cdk-rsx-takt-generator/tests/remote.rs:60:12
+   |
+60 |     pub fn dataBytes(value: &memory::Progress) -> usize {
+   |            ^^^^^^^^^ help: convert the identifier to snake case: `data_bytes`
+   |
+   = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `errorBytes` should have a snake case name
+  --> crates/cdk-rsx-takt-generator/tests/remote.rs:63:12
+   |
+63 |     pub fn errorBytes(value: &memory::Error) -> usize {
+   |            ^^^^^^^^^^ help: convert the identifier to snake case: `error_bytes`
+
+warning: constant `policy` should have an upper case name
+  --> crates/cdk-rsx-takt-generator/tests/remote.rs:66:15
+   |
+66 |     pub const policy: flow::Policy<memory::Error> = flow::Policy {
+   |               ^^^^^^
+   |
+   = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+help: convert the identifier to upper case
+   |
+66 -     pub const policy: flow::Policy<memory::Error> = flow::Policy {
+66 +     pub const POLICY: flow::Policy<memory::Error> = flow::Policy {
+   |
+
+warning: unused imports: `ChainConfig`, `Limits`, and `Runtime`
+ --> examples/chat/src/tests.rs:4:30
+  |
+4 | use cdk_rsx_rechain::{Chain, ChainConfig, DispatchError, Limits, Runtime};
+  |                              ^^^^^^^^^^^                 ^^^^^^  ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Send`
+  --> examples/chat/src/tests.rs:10:34
+   |
+10 |     use crate::workflows::send::{Send, memory::v1 as Mem};
+   |                                  ^^^^
+
+warning: unused import: `std::rc::Rc`
+  --> examples/chat/src/tests.rs:12:9
+   |
+12 |     use std::rc::Rc;
+   |         ^^^^^^^^^^^
+
+warning: `cdk-rsx-takt-generator` (test "remote") generated 3 warnings (run `cargo fix --test "remote" -p cdk-rsx-takt-generator` to apply 1 suggestion)
+warning: `rrt-rechain-basic-canister` (lib) generated 11 warnings
+warning: function `route` is never used
+  --> examples/chat/src/lib.rs:24:4
+   |
+24 | fn route(
+   |    ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `population` is never used
+  --> examples/chat/src/lib.rs:91:4
+   |
+91 | fn population(
+   |    ^^^^^^^^^^
+
+warning: function `reactor_self` is never used
+   --> examples/chat/src/lib.rs:393:4
+    |
+393 | fn reactor_self() -> std::result::Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: struct `Snapshot` is never constructed
+ --> examples/chat/src/metrics.rs:7:12
+  |
+7 | pub struct Snapshot {
+  |            ^^^^^^^^
+
+warning: associated function `from_snapshot` is never used
+   --> examples/chat/src/metrics.rs:111:12
+    |
+110 | impl Stats {
+    | ---------- associated function in this implementation
+111 |     pub fn from_snapshot(counts: Counts, latency: Latency, snapshot: Snapshot) -> Self {
+    |            ^^^^^^^^^^^^^
+
+warning: function `install_app` is never used
+   --> examples/chat/src/root/mod.rs:232:4
+    |
+232 | fn install_app(root: Rc<Root>) -> Result<()> {
+    |    ^^^^^^^^^^^
+
+warning: function `initialize` is never used
+   --> examples/chat/src/root/mod.rs:243:4
+    |
+243 | fn initialize(args: Init) -> Result<()> {
+    |    ^^^^^^^^^^
+
+warning: function `restore` is never used
+   --> examples/chat/src/root/mod.rs:251:4
+    |
+251 | fn restore() -> Result<()> {
+    |    ^^^^^^^
+
+warning: function `check_upgrade` is never used
+   --> examples/chat/src/root/mod.rs:264:4
+    |
+264 | fn check_upgrade() -> Result<()> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `clear_app` is never used
+   --> examples/chat/src/root/mod.rs:287:4
+    |
+287 | fn clear_app() {
+    |    ^^^^^^^^^
+
+warning: function `app_clear` is never used
+   --> examples/chat/src/root/mod.rs:297:4
+    |
+297 | fn app_clear() -> bool {
+    |    ^^^^^^^^^
+
+warning: static `TRANSIENT_ROOTS` is never used
+   --> examples/chat/src/root/mod.rs:300:8
+    |
+300 | static TRANSIENT_ROOTS: &[TransientRoot] = &[
+    |        ^^^^^^^^^^^^^^^
+
+warning: function `shutdown` is never used
+   --> examples/chat/src/root/mod.rs:317:4
+    |
+317 | fn shutdown() -> Result<()> {
+    |    ^^^^^^^^
+
+warning: struct `Factory` is never constructed
+   --> examples/chat/src/workflows/send/mod.rs:172:12
+    |
+172 | pub struct Factory(pub Rc<Send>);
+    |            ^^^^^^^
+
+warning: `rrt-rechain-basic-canister` (lib test) generated 11 warnings (11 duplicates)
+warning: function `route` is never used
+  --> bench/fourcans/src/lib.rs:32:4
+   |
+32 | fn route(
+   |    ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `reactor_self` is never used
+   --> bench/fourcans/src/lib.rs:333:4
+    |
+333 | fn reactor_self() -> std::result::Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: struct `Snapshot` is never constructed
+ --> bench/fourcans/src/metrics.rs:6:12
+  |
+6 | pub struct Snapshot {
+  |            ^^^^^^^^
+
+warning: associated function `from_snapshot` is never used
+   --> bench/fourcans/src/metrics.rs:115:12
+    |
+114 | impl Stats {
+    | ---------- associated function in this implementation
+115 |     pub fn from_snapshot(snapshot: Snapshot) -> Self {
+    |            ^^^^^^^^^^^^^
+
+warning: `rrt-chat-canister` (lib) generated 14 warnings
+warning: `rrt-chat-canister` (lib test) generated 17 warnings (14 duplicates) (run `cargo fix --lib -p rrt-chat-canister --tests` to apply 3 suggestions)
+warning: `rrt-fourcans-canister` (lib) generated 4 warnings
+   Compiling rrt-fourcans-wire-verify v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/tests/fourcans-wire-verify)
+warning: `rrt-fourcans-canister` (lib test) generated 4 warnings (4 duplicates)
+    Finished `test` profile [unoptimized] target(s) in 48.27s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-common/9a63e993f698d980/out/cdk_rsx_common-9a63e993f698d980)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-dcid/afcc7d172e721ea2/out/cdk_rsx_dcid-afcc7d172e721ea2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/properties.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-dcid/d305d986dfba4826/out/properties-d305d986dfba4826)
+
+running 5 tests
+test bounds_text_and_known_vectors ... ok
+test exhaustive_small_pairs ... ok
+test arbitrary_principals ... ok
+test canonical_raw_keys ... ok
+test roundtrip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-reactor/51c8f2db0a7e1e04/out/cdk_rsx_reactor-51c8f2db0a7e1e04)
+
+running 45 tests
+test ic::physical_completion_tests::cleanup_origin_never_turns_a_placeholder_code_into_a_terminal_reject ... ok
+test ic::physical_completion_tests::delivery_retirement_requires_positive_classification ... ok
+test ic::physical_completion_tests::known_rejects_finish_delivery_without_becoming_business_acks ... ok
+test ic::physical_completion_tests::failures_before_dispatch_can_retire_the_reserved_delivery ... ok
+test ic::physical_completion_tests::local_response_size_rejection_still_means_a_reply_was_received ... ok
+test ic::physical_completion_tests::malformed_and_wrong_method_replies_retire_delivery_without_an_ack ... ok
+test ic::physical_completion_tests::unknown_rejects_keep_the_delivery_tail_reservation ... ok
+test ic::physical_completion_tests::valid_ack_variants_preserve_transport_meaning_independently_of_delivery ... ok
+test scheduler::priority_tests::capacity_changes_coalesce_and_known_publication_clears_only_its_owner ... ok
+test scheduler::shutdown_tests::shutdown_breaks_a_real_driver_scheduler_rc_cycle_after_physical_drain ... ok
+test scheduler::priority_tests::typed_work_dirtiness_and_due_deadline_do_not_block_same_priority ... ok
+test tests::authorization_shape_gap_and_budget_validate_before_admission ... ok
+test tests::borrowed_admission_copies_only_accepted_prefix_and_survives_raw_drop_block_retry ... ok
+test tests::blocked_resume_is_once_only_and_after_older_ready_work ... ok
+test tests::inline_never_reenters_driver_and_yields_to_uncertain_control ... ok
+test scheduler::priority_tests::publication_churn_keeps_one_dirty_ticket_and_balanced_counts ... ok
+test tests::scheduler_deadlines_removal_and_control_reserved_permits ... ok
+test tests::deferred_receive_precedes_new_arrivals_in_due_order ... ok
+test tests::scheduler_priority_fair_batches_instruction_budget_and_no_idle_poll ... ok
+test tests::scheduler_rotates_after_each_physical_launch_and_retains_its_permit ... ok
+test tests::borrowed_event_body_outlives_raw_buffer_and_completion_is_consumed_once ... ok
+test tests::early_event_fence_producer_check_and_distinct_completion_block ... ok
+test tests::contact_failure_keeps_exact_frames_and_new_traffic_cannot_reset_backoff ... ok
+test tests::mixed_length_principal_cursors_follow_motoko_byte_order ... ok
+test tests::wire_frame_checks_method_direction_and_exact_consumption ... ok
+test tests::pagination_is_keyset_ordered_for_untrusted_absent_cursor ... ok
+test scheduler::priority_tests::reused_driver_slots_reject_retired_leases_and_ready_tickets ... ok
+test wire::borrowed::tests::borrowed_batch_still_rejects_framing_truncation_trailing_and_zero_budgets ... ok
+test wire::borrowed::tests::every_payload_matches_producer_bytes_and_borrows_only_the_argument ... ok
+test transport::heap_tests::reader_upgrade_boundary_rejects_ready_blocked_and_addressed_work ... ok
+test tests::subscriptions_capture_detached_bucket_and_fanout_incrementally ... ok
+test transport::heap_tests::newer_reader_stays_stored_unpolled_and_survives_service_rebinding ... ok
+test tests::scheduler_twenty_thousand_commands_complete_without_count_cap ... ok
+test transport::heap_tests::request_and_retry_share_exact_admitted_bytes_and_free_after_ack ... ok
+test transport::heap_tests::handler_and_completion_wake_can_reenter_without_refcell_borrows ... ok
+test tests::shorter_lost_ack_retry_does_not_lower_cursor_or_repeat_effects ... ok
+test tests::request_response_mailbox_keeps_exact_source_bytes ... ok
+test transport::heap_tests::compatible_reader_restoration_promotes_exact_frames_once_and_rejects_downgrade ... ok
+test tests::shared_and_owned_wire_batches_preserve_every_payload_case_and_exact_values ... ok
+test tests::prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack ... ok
+test tests::expired_request_replies_without_router_effect_and_oversize_send_has_no_orphan ... ok
+test tests::routing_frame_survives_reentrant_incoming_growth_and_block_resume ... ok
+test transport::heap_tests::oversized_publication_never_rejects_and_all_recipients_share_payload ... ok
+test tests::oversized_owed_reply_commits_once_and_keeps_exact_bytes_after_rejection_and_loss ... ok
+test tests::maximum_wire_envelope_and_1024_frames_use_the_actual_sdk_decoder ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rechain/c961b0fbc634769b/out/cdk_rsx_rechain-c961b0fbc634769b)
+
+running 48 tests
+test block::tests::independent_blake3_chain_uses_the_previous_digest ... ok
+test cleanup::shutdown_tests::explicit_cleanup_and_scheduler_shutdown_release_the_command_cycle ... ok
+test archive::tests::archive_authentication_capacity_and_complete_request_validation ... ok
+test block::tests::independent_blake3_parent_payload_vectors ... ok
+test cleanup::tests::changed_is_deferred_and_nonempty_updates_preserve_existing_backoff ... ok
+test cleanup::tests::due_cleanup_precedes_interactive_work_and_does_not_hide_invariant_failure ... ok
+test certification::tests::only_the_registered_application_root_can_supply_a_witness ... ok
+test certification::tests::application_and_selected_tip_witnesses_share_one_root ... ok
+test archive::tests::saved_transfer_interoperates_with_normal_sdk_wire_arguments_and_reply ... ok
+test archive::tests::queries_and_reader_replay_cross_rotated_archives_without_changing_permanent_blocks ... ok
+test archive::tests::invalid_acknowledgements_keep_the_pending_identity_and_local_blocks ... ok
+test certification::tests::chain_only_publication_keeps_its_direct_root_and_witness ... ok
+test archive::tests::zero_progress_full_reply_preserves_records_and_frozen_empty_capacity ... ok
+test archive::tests::writes_after_partial_acknowledgement_do_not_extend_the_frozen_cleanup_target ... ok
+test archive::tests::lost_reply_retries_exact_bytes_after_reopen_and_releases_only_the_acknowledged_prefix ... ok
+test cleanup::tests::rejection_backs_off_then_success_drains_through_control_driver ... ok
+test cleanup::tests::earlier_later_empty_and_retry_deadlines_remain_exact ... ok
+test cleanup::tests::source_backoff_caps_and_empty_owner_resets_it ... ok
+test archive::tests::partial_acknowledgement_releases_exactly_the_accepted_prefix_then_continues_its_target ... ok
+test certification::tests::restoring_tips_then_registering_application_reconstructs_the_same_root ... ok
+test cleanup::tests::unchanged_expiry_does_not_dirty_control_or_block_inline_work ... ok
+test idempotency::identity::hash_tests::independent_blake3_replay_vectors_preserve_field_framing ... ok
+test reader::tests::failed_or_undrained_requests_do_not_apply_any_actions ... ok
+test reader::tests::conflicting_duplicates_wrong_chain_and_foreign_request_are_rejected ... ok
+test reader::tests::acknowledgement_beyond_the_supplied_prefix_traps - should panic ... ok
+test reader::tests::malformed_payload_or_parent_never_invokes_application ... ok
+test reader::tests::partial_application_persists_exact_prefix_hash_and_source_binding ... ok
+test reader::tests::start_last_uses_the_last_block_and_deferred_cursor_survives_restart ... ok
+test reader::tests::nested_archive_redirects_partial_replies_and_reordered_callbacks ... ok
+test reader::tests::superseded_polls_cannot_apply_even_when_the_newer_poll_defers ... ok
+test reader::tests::unavailable_later_archive_does_not_block_an_earlier_verified_prefix ... ok
+test certification::tests::alternating_app_and_deferred_rechain_publications_keep_both_proofs_current ... ok
+test tests::all_reducers_prepare_before_any_commit_and_listener ... ok
+test tests::configuration_rejections_precede_all_mutation_and_keep_permanent_recording_contract ... ok
+test tests::replay_fingerprint_ignores_receipt_time_but_preserves_identity ... ok
+test tests::expiry_boundary_and_future_creation_are_exact ... ok
+test tests::rejecting_second_reducer_leaves_everything_unchanged ... ok
+test tests::replay_capacity_rejection_and_expired_prefix_pruning_survive_reopen ... ok
+test tests::service_binding_does_not_pin_detached_history_module ... ok
+test tests::replay_returns_original_even_after_admission_expiry ... ok
+test tests::publisher_hot_path_defers_then_publishes_all_tips ... ok
+test tests::startup_configuration_can_raise_capacity_and_add_a_chain_without_rewriting_history ... ok
+test reader::tests::bounded_polls_resume_nested_prefix_routes_before_crowded_later_siblings ... ok
+test tests::root_reopen_preserves_history_hashes_and_nyxus_payload_addresses ... ok
+test tests::unrecorded_chain_still_commits_and_advances_ids ... ok
+test tests::storage_full_rejects_before_business_commit ... ok
+test tests::wire_ranges_bound_overflow_and_reply_count ... ok
+test reader::tests::individually_valid_large_replies_defer_later_blocks_instead_of_stalling_replay ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/f3dedf06ac945c51/out/cdk_rsx_takt-f3dedf06ac945c51)
+
+running 8 tests
+test driver::tests::due_visits_retain_completion_order_and_dedup_until_consumed ... ok
+test memory::node_table::tests::inclusive_exclusive_and_maximum_id_ranges_keep_ascending_order ... ok
+test memory::node_table::tests::singleton_replacement_and_removal_keep_sharing_without_spare_rows ... ok
+test ready::tests::mixed_push_pop_and_flush_match_the_original_fifo ... ok
+test ready::tests::singleton_successors_stay_inline_until_simultaneous_output_requires_spill ... ok
+test ready::tests::work_queue_frame_has_only_one_inline_item ... ok
+test memory::node_table::tests::sparse_out_of_order_replacements_and_removals_match_ordered_map ... ok
+test memory::cell::tests::custom_size_and_reply_drop_run_outside_saved_row_loans ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/0243682cd31be349/out/admission-0243682cd31be349)
+
+running 1 test
+test full_request_envelope_counts_all_source_enum_schema_prefixes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coordinated_inline.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/31c9aacf9d0fa07c/out/coordinated_inline-31c9aacf9d0fa07c)
+
+running 9 tests
+test failed_start_removes_only_its_binding_and_duplicate_start_keeps_prior_binding ... ok
+test maintenance_request_starts_inline_but_native_request_stays_deferred ... ok
+test inline_coordinated_start_keeps_fifo_lane_preference_and_physical_accounting ... ok
+test synchronous_error_uses_remaining_inline_budget_without_pulling_unrelated_work ... ok
+test newly_prepared_coordinated_request_is_saved_and_addressed_during_admission ... ok
+test older_coordinated_fifo_is_never_bypassed_by_new_admission ... ok
+test unresolved_inline_timeout_keeps_exact_address_request_and_attempt ... ok
+test engine_and_shared_logical_limits_defer_new_coordinated_calls ... ok
+test immediate_and_deferred_send_failures_use_the_same_explicit_mapper ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coordination.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/1e5cb727e78e16a7/out/coordination-1e5cb727e78e16a7)
+
+running 3 tests
+test finite_wire_addresses_and_topic_identity_are_typed ... ok
+test receiver_subscribes_before_child_admission_and_cleans_busy_subscription ... ok
+test rejected_child_event_retains_exact_delivery_until_explicit_resume_succeeds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/a2407cb05ddbc0e2/out/engine-a2407cb05ddbc0e2)
+
+running 42 tests
+test admission_caps_shared_across_typed_engines ... ok
+test caught_failure_counts_failed_visit_once_and_successful_recovery_separately ... ok
+test authoritative_resolution_fences_late_success_from_started_attempts ... ok
+test event_checks_exact_producer_visit_and_version ... ok
+test eligible_native_and_reactor_lanes_alternate_ahead_of_ready_work ... ok
+test due_timeout_still_precedes_prepared_calls_and_ready_work ... ok
+test inline_local_dispatch_and_result_commit_synchronously ... ok
+test history_cursor_and_metadata_remain_exact_after_ring_wrap ... ok
+test execution_pages_use_inclusive_continuation_without_duplicates ... ok
+test bounded_history_and_result_expiry ... ok
+test inline_admission_reentry_uses_an_independent_pending_fifo ... ok
+test early_handler_reply_finishes_logical_work_but_retains_physical_slot_until_exit ... ok
+test metrics_count_visits_attempts_and_terminal_executions_without_history ... ok
+test other_engine_occupies_shared_capacity_without_blocking_local_progress ... ok
+test engine_physical_ceiling_still_allows_reactor_and_local_work ... ok
+test late_positive_old_attempt_settles_same_unfenced_operation ... ok
+test ready_event_rejects_wrong_producer_before_returning_pending ... ok
+test parallel_siblings_join_in_declared_order ... ok
+test ordinary_rejection_cannot_erase_prior_uncertainty ... ok
+test retry_execution_rejects_unresolved_address_and_forget_rejects_active_work ... ok
+test prepared_call_starts_before_a_sustained_admission_backlog ... ok
+test replay_horizon_checked_when_local_node_actually_runs ... ok
+test retry_keeps_exact_request_and_operation_key ... ok
+test native_physical_limit_does_not_block_reactor_launch_or_local_work ... ok
+test wait_deadline_remains_absolute_between_turns ... ok
+test timeout_keeps_physical_slot_until_callback_exits ... ok
+test tracing_changes_future_default_without_erasing_existing_execution_history ... ok
+test reply_mapper_reentrant_resolution_is_revalidated_before_outer_capture ... ok
+test reply_mapper_reads_original_calling_node_and_reenters_admission_before_commit ... ok
+test retry_execution_preflights_all_branches_before_any_resume ... ok
+test replacing_a_queued_negative_reply_publishes_one_ready_item_and_keeps_trace_order ... ok
+test terminal_expiry_does_not_lose_physical_callback_accounting ... ok
+test alternation_survives_continuously_replenished_local_ready_work ... ok
+test branch_ids_terminal_payload_and_history_survive_each_turn ... ok
+test reopened_raw_engine_rebinds_custom_callback_bounds ... ok
+test native_service_rebind_preserves_terminal_state_cumulative_metrics_and_tracing_default ... ok
+test event_and_resolution_errors_preserve_source_lookup_order ... ok
+test unavailable_logical_capacity_does_not_block_local_progress ... ok
+test maximum_live_node_capacity_admits_128_and_rejects_the_next_before_branches ... ok
+test callback_capture_uses_custom_bounds_in_both_directions ... ok
+test repeated_parallel_rounds_keep_sparse_lifetime_ids_with_three_live_nodes ... ok
+test resolution_uses_custom_bounds_once_and_rejects_without_mutation ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/inspection.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/eb161e09bb13e55f/out/inspection-eb161e09bb13e55f)
+
+running 3 tests
+test same_numeric_version_with_a_different_signature_has_no_graph_projection ... ok
+test tracing_off_exports_authoritative_current_nodes_without_synthetic_history ... ok
+test retained_entered_events_associate_real_visits_and_truncated_entries_remain_unavailable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/migration.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/d854aeeb1a91a474/out/migration-d854aeeb1a91a474)
+
+running 4 tests
+test ready_and_entered_event_waits_remain_on_the_source_definition ... ok
+test physical_handlers_and_saved_effects_refuse_conversion_without_rewriting_request ... ok
+test rejected_payload_conversion_and_missing_rule_leave_source_live ... ok
+test cold_conversion_resumes_parallel_work_and_keeps_terminal_expiry_and_timed_deadline ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/debug/build/cdk-rsx-takt-derive/0bc2e7866f0f5266/out/cdk_rsx_takt_derive-0bc2e7866f0f5266)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compiler.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-derive/48444db477d8fcf9/out/compiler-48444db477d8fcf9)
+
+running 1 test
+warning: patch `ic-certification v3.2.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/vendor/ic-certification)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling cdk-rsx-takt-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-takt-derive)
+   Compiling cdk-rsx-takt-derive-tests v0.0.0 (/dev/shm/newstack-rrt-parity-20261027/target/tests/trybuild/cdk-rsx-takt-derive)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+
+
+test tests/ui/concrete.rs [should pass] ... ok
+test tests/ui/generic.rs [should pass] ... ok
+test tests/ui/raw_names.rs [should pass] ... ok
+test tests/ui/private_owner.rs [should pass] ... ok
+test tests/ui/not_enum.rs [should fail to compile] ... ok
+test tests/ui/empty.rs [should fail to compile] ... ok
+test tests/ui/invalid_stages.rs [should fail to compile] ... ok
+test tests/ui/missing_stage.rs [should fail to compile] ... ok
+test tests/ui/wrong_payload.rs [should fail to compile] ... ok
+test tests/ui/extra_stage.rs [should fail to compile] ... ok
+
+
+test payload_types_come_from_the_selected_enum ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.23s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/91f9f41bf512614b/out/cdk_rsx_takt_generator-91f9f41bf512614b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/6f4b1c0bcce41d64/out/takt_gen-6f4b1c0bcce41d64)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/authoring.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/5956b1b0a4bf1b57/out/authoring-5956b1b0a4bf1b57)
+
+running 7 tests
+test declared_operations_name_resolves_without_instantiating_its_generic_family ... ok
+test carrier_types_come_from_the_selected_enum_and_keep_array_locations ... ok
+test unused_scoped_defaults_and_coordination_still_declare_typed_dependencies ... ok
+test scoped_handler_reuse_leaves_projection_equality_to_rustc ... ok
+test taskless_and_overridden_defaults_keep_typechecked_references ... ok
+test prebuilt_operations_require_explicit_consistent_stages ... ok
+test recipes_check_declared_request_action_and_reply_types_at_their_use ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/compiler.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/f4696bf926b59e85/out/compiler-f4696bf926b59e85)
+
+running 1 test
+warning: patch `ic-certification v3.2.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/vendor/ic-certification)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling cdk-rsx-page-profile v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-page-profile)
+   Compiling cdk-rsx-executor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor)
+   Compiling cdk-rsx-sys v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-sys)
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256)
+   Compiling cdk-rsx-timers v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling blake3 v1.8.7 (/dev/shm/newstack-takt-ux-20261027/integration/crypto/algo/hash/vendor/blake3)
+   Compiling cdk-rsx-engine-nyxus-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive)
+   Compiling cdk-rsx-engine-hylix-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive)
+   Compiling cdk-rsx-memory-abi-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive)
+   Compiling cdk-rsx-macros v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros)
+   Compiling cdk-rsx-store-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-collections-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-derive)
+   Compiling cdk-rsx-takt-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-takt-derive)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-wire v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-store v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-platform v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-ic-wire v0.5.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire)
+   Compiling cdk-rsx-takt-generator v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-takt-generator)
+   Compiling cdk-rsx v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-common v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-common)
+   Compiling cdk-rsx-reactor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-reactor)
+   Compiling cdk-rsx-takt v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrt/crates/cdk-rsx-takt)
+   Compiling cdk-rsx-takt-generator-tests v0.0.0 (/dev/shm/newstack-rrt-parity-20261027/target/tests/trybuild/cdk-rsx-takt-generator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.15s
+
+
+test tests/ui/valid.rs [should pass] ... ok
+test tests/ui/module_remote_plan.rs [should pass] ... ok
+test tests/ui/module_dispatch_plan.rs [should pass] ... ok
+test tests/ui/module_remote_plan_mismatch.rs [should fail to compile] ... ok
+test tests/ui/module_dispatch_plan_mismatch.rs [should fail to compile] ... ok
+test tests/ui/reused_remote_carrier.rs [should pass] ... ok
+test tests/ui/reused_remote_carrier_mismatch.rs [should fail to compile] ... ok
+test tests/ui/reused_carrier.rs [should pass] ... ok
+test tests/ui/reused_carrier_mismatch.rs [should fail to compile] ... ok
+test tests/ui/carrier_extra.rs [should fail to compile] ... ok
+test tests/ui/memory_contract.rs [should fail to compile] ... ok
+test tests/ui/incompatible_edge.rs [should fail to compile] ... ok
+test tests/ui/handler_scope_escape.rs [should fail to compile] ... ok
+test tests/ui/participant_safety.rs [should fail to compile] ... ok
+
+
+test rustc_checks_real_owned_carriers_and_generated_connections ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.41s
+
+     Running tests/coordination.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/e5b2e56abebaba39/out/coordination-e5b2e56abebaba39)
+
+running 2 tests
+test generated_child_uses_real_successor_visit_and_authenticates_event ... ok
+test generated_coordination_fixture_is_current ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/diagnostics.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/ba702aac0a6af1ba/out/diagnostics-ba702aac0a6af1ba)
+
+running 5 tests
+test handwritten_rust_and_missing_maps_preserve_original_diagnostics ... ok
+test graph_errors_include_filename_pointer_and_source_location ... ok
+test token_locations_decode_keys_arrays_and_unicode_columns ... ok
+test cargo_relative_spans_use_the_packages_manifest_directory ... ok
+test rustc_primary_expansion_and_child_spans_map_without_losing_rustc_notes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fourcans.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/3c952c052df8f1a1/out/fourcans-3c952c052df8f1a1)
+
+running 1 test
+test all_seven_json_graphs_generate_deterministic_typed_definitions_and_source_maps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/fuzz.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/6ef3e62086f3139b/out/fuzz-6ef3e62086f3139b)
+
+running 2 tests
+test original_seeded_programs_match_independent_source_oracles ... ok
+test seeded_artifacts_are_reproducible_and_origins_cover_every_node ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/generated.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/39dfb4ff6373b5a6/out/generated-39dfb4ff6373b5a6)
+
+running 6 tests
+test generated_controls_repack_equal_types_across_all_boundaries ... ok
+test policies_keep_unknown_outcomes_out_of_catch ... ok
+test typed_node_references_preserve_compiled_stages_and_parallel_scopes ... ok
+test generated_local_checks_deadline_before_first_handler_and_retry ... ok
+test checked_fixture_is_reproducible ... ok
+test generated_branch_scopes_include_nested_parallel_work ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/handler.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/3befc8a7b42a545b/out/handler-3befc8a7b42a545b)
+
+running 3 tests
+test uncertain_handler_reply_remains_unknown ... ok
+test handler_is_owned_outside_the_scope_and_repacks_authoritative_reply ... ok
+test generated_handler_fixture_is_current ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/inspection.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/184e669b326299e8/out/inspection-184e669b326299e8)
+
+running 4 tests
+test query_profile_has_the_compiled_definition_signature ... ok
+test graph_export_preserves_source_control_and_branch_metadata ... ok
+test graph_fixture_is_reproducible ... ok
+test graph_edge_order_matches_source_recursive_inspection ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/recipes.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/494cb4ea7b360546/out/recipes-494cb4ea7b360546)
+
+running 5 tests
+test dispatch_only_submits_dispatch_branch_and_preserves_typed_error ... ok
+test exact_native_and_reactor_requests_are_prepared_once_by_the_step ... ok
+test prebuilt_local_read_transform_use_their_typed_ports ... ok
+test generated_dispatch_checks_deadline_before_first_plan_and_retry ... ok
+test generated_recipe_fixture_is_current ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/registration.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/e0cdfb414abc1e30/out/registration-e0cdfb414abc1e30)
+
+running 11 tests
+test workflow_macro_embeds_the_declared_compiler_tracked_source ... ok
+test undeclared_and_invalid_overrides_are_rejected_together ... ok
+test relative_parent_acronym_and_keyword_modules_resolve_without_a_registry ... ok
+test diagnostics_name_the_document_alias_and_solution ... ok
+test custom_layouts_and_external_aliases_are_explicit ... ok
+test custom_layouts_cannot_silently_infer_an_unrelated_scope ... ok
+test prebuilt_operation_ports_come_from_the_graph ... ok
+test module_resolution_rejects_crate_escape_and_non_module_segments ... ok
+test batch_writes_graph_maps_and_original_source_descriptors ... ok
+test json_module_paths_select_the_real_rust_modules ... ok
+test batch_preflights_all_graphs_and_name_collisions_before_replacing_output ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/remote.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/8306a1f28a144143/out/remote-8306a1f28a144143)
+
+running 4 tests
+test query_profile_has_no_executable_operation_dependency ... ok
+test remote_preparation_and_authoritative_reply_keep_concrete_types ... ok
+test named_policy_overrides_and_custom_estimators_are_applied ... ok
+test remote_fixture_is_reproducible ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/scaffold.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/2699bf8c0e29ad50/out/scaffold-2699bf8c0e29ad50)
+
+running 7 tests
+test remote_handler_draft_returns_a_future_and_does_not_invent_participant_contracts ... ok
+test prebuilt_adapter_draft_requires_an_explicit_associated_type ... ok
+test repeated_scaffolding_preserves_all_handwritten_code ... ok
+test shared_modules_are_referenced_without_creating_local_replacements ... ok
+test draft_uses_generated_handler_signatures_and_leaves_schema_to_the_author ... ok
+test raw_identifier_overrides_cannot_bypass_reserved_filenames ... ok
+test reserved_module_filenames_reject_the_plan_before_writing ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/state_names.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/5e1b4f2ac1d2f1f8/out/state_names-5e1b4f2ac1d2f1f8)
+
+running 1 test
+test arbitrary_state_names_compile_without_identifier_collisions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/validation.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/101759602799f663/out/validation-101759602799f663)
+
+running 7 tests
+test exact_workflow_filename_contract ... ok
+test strict_json_and_duplicate_decoded_keys ... ok
+test target_bindings_reject_undeclared_modules ... ok
+test payload_bounds_reject_scoped_operation_callbacks_at_build_time ... ok
+test definition_fingerprint_tracks_semantic_graph_and_target_binding_changes ... ok
+test adapted_upstream_workflows_use_the_current_authoring_contract ... ok
+test adapted_validation_corpus ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-arena-probe-canister/04a545bbea7b5c84/out/rrt_arena_probe_canister-04a545bbea7b5c84)
+
+running 3 tests
+test root::tests::forgotten_tickets_cycles_and_stale_child_services_are_accounted ... ok
+test root::tests::old_code_inventory_drops_nyxus_aliases_and_transient_cycles ... ok
+test root::tests::nested_conversion_reuses_native_payloads_and_invalidates_old_bindings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/wire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-arena-probe-canister/5c4f415efcbb918f/out/wire_interface-5c4f415efcbb918f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-callback-probe-canister/58fc0a1ee175272e/out/rrt_callback_probe_canister-58fc0a1ee175272e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/wire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-callback-probe-canister/897db6e8a5a274fd/out/wire_interface-897db6e8a5a274fd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-chat-canister/f291ebd71ab0fb26/out/rrt_chat_canister-f291ebd71ab0fb26)
+
+running 7 tests
+test wire::tests::public_send_uses_the_shared_bounded_wire_codec ... ok
+test wire::tests::peer_wire_preserves_arbitrary_numeric_values_before_domain_checks ... ok
+test tests::invalid_population_batch_has_no_partial_writes ... ok
+test tests::source_authorization_duplicate_and_conflicting_nonce ... ok
+test tests::workflow_queries::workflow_status_enforces_authority_and_expiry_without_cleanup ... ok
+test tests::direct_copy_retention_counts_and_duplicate_preserve_delivery_latency ... ok
+test tests::source_exact_channel_and_direct_retention_windows ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-cold-migration-probe-canister/9f530792d7de60fd/out/rrt_cold_migration_probe_canister-9f530792d7de60fd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/wire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-cold-migration-probe-canister/a5be0f6dc78f6887/out/wire_interface-a5be0f6dc78f6887)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-fourcans-canister/fa98d58dd713fc11/out/rrt_fourcans_canister-fa98d58dd713fc11)
+
+running 14 tests
+test admissions::tests::delayed_admission_reopen_preserves_fifo_receipt_and_starts_clocks_at_admission ... ok
+test ledger::tests::canonical_wire_action_preserves_fields_and_rejects_noncanonical_suffix ... ok
+test ledger::tests::prepared_identity_is_not_an_extra_canonical_action_field ... ok
+test config::tests::reopening_keeps_controls_admission_counts_and_exact_retry_evidence ... ok
+test workflows::tests::scheduled_wire_round_trip_preserves_finite_child_fields ... ok
+test ledger::tests::oversized_wire_units_keep_the_reducer_domain_rejection ... ok
+test ledger::tests::five_actions_replay_rejection_and_cleanup_preserve_owner_boundary ... ok
+test workflows::tests::even_scheduled_jobs_add_the_original_remote_maintenance_audit ... ok
+test root::memory::complete_library_and_seven_workflow_catalog_is_compiled ... ok
+test admissions::tests::bounds_overflow_and_pending_capacity_reject_before_effects ... ok
+test tests::static_service_projection_keeps_the_real_generic_engine_and_shared_frame ... ok
+test tests::composed_root_rebind_preserves_history_replay_reducer_and_peer_state ... ok
+test workflows::tests::source_framed_payload_sizes_match_exact_admission_boundaries ... ok
+test workflows::tests::all_seven_source_graphs_have_the_same_effect_counts ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/bin/wire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-fourcans-canister/679c738199cdfba3/out/wire_interface-679c738199cdfba3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-fourcans-wire-verify/8f86cbc671f4abad/out/rrt_fourcans_wire_verify-8f86cbc671f4abad)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-pending-local-probe-canister/801bca5a7f3cf9aa/out/rrt_pending_local_probe_canister-801bca5a7f3cf9aa)
+
+running 7 tests
+test tests::active_scheduler_permit_blocks_even_with_no_workflow_calls ... ok
+test tests::external_wait_rejected_despite_zero_physical_counts ... ok
+test tests::pending_count_requires_registered_complete_driver_inventory ... ok
+test tests::unknown_reply_is_rejected_even_after_both_call_counts_return_to_zero ... ok
+test tests::changed_definition_rejected_before_restored_driver_can_run ... ok
+test tests::changed_namespace_rejected_with_identical_definition_and_source_contract ... ok
+test tests::local_wait_rebind_preserves_identity_and_absolute_deadline_but_default_requires_drain ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/wire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-pending-local-probe-canister/f38dba7e6503e6ff/out/wire_interface-f38dba7e6503e6ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-reader-upgrade-probe-canister/aac5db76de1cf5ed/out/rrt_reader_upgrade_probe_canister-aac5db76de1cf5ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/wire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-reader-upgrade-probe-canister/178e3364e43b1fab/out/wire_interface-178e3364e43b1fab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-rechain-basic-canister/ede21b342b958d6b/out/rrt_rechain_basic_canister-ede21b342b958d6b)
+
+running 1 test
+test root::tests::source_rejections_independent_owners_canonical_actions_and_reopen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_common
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_dcid
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_reactor
+
+running 1 test
+test crates/cdk-rsx-reactor/src/transport.rs - transport::Reactor (line 531) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test crates/cdk-rsx-reactor/src/transport.rs - transport::Reactor (line 546) - compile fail ... ok
+test crates/cdk-rsx-reactor/src/typed.rs - typed::TypeSafety (line 85) - compile fail ... ok
+test crates/cdk-rsx-reactor/src/typed.rs - typed::TypeSafety (line 79) - compile fail ... ok
+test crates/cdk-rsx-reactor/src/transport.rs - transport::Reactor (line 538) - compile fail ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 0.30s; merged doctests compilation took 0.24s
+   Doc-tests cdk_rsx_rechain
+
+running 3 tests
+test crates/cdk-rsx-rechain/src/reducer.rs - reducer::CommitToken (line 8) - compile fail ... ok
+test crates/cdk-rsx-rechain/src/idempotency/mod.rs - idempotency::View (line 62) - compile fail ... ok
+test crates/cdk-rsx-rechain/src/lib.rs - View (line 90) - compile fail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests cdk_rsx_takt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_takt_derive
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_takt_generator
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_arena_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_callback_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_chat_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_cold_migration_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_fourcans_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_pending_local_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_reader_upgrade_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_rechain_basic_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

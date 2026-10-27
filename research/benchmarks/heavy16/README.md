@@ -3,9 +3,11 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
-The [Takt authoring qualification](bench-2026-10-27-takt-ux.md) records the
-latest matched RRT/RRts controls: unchanged instructions, work, latency and
-capacity after build-time authoring improvements. The
+The [SDK crate cleanup qualification](bench-2026-10-27-sdk-cleanup.md) records
+the latest matched RRT/RRts result: unchanged instructions, work, recorded
+latency summaries and capacity, with actual lifecycle checks. The
+[Takt authoring qualification](bench-2026-10-27-takt-ux.md) preserves its
+separate controls and compiler-UX checks. The
 [capability and recovery qualification](bench-2026-10-27-parity.md) retains the
 earlier lifecycle coverage and its separate latency tradeoffs. The
 [hash transition](bench-2026-10-26-hash-transition.md) retains the earlier
