@@ -30,11 +30,39 @@ interpretation inputs with explicit dependencies; review that closure before
 narrowing a capture. Equal layouts never authorize dropping semantic policies.
 
 The generated root catalog follows the owning module type closure and includes
-kernel, allocator, Collections and Wire policies. Add application policies with
-`policies = [digest, ...]` or the owning memory's dependencies. Libraries retaining
-interpreted Wire bytes declare `wire::WIRE_POLICY` in their own contracts; their
-DTO schema and serializer meaning also need owner/peer contracts. See
+kernel and allocator policies. Its compiled physical graph collects required
+`NyxusData` recipes. A retained Hylix `Record<Data>` separately seeds the encoded
+`Codec` closure of `Data`, including erased collection key/value types. An
+incidental `Codec` implementation on native data does not enter that native
+policy closure. Minima's opaque carriers include concrete encoded `Fixed`
+contracts in their own recipes. Each child module's catalog entry owns its
+closure. There is no automatic root-wide Collections or Wire policy. Unused
+implementation families and tests do not enter another carrier's recipe; a
+shared implementation family may deliberately use one complete source recipe.
+
+Derived proofs capture the selected type declaration. They do not infer custom
+Ord/Eq/Hash/Drop bodies, external helpers or arbitrary serializer equivalence;
+keep those in the frozen owner's `sources` and `dependencies`. Manual opaque
+`NyxusData` and `Codec` implementations must provide their own complete,
+nonrecursive interpretation policy. Library recipes include implementation,
+helper, engine and concrete encoded-key/value contracts as needed. The build-time
+walk handles recursive typed edges; do not recursively evaluate child policy
+constants through `Self`.
+
+Add other application policies with `policies = [digest, ...]` or the owning
+memory's dependencies. Libraries retaining interpreted Wire bytes declare
+`wire::WIRE_POLICY` in their own frozen contracts; their DTO schema, custom
+serializer meaning and exact peer schema also need owner/peer contracts. Plain
+byte containers cannot reveal which Wire contract their bytes use. See
 [Wire](wire.md).
+
+Explicit SDK source recipes hash normalized production tokens and exclude
+test-only items, comments and documentation. They do not expand arbitrary
+`include!`, `env!` or feature-dependent expressions. Declare external files and
+active semantic configuration explicitly. These build-host recipes and the
+separate compiler/physical qualification are complementary. The emitted policy
+metadata is used only during catalog admission; ordinary physical bindings do
+not traverse or hash it.
 
 The [graph guide](graphs.md#admission-and-current-scope) explains graph and saved
 cursor dependencies. They pin interpretation within the root's complete physical

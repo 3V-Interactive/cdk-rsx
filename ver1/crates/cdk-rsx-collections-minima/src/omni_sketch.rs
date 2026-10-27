@@ -20,6 +20,8 @@
 //! queries / merge also use at most SAMPLES*8 bytes of bounded stack scratch.
 //! See `omni_sketch_provenance.md` for precise scope and primary sources.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("omni_sketch.rs");
+
 use crate::hash::{XXH64_POLICY, Xxh64Word, hash_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -89,6 +91,7 @@ unsafe impl<
     const B: usize,
 > NyxusData for OmniSketch<K, V, A, R, W, B>
 {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
 }
 
 impl<K: FixedKey, V: FixedKey, const A: usize, const R: usize, const W: usize, const B: usize>
@@ -115,11 +118,9 @@ impl<K: FixedKey, V: FixedKey, const A: usize, const R: usize, const W: usize, c
     pub const NODE_COUNT: usize = Self::CELL_COUNT.div_ceil(Self::CELLS_PER_NODE);
     pub const CONTRACT: [u8; 32] = crate::contract(
         "MinimaOmniSketch/S1/AppendOnly/EqualityConjunction/DisjointMerge/v1",
+        &["4KiB-node/complete-packed-cells/LE-count-u64,len-u32,pad4,sorted-u64-samples/bottomB"],
         &[
-            include_str!("omni_sketch.rs"),
-            "4KiB-node/complete-packed-cells/LE-count-u64,len-u32,pad4,sorted-u64-samples/bottomB",
-        ],
-        &[
+            SOURCE_POLICY,
             K::CONTRACT,
             V::CONTRACT,
             XXH64_POLICY,

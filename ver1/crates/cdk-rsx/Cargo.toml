@@ -14,7 +14,6 @@ page-profile = ["cdk-rsx-page-profile/markers", "cdk-rsx-platform/page-profile"]
 
 [dependencies]
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }
-cdk-rsx-collections = { path = "../cdk-rsx-collections" }
 cdk-rsx-page-profile = { path = "../cdk-rsx-page-profile" }
 cdk-rsx-wire = { path = "../cdk-rsx-wire" }
 cdk-rsx-executor = { path = "../cdk-rsx-executor" }
@@ -32,4 +31,5 @@ inventory = "0.3"
 serde_json = "1"
 
 [dev-dependencies]
+cdk-rsx-store = { path = "../cdk-rsx-store" }
 futures = "0.3"

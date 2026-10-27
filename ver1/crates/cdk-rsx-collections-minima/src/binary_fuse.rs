@@ -26,6 +26,8 @@
 //! set changes. Queries allocate no persistent cache. Descriptors remain Nyxus
 //! data; flat LE u16 cells occupy aligned nodes in exclusive stable blocks.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("binary_fuse.rs");
+
 use crate::hash::{XXH64_POLICY, hash_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -40,8 +42,8 @@ pub const BINARY_FUSE_MAX_BATCH_KEYS: usize = 4096;
 /// Pin this policy and the key contract in the owning memory admission.
 pub const BINARY_FUSE_POLICY: [u8; 32] = crate::contract(
     "MinimaBinaryFuse3/u16-le/xxh64-seed0/murmur64/splitmix64/integer-geometry/v1",
-    &[include_str!("binary_fuse.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 /// Finite construction limits. No stable payload exists until peeling and
@@ -162,7 +164,9 @@ pub struct FrozenBinaryFuse<K: FixedKey> {
 
 // SAFETY: Collection owns only its retained authority/directory. All remaining
 // fields are inline integers or a zero-sized type marker; no K is persisted.
-unsafe impl<K: FixedKey> NyxusData for FrozenBinaryFuse<K> {}
+unsafe impl<K: FixedKey> NyxusData for FrozenBinaryFuse<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey> FrozenBinaryFuse<K> {
     pub const CONTRACT: [u8; 32] = crate::contract(

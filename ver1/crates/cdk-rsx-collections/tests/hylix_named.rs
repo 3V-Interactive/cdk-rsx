@@ -241,6 +241,7 @@ fn caught_partial_named_conversion_and_forgotten_field_owners_reject_the_frame()
 struct TransientOnly(std::vec::Vec<u8>);
 struct Carrier<T>(u64, std::marker::PhantomData<fn() -> T>);
 impl<T> cdk_rsx_engine_hylix::Codec for Carrier<T> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = 8;
     fn encode(&self, out: &mut [u8]) {
         self.0.encode(out);

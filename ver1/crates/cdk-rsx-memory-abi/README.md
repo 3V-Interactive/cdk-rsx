@@ -10,9 +10,24 @@ not enter the hash.
 
 The const-only builder has explicit work limits. Only visited records are frozen
 into immutable compiled slices; unused capacity is not emitted into the bounded
-static window. A runtime `Physical` is two slice references, not a padded graph.
-The const bounds are 512 types/4096 edges after the real Takt workflow reached
-the initial 192-type limit. This is not a per-record storage allocation.
+static window. A runtime `Physical` holds slice references, not a padded graph.
+The physical graph bounds are 512 types and 4096 edges. A separate
+2048-type scratch bound compiles the
+interpretation closure; only its used, flat proof metadata is emitted. These
+are compile-time work bounds, not per-record storage allocations.
+
+`Physical::interpretation_digest()` folds required `NyxusData` policies from the
+physical graph. A retained `CodecCarrier`, currently Store's `Record<Data>`,
+separately seeds a codec-only walk of its complete encoded payload. That walk
+includes logical generic/field types such as erased collection keys and values;
+an unused `Codec` implementation on native data contributes no codec policy.
+The unsafe carrier proof requires exactly one logical type argument, and const
+construction checks its shape and compiled Codec proof. Each walk uses a visited
+set, so recursive types do not evaluate recursive policy constants. Owning
+module markers are separate catalog entries.
+The physical nodes, edges and `digest()` remain independent of this policy
+slice: ordinary physical binding does not traverse or hash interpretation
+metadata. Only catalog admission combines both digests.
 
 `catalog_digest(&[&Physical], &[[u8; 32]], &[[u8; 32]])` combines independent
 physical, semantic and policy inputs. Its build-generated source class qualifies
@@ -31,7 +46,7 @@ locked checksums; arbitrary Cargo dependency overrides are outside this class.
 Store's `catalog::<Root>()` compiles the owning module type closure from certified
 Children, ChildSlot and ChildMap declarations, adding allocator roots, directory
 and kernel policies. Generated SDK roots derive the catalog from their actor
-service and add Collections and Wire policies. Reflecting an outer record alone
+service and add explicit application policies. Reflecting an outer record alone
 cannot discover child types behind opaque IDs. See
 [upgrade admission](../../../docs/upgrades.md#contract-admission).
 `semantic_source` frames each frozen memory version and its custom
@@ -41,15 +56,20 @@ changed comparator; conversion must reindex it. Raw source text is const-hashed
 before catalog composition, keeping it out of Wasm statics.
 `semantic_contract(version, inputs, dependencies)` additionally frames selected
 generic payload/child contract digests without converting them to source text.
-Nyxus's `ALLOCATOR_POLICY`, Collections' `COLLECTIONS_POLICY` and Store's
-`MODULE_POLICY` constants are build-host hashes of their complete interpretation
-sources; compose those 32-byte values rather than reading private SDK paths.
+Nyxus's `ALLOCATOR_POLICY` and Store's `MODULE_POLICY` qualify their kernel
+sources. Actual carrier proofs supply their complete implementation-family,
+helper and engine recipes; concrete encoded key/value contracts remain included.
+There is no root-wide Collections/Wire fallback. Derived proofs hash selected
+declaration tokens, while custom Ord/Eq/Hash/Drop, serializer, saved-Wire and
+configuration contracts remain explicit frozen-owner inputs. The mechanism
+collects implementation policies; it does not prove arbitrary semantic equality.
 
 The package is **not upgrade authorization by itself**. A lifecycle must compare
 the saved catalog with its compiled current or exact predecessor catalog before
 opening any retained pointer, dispatch the exact source reader, and publish the
-target only after successful conversion. The SDK typed-root startup guard owns this ordering. The mechanism fixture
-below does not by itself qualify an application lifecycle.
+target only after successful conversion. The SDK typed-root startup guard owns
+this ordering. Native metadata checks do not by themselves qualify an
+application lifecycle.
 
 `cdk-rsx-wasm prepare` consumes a nonallocating internal
 `__cdk_rsx_memory_abi_admit(i32) -> i32` hook and requires an explicit pre-upgrade hook.
@@ -61,7 +81,7 @@ Only then does it call the original post-upgrade lifecycle. Init calls admission
 with zero after replay; KEEP uses one. There is no ordinary or exact-artifact fallback path. The hook must validate the complete
 catalog and selected source version; the transformer cannot infer those policies
 or prove its Rust body allocation-free. Actual typed-root KEEP qualification is
-still separate from the mechanism-only probe below.
+still separate from native metadata checks and artifact transformation.
 
 Startup ordering is: fixed raw bootstrap and successful old-code shutdown marker;
 replay new transient statics; compute the target digest without allocations;
@@ -97,7 +117,10 @@ measures fields; array_len panics on private constant aliases, so a sealed
 RawVec's capacity scalar and NonNull's pattern pointer have explicit narrow
 source-qualified recipes. Other pattern types remain rejected.
 
-The `abi-probe` cdylib example is an actual wasm64 mechanism fixture. Its global
-allocator traps on every allocation. It compares different business executables
-with equal layout digests against a changed Vec element layout. It has no retained
-root and establishes no KEEP, migration or reclamation claim.
+The pinned reflection MVP also misses the Hylix metadata blanket when it repeats
+an explicit `'static` bound already guaranteed at the TypeId boundary. The Codec
+bridge and Record proof deliberately avoid that redundant spelling. Focused
+tests assert actual bridge selection and changed interpretation for erased
+record/map key/value codecs, separately from equal physical layouts. Native
+recursive `Rc<Self>` has its own const-construction check. These are tested
+compiler-recipe constraints, not a general Rust ABI guarantee.

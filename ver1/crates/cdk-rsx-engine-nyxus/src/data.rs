@@ -18,6 +18,13 @@ use core::{marker::PhantomData, num::*};
 /// code/static address, transient allocation/reference, active loan or hidden
 /// owning module attachment. Implementations for opaque infrastructure must be
 /// reviewed and included in the separate compiled ABI/semantic contracts.
+/// The required own interpretation policy covers opaque implementation, Drop,
+/// helper and encoded generic contracts. Derives capture the selected declaration;
+/// custom comparator/Drop/serializer bodies and active configuration remain
+/// explicit inputs of the frozen memory owner. Do not recursively evaluate child
+/// policies: compiled admission metadata follows physical typed edges with a
+/// visited set. Encoded retained carriers separately qualify their codec payloads;
+/// an unused Codec API is not part of a native interpretation policy.
 /// Ordinary Rust strong cycles/forgotten values remain ordinary leaks.
 /// This recursive contract is also the retained-to-Runtime exclusion proof used
 /// when a quiescent KEEP startup discards old Runtime page runs. An unsafe impl
@@ -112,13 +119,32 @@ use core::{marker::PhantomData, num::*};
 /// fn bad(_: Rc<dyn NyxusData>) {}
 /// ```
 pub unsafe trait NyxusData: 'static {
+    /// This type's own interpretation recipe, without recursively evaluating
+    /// child policies. The compiled ABI walk collects those children once.
+    /// Opaque implementations must cover their implementation, Drop and helpers.
+    #[doc(hidden)]
+    const __NYXUS_POLICY: [u8; 32];
     #[doc(hidden)]
     const __NYXUS_DATA: () = ();
+}
+/// Metadata-only bridge. No receiver is dereferenced and no data is accessed.
+#[doc(hidden)]
+pub trait Interpretation: interpretation_sealed::Sealed {
+    fn policy(self: *const Self) -> [u8; 32];
+}
+mod interpretation_sealed {
+    pub trait Sealed {}
+    impl<T: super::NyxusData + ?Sized> Sealed for T {}
+}
+impl<T: NyxusData + ?Sized> Interpretation for T {
+    fn policy(self: *const Self) -> [u8; 32] {
+        T::__NYXUS_POLICY
+    }
 }
 macro_rules! scalar {
     ($($t:ty),* $(,)?) => {$(
         // SAFETY: these scalar values contain no references or allocations.
-        unsafe impl NyxusData for $t {}
+        unsafe impl NyxusData for $t { const __NYXUS_POLICY: [u8; 32] = [0; 32]; }
     )*};
 }
 scalar!(
@@ -153,16 +179,28 @@ scalar!(
     NonZeroIsize
 );
 // SAFETY: these inline aggregate/data wrappers own only admitted element data.
-unsafe impl<T: NyxusData, const N: usize> NyxusData for [T; N] {}
-unsafe impl<T: NyxusData> NyxusData for [T] {}
-unsafe impl NyxusData for str {}
-unsafe impl<T: NyxusData> NyxusData for Option<T> {}
-unsafe impl<T: NyxusData, E: NyxusData> NyxusData for Result<T, E> {}
-unsafe impl<T: NyxusData + ?Sized> NyxusData for PhantomData<T> {}
+unsafe impl<T: NyxusData, const N: usize> NyxusData for [T; N] {
+    const __NYXUS_POLICY: [u8; 32] = [0; 32];
+}
+unsafe impl<T: NyxusData> NyxusData for [T] {
+    const __NYXUS_POLICY: [u8; 32] = [0; 32];
+}
+unsafe impl NyxusData for str {
+    const __NYXUS_POLICY: [u8; 32] = [0; 32];
+}
+unsafe impl<T: NyxusData> NyxusData for Option<T> {
+    const __NYXUS_POLICY: [u8; 32] = [0; 32];
+}
+unsafe impl<T: NyxusData, E: NyxusData> NyxusData for Result<T, E> {
+    const __NYXUS_POLICY: [u8; 32] = [0; 32];
+}
+unsafe impl<T: NyxusData + ?Sized> NyxusData for PhantomData<T> {
+    const __NYXUS_POLICY: [u8; 32] = [0; 32];
+}
 macro_rules! tuple {
     ($($t:ident),+) => {
         // SAFETY: all tuple components satisfy the recursive data contract.
-        unsafe impl<$($t: NyxusData),+> NyxusData for ($($t,)+) {}
+        unsafe impl<$($t: NyxusData),+> NyxusData for ($($t,)+) { const __NYXUS_POLICY: [u8; 32] = [0; 32]; }
     };
 }
 tuple!(A);
@@ -178,4 +216,6 @@ tuple!(A, B, C, D, E, F, G, H);
 // only len:u8 and bytes:[u8;29]. Its constructors maintain len<=29. It owns no
 // allocation, cell, code/static address or borrowed pointer. The exact external
 // physical layout/semantic schema still belongs in the separate ABI certificate.
-unsafe impl NyxusData for ic_principal::Principal {}
+unsafe impl NyxusData for ic_principal::Principal {
+    const __NYXUS_POLICY: [u8; 32] = [0; 32];
+}

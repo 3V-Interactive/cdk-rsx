@@ -4,6 +4,8 @@
 //! input is sorted, placed and independently checked before stable blocks are
 //! allocated. Failed placements never become a collection descriptor.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("frozen_hash.rs");
+
 use crate::{Collection, Error, Fixed, FixedKey, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
 use core::{cmp::Ordering, marker::PhantomData};
@@ -66,7 +68,9 @@ pub struct FrozenHashMap<K: FixedKey, V: Fixed> {
 // SAFETY: Collection owns retained authority and its block directory. The other
 // fields are inline integers and a zero-sized type marker; no decoded K or V,
 // transient allocation, callback, or borrowed workspace is persisted.
-unsafe impl<K: FixedKey, V: Fixed> NyxusData for FrozenHashMap<K, V> {}
+unsafe impl<K: FixedKey, V: Fixed> NyxusData for FrozenHashMap<K, V> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
     pub const CONTRACT: [u8; 32] = crate::contract(
@@ -78,7 +82,7 @@ impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
         ],
         &[
             crate::MINIMA_POLICY,
-            crate::COLLECTIONS_POLICY,
+            SOURCE_POLICY,
             K::CONTRACT,
             V::CONTRACT,
         ],
@@ -446,13 +450,19 @@ impl<K: FixedKey, V: Fixed> FrozenHashMap<K, V> {
 pub struct FrozenHashSet<K: FixedKey>(FrozenHashMap<K, ()>);
 
 // SAFETY: the sole field satisfies the complete retained descriptor contract.
-unsafe impl<K: FixedKey> NyxusData for FrozenHashSet<K> {}
+unsafe impl<K: FixedKey> NyxusData for FrozenHashSet<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey> FrozenHashSet<K> {
     pub const CONTRACT: [u8; 32] = crate::contract(
         "minima-frozen-hash-set-v1",
         &[],
-        &[FrozenHashMap::<K, ()>::CONTRACT],
+        &[
+            SOURCE_POLICY,
+            crate::MINIMA_POLICY,
+            FrozenHashMap::<K, ()>::CONTRACT,
+        ],
     );
 
     pub fn build(

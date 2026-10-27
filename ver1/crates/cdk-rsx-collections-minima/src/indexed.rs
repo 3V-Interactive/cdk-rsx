@@ -1,5 +1,7 @@
 //! Fixed-width values indexed directly into aligned nodes.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("indexed.rs");
+
 use crate::{BLOCK_BYTES, Collection, Error, Fixed, NODE_BYTES, Result, Storage, Workspace};
 use core::{marker::PhantomData, ops::Range};
 
@@ -44,14 +46,16 @@ pub struct FixedVec<T: Fixed> {
 
 // SAFETY: only the retained Collection directory and scalar length are owned.
 // PhantomData describes the encoded contract; no decoded T is retained here.
-unsafe impl<T: Fixed> cdk_rsx_engine_nyxus::NyxusData for FixedVec<T> {}
+unsafe impl<T: Fixed> cdk_rsx_engine_nyxus::NyxusData for FixedVec<T> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<T: Fixed> FixedVec<T> {
     /// Complete fixed-value and collection interpretation contract.
     pub const CONTRACT: [u8; 32] = crate::contract(
         "minima-fixed-vec-v1",
         &[],
-        &[crate::MINIMA_POLICY, crate::COLLECTIONS_POLICY, T::CONTRACT],
+        &[crate::MINIMA_POLICY, SOURCE_POLICY, T::CONTRACT],
     );
 
     /// Source-known layout checks execute when a concrete collection is used.

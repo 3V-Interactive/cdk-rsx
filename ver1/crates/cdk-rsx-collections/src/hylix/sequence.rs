@@ -358,6 +358,7 @@ impl<T: HylixValue> Queue<T> {
     }
 }
 impl<T: HylixValue> Codec for Queue<T> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("mod.rs", "sequence.rs");
     const SIZE: usize = Block::SIZE + 3 * u64::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.block.encode(&mut out[..16]);
@@ -596,6 +597,7 @@ impl<T: HylixValue> Vec<T> {
     }
 }
 impl<T: HylixValue> Codec for Vec<T> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("mod.rs", "sequence.rs");
     const SIZE: usize = Queue::<T>::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.values.encode(out);

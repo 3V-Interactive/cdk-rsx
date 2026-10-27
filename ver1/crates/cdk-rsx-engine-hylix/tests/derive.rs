@@ -121,6 +121,7 @@ fn decoding_and_dropping_snapshots_do_not_publish_or_retire_owners() {
 struct TransientOnly(std::vec::Vec<u8>);
 struct Carrier<T>(u64, std::marker::PhantomData<fn() -> T>);
 impl<T> Codec for Carrier<T> {
+    const __CODEC_POLICY: [u8; 32] = [0; 32];
     const SIZE: usize = 8;
     fn encode(&self, out: &mut [u8]) {
         self.0.encode(out);

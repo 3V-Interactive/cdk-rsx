@@ -97,3 +97,136 @@ fn fixed_edges_and_labelled_oracle_follow_the_shared_contract() {
         ]
     );
 }
+
+fn logical_neighbors<A: cdk_rsx_graph::AdjacencyRead>(
+    graph: &mut A,
+    vertex: u64,
+    direction: Direction,
+    relation: Option<u32>,
+) -> Result<Vec<A::Edge>, A::Error>
+where
+    A::Edge: Default,
+{
+    use cdk_rsx_graph::Neighbor;
+    let mut output = Vec::new();
+    let mut after = None;
+    loop {
+        // One record forces the same caller through page boundaries on either
+        // backend, without a native provider or a second Minima workspace.
+        let mut batch = [A::Edge::default(); 1];
+        let page = graph.neighbors_into(vertex, direction, relation, after, &mut batch)?;
+        output.extend_from_slice(&batch[..page.written]);
+        if !page.has_more {
+            return Ok(output);
+        }
+        assert_eq!(page.written, 1);
+        after = Some(batch[0].key());
+    }
+}
+
+fn verify_logical_graph<A: cdk_rsx_graph::AdjacencyRead>(mut graph: A)
+where
+    A::Edge: Default,
+    A::Error: core::fmt::Debug,
+{
+    use cdk_rsx_graph::{MergeProgress, Neighbor, merge_neighbors};
+    assert_eq!(graph.vertex_count(), 6);
+    assert!(graph.has_reverse());
+    assert_eq!(graph.revision(), 8);
+    let empty = graph
+        .neighbors_into(0, Direction::Outgoing, None, None, &mut [])
+        .unwrap();
+    assert_eq!(empty.written, 0);
+    assert!(empty.has_more);
+    for (left, right, direction, relation, expected) in [
+        (
+            0,
+            1,
+            Direction::Outgoing,
+            None,
+            vec![(0, 0, 0, 9), (3, 2, 0, 7)],
+        ),
+        (2, 3, Direction::Incoming, Some(3), vec![(3, 0, 0, 11)]),
+    ] {
+        let left = logical_neighbors(&mut graph, left, direction, relation).unwrap();
+        let right = logical_neighbors(&mut graph, right, direction, relation).unwrap();
+        for (work, results) in [(0, 1), (1, 0)] {
+            assert_eq!(
+                merge_neighbors(&left, &right, work, results, |_, _| {
+                    panic!("a zero budget must not emit a result")
+                }),
+                MergeProgress::default(),
+            );
+        }
+        let mut actual = Vec::new();
+        let mut left_at = 0;
+        let mut right_at = 0;
+        while left_at < left.len() && right_at < right.len() {
+            let merged =
+                merge_neighbors(&left[left_at..], &right[right_at..], 1, 1, |left, right| {
+                    actual.push((
+                        left.relation(),
+                        left.target(),
+                        left.weight(),
+                        right.weight(),
+                    ));
+                });
+            assert_eq!(merged.work, 1);
+            left_at += merged.left_consumed;
+            right_at += merged.right_consumed;
+        }
+        assert_eq!(actual, expected);
+    }
+}
+
+#[test]
+fn native_and_stable_graphs_share_paged_reads_and_real_neighbor_matches() {
+    use cdk_rsx_collections_minima::{
+        Arena, NodeBuffer,
+        graph::{GraphMut, GraphRead, PackedGraph},
+    };
+    use cdk_rsx_graph_nyxus::{GraphEdge as NativeEdge, NyxusGraph};
+    use cdk_rsx_platform::VecMemory;
+
+    let mut native = NyxusGraph::new(6, true).unwrap();
+    let mut arena = Arena::format(VecMemory::new()).unwrap();
+    let mut buffer = NodeBuffer::new();
+    let mut workspace = buffer.workspace();
+    let mut stable = PackedGraph::new(&mut arena, 6, true).unwrap();
+    for (source, target, relation, weight) in [
+        (0, 0, 0, 0),
+        (0, 2, 3, 0),
+        (0, 3, 3, 11),
+        (0, 2, 4, 15),
+        (1, 0, 0, 9),
+        (1, 2, 3, 7),
+        (1, 4, 3, 13),
+        (4, 5, 0, 1),
+    ] {
+        native
+            .upsert(
+                source,
+                NativeEdge {
+                    target,
+                    relation,
+                    weight,
+                },
+            )
+            .unwrap();
+        stable
+            .upsert(
+                &mut arena,
+                source,
+                GraphEdge {
+                    target,
+                    relation,
+                    weight,
+                },
+                &mut workspace,
+            )
+            .unwrap();
+    }
+    // A shared native reference implements the logical interface directly.
+    verify_logical_graph(&native);
+    verify_logical_graph(stable.adjacency(&arena, &mut workspace));
+}

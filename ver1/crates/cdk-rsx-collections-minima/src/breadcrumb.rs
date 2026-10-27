@@ -12,6 +12,8 @@
 //! exact multiset. A positive result never authorizes deletion. Backend mutation
 //! errors trap, relying on IC rollback; Full is checked before any mutation.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("breadcrumb.rs");
+
 use crate::hash::{XXH64_POLICY, hash_key};
 use crate::{Collection, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -19,8 +21,8 @@ use core::marker::PhantomData;
 
 pub const BREADCRUMB_POLICY: [u8; 32] = crate::contract(
     "MinimaBreadcrumbC2Unary/v1",
-    &[include_str!("breadcrumb.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 pub const BREADCRUMB_PRIMARY_CAPACITY: usize = 48;
 pub const BREADCRUMB_OVERFLOW_CAPACITY: usize = 24;
@@ -38,7 +40,9 @@ pub struct BreadcrumbConfig {
     pub seed: u64,
 }
 // SAFETY: inline immutable interpretation configuration.
-unsafe impl NyxusData for BreadcrumbConfig {}
+unsafe impl NyxusData for BreadcrumbConfig {
+    const __NYXUS_POLICY: [u8; 32] = BREADCRUMB_POLICY;
+}
 impl BreadcrumbConfig {
     pub const fn contract(self) -> [u8; 32] {
         crate::contract(
@@ -77,7 +81,9 @@ pub struct BreadcrumbFilter<K: FixedKey> {
 }
 // SAFETY: Collection owns admitted retained backing; only scalars and a ZST
 // marker accompany it. Bucket arrays and workspace never become persistent.
-unsafe impl<K: FixedKey> NyxusData for BreadcrumbFilter<K> {}
+unsafe impl<K: FixedKey> NyxusData for BreadcrumbFilter<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd)]
 struct Entry {

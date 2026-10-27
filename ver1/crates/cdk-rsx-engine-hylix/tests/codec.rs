@@ -36,6 +36,7 @@ fn allocations(operation: impl FnOnce()) -> usize {
 
 struct Bytes<const N: usize>([u8; N]);
 impl<const N: usize> Codec for Bytes<N> {
+    const __CODEC_POLICY: [u8; 32] = [0; 32];
     const SIZE: usize = N;
     fn encode(&self, bytes: &mut [u8]) {
         bytes.copy_from_slice(&self.0);

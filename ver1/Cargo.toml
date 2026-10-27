@@ -11,6 +11,7 @@ members = [
     "crates/cdk-rsx-collections",
     "crates/cdk-rsx-collections-derive",
     "crates/cdk-rsx-collections-minima",
+    "crates/cdk-rsx-graph",
     "crates/cdk-rsx-graph-nyxus",
     "crates/cdk-rsx-engine-nyxus",
     "crates/cdk-rsx-engine-nyxus-derive",

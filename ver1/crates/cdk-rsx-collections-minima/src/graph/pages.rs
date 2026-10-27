@@ -4,6 +4,8 @@
 //! from STINGER, rather than implementing either system's concurrency or logs.
 //! Small vertices share graph-owned pages; a hub's search never walks its list.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("pages.rs", "mod.rs");
+
 use super::{Direction, EdgeKey, GraphEdge, GraphMut, GraphRead, NeighborPage};
 use crate::{
     BLOCK_BYTES, Collection, CollectionId, Error, Fixed, NODE_BYTES, Result, Storage, Workspace,
@@ -32,8 +34,9 @@ pub const CONTRACT: [u8; 32] = crate::contract(
         "directory32-radix128x512-inline1;slabs64..2048;header32-leaf254-child20x203;numeric-relation-target;quarter-merge-demote96",
     ],
     &[
+        cdk_rsx_graph::GRAPH_POLICY,
         crate::MINIMA_POLICY,
-        crate::COLLECTIONS_POLICY,
+        SOURCE_POLICY,
         GraphEdge::CONTRACT,
     ],
 );
@@ -157,7 +160,9 @@ pub struct PagedGraph {
 // SAFETY: unique Collection owns all stable payload. Remaining fields are inline
 // scalars, including six free/bump/end triples; no workspace, decoded edge,
 // allocator-external pointer, native container, service or provider is retained.
-unsafe impl cdk_rsx_engine_nyxus::NyxusData for PagedGraph {}
+unsafe impl cdk_rsx_engine_nyxus::NyxusData for PagedGraph {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl PagedGraph {
     pub const CONTRACT: [u8; 32] = CONTRACT;

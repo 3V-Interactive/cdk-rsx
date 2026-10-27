@@ -155,11 +155,11 @@ dependencies = [
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-collections",
  "cdk-rsx-executor",
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
  "cdk-rsx-platform",
+ "cdk-rsx-store",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
  "cdk-rsx-wire",
@@ -218,10 +218,10 @@ dependencies = [
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "ic_principal",
  "serde",
  "serde_json",
- "sha2",
 ]
 
 [[package]]
@@ -239,6 +239,8 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-engine-minima",
  "cdk-rsx-engine-nyxus",
+ "cdk-rsx-graph",
+ "cdk-rsx-graph-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-platform",
  "cdk-rsx-source-policy",
@@ -254,8 +256,8 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-engine-hylix-derive",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "ic_principal",
- "sha2",
 ]
 
 [[package]]
@@ -275,8 +277,8 @@ dependencies = [
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-store",
- "sha2",
 ]
 
 [[package]]
@@ -285,8 +287,8 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-engine-nyxus-derive",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "ic_principal",
- "sha2",
 ]
 
 [[package]]
@@ -309,10 +311,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-graph"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-source-policy",
+]
+
+[[package]]
 name = "cdk-rsx-graph-nyxus"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-engine-nyxus",
+ "cdk-rsx-graph",
  "cdk-rsx-memory-abi",
  "cdk-rsx-source-policy",
 ]
@@ -368,6 +378,7 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-collections",
  "cdk-rsx-const-sha256",
+ "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi-derive",
  "cdk-rsx-platform",
@@ -400,7 +411,10 @@ dependencies = [
 name = "cdk-rsx-source-policy"
 version = "0.1.0"
 dependencies = [
+ "proc-macro2",
+ "quote",
  "sha2",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -412,8 +426,8 @@ dependencies = [
  "cdk-rsx-executor",
  "cdk-rsx-memory-abi",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-store-derive",
- "sha2",
 ]
 
 [[package]]

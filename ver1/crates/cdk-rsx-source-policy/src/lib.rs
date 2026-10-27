@@ -1,183 +1,240 @@
-//! Compile-time package source policy with explicit compiler dependencies.
-//!
-//! This host-only macro emits a 32-byte literal, without runtime hashing or
-//! absolute paths. The implementation deliberately lives in this single file;
-//! its own manifest and this complete implementation are hashed as input too.
-//!
-//! Use the pinned SDK compiler and content fingerprints. That compiler cannot
-//! checksum a tracked directory, so the tracked `src` directory conservatively
-//! recompiles each consumer even when unchanged. This is intentional: omitting
-//! it would miss additions to unreferenced subdirectories. The host macro crate
-//! itself remains cacheable. There is no runtime hashing or source enumeration.
+//! Build-host fingerprints of explicit production-source interpretation recipes.
 #![feature(proc_macro_tracked_path)]
 
-extern crate proc_macro;
-
 use proc_macro::{Span, TokenStream};
+use quote::quote;
 use sha2::{Digest, Sha256};
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::{fs, path::Path};
+use syn::{Item, Meta, Token, parse::Parser, punctuated::Punctuated, visit_mut::VisitMut};
 
-const DOMAIN: &[u8] = b"cdk-rsx-package-source-policy-v1\0";
-const IMPLEMENTATION_MANIFEST: &[u8] = include_bytes!("../Cargo.toml");
-const IMPLEMENTATION_SOURCE: &[u8] = include_bytes!("lib.rs");
+const DOMAIN: &[u8] = b"cdk-rsx-production-source-policy-v1\0";
 
-struct Input {
-    name: String,
-    bytes: Vec<u8>,
-}
-
-/// Hash the caller's Cargo.toml and every recursive src/**/*.rs source, together
-/// with this macro's manifest and single-file implementation. All names in the
-/// digest are relative and explicitly namespaced; directory paths are compiler
-/// dependencies for discovering source additions and removals.
+/// Hash the caller's production source, or explicit files relative to it.
+/// Include every implementation/helper that interprets the carrier. Test-only
+/// items, comments and documentation are not production interpretation inputs.
 #[proc_macro]
-pub fn package_source_policy(arguments: TokenStream) -> TokenStream {
-    let result = if arguments.is_empty() {
-        expand()
-    } else {
-        Err("package_source_policy! takes no arguments".to_owned())
-    };
+pub fn source_policy(arguments: TokenStream) -> TokenStream {
+    let result = (|| {
+        let caller = Span::call_site()
+            .local_file()
+            .ok_or("source policy requires a local source file")?;
+        let files = Punctuated::<syn::LitStr, Token![,]>::parse_terminated
+            .parse(arguments)
+            .map_err(|error| error.to_string())?;
+        let mut inputs = recipe()?;
+        if files.is_empty() {
+            inputs.push(("source".to_owned(), read(&caller)?));
+        } else {
+            for file in files {
+                let name = file.value();
+                if Path::new(&name).is_absolute() {
+                    return Err("policy paths must be relative".to_owned());
+                }
+                inputs.push((
+                    name.clone(),
+                    read(&caller.parent().ok_or("source parent missing")?.join(&name))?,
+                ));
+            }
+        }
+        Ok(digest(inputs))
+    })();
+    finish(result)
+}
+
+/// Hash selected declaration tokens emitted to a derive. Custom semantic
+/// implementations remain explicit inputs of the frozen memory owner.
+#[proc_macro]
+pub fn declaration_policy(arguments: TokenStream) -> TokenStream {
+    let source = arguments.to_string();
+    finish(production(&source).and_then(|bytes| {
+        let mut inputs = recipe()?;
+        inputs.push(("declaration".to_owned(), bytes));
+        Ok(digest(inputs))
+    }))
+}
+fn recipe() -> Result<Vec<(String, Vec<u8>)>, String> {
+    Ok(vec![
+        (
+            "recipe/Cargo.toml".to_owned(),
+            include_bytes!("../Cargo.toml").to_vec(),
+        ),
+        (
+            "recipe/lib.rs".to_owned(),
+            production(include_str!("lib.rs"))?,
+        ),
+    ])
+}
+
+fn finish(result: Result<[u8; 32], String>) -> TokenStream {
     match result {
-        Ok(digest) => format!("{digest:?}").parse().expect("digest literal"),
-        Err(message) => format!("compile_error!({message:?})")
+        Ok(value) => format!("{value:?}").parse().expect("policy literal"),
+        Err(error) => format!("compile_error!({error:?})")
             .parse()
-            .expect("error literal"),
+            .expect("policy error"),
     }
 }
-
-fn expand() -> Result<[u8; 32], String> {
-    let caller = Span::call_site()
-        .local_file()
-        .ok_or_else(|| "source policy requires a local caller source file".to_owned())?;
-    let root = caller
-        .ancestors()
-        .skip(1)
-        .find(|directory| directory.join("Cargo.toml").is_file())
-        .ok_or_else(|| "source policy cannot locate the caller package manifest".to_owned())?;
-    // One directory dependency intentionally forces complete enumeration under
-    // the pinned content-fingerprint compiler (see the crate documentation).
-    // Keep the individual file dependencies too: every read is explicit.
-    let source = root.join("src");
-    proc_macro::tracked::path(&source);
-    let manifest = root.join("Cargo.toml");
-    proc_macro::tracked::path(&manifest);
-    let mut inputs = vec![
-        Input {
-            name: "implementation/Cargo.toml".to_owned(),
-            bytes: IMPLEMENTATION_MANIFEST.to_vec(),
-        },
-        Input {
-            name: "implementation/src/lib.rs".to_owned(),
-            bytes: IMPLEMENTATION_SOURCE.to_vec(),
-        },
-        Input {
-            name: "package/Cargo.toml".to_owned(),
-            bytes: read(&manifest, "package/Cargo.toml")?,
-        },
-    ];
-    collect_sources(root, &source, &mut inputs)?;
-    digest(inputs)
+fn read(path: &Path) -> Result<Vec<u8>, String> {
+    proc_macro::tracked::path(path);
+    let bytes =
+        fs::read(path).map_err(|error| format!("policy source {}: {error}", path.display()))?;
+    if path.extension().is_some_and(|extension| extension == "rs") {
+        production(core::str::from_utf8(&bytes).map_err(|error| error.to_string())?)
+    } else {
+        Ok(bytes)
+    }
 }
-
-fn collect_sources(root: &Path, directory: &Path, inputs: &mut Vec<Input>) -> Result<(), String> {
-    let entries = fs::read_dir(directory)
-        .map_err(|error| format!("cannot enumerate package source directory: {error}"))?;
-    for entry in entries {
-        let entry =
-            entry.map_err(|error| format!("cannot inspect package source entry: {error}"))?;
-        let path = entry.path();
-        let kind = entry
-            .file_type()
-            .map_err(|error| format!("cannot inspect source file type: {error}"))?;
-        if kind.is_symlink() {
-            return Err("source policy does not follow symlinks inside src".to_owned());
+fn test_only(attrs: &[syn::Attribute]) -> bool {
+    attrs.iter().any(|attr| {
+        attr.path().is_ident("test")
+            || (attr.path().is_ident("cfg")
+                && attr
+                    .parse_args::<Meta>()
+                    .is_ok_and(|meta| matches!(meta, Meta::Path(path) if path.is_ident("test"))))
+    })
+}
+fn item_attrs(item: &Item) -> &[syn::Attribute] {
+    match item {
+        Item::Const(x) => &x.attrs,
+        Item::Enum(x) => &x.attrs,
+        Item::ExternCrate(x) => &x.attrs,
+        Item::Fn(x) => &x.attrs,
+        Item::ForeignMod(x) => &x.attrs,
+        Item::Impl(x) => &x.attrs,
+        Item::Macro(x) => &x.attrs,
+        Item::Mod(x) => &x.attrs,
+        Item::Static(x) => &x.attrs,
+        Item::Struct(x) => &x.attrs,
+        Item::Trait(x) => &x.attrs,
+        Item::TraitAlias(x) => &x.attrs,
+        Item::Type(x) => &x.attrs,
+        Item::Union(x) => &x.attrs,
+        Item::Use(x) => &x.attrs,
+        _ => &[],
+    }
+}
+struct Production;
+impl VisitMut for Production {
+    fn visit_file_mut(&mut self, file: &mut syn::File) {
+        file.items.retain(|item| !test_only(item_attrs(item)));
+        syn::visit_mut::visit_file_mut(self, file);
+    }
+    fn visit_item_mod_mut(&mut self, module: &mut syn::ItemMod) {
+        if let Some((_, items)) = &mut module.content {
+            items.retain(|item| !test_only(item_attrs(item)));
         }
-        if kind.is_dir() {
-            collect_sources(root, &path, inputs)?;
-        } else if kind.is_file() && path.extension().is_some_and(|extension| extension == "rs") {
-            let relative = path
-                .strip_prefix(root)
-                .map_err(|_| "source path escaped package root")?;
-            let name = relative_name(relative)?;
-            proc_macro::tracked::path(&path);
-            inputs.push(Input {
-                bytes: read(&path, &name)?,
-                name,
-            });
+        syn::visit_mut::visit_item_mod_mut(self, module);
+    }
+    fn visit_item_impl_mut(&mut self, item: &mut syn::ItemImpl) {
+        item.items.retain(|item| {
+            !test_only(match item {
+                syn::ImplItem::Const(x) => &x.attrs,
+                syn::ImplItem::Fn(x) => &x.attrs,
+                syn::ImplItem::Type(x) => &x.attrs,
+                syn::ImplItem::Macro(x) => &x.attrs,
+                _ => &[],
+            })
+        });
+        syn::visit_mut::visit_item_impl_mut(self, item);
+    }
+    fn visit_item_enum_mut(&mut self, item: &mut syn::ItemEnum) {
+        item.variants = item
+            .variants
+            .clone()
+            .into_iter()
+            .filter(|variant| !test_only(&variant.attrs))
+            .collect();
+        syn::visit_mut::visit_item_enum_mut(self, item);
+    }
+    fn visit_fields_named_mut(&mut self, fields: &mut syn::FieldsNamed) {
+        fields.named = fields
+            .named
+            .clone()
+            .into_iter()
+            .filter(|field| !test_only(&field.attrs))
+            .collect();
+        syn::visit_mut::visit_fields_named_mut(self, fields);
+    }
+    fn visit_fields_unnamed_mut(&mut self, fields: &mut syn::FieldsUnnamed) {
+        fields.unnamed = fields
+            .unnamed
+            .clone()
+            .into_iter()
+            .filter(|field| !test_only(&field.attrs))
+            .collect();
+        syn::visit_mut::visit_fields_unnamed_mut(self, fields);
+    }
+    fn visit_block_mut(&mut self, block: &mut syn::Block) {
+        block.stmts.retain(
+            |statement| !matches!(statement, syn::Stmt::Item(item) if test_only(item_attrs(item))),
+        );
+        syn::visit_mut::visit_block_mut(self, block);
+    }
+}
+fn without_docs(tokens: proc_macro2::TokenStream) -> proc_macro2::TokenStream {
+    use proc_macro2::{Delimiter, Group, TokenTree};
+    let mut result = proc_macro2::TokenStream::new();
+    let tokens: Vec<_> = tokens.into_iter().collect();
+    let mut index = 0;
+    while index < tokens.len() {
+        let token = tokens[index].clone();
+        if matches!(&token, TokenTree::Punct(p) if p.as_char() == '#') {
+            let mut attribute = index + 1;
+            if matches!(tokens.get(attribute), Some(TokenTree::Punct(p)) if p.as_char() == '!') {
+                attribute += 1;
+            }
+            if let Some(TokenTree::Group(group)) = tokens.get(attribute) {
+                if group.delimiter() == Delimiter::Bracket
+                    && matches!(group.stream().into_iter().next(), Some(TokenTree::Ident(id)) if id == "doc")
+                {
+                    index = attribute + 1;
+                    continue;
+                }
+            }
         }
+        result.extend([match token {
+            TokenTree::Group(group) => {
+                TokenTree::Group(Group::new(group.delimiter(), without_docs(group.stream())))
+            }
+            other => other,
+        }]);
+        index += 1;
     }
-    Ok(())
+    result
 }
-
-fn relative_name(path: &Path) -> Result<String, String> {
-    let mut name = String::from("package");
-    for component in path.components() {
-        let std::path::Component::Normal(part) = component else {
-            return Err("source policy requires normal relative path components".to_owned());
-        };
-        name.push('/');
-        name.push_str(part.to_str().ok_or("source policy requires UTF-8 paths")?);
-    }
-    Ok(name)
+fn production(source: &str) -> Result<Vec<u8>, String> {
+    let mut file =
+        syn::parse_file(source).map_err(|error| format!("invalid policy Rust source: {error}"))?;
+    Production.visit_file_mut(&mut file);
+    Ok(without_docs(quote!(#file)).to_string().into_bytes())
 }
-
-fn read(path: &PathBuf, name: &str) -> Result<Vec<u8>, String> {
-    fs::read(path).map_err(|error| format!("cannot read source policy input {name}: {error}"))
-}
-
-fn digest(mut inputs: Vec<Input>) -> Result<[u8; 32], String> {
-    inputs.sort_unstable_by(|left, right| left.name.cmp(&right.name));
-    if inputs.windows(2).any(|pair| pair[0].name == pair[1].name) {
-        return Err("duplicate source policy input name".to_owned());
-    }
+fn digest(mut inputs: Vec<(String, Vec<u8>)>) -> [u8; 32] {
+    inputs.sort_unstable_by(|a, b| a.0.cmp(&b.0));
     let mut hash = Sha256::new();
     hash.update(DOMAIN);
-    for input in inputs {
-        hash.update((input.name.len() as u64).to_le_bytes());
-        hash.update(input.name.as_bytes());
-        hash.update((input.bytes.len() as u64).to_le_bytes());
-        hash.update(input.bytes);
+    for (name, bytes) in inputs {
+        hash.update((name.len() as u64).to_le_bytes());
+        hash.update(name.as_bytes());
+        hash.update((bytes.len() as u64).to_le_bytes());
+        hash.update(bytes);
     }
-    Ok(hash.finalize().into())
+    hash.finalize().into()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn input(name: &str, bytes: &[u8]) -> Input {
-        Input {
-            name: name.to_owned(),
-            bytes: bytes.to_vec(),
-        }
-    }
-
     #[test]
-    fn sorting_is_canonical_and_path_content_boundaries_are_framed() {
-        let forward = digest(vec![input("a", b"bc"), input("d", b"e")]).unwrap();
-        let reverse = digest(vec![input("d", b"e"), input("a", b"bc")]).unwrap();
-        assert_eq!(forward, reverse);
+    fn tests_and_docs_do_not_qualify_production() {
+        let a = "/// docs\nstruct A(u64); #[cfg(test)] mod tests { fn first() {} }";
+        let b = "/// changed\nstruct A(u64); #[cfg(test)] mod tests { fn second() { panic!() } }";
+        assert_eq!(production(a).unwrap(), production(b).unwrap());
         assert_ne!(
-            digest(vec![input("a", b"bc")]).unwrap(),
-            digest(vec![input("ab", b"c")]).unwrap()
+            production(a).unwrap(),
+            production("struct A(u32);").unwrap()
         );
         assert_ne!(
-            digest(vec![input("a", b"bc")]).unwrap(),
-            digest(vec![input("a", b"bd")]).unwrap()
+            production("#[cfg(feature=\"x\")] struct A;").unwrap(),
+            production("struct A;").unwrap()
         );
-        assert!(digest(vec![input("a", b"x"), input("a", b"y")]).is_err());
-    }
-
-    #[test]
-    fn input_names_are_relative_portable_and_namespaced() {
-        assert_eq!(
-            relative_name(Path::new("src/graph/algorithms.rs")).unwrap(),
-            "package/src/graph/algorithms.rs"
-        );
-        assert!(relative_name(Path::new("/src/lib.rs")).is_err());
-        assert!(relative_name(Path::new("../src/lib.rs")).is_err());
     }
 }

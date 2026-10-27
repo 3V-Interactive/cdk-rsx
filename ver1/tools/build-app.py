@@ -149,8 +149,13 @@ def native_interface(cargo, common, host, manifest, native_env, pass_fds, packag
     with tempfile.TemporaryDirectory(prefix="cdk-rsx-wire-", dir=native_env["TMPDIR"]) as temporary:
         driver = Path(temporary) / "main.rs"
         driver.write_text(
+            "extern crate rsx_app;\n"
+            "unsafe extern \"Rust\" {\n"
+            "    fn __cdk_rsx_wire_interface() -> Result<String, String>;\n"
+            "}\n"
             "fn main() -> Result<(), Box<dyn std::error::Error>> {\n"
-            "    println!(\"{}\", rsx_app::root::wire_interface()?);\n"
+            "    // SAFETY: the linked root exports this exact Rust signature.\n"
+            "    println!(\"{}\", unsafe { __cdk_rsx_wire_interface()? });\n"
             "    Ok(())\n}\n"
         )
         executable = Path(temporary) / "wire-interface"
@@ -164,7 +169,7 @@ def native_interface(cargo, common, host, manifest, native_env, pass_fds, packag
         run([rustc, "--edition=2024", "--target", host, driver,
              "--extern", f"rsx_app={rmeta}", "--extern", f"rsx_app={rlib}",
              *link_options, "-o", executable], cwd=manifest.parent, env=native_env,
-            label="link temporary root::wire_interface() descriptor driver", pass_fds=pass_fds)
+            label="link generated native Wire descriptor driver", pass_fds=pass_fds)
         did_path.write_text(run([executable], cwd=manifest.parent, env=native_env,
                                 capture=True, pass_fds=pass_fds))
     return native_app
@@ -501,7 +506,7 @@ def build(args):
                 "profile": {"lto": "thin", "codegen_units": 1, "opt_level": 3, "panic": "abort"},
                 "raw_wasm": str(raw_wasm), "raw_wasm_sha256": raw_sha256, "wasm_tool_sha256": tool_sha256,
                 "cargo_profile": wasm_app["profile"],
-                "wire_source": "root::wire_interface() from the application's native rlib",
+                "wire_source": "generated __cdk_rsx_wire_interface symbol from the application's native rlib",
                 "cargo_fingerprint": "content",
                 "runtime": "typed-root", "source_unchanged_during_build": True,
                 "source_files": len(before), "build_seconds": time.monotonic() - started,

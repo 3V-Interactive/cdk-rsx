@@ -28,13 +28,14 @@ the main `cdk-rsx` facade.
 | `collections` | Native Nyxus and stable Hylix containers | Persistent application data structures |
 | `collections-derive` | Collection-owned field transfers with OwnedRecord | Host proc macros reexported by Hylix collections |
 | `collections-minima` | Fixed-width indexes, graphs, filters and sketches | Optional experimental collections |
+| `graph` | Borrowed logical adjacency and bounded neighbor merging | Shared interface for native and stable graph algorithms |
 | `graph-nyxus` | Native exact graph storage and adjacency | Optional persistent graph library |
 | `wire` | SDK types, bounds and interface metadata | SDK protocol facade |
 | `ic-wire` | Serialization and upstream codec implementation | Wire's low-level codec |
 | `candid` | Required Candid encoding at fixed external IC boundaries | Optional management integration |
 | `candid-derive` | CandidType implementations | Host proc macros for external protocol schemas |
 | `const-sha256` | Const-evaluable representation identities | Memory ABI and Minima contracts |
-| `source-policy` | Source-qualified policy literals | Host proc macro for custom interpreted structures |
+| `source-policy` | Explicit production-source and declaration fingerprints | Host proc macros for interpretation contracts |
 | `wasm` | Artifact validation, startup preparation and client generation | Host CLI used by the application builder |
 | `page-profile` | Opt-in profiling scopes and generic SDK labels | Diagnostic markers and host instrumentation |
 

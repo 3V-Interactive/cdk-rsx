@@ -16,7 +16,7 @@ Current application guidance has one home:
 - [Engines](../../../docs/engines.md) and [collections](../../../docs/collections.md):
   Nyxus and Hylix representation and ownership boundaries.
 - [Upgrades](../../../docs/upgrades.md): checked admission, owner-local conversion,
-  default full drain and the narrow native RRT local-work opt-in.
+  SDK quiescence and application-defined drain boundaries.
 - [Wire](../../../docs/wire.md): typed endpoints, messages and client metadata.
 - [Building](../../../docs/building.md) and [testing](../../../docs/testing.md):
   prepared artifacts, pinned tooling and actual IC qualification.

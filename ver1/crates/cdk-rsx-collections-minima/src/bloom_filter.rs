@@ -13,6 +13,8 @@
 //! page grouping fetches the minimum span covering that page's probes.
 //! Preparation and sorting are caller-visible work, with no hidden cache.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("bloom_filter.rs");
+
 use crate::hash::{XXH64_POLICY, hash_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -38,8 +40,8 @@ const _: () = assert!(NODE_BYTES.is_multiple_of(SPLIT_BYTES));
 /// Complete algorithm, hash and block interpretation input.
 pub const BLOOM_FILTER_POLICY: [u8; 32] = crate::contract(
     "MinimaParquetSplitBlockXxh64Seed0/v1",
-    &[include_str!("bloom_filter.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 /// A move-only additive filter. A positive result is only a candidate match.
@@ -63,7 +65,9 @@ pub struct BlockedBloomFilter<K: FixedKey> {
 // SAFETY: only the admitted retained Collection and scalar descriptor fields
 // are owned. PhantomData owns no decoded K or allocation. CONTRACT pins K's
 // canonical fixed bytes and the complete block/hash algorithm.
-unsafe impl<K: FixedKey> NyxusData for BlockedBloomFilter<K> {}
+unsafe impl<K: FixedKey> NyxusData for BlockedBloomFilter<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 /// A transient prepared key probe, bound to its filter and its static key/hash
 /// contract. Private fields and the K parameter prevent rebinding or supplying

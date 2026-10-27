@@ -66,7 +66,6 @@ fn retained_allocator_certificate_visits_the_actual_three_by_two_head_tables() {
 fn actual_private_allocator_and_native_module_roots_form_one_closed_catalog() {
     let policies = [
         cdk_rsx_engine_nyxus::ALLOCATOR_POLICY,
-        cdk_rsx_collections::COLLECTIONS_POLICY,
         cdk_rsx_store::MODULE_POLICY,
     ];
     assert!(policies.iter().all(|policy| *policy != [0; 32]));

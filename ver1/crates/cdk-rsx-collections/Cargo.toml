@@ -6,13 +6,11 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
 cdk-rsx-collections-derive = { path = "../cdk-rsx-collections-derive" }
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
 cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
 serde = { version = "1", features = ["derive", "rc"] }
-
-[build-dependencies]
-sha2 = "0.10"
 
 [dev-dependencies]
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }

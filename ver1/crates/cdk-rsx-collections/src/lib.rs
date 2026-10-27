@@ -5,4 +5,3 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 pub mod hylix;
 pub mod nyxus;
-include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));

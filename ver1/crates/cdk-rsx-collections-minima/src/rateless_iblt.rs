@@ -28,6 +28,9 @@
 //! 4 KiB access fees reset each execution; narrow reads are not automatically
 //! free. Backend faults after admission trap and rely on IC rollback.
 
+const SOURCE_POLICY: [u8; 32] =
+    cdk_rsx_source_policy::source_policy!("rateless_iblt.rs", "indexed.rs");
+
 use crate::hash::{XXH64_POLICY, xxh64};
 use crate::{Error, Fixed, FixedVec, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -40,12 +43,8 @@ pub const RATELESS_MAX_IMPORT: usize = 4096;
 /// Complete algorithm, fixed encoding, heap and progress interpretation.
 pub const RATELESS_IBLT_POLICY: [u8; 32] = crate::contract(
     "MinimaRatelessIblt/u64/alpha-half/reference-mapping/v1",
-    &[include_str!("rateless_iblt.rs")],
-    &[
-        crate::MINIMA_POLICY,
-        crate::COLLECTIONS_POLICY,
-        XXH64_POLICY,
-    ],
+    &[],
+    &[crate::MINIMA_POLICY, SOURCE_POLICY, XXH64_POLICY],
 );
 
 /// Fixed-width coded symbol. XOR is its own inverse; counts subtract normally.
@@ -237,7 +236,9 @@ pub struct RatelessEncoder {
     started: bool,
 }
 // SAFETY: retained FixedVec authority plus inline scalars only.
-unsafe impl NyxusData for RatelessEncoder {}
+unsafe impl NyxusData for RatelessEncoder {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 impl RatelessEncoder {
     pub const CONTRACT: [u8; 32] = RATELESS_IBLT_POLICY;
     pub fn new(
@@ -427,7 +428,9 @@ pub struct RatelessDecoder {
 }
 // SAFETY: three owning retained FixedVecs and complete inline progress/config.
 // No Global-owned storage, workspace, provider or callback crosses a call.
-unsafe impl NyxusData for RatelessDecoder {}
+unsafe impl NyxusData for RatelessDecoder {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 impl RatelessDecoder {
     pub const CONTRACT: [u8; 32] = RATELESS_IBLT_POLICY;
     pub fn new(storage: &mut dyn Storage, config: DecodeConfig) -> Result<Self> {

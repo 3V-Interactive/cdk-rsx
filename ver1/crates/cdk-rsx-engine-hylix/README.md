@@ -71,11 +71,22 @@ The separate `plain` module lends native fixed-record references from checked
 aligned buffers. Its unsafe `Plain` certificate requires initialized,
 padding-free, pointer-free bytes, all bit patterns valid and a frozen physical/
 endianness contract. Records must fit one segment allocation with alignment at
-most eight. This is a native authoring proof, distinct from Codec-backed RRts;
+most eight. This is a native authoring proof separate from ordinary Codec records;
 it supplies no new native stable Map or qualified Plain application
 conversion/KEEP.
 
 `Codec` fixes a compiled record size and exact positional byte interpretation.
+Its required `__CODEC_POLICY` describes its own implementation. Derives hash
+the selected declaration; manual codecs provide their complete encoder/decoder,
+owning-value and helper recipe. Store's retained `Record<Data>` marks the complete
+encoded payload and seeds its separate compiled codec closure. That closure
+follows logical generic/field types and frames each codec's fixed size, without
+interpreting saved bytes or recursively evaluating policy constants. An unused
+Codec API on a native record contributes no codec policy. Erased fixed key/value
+codecs also retain their concrete contracts. Custom Drop/comparator/serializer
+and saved-Wire meaning remain explicit frozen-owner inputs; the closure does
+not infer arbitrary business dependencies. Ordinary Store binding does not
+hash this admission-only policy metadata.
 `HylixValue` adds explicit owning-edge retirement. Ordinary decode, reads,
 snapshot clone and Drop are inert. New resources start with one owner; insertion
 transfers it, removal transfers it back, and unchanged record writeback does not

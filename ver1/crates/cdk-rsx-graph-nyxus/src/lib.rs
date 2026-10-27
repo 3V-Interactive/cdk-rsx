@@ -4,10 +4,18 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 use cdk_rsx_engine_nyxus::{Nyxus, NyxusData};
+pub use cdk_rsx_graph::{AdjacencyRead, Direction, Neighbor, NeighborPage, merge_neighbors};
 
 pub type VertexId = u64;
 pub type RelationId = u32;
-pub const GRAPH_POLICY: [u8; 32] = cdk_rsx_source_policy::package_source_policy!();
+pub const GRAPH_POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+    "nyxus-exact-graph-v1",
+    &[],
+    &[
+        cdk_rsx_source_policy::source_policy!("lib.rs", "adjacency.rs"),
+        cdk_rsx_graph::GRAPH_POLICY,
+    ],
+);
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, NyxusData)]
@@ -33,11 +41,6 @@ impl GraphEdge {
 const _: () = assert!(core::mem::size_of::<GraphEdge>() == 16);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Direction {
-    Outgoing,
-    Incoming,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
     Bounds,
     ReverseDisabled,
@@ -52,7 +55,9 @@ pub type Result<T> = core::result::Result<T, Error>;
 struct Retained<T: NyxusData>(std::vec::Vec<T, Nyxus>);
 // SAFETY: growth, destruction and every element use Nyxus. No Global allocation,
 // borrowed/static pointer, code address, cell or module attachment is retained.
-unsafe impl<T: NyxusData> NyxusData for Retained<T> {}
+unsafe impl<T: NyxusData> NyxusData for Retained<T> {
+    const __NYXUS_POLICY: [u8; 32] = GRAPH_POLICY;
+}
 mod adjacency;
 use adjacency::Adjacency;
 pub use adjacency::Neighbors;
@@ -317,10 +322,44 @@ impl NyxusGraph {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct NeighborPage {
-    pub written: usize,
-    pub has_more: bool,
+impl Neighbor for GraphEdge {
+    type Key = EdgeKey;
+    fn key(self) -> Self::Key {
+        GraphEdge::key(self)
+    }
+    fn target(self) -> u64 {
+        self.target
+    }
+    fn relation(self) -> u32 {
+        self.relation
+    }
+    fn weight(self) -> u32 {
+        self.weight
+    }
+}
+
+impl AdjacencyRead for &NyxusGraph {
+    type Edge = GraphEdge;
+    type Error = Error;
+    fn vertex_count(&self) -> u64 {
+        NyxusGraph::vertex_count(self)
+    }
+    fn revision(&self) -> u64 {
+        NyxusGraph::revision(self)
+    }
+    fn has_reverse(&self) -> bool {
+        NyxusGraph::has_reverse(self)
+    }
+    fn neighbors_into(
+        &mut self,
+        vertex: u64,
+        direction: Direction,
+        relation: Option<u32>,
+        after: Option<EdgeKey>,
+        output: &mut [GraphEdge],
+    ) -> Result<NeighborPage> {
+        NyxusGraph::neighbors_into(self, vertex, direction, relation, after, output)
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EdgeChange {

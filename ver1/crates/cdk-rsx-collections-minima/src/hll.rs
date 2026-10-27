@@ -11,6 +11,8 @@
 //! The nominal relative error is 1.04/sqrt(m), a statistical reference rather
 //! than a bound for any particular set or adversarial input.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("hll.rs");
+
 use crate::hash::{XXH64_POLICY, hash_encoded_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -92,7 +94,9 @@ pub struct MinimaHll<K: FixedKey, const P: u8 = 12> {
 
 // SAFETY: only the retained, move-only Collection and inline seed are owned.
 // No K, provider, workspace, vtable or borrowed byte view is retained.
-unsafe impl<K: FixedKey, const P: u8> NyxusData for MinimaHll<K, P> {}
+unsafe impl<K: FixedKey, const P: u8> NyxusData for MinimaHll<K, P> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey, const P: u8> MinimaHll<K, P> {
     pub const REGISTER_COUNT: usize = {
@@ -101,16 +105,15 @@ impl<K: FixedKey, const P: u8> MinimaHll<K, P> {
     };
     pub const MAX_RANK: u8 = 65 - P;
     pub const PAGE_COUNT: usize = Self::REGISTER_COUNT.div_ceil(NODE_BYTES);
-    /// Declare this contract along with COLLECTIONS_POLICY in owner admission.
+    /// Retained admission carries this complete type contract automatically.
     /// Precision, encoding, hashing and estimator semantics are all pinned;
     /// the immutable per-descriptor seed is retained with the collection.
     pub const CONTRACT: [u8; 32] = crate::contract(
         "MinimaDenseHll/ErtlImprovedRaw/v1",
+        &["XXH64/highest-P-index/remaining-rank/byte-register"],
         &[
-            include_str!("hll.rs"),
-            "XXH64/highest-P-index/remaining-rank/byte-register",
-        ],
-        &[
+            SOURCE_POLICY,
+            crate::MINIMA_POLICY,
             K::CONTRACT,
             XXH64_POLICY,
             crate::width_contract("dense-hll-register-count", Self::REGISTER_COUNT, &[]),

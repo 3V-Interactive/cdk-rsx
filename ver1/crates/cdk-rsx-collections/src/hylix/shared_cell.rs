@@ -1,6 +1,6 @@
 //! Shared mutable records have one stable allocation: a little-endian u64
 //! owning-edge count followed immediately by T's exact positional encoding.
-//! This source-qualified recipe is part of COLLECTIONS_POLICY. The Block
+//! This source-qualified recipe belongs to this carrier's codec policy. The Block
 //! descriptor alone does not describe its payload or ownership interpretation.
 use super::{Edit, Read, must, shared::CellLoan};
 use cdk_rsx_engine_hylix::{
@@ -124,6 +124,8 @@ impl<T: HylixValue> SharedCell<T> {
     }
 }
 impl<T: HylixValue> Codec for SharedCell<T> {
+    const __CODEC_POLICY: [u8; 32] =
+        cdk_rsx_source_policy::source_policy!("mod.rs", "shared.rs", "shared_cell.rs");
     const SIZE: usize = Block::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.block.encode(out);

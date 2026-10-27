@@ -185,6 +185,12 @@ const EMPTY_EDGE: Edge = Edge {
 pub struct Physical {
     nodes: &'static [Node],
     edges: &'static [Edge],
+    interpretation: &'static [Interpretation],
+}
+#[derive(Clone, Copy)]
+struct Interpretation {
+    nyxus: Option<DynMetadata<dyn cdk_rsx_engine_nyxus::Interpretation>>,
+    codec: Option<DynMetadata<dyn cdk_rsx_engine_hylix::Interpretation>>,
 }
 struct Builder {
     nodes: [Node; MAX_TYPES],
@@ -192,6 +198,35 @@ struct Builder {
     edge_count: usize,
 }
 impl Physical {
+    /// Admission-only interpretation inputs compiled from the actual typed
+    /// fields and logical generic payloads. Ordinary physical binding does not
+    /// read this slice or perform this hashing.
+    pub fn interpretation_digest(&self) -> [u8; 32] {
+        let mut hash = Sha256::new();
+        hash.update(b"cdk-rsx-typed-interpretation-v1\0");
+        hash.update((self.interpretation.len() as u64).to_le_bytes());
+        for entry in self.interpretation {
+            if let Some(metadata) = entry.nyxus {
+                let proof = core::ptr::from_raw_parts::<dyn cdk_rsx_engine_nyxus::Interpretation>(
+                    core::ptr::null::<()>(),
+                    metadata,
+                );
+                hash.update([1]);
+                hash.update(proof.policy());
+            }
+            if let Some(metadata) = entry.codec {
+                let proof = core::ptr::from_raw_parts::<dyn cdk_rsx_engine_hylix::Interpretation>(
+                    core::ptr::null::<()>(),
+                    metadata,
+                );
+                hash.update([2]);
+                hash.update(proof.policy());
+                hash.update((proof.size() as u64).to_le_bytes());
+            }
+            hash.update([0]);
+        }
+        hash.finalize().into()
+    }
     /// Hash only physical facts and structural labels, never addresses/TypeIds.
     ///
     /// Call after passive-segment replay, before opening any retained allocator
@@ -669,7 +704,142 @@ pub fn physical_type(root: TypeId) -> Physical {
     Physical {
         nodes: freeze(&result.nodes, count),
         edges: freeze(&result.edges, result.edge_count),
+        interpretation: interpretations(&types, count),
     }
+}
+
+// This scratch graph exists only in const evaluation. Its emitted result is a
+// flat list of fresh policy metadata, separate from physical nodes/edges. In
+// particular, a CodecCarrier seeds its encoded payload and its logical type
+// parameters without claiming that decoded values are retained allocations.
+const MAX_INTERPRETATION_TYPES: usize = 2048;
+#[rustc_comptime]
+fn interpretation_type(
+    types: &mut [TypeId; MAX_INTERPRETATION_TYPES],
+    count: &mut usize,
+    id: TypeId,
+) {
+    let mut i = 0;
+    while i < *count {
+        if same(types[i], id) {
+            return;
+        }
+        i += 1;
+    }
+    assert!(
+        *count < MAX_INTERPRETATION_TYPES,
+        "interpretation type graph exceeds capacity"
+    );
+    types[*count] = id;
+    *count += 1;
+}
+#[rustc_comptime]
+fn interpretations(
+    physical: &[TypeId; MAX_TYPES],
+    physical_count: usize,
+) -> &'static [Interpretation] {
+    // Native and encoded values have distinct interpretation contexts. A native
+    // u64's incidental Codec implementation must not qualify a native-only root.
+    let mut codec_types = [TypeId::of::<()>(); MAX_INTERPRETATION_TYPES];
+    let mut codec_count = 0;
+    let mut entries = [Interpretation {
+        nyxus: None,
+        codec: None,
+    }; MAX_TYPES + MAX_INTERPRETATION_TYPES];
+    let mut used = 0;
+    let mut index = 0;
+    while index < physical_count {
+        let id = physical[index];
+        if let Some(info) = id.trait_info_of::<dyn cdk_rsx_engine_nyxus::Interpretation>() {
+            entries[used] = Interpretation {
+                nyxus: Some(info.get_vtable()),
+                codec: None,
+            };
+            used += 1;
+        }
+        if id
+            .trait_info_of::<dyn cdk_rsx_engine_hylix::CodecCarrier>()
+            .is_some()
+        {
+            let arguments = id.generics();
+            assert!(
+                arguments.len() == 1,
+                "encoded carrier requires one logical Codec argument"
+            );
+            let Generic::Type(payload) = &arguments[0] else {
+                panic!("encoded carrier logical argument must be a type");
+            };
+            assert!(
+                payload
+                    .ty
+                    .trait_info_of::<dyn cdk_rsx_engine_hylix::Interpretation>()
+                    .is_some(),
+                "encoded carrier payload lacks a compiled Codec interpretation proof"
+            );
+            interpretation_type(&mut codec_types, &mut codec_count, payload.ty);
+        }
+        index += 1;
+    }
+    index = 0;
+    while index < codec_count {
+        let id = codec_types[index];
+        if let Some(info) = id.trait_info_of::<dyn cdk_rsx_engine_hylix::Interpretation>() {
+            assert!(
+                used < entries.len(),
+                "interpretation proof graph exceeds capacity"
+            );
+            entries[used] = Interpretation {
+                nyxus: None,
+                codec: Some(info.get_vtable()),
+            };
+            used += 1;
+        }
+        // The pinned reflection MVP cannot inspect this private pattern type's
+        // generics or fields. Its value/layout is already qualified physically.
+        if same(id, TypeId::of::<core::num::niche_types::UsizeNoHighBit>()) {
+            index += 1;
+            continue;
+        }
+        // This logical graph describes encoded values, without adding them to
+        // the retained physical nodes/edges or collecting incidental native APIs.
+        let arguments = id.generics();
+        let mut argument = 0;
+        while argument < arguments.len() {
+            if let Generic::Type(value) = &arguments[argument] {
+                interpretation_type(&mut codec_types, &mut codec_count, value.ty);
+            }
+            argument += 1;
+        }
+        if id.trait_info_of::<dyn NullNiche>().is_none() {
+            match type_kind(id) {
+                TypeKind::Struct | TypeKind::Tuple | TypeKind::Enum | TypeKind::Union => {
+                    let mut variant = 0;
+                    while variant < id.variants() {
+                        let mut field = 0;
+                        while field < id.fields(variant) {
+                            interpretation_type(
+                                &mut codec_types,
+                                &mut codec_count,
+                                id.field(variant, field).type_id(),
+                            );
+                            field += 1;
+                        }
+                        variant += 1;
+                    }
+                }
+                TypeKind::Array => {
+                    interpretation_type(
+                        &mut codec_types,
+                        &mut codec_count,
+                        id.element_ty().unwrap(),
+                    );
+                }
+                _ => {}
+            }
+        }
+        index += 1;
+    }
+    freeze(&entries, used)
 }
 
 #[rustc_comptime]

@@ -3,6 +3,8 @@
 //! Point lookup reads one aligned node per level. A bounded ordered scan seeks
 //! once and then streams adjacent leaves without directory or sibling reads.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("frozen_sorted.rs");
+
 use crate::{Collection, Error, Fixed, FixedKey, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
 use core::{cmp::Ordering, marker::PhantomData};
@@ -36,7 +38,9 @@ pub struct FrozenSortedMap<K: FixedKey, V: Fixed> {
 
 // SAFETY: the complete live ownership is Collection; all other fields are
 // integers or a zero-sized type marker. No decoded key/value or loan persists.
-unsafe impl<K: FixedKey, V: Fixed> NyxusData for FrozenSortedMap<K, V> {}
+unsafe impl<K: FixedKey, V: Fixed> NyxusData for FrozenSortedMap<K, V> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey, V: Fixed> FrozenSortedMap<K, V> {
     pub const CONTRACT: [u8; 32] = crate::contract(
@@ -48,7 +52,7 @@ impl<K: FixedKey, V: Fixed> FrozenSortedMap<K, V> {
         ],
         &[
             crate::MINIMA_POLICY,
-            crate::COLLECTIONS_POLICY,
+            SOURCE_POLICY,
             K::CONTRACT,
             V::CONTRACT,
         ],

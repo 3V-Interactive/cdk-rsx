@@ -6,6 +6,8 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
 sha2 = "0.10"
 cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
 cdk-rsx-memory-abi-derive = { path = "../cdk-rsx-memory-abi-derive" }
@@ -13,15 +15,6 @@ cdk-rsx-platform = { path = "../cdk-rsx-platform" }
 
 [build-dependencies]
 sha2 = "0.10"
-
-[features]
-business-two = []
-changed-layout = []
-
-[[example]]
-name = "abi-probe"
-path = "examples/abi_probe.rs"
-crate-type = ["cdylib"]
 
 [dev-dependencies]
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }

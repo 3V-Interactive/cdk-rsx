@@ -7,6 +7,8 @@
 //! an entire vertex or graph. This borrows the base/update separation of LLAMA,
 //! LSMGraph and GraphOne; it is not an implementation of their snapshot systems.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("delta.rs", "mod.rs");
+
 use super::{
     Direction, EdgeKey, GraphEdge, GraphMut, GraphRead, NeighborPage, RelationId, VertexId,
 };
@@ -49,8 +51,9 @@ pub const CONTRACT: [u8; 32] = crate::contract(
         "compaction cursors bind CollectionId, logical revision, vertex and direction",
     ],
     &[
+        cdk_rsx_graph::GRAPH_POLICY,
         crate::MINIMA_POLICY,
-        crate::COLLECTIONS_POLICY,
+        SOURCE_POLICY,
         GraphEdge::CONTRACT,
     ],
 );
@@ -82,7 +85,9 @@ pub struct DeltaGraph {
 
 // SAFETY: ownership is exactly two move-only Collection descriptors and scalar
 // metadata. No decoded adjacency, heap collection, workspace or provider persists.
-unsafe impl cdk_rsx_engine_nyxus::NyxusData for DeltaGraph {}
+unsafe impl cdk_rsx_engine_nyxus::NyxusData for DeltaGraph {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 /// A resumable maintenance position. Logical mutations invalidate it; physical
 /// consolidation does not. Its private fields cannot grant graph authority.

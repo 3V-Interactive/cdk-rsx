@@ -13,6 +13,8 @@
 //! have the same one-block 64 KiB physical floor as other Minima collections.
 //! See `qsketch_provenance.md` for algorithm and licensing details.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("qsketch.rs");
+
 use crate::hash::{XXH64_POLICY, Xxh64Pair, Xxh64Word, hash_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -31,7 +33,11 @@ pub trait ImmutableWeight<K: FixedKey>: 'static {
 /// Unit weights give ordinary distinct cardinality through QSketch's estimator.
 pub struct UnitWeight;
 impl<K: FixedKey> ImmutableWeight<K> for UnitWeight {
-    const CONTRACT: [u8; 32] = crate::contract("QSketchUnitWeight/v1", &["one"], &[]);
+    const CONTRACT: [u8; 32] = crate::contract(
+        "QSketchUnitWeight/v1",
+        &["one"],
+        &[SOURCE_POLICY, crate::MINIMA_POLICY],
+    );
     fn weight(_: &K) -> f64 {
         1.0
     }
@@ -96,7 +102,9 @@ pub struct QSketch<K: FixedKey, const M: usize = 1024, W: ImmutableWeight<K> = U
 }
 // SAFETY: only Collection and an integer are retained; neither K nor W exists
 // in the descriptor. No provider or borrowed workspace is persisted.
-unsafe impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> NyxusData for QSketch<K, M, W> {}
+unsafe impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> NyxusData for QSketch<K, M, W> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
     pub const REGISTER_COUNT: usize = {
@@ -106,11 +114,9 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
     pub const PAGE_COUNT: usize = Self::REGISTER_COUNT.div_ceil(NODE_BYTES);
     pub const CONTRACT: [u8; 32] = crate::contract(
         "MinimaQSketch/QuantizedIndependentExponential/TruncatedML/v1",
+        &["byte=rank+127;rank=-127..127;255-invalid;max-merge;52-bit-midpoint"],
         &[
-            include_str!("qsketch.rs"),
-            "byte=rank+127;rank=-127..127;255-invalid;max-merge;52-bit-midpoint",
-        ],
-        &[
+            SOURCE_POLICY,
             K::CONTRACT,
             W::CONTRACT,
             XXH64_POLICY,

@@ -114,9 +114,10 @@ per-entry lengths, native padding, pointers, truncation or implicit text padding
 enter the encoding. `FixedKey` additionally requires canonical identity bytes
 and total `Ord` consistent with equality; LE bytes need not sort numerically.
 
-Declare `MINIMA_POLICY`, the collection crate's `COLLECTIONS_POLICY`, concrete
-type `CONTRACT`s and non-generic policy constants in root/owner dependencies.
-Also declare custom codec/comparator interpretation sources. Physical
+Retained admission automatically carries the concrete carrier's required
+interpretation proof. Collection contracts include their production source,
+relevant helpers, `MINIMA_POLICY` and encoded logical type contracts. Custom
+codec/comparator and owner-specific configuration inputs remain explicit. Physical
 certificates must follow the complete retained Root/Collection graph, including
 private allocator and Nyxus Vec/Rc layouts. Changed encoding, ordering, hashing
 or geometry needs explicit conversion before existing bytes can be interpreted.

@@ -1,11 +1,22 @@
 use crate::{Block, Error, Result, Storage};
+const CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("codec.rs");
 
 /// A compiled, fixed positional record contract. SIZE is fixed by the type;
 /// schemas are never discovered from stable bytes. Encoding receives exactly
 /// SIZE bytes. Decoding owns transient values and creates no ownership edges.
 /// Both operations are pure conversions: they do not mutate persistent state,
 /// invoke domain callbacks or reenter Store.
+/// The required own policy must cover a manual codec's implementation, owning
+/// interpretation and helpers, including concrete contracts of erased encoded
+/// type parameters. Derives capture the selected declaration; custom semantics
+/// outside it remain explicit frozen-owner sources/dependencies. Encoded retained
+/// carriers seed child codec policies at compile time without recursive constant
+/// evaluation. An incidental Codec API on native data adds no codec policy.
 pub trait Codec: Sized {
+    /// Own positional interpretation recipe; child codec policies are collected
+    /// by the compiled type walk rather than recursively evaluated here.
+    #[doc(hidden)]
+    const __CODEC_POLICY: [u8; 32];
     const SIZE: usize;
     fn encode(&self, out: &mut [u8]);
     fn decode(bytes: &[u8]) -> Result<Self>;
@@ -35,6 +46,37 @@ pub trait Codec: Sized {
             value.encode(out);
         }
         visit(&bytes)
+    }
+}
+
+/// A retained descriptor whose sole type argument is its encoded Codec payload.
+/// The compiled catalog follows that logical argument in the codec context.
+///
+/// # Safety
+/// Self must have exactly one type argument implementing Codec, and that type
+/// must describe its complete encoded payload. The descriptor's native proof
+/// still owns its allocation, retirement, helper and engine interpretation.
+#[doc(hidden)]
+pub unsafe trait CodecCarrier: 'static {}
+
+/// Fresh compiler metadata only; the raw receiver is never read.
+#[doc(hidden)]
+pub trait Interpretation: interpretation_sealed::Sealed {
+    fn policy(self: *const Self) -> [u8; 32];
+    fn size(self: *const Self) -> usize;
+}
+mod interpretation_sealed {
+    pub trait Sealed {}
+    impl<T: super::Codec> Sealed for T {}
+}
+// TypeId already requires a static concrete type. The pinned reflection MVP
+// misses this blanket implementation when a redundant `+ 'static` is added.
+impl<T: Codec> Interpretation for T {
+    fn policy(self: *const Self) -> [u8; 32] {
+        T::__CODEC_POLICY
+    }
+    fn size(self: *const Self) -> usize {
+        T::SIZE
     }
 }
 
@@ -245,6 +287,7 @@ pub fn write_value<T: Codec>(
 macro_rules! scalars {
     ($($ty:ty),* $(,)?) => { $(
         impl Codec for $ty {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
             const SIZE: usize = std::mem::size_of::<Self>();
             fn encode(&self, out: &mut [u8]) { out.copy_from_slice(&self.to_le_bytes()); }
             fn decode(bytes: &[u8]) -> Result<Self> {
@@ -257,6 +300,7 @@ macro_rules! scalars {
 }
 scalars!(u16, u32, u64, u128, i8, i16, i32, i64, i128, f32, f64);
 impl Codec for u8 {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
     const SIZE: usize = 1;
     fn encode(&self, out: &mut [u8]) {
         out.copy_from_slice(&[*self]);
@@ -283,6 +327,7 @@ unsafe impl HylixValue for u8 {
 macro_rules! words {
     ($($ty:ty => $fixed:ty),* $(,)?) => { $(
         impl Codec for $ty {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
             const SIZE: usize = 8;
             fn encode(&self, out: &mut [u8]) {
                 <$fixed>::try_from(*self).expect("Hylix word exceeds 64 bits").encode(out);
@@ -297,6 +342,7 @@ macro_rules! words {
 }
 words!(usize => u64, isize => i64);
 impl Codec for ic_principal::Principal {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
     const SIZE: usize = 30;
     fn encode(&self, out: &mut [u8]) {
         assert_eq!(out.len(), Self::SIZE);
@@ -323,6 +369,7 @@ unsafe impl HylixValue for ic_principal::Principal {
     }
 }
 impl Codec for bool {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
     const SIZE: usize = 1;
     fn encode(&self, out: &mut [u8]) {
         out.copy_from_slice(&[u8::from(*self)]);
@@ -342,6 +389,7 @@ unsafe impl HylixValue for bool {
     }
 }
 impl Codec for () {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
     const SIZE: usize = 0;
     fn encode(&self, out: &mut [u8]) {
         assert!(out.is_empty());
@@ -361,6 +409,7 @@ unsafe impl HylixValue for () {
     }
 }
 impl<T: Codec> Codec for Option<T> {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
     const SIZE: usize = 1 + T::SIZE;
     fn encode(&self, out: &mut [u8]) {
         match self {
@@ -398,6 +447,7 @@ unsafe impl<T: HylixValue> HylixValue for Option<T> {
     }
 }
 impl<T: Codec, const N: usize> Codec for [T; N] {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
     const SIZE: usize = T::SIZE * N;
     fn encode(&self, out: &mut [u8]) {
         assert_eq!(out.len(), Self::SIZE);
@@ -430,6 +480,7 @@ unsafe impl<T: HylixValue, const N: usize> HylixValue for [T; N] {
 macro_rules! tuples {
     ($(($($ty:ident:$index:tt),+)),+ $(,)?) => { $(
         impl<$($ty: Codec),+> Codec for ($($ty,)+) {
+    const __CODEC_POLICY: [u8; 32] = CODEC_POLICY;
             const SIZE: usize = 0 $(+ $ty::SIZE)+;
             fn encode(&self, out: &mut [u8]) {
                 assert_eq!(out.len(), Self::SIZE);

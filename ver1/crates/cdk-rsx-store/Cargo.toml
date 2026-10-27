@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
 cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
 cdk-rsx-memory-abi = { path = "../cdk-rsx-memory-abi" }
@@ -17,6 +18,3 @@ cdk-rsx-platform = { path = "../cdk-rsx-platform" }
 [target.'cfg(target_family = "wasm")'.dependencies]
 cdk-rsx-executor = { path = "../cdk-rsx-executor" }
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }
-
-[build-dependencies]
-sha2 = "0.10"

@@ -43,6 +43,8 @@
 //! adjacent selected blocks/counters needs no second read. Include hashing,
 //! sorting, scratch and the remaining exact lookups in performance comparisons.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("counting_bloom.rs");
+
 use crate::hash::{XXH64_POLICY, hash_key};
 use crate::{Collection, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -77,11 +79,11 @@ pub const COUNTING_BLOOM_MAX_BATCH_KEYS: usize = 1024;
 const _: () = assert!(COUNTING_BLOOM_MAX_BATCH_KEYS <= u16::MAX as usize);
 
 /// Complete algorithm, storage layout and hash interpretation input. Include
-/// this collection's `CONTRACT` and `COLLECTIONS_POLICY` in owner admission.
+/// this collection's complete typed `CONTRACT` in owner admission.
 pub const COUNTING_BLOOM_POLICY: [u8; 32] = crate::contract(
     "MinimaBlockedCountingBloom/512B/8x32xu16/v1",
-    &[include_str!("counting_bloom.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 /// Actual batch access work. These counts exclude hashing, sorting, allocation
@@ -175,7 +177,9 @@ pub struct BlockedCountingBloom<K: FixedKey> {
 
 // SAFETY: the retained, move-only Collection and inline seed/count own the
 // complete descriptor. No K, transient scratch, provider or loan is retained.
-unsafe impl<K: FixedKey> NyxusData for BlockedCountingBloom<K> {}
+unsafe impl<K: FixedKey> NyxusData for BlockedCountingBloom<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey> BlockedCountingBloom<K> {
     /// Pins canonical key bytes, XXH64, seed interpretation, bank geometry,

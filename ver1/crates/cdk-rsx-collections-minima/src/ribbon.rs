@@ -24,6 +24,8 @@
 //! node-tail padding and the mandatory whole-block allocation are extra space.
 //! Queries fetch one minimum bounding span per touched node, at most two nodes.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("ribbon.rs");
+
 use crate::hash::{XXH64_POLICY, Xxh64Word, xxh64};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -35,8 +37,8 @@ const COEFFICIENT_DOMAIN: u64 = 0xc1a4_32fe_77b8_09d5;
 /// Include this policy and the concrete `CONTRACT` in the owner's admission.
 pub const RIBBON_POLICY: [u8; 32] = crate::contract(
     "MinimaStandardRibbon/band64/xxh64-two-domains/byte-rows/v1",
-    &[include_str!("ribbon.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 #[derive(Clone, Copy, Debug)]
@@ -115,7 +117,9 @@ pub struct FrozenRibbon<K: FixedKey, const VALUE_BYTES: usize> {
 }
 // SAFETY: Collection owns retained authority metadata; all other fields are
 // inline integers or a zero-size marker. K and transient vectors are not saved.
-unsafe impl<K: FixedKey, const V: usize> NyxusData for FrozenRibbon<K, V> {}
+unsafe impl<K: FixedKey, const V: usize> NyxusData for FrozenRibbon<K, V> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey, const V: usize> FrozenRibbon<K, V> {
     const ROWS_PER_NODE: usize = NODE_BYTES / V;

@@ -166,7 +166,18 @@ pub struct Record<T: HylixValue> {
 }
 // SAFETY: the descriptor is inline data. It has no pointer or transient owner;
 // its one stable allocation is controlled by the containing Store module cell.
-unsafe impl<T: HylixValue + 'static> crate::NyxusData for Record<T> {}
+// HylixValue already requires 'static. Repeating it here prevents the pinned
+// reflection MVP from selecting this proof for the compiled interpretation walk.
+unsafe impl<T: HylixValue> crate::NyxusData for Record<T> {
+    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+        "hylix-record-v1",
+        &[],
+        &[crate::MODULE_POLICY, cdk_rsx_engine_hylix::HYLIX_POLICY],
+    );
+}
+// SAFETY: the descriptor has one logical argument T, the complete fixed Codec
+// value stored in its stable allocation. Its native proof owns the lifecycle.
+unsafe impl<T: HylixValue> cdk_rsx_engine_hylix::CodecCarrier for Record<T> {}
 
 impl<T: HylixValue> Record<T> {
     /// Construct inside a write scope of a Store with an attached Hylix arena.

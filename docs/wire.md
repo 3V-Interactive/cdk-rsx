@@ -79,9 +79,15 @@ const RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
 fn download() -> Vec<u8> { /* bounded application result */ }
 ```
 
-`request_limits` and `response_limits` must be constant expressions. Invalid
+`request_limits` and `response_limits` must be target-independent constant
+expressions, evaluating equally in native metadata and Wasm. Invalid
 budgets fail compilation. Input byte admission precedes the IC argument copy;
 reply encoding completes under its budget before appending any reply bytes.
+The root attribute accepts `request_limits = INIT_LIMITS` for its constructor
+tuple, using the same `Limits` type and compile-time validation. It defaults to
+`DEFAULT_LIMITS`. Native metadata and initialization use the same declared
+expression. Avoid target-dependent values such as `size_of::<usize>()` or
+target-specific configuration when defining those limits.
 Encoding bounds output allocation requests and encoded length by the byte cap,
 plus traversal nodes and depth. It does not charge already-live input references
 as new allocations. Decoding retains conservative allocation accounting before
@@ -105,9 +111,8 @@ contract. Request and response limits may differ for a method that accepts a
 small request and returns a bounded page of larger results.
 
 Generated arguments require `DeserializeOwned`. Their input buffer can be
-released while the decoded value remains owned across `await`. Codec allocation
-scopes never reset or invalidate escaped values. Decode checks full consumption
-and traversal bounds without a canonicalizing re-encode.
+released while the decoded value remains owned across `await`. Decoding checks
+full consumption and traversal bounds without a canonicalizing re-encode.
 
 ## Calls, clients, and artifacts
 
@@ -119,9 +124,11 @@ actual return value. A locally oversized response is an uncertain successful
 peer execution, not a clean rejection authorizing a replacement effect.
 Raw calls preserve exact supplied bytes, including required management messages.
 
-`root::wire_interface()` generates `.wire.json`. Canonical `build-app.py` embeds
-it in `icp:public cdk-rsx:wire`, validates methods/modes against exports, and
-publishes `.wire.ts` plus application-named runtime files. No `.did` is generated
+The root declaration's native `wire_interface()` generates `.wire.json`.
+Canonical `build-app.py` links its generated descriptor symbol independently of
+the enclosing module's name or visibility, embeds it in `icp:public cdk-rsx:wire`,
+validates methods/modes against exports, and publishes `.wire.ts` plus
+application-named runtime files. No `.did` is generated
 for our canisters. The Wasm tool commands are `prepare --wire-interface`,
 `check-wire`, and `wire-bindings`. TypeScript uses the same native-only schema;
 the plain JavaScript runtime is generated from its TypeScript source.
@@ -156,7 +163,5 @@ the handler must perform bounded Wire decoding and encode a bounded response.
 Raw methods have separate compiler metadata and are excluded from the typed
 interface. Custom typed `decode_with`/`encode_with` shortcuts are removed.
 
-Raw lifecycle adapters retain their explicit `init_decode`/`init_max_arg_bytes`
-and `upgrade_decode`/`upgrade_max_arg_bytes` contract. Otherwise initialization
-and upgrade arguments use the ordinary bounded Wire tuple. Outer management
-`install_code` messages remain the fixed IC protocol.
+Root initialization uses its declared bounded Wire constructor tuple. Outer
+management `install_code` messages retain the fixed IC protocol.

@@ -6,9 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }
 cdk-rsx-engine-nyxus-derive = { path = "../cdk-rsx-engine-nyxus-derive" }
 ic_principal = { version = "=0.1.5", default-features = false }
-
-[build-dependencies]
-sha2 = "0.10"

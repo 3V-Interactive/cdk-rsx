@@ -97,6 +97,7 @@ impl Bytes {
     }
 }
 impl Codec for Bytes {
+    const __CODEC_POLICY: [u8; 32] = [0; 32];
     const SIZE: usize = Block::SIZE;
     fn encode(&self, bytes: &mut [u8]) {
         self.0.encode(bytes);
@@ -621,6 +622,7 @@ thread_local! {
 }
 struct Unrelated(u64);
 impl Codec for Unrelated {
+    const __CODEC_POLICY: [u8; 32] = [0; 32];
     const SIZE: usize = u64::SIZE;
     fn encode(&self, bytes: &mut [u8]) {
         UNRELATED_ENCODES.set(UNRELATED_ENCODES.get() + 1);

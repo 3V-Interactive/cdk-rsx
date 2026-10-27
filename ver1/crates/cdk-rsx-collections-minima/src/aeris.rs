@@ -20,6 +20,8 @@
 //! must be coupled synchronously to the exact set; positives never authorize
 //! deletion. Mutation faults trap and use IC rollback, without an undo log.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("aeris.rs");
+
 use crate::hash::{XXH64_POLICY, xxh64};
 use crate::memento::{MEMENTO_POLICY, RunMetadata, SlotReader, bitmask, check_range};
 use crate::{Collection, Error, NODE_BYTES, Result, Storage, Workspace};
@@ -29,8 +31,13 @@ use std::collections::{BTreeMap, BTreeSet};
 const HASH_EXTENSION_DOMAIN: u64 = 0x6165_7269_735f_0001;
 pub const AERIS_POLICY: [u8; 32] = crate::contract(
     "MinimaAerisGrowingKeepsakes/v1",
-    &[include_str!("aeris.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY, MEMENTO_POLICY],
+    &[],
+    &[
+        SOURCE_POLICY,
+        crate::MINIMA_POLICY,
+        XXH64_POLICY,
+        MEMENTO_POLICY,
+    ],
 );
 pub const AERIS_MAX_KEYS: u32 = 1 << 20;
 pub const AERIS_MAX_QUOTIENT_BITS: u8 = 16;
@@ -52,7 +59,9 @@ pub struct AerisConfig {
     pub seed: u64,
 }
 // SAFETY: entirely inline scalar interpretation configuration.
-unsafe impl NyxusData for AerisConfig {}
+unsafe impl NyxusData for AerisConfig {
+    const __NYXUS_POLICY: [u8; 32] = AERIS_POLICY;
+}
 impl AerisConfig {
     pub const fn contract(self) -> [u8; 32] {
         crate::contract(
@@ -127,7 +136,9 @@ pub struct AerisFilter {
 }
 // SAFETY: retained Collection authority and inline scalars only. Decoded
 // fingerprints, backing-key lists and proposed images are bounded transients.
-unsafe impl NyxusData for AerisFilter {}
+unsafe impl NyxusData for AerisFilter {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl AerisFilter {
     pub const CONTRACT: [u8; 32] = AERIS_POLICY;

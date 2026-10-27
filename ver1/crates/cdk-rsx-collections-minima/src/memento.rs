@@ -11,14 +11,16 @@
 //! Fingerprint collisions retain multiplicity; a positive never proves presence.
 //! Payload mutation faults trap and rely on IC rollback. No undo log is kept.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("memento.rs");
+
 use crate::hash::{XXH64_POLICY, xxh64};
 use crate::{Collection, Error, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
 
 pub const MEMENTO_POLICY: [u8; 32] = crate::contract(
     "MinimaMementoRsqfKeepsakes/v1",
-    &[include_str!("memento.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 /// Hard bounds on transient decoding and metadata scans, in addition to the
@@ -43,7 +45,9 @@ pub struct MementoConfig {
     pub seed: u64,
 }
 // SAFETY: inline scalar configuration, with no pointers or transient carriers.
-unsafe impl NyxusData for MementoConfig {}
+unsafe impl NyxusData for MementoConfig {
+    const __NYXUS_POLICY: [u8; 32] = MEMENTO_POLICY;
+}
 
 impl MementoConfig {
     /// Include this value-specific contract, MEMENTO_POLICY and the standard
@@ -96,7 +100,9 @@ pub struct MementoFilter {
 }
 // SAFETY: Collection owns admitted retained authority. All other fields are
 // inline scalars. Decoded runs, proposed images and workspace are transient.
-unsafe impl NyxusData for MementoFilter {}
+unsafe impl NyxusData for MementoFilter {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct Keepsake {

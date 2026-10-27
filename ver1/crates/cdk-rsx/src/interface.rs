@@ -22,8 +22,8 @@ pub struct PayloadType {
     pub schema: fn(&mut Registry) -> Schema,
 }
 inventory::collect!(PayloadType);
-pub fn export<A: WireType>(package: &str) -> Result<String, String> {
-    export_interface(package, Some(A::wire_type))
+pub fn export<A: WireType>(package: &str, request_limits: Limits) -> Result<String, String> {
+    export_interface(package, Some((A::wire_type, request_limits)))
 }
 pub fn export_service(package: &str) -> Result<String, String> {
     export_interface(package, None)
@@ -40,8 +40,11 @@ fn valid(limits: Limits) -> Result<(), String> {
 }
 fn export_interface(
     package: &str,
-    constructor: Option<fn(&mut Registry) -> Schema>,
+    constructor: Option<(fn(&mut Registry) -> Schema, Limits)>,
 ) -> Result<String, String> {
+    if let Some((_, limits)) = constructor {
+        valid(limits)?;
+    }
     let mut registry = Registry::default();
     let mut methods: Vec<_> = inventory::iter::<Method>
         .into_iter()
@@ -64,9 +67,11 @@ fn export_interface(
             "requestNodes":m.request_limits.nodes,"responseNodes":m.response_limits.nodes,
             "requestDepth":m.request_limits.depth,"responseDepth":m.response_limits.depth}));
     }
-    let constructor=constructor.map(|f|json!({"request":f(&mut registry),"requestBytes":crate::wire::DEFAULT_LIMITS.bytes,
-        "requestAllocation":crate::wire::DEFAULT_LIMITS.allocation,"requestNodes":crate::wire::DEFAULT_LIMITS.nodes,
-        "requestDepth":crate::wire::DEFAULT_LIMITS.depth}));
+    let constructor = constructor.map(|(f, limits)| {
+        json!({"request":f(&mut registry),"requestBytes":limits.bytes,
+        "requestAllocation":limits.allocation,"requestNodes":limits.nodes,
+        "requestDepth":limits.depth})
+    });
     let mut payloads: Vec<_> = inventory::iter::<PayloadType>
         .into_iter()
         .filter(|payload| payload.package == package)
@@ -182,8 +187,10 @@ mod tests {
     }
     #[test]
     fn standalone_payload_reuses_method_schema_and_coexists_with_constructor() {
-        let value: Schema =
-            serde_json::from_str(&export::<Constructor>("payload-coexists").unwrap()).unwrap();
+        let value: Schema = serde_json::from_str(
+            &export::<Constructor>("payload-coexists", crate::wire::DEFAULT_LIMITS).unwrap(),
+        )
+        .unwrap();
         assert_eq!(value["methods"].as_array().unwrap().len(), 1);
         assert_eq!(
             value["methods"][0]["response"],

@@ -508,6 +508,7 @@ fn map_reads_decode_only_selected_values_and_replacements_write_one_row() {
     }
     struct Value([u64; 32]);
     impl Codec for Value {
+        const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
         const SIZE: usize = 256;
         fn encode(&self, out: &mut [u8]) {
             ENCODES.set(ENCODES.get() + 1);

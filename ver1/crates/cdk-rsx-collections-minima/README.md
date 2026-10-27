@@ -231,23 +231,20 @@ into Data publishes ownership. Drop returns owned blocks through retained
 authority without consulting a transient active-provider context. Nonowning
 `SlotId`/collection identities do not manufacture another durable owner.
 
-Declare `MINIMA_POLICY`, `COLLECTIONS_POLICY`, selected generic type `CONTRACT`s
-and `BITMAP_SET_POLICY`/`PREFIX_SUMS_POLICY` when used. The latter constants live
-in `bitmap_set` and `prefix_sums`. Include the selected non-generic algorithm
-policy and value-specific `MementoConfig::contract()`,
-`BreadcrumbConfig::contract()` or `AerisConfig::contract()` where applicable.
+Retained admission carries each selected carrier's interpretation policy
+automatically through its required `NyxusData` proof. Typed `CONTRACT`s include
+the owning production source, shared helper algorithms, base engine and erased
+logical `Fixed::CONTRACT` parameters. Value-specific `MementoConfig::contract()`,
+`BreadcrumbConfig::contract()` or `AerisConfig::contract()` remain explicit
+dependencies when an owner pins that configuration.
 Custom fixed encoding, comparator, immutable-weight and other interpretation
 sources remain explicit owner dependencies. Changing codec, ordering, hash or geometry
 requires explicit owner conversion under the [upgrade contract](../../../docs/upgrades.md).
 
-`COLLECTIONS_POLICY` is a compile-time literal covering this package's manifest
-and every recursive `src/**/*.rs` file, including unreferenced sources, plus the
-source-policy macro's own manifest and implementation. It adds no runtime
-hashing. The pinned compiler cannot checksum tracked directories, so the macro
-keeps one `src` directory dependency and conservatively recompiles this crate
-on unchanged builds to discover source additions. Individual source files and
-the manifest are also explicit compiler dependencies. This build-time limitation
-does not change the other SDK packages' policy generators.
+Per-collection source recipes use explicit production file closures. They exclude
+test items, documentation and unrelated collection implementations while retaining
+the complete relevant helper source. This runs on the build host and emits
+constant digests; no runtime source enumeration or hashing is added.
 
 The [foundation README](../cdk-rsx-engine-minima/README.md) owns single-provider
 Hylix composition, teardown and `Arena::open` restoration. Minima does not add a

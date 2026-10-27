@@ -14,6 +14,7 @@ struct Options {
     check: Option<Path>,
     shutdown: Option<Path>,
     arguments: Type,
+    request_limits: Expr,
     state: Option<Type>,
     transients: Vec<Path>,
     view: Option<Path>,
@@ -26,7 +27,7 @@ impl Parse for Options {
         let (mut init, mut restore, mut check, mut shutdown, mut arguments) =
             (None, None, None, None, None);
         let (mut state, mut transients, mut view, mut error) = (None, None, None, None);
-        let (mut policies, mut previous) = (None, None);
+        let (mut policies, mut previous, mut request_limits) = (None, None, None);
         while !input.is_empty() {
             let name: Ident = input.parse()?;
             input.parse::<Token![=]>()?;
@@ -36,6 +37,9 @@ impl Parse for Options {
                 "check" if check.is_none() => check = Some(input.parse()?),
                 "shutdown" if shutdown.is_none() => shutdown = Some(input.parse()?),
                 "arguments" if arguments.is_none() => arguments = Some(input.parse()?),
+                "request_limits" if request_limits.is_none() => {
+                    request_limits = Some(input.parse()?)
+                }
                 "state" if state.is_none() => state = Some(input.parse()?),
                 "view" if view.is_none() => view = Some(input.parse()?),
                 "error" if error.is_none() => error = Some(input.parse()?),
@@ -110,6 +114,8 @@ impl Parse for Options {
             check,
             shutdown,
             arguments,
+            request_limits: request_limits
+                .unwrap_or_else(|| syn::parse_quote!(::cdk_rsx::wire::DEFAULT_LIMITS)),
             state,
             transients: transients.unwrap_or_default(),
             view,
@@ -127,6 +133,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
         check,
         shutdown,
         arguments,
+        request_limits,
         state,
         transients,
         view,
@@ -193,7 +200,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
             ::cdk_rsx::transient::TransientRoot { name: stringify!(#root), clear: #clear, is_clear: #inspect },
         });
         let generated = quote! {
-            const __CDK_RSX_POLICIES: &[[u8; 32]] = &[::cdk_rsx::__private::COLLECTIONS_POLICY, ::cdk_rsx::wire::WIRE_POLICY, #(#policies),*];
+            const __CDK_RSX_POLICIES: &[[u8; 32]] = &[#(#policies),*];
             const __CDK_RSX_TARGET_CATALOG: ::cdk_rsx_store::Catalog = ::cdk_rsx_store::catalog::<<#state as ::cdk_rsx_store::binding::RootService>::Memory>();
             #(#source_catalogs)*
             ::std::thread_local! { static __CDK_RSX_ADMITTED: ::std::cell::Cell<bool> = const { ::std::cell::Cell::new(false) }; }
@@ -307,7 +314,8 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> syn::Result<TokenStream> 
             restore = #restore,
             check = #check,
             shutdown = #shutdown,
-            arguments = #arguments
+            arguments = #arguments,
+            request_limits = #request_limits
         }
     })
 }
@@ -338,8 +346,8 @@ mod tests {
         assert!(output.contains("domain_shutdown () ?"));
         assert!(output.contains("take (& CACHE)"));
         assert!(output.contains("AppView"));
-        assert!(output.contains("COLLECTIONS_POLICY"));
-        assert!(output.contains("WIRE_POLICY"));
+        assert!(!output.contains("COLLECTIONS_POLICY"));
+        assert!(!output.contains("WIRE_POLICY"));
         assert!(output.contains("RootService > :: Memory"));
         assert!(output.contains("HotRoot < App >"));
         assert!(output.contains("RootKey :: install"));

@@ -11,7 +11,12 @@
 //! budgets can still reread a source node on later calls. Constructor allocation
 //! and initialization are explicit, separately bounded work, not resume work.
 
-use super::{Direction, EdgeKey, GraphEdge, GraphRead, RelationId, VertexId};
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("algorithms.rs", "mod.rs");
+
+use super::{
+    Adjacency, AdjacencyRead, Direction, EdgeKey, GraphEdge, GraphRead, RelationId, VertexId,
+    merge_neighbors,
+};
 use crate::{CollectionId, Error, Fixed, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::{Nyxus, NyxusData};
 
@@ -30,7 +35,8 @@ pub const GRAPH_ALGORITHMS_POLICY: [u8; 32] = crate::contract(
     ],
     &[
         crate::MINIMA_POLICY,
-        crate::COLLECTIONS_POLICY,
+        SOURCE_POLICY,
+        cdk_rsx_graph::GRAPH_POLICY,
         GraphEdge::CONTRACT,
         cdk_rsx_engine_nyxus::ALLOCATOR_POLICY,
     ],
@@ -164,7 +170,9 @@ pub struct BfsCursor {
 // SAFETY: only the two explicitly Nyxus-allocated Vecs own dynamic storage.
 // Every other field is inline integers/bools/arrays of integer-only records.
 // No Global allocation, pointer, callback, provider or borrowed data is retained.
-unsafe impl NyxusData for BfsCursor {}
+unsafe impl NyxusData for BfsCursor {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl BfsCursor {
     pub const CONTRACT: [u8; 32] = GRAPH_ALGORITHMS_POLICY;
@@ -292,6 +300,7 @@ impl BfsCursor {
         validate_graph(graph, self.identity, self.revision, self.vertices)?;
         // Validate the provider even for a terminal/zero-budget fast path.
         storage.validate(self.identity)?;
+        let mut adjacency = Adjacency::new(graph, storage, workspace);
         let mut work = 0;
         let mut batches = 0;
         let mut edges_loaded = 0;
@@ -375,8 +384,7 @@ impl BfsCursor {
             }
             let take = GRAPH_BATCH_EDGES.min(budget.max_edges - edges_loaded);
             work += 1;
-            let page = graph.neighbors_into(
-                storage,
+            let page = adjacency.neighbors_into(
                 self.active_vertex,
                 if self.incoming {
                     Direction::Incoming
@@ -386,7 +394,6 @@ impl BfsCursor {
                 self.relation_set.then_some(self.relation),
                 self.after_set.then_some(self.after),
                 &mut self.batch[..take],
-                workspace,
             )?;
             if page.written > take || (page.written == 0 && page.has_more) {
                 return Err(Error::Corrupt("graph neighbor progress"));
@@ -504,7 +511,9 @@ pub struct IntersectionCursor {
 
 // SAFETY: all fields are inline integer-only records and fixed arrays. No owned
 // dynamic allocation or borrow exists, and no native enum is persisted.
-unsafe impl NyxusData for IntersectionCursor {}
+unsafe impl NyxusData for IntersectionCursor {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl IntersectionCursor {
     pub const CONTRACT: [u8; 32] = GRAPH_ALGORITHMS_POLICY;
@@ -543,6 +552,7 @@ impl IntersectionCursor {
     ) -> Result<IntersectionProgress> {
         validate_graph(graph, self.identity, self.revision, self.vertices)?;
         storage.validate(self.identity)?;
+        let mut adjacency = Adjacency::new(graph, storage, workspace);
         let mut work = 0;
         let mut batches = 0;
         let mut edges_loaded = 0;
@@ -577,8 +587,7 @@ impl IntersectionCursor {
                     &mut self.right
                 };
                 work += 1;
-                let page = graph.neighbors_into(
-                    storage,
+                let page = adjacency.neighbors_into(
                     stream.vertex,
                     if self.incoming {
                         Direction::Incoming
@@ -588,7 +597,6 @@ impl IntersectionCursor {
                     self.relation_set.then_some(self.relation),
                     stream.after_set.then_some(stream.after),
                     &mut stream.batch[..take],
-                    workspace,
                 )?;
                 if page.written > take || (page.written == 0 && page.has_more) {
                     return Err(Error::Corrupt("graph neighbor progress"));
@@ -604,23 +612,23 @@ impl IntersectionCursor {
                 }
                 continue;
             }
-            work += 1;
-            let left = self.left.batch[self.left.at];
-            let right = self.right.batch[self.right.at];
-            match left.key().cmp(&right.key()) {
-                core::cmp::Ordering::Less => self.left.at += 1,
-                core::cmp::Ordering::Greater => self.right.at += 1,
-                core::cmp::Ordering::Equal => {
+            let merged = merge_neighbors(
+                &self.left.batch[self.left.at..self.left.len],
+                &self.right.batch[self.right.at..self.right.len],
+                budget.max_work - work,
+                (output.len() - written).min(budget.max_results - written),
+                |left, right| {
                     output[written] = CommonNeighbor {
                         key: left.key(),
                         left_weight: left.weight,
                         right_weight: right.weight,
                     };
                     written += 1;
-                    self.left.at += 1;
-                    self.right.at += 1;
-                }
-            }
+                },
+            );
+            work += merged.work;
+            self.left.at += merged.left_consumed;
+            self.right.at += merged.right_consumed;
         };
         Ok(IntersectionProgress {
             status,
