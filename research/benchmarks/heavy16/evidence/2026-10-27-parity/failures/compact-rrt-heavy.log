@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/dev/shm/newstack-rrt-parity-20261027/compact/rrt/tools/run-heavy.py", line 157, in <module>
+    main()
+  File "/dev/shm/newstack-rrt-parity-20261027/compact/rrt/tools/run-heavy.py", line 95, in main
+    dependencies = host_dependencies(source)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/newstack-rrt-parity-20261027/compact/rrt/tools/run-heavy.py", line 70, in host_dependencies
+    installed.append({"package": relative, **dependency_inputs(package, name, requirement)})
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/newstack-rrt-parity-20261027/compact/rrt/tools/run-heavy.py", line 33, in dependency_inputs
+    assert metadata.is_file(), f"install or link pinned {name} in {package}; do not use Bun auto-install"
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: install or link pinned @dfinity/pic in /dev/shm/newstack-rrt-parity-20261027/compact/rrt/bench/chat-rsx; do not use Bun auto-install
