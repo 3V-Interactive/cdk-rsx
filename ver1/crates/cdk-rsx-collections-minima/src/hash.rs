@@ -1,4 +1,6 @@
 //! Shared pinned XXH64 for specialized collection contracts.
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("hash.rs");
+
 use crate::{FixedKey, NODE_BYTES, Workspace};
 
 const P1: u64 = 0x9e37_79b1_85eb_ca87;
@@ -25,8 +27,8 @@ fn avalanche(mut hash: u64) -> u64 {
 
 pub(crate) const XXH64_POLICY: [u8; 32] = crate::contract(
     "MinimaXxh64/v1",
-    &[include_str!("hash.rs")],
-    &[crate::MINIMA_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY],
 );
 
 /// Hash the exact canonical fixed encoding using the caller's workspace.

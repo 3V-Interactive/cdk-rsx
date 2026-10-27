@@ -5,6 +5,8 @@
 //! directions. Bulk construction costs O(V + E log E), including reverse sort.
 //! Sorted construction avoids the outgoing sort, but still sorts the reverse.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("csr.rs", "mod.rs");
+
 use super::{Direction, EdgeKey, GraphEdge, GraphRead, NeighborPage, VertexId};
 use crate::{Collection, CollectionId, Error, Fixed, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -40,7 +42,9 @@ pub struct FrozenGraph {
 
 // SAFETY: Collection is the only owning field; the rest is inline configuration.
 // No Global vector, workspace, node view or provider is retained.
-unsafe impl NyxusData for FrozenGraph {}
+unsafe impl NyxusData for FrozenGraph {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl FrozenGraph {
     pub const CONTRACT: [u8; 32] = crate::contract(
@@ -51,8 +55,9 @@ impl FrozenGraph {
             "outgoing CSR; optional exact reverse CSC; empty offsets implicit",
         ],
         &[
+            cdk_rsx_graph::GRAPH_POLICY,
             crate::MINIMA_POLICY,
-            crate::COLLECTIONS_POLICY,
+            SOURCE_POLICY,
             GraphEdge::CONTRACT,
         ],
     );

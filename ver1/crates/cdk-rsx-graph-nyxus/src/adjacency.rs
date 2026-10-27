@@ -30,7 +30,9 @@ pub(super) enum Adjacency {
 pub(super) struct BlockedBox(std::boxed::Box<Blocked, Nyxus>);
 // SAFETY: the only pointee is Blocked, every allocation uses Nyxus, and no
 // borrowed, Global, function, module or external provider pointer is retained.
-unsafe impl NyxusData for BlockedBox {}
+unsafe impl NyxusData for BlockedBox {
+    const __NYXUS_POLICY: [u8; 32] = super::GRAPH_POLICY;
+}
 
 #[repr(C)]
 #[derive(NyxusData)]

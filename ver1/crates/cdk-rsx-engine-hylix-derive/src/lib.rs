@@ -205,6 +205,7 @@ fn ownership_arm(path: Tokens, fields: &Fields, retaining: bool) -> Tokens {
 }
 
 fn expand(input: DeriveInput, ownership: bool) -> syn::Result<Tokens> {
+    let declaration = quote!(#input);
     let name = &input.ident;
     let generics = bounds(input.generics.clone(), &input.data, ownership)?;
     let (implementation, types, predicates) = generics.split_for_impl();
@@ -332,6 +333,7 @@ fn expand(input: DeriveInput, ownership: bool) -> syn::Result<Tokens> {
     let projections = field_projections(&input, &generics);
     Ok(quote! {
         impl #implementation ::cdk_rsx_engine_hylix::Codec for #name #types #predicates {
+            const __CODEC_POLICY: [u8; 32] = ::cdk_rsx_engine_hylix::declaration_policy!(#declaration);
             const SIZE: usize = #size;
             fn encode(&self, out: &mut [u8]) {
                 assert_eq!(out.len(), <Self as ::cdk_rsx_engine_hylix::Codec>::SIZE);

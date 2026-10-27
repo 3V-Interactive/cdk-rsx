@@ -64,8 +64,18 @@ depth beneath the root.
 Persistent fields must use admitted engine carriers; ordinary Global-owned
 `std::String`, `Vec`, `Box` and `Rc` remain transient. See
 [collections](collections.md) for supported carriers and explicit conversion.
+The compiled catalog collects native carriers' required interpretation recipes.
+Hylix records separately collect the codecs of their encoded payloads, including
+logical key/value types hidden behind stable descriptors. An unused `Codec`
+implementation on native data adds no codec policy. Minima carriers include
+their concrete encoded contracts in their own recipes. Derived
+`NyxusData` and `Codec` proofs capture the selected declaration; they preserve
+recursive records without recursively evaluating child policy constants.
 Declare extra codec, comparator, drop and configuration inputs through `sources`
-and `dependencies`; see [upgrade contracts](upgrades.md#contract-admission).
+and `dependencies`. Saved Wire bytes require the exact frozen Wire/schema
+contract on their owner; a generic byte carrier cannot infer it. Manual opaque
+infrastructure proofs must supply complete own/helper interpretation policies.
+See [upgrade contracts](upgrades.md#contract-admission).
 
 ## Bind services once, borrow access per call
 

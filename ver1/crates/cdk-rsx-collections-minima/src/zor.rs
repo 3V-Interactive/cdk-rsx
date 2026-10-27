@@ -29,6 +29,8 @@
 //! fingerprint-model estimates, not adversarial guarantees. Original keys are
 //! not retained. A positive answer requires an authoritative exact lookup.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("zor.rs");
+
 use crate::hash::{XXH64_POLICY, hash_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::{Nyxus, NyxusData};
@@ -43,8 +45,8 @@ const _: () = assert!(NODE_BYTES.is_multiple_of(8));
 
 pub const ZOR_POLICY: [u8; 32] = crate::contract(
     "MinimaZOR/arity5/xxh64/splitmix-addresses/u16-main/u64-sorted-aux/min-degree-first/v1",
-    &[include_str!("zor.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 #[derive(Clone, Copy, Debug)]
@@ -156,7 +158,9 @@ pub struct FrozenZor<K: FixedKey> {
 }
 // SAFETY: Collection and Nyxus auxiliary directory own complete retained
 // backing. Remaining fields are inline scalars and a zero-size marker.
-unsafe impl<K: FixedKey> NyxusData for FrozenZor<K> {}
+unsafe impl<K: FixedKey> NyxusData for FrozenZor<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 impl<K: FixedKey> FrozenZor<K> {
     pub const CONTRACT: [u8; 32] = crate::contract(
         "MinimaFrozenZor/FixedKey/v1",

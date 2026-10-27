@@ -27,6 +27,7 @@ pub fn catalog_digest(
     hash.update((physical.len() as u64).to_le_bytes());
     for layout in physical {
         hash.update(layout.digest());
+        hash.update(layout.interpretation_digest());
     }
     hash.update((semantic.len() as u64).to_le_bytes());
     for contract in semantic {

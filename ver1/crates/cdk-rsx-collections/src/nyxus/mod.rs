@@ -4,5 +4,5 @@ mod collections;
 mod shared;
 mod string;
 pub use collections::{Box, Map, Queue, Rc, Set, Vec, Weak};
-pub use shared::{SHARED_ALLOCATION_RECIPE_SOURCE, SharedSlice, SharedString};
+pub use shared::{SharedSlice, SharedString};
 pub use string::{FromUtf8Error, String};

@@ -20,6 +20,8 @@
 //! a local journal. All workspace loans are synchronous and must end before
 //! `await`.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("cuckoo_filter.rs");
+
 use crate::hash::{XXH64_POLICY, hash_key, xxh64_u16};
 use crate::{Collection, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -40,8 +42,8 @@ const _: () = assert!(VISITED_SLOTS.is_power_of_two());
 /// Complete bucket, fingerprint, seeded hash and relocation interpretation.
 pub const CUCKOO_FILTER_POLICY: [u8; 32] = crate::contract(
     "MinimaCuckooFourU16Xxh64/v1",
-    &[include_str!("cuckoo_filter.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 /// A failed bounded search preserves the complete filter unchanged.
@@ -65,7 +67,9 @@ pub struct CuckooFilter<K: FixedKey> {
 // SAFETY: Collection owns only admitted retained authority and block handles.
 // Remaining fields are inline scalars and a zero-sized marker, never a K,
 // transient allocation, workspace or callback. CONTRACT pins interpretation.
-unsafe impl<K: FixedKey> NyxusData for CuckooFilter<K> {}
+unsafe impl<K: FixedKey> NyxusData for CuckooFilter<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 #[derive(Clone, Copy)]
 struct Probe {

@@ -14,6 +14,8 @@
 //! access four register bytes. Estimation scans active register spans, with 65 small
 //! coefficient counters on the stack. See `exaloglog_provenance.md`.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("exaloglog.rs");
+
 use crate::hash::{XXH64_POLICY, hash_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -79,7 +81,9 @@ pub struct ExaLogLog<K: FixedKey, const P: u8 = 10> {
 }
 // SAFETY: Collection is retained authority and owned blocks; other fields are
 // inline/non-owning. There is no retained provider, buffer or ordinary Vec.
-unsafe impl<K: FixedKey, const P: u8> NyxusData for ExaLogLog<K, P> {}
+unsafe impl<K: FixedKey, const P: u8> NyxusData for ExaLogLog<K, P> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey, const P: u8> ExaLogLog<K, P> {
     pub const REGISTER_COUNT: usize = {
@@ -91,11 +95,9 @@ impl<K: FixedKey, const P: u8> ExaLogLog<K, P> {
     pub const MAX_UPDATE: u32 = (65 - P as u32 - T as u32) << T;
     pub const CONTRACT: [u8; 32] = crate::contract(
         "MinimaExaLogLog/t2d24/Dense/MaximumLikelihood/v1",
+        &["LE-u32/t2/d24/XXH64/low2-update,nextP-index,high-NLZ/zero-sentinel"],
         &[
-            include_str!("exaloglog.rs"),
-            "LE-u32/t2/d24/XXH64/low2-update,nextP-index,high-NLZ/zero-sentinel",
-        ],
-        &[
+            SOURCE_POLICY,
             K::CONTRACT,
             XXH64_POLICY,
             crate::MINIMA_POLICY,

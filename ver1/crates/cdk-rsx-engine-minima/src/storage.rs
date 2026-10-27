@@ -23,7 +23,9 @@ pub struct CollectionId {
     generation: u64,
 }
 // SAFETY: inline identity, no owned backing or mutable capability.
-unsafe impl NyxusData for CollectionId {}
+unsafe impl NyxusData for CollectionId {
+    const __NYXUS_POLICY: [u8; 32] = <Self as Fixed>::CONTRACT;
+}
 impl Fixed for CollectionId {
     const WIDTH: usize = 24;
     const CONTRACT: [u8; 32] = width_contract("minima-collection-identity-le-v1", 24, &[]);
@@ -101,7 +103,9 @@ pub struct Root {
 }
 // SAFETY: Root owns only Nyxus Rc/Vec metadata. Interior mutation is private
 // allocator bookkeeping, not application data access. No loans are persisted.
-unsafe impl NyxusData for Root {}
+unsafe impl NyxusData for Root {
+    const __NYXUS_POLICY: [u8; 32] = crate::MINIMA_POLICY;
+}
 impl core::fmt::Debug for Root {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("Root")
@@ -511,7 +515,9 @@ pub struct Collection {
 // SAFETY: complete reachability is one retained Root and a private PageDirectory.
 // Collection uniquely owns each private physical Page until explicit release;
 // root/owner identity is shared by this complete directory. No payload T.
-unsafe impl NyxusData for Collection {}
+unsafe impl NyxusData for Collection {
+    const __NYXUS_POLICY: [u8; 32] = crate::MINIMA_POLICY;
+}
 impl Collection {
     pub fn new(storage: &mut dyn Storage) -> Result<Self> {
         let root = storage.root();

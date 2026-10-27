@@ -20,4 +20,5 @@ pub use workspace::{NodeBuffer, Workspace};
 pub const NODE_BYTES: usize = 4096;
 pub const BLOCK_BYTES: u64 = 65_536;
 pub const NODES_PER_BLOCK: u64 = BLOCK_BYTES / NODE_BYTES as u64;
-include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
+pub const MINIMA_POLICY: [u8; 32] =
+    cdk_rsx_source_policy::source_policy!("lib.rs", "fixed.rs", "storage.rs", "workspace.rs");

@@ -25,6 +25,7 @@ impl Block {
     }
 }
 impl Codec for Block {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("arena.rs");
     const SIZE: usize = 16;
     fn encode(&self, out: &mut [u8]) {
         self.offset.encode(&mut out[..8]);

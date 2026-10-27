@@ -12,6 +12,7 @@ thread_local! {
 }
 struct Cold([u8; 1024]);
 impl Codec for Cold {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = 1024;
     fn encode(&self, out: &mut [u8]) {
         out.copy_from_slice(&self.0);

@@ -1,7 +1,5 @@
 //! Specialized fixed-width collections over Minima's block authority.
 pub use cdk_rsx_engine_minima::*;
-/// Exact compile-time package and policy-implementation source closure.
-pub const COLLECTIONS_POLICY: [u8; 32] = cdk_rsx_source_policy::package_source_policy!();
 
 pub mod bitmap_set;
 pub mod frozen_hash;

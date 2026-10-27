@@ -246,7 +246,8 @@ rollback; verify those lifecycle boundaries separately.
 
 A preserved pointer is useful only if the new executable can interpret its
 complete representation. The compiled root catalog combines actual target
-layouts, module source contracts and engine, Store, Collections and Wire policies.
+layouts, module source contracts, engine/Store policies and the interpretation
+contracts of the actual admitted carriers.
 It includes private native nodes, allocation headers and owning child types.
 
 The owning type closure is compiled from certified Children, ChildSlot and
@@ -260,10 +261,18 @@ drop implementation or serializer can invalidate saved state without changing
 its width. Owners declare relevant sources and dependencies explicitly.
 The generator cannot prove an arbitrary application's dependency closure.
 
-Generated SDK roots include the core Collections and Wire policies. Libraries
-that retain interpreted Wire bytes also pin the codec contract in their owner
-memory. Consumer DTOs, custom serializers and peer schemas remain explicit
-contracts; a core codec policy cannot discover all of them.
+Carrier proofs supply their own interpretation recipe. The compiler follows
+native and logical codec types, including payloads erased from an offset-backed
+descriptor, and freezes the selected policy metadata beside the physical
+certificate. Root admission folds that metadata; ordinary data binding retains
+its physical check without another policy traversal. Roots no longer add an
+entire Collections package policy. Shared implementation recipes remain shared
+dependencies; test-only items are excluded from production-source recipes.
+
+Libraries retaining interpreted Wire bytes pin the codec contract in their own
+memory. Consumer DTOs, custom serializers, key ordering and drop behavior remain
+explicit owner contracts; type reflection cannot discover arbitrary business
+dependencies. There is no runtime schema registry or instance scan.
 
 Wire encodes communication separately from native or stable memory layouts.
 Ordinary public and peer application interfaces use bounded Wire; fixed external

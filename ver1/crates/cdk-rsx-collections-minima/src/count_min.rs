@@ -17,6 +17,8 @@
 //! Commit failures trap, relying on IC rollback; staged values are planned new
 //! counters, never an undo journal. Native callers must discard an aborted image.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("count_min.rs");
+
 use crate::hash::{XXH64_POLICY, Xxh64Word, hash_encoded_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -126,15 +128,23 @@ pub struct CountMinSketch<K: FixedKey> {
 // SAFETY: only the move-only retained Collection and inline immutable seed are
 // owned. No decoded K, provider, workspace, transient scratch or code pointer
 // is retained. CONTRACT pins canonical key bytes and all counter/hash semantics.
-unsafe impl<K: FixedKey> NyxusData for CountMinSketch<K> {}
+unsafe impl<K: FixedKey> NyxusData for CountMinSketch<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey> CountMinSketch<K> {
-    /// Declare this together with COLLECTIONS_POLICY in the owning memory's
-    /// admission dependencies. The per-descriptor seed is retained unchanged.
+    /// This contract includes the collection implementation and logical key
+    /// interpretation; retained admission carries it automatically. The
+    /// per-descriptor seed is retained unchanged.
     pub const CONTRACT: [u8; 32] = crate::contract(
         "MinimaCountMin/4x2048/u64-le/positive/v1",
-        &[include_str!("count_min.rs")],
-        &[K::CONTRACT, XXH64_POLICY],
+        &[],
+        &[
+            SOURCE_POLICY,
+            crate::MINIMA_POLICY,
+            K::CONTRACT,
+            XXH64_POLICY,
+        ],
     );
 
     pub fn new(storage: &mut dyn Storage, seed: u64) -> Result<Self> {

@@ -13,9 +13,10 @@ python3 /path/to/cdk-rsx/ver1/tools/build-app.py \
 The builder requires an existing `Cargo.lock` and cached dependencies for the
 application and SDK. Prepare those before the locked offline build.
 
-The canister library has `crate-type = ["cdylib", "rlib"]` and exposes
-`root::wire_interface()` through the SDK root declaration. SDK crates are local
-path dependencies, for example:
+The canister library has `crate-type = ["cdylib", "rlib"]`. Its SDK root declaration
+exports one native descriptor symbol for the builder and a callable
+`wire_interface()` in the enclosing application module. That module may have any
+name or visibility. SDK crates are local path dependencies, for example:
 
 ```toml
 [lib]

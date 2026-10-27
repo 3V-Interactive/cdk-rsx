@@ -85,7 +85,9 @@ impl String {
 }
 // SAFETY: the only owned allocation is its Nyxus byte vector. Safe APIs
 // preserve the valid UTF-8 representation; no code/static/transient pointer exists.
-unsafe impl NyxusData for String {}
+unsafe impl NyxusData for String {
+    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("string.rs");
+}
 impl core::hash::Hash for String {
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
         self.as_str().hash(state);

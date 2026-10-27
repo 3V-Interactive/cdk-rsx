@@ -6,6 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }
 cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
@@ -13,6 +14,3 @@ cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
 [dev-dependencies]
 cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
 cdk-rsx-store = { path = "../cdk-rsx-store" }
-
-[build-dependencies]
-sha2 = "0.10"

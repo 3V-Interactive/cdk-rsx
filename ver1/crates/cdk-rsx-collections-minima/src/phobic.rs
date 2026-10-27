@@ -27,6 +27,8 @@
 //! Whole-block minima, retained metadata and workspace must be counted when
 //! comparing this representation to the paper's succinct implementation.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("phobic.rs");
+
 use crate::hash::{XXH64_POLICY, Xxh64Word, xxh64};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::{Nyxus, NyxusData};
@@ -41,8 +43,8 @@ const PLACEMENT_DOMAIN: u64 = 0xd140_9e57_8e16_aa4b;
 /// Include this policy and the concrete key contract in owning admission.
 pub const PHOBIC_POLICY: [u8; 32] = crate::contract(
     "MinimaPHOBIC/P256-lambda4-epsilon0.05/Q32-beta2048/interleaved-Compact/v1",
-    &[include_str!("phobic.rs")],
-    &[crate::MINIMA_POLICY, XXH64_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY, XXH64_POLICY],
 );
 
 #[derive(Clone, Copy, Debug)]
@@ -148,7 +150,9 @@ pub struct FrozenPhobic<K: FixedKey> {
 }
 // SAFETY: Collection and the Nyxus prefix Vec contain the complete ownership.
 // Columns and other fields are inline data; no K/provider/loan is persisted.
-unsafe impl<K: FixedKey> NyxusData for FrozenPhobic<K> {}
+unsafe impl<K: FixedKey> NyxusData for FrozenPhobic<K> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<K: FixedKey> FrozenPhobic<K> {
     pub const CONTRACT: [u8; 32] = crate::contract(

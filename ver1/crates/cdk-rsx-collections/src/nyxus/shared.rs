@@ -2,7 +2,7 @@
 //!
 //! The real sized header is reflected with its `[T; 0]` element contract. The
 //! checked dynamic tail, initialization, counts and destruction below are a
-//! separate source-qualified recipe; a catalog must include RECIPE_SOURCE.
+//! separate source-qualified recipe carried by the native-data proof.
 use super::{Nyxus, NyxusData};
 use core::{
     alloc::Layout,
@@ -16,9 +16,6 @@ use core::{
 };
 use serde::{Serialize, Serializer};
 use std::alloc::{Allocator, handle_alloc_error};
-
-#[doc(hidden)]
-pub const SHARED_ALLOCATION_RECIPE_SOURCE: &str = include_str!("shared.rs");
 
 /// This is the actual allocation header, not a mirror of a private std type.
 /// The zero-length tail fixes its real element offset/alignment and makes the
@@ -225,7 +222,9 @@ impl<T: NyxusData> Drop for SharedSlice<T> {
 // SAFETY: the only pointer owns the actual Nyxus Header<T> plus its checked
 // immutable T tail. Count mutation is private allocation metadata, with no code,
 // transient references, public interior mutability or hidden module ownership.
-unsafe impl<T: NyxusData> NyxusData for SharedSlice<T> {}
+unsafe impl<T: NyxusData> NyxusData for SharedSlice<T> {
+    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("shared.rs");
+}
 impl<T: NyxusData> Deref for SharedSlice<T> {
     type Target = [T];
     fn deref(&self) -> &[T] {
@@ -295,7 +294,9 @@ impl SharedString {
     }
 }
 // SAFETY: owns only its immutable Nyxus byte carrier with valid UTF-8.
-unsafe impl NyxusData for SharedString {}
+unsafe impl NyxusData for SharedString {
+    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("shared.rs");
+}
 impl Hash for SharedString {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.as_str().hash(state)

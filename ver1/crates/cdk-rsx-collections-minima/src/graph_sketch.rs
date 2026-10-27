@@ -28,6 +28,8 @@
 //! that the cut is empty. Seeded XXH64 is noncryptographic; no malicious-input
 //! probability guarantee is claimed. See `graph_sketch_provenance.md`.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("graph_sketch.rs");
+
 use crate::hash::{XXH64_POLICY, Xxh64Word};
 use crate::{Collection, Error, Fixed, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -61,12 +63,8 @@ const _: () = {
 
 pub const GRAPH_SKETCH_POLICY: [u8; 32] = crate::contract(
     "MinimaExternalVertexCutset/gf2/4x32/u32-pairs/v1",
-    &[include_str!("graph_sketch.rs")],
-    &[
-        crate::MINIMA_POLICY,
-        crate::COLLECTIONS_POLICY,
-        XXH64_POLICY,
-    ],
+    &[],
+    &[crate::MINIMA_POLICY, SOURCE_POLICY, XXH64_POLICY],
 );
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -174,7 +172,9 @@ pub struct ExternalGraphSketch {
 }
 // SAFETY: two retained Collection owners plus complete inline interpretation
 // and bounded buffer progress. No transient or externally owned storage.
-unsafe impl NyxusData for ExternalGraphSketch {}
+unsafe impl NyxusData for ExternalGraphSketch {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl ExternalGraphSketch {
     pub const CONTRACT: [u8; 32] = GRAPH_SKETCH_POLICY;

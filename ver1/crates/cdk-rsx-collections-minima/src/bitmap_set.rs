@@ -12,6 +12,8 @@
 //! a replacement for a set of arbitrary sparse `u64` keys. All stable access
 //! borrows the caller's reusable workspace; no cache or scratch is retained.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("bitmap_set.rs");
+
 use crate::{Collection, Error, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
 
@@ -21,8 +23,8 @@ pub const BITS_PER_NODE: u64 = NODE_BYTES as u64 * 8;
 /// Fixed layout and interpretation input for an owning memory contract.
 pub const BITMAP_SET_POLICY: [u8; 32] = crate::contract(
     "MinimaBitmapSet/v1",
-    &[include_str!("bitmap_set.rs")],
-    &[crate::MINIMA_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY],
 );
 
 /// A move-only exact set for IDs in `0..id_bound`.
@@ -36,7 +38,9 @@ pub struct BitmapSet {
 // SAFETY: Collection owns only its admitted retained directory/authority. The
 // remaining fields are inline integers; no decoded/transient data is retained.
 // BITMAP_SET_POLICY pins this descriptor's fixed encoding and interpretation.
-unsafe impl NyxusData for BitmapSet {}
+unsafe impl NyxusData for BitmapSet {
+    const __NYXUS_POLICY: [u8; 32] = BITMAP_SET_POLICY;
+}
 
 /// A bounded range result. Resume with `next..end` when `next` is present.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

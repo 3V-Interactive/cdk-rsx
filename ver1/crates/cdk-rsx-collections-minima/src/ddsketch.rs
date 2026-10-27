@@ -6,6 +6,8 @@
 //! observations reject; bins never collapse, so every admitted quantile keeps
 //! the configured relative accuracy (subject to floating-point rounding).
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("ddsketch.rs");
+
 use crate::{Collection, CollectionId, Error, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
 
@@ -37,7 +39,9 @@ pub struct DDSketch<const BINS: usize = 2048> {
 }
 
 // SAFETY: an owning retained Collection and inline numeric control only.
-unsafe impl<const BINS: usize> NyxusData for DDSketch<BINS> {}
+unsafe impl<const BINS: usize> NyxusData for DDSketch<BINS> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<const BINS: usize> DDSketch<BINS> {
     pub const CONTRACT: [u8; 32] = crate::contract(
@@ -45,7 +49,7 @@ impl<const BINS: usize> DDSketch<BINS> {
         &[],
         &[
             crate::MINIMA_POLICY,
-            crate::COLLECTIONS_POLICY,
+            SOURCE_POLICY,
             crate::width_contract("ddsketch-maximum-bins", BINS, &[]),
         ],
     );

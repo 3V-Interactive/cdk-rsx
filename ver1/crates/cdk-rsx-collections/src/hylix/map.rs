@@ -906,6 +906,8 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
 }
 
 impl<K: HylixValue, V: HylixValue> Codec for Map<K, V> {
+    const __CODEC_POLICY: [u8; 32] =
+        cdk_rsx_source_policy::source_policy!("mod.rs", "map.rs", "map_build.rs");
     const SIZE: usize = Block::SIZE + u64::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.root.encode(&mut out[..Block::SIZE]);
@@ -1130,6 +1132,8 @@ impl<T: Key<T>> Set<T> {
     }
 }
 impl<T: HylixValue> Codec for Set<T> {
+    const __CODEC_POLICY: [u8; 32] =
+        cdk_rsx_source_policy::source_policy!("mod.rs", "map.rs", "map_build.rs");
     const SIZE: usize = Map::<T, ()>::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.values.encode(out);

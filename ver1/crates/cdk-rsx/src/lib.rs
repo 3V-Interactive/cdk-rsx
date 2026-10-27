@@ -28,12 +28,6 @@ pub use ic_principal::Principal;
 pub use memory::*;
 pub use serde;
 
-/// Compiled defaults used by generated application roots.
-#[doc(hidden)]
-pub mod __private {
-    pub use cdk_rsx_collections::COLLECTIONS_POLICY;
-}
-
 #[doc(inline)]
 pub use api::trap;
 
@@ -76,17 +70,34 @@ macro_rules! eprintln {
 
 /// Generated lifecycle for a typed persistent root. Ordinary applications use
 /// `#[cdk_rsx::root(...)]` on their root memory module.
+/// Constructor limits are checked while compiling both native and Wasm builds.
+///
+/// ```compile_fail
+/// # fn install(_: ()) -> Result<(), ()> { Ok(()) }
+/// # fn ready() -> Result<(), ()> { Ok(()) }
+/// #[cdk_rsx::root(
+///     init = install, restore = ready, check = ready, shutdown = ready,
+///     arguments = (),
+///     request_limits = cdk_rsx::wire::Limits {
+///         bytes: 0, ..cdk_rsx::wire::DEFAULT_LIMITS
+///     }
+/// )]
+/// pub mod memory {}
+/// ```
 #[doc(hidden)]
 #[macro_export]
 macro_rules! static_canister {
-    (init = $init:path, restore = $restore:path, check = $check:path, shutdown = $shutdown:path, arguments = $args:ty) => {
+    (init = $init:path, restore = $restore:path, check = $check:path, shutdown = $shutdown:path, arguments = $args:ty, request_limits = $request_limits:expr) => {
+        const __CDK_RSX_INIT_LIMITS: $crate::wire::Limits =
+            $crate::wire::assert_limits($request_limits);
+
         #[doc(hidden)]
         #[cfg(target_family = "wasm")]
         #[unsafe(export_name = "canister_init")]
         pub extern "C" fn __cdk_rsx_init() {
             $crate::transient::mark_running();
             $crate::futures::internals::in_executor_context(|| {
-                let args: $args = $crate::argument();
+                let args: $args = $crate::argument_with_limits(__CDK_RSX_INIT_LIMITS);
                 $init(args).unwrap_or_else(|error| {
                     $crate::trap(format!("root initialization: {error:?}"))
                 });
@@ -112,14 +123,19 @@ macro_rules! static_canister {
             });
         }
         #[cfg(not(target_family = "wasm"))]
-        pub fn wire_interface() -> ::std::result::Result<String, String> {
-            $crate::interface::export::<$args>(concat!(
-                env!("CARGO_PKG_NAME"),
-                "@",
-                env!("CARGO_PKG_VERSION"),
-                ":",
-                env!("CARGO_MANIFEST_DIR")
-            ))
+        #[unsafe(export_name = "__cdk_rsx_wire_interface")]
+        pub fn wire_interface()
+        -> ::std::result::Result<::std::string::String, ::std::string::String> {
+            $crate::interface::export::<$args>(
+                concat!(
+                    env!("CARGO_PKG_NAME"),
+                    "@",
+                    env!("CARGO_PKG_VERSION"),
+                    ":",
+                    env!("CARGO_MANIFEST_DIR")
+                ),
+                __CDK_RSX_INIT_LIMITS,
+            )
         }
     };
 }

@@ -42,8 +42,11 @@ sorted edge/vertex IDs returned by `neighbors` and `neighbors_into`. They own
 work limits, result bounds and transient scratch. The SDK supplies no native
 persisted traversal cursor.
 
-The native interface is independent of the current Minima `GraphRead` trait,
-which requires stable providers and workspace.
+A shared `&NyxusGraph` implements
+[`cdk_rsx_graph::AdjacencyRead`](../cdk-rsx-graph/README.md) directly, without a
+provider, workspace or mutable graph loan. Minima graphs expose that logical
+interface through a borrowed adapter. Both backends can use `merge_neighbors`
+to emit exact common identities with both original weights from sorted pages.
 
 The [native oracle tests](tests/graph.rs) show graph construction, mutation and
 bounded queries. Native tests and compile-time physical gates are separate from

@@ -13,6 +13,7 @@ pub fn nyxus_data(input: TokenStream) -> TokenStream {
     }
 }
 fn derive(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
+    let declaration = quote!(#input);
     let name = input.ident;
     let fields = match input.data {
         Data::Struct(data) => data.fields.into_iter().map(|f| f.ty).collect::<Vec<_>>(),
@@ -51,6 +52,7 @@ fn derive(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
         // SAFETY: every field obligation is checked in the const body. The
         // derive introduces no hidden allocations, aliases or callbacks.
         unsafe impl #implementation ::cdk_rsx_engine_nyxus::NyxusData for #name #types #predicates {
+            const __NYXUS_POLICY: [u8; 32] = ::cdk_rsx_engine_nyxus::declaration_policy!(#declaration);
             const __NYXUS_DATA: () = {
                 fn admitted<T: ::cdk_rsx_engine_nyxus::NyxusData + ?Sized>() {}
                 #(let _ = admitted::<#fields>;)*

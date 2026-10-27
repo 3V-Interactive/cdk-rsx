@@ -22,9 +22,13 @@ does not preserve Rc sharing.
 source-owned header-and-tail allocation. They expose no mutable alias, weak
 owner or raw constructor. The actual header/element physical graph plus checked
 allocation/initialization/count/drop recipe must be certified together.
-`COLLECTIONS_POLICY: [u8;32]` hashes these exact algorithms on the build host;
-include it in every accepting closed catalog, together with Nyxus's
-`ALLOCATOR_POLICY`, module semantics and concrete physical roots.
+Each carrier's proof supplies its own production-source interpretation recipe.
+The compiled root catalog follows those dependencies together with Nyxus's
+`ALLOCATOR_POLICY`, module semantics and concrete physical roots. There is no
+package-wide Collections policy to add. Native containers sharing an
+implementation file deliberately share that recipe; Hylix code does not enter a
+Nyxus-only carrier's policy. Custom comparator and drop implementations remain
+explicit owner dependencies.
 
 Nyxus collections depend on the Nyxus engine, not Store. They have no value slots, resource-edge
 graph, codec, per-entry identity or collection sweep. Store accounts only opaque

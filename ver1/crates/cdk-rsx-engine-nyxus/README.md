@@ -27,6 +27,17 @@ trait objects and ordinary interior-mutable cells. Exact-version
 `ic_principal::Principal` 0.1.5 is an explicitly reviewed inline scalar. A
 `NyxusData` implementation is not itself a physical ABI certificate.
 
+The proof also requires a nonrecursive `__NYXUS_POLICY` for its own
+interpretation. Derives hash the selected declaration. Opaque infrastructure
+implementations supply a complete production-source/helper recipe and concrete
+encoded generic contracts where applicable. Native policies are collected from
+the compiled physical graph; recursive `Rc<Self>` does not recursively evaluate
+policy constants. An incidental `Codec` implementation is not a native policy
+dependency. Retained encoded records separately seed their codec closure.
+Custom comparator,
+Drop, serializer and saved-byte semantics remain frozen-owner inputs. Policies
+compose during root admission, independently of ordinary physical bind checks.
+
 Native allocations use pinned System page runs. Native byte-image copying does
 not serialize/rebase these raw pointers. This crate selects no all-retained
 Global allocator and introduces no allocation-mode switch.

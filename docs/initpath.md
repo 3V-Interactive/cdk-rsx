@@ -27,6 +27,11 @@ control placement.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
    See [Wire](wire.md).
 
+   Root initialization follows the same argument path with its compiled
+   `request_limits` constructor budget. The generated native descriptor carries
+   that same budget; the builder links it through the root's descriptor symbol
+   independently of the enclosing Rust module.
+
 3. Generated root access borrows the bound application and enters its actor's
    read or write frame. [Store](../ver1/crates/cdk-rsx-store/src/backend.rs)
    borrows an attached Hylix provider when present; no provider means no such

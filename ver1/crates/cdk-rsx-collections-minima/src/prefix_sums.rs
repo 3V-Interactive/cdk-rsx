@@ -10,6 +10,8 @@
 //! nonnegative sequence: a range fetches at most two nodes regardless of its
 //! width. It does not retain the original values or support point updates.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("prefix_sums.rs");
+
 use crate::{Collection, Error, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
 
@@ -19,8 +21,8 @@ const _: () = assert!(NODE_BYTES.is_multiple_of(8));
 /// Fixed layout and interpretation input for an owning memory contract.
 pub const PREFIX_SUMS_POLICY: [u8; 32] = crate::contract(
     "MinimaFrozenPrefixSumsU64/v1",
-    &[include_str!("prefix_sums.rs")],
-    &[crate::MINIMA_POLICY],
+    &[],
+    &[SOURCE_POLICY, crate::MINIMA_POLICY],
 );
 
 /// A move-only frozen exact prefix index over an input sequence of `u64`s.
@@ -34,7 +36,9 @@ pub struct FrozenPrefixSums {
 // SAFETY: Collection owns its admitted retained directory/authority; len and
 // total are inline integers. No decoded element or transient buffer survives.
 // PREFIX_SUMS_POLICY pins the fixed encoding and arithmetic interpretation.
-unsafe impl NyxusData for FrozenPrefixSums {}
+unsafe impl NyxusData for FrozenPrefixSums {
+    const __NYXUS_POLICY: [u8; 32] = PREFIX_SUMS_POLICY;
+}
 
 impl FrozenPrefixSums {
     /// Build from an immutable input. Overflow rejects before any allocation.

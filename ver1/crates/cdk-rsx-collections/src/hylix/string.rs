@@ -73,6 +73,8 @@ impl super::Key<str> for String {
     }
 }
 impl Codec for String {
+    const __CODEC_POLICY: [u8; 32] =
+        cdk_rsx_source_policy::source_policy!("mod.rs", "string.rs", "shared.rs");
     const SIZE: usize = Blob::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.bytes.encode(out);

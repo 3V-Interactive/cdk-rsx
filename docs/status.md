@@ -16,7 +16,7 @@ Use [conventions](convention.md), the [architecture](kernel.md) and the canonica
 | Privacy | Owner-private Data and keys, opaque child attachments and nonowning service bindings |
 | Access | Shared actor read/write frames, borrowed service views and guarded module access |
 | Lifetime | Accounted ChildSlot/ChildMap ownership, move-only Detached tickets and stale-binding checks |
-| Admission | Compiled physical/semantic catalogs, explicit predecessor acceptance and rejection before saved pointer access |
+| Admission | Compiled physical/semantic catalogs with carrier interpretation dependencies, explicit predecessor acceptance and rejection before saved pointer access |
 | Lifecycle | Generated root initialization, transient teardown, guarded KEEP startup and explicit owner-local conversion |
 | Application interfaces | Bounded Wire endpoints, generated interface metadata and clients; required external IC protocols retain their fixed encoding |
 | Async SDK | Calls, futures, executor and timers, with scoped access reacquired after await |

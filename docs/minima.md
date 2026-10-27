@@ -197,10 +197,12 @@ contiguous image maps to disjoint blocks under the same authority. Never
 independently acquire a second stable domain. Provider/image leases exclude
 duplicate bindings, and the normal Hylix/Nyxus implementations are unchanged.
 
-The root catalog must include `MINIMA_POLICY`, `COLLECTIONS_POLICY`, selected
-type `CONTRACT`s and non-generic collection policy constants, plus custom
-interpretation sources. Physical admission follows the retained descriptor and
-private allocator graph. Before KEEP, release transient Arena/Hylix providers
+Retained admission includes each selected carrier's required interpretation
+proof: its production implementation, relevant helpers, base engine and logical
+fixed-value contracts. Owner-specific encoding, comparator, weight and
+configuration inputs remain explicit. Physical admission follows the retained
+descriptor and private allocator graph. Before KEEP, release transient Arena/Hylix
+providers
 and borrowed workspace. Reopen the admitted saved `Root` with `Arena::open`,
 then recreate and open the same Hylix image if present. See the
 [foundation setup](../ver1/crates/cdk-rsx-engine-minima/README.md),

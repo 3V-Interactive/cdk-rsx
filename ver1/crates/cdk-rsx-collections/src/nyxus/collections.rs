@@ -1,3 +1,5 @@
+const NATIVE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("collections.rs");
+
 use super::{Nyxus, NyxusData};
 use core::{
     fmt,
@@ -71,7 +73,9 @@ macro_rules! container {
         }
         // SAFETY: the only owned carrier is the std container instantiated with
         // permanent Nyxus; every key/value satisfies the recursive contract.
-        unsafe impl<$($t: NyxusData),+> NyxusData for $name<$($t),+> {}
+        unsafe impl<$($t: NyxusData),+> NyxusData for $name<$($t),+> {
+            const __NYXUS_POLICY: [u8; 32] = NATIVE_POLICY;
+        }
     };
 }
 container!(Vec<T>, std::vec::Vec<T, Nyxus>);
@@ -346,8 +350,12 @@ impl<T: NyxusData> Default for Weak<T> {
 }
 // SAFETY: concrete typed counts/payloads all use Nyxus and admitted data;
 // the marker's associated constant prevents a trait-object/vtable payload.
-unsafe impl<T: NyxusData + ?Sized> NyxusData for Rc<T> {}
-unsafe impl<T: NyxusData + ?Sized> NyxusData for Weak<T> {}
+unsafe impl<T: NyxusData + ?Sized> NyxusData for Rc<T> {
+    const __NYXUS_POLICY: [u8; 32] = NATIVE_POLICY;
+}
+unsafe impl<T: NyxusData + ?Sized> NyxusData for Weak<T> {
+    const __NYXUS_POLICY: [u8; 32] = NATIVE_POLICY;
+}
 impl<T: NyxusData + Serialize + ?Sized> Serialize for Rc<T> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         (**self).serialize(serializer)
@@ -403,7 +411,9 @@ impl<T: NyxusData + ?Sized> DerefMut for Box<T> {
     }
 }
 // SAFETY: the exact native owning Box uses Nyxus for admitted T.
-unsafe impl<T: NyxusData + ?Sized> NyxusData for Box<T> {}
+unsafe impl<T: NyxusData + ?Sized> NyxusData for Box<T> {
+    const __NYXUS_POLICY: [u8; 32] = NATIVE_POLICY;
+}
 impl<T: NyxusData + Serialize + ?Sized> Serialize for Box<T> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         (**self).serialize(serializer)

@@ -181,7 +181,9 @@ impl<const N: usize> Fixed for FixedBytes<N> {
 // SAFETY: an exact byte array is its own canonical identity.
 unsafe impl<const N: usize> FixedKey for FixedBytes<N> {}
 // SAFETY: inline bytes own no backing storage.
-unsafe impl<const N: usize> NyxusData for FixedBytes<N> {}
+unsafe impl<const N: usize> NyxusData for FixedBytes<N> {
+    const __NYXUS_POLICY: [u8; 32] = <Self as Fixed>::CONTRACT;
+}
 
 /// Exactly N UTF-8 bytes, not N characters. No truncation, padding or length
 /// prefix. UTF-8 validity and exact width are checked at external construction.
@@ -222,7 +224,9 @@ impl<const N: usize> Fixed for FixedText<N> {
 // SAFETY: valid UTF-8 has unique bytes; byte order agrees with Rust str ordering.
 unsafe impl<const N: usize> FixedKey for FixedText<N> {}
 // SAFETY: inline validated bytes own no backing storage.
-unsafe impl<const N: usize> NyxusData for FixedText<N> {}
+unsafe impl<const N: usize> NyxusData for FixedText<N> {
+    const __NYXUS_POLICY: [u8; 32] = <Self as Fixed>::CONTRACT;
+}
 
 impl<T: Fixed, const N: usize> Fixed for [T; N] {
     const WIDTH: usize = match T::WIDTH.checked_mul(N) {

@@ -246,6 +246,7 @@ fn scoped_dense_decode_allocates_each_destination_once_without_copying_node_byte
 
 struct Observed(u64);
 impl Codec for Observed {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = u64::SIZE;
     fn encode(&self, out: &mut [u8]) {
         ENCODES.set(ENCODES.get() + 1);
@@ -458,6 +459,7 @@ fn structural_insertion_moves_values_without_decoding_encoding_or_sharing_them()
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Padded(u64);
 impl Codec for Padded {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = 16;
     fn encode(&self, out: &mut [u8]) {
         self.0.encode(&mut out[..8]);
@@ -506,6 +508,7 @@ fn inserted_key_and_value_spans_keep_zero_initialized_codec_padding() {
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct WideKey<const N: usize>(u64);
 impl<const N: usize> Codec for WideKey<N> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = N;
     fn encode(&self, out: &mut [u8]) {
         self.0.encode(&mut out[..8]);
@@ -531,6 +534,7 @@ impl<const N: usize> Key<u64> for WideKey<N> {
 
 struct WideValue<const N: usize>(Observed);
 impl<const N: usize> Codec for WideValue<N> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = N;
     fn encode(&self, out: &mut [u8]) {
         self.0.encode(&mut out[..8]);
@@ -851,6 +855,7 @@ fn replacement_in_a_full_leaf_allocates_no_workspace_and_writes_only_its_value()
 thread_local! { static COMPARISONS: Cell<usize> = const { Cell::new(0) }; }
 struct Compared(u64);
 impl Codec for Compared {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = u64::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.0.encode(out);
@@ -1039,6 +1044,7 @@ fn insertion_searches_each_node_once_and_releases_all_provider_loans() {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Width<const N: usize>(u64);
 impl<const N: usize> Codec for Width<N> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
     const SIZE: usize = N;
     fn encode(&self, out: &mut [u8]) {
         self.0.encode(&mut out[..8]);

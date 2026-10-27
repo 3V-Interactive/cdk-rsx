@@ -6,6 +6,8 @@
 //! Unlike a PMA it never redistributes the whole graph after a point mutation.
 //! See the dated experiment notes for the paper and the rejected global design.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("pma.rs", "mod.rs");
+
 use super::{Direction, EdgeKey, GraphEdge, GraphMut, GraphRead, NeighborPage, VertexId};
 use crate::{Collection, CollectionId, Error, NODE_BYTES, NodeBuffer, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -37,7 +39,9 @@ pub struct PackedGraph {
 
 // SAFETY: Collection is the sole owning carrier. All other fields are scalars
 // or fixed scalar arrays; there is no retained workspace or decoded edge cache.
-unsafe impl NyxusData for PackedGraph {}
+unsafe impl NyxusData for PackedGraph {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 struct Key {
@@ -153,8 +157,9 @@ impl PackedGraph {
             "sorted bulk construction starts revision zero; balanced leaves at most126 records; caller reverse permutation",
         ],
         &[
+            cdk_rsx_graph::GRAPH_POLICY,
             crate::MINIMA_POLICY,
-            crate::COLLECTIONS_POLICY,
+            SOURCE_POLICY,
             <GraphEdge as crate::Fixed>::CONTRACT,
         ],
     );

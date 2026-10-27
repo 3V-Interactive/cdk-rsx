@@ -103,6 +103,7 @@ impl RootedCatalog {
         hash.update((kernel.len() as u64).to_le_bytes());
         for layout in kernel {
             hash.update(layout.digest());
+            hash.update(layout.interpretation_digest());
         }
         hash.update((self.nodes.len() as u64).to_le_bytes());
         for node in self.nodes {
@@ -111,6 +112,7 @@ impl RootedCatalog {
                 node.metadata,
             );
             hash.update(certificate.physical().digest());
+            hash.update(certificate.physical().interpretation_digest());
             hash.update(certificate.semantic());
             match certificate.hylix_size() {
                 None => hash.update([0]),

@@ -9,9 +9,7 @@ rust-version.workspace = true
 working-set-profile = []
 
 [dependencies]
+cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
 cdk-rsx-platform = { path = "../cdk-rsx-platform" }
 ic_principal = "=0.1.5"
 cdk-rsx-engine-hylix-derive = { path = "../cdk-rsx-engine-hylix-derive" }
-
-[build-dependencies]
-sha2 = "0.10"

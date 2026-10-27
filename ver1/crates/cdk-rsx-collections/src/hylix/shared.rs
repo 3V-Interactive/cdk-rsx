@@ -205,6 +205,7 @@ impl<T: HylixValue> Cell<T> {
     }
 }
 impl<T: HylixValue> Codec for Cell<T> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("mod.rs", "shared.rs");
     const SIZE: usize = Block::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.block.encode(out);
@@ -351,6 +352,7 @@ impl<T: HylixValue> Shared<T> {
     }
 }
 impl<T: HylixValue> Codec for Shared<T> {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("mod.rs", "shared.rs");
     const SIZE: usize = Block::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.block.encode(out);
@@ -446,6 +448,7 @@ impl Default for Blob {
     }
 }
 impl Codec for Blob {
+    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("mod.rs", "shared.rs");
     const SIZE: usize = Block::SIZE + u64::SIZE;
     fn encode(&self, out: &mut [u8]) {
         self.block.encode(&mut out[..16]);

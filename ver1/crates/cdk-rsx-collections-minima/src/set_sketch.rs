@@ -18,6 +18,8 @@
 //! Independently implemented from <https://arxiv.org/abs/2101.00314v3>.
 //! See `set_sketch_provenance.md`; no research-only reference code is included.
 
+const SOURCE_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("set_sketch.rs");
+
 use crate::hash::{XXH64_POLICY, Xxh64Pair, Xxh64Word, hash_key};
 use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
 use cdk_rsx_engine_nyxus::NyxusData;
@@ -101,6 +103,7 @@ pub struct SetSketch<
 unsafe impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> NyxusData
     for SetSketch<K, M, B, Q>
 {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
 }
 
 impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B, Q> {
@@ -117,11 +120,9 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
     pub const PAGE_COUNT: usize = Self::PAYLOAD_BYTES.div_ceil(NODE_BYTES);
     pub const CONTRACT: [u8; 32] = crate::contract(
         "MinimaSetSketch/IndependentExponential/CorrectedCardinality/JointML/v1",
+        &["LE-u16/register-max/rate20/xxh64(key);xxh64(LE-keyhash,LE-register)/52-midpoint"],
         &[
-            include_str!("set_sketch.rs"),
-            "LE-u16/register-max/rate20/xxh64(key);xxh64(LE-keyhash,LE-register)/52-midpoint",
-        ],
-        &[
+            SOURCE_POLICY,
             K::CONTRACT,
             XXH64_POLICY,
             crate::width_contract("set-sketch-registers", Self::REGISTER_COUNT, &[]),

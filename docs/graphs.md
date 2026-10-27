@@ -59,8 +59,8 @@ directory metadata and retained high-water space still matter. See
 
 `NyxusGraph` directly owns native retained buffers, including its vertex
 directories. It takes no stable provider or workspace and has no Minima
-collection identity. The two crates define separate edge types and APIs;
-matching logical fields do not make their values or cursors interchangeable.
+collection identity. Both backends implement the borrowed logical interface
+below while keeping their persisted edge/key types and cursor contracts local.
 
 ## Minima calls
 
@@ -136,6 +136,27 @@ even when later changes in the batch restore the initial value. All input IDs
 validate before mutation; grouping, sorting and reverse maintenance remain work.
 
 ## Bounded algorithms
+
+### Shared logical reads
+
+[`cdk-rsx-graph`](../ver1/crates/cdk-rsx-graph/README.md) provides `AdjacencyRead`
+with associated edge and error types. A shared `&NyxusGraph` implements it
+directly. Minima's `graph.adjacency(storage, workspace)` temporarily binds those
+borrows; its `GraphRead` implementation remains statically dispatched. A generic
+caller can page either backend using the same `neighbors_into` method, exclusive
+key anchors and caller-owned output slices. `Neighbor` exposes each record's
+identity and weight without changing its persisted representation.
+
+`merge_neighbors` merges sorted pages and emits actual matching records from
+both inputs, preserving their weights. Comparison and result budgets stop before
+consuming further input; returned progress identifies each unconsumed suffix.
+Refill exhausted pages before continuing. The kernel allocates nothing and
+claims no durable graph identity. Minima's intersection cursor uses that kernel
+after its existing identity/revision admission checks. The
+[shared caller test](../ver1/crates/cdk-rsx-collections-minima/tests/graph_contract.rs)
+pages both backends and returns exact common neighbors.
+
+### Persisted Minima continuations
 
 | API | Result and budget meaning |
 | --- | --- |

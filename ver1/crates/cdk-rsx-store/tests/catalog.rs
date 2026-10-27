@@ -57,8 +57,12 @@ mod generic {
     pub struct First(pub u64);
     #[repr(C)]
     pub struct Changed(pub u64);
-    unsafe impl cdk_rsx_store::NyxusData for First {}
-    unsafe impl cdk_rsx_store::NyxusData for Changed {}
+    unsafe impl cdk_rsx_store::NyxusData for First {
+        const __NYXUS_POLICY: [u8; 32] = [0; 32];
+    }
+    unsafe impl cdk_rsx_store::NyxusData for Changed {
+        const __NYXUS_POLICY: [u8; 32] = [0; 32];
+    }
     impl Meaning for First {
         const CONTRACT: [u8; 32] = [1; 32];
     }

@@ -1,5 +1,8 @@
 //! Direct-indexed stable slots with owner-bound generational handles.
 
+const SOURCE_POLICY: [u8; 32] =
+    cdk_rsx_source_policy::source_policy!("slot_arena.rs", "indexed.rs");
+
 use crate::{
     BLOCK_BYTES, Collection, CollectionId, Error, Fixed, NODE_BYTES, Result, Storage, Workspace,
     indexed::{logical_at, position},
@@ -25,14 +28,16 @@ pub struct SlotId {
 }
 
 // SAFETY: the handle contains only nonowning scalar identity fields.
-unsafe impl cdk_rsx_engine_nyxus::NyxusData for SlotId {}
+unsafe impl cdk_rsx_engine_nyxus::NyxusData for SlotId {
+    const __NYXUS_POLICY: [u8; 32] = <Self as Fixed>::CONTRACT;
+}
 
 impl Fixed for SlotId {
     const WIDTH: usize = <(CollectionId, u64, u64) as Fixed>::WIDTH;
     const CONTRACT: [u8; 32] = crate::width_contract(
         "minima-slot-id-le-v1",
         Self::WIDTH,
-        &[CollectionId::CONTRACT],
+        &[SOURCE_POLICY, crate::MINIMA_POLICY, CollectionId::CONTRACT],
     );
 
     fn encode(&self, out: &mut [u8]) {
@@ -134,14 +139,16 @@ pub struct SlotArena<T: Fixed> {
 
 // SAFETY: only the retained collection directory and scalar metadata are owned.
 // Decoded T values and borrowed workspace are never retained in this descriptor.
-unsafe impl<T: Fixed> cdk_rsx_engine_nyxus::NyxusData for SlotArena<T> {}
+unsafe impl<T: Fixed> cdk_rsx_engine_nyxus::NyxusData for SlotArena<T> {
+    const __NYXUS_POLICY: [u8; 32] = Self::CONTRACT;
+}
 
 impl<T: Fixed> SlotArena<T> {
     /// Complete fixed-value and collection interpretation contract.
     pub const CONTRACT: [u8; 32] = crate::contract(
         "minima-slot-arena-v1",
         &[],
-        &[crate::MINIMA_POLICY, crate::COLLECTIONS_POLICY, T::CONTRACT],
+        &[crate::MINIMA_POLICY, SOURCE_POLICY, T::CONTRACT],
     );
 
     pub const SLOT_BYTES: usize = {
