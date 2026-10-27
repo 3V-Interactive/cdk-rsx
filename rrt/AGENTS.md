@@ -6,6 +6,7 @@ are read-only. Research their actual implementation, test cases and
 workloads before replacing behavior. Follow Takt's convention.md, guide.md,
 storage.md and messaging.md for semantic requirements; use idiomatic Rust and
 RSX's scoped module-owned persistence for their implementation.
+Read the [Rust authoring guide](../docs/takt-authoring.md) before changing workflow inputs.
 
 RRT uses Nyxus, the persistent heap engine; RRts exercises the Hylix stable
 engine. Use `cdk_rsx_collections::nyxus` and `::hylix` for their respective

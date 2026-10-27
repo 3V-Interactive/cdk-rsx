@@ -1,0 +1,731 @@
+{
+  "status": "PASS",
+  "scope": "Host-only source transformation; no compile, Wasm or IC/runtime qualification",
+  "source_commit": "0363af02fc721e1b8fa19994e9f7add22d0a50cc",
+  "baseline": "/dev/shm/newstack-takt-ux-20261027/apps/research/experiments/2026-10-27-takt-ux/source-inputs/fourcans",
+  "candidate_root": "/dev/shm/newstack-takt-ux-20261027/apps",
+  "verifier_sha256": "c7030dc5750dc15d9ecf4b46e0d5445f24dc2032147bc140e76f1d3f49629b11",
+  "baseline_index_sha256": "78953e361c3b1f91dce6fcb805a3e9887d7c5d25b2d2ea6cee3d52bfcd6e488a",
+  "verified_baseline_files": 30,
+  "verified_ordered_documents": 14,
+  "verified_memory_token_transforms": 14,
+  "raw_byte_identical_workflow_graphs": 0,
+  "explicit_operation_nodes": 44,
+  "schemas": {
+    "rrt": {
+      "path": "rrt/crates/cdk-rsx-takt-generator/schema/workflow-v1.schema.json",
+      "sha256": "d0e658ac340c1644c9a7bab8b52ec4c884707af4ea4109090395440d5f5bc07c"
+    },
+    "rrts": {
+      "path": "rrts/crates/cdk-rsx-rrts-takt-generator/schema/workflow-v1.schema.json",
+      "sha256": "d0e658ac340c1644c9a7bab8b52ec4c884707af4ea4109090395440d5f5bc07c"
+    }
+  },
+  "workflows": [
+    {
+      "family": "rrt",
+      "workflow": "local",
+      "state_order": [
+        "Open",
+        "Audit",
+        "Done"
+      ],
+      "original_json_sha256": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+      "candidate_json_sha256": "f21a00fce632ddba898ee7c36be97f008a6d31e52b8f1b016e792317f6e54474",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "98f511993a3f94260de2acf7bbff334de64ddd81086c53013194b635bb85602a",
+      "original_memory_sha256": "51e5825354cdd0fd5b06e2bbe6f8cff3384adf3e657fc8a0fce19cf4467d6fa9",
+      "candidate_memory_sha256": "33d57bd8f4269d4b6cf34496b1959cf5be401f069502f52da894e6ba9f46584c",
+      "unchanged_memory_token_sha256": "3460d7acd11ab05ac15704d0e4cbfe288190d2f3e4a32308c20e83b356e3e3fa",
+      "explicit_operation_ports": []
+    },
+    {
+      "family": "rrt",
+      "workflow": "parallel",
+      "state_order": [
+        "Fork",
+        "Left",
+        "Right",
+        "Reserve",
+        "Deliver",
+        "LeftDone",
+        "RightDone",
+        "Close",
+        "Done"
+      ],
+      "original_json_sha256": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+      "candidate_json_sha256": "62e772b4c47674a20ff71ecfba8ab643b56d8cf47bc0b65ccae2600f108250ca",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "97e1e966d2ad96575fe5632b3209f6c571af9b91c045975cdde994816d055358",
+      "original_memory_sha256": "97de283d1d6fe2df767f9f90524dade1e72a712199836bfd0e647e6a5592fcd0",
+      "candidate_memory_sha256": "64e2713f60e0d37a0dbeaf83a07880d4741b1811bf6c3f7fd1c86fa83b5cccb3",
+      "unchanged_memory_token_sha256": "ce38e7fd32748a248d448007cd2dca8cab308b383c4a6a875d8b15eafda8bf09",
+      "explicit_operation_ports": [
+        {
+          "state": "Reserve",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Deliver",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        }
+      ]
+    },
+    {
+      "family": "rrt",
+      "workflow": "sequence",
+      "state_order": [
+        "Reserve",
+        "Deliver",
+        "CloseRemote",
+        "Audit",
+        "Done",
+        "Rejected"
+      ],
+      "original_json_sha256": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+      "candidate_json_sha256": "8617737e1c24bb33475f89370efd9a75fd860715df053d2ee3a3a5fae3ac139d",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "4b051c9a9c30727cee596ebc73a29849b07c3a725e4bb38ee9720674fb170c35",
+      "original_memory_sha256": "6ddf3aa3e3377b09d0e458a9f99112b1c0b9166f3bd158ece7c39e1fa8bc0f9d",
+      "candidate_memory_sha256": "81d9306c6ed63f4ef9f3af3a12480460fc50516c5e95156780a2a0d77cd34c48",
+      "unchanged_memory_token_sha256": "fae07eaa85c184142391e8c46a1f0b45cbef1d6795b1858670bc139dfbdb2040",
+      "explicit_operation_ports": [
+        {
+          "state": "Reserve",
+          "operation": "ops.reserveRemote",
+          "input": "Request",
+          "output": "Request",
+          "origin": "frozen single-stage inference"
+        },
+        {
+          "state": "CloseRemote",
+          "operation": "ops.closeRemote",
+          "input": "Request",
+          "output": "Request",
+          "origin": "frozen single-stage inference"
+        }
+      ]
+    },
+    {
+      "family": "rrt",
+      "workflow": "scheduled",
+      "state_order": [
+        "Delay",
+        "Route",
+        "RemoteAudit",
+        "Audit",
+        "Done"
+      ],
+      "original_json_sha256": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+      "candidate_json_sha256": "504ca34aca7c532a489c306e5a9d0d39d37b4cbb4a49824a3cd86efa4052a07e",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "dc44a994f8fd36f6a933fe5b153d1135281750dbe5bb08b97711af10070ad5a5",
+      "original_memory_sha256": "b5037fb61d0b82329b855e00d3fb6e4849dae51feba00c3bc70c91b8846822a6",
+      "candidate_memory_sha256": "11624f551286c094716878d7b5304b93e72e1b7dd7db1595e00b36e528481440",
+      "unchanged_memory_token_sha256": "eb312f6a2718b2b427d84064238c3d05740eb4b684f73e6899ed54d4cd23d815",
+      "explicit_operation_ports": [
+        {
+          "state": "RemoteAudit",
+          "operation": "ops.auditRemote",
+          "input": "Request",
+          "output": "Request",
+          "origin": "frozen single-stage inference"
+        }
+      ]
+    },
+    {
+      "family": "rrt",
+      "workflow": "child",
+      "state_order": [
+        "Prepare",
+        "Schedule",
+        "AwaitBlock",
+        "Close",
+        "Done"
+      ],
+      "original_json_sha256": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+      "candidate_json_sha256": "03d787c6b1330ca8caab972812b34f8e693ed72d5c8e2f80694e8680effd84e2",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "c598b23ef304a5ff7802be15f3f65798d71cc27119b4d4fa3cfe0a4986012220",
+      "original_memory_sha256": "5fb82a7a0f01260447933983c9a0459b9885eae20cc4006164dee8fbf5c3e894",
+      "candidate_memory_sha256": "9d9687eac80a776685ca6a2691ecfeab07d5d5b8a4ee8491eeac9ff016f3a4a0",
+      "unchanged_memory_token_sha256": "2525dafbe1ece9a07091f87cc27bd3a172ddd984cf7a8a5b5b2c245d8291dad4",
+      "explicit_operation_ports": []
+    },
+    {
+      "family": "rrt",
+      "workflow": "fanout",
+      "state_order": [
+        "Fork",
+        "Prepare0",
+        "Call0",
+        "Done0",
+        "Prepare1",
+        "Call1",
+        "Done1",
+        "Prepare2",
+        "Call2",
+        "Done2",
+        "Prepare3",
+        "Call3",
+        "Done3",
+        "Prepare4",
+        "Call4",
+        "Done4",
+        "Prepare5",
+        "Call5",
+        "Done5",
+        "Prepare6",
+        "Call6",
+        "Done6",
+        "Prepare7",
+        "Call7",
+        "Done7",
+        "Prepare8",
+        "Call8",
+        "Done8",
+        "Prepare9",
+        "Call9",
+        "Done9",
+        "Prepare10",
+        "Call10",
+        "Done10",
+        "Prepare11",
+        "Call11",
+        "Done11",
+        "Close",
+        "Done"
+      ],
+      "original_json_sha256": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+      "candidate_json_sha256": "3f67a750871e23d9386653a79195b1854a0aa6ecce4767f2cade4829b62bdd0a",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "5f886d6a4569d47305f664e75f7a59b15f6c622f29d448f98a6569a13113fd23",
+      "original_memory_sha256": "079d25079780f7bc6197121ef7928feb4cc8734e2e33fdb3c244d3282a9d410f",
+      "candidate_memory_sha256": "0fd0fd1c0c27c7d019eefde171d62508fb312304afcc0273abc60bc398c40d48",
+      "unchanged_memory_token_sha256": "ec7d4c8da16b387fb83099a1a49fdd3acc218b2c99028f5ca754ffb79d4c8e6a",
+      "explicit_operation_ports": [
+        {
+          "state": "Call0",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call1",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call2",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call3",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call4",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call5",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call6",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call7",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call8",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call9",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call10",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call11",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        }
+      ]
+    },
+    {
+      "family": "rrt",
+      "workflow": "relay",
+      "state_order": [
+        "A0",
+        "B1",
+        "B1Dispatch",
+        "A2",
+        "C3",
+        "C3Dispatch",
+        "A4",
+        "D5",
+        "D5Dispatch",
+        "C6",
+        "C6Dispatch",
+        "B7",
+        "B7Dispatch",
+        "Done"
+      ],
+      "original_json_sha256": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+      "candidate_json_sha256": "222c636ddc7e5d5c244f25ea5215ef49b693736eafcba264fad18dabf4368229",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "2e68f3411d944d23767369d0f17e274d45010cfc72c532e393e4d94b82ba1402",
+      "original_memory_sha256": "be7a6611c9f70c1c5fa3e253b838f02e2534ee38a1e3d36e6b69f0aa189808c1",
+      "candidate_memory_sha256": "f3eb6c36458cf2b34bb5ba384c62e930560b6dde549d40ac41a6123b73d1c618",
+      "unchanged_memory_token_sha256": "7252344ae1d03b137f9766513cf3a6036d730f97f7e1530b23d1af0eaa1c8204",
+      "explicit_operation_ports": [
+        {
+          "state": "B1Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "C3Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "D5Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "C6Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "B7Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        }
+      ]
+    },
+    {
+      "family": "rrts",
+      "workflow": "local",
+      "state_order": [
+        "Open",
+        "Audit",
+        "Done"
+      ],
+      "original_json_sha256": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+      "candidate_json_sha256": "f99bba54c00889dc640be2f0e47ef9f9ccd06b64263220a70a362a0c0fb6e5d8",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "87e0382cdd9f772e17a2cb11399bfe21336fd85ed8a02a440b19addc6e49f8a8",
+      "original_memory_sha256": "731459e54c04ae123c40f06c76aa7aa0108a10e927f81bfd85d094081d0e059d",
+      "candidate_memory_sha256": "ef6d995fea8c42878b8bfd2bde64eaeda9f743c3e82745de9b1947328f53b254",
+      "unchanged_memory_token_sha256": "b79695a520337c1db45f3e4722b9d2a88ca1ff79e75be2a5fc8af091d8759976",
+      "explicit_operation_ports": []
+    },
+    {
+      "family": "rrts",
+      "workflow": "parallel",
+      "state_order": [
+        "Fork",
+        "Left",
+        "Right",
+        "Reserve",
+        "Deliver",
+        "LeftDone",
+        "RightDone",
+        "Close",
+        "Done"
+      ],
+      "original_json_sha256": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+      "candidate_json_sha256": "ddbf7c52f90db49b45466861fa6319d392db8bbe9a99f96863584b05d1d92c09",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "0f2c2751498ce7272ab1ef7000211dbf960cd0fa73b96038ff9262c5005ecd7e",
+      "original_memory_sha256": "e95abdd561ab3262622e80406f314b4f60e328432d649087a8c6c3e6d60f8d4f",
+      "candidate_memory_sha256": "b04ccf994721e08efd5dbb063d24711ed1c88ab9d386f7cf767b52190381a25e",
+      "unchanged_memory_token_sha256": "6b153b498c7325c288a0389b9dcb345f5f254c40b3f1d8c3c010cfdc0e859e4f",
+      "explicit_operation_ports": [
+        {
+          "state": "Reserve",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Deliver",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        }
+      ]
+    },
+    {
+      "family": "rrts",
+      "workflow": "sequence",
+      "state_order": [
+        "Reserve",
+        "Deliver",
+        "CloseRemote",
+        "Audit",
+        "Done",
+        "Rejected"
+      ],
+      "original_json_sha256": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+      "candidate_json_sha256": "13bd0405c886ebb1c13b6a849e111cea86b195047ff869ad756e83863ae751ff",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "46a32bd25a56b3b1335b2b8a857d61713f25e45f3b115f5ed3ea731ce3ed3835",
+      "original_memory_sha256": "e9d6a6ebd722c97a6fb200c8d62c8ce182e250b5b1a2f8a009987c38b79c9488",
+      "candidate_memory_sha256": "069b748df9878ae3e9bfcbd3bfce14345632f53524f27bfb0f7c17105f11a489",
+      "unchanged_memory_token_sha256": "7773739c3a2383d7095a6c7e3e6b3218b30801b7454d26775b9b2afe719a9217",
+      "explicit_operation_ports": [
+        {
+          "state": "Reserve",
+          "operation": "ops.reserveRemote",
+          "input": "Request",
+          "output": "Request",
+          "origin": "frozen single-stage inference"
+        },
+        {
+          "state": "CloseRemote",
+          "operation": "ops.closeRemote",
+          "input": "Request",
+          "output": "Request",
+          "origin": "frozen single-stage inference"
+        }
+      ]
+    },
+    {
+      "family": "rrts",
+      "workflow": "scheduled",
+      "state_order": [
+        "Delay",
+        "Route",
+        "RemoteAudit",
+        "Audit",
+        "Done"
+      ],
+      "original_json_sha256": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+      "candidate_json_sha256": "41c50b5e226d0386853e178f7cc96fc6156bf7e71ce0fdb47c93b321c472497c",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "6d940bc7bea74b6f9985950120f65cc4326db3b6a5636c5a6ae6129be949e906",
+      "original_memory_sha256": "d6b9dc71ad1fdc316baf67ddb3ec00d16e750677672e158600f474caddca313a",
+      "candidate_memory_sha256": "bac282d37eb1a49b4ecc6d0f822d0cc6d13fe33b81947c460e9e44254934a941",
+      "unchanged_memory_token_sha256": "6f2bae408a17b53d14259a143a592660dae047f9bf19a803f06d9a629fd91fd5",
+      "explicit_operation_ports": [
+        {
+          "state": "RemoteAudit",
+          "operation": "ops.auditRemote",
+          "input": "Request",
+          "output": "Request",
+          "origin": "frozen single-stage inference"
+        }
+      ]
+    },
+    {
+      "family": "rrts",
+      "workflow": "child",
+      "state_order": [
+        "Prepare",
+        "Schedule",
+        "AwaitBlock",
+        "Close",
+        "Done"
+      ],
+      "original_json_sha256": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+      "candidate_json_sha256": "4009fc02b606fac3ab16fa8b197bea7df416f24c1ff0eb0770362c51fef97380",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "9588403fd850719b8a0134a8c0dd76c38db2aeaf22f51cf2a34b30270e3c41e1",
+      "original_memory_sha256": "115ec7c0a3aa3d53c072ccf0c30e0a6d6d781bb78857e464fc5b6fd02b81768c",
+      "candidate_memory_sha256": "6ea4f3384711616f0bf3212d62085e06af4f1ace1dc36d39bde2e500c136376f",
+      "unchanged_memory_token_sha256": "bbfd06726e14140f2a35027009cf842f8848b0a52cb0a43dc035e50c040e5540",
+      "explicit_operation_ports": []
+    },
+    {
+      "family": "rrts",
+      "workflow": "fanout",
+      "state_order": [
+        "Fork",
+        "Prepare0",
+        "Call0",
+        "Done0",
+        "Prepare1",
+        "Call1",
+        "Done1",
+        "Prepare2",
+        "Call2",
+        "Done2",
+        "Prepare3",
+        "Call3",
+        "Done3",
+        "Prepare4",
+        "Call4",
+        "Done4",
+        "Prepare5",
+        "Call5",
+        "Done5",
+        "Prepare6",
+        "Call6",
+        "Done6",
+        "Prepare7",
+        "Call7",
+        "Done7",
+        "Prepare8",
+        "Call8",
+        "Done8",
+        "Prepare9",
+        "Call9",
+        "Done9",
+        "Prepare10",
+        "Call10",
+        "Done10",
+        "Prepare11",
+        "Call11",
+        "Done11",
+        "Close",
+        "Done"
+      ],
+      "original_json_sha256": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+      "candidate_json_sha256": "81bb0bb2d55aa7135b33d75d160537676275845b20d4afdd5335e876976338df",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "60cb7954c446f178b766573b12e0d07914254306ef040bdb121ef1d47925ebc9",
+      "original_memory_sha256": "1dcff0bf1e2209a8ae5208a24a87e4170749596e14198a02810f27f2d410d2f7",
+      "candidate_memory_sha256": "4d0932c6022536c684aa7e1c4b4798dbc5c5b0978ab89cb7bcd89ebe12fb0bef",
+      "unchanged_memory_token_sha256": "e31742e73db929c4f633c4076491b3e2c64cbe03aa70764405ac3ab0b68e302d",
+      "explicit_operation_ports": [
+        {
+          "state": "Call0",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call1",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call2",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call3",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call4",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call5",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call6",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call7",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call8",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call9",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call10",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "Call11",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Reply",
+          "origin": "frozen RustBindings.operation_ports"
+        }
+      ]
+    },
+    {
+      "family": "rrts",
+      "workflow": "relay",
+      "state_order": [
+        "A0",
+        "B1",
+        "B1Dispatch",
+        "A2",
+        "C3",
+        "C3Dispatch",
+        "A4",
+        "D5",
+        "D5Dispatch",
+        "C6",
+        "C6Dispatch",
+        "B7",
+        "B7Dispatch",
+        "Done"
+      ],
+      "original_json_sha256": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+      "candidate_json_sha256": "75e02dc2931530d72f36e3f21b76186e724143de1ce68a86ff79e611034b26d1",
+      "raw_json_byte_identical": false,
+      "ordered_document_sha256": "c891a81bc1ce2845c1e9db39ac68aa0e57e8acd2d61a6badd065eaf70bff88ca",
+      "original_memory_sha256": "90c7202a163f54eb2d2ae7d0a5c8b675ee979aff4c6377d25b29b4af02fbdd6e",
+      "candidate_memory_sha256": "4301d047566893e10264c3a646434952e81de8c564b1939dc8c5b7a7c326170a",
+      "unchanged_memory_token_sha256": "4b6353194cc36f2e7a48246545fdcc4e68adfe4d27aaa5e33825273e876129fa",
+      "explicit_operation_ports": [
+        {
+          "state": "B1Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "C3Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "D5Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "C6Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        },
+        {
+          "state": "B7Dispatch",
+          "operation": "ops.branch",
+          "input": "Branch",
+          "output": "Request",
+          "origin": "frozen RustBindings.operation_ports"
+        }
+      ]
+    }
+  ],
+  "self_test": {
+    "forbidden_mutations_rejected": [
+      "state order",
+      "business edge",
+      "unknown state property",
+      "timeout",
+      "boolean for integer",
+      "stage order",
+      "operation input",
+      "memory binding",
+      "schema target",
+      "parallel branch order",
+      "payload field",
+      "discriminant",
+      "size function",
+      "literal contents",
+      "derive attachment",
+      "other derive order",
+      "duplicate derive path",
+      "decoded duplicate JSON key",
+      "baseline hash rewrite"
+    ],
+    "accepted_whitespace_control": true,
+    "accepted_derive_forms": [
+      "standalone",
+      "merged"
+    ]
+  },
+  "guarded_files": 61
+}

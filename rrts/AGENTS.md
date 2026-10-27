@@ -6,6 +6,7 @@ are read-only. Research their actual implementation, test cases and
 workloads before replacing behavior. Follow Takt's convention.md, guide.md,
 storage.md and messaging.md for semantic requirements; use idiomatic Rust and
 RSX's scoped module-owned persistence for their implementation.
+Read the [Rust authoring guide](../docs/takt-authoring.md) before changing workflow inputs.
 
 RRts uses Hylix, the stable engine, through explicit `memory(..., hylix)`
 declarations and `cdk_rsx_collections::hylix` carriers. The RRT control uses

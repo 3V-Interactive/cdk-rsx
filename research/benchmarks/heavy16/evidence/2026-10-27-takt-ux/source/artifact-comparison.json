@@ -1,0 +1,14 @@
+{
+  "rrt": {
+    "wire_bytes_equal": true,
+    "memory_metadata_bytes_equal": true,
+    "wasm_before_bytes": 3333805,
+    "wasm_after_bytes": 3333769
+  },
+  "rrts": {
+    "wire_bytes_equal": true,
+    "memory_metadata_bytes_equal": true,
+    "wasm_before_bytes": 3594891,
+    "wasm_after_bytes": 3594914
+  }
+}
