@@ -89,14 +89,14 @@ try {
   assert.equal(completed.reader, 2); assert.equal(completed.promoted, 1n);
   assert.equal(completed.incoming, 0n); assert.equal(completed.processed, 1n);
   assert.equal(completed.accepted, 1n); assert.equal(completed.duplicates, 1n);
-  assert.deepEqual(completed.body, body); assert.deepEqual(completed.operation, operation);
+  assert.deepEqual(Array.from(completed.body), body); assert.deepEqual(Array.from(completed.operation), operation);
   assert.equal(completed.strict_drain, true); assert.ok(physicallyIdle(completed));
   pass('new-reader KEEP promotes the original exact bytes and operation and processes them once');
 
   assert.equal(await app.replay_packet(), 1n);
   const afterReplay = snapshots.replayedAfterProcessing = await app.state();
   assert.equal(afterReplay.duplicates, 2n); assert.equal(afterReplay.deliveries, 1n);
-  assert.equal(afterReplay.processed, 1n); assert.deepEqual(afterReplay.body, body);
+  assert.equal(afterReplay.processed, 1n); assert.deepEqual(Array.from(afterReplay.body), body);
   await keep(id, artifacts.v2); app = actor(id, artifacts.v2);
   const rebound = snapshots.sameReaderRebound = await app.state();
   assert.deepEqual(rebound, {...afterReplay, promoted: 0n});
