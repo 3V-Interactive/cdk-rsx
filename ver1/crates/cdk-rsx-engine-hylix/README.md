@@ -38,9 +38,11 @@ The default byte cache holds at most 256 initialized, aligned 4-KiB segments:
 payloads share this cache. Within a frame, misses read a
 complete segment; header checks and payload access then reuse its coherent
 bytes. Cold validation can additionally read a protected metadata segment. A
-disposable decoded allocator and one last-descriptor cache avoid repeated loads
-of the same metadata; discarding a frame invalidates both. Generation and logical
-bounds are still checked. FIFO eviction skips pinned immutable slices, with
+disposable decoded allocator and bounded slab cache avoid repeated metadata
+decoding. Slab changes accumulate in decoded entries until mutable eviction or
+frame completion; an immutable miss never evicts a dirty entry. Only clean
+entries survive commit, and frame discard invalidates both caches. Generation
+and logical bounds are still checked. FIFO eviction skips pinned immutable slices, with
 scoped uncached scratch if every entry is pinned.
 `read_with` lends a checked segment slice for a range within one segment;
 crossing ranges assemble transient scratch. No borrowed slice can escape.
@@ -49,9 +51,8 @@ mutation, then transfers initialized encodings with overlap-safe ordering.
 Same-segment moves use the resident bytes directly; crossing transfers reuse a
 bounded stack workspace and release source loans before loading destination
 segments. No move decodes values or creates ownership edges. Writes that fail
-after mutation starts trap. The default implementation calls the provider's
-observing read/write methods, so wrappers retain their counters without silently
-forwarding around them.
+after mutation starts trap. The default implementation uses checked provider
+reads and writes; the arena specializes transfer to avoid repeated admission.
 
 Payload slots share exact 64-KiB backing allocations with control metadata
 outside; first use initializes only the leased slot. Eviction reuses an unpinned

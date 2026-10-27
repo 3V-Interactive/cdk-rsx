@@ -49,7 +49,7 @@ control placement.
 
 5. The owner's collection runs within that guard. Nyxus directly accesses retained
    native values. Hylix validates protected slab metadata before its allocation
-   header and payload. Its last-descriptor cache can avoid a repeated metadata
+   header and payload. Its bounded decoded cache can avoid a repeated metadata
    load; a cold descriptor can require another segment read. It then decodes
    stable values from coherent provider bytes. Minima borrows its provider and an
    initialized
@@ -61,7 +61,8 @@ control placement.
 6. The handler produces its result and releases memory guards, service views and
    the actor frame. [Frame finalization](../ver1/crates/cdk-rsx-store/src/scope.rs)
    checks loans, retires pending detached ownership and publishes write-frame
-   changes. Hylix publishes dirty records before flushing coherent dirty bytes.
+   changes. Hylix publishes dirty records, decoded slab changes and allocator
+   control before flushing coherent dirty bytes.
    Its [provider finalization](../ver1/crates/cdk-rsx-engine-hylix/src/context.rs)
    traps on failure after the callback; pre-entry provider rejection may return
    an error. Queries discard without flushing. Returning a business error does
