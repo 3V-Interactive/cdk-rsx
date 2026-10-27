@@ -244,10 +244,7 @@ impl PublicField4 {
         };
         let u0 = d & m;
         d >>= 26;
-        // Every u_i is a masked 26-bit value. Pre-scaling it in u32 by
-        // sixteen stays below 2^30, then the widening product by 977 is
-        // exactly u_i * 0x3d10. Keep the carry order and its u64 bounds.
-        c += u0.narrow().mul_small(16) * Word::splat(977);
+        c += u0 * rr0;
         let t0 = c & m;
         c >>= 26;
         c += u0 * rr1;
@@ -269,7 +266,7 @@ impl PublicField4 {
         };
         let u1 = d & m;
         d >>= 26;
-        c += u1.narrow().mul_small(16) * Word::splat(977);
+        c += u1 * rr0;
         let t1 = c & m;
         c >>= 26;
         c += u1 * rr1;
@@ -285,7 +282,7 @@ impl PublicField4 {
         };
         let u2 = d & m;
         d >>= 26;
-        c += u2.narrow().mul_small(16) * Word::splat(977);
+        c += u2 * rr0;
         let t2 = c & m;
         c >>= 26;
         c += u2 * rr1;
@@ -307,7 +304,7 @@ impl PublicField4 {
         };
         let u3 = d & m;
         d >>= 26;
-        c += u3.narrow().mul_small(16) * Word::splat(977);
+        c += u3 * rr0;
         let t3 = (c & m).narrow();
         c >>= 26;
         c += u3 * rr1;
@@ -327,7 +324,7 @@ impl PublicField4 {
         };
         let u4 = d & m;
         d >>= 26;
-        c += u4.narrow().mul_small(16) * Word::splat(977);
+        c += u4 * rr0;
         let t4 = (c & m).narrow();
         c >>= 26;
         c += u4 * rr1;
@@ -349,7 +346,7 @@ impl PublicField4 {
         };
         let u5 = d & m;
         d >>= 26;
-        c += u5.narrow().mul_small(16) * Word::splat(977);
+        c += u5 * rr0;
         let t5 = (c & m).narrow();
         c >>= 26;
         c += u5 * rr1;
@@ -365,7 +362,7 @@ impl PublicField4 {
         d += if SQUARE { a7x2 * b9 + a8 * b8 } else { e8 + o7 };
         let u6 = d & m;
         d >>= 26;
-        c += u6.narrow().mul_small(16) * Word::splat(977);
+        c += u6 * rr0;
         let t6 = (c & m).narrow();
         c >>= 26;
         c += u6 * rr1;
@@ -387,7 +384,7 @@ impl PublicField4 {
         };
         let u7 = d & m;
         d >>= 26;
-        c += u7.narrow().mul_small(16) * Word::splat(977);
+        c += u7 * rr0;
         let d32 = d;
         let t7 = (c & m).narrow();
         c >>= 26;
@@ -402,7 +399,7 @@ impl PublicField4 {
         d = d32 + if SQUARE { a9 * b9 } else { o8 };
         let u8 = d & m;
         d >>= 26;
-        c += u8.narrow().mul_small(16) * Word::splat(977);
+        c += u8 * rr0;
         let d32 = d;
 
         let r3 = t3;
