@@ -151,6 +151,12 @@ impl View<'_, Scope<'_>> {
         let saved = self.state.read()?;
         let end = saved.targets.get(&chain).map_or(end, |target| end.max(*target));
         if end == stats.first_index { return Ok(Ok(TransferStatus::Idle)); }
+        let freeze_target = saved.targets.get(&chain).is_none_or(|target| *target != end);
+        drop(saved);
+        if freeze_target { self.state.write()?.targets.insert(chain, end); }
+        // Freeze before returning NeedArchive: provisioning can yield, while
+        // new business blocks must not extend this cleanup's original target.
+        let saved = self.state.read()?;
         let destination = saved.destinations.iter().enumerate()
             .filter(|(index, d)| !d.full && d.records < d.max_records && d.bytes < d.max_bytes
                 && saved.ranges.iter().find(|range| range.chain == chain && range.destination == *index as u32)
@@ -182,7 +188,6 @@ impl View<'_, Scope<'_>> {
         if first_index + chain_records != stats.first_index { return Ok(Err(Error::InvalidRange)); }
         drop(saved);
         let mut saved = self.state.write()?;
-        saved.targets.insert(chain, end);
         saved.pending = Some(memory::current::Pending { destination: destination_index as u32, chain,
             start: stats.first_index, count: accepted as u32, first_index, chain_records,
             request: memory::request(bytes.clone()) });
