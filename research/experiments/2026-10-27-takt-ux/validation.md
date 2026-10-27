@@ -109,3 +109,16 @@ Operations leaf, taskless symbolic default, overridden missing/wrong-signature
 retry predicate, and unused missing/wrong-trait coordinator. Freshness checks
 must retain the separate same-size/older-mtime Cargo content-tracking regression.
 No native, IC or performance result is claimed by this source change.
+
+## Source-review followup
+
+Review caught one dispatch associated-error declaration that still inserted the
+old string value into the new source-aware method map; it now uses the shared
+method helper and retains its `Dispatch.Submit` pointer. Typed planner/reply
+annotations also enforce `RemotePlan<RequestType, DeclaredOutput, Error>`,
+`DispatchPlan<ActionType, DeclaredOutput, Error>` and each declared callback
+`Reply<DeclaredOutput, Error>` before successor mapping. A typed endpoint alone
+did not constrain the separately encoded arguments of a module-valued planner.
+These annotations resolve that source-known schema gap without changing the
+saved bytes or effect path. Root owns compilation and regenerated fixtures for
+this followup as well.
