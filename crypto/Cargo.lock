@@ -165,6 +165,7 @@ version = "0.1.0"
 name = "cdk-rsx-crypto-batch"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-crypto-hash",
  "cdk-rsx-crypto-secp256k1",
  "chacha20",
  "k256",
@@ -196,7 +197,6 @@ version = "0.1.0"
 name = "cdk-rsx-crypto-bench-cases"
 version = "0.1.0"
 dependencies = [
- "zeroize",
  "cdk-rsx-crypto-batch",
  "cdk-rsx-crypto-bench-api",
  "cdk-rsx-crypto-curves",
@@ -209,6 +209,7 @@ dependencies = [
  "cdk-rsx-crypto-secp256k1",
  "cdk-rsx-crypto-symmetric",
  "rand_core 0.6.4",
+ "zeroize",
 ]
 
 [[package]]
