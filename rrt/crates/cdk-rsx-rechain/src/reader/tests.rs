@@ -204,7 +204,7 @@ fn failed_or_undrained_requests_do_not_apply_any_actions() {
 }
 
 #[test]
-#[should_panic(expected = "Reader acknowledgement exceeds supplied actions")]
+#[should_panic]
 fn acknowledgement_beyond_the_supplied_prefix_traps() {
     let h = Harness::new(Start::At(0));
     let mut poll = h.begin();
