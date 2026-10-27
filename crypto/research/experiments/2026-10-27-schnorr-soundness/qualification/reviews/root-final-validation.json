@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "scope": "Root aggregation of actual logs and complete live summary; no cryptographic audit or performance claim.",
+  "liveSummarySha256": "b3c3e59710bf8bf75b4970d10de7fc597fa841321c5536c47d3e63f125e05c7e",
+  "applicationUpdates": 101,
+  "excludedNoops": 13,
+  "accepted": 19,
+  "typedRejections": 67,
+  "expectedSdkTraps": 2,
+  "bothTrapsImmediatelyFollowedByValidRecovery": true,
+  "originalValidProofWithStaleWeightSignatureCancellationRejected": true,
+  "logs": {
+    "native-workspace-xyzz.log": {
+      "totals": {
+        "passed": 417,
+        "failed": 0,
+        "ignored": 1
+      },
+      "sha256": "ddc4035b712dcc8548a07e17bb29e25949590e6c8a05b22923cfff4590857669"
+    },
+    "native-jacobian.log": {
+      "totals": {
+        "passed": 108,
+        "failed": 0,
+        "ignored": 0
+      },
+      "sha256": "295c48c8faa259f30d724974f9524c1428ef33603a7f36d0d252d76af495004c"
+    },
+    "native-final-xyzz-adversarial.log": {
+      "totals": {
+        "passed": 16,
+        "failed": 0,
+        "ignored": 0
+      },
+      "sha256": "4835fa18b7924f499cdbcc855cbebb5ca64b5b99d650807db80933fa393e091b"
+    },
+    "host-security-unit-final.log": {
+      "passed": 11,
+      "sha256": "da0500093b36aa506c5e0eab00ef377856bccff5eba35a01ee6e21f822e7004d"
+    },
+    "host-all-radix-final.log": {
+      "passed": 44,
+      "sha256": "0d78a0a47a1d51d03bb819ba6d7762bdfd0f45bab18590bd611af46c941379b5"
+    }
+  },
+  "rustfmt": "Pinned rustfmt --edition 2024 --check --config skip_children=true passed on the four touched Rust source files",
+  "nodeSyntax": "node --check radix-security.mjs passed",
+  "pythonSyntax": "python3 -m py_compile radix-soundness-model.py passed",
+  "productionCodeChanged": false,
+  "finalMathWordingReview": "No new correctness issue; explicit nonzero column error, 2^t<n, deterministic-weight and acceptance wording recommendations applied."
+}

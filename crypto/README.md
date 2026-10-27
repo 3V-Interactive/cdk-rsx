@@ -1,6 +1,8 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
+The [security checks](SECURITY.md) describe adversarial tests, reproducible
+commands and the certificate's remaining cryptographic assumptions.
 The [latest query/off-chain certificate round](research/benchmarks/2026-10-27-schnorr-radix-r4.md)
 reduces fresh replicated Schnorr batch work with byte recoding, in-place SIMD
 updates and four-way challenge hashing. Its measured comparisons retain query

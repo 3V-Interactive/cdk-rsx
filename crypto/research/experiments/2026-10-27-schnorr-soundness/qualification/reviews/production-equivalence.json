@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "baselineCommit": "fd38719c79d0456f7b378d065be6bc369dbfe80c",
+  "testSourceCommit": "2f9e733c986dff47ff53d3fa40025f0ec8a4937b",
+  "modifiedProductionSourceFiles": [
+    {
+      "path": "crypto/algo/batch/src/radix_certificate.rs",
+      "baselineSha256": "ae4f28a2c79acea72f283642be525941b0cb3c9337c3753f38efb3461aca62ae",
+      "currentSha256": "4351e8e44c134f041f731c3a0de9d699f981ec2db4c4f6a9e3af457b344ed886",
+      "onlyChange": "One cfg(test) module declaration; exact remaining bytes match baseline"
+    },
+    {
+      "path": "crypto/algo/batch/src/simd_msm.rs",
+      "baselineSha256": "96e6d2751180fede0be16832d815756f460226aa7a0f1f72c3236f2026de3140",
+      "currentSha256": "829c643144c73955d41ce686f455a53a108f5e2fc33e907dce7f8a20b6238ff4",
+      "onlyChange": "One cfg(test) module declaration; exact remaining bytes match baseline"
+    }
+  ],
+  "manifestsAndLocksChanged": false,
+  "sdkChanged": false,
+  "scope": "No production Rust function, constant or branch changed. New native modules compile only under cfg(test). Live tests use the exact existing R4 canonical Wasm a8992427..., not a newly built artifact."
+}
