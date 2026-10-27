@@ -20,7 +20,7 @@ admitted lifecycle boundaries.
 | Library | Responsibility |
 | --- | --- |
 | Reactor | Durable ordered delivery, response addresses, fair shared scheduling, callback permits and timers |
-| Rechain | Typed synchronous reducer dispatch, local history, transaction replay identities and certification |
+| Rechain | Typed synchronous reducer dispatch, history, transaction replay identities, certification and optional block replay/archive primitives |
 | Takt | Workflow graphs, saved requests, event coordination, outcome uncertainty and logical/physical call accounting |
 | Takt generator | JSON validation and typed Rust workflow generation with source maps |
 
@@ -49,6 +49,67 @@ Public application endpoints and internal messages use the shared Wire contracts
 Saved retry bytes and operation identities remain unchanged across transport
 retries. A timeout does not cancel a physical call or authorize a replacement
 effect. See [Wire](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/wire.md) and [status](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/status.md) for protocol and support limits.
+
+## History replay and archives
+
+[RRT Rechain](../rrt/crates/cdk-rsx-rechain/README.md) and
+[RRts Rechain](../rrts/crates/cdk-rsx-rrts-rechain/README.md) provide optional
+Reader, archive Store and transfer Coordinator owners. The Reader binds a saved
+cursor to one source and chain, traverses bounded archive redirects, checks the
+contiguous hash chain and advances only the application's acknowledged prefix.
+Archive transfers persist exact retry bytes and release local history only after
+validating the accepted prefix. Count retention and explicit prefix targets are
+maintenance operations; local-only producers attach no archive owner.
+
+Hosts provision and register archives, run calls under shared Reactor permits,
+and supply polling/backoff and maintenance scheduling. Automatic archive
+creation, funding, monitoring/upgrades and age/byte retention triggers are not
+implemented. These primitives do not establish a complete archive-fleet
+lifecycle. `memory::configure` separately supports admission-limit/catalog
+changes before the actor's one Rechain Runtime binding, preserving history.
+
+## Workflow evolution and upgrade boundaries
+
+Full business/transport drain remains the default, including both Fourcans
+roots. Nyxus RRT's existing source-pinned unchanged-local-work KEEP exception is
+documented in [SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/upgrades.md).
+RRts has no corresponding local-work KEEP opt-in. None of these boundaries
+restores live physical handlers from retained Wasm memory.
+
+[RRT Reactor](../rrt/crates/cdk-rsx-reactor/README.md) and
+[RRts Reactor](../rrts/crates/cdk-rsx-rrts-reactor/README.md) expose an explicit
+future-reader upgrade profile: the host drains business work, checks
+`assert_reader_upgrade_ready`, then uses `ic::shutdown_for_reader_upgrade`.
+Only unblocked inbox frames requiring a newer reader may remain; physical calls,
+outgoing work, addresses, watches, subscriptions and publications still block
+the profile. Cold restoration binds a nondecreasing installed generation and
+calls `restore_reader(now)` before starting the controller. It preserves bytes,
+sequence prefixes and original due times. Reader generations gate installed
+capabilities; they do not convert incompatible positional Wire schemas. This
+Reactor generation is independent of Rechain's block Reader. The
+[RRT fixture](../rrt/tests/reader-upgrade-probe/README.md) and RRts lifecycle
+qualification are separate scopes.
+
+Nyxus Takt also exposes a cold
+[`migration::Planner<Source, Target>`](../rrt/crates/cdk-rsx-takt/src/migration.rs)
+with owner-local
+[`memory::check_migration` / `memory::evolve`](../rrt/crates/cdk-rsx-takt/src/memory/mod.rs).
+Typed conversions support Ready work before a task exists, absolute timed waits,
+active parallel joins and retained terminal results, including a changed data
+carrier. Target bounds and the complete source state are checked before
+installation. Saved tasks, uncertainty, physical handlers and unresolved response
+or event addresses reject conversion; Ready and entered event waits remain on
+their original definition. Conversion runs no handler, clock or participant
+effect and creates no replacement request identity.
+
+The [native migration fixture](../rrt/crates/cdk-rsx-takt/tests/migration.rs)
+exercises owner conversion and resumption. The installer does not declare a root
+predecessor catalog, suspend drivers or relax KEEP checks; a host needs a
+separately admitted lifecycle for an actual definition-changing upgrade.
+[RRts](../rrts/crates/cdk-rsx-rrts-takt/src/migration.rs) shares the generated
+typed graph references and inspection improvements, but has no Hylix evolution
+installer. Native conversion, actual KEEP and full Motoko feature coverage remain
+distinct claims.
 
 ## Hash contracts
 
@@ -206,6 +267,7 @@ Choose actual IC fixtures according to the changed boundary:
 | Native nested conversion and allocator rollback | [Arena probe](../rrt/tests/arena-probe/) with [`arena-lifecycle.mjs`](../rrt/tools/arena-lifecycle.mjs) |
 | Callback traps and physical timer cancellation | [Callback probe](../rrt/tests/callback-probe/) with [`callback-safety.mjs`](../rrt/tools/callback-safety.mjs) and [`timer-cancellation.mjs`](../rrt/tools/timer-cancellation.mjs) |
 | Explicit native RRT pending-local KEEP | [Pending-local probe](../rrt/tests/pending-local-probe/) with [`pending-local-lifecycle.mjs`](../rrt/tools/pending-local-lifecycle.mjs) |
+| Explicit future-reader RRT KEEP | [Reader-upgrade probe](../rrt/tests/reader-upgrade-probe/README.md) with [`reader-upgrade-lifecycle.mjs`](../rrt/tools/reader-upgrade-lifecycle.mjs) |
 | Composed RRT/RRts workload recovery | [`fourcans-lifecycle.mjs`](../rrt/tools/fourcans-lifecycle.mjs) |
 
 Newstack runners take this repository root as `--source-root` and keep output
@@ -222,12 +284,11 @@ node rrt/tools/fourcans-lifecycle.mjs \
 ```
 
 This gate also verifies that ordinary pending-work KEEP is rejected and the
-original work can continue. Full business/transport drain remains the default.
-Native RRT's explicitly opted-in, source-pinned local-work boundary is documented
-in [upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/upgrades.md); it does not enable pending remote work or opt RRts in.
-HRRT supports recovery within the running binary, but upgrades discard its heap
-state and reinstall starts fresh. Rechain archives and the asynchronous Reader
-are absent from these current ports.
+original work can continue. The explicit profiles and cold conversion APIs above
+do not change Fourcans' full-drain policy. Archive/Reader primitives and native
+definition migration require their own boundary-specific qualification. HRRT
+supports recovery within the running binary, but upgrades discard its heap state
+and reinstall starts fresh.
 
 Correctness, lifecycle and performance qualification answer separate questions.
 Use [benchmark records](../research/benchmarks/README.md) for current recorded

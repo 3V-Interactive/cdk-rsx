@@ -14,8 +14,17 @@ the Hylix and ordinary-heap workloads.
 Use the [RRT guide](../docs/rrt.md) for builds and workspace boundaries, and
 [testing](../docs/rrt.md#test-and-qualify) for native and actual IC checks. Memory authoring
 belongs to [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/convention.md). Full drain is the default upgrade
-policy; the explicit local-work exception is covered by [upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/upgrades.md).
-Archives and the asynchronous Rechain Reader are not implemented.
+policy. The [upgrade boundaries](../docs/rrt.md#workflow-evolution-and-upgrade-boundaries)
+distinguish unchanged local-work KEEP, Reactor's opt-in future-reader recovery,
+and Takt's cold typed definition conversion. The converter has native fixtures;
+it does not itself admit a changed-definition KEEP upgrade.
+
+[Rechain](crates/cdk-rsx-rechain/README.md) provides optional source-bound block
+Reader and archive storage/transfer primitives, exact retries and acknowledged
+prefix reclamation. Hosts provide polling, maintenance and archive provisioning;
+automatic fleet funding/upgrades and age/byte retention policy remain outside
+these primitives. [Reactor](crates/cdk-rsx-reactor/README.md) documents its separate
+reader-generation recovery contract.
 
 Current recorded results are indexed in
 [benchmark records](../research/benchmarks/README.md). Earlier measurements and

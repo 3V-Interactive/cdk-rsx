@@ -2,8 +2,8 @@
 
 RRts implements the RRT orchestration workload with Hylix domain records and
 stable collections. Store directory, attachment and record descriptors remain
-retained kernel anchors, so checked KEEP still preserves the heap and requires
-full business/transport drain.
+retained kernel anchors, so checked KEEP still preserves the heap. Full
+business/transport drain remains the default upgrade policy.
 
 [crates/](crates/) contains the libraries and JSON generator under
 `cdk-rsx-rrts-*` package names; Cargo aliases retain domain import names.
@@ -14,8 +14,17 @@ ported as stable applications.
 
 Use the [RRT guide](../docs/rrt.md) for the RRts builder and shared lifecycle gate,
 [testing](../docs/rrt.md#test-and-qualify) for checks, and [engines](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/engines.md) for the
-Hylix boundary. General pending-work upgrades, archives and the asynchronous
-Rechain Reader are not implemented.
+Hylix boundary. [Rechain](crates/cdk-rsx-rrts-rechain/README.md) includes the
+source-bound block Reader and explicit archive storage/transfer primitives.
+Hosts supply polling, maintenance and archive provisioning; automatic fleet
+funding/upgrades and age/byte retention policy remain outside these primitives.
+
+[Reactor](crates/cdk-rsx-rrts-reactor/README.md) exposes the narrow future-reader
+restore/teardown profile. Its Hylix KEEP qualification is separate from RRT's
+fixture. Takt shares generated typed graph references and inspection, but has
+no definition-evolution installer or unchanged-local-work KEEP opt-in. See the
+[upgrade boundaries](../docs/rrt.md#workflow-evolution-and-upgrade-boundaries)
+before choosing an application lifecycle.
 
 [Benchmark records](../research/benchmarks/README.md) indexes current recorded
 comparisons. The [experiments](../research/experiments/) retain the port's
