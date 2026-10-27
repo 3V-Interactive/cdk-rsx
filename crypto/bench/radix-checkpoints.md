@@ -8,6 +8,8 @@ radix width; `--challenge-bits 128|160` selects the challenge width.
 `--corpus FILE` use the [same explicit corpus contracts](radix.md). Every query
 receives all 105 records, independently checks them and selects the exact 100;
 every update receives all 100 original records, coordinate hints and proof.
+`--transport records` uses the full record DTOs by default. `--transport packed`
+uses the packed endpoint pair and the exact same field bytes in record order.
 
 ```sh
 node crypto/bench/radix-checkpoints.mjs \
@@ -25,6 +27,16 @@ and 1,924-byte complete proof; b20 gives 13 columns, an 834-byte base and a
 706-byte suffix for 1,540 bytes total. The prefix still
 commits to the same original 201-term equation. The fast update independently
 checks all checkpoint recurrences and its grouped base relation.
+
+The packed candidate exposes `fresh_schnorr_radix_packed_query` and
+`fresh_schnorr_radix_packed_verify`. Each fixed 192-byte record contains
+`publicX[32] || message[32] || signature[64] || publicY[32] || nonceY[32]`.
+Both public coordinate hints are required. Queries carry exactly 20,160 record
+bytes and updates 19,200; their proof and scalar arguments remain separate.
+The host retains raw packed reply buffers and complete wire files. It decodes
+an independent record view after capture to compare every accepted field with
+the selected population. Packed and record transports use the same independent
+original201-term oracle, complete checkpoint bytes and adversarial updates.
 
 `--query-window 2` through `--query-window 8` and `--update-window 2` through
 `--update-window 8` select execution windows independently. Both proofs are independent of the execution window;
@@ -62,5 +74,5 @@ well-formed invalid equation and truncate the checkpoint suffix. All must reject
 Host-only tests need no build or server:
 
 ```sh
-node --test crypto/bench/radix-checkpoints.test.mjs
+node --test crypto/bench/radix-checkpoints.test.mjs crypto/bench/radix-packed.test.mjs
 ```
