@@ -26,12 +26,33 @@ SDK fixture runners live beside these helpers:
 - `hylix-ownership.mjs`
 - `candid-lifecycle.mjs`
 - `transient-recovery.mjs`
+- `engine-composition-lifecycle.mjs`
+- `store-directory-lifecycle.mjs`
 
 Their `--source-root` selects the Newstack factory root, and `--output` must name
 a fresh directory under factory `tests/tmp`. Supply `--pocket-ic` with
 the qualified executable and the runner's declared fixture artifacts. The
 canonical example entry point is `bash tests/tools/run-examples.sh`; see the
 [testing guide](../../docs/testing.md) for fixture selection and limits.
+
+`store-directory-lifecycle.mjs` uses the unchanged [Shop fixture](../canisters/shop/README.md)
+to retire interior inventories in committed calls, KEEP with retired directory
+entries, verify all survivor values and refill the 32-branch limit twice. It
+checks public business keys and values; exact Store slots/generations remain
+opaque and are covered by SDK native tests. Build a fresh matching-candidate
+Shop artifact with the canonical builder, then run:
+
+```sh
+node tests/pocketic/store-directory-lifecycle.mjs \
+  --source-root="$PWD" --pocket-ic="$POCKET_IC_BIN" \
+  --shop="$PWD/tests/tmp/store-directory/artifacts/shop" \
+  --output="$PWD/tests/tmp/store-directory/results"
+```
+
+Use `--name shop --package shop-canister --manifest-path tests/Cargo.toml`
+and `--out-dir tests/tmp/store-directory/artifacts` for that canonical build.
+Shop has no public intentional-trap hook; the runner records update-trap
+rollback as NOT_RUN and leaves application sources unchanged.
 
 Factory orchestration and benchmark runners import these helpers and
 [wire-client.mjs](wire-client.mjs), the PocketIC transport adapter for generated
