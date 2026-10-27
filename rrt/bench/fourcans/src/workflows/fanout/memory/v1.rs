@@ -51,7 +51,7 @@ pub enum Progress {
 }
 #[allow(non_snake_case)]
 pub mod Mem {
-    pub use super::{Branch, Error, Progress, Reply, Request};
+    pub use super::{Branch, Error, Progress, Reply, Request, Memory};
 }
 
 // Logical admission sizes preserve the source record/variant framing without encoding.

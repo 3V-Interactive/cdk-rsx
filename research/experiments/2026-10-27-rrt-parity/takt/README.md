@@ -43,6 +43,14 @@ size call; a reopen case rebinds the custom functions before reconciliation.
 Generation also emits a compiler witness that the JSON Types.Memory marker is
 the exact workflow carrier for its Data/Error. A negative compiler fixture names
 a valid but different memory marker. This adds no runtime memory/schema check.
+The first root-owned workspace compile exposed real declarations previously
+ignored by generation: Fourcans fanout/relay named a nonexistent nested marker,
+and Chat named its application wrapper instead of its engine child. Fourcans now
+reexports its actual marker through the already selected Mem facade, preserving
+all workload JSON bytes. Chat JSON selects its actual workflow marker. Chat's WorkflowMemory alias
+is shared with construction of that existing child; persisted records and child
+composition do not change. Initial test compile also caught incorrect names in
+the new deadline fixtures; those now use the existing RetryWait/resume API.
 
 The generator follow-up uses the evolution lane's cold migration API. Each
 definition exposes `nodes::<State><Ops>()` references carrying the exact input

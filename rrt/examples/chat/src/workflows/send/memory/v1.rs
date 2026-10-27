@@ -73,6 +73,7 @@ unsafe impl cdk_rsx_takt::memory::PayloadContract for Error {
     const CONTRACT: [u8; 32] =
         cdk_rsx_memory_abi::semantic_source("chat/send/memory/v1/error", &[include_str!("v1.rs")]);
 }
+pub type WorkflowMemory = cdk_rsx_takt::memory::v1::Workflow<Progress, Error>;
 #[repr(C)]
 #[derive(Clone, Copy, NyxusData)]
 pub struct State {
@@ -81,7 +82,7 @@ pub struct State {
     pub(in crate::workflows::send) admitted: u64,
     pub(in crate::workflows::send) rejected: u64,
 }
-cdk_rsx_store::module_children! {pub struct Children{pub(in crate::workflows::send) engine:ChildSlot<cdk_rsx_takt::memory::v1::Workflow<Progress,Error>>,}}
+cdk_rsx_store::module_children! {pub struct Children{pub(in crate::workflows::send) engine:ChildSlot<WorkflowMemory>,}}
 #[cdk_rsx_store::memory(owner = crate::workflows::send, data = State, children = Children)]
 pub struct Memory;
 pub fn settings(concurrent: u32) -> cdk_rsx_takt::Settings {
@@ -109,7 +110,7 @@ pub fn new<'s>(
     let children = detached.reference().children(scope, &KEY)?;
     children.engine.attach(
         scope,
-        cdk_rsx_takt::memory::v1::Workflow::<Progress, Error>::create(scope)?,
+        WorkflowMemory::create(scope)?,
     )?;
     drop(children);
     Ok(detached)

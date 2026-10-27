@@ -2,7 +2,7 @@
   "FormatVersion": 1,
   "Workflow": {"Id": "fkinchat.send", "Version": 1},
   "Modules": {"M": "./memory/lib", "R": "./Rules", "O": "./Operations"},
-  "Types": {"Memory": "M.Mem.Memory", "Data": "M.Mem.Progress", "Error": "M.Mem.Error", "Operations": "O.Operations"},
+  "Types": {"Memory": "M.Mem.WorkflowMemory", "Data": "M.Mem.Progress", "Error": "M.Mem.Error", "Operations": "O.Operations"},
   "Progress": {"Request": "M.Mem.Request"},
   "Inspection": {"Tag": "Send", "Authorize": "R.authorized", "Details": "R.details", "Error": "R.error", "StatusType": "R.Status", "Status": "R.status"},
   "Defaults": {"OnExhausted": "Pause", "TimeoutMillis": 60000},

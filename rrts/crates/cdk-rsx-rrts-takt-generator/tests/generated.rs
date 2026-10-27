@@ -154,7 +154,7 @@ fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_c
             let first = engine.snapshot(id)?.unwrap();
             if first_at < DEADLINE {
                 assert_eq!(workflow.operations.0.get(), 1);
-                assert_eq!(first.nodes[0].phase, Phase::Sleeping);
+                assert_eq!(first.nodes[0].phase, Phase::RetryWait);
                 let retry_at = first.nodes[0].wake_at.unwrap();
                 assert!(retry_at >= DEADLINE);
                 support::pump(&engine, &workflow, retry_at)?;
@@ -162,7 +162,7 @@ fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_c
             assert_eq!(workflow.operations.0.get(), u32::from(first_at < DEADLINE));
             let blocked = engine.snapshot(id)?.unwrap();
             assert_eq!(blocked.nodes[0].phase, Phase::Blocked(BlockReason::RetryExhausted));
-            assert_eq!(engine.retry_node(blocked.nodes[0].key, DEADLINE + 2_000_000)?, Err(Problem::UnsafeRetry));
+            assert_eq!(engine.resume(blocked.nodes[0].key, DEADLINE + 2_000_000)?, Err(Problem::UnsafeRetry));
             Ok(())
         })?;
     }
