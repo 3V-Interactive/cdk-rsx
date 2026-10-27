@@ -1,5 +1,7 @@
 //! Stateless query filtering/proof production and fresh update verification.
 //! This fixture owns no root, prepared keys, retained inputs or reply cache.
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+pub(crate) mod packed;
 use crate::{
     api::{FreshSchnorrItem, RadixQueryReport, RadixVerifyReport},
     driver::instructions,
