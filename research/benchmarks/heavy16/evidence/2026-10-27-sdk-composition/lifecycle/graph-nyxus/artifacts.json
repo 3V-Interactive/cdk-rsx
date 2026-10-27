@@ -1,0 +1,32 @@
+{
+  "normal": {
+    "label": "primary",
+    "manifestPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-primary/nyxus-graph-canister.manifest.json",
+    "manifestSha256": "e0550cfa26e28f0dd55aa791890d4310ac991b0e1cb55159be2ca853f0ed3054",
+    "wasmPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-primary/nyxus-graph-canister.wasm",
+    "wasmSha256": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+    "interfacePath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-primary/nyxus-graph-canister.wire.json",
+    "interfaceSha256": "7f64a1383cbd860887bb54e5b61781351bb195c1b9503550e5410a61ffdae98f",
+    "filesChecked": 398,
+    "sourceFiles": 384,
+    "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+    "commit": "5a32b65c4df321d3f1c516112bb276ab3c2db8c7",
+    "features": []
+  },
+  "reject": {
+    "label": "reject-contract",
+    "manifestPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-reject/nyxus-graph-canister.manifest.json",
+    "manifestSha256": "8a16e0f878ff1e3bb1b0a58a753fbd3f564c06ff28995075a1f0afb61028fc78",
+    "wasmPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-reject/nyxus-graph-canister.wasm",
+    "wasmSha256": "e6d10cea5045cf72e29828255433a368d9b8623a6f35d99118520e2b7dacf37d",
+    "interfacePath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-reject/nyxus-graph-canister.wire.json",
+    "interfaceSha256": "7f64a1383cbd860887bb54e5b61781351bb195c1b9503550e5410a61ffdae98f",
+    "filesChecked": 398,
+    "sourceFiles": 384,
+    "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+    "commit": "5a32b65c4df321d3f1c516112bb276ab3c2db8c7",
+    "features": [
+      "reject-contract"
+    ]
+  }
+}

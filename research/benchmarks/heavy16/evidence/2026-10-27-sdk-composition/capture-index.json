@@ -1,0 +1,570 @@
+{
+  "format": "sdk-composition-evidence-v1",
+  "scope": "Exact compact candidate receipts; controls are hash-referenced unchanged. Original absolute paths remain provenance. Full executable binaries and raw runtime trace shards remain local; this is not a standalone replay bundle.",
+  "files": [
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrt/heavy16-audit.json",
+      "path": "rrt/heavy16-audit.json",
+      "bytes": 5350,
+      "sha256": "e1cecaa4b47648e538694d723f17d3847324c63aa3104d48cf5243a5ce29f705"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrt/launch.json",
+      "path": "rrt/launch.json",
+      "bytes": 190709,
+      "sha256": "50a82ca4538e51ae460a71976d9212363a7ebf40d9e48e92b0de21e156b2f027"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrt/process-receipt.json",
+      "path": "rrt/process-receipt.json",
+      "bytes": 206,
+      "sha256": "acc7283cfd032f6ebd0409de9bdcbc693202ad2ae298ea2ce620ddafd4ff5a87"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrt/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e70307d7-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+      "path": "rrt/result.json",
+      "bytes": 5764178,
+      "sha256": "804488c4f8742f1f6dc073f447617d2d5a50d50b7cdcb2d806ff9cece8928b4d"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrt/manifest.json",
+      "path": "rrt/manifest.json",
+      "bytes": 231302,
+      "sha256": "f825c082e166b641eec15022ea309915c3a9367465c20328e550c0e6fcab5d94"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrt/reactor_cell.manifest.json",
+      "path": "rrt/reactor_cell.manifest.json",
+      "bytes": 228507,
+      "sha256": "58b47f790e44edf186daaf1d9cbf831545331d9cf61ccfdabaf8fdc9664ac115"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrt/reactor_cell.memory.json",
+      "path": "rrt/reactor_cell.memory.json",
+      "bytes": 1332,
+      "sha256": "6784fe92ddea241076493925b34fd2a1ee40a3c7b9808d9f750dd57d170ed074"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrt/reactor_cell.wire.json",
+      "path": "rrt/reactor_cell.wire.json",
+      "bytes": 106082,
+      "sha256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrt/reactor_cell.source-before.json",
+      "path": "rrt/reactor_cell.source-before.json",
+      "bytes": 213354,
+      "sha256": "7c392bfe57d802994d3530704a4fedbe12bf0512e18e4fa8d15d9de84cdc0f09"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrt/reactor_cell.source-archive.json.gz",
+      "path": "rrt/reactor_cell.source-archive.json.gz",
+      "bytes": 3004625,
+      "sha256": "9b15851a7490ebc2c7b48bfbffac91c322e75e09caa79096ef6aa881408f2a6d"
+    },
+    {
+      "source_path": "/dev/shm/newstack-takt-ux-20261027/integration/rrt/tmp/sdk-composition-20261027/lifecycle-rrt/result.json",
+      "path": "lifecycle/rrt.json",
+      "bytes": 7322,
+      "sha256": "b8274a8c4a73953a965b8dbcb0d1b723348b3fea5e71d4465d3fef5d0831f594"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrts/heavy16-audit.json",
+      "path": "rrts/heavy16-audit.json",
+      "bytes": 5579,
+      "sha256": "5d385c7cdec83208d42cbf15ba98baf9e63e928fe6df80367367d860c3e68b22"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrts/launch.json",
+      "path": "rrts/launch.json",
+      "bytes": 176941,
+      "sha256": "8feca09b9d5d1fc974edd8a4a961f2761bc9186de9bd5e5baebb06e60d1f9860"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrts/process-receipt.json",
+      "path": "rrts/process-receipt.json",
+      "bytes": 206,
+      "sha256": "77e64644a8c645aae0c056dc7b70043890cf3b2165ed167a9f840a56a6c35da4"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/rrts/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ea768976-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+      "path": "rrts/result.json",
+      "bytes": 6820953,
+      "sha256": "1ea702ccfc5173df8bf303d7ce51cdf77c49f9e539c2d09bcdd34887a3988647"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrts/manifest.json",
+      "path": "rrts/manifest.json",
+      "bytes": 212060,
+      "sha256": "77596b7b4e7969e24661e9829e4f0caf028694a7bc473f7d35ae66d2bfaaa44f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrts/reactor_cell.manifest.json",
+      "path": "rrts/reactor_cell.manifest.json",
+      "bytes": 209254,
+      "sha256": "2249667925e1a6285836e2f1d2beca42f29f2d0f5be93fbe3ddce42f63e0b0de"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrts/reactor_cell.memory.json",
+      "path": "rrts/reactor_cell.memory.json",
+      "bytes": 1332,
+      "sha256": "5c3ff38bbfe40c25b88a8f320fe066cb72c3c02b931306a67db23ee3d216a2fc"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrts/reactor_cell.wire.json",
+      "path": "rrts/reactor_cell.wire.json",
+      "bytes": 106082,
+      "sha256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrts/reactor_cell.source-before.json",
+      "path": "rrts/reactor_cell.source-before.json",
+      "bytes": 195022,
+      "sha256": "01632d04690f0985806be2f7274bb688312703aa5482e4032a960d7ba9e62b7d"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/rrts/reactor_cell.source-archive.json.gz",
+      "path": "rrts/reactor_cell.source-archive.json.gz",
+      "bytes": 2925538,
+      "sha256": "33c9fd3b44ad7b6c44ac0dd5ace2de9fa0c088338d46e6fc38a439540f83f46b"
+    },
+    {
+      "source_path": "/dev/shm/newstack-takt-ux-20261027/integration/rrt/tmp/sdk-composition-20261027/lifecycle-rrts/result.json",
+      "path": "lifecycle/rrts.json",
+      "bytes": 7322,
+      "sha256": "b4b010705baeea2aff8ce8db72cf2903ca7b1b3ba7b6b41b1eb54cc9509d5460"
+    },
+    {
+      "source_path": "/dev/shm/newstack-takt-ux-20261027/integration/tests/tmp/sdk-composition-20261027/root/result.json",
+      "path": "lifecycle/root.json",
+      "bytes": 5064,
+      "sha256": "706d7714a62f58e328d7988fc74b3612fd968ddc07f73e2b3d9114049f17f475"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v1/root-probe.manifest.json",
+      "path": "lifecycle/root-v1/manifest.json",
+      "bytes": 114818,
+      "sha256": "06e7faa09278cbaec1513436062b66c35a51ff64f2fd2d8c78b355bf9790a1f6"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v1/root-probe.memory.json",
+      "path": "lifecycle/root-v1/memory.json",
+      "bytes": 1268,
+      "sha256": "7b878d4d6fc628b4d73b9013cc29a356e899659fcbfbbe7359c9b84f10810974"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v1/root-probe.wire.json",
+      "path": "lifecycle/root-v1/wire.json",
+      "bytes": 4133,
+      "sha256": "e9f31a68cb7b72a169aab5605d436049d29b3c6ae03e29eef6f387726ab9114f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v1/root-probe.source-archive.json.gz",
+      "path": "lifecycle/root-v1/source-archive.json.gz",
+      "bytes": 1660405,
+      "sha256": "747d9e2d3265d4be9dea05f1e19f0f643271b0599c8ffb0a41edac863de0df84"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v2/root-probe.manifest.json",
+      "path": "lifecycle/root-v2/manifest.json",
+      "bytes": 114884,
+      "sha256": "3c89c592f7c01d5bd7fdb8ad481842009f13d6e31c7d083a1ac23e046feaade8"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v2/root-probe.memory.json",
+      "path": "lifecycle/root-v2/memory.json",
+      "bytes": 1268,
+      "sha256": "8fc15fda0e5c98b8d4431900c3c9c4577c54811f3c89c9795b4c0d733737c1c5"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v2/root-probe.wire.json",
+      "path": "lifecycle/root-v2/wire.json",
+      "bytes": 4133,
+      "sha256": "e9f31a68cb7b72a169aab5605d436049d29b3c6ae03e29eef6f387726ab9114f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-v2/root-probe.source-archive.json.gz",
+      "path": "lifecycle/root-v2/source-archive.json.gz",
+      "bytes": 1660405,
+      "sha256": "747d9e2d3265d4be9dea05f1e19f0f643271b0599c8ffb0a41edac863de0df84"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-bad-policy/root-probe.manifest.json",
+      "path": "lifecycle/root-bad-policy/manifest.json",
+      "bytes": 115020,
+      "sha256": "a561c52ece7d0593de433ed5e5d9b1ea956a9b301d5598397e3af4b2e062189c"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-bad-policy/root-probe.memory.json",
+      "path": "lifecycle/root-bad-policy/memory.json",
+      "bytes": 1268,
+      "sha256": "7b878d4d6fc628b4d73b9013cc29a356e899659fcbfbbe7359c9b84f10810974"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-bad-policy/root-probe.wire.json",
+      "path": "lifecycle/root-bad-policy/wire.json",
+      "bytes": 4133,
+      "sha256": "e9f31a68cb7b72a169aab5605d436049d29b3c6ae03e29eef6f387726ab9114f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-bad-policy/root-probe.source-archive.json.gz",
+      "path": "lifecycle/root-bad-policy/source-archive.json.gz",
+      "bytes": 1660405,
+      "sha256": "747d9e2d3265d4be9dea05f1e19f0f643271b0599c8ffb0a41edac863de0df84"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-undeclared-source/root-probe.manifest.json",
+      "path": "lifecycle/root-undeclared-source/manifest.json",
+      "bytes": 115161,
+      "sha256": "85fa7eabf631d26d64ce6af6c76babe73826e00a164e6fb2fcd011cddaee8db7"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-undeclared-source/root-probe.memory.json",
+      "path": "lifecycle/root-undeclared-source/memory.json",
+      "bytes": 1268,
+      "sha256": "9a4d42d1da2207721911a757e3b74b9831f303614f3abf0372c2acebf4d6d751"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-undeclared-source/root-probe.wire.json",
+      "path": "lifecycle/root-undeclared-source/wire.json",
+      "bytes": 4133,
+      "sha256": "e9f31a68cb7b72a169aab5605d436049d29b3c6ae03e29eef6f387726ab9114f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-undeclared-source/root-probe.source-archive.json.gz",
+      "path": "lifecycle/root-undeclared-source/source-archive.json.gz",
+      "bytes": 1660405,
+      "sha256": "747d9e2d3265d4be9dea05f1e19f0f643271b0599c8ffb0a41edac863de0df84"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-trap-after-save/root-probe.manifest.json",
+      "path": "lifecycle/root-trap-after-save/manifest.json",
+      "bytes": 115127,
+      "sha256": "12599bc6f86ee880ca3e67ac6d01dd20ad2414c95870d211b2e7bb7b3a52e814"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-trap-after-save/root-probe.memory.json",
+      "path": "lifecycle/root-trap-after-save/memory.json",
+      "bytes": 1268,
+      "sha256": "8fc15fda0e5c98b8d4431900c3c9c4577c54811f3c89c9795b4c0d733737c1c5"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-trap-after-save/root-probe.wire.json",
+      "path": "lifecycle/root-trap-after-save/wire.json",
+      "bytes": 4133,
+      "sha256": "e9f31a68cb7b72a169aab5605d436049d29b3c6ae03e29eef6f387726ab9114f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/root-trap-after-save/root-probe.source-archive.json.gz",
+      "path": "lifecycle/root-trap-after-save/source-archive.json.gz",
+      "bytes": 1660405,
+      "sha256": "747d9e2d3265d4be9dea05f1e19f0f643271b0599c8ffb0a41edac863de0df84"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/result.json",
+      "path": "lifecycle/graph-nyxus/result.json",
+      "bytes": 77413,
+      "sha256": "7b68e8a6d66bbbe06c0d1caecc1eb64d3909d7a5a692fb20cae20e4354e1f1c4"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/artifacts.json",
+      "path": "lifecycle/graph-nyxus/artifacts.json",
+      "bytes": 1967,
+      "sha256": "61e45fe14b5ebfebf8d9950ed21cc40eca76579b22538f9265022053f57e4a2f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/sources.json",
+      "path": "lifecycle/graph-nyxus/sources.json",
+      "bytes": 3412,
+      "sha256": "c58ba4df6449d209febcbb316f1d77e7d9a71cea88bd73601354c52fdfac33b9"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-primary/nyxus-graph-canister.manifest.json",
+      "path": "lifecycle/graph-nyxus/primary/manifest.json",
+      "bytes": 88627,
+      "sha256": "e0550cfa26e28f0dd55aa791890d4310ac991b0e1cb55159be2ca853f0ed3054"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-primary/nyxus-graph-canister.memory.json",
+      "path": "lifecycle/graph-nyxus/primary/memory.json",
+      "bytes": 1268,
+      "sha256": "b2d7d758ae5e5e7f7d849c59c255fe1d8e593d3e83f667722a9a4eb1fa4cc188"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-primary/nyxus-graph-canister.wire.json",
+      "path": "lifecycle/graph-nyxus/primary/wire.json",
+      "bytes": 7755,
+      "sha256": "7f64a1383cbd860887bb54e5b61781351bb195c1b9503550e5410a61ffdae98f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-primary/nyxus-graph-canister.source-archive.json.gz",
+      "path": "lifecycle/graph-nyxus/primary/source-archive.json.gz",
+      "bytes": 1629209,
+      "sha256": "cbbfa1be7df7bd6c3e298c1b1d2266fe483ed7a126e59c4ee8bb80cf2e43ad60"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-reject/nyxus-graph-canister.manifest.json",
+      "path": "lifecycle/graph-nyxus/reject/manifest.json",
+      "bytes": 88714,
+      "sha256": "8a16e0f878ff1e3bb1b0a58a753fbd3f564c06ff28995075a1f0afb61028fc78"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-reject/nyxus-graph-canister.memory.json",
+      "path": "lifecycle/graph-nyxus/reject/memory.json",
+      "bytes": 1268,
+      "sha256": "b2d7d758ae5e5e7f7d849c59c255fe1d8e593d3e83f667722a9a4eb1fa4cc188"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-reject/nyxus-graph-canister.wire.json",
+      "path": "lifecycle/graph-nyxus/reject/wire.json",
+      "bytes": 7755,
+      "sha256": "7f64a1383cbd860887bb54e5b61781351bb195c1b9503550e5410a61ffdae98f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-nyxus-reject/nyxus-graph-canister.source-archive.json.gz",
+      "path": "lifecycle/graph-nyxus/reject/source-archive.json.gz",
+      "bytes": 1629209,
+      "sha256": "cbbfa1be7df7bd6c3e298c1b1d2266fe483ed7a126e59c4ee8bb80cf2e43ad60"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/graph-minima/result.json",
+      "path": "lifecycle/graph-minima/result.json",
+      "bytes": 330594,
+      "sha256": "fbc04eb8012c0750fe3af299c3ef92f184eee0661ae7c37ec009d6cfa6dd241b"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/graph-minima/artifacts.json",
+      "path": "lifecycle/graph-minima/artifacts.json",
+      "bytes": 1979,
+      "sha256": "5053284d553b7fa35557f8026a2d1e94169d1c59c0cb0bf7c706d39af9384f93"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/graph-minima/sources.json",
+      "path": "lifecycle/graph-minima/sources.json",
+      "bytes": 4862,
+      "sha256": "8244495f4f166706bd45c67cb99f95aee674326e150d31599b96af57bae411ac"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-primary/minima-graph-canister.manifest.json",
+      "path": "lifecycle/graph-minima/primary/manifest.json",
+      "bytes": 90063,
+      "sha256": "447528f147254552812901d0c7adb339f9097ceb7d77a4b43ecebc48807b9000"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-primary/minima-graph-canister.memory.json",
+      "path": "lifecycle/graph-minima/primary/memory.json",
+      "bytes": 1268,
+      "sha256": "9c52a8b62e0ceddbff94f3ca5d8b57834d0f7619b98ec30840ccfdf1a1c1ee0f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-primary/minima-graph-canister.wire.json",
+      "path": "lifecycle/graph-minima/primary/wire.json",
+      "bytes": 17507,
+      "sha256": "48deeb9db0702935b5a2e18eeb4992c30cf9df3d1001f2daab1c1274563e3669"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-primary/minima-graph-canister.source-archive.json.gz",
+      "path": "lifecycle/graph-minima/primary/source-archive.json.gz",
+      "bytes": 1654633,
+      "sha256": "30edab5d6fe4847ac698fa2d1531866e098034f26be99ce0ebaa9106e9815838"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-reject/minima-graph-canister.manifest.json",
+      "path": "lifecycle/graph-minima/reject/manifest.json",
+      "bytes": 90150,
+      "sha256": "6a385e5d2b511d2cdb79118310defa9c7f3d208cdbebc02ffa165ce62d1190ff"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-reject/minima-graph-canister.memory.json",
+      "path": "lifecycle/graph-minima/reject/memory.json",
+      "bytes": 1268,
+      "sha256": "9c52a8b62e0ceddbff94f3ca5d8b57834d0f7619b98ec30840ccfdf1a1c1ee0f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-reject/minima-graph-canister.wire.json",
+      "path": "lifecycle/graph-minima/reject/wire.json",
+      "bytes": 17507,
+      "sha256": "48deeb9db0702935b5a2e18eeb4992c30cf9df3d1001f2daab1c1274563e3669"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-reject/minima-graph-canister.source-archive.json.gz",
+      "path": "lifecycle/graph-minima/reject/source-archive.json.gz",
+      "bytes": 1654633,
+      "sha256": "30edab5d6fe4847ac698fa2d1531866e098034f26be99ce0ebaa9106e9815838"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/sdk-native-context.log",
+      "path": "checks/sdk-native-context.log",
+      "bytes": 121135,
+      "sha256": "a6d07b3b6c672eded58b28285e5d73793a8d110fdd3dd3072ff84987b3d1ec20"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/tests-native-context.log",
+      "path": "checks/tests-native-context.log",
+      "bytes": 7948,
+      "sha256": "08ad062fd2f99ac39dd74da8fe7d3416c1543c37d78d250889c2d5699b1da3ff"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/rrt-native.log",
+      "path": "checks/rrt-native.log",
+      "bytes": 58535,
+      "sha256": "6e9305a3cb38bb9714a71622cbf0b609c4f1cddcdd7b819ae1705b8ac48c32f1"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/rrts-native.log",
+      "path": "checks/rrts-native.log",
+      "bytes": 43383,
+      "sha256": "70f5c4d3863ff6664c2f4329381cb74f4c15110acfbca8448cf835aeb40b403e"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/context-and-lifecycle-native.log",
+      "path": "checks/context-and-lifecycle-native.log",
+      "bytes": 4008,
+      "sha256": "edd59cdb21cac99484a1452e1ee640fdaaa64cc943d6937850b99693c5faf9a5"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/source-policy-freshness.log",
+      "path": "checks/source-policy-freshness.log",
+      "bytes": 20356,
+      "sha256": "97d9e32d336593643ec89cba41fca7e1abd4a3dcc9928c0805e62ede3577fd57"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/wire-authoring.log",
+      "path": "checks/wire-authoring.log",
+      "bytes": 382,
+      "sha256": "ce1282b5e26378f0b70d32169eb262a1d028a82ccaa0f1526e6e26270814e4b0"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/sdk-boundaries-final.log",
+      "path": "checks/sdk-boundaries-final.log",
+      "bytes": 136,
+      "sha256": "7146aea9b89b3ffcf4b30c55c8341c88c60b2aea29ef924ac01d55ae19594fac"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/builder-contracts.log",
+      "path": "checks/builder-contracts.log",
+      "bytes": 154,
+      "sha256": "daf90577afa14beebc8e00d8f9becec58e41007f8112912fec879cf1fa178f83"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/build-environments.log",
+      "path": "checks/build-environments.log",
+      "bytes": 101,
+      "sha256": "13b66d9738b61ef9ea285c0156ad65cc6bb52d22f24f3d8279976a873594f626"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/wire-host.log",
+      "path": "checks/wire-host.log",
+      "bytes": 1334,
+      "sha256": "501e02712776b040c959cfaa467e57c76395800dfdb2c99320f28eff04c957a3"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/pocketic-host.log",
+      "path": "checks/pocketic-host.log",
+      "bytes": 1576,
+      "sha256": "dafd4f5d2f69a194ac32fcc1c853ab50c7aec00612d8dff4fe55288ad0fd69e6"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/nyxus-graph-native.log",
+      "path": "checks/nyxus-graph-native.log",
+      "bytes": 7165,
+      "sha256": "339bf27cddd4efb7642beac2f27fd53af4a09806b80d1359a1c2a38e842975ac"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/minima-graph-native-final.log",
+      "path": "checks/minima-graph-native-final.log",
+      "bytes": 7984,
+      "sha256": "879daafd70a9ac62bdd26305e01c53f635b33a1d54ce16d0100b44c606a5bcc1"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/graph-host.log",
+      "path": "checks/graph-host.log",
+      "bytes": 1670,
+      "sha256": "f56921ab63a726a22a5156a133cbacdc548995b8de0a76c3af5ef82bc5f4de4b"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/graph-fresh-wire.log",
+      "path": "checks/graph-fresh-wire.log",
+      "bytes": 402,
+      "sha256": "f98fbeb4810ea3f9d1a48421278282dbdaf8d2b086bf796feb770ee4935c172c"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/graph-nyxus-lifecycle.log",
+      "path": "checks/graph-nyxus-lifecycle.log",
+      "bytes": 56,
+      "sha256": "c430d28f2aee183adebf4c9fc84544ba0cccf843d0d4453366490578b3b7e32f"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/graph-minima-lifecycle.log",
+      "path": "checks/graph-minima-lifecycle.log",
+      "bytes": 73,
+      "sha256": "1b29db2658065502695213d72f11516b8a60cd4cb486f1bc77a4dd6efbd784c1"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/sdk-native-first.log",
+      "path": "diagnostics/sdk-native-first.log",
+      "bytes": 120502,
+      "sha256": "0276175af02acdfccf150f9e0e966e30806a0a819fc199a9c52239453d543707"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/sdk-native-final.log",
+      "path": "diagnostics/sdk-native-final.log",
+      "bytes": 120335,
+      "sha256": "047c76589bf90aeb9a501729f6875b3e3d91b5e78af75bd5feb0fc645d258b2a"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/sdk-focused-first.log",
+      "path": "diagnostics/sdk-focused-first.log",
+      "bytes": 9053,
+      "sha256": "f40a2363a4e4a24299e9e486a04a8222480fe62f4a891639e0d364a55431b101"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/policy-interpretation.log",
+      "path": "diagnostics/policy-interpretation.log",
+      "bytes": 4327,
+      "sha256": "8a4dd3e6914147a3a07417fe6571299048b9730a139130fb18a96be07034c4ca"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/policy-interpretation-lifetime.log",
+      "path": "diagnostics/policy-interpretation-lifetime.log",
+      "bytes": 3186,
+      "sha256": "fbc3cf581194a13b78bc18cd6bcfbc55586485b5b1ca262674c3a07bd51d60d7"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/policy-interpretation-lifetime-retry.log",
+      "path": "diagnostics/policy-interpretation-lifetime-retry.log",
+      "bytes": 1948,
+      "sha256": "a0df4cbc5437073772c275255df363043121115f76bd843d511e8168284eecb7"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/logs/policy-interpretation-direct.log",
+      "path": "diagnostics/policy-interpretation-direct.log",
+      "bytes": 4772,
+      "sha256": "24faa5748a752fcb9e1f0ae12e232d587dffe8e816e1a15eb78dd5fc1801d612"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/results/source-policy/results.json",
+      "path": "checks/source-policy-results.json",
+      "bytes": 504034,
+      "sha256": "b3f73aff43e71fe6644da2f41fe5258768782310a16252557ed59d9ded716435"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/campaign.json",
+      "path": "campaign.json",
+      "bytes": 681,
+      "sha256": "9621a555c55334af6f7ab3df5304d41c2d64949c59e3ad24a40183d75ab15f23"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/native-summary.json",
+      "path": "native-summary.json",
+      "bytes": 633,
+      "sha256": "f6e4d825f0ed6866bfb7edad9eef38af17c89ece44f79a1b52b84a0b45a0c84b"
+    },
+    {
+      "source_path": "/dev/shm/newstack-sdk-composition-20261027/comparison.json",
+      "path": "comparison.json",
+      "bytes": 23214,
+      "sha256": "c8c96bf206dfaf92f38cd9771f0aae44ce565fef307b76473ff945dbff6e32b0"
+    }
+  ]
+}

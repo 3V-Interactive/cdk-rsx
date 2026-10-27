@@ -1,0 +1,76 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling syn v3.0.9
+   Compiling cdk-rsx-source-policy v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling serde_derive v1.0.229
+   Compiling ic_principal v0.1.5
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store)
+warning: feature `allocator_ext` is declared but not used
+ --> crates/cdk-rsx-memory-abi/tests/interpretation.rs:1:12
+  |
+1 | #![feature(allocator_ext)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (test "interpretation") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.16s
+     Running tests/interpretation.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-memory-abi/1fdf1bff5c1bae4c/out/interpretation-1fdf1bff5c1bae4c)
+
+running 4 tests
+test erased_hylix_map_keeps_both_key_and_value_codec_policies ... FAILED
+test erased_hylix_record_keeps_its_logical_data_codec_policy ... FAILED
+test recursive_rc_compiles_and_collects_one_finite_interpretation_closure ... ok
+test same_layout_native_field_policy_is_admitted_separately_from_binding_layout ... ok
+
+failures:
+
+---- erased_hylix_map_keeps_both_key_and_value_codec_policies stdout ----
+
+thread 'erased_hylix_map_keeps_both_key_and_value_codec_policies' (4193127) panicked at crates/cdk-rsx-memory-abi/tests/interpretation.rs:22:5:
+assertion `left != right` failed
+  left: [86, 3, 163, 170, 139, 29, 2, 192, 110, 251, 179, 30, 38, 95, 183, 137, 7, 6, 122, 253, 241, 24, 55, 160, 11, 167, 106, 175, 82, 109, 125, 110]
+ right: [86, 3, 163, 170, 139, 29, 2, 192, 110, 251, 179, 30, 38, 95, 183, 137, 7, 6, 122, 253, 241, 24, 55, 160, 11, 167, 106, 175, 82, 109, 125, 110]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- erased_hylix_record_keeps_its_logical_data_codec_policy stdout ----
+
+thread 'erased_hylix_record_keeps_its_logical_data_codec_policy' (4193128) panicked at crates/cdk-rsx-memory-abi/tests/interpretation.rs:22:5:
+assertion `left != right` failed
+  left: [86, 3, 163, 170, 139, 29, 2, 192, 110, 251, 179, 30, 38, 95, 183, 137, 7, 6, 122, 253, 241, 24, 55, 160, 11, 167, 106, 175, 82, 109, 125, 110]
+ right: [86, 3, 163, 170, 139, 29, 2, 192, 110, 251, 179, 30, 38, 95, 183, 137, 7, 6, 122, 253, 241, 24, 55, 160, 11, 167, 106, 175, 82, 109, 125, 110]
+
+
+failures:
+    erased_hylix_map_keeps_both_key_and_value_codec_policies
+    erased_hylix_record_keeps_its_logical_data_codec_policy
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p cdk-rsx-memory-abi --test interpretation`

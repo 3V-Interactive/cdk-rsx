@@ -1,0 +1,1110 @@
+{
+  "format": "independent-sdk-composition-numeric-v1",
+  "status": "PASS",
+  "sdk_commits": {
+    "control": "65ea04622ab5eff96363deb167dad74b20bcdf95",
+    "candidate": "931f8c8087fa15cfeab56eb2f3979f7010e3f06d"
+  },
+  "harness_commits": {
+    "control": "21d4c05815378e47b70d3fd9c4c1b32c6f680e10",
+    "candidate": "4c91209e5d87503079b728e98dfcabe0a194378e"
+  },
+  "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "checker_sha256": "df8bd06f344cc8c47ad35b29fddd2aa046cff776c7a41df2eead05bb32bb307d",
+  "cases": {
+    "control_rrt": {
+      "artifact_sha256": "2d433cc9aa553282ed63a8a4fcf1cf8a831f431014d55b711ac08474ba99bd4a",
+      "artifact_bytes": 3333832,
+      "result_sha256": "e2afc79f89521e9ea3d8792d829f4190adaecdc5038b210e75cef27faf7e3579",
+      "outputs_verified": 18,
+      "source_rows_verified": 956,
+      "sources_match_git_commit": true,
+      "harness_source_rows_verified": 23,
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "trace": {
+        "shards": 1648,
+        "execution_rows": 44272,
+        "attempt_statuses": {
+          "completed": 44272
+        },
+        "dispositions": {
+          "committed": 25091,
+          "not_applicable": 19181
+        },
+        "primary": {
+          "replicated": {
+            "executions": 25088,
+            "instructions": 91482580359,
+            "pageAccessInstructions": 47674960000,
+            "access64": 319349,
+            "dirty64": 276588,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 762,
+            "instructions": 377155310,
+            "pageAccessInstructions": 322880000,
+            "access64": 4036,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": 25091,
+            "instructions": 91484715478,
+            "pageAccessInstructions": 47676720000,
+            "access64": 319362,
+            "dirty64": 276597,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 19181,
+            "instructions": 8744036313,
+            "pageAccessInstructions": 7922800000,
+            "access64": 99035,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "tail": {
+          "executions": 3,
+          "instructions": 2135119,
+          "pageAccessInstructions": 1760000,
+          "access64": 13,
+          "dirty64": 9,
+          "errors": 0
+        },
+        "functions": {
+          "canister_update start": {
+            "executions": 18000,
+            "instructions": 13229001929,
+            "pageAccessInstructions": 12894560000,
+            "access64": 89647,
+            "dirty64": 71535,
+            "errors": 0
+          },
+          "canister_global_timer": {
+            "executions": 507,
+            "instructions": 369877291,
+            "pageAccessInstructions": 357360000,
+            "access64": 2487,
+            "dirty64": 1980,
+            "errors": 0
+          },
+          "canister_update <cdk-rsx internal> timer_executor": {
+            "executions": 858,
+            "instructions": 47308057367,
+            "pageAccessInstructions": 9311440000,
+            "access64": 60660,
+            "dirty64": 55733,
+            "errors": 0
+          },
+          "callback (table index 2191)": {
+            "executions": 858,
+            "instructions": 460814592,
+            "pageAccessInstructions": 458240000,
+            "access64": 3135,
+            "dirty64": 2593,
+            "errors": 0
+          },
+          "canister_update reactor_receive": {
+            "executions": 2434,
+            "instructions": 14514703604,
+            "pageAccessInstructions": 9804160000,
+            "access64": 64463,
+            "dirty64": 58089,
+            "errors": 0
+          },
+          "callback (table index 2176)": {
+            "executions": 2434,
+            "instructions": 15602260695,
+            "pageAccessInstructions": 14850960000,
+            "access64": 98970,
+            "dirty64": 86667,
+            "errors": 0
+          }
+        }
+      },
+      "grown_memory_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "management_memory_after_drain": {
+        "wasm_binary_size": 10099280,
+        "wasm_chunk_store_size": 0,
+        "canister_history_size": 6624,
+        "stable_memory_size": 0,
+        "wasm_memory_size": 269484032,
+        "global_memory_size": 2048,
+        "custom_sections_size": 1717008,
+        "memory_size": 281505600
+      },
+      "latency": {
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 11400,
+          "maximum": 18600
+        },
+        "rootLatencyMillis": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 4800,
+          "p95": 12600,
+          "maximum": 19200
+        },
+        "queueDelayMillis": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 600,
+          "maximum": 1200
+        }
+      },
+      "complete_millis": 29400,
+      "complete_rounds": 49,
+      "complete_cycles": 364676342956,
+      "physical_calls": 2434,
+      "process_host_seconds": 537.053222599905
+    },
+    "candidate_rrt": {
+      "artifact_sha256": "e70307d724167c8a96d246ab6e770276be342e782e3080c6e8654763cc4b33b8",
+      "artifact_bytes": 3394982,
+      "result_sha256": "804488c4f8742f1f6dc073f447617d2d5a50d50b7cdcb2d806ff9cece8928b4d",
+      "outputs_verified": 18,
+      "source_rows_verified": 955,
+      "sources_match_git_commit": true,
+      "harness_source_rows_verified": 23,
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "trace": {
+        "shards": 1648,
+        "execution_rows": 44272,
+        "attempt_statuses": {
+          "completed": 44272
+        },
+        "dispositions": {
+          "committed": 25091,
+          "not_applicable": 19181
+        },
+        "primary": {
+          "replicated": {
+            "executions": 25088,
+            "instructions": 91441060359,
+            "pageAccessInstructions": 47633440000,
+            "access64": 318830,
+            "dirty64": 276588,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 762,
+            "instructions": 377155310,
+            "pageAccessInstructions": 322880000,
+            "access64": 4036,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": 25091,
+            "instructions": 91443115478,
+            "pageAccessInstructions": 47635120000,
+            "access64": 318842,
+            "dirty64": 276597,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 19181,
+            "instructions": 8719716313,
+            "pageAccessInstructions": 7898480000,
+            "access64": 98731,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "tail": {
+          "executions": 3,
+          "instructions": 2055119,
+          "pageAccessInstructions": 1680000,
+          "access64": 12,
+          "dirty64": 9,
+          "errors": 0
+        },
+        "functions": {
+          "canister_update start": {
+            "executions": 18000,
+            "instructions": 13229001929,
+            "pageAccessInstructions": 12894560000,
+            "access64": 89647,
+            "dirty64": 71535,
+            "errors": 0
+          },
+          "canister_global_timer": {
+            "executions": 507,
+            "instructions": 329317291,
+            "pageAccessInstructions": 316800000,
+            "access64": 1980,
+            "dirty64": 1980,
+            "errors": 0
+          },
+          "canister_update <cdk-rsx internal> timer_executor": {
+            "executions": 858,
+            "instructions": 47307017367,
+            "pageAccessInstructions": 9310400000,
+            "access64": 60647,
+            "dirty64": 55733,
+            "errors": 0
+          },
+          "callback (table index 2316)": {
+            "executions": 858,
+            "instructions": 460814592,
+            "pageAccessInstructions": 458240000,
+            "access64": 3135,
+            "dirty64": 2593,
+            "errors": 0
+          },
+          "canister_update reactor_receive": {
+            "executions": 2434,
+            "instructions": 14514703604,
+            "pageAccessInstructions": 9804160000,
+            "access64": 64463,
+            "dirty64": 58089,
+            "errors": 0
+          },
+          "callback (table index 2301)": {
+            "executions": 2434,
+            "instructions": 15602260695,
+            "pageAccessInstructions": 14850960000,
+            "access64": 98970,
+            "dirty64": 86667,
+            "errors": 0
+          }
+        }
+      },
+      "grown_memory_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "management_memory_after_drain": {
+        "wasm_binary_size": 10300752,
+        "wasm_chunk_store_size": 0,
+        "canister_history_size": 6624,
+        "stable_memory_size": 0,
+        "wasm_memory_size": 269484032,
+        "global_memory_size": 2048,
+        "custom_sections_size": 1717008,
+        "memory_size": 281707072
+      },
+      "latency": {
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 11400,
+          "maximum": 18600
+        },
+        "rootLatencyMillis": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 4800,
+          "p95": 12600,
+          "maximum": 19200
+        },
+        "queueDelayMillis": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 600,
+          "maximum": 1200
+        }
+      },
+      "complete_millis": 29400,
+      "complete_rounds": 49,
+      "complete_cycles": 364593142956,
+      "physical_calls": 2434,
+      "process_host_seconds": 546.1052153070923
+    },
+    "control_rrts": {
+      "artifact_sha256": "9bf789ab4b2f4ac64fb2444f877c98ca008a827fdba85eccc6d3957c6868ac65",
+      "artifact_bytes": 3594900,
+      "result_sha256": "0e540ebfd08f40541a418a7adea4748af4d6d030b5054e91f5c5cbdd6089d0a8",
+      "outputs_verified": 18,
+      "source_rows_verified": 862,
+      "sources_match_git_commit": true,
+      "harness_source_rows_verified": 23,
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "trace": {
+        "shards": 1904,
+        "execution_rows": 43463,
+        "attempt_statuses": {
+          "completed": 43463
+        },
+        "dispositions": {
+          "committed": 24057,
+          "not_applicable": 19406
+        },
+        "primary": {
+          "replicated": {
+            "executions": 24054,
+            "instructions": 369546686528,
+            "pageAccessInstructions": 51903760000,
+            "access64": 346201,
+            "dirty64": 302596,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 987,
+            "instructions": 1493903923,
+            "pageAccessInstructions": 1247680000,
+            "access64": 15596,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": 24057,
+            "instructions": 369549382483,
+            "pageAccessInstructions": 51906080000,
+            "access64": 346216,
+            "dirty64": 302610,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 19406,
+            "instructions": 16941601396,
+            "pageAccessInstructions": 13787040000,
+            "access64": 172338,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "tail": {
+          "executions": 3,
+          "instructions": 2695955,
+          "pageAccessInstructions": 2320000,
+          "access64": 15,
+          "dirty64": 14,
+          "errors": 0
+        },
+        "functions": {
+          "canister_update start": {
+            "executions": 18000,
+            "instructions": 35060707897,
+            "pageAccessInstructions": 28771760000,
+            "access64": 197870,
+            "dirty64": 161777,
+            "errors": 0
+          },
+          "canister_global_timer": {
+            "executions": 323,
+            "instructions": 224380330,
+            "pageAccessInstructions": 218400000,
+            "access64": 1365,
+            "dirty64": 1365,
+            "errors": 0
+          },
+          "canister_update <cdk-rsx internal> timer_executor": {
+            "executions": 390,
+            "instructions": 35068281351,
+            "pageAccessInstructions": 810400000,
+            "access64": 5177,
+            "dirty64": 4953,
+            "errors": 0
+          },
+          "canister_update reactor_turn": {
+            "executions": 468,
+            "instructions": 222410263220,
+            "pageAccessInstructions": 3120080000,
+            "access64": 19989,
+            "dirty64": 19012,
+            "errors": 0
+          },
+          "callback (table index 936)": {
+            "executions": 2477,
+            "instructions": 33044265007,
+            "pageAccessInstructions": 9786800000,
+            "access64": 63084,
+            "dirty64": 59251,
+            "errors": 0
+          },
+          "canister_update reactor_receive": {
+            "executions": 2009,
+            "instructions": 43503438183,
+            "pageAccessInstructions": 8961840000,
+            "access64": 57227,
+            "dirty64": 54796,
+            "errors": 0
+          },
+          "callback (table index 951)": {
+            "executions": 390,
+            "instructions": 238046495,
+            "pageAccessInstructions": 236800000,
+            "access64": 1504,
+            "dirty64": 1456,
+            "errors": 0
+          }
+        }
+      },
+      "grown_memory_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 273940480
+      },
+      "management_memory_after_drain": {
+        "wasm_binary_size": 12669280,
+        "wasm_chunk_store_size": 0,
+        "canister_history_size": 6624,
+        "stable_memory_size": 273940480,
+        "wasm_memory_size": 269484032,
+        "global_memory_size": 2048,
+        "custom_sections_size": 1717008,
+        "memory_size": 558016080
+      },
+      "latency": {
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 19800,
+          "p95": 27000,
+          "maximum": 31200
+        },
+        "rootLatencyMillis": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 21000,
+          "p95": 28200,
+          "maximum": 33000
+        },
+        "queueDelayMillis": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 1800,
+          "maximum": 3000
+        }
+      },
+      "complete_millis": 39000,
+      "complete_rounds": 65,
+      "complete_cycles": 915498714717,
+      "physical_calls": 2009,
+      "process_host_seconds": 690.1057864690665
+    },
+    "candidate_rrts": {
+      "artifact_sha256": "ea7689766e09eaee559edcf46504d59bb3bb09b756c3dc8b9732c6c67f32e082",
+      "artifact_bytes": 3628941,
+      "result_sha256": "1ea702ccfc5173df8bf303d7ce51cdf77c49f9e539c2d09bcdd34887a3988647",
+      "outputs_verified": 18,
+      "source_rows_verified": 861,
+      "sources_match_git_commit": true,
+      "harness_source_rows_verified": 23,
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "trace": {
+        "shards": 1904,
+        "execution_rows": 43463,
+        "attempt_statuses": {
+          "completed": 43463
+        },
+        "dispositions": {
+          "committed": 24057,
+          "not_applicable": 19406
+        },
+        "primary": {
+          "replicated": {
+            "executions": 24054,
+            "instructions": 369546686528,
+            "pageAccessInstructions": 51903760000,
+            "access64": 346201,
+            "dirty64": 302596,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 987,
+            "instructions": 1493903923,
+            "pageAccessInstructions": 1247680000,
+            "access64": 15596,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": 24057,
+            "instructions": 369549382483,
+            "pageAccessInstructions": 51906080000,
+            "access64": 346216,
+            "dirty64": 302610,
+            "errors": 0
+          },
+          "discarded": {
+            "executions": 19406,
+            "instructions": 16941601396,
+            "pageAccessInstructions": 13787040000,
+            "access64": 172338,
+            "dirty64": 0,
+            "errors": 0
+          }
+        },
+        "tail": {
+          "executions": 3,
+          "instructions": 2695955,
+          "pageAccessInstructions": 2320000,
+          "access64": 15,
+          "dirty64": 14,
+          "errors": 0
+        },
+        "functions": {
+          "canister_update start": {
+            "executions": 18000,
+            "instructions": 35060707897,
+            "pageAccessInstructions": 28771760000,
+            "access64": 197870,
+            "dirty64": 161777,
+            "errors": 0
+          },
+          "canister_global_timer": {
+            "executions": 323,
+            "instructions": 224380330,
+            "pageAccessInstructions": 218400000,
+            "access64": 1365,
+            "dirty64": 1365,
+            "errors": 0
+          },
+          "canister_update <cdk-rsx internal> timer_executor": {
+            "executions": 390,
+            "instructions": 35068281351,
+            "pageAccessInstructions": 810400000,
+            "access64": 5177,
+            "dirty64": 4953,
+            "errors": 0
+          },
+          "canister_update reactor_turn": {
+            "executions": 468,
+            "instructions": 222410263220,
+            "pageAccessInstructions": 3120080000,
+            "access64": 19989,
+            "dirty64": 19012,
+            "errors": 0
+          },
+          "callback (table index 1050)": {
+            "executions": 2477,
+            "instructions": 33044265007,
+            "pageAccessInstructions": 9786800000,
+            "access64": 63084,
+            "dirty64": 59251,
+            "errors": 0
+          },
+          "canister_update reactor_receive": {
+            "executions": 2009,
+            "instructions": 43503438183,
+            "pageAccessInstructions": 8961840000,
+            "access64": 57227,
+            "dirty64": 54796,
+            "errors": 0
+          },
+          "callback (table index 1065)": {
+            "executions": 390,
+            "instructions": 238046495,
+            "pageAccessInstructions": 236800000,
+            "access64": 1504,
+            "dirty64": 1456,
+            "errors": 0
+          }
+        }
+      },
+      "grown_memory_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 273940480
+      },
+      "management_memory_after_drain": {
+        "wasm_binary_size": 12681040,
+        "wasm_chunk_store_size": 0,
+        "canister_history_size": 6624,
+        "stable_memory_size": 273940480,
+        "wasm_memory_size": 269484032,
+        "global_memory_size": 2048,
+        "custom_sections_size": 1717008,
+        "memory_size": 558027840
+      },
+      "latency": {
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 19800,
+          "p95": 27000,
+          "maximum": 31200
+        },
+        "rootLatencyMillis": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 21000,
+          "p95": 28200,
+          "maximum": 33000
+        },
+        "queueDelayMillis": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 1800,
+          "maximum": 3000
+        }
+      },
+      "complete_millis": 39000,
+      "complete_rounds": 65,
+      "complete_cycles": 915498714840,
+      "physical_calls": 2009,
+      "process_host_seconds": 691.7357664629817
+    }
+  },
+  "comparisons": {
+    "rrt": {
+      "configuration_equal": true,
+      "public_wire_four_files_byte_equal": true,
+      "harness_transport_equal_after_path_relocation": true,
+      "harness_logic_equal_after_path_relocation": true,
+      "exact_work_equal": true,
+      "pinned_graphs_equal": [
+        "rrt/bench/fourcans/src/workflows/child/child.takt.json",
+        "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json",
+        "rrt/bench/fourcans/src/workflows/local/local.takt.json",
+        "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json",
+        "rrt/bench/fourcans/src/workflows/relay/relay.takt.json",
+        "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json",
+        "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json"
+      ],
+      "final_per_canister_equal": true,
+      "primary_round_series_equal": true,
+      "latency_summary_objects_equal": true,
+      "complete_millis_equal": true,
+      "physical_calls_equal": true,
+      "grown_memory_equal": true,
+      "artifact_bytes_delta": 61150,
+      "replicated_delta": {
+        "executions": 0,
+        "instructions": -41600000,
+        "pageAccessInstructions": -41600000,
+        "access64": -520,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "discarded_delta": {
+        "executions": 0,
+        "instructions": -24320000,
+        "pageAccessInstructions": -24320000,
+        "access64": -304,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "management_memory_delta": {
+        "wasm_binary_size": 201472,
+        "wasm_chunk_store_size": 0,
+        "canister_history_size": 0,
+        "stable_memory_size": 0,
+        "wasm_memory_size": 0,
+        "global_memory_size": 0,
+        "custom_sections_size": 0,
+        "memory_size": 201472
+      },
+      "complete_cycles_delta": -83200000,
+      "canonical_build_changed_fields": {
+        "raw_wasm_sha256": [
+          "98257f69b2ddf99115ee538aa3707a812a784dbb88f8a6da498e566e1d5e34a3",
+          "22340eba29718fa9d3c5b209afa6e0b376737f74720c13df3aa49de6e820f641"
+        ],
+        "wire_source": [
+          "root::wire_interface() from the application's native rlib",
+          "generated __cdk_rsx_wire_interface symbol from the application's native rlib"
+        ],
+        "source_files": [
+          956,
+          955
+        ],
+        "build_seconds": [
+          126.52511347993277,
+          163.0269447399769
+        ]
+      },
+      "changed_source_paths": [
+        "cdk-rsx/ver1/Cargo.lock",
+        "cdk-rsx/ver1/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/aeris.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bloom_filter.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/breadcrumb.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ddsketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/algorithms.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/csr.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/delta.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/mod.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pages.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pma.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hash.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/memento.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/phobic.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ribbon.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/zor.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_contract.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_policy.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/shared.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/shared_cell.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/string.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/collections.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/mod.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/string.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_sequence.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/codec.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/codec.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/derive.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/fixed.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/src/adjacency.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-macros/src/root.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/examples/abi_probe.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/catalog.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/tests/interpretation.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/src/hylix.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/tests/catalog.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/tests/hylix.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx/src/interface.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/tests/root_descriptor.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/tests/root_lifecycle.rs",
+        "cdk-rsx/ver1/tools/build-app.py",
+        "rrt/Cargo.lock",
+        "rrt/bench/fourcans/src/root/admission.rs",
+        "rrt/bench/fourcans/src/root/memory/mod.rs",
+        "rrt/crates/cdk-rsx-takt/src/memory/v1.rs",
+        "rrt/examples/chat/src/root/admission.rs",
+        "rrt/examples/rechain-basic/src/root/admission.rs",
+        "rrt/tests/arena-probe/src/admission.rs",
+        "rrt/tests/callback-probe/src/admission.rs",
+        "rrt/tests/pending-local-probe/src/admission.rs",
+        "rrt/tests/reader-upgrade-probe/src/admission.rs"
+      ]
+    },
+    "rrts": {
+      "configuration_equal": true,
+      "public_wire_four_files_byte_equal": true,
+      "harness_transport_equal_after_path_relocation": true,
+      "harness_logic_equal_after_path_relocation": true,
+      "exact_work_equal": true,
+      "pinned_graphs_equal": [
+        "rrts/bench/fourcans/src/workflows/child/child.takt.json",
+        "rrts/bench/fourcans/src/workflows/fanout/fanout.takt.json",
+        "rrts/bench/fourcans/src/workflows/local/local.takt.json",
+        "rrts/bench/fourcans/src/workflows/parallel/parallel.takt.json",
+        "rrts/bench/fourcans/src/workflows/relay/relay.takt.json",
+        "rrts/bench/fourcans/src/workflows/scheduled/scheduled.takt.json",
+        "rrts/bench/fourcans/src/workflows/sequence/sequence.takt.json"
+      ],
+      "final_per_canister_equal": true,
+      "primary_round_series_equal": true,
+      "latency_summary_objects_equal": true,
+      "complete_millis_equal": true,
+      "physical_calls_equal": true,
+      "grown_memory_equal": true,
+      "artifact_bytes_delta": 34041,
+      "replicated_delta": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "discarded_delta": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "management_memory_delta": {
+        "wasm_binary_size": 11760,
+        "wasm_chunk_store_size": 0,
+        "canister_history_size": 0,
+        "stable_memory_size": 0,
+        "wasm_memory_size": 0,
+        "global_memory_size": 0,
+        "custom_sections_size": 0,
+        "memory_size": 11760
+      },
+      "complete_cycles_delta": 123,
+      "canonical_build_changed_fields": {
+        "raw_wasm_sha256": [
+          "9c73c74162222fea5586001a0ca41ad9b1b0a11c42d8d8f47758d98aae10671e",
+          "97bef12ac2e7d54ec13a086ec270f8ba5fba646d5e5fa6c1ad61dd5b87e40547"
+        ],
+        "wire_source": [
+          "root::wire_interface() from the application's native rlib",
+          "generated __cdk_rsx_wire_interface symbol from the application's native rlib"
+        ],
+        "source_files": [
+          862,
+          861
+        ],
+        "build_seconds": [
+          130.87973800697364,
+          145.01646160008386
+        ]
+      },
+      "changed_source_paths": [
+        "cdk-rsx/ver1/Cargo.lock",
+        "cdk-rsx/ver1/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/aeris.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bloom_filter.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/breadcrumb.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ddsketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/algorithms.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/csr.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/delta.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/mod.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pages.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pma.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hash.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/memento.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/phobic.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ribbon.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/zor.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_contract.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_policy.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/shared.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/shared_cell.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/string.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/collections.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/mod.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/string.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_sequence.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/codec.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/codec.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/derive.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/fixed.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/src/adjacency.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-macros/src/root.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/examples/abi_probe.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/catalog.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/tests/interpretation.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/src/hylix.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/tests/catalog.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/tests/hylix.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx/README.md",
+        "cdk-rsx/ver1/crates/cdk-rsx/src/interface.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/tests/root_descriptor.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx/tests/root_lifecycle.rs",
+        "cdk-rsx/ver1/tools/build-app.py",
+        "rrts/Cargo.lock",
+        "rrts/bench/fourcans/src/root/admission.rs",
+        "rrts/bench/fourcans/src/root/memory/mod.rs",
+        "rrts/crates/cdk-rsx-rrts-common/src/hylix.rs",
+        "rrts/crates/cdk-rsx-rrts-common/src/hylix/profile.rs",
+        "rrts/crates/cdk-rsx-rrts-common/src/hylix/profile_tests.rs",
+        "rrts/crates/cdk-rsx-rrts-takt/src/memory/ownership_tests.rs",
+        "rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs"
+      ]
+    }
+  },
+  "scope": [
+    "One matched run per engine and revision; recorded latency summaries, not full distributions.",
+    "Instructions cover finished replicated entries including the ordinary maintenance tail; aborted/restarted DTS and scheduler-only charges are excluded.",
+    "Grown capacity is not live allocation or RSS; management totals include compiled module overhead.",
+    "Simulated IC time is not mainnet throughput. No build, Cargo, test suite or IC process was invoked by this reviewer."
+  ]
+}
