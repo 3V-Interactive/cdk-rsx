@@ -185,7 +185,11 @@ pub fn using<R>(storage: &mut dyn Storage, f: impl FnOnce() -> Result<R>) -> Res
     };
     let result = enter(Active::Write(pointer), f);
     // Ordinary returned errors finalize exactly as ordinary successful calls do.
-    storage.frame_finish()?;
+    // Store may already have changed retained ownership. A provider publication
+    // failure must abort, rather than returning into a call that could commit it.
+    storage
+        .frame_finish()
+        .unwrap_or_else(|error| panic!("Hylix frame finalization: {error:?}"));
     working.complete = true;
     result
 }
