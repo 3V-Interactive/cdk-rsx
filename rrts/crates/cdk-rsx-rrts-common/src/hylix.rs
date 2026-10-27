@@ -7,9 +7,6 @@
 use cdk_rsx_engine_hylix::{Block, Codec, Storage};
 use std::{cell::OnceCell, ops::Deref};
 
-#[cfg(feature = "hylix-profile")]
-pub mod profile;
-
 pub use cdk_rsx_collections::hylix::{Map, Queue, Set, Vec, replace, retire};
 pub use cdk_rsx_engine_hylix::HylixValue;
 pub const CARRIER_POLICY: [u8; 32] = carrier_policy(cdk_rsx::wire::WIRE_POLICY);
@@ -40,12 +37,8 @@ pub fn initialize(
     let memory = unsafe { cdk_rsx_platform::StableMemory::acquire() };
     #[cfg(not(target_family = "wasm"))]
     let memory = cdk_rsx_platform::memory::VecMemory::new();
-    #[cfg(feature = "hylix-profile")]
-    let memory = profile::CountedMemory(memory);
     let arena = cdk_rsx_engine_hylix::Arena::format(memory, contract)
         .map_err(|_| cdk_rsx_store::Error::Hylix)?;
-    #[cfg(feature = "hylix-profile")]
-    let arena = profile::CountedStorage(arena);
     store.with_hylix(arena)
 }
 
@@ -55,12 +48,8 @@ pub unsafe fn reopen(
     contract: [u8; 32],
 ) -> cdk_rsx_store::Result<cdk_rsx_store::Store> {
     let memory = unsafe { cdk_rsx_platform::StableMemory::acquire() };
-    #[cfg(feature = "hylix-profile")]
-    let memory = profile::CountedMemory(memory);
     let arena = cdk_rsx_engine_hylix::Arena::open(memory, contract)
         .map_err(|_| cdk_rsx_store::Error::Hylix)?;
-    #[cfg(feature = "hylix-profile")]
-    let arena = profile::CountedStorage(arena);
     store.with_hylix(arena)
 }
 

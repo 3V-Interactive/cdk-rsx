@@ -6,8 +6,7 @@ edition.workspace = true
 
 [features]
 page-profile = ["cdk-rsx/page-profile"]
-instruction-profile = ["cdk-rsx-common/hylix-profile"]
-hylix-page-reuse = ["cdk-rsx-common/hylix-page-reuse"]
+instruction-profile = []
 
 [dependencies]
 cdk-rsx-engine-hylix.workspace = true
