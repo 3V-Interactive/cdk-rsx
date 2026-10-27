@@ -78,6 +78,9 @@ See [upgrades](upgrades.md).
 
 - General upgrades with unresolved remote work, active workflow migration and
   cross-compiler/standard-library image conversion are not implemented.
+- Allocator and Store-kernel format conversion are not implemented. Application
+  predecessors use the current kernel/compiler contract; see the
+  [freeze boundary](upgrades.md#kernel-and-allocator-freeze-boundary).
 - Tracing GC, moving compaction, automatic workload affinity and automatic
   discovery of arbitrary transient/static roots are not implemented.
 - Native hash, radix and spatial structures still need implementations and

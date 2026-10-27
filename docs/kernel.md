@@ -294,6 +294,9 @@ The generated root compiles the current catalog and explicitly declared
 predecessors. It does not reconstruct a historical migration chain at startup.
 Changing the executable does not convert saved bytes, and a predecessor is not
 automatically accepted under changed kernel or interpretation policies.
+Allocator and Store-directory conversion are separate, unimplemented mechanisms.
+The [freeze boundary](upgrades.md#kernel-and-allocator-freeze-boundary) describes
+the complete implementation/toolchain closure an eventual release must pin.
 
 Canonical Wasm preparation installs the startup guard. During KEEP:
 

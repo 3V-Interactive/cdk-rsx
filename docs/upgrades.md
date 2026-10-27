@@ -64,6 +64,11 @@ separate compiler/physical qualification are complementary. The emitted policy
 metadata is used only during catalog admission; ordinary physical bindings do
 not traverse or hash it.
 
+This normalization is not universal. The compiler/ABI source class hashes its
+selected files and standard-library sources as raw bytes, and owner `sources`
+also capture raw text. Comments or test edits in those inputs can therefore
+change the complete catalog even when a normalized source recipe stays equal.
+
 The [graph guide](graphs.md#admission-and-current-scope) explains graph and saved
 cursor dependencies. They pin interpretation within the root's complete physical
 and semantic catalog; they do not validate external record IDs.
@@ -93,6 +98,23 @@ memory64 have different native pointers, private collection layouts and saved
 platform geometry. KEEP does not convert between them. Keeping a platform
 format number also does not waive exact compiler, physical or policy admission
 after SDK source changes.
+
+## Kernel and allocator freeze boundary
+
+Owner V1→V2 conversion assumes the same admitted Store kernel, allocator and
+compiler class. There is no general allocator, Store-directory or native-image
+conversion path. Declaring a previous application memory version recompiles
+its catalog with the current kernel policies; it does not restore the former
+SDK implementation contract.
+
+An eventual production freeze must pin the qualified implementation closure,
+not only its public structs or format marker: allocator/provider and Store
+helpers, relevant macros, compiler/standard library, used carrier contracts and
+semantic configuration. The reviewed builder, startup transformation, teardown
+and prepared artifact need their own provenance too; catalog equality is not a
+hash of the whole executable. Keep those inputs reproducible while postponing
+kernel migration. This does not freeze application business code or prevent
+explicit owner-local memory upgrades under that same kernel class.
 
 ## Convert within each owner
 
