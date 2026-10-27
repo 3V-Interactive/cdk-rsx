@@ -7,6 +7,7 @@
 pub type Progress = M::Progress;
 pub type Error = M::Error;
 pub type Engine = flow::Engine<Progress,Error>;
+#[allow(dead_code)] fn check_memory(value:M::Memory) -> flow::memory::current::Workflow<Progress,Error> { value }
 pub const WORKFLOW_ID: &str = "fixture.typed_controls";
 pub const DEFINITION_VERSION: u32 = 1;
 pub const START: u32 = 0;
@@ -112,7 +113,7 @@ flow::Step::Fail(R::error(value))
 },
 _ => panic!("invalid installed Takt node") } }
 fn policy(&self,node:u32)->flow::TaskPolicy { match node {
-1 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+1 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
 _ => flow::TaskPolicy::default() } }
 fn safe_until(&self,node:u32,input:&Progress)->Option<u64> { match node {
 1 => {
