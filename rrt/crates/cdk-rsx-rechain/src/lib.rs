@@ -1,3 +1,4 @@
+#![feature(arbitrary_self_types_pointers)]
 //! Scoped, owner-private chain histories with Nyxus data.
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
