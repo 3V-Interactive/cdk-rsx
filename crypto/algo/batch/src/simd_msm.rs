@@ -517,7 +517,12 @@ fn accumulate_chains<
                 finish |= 1 << lane;
             }
         }
-        point = point.add_affine_masked_indexed(scratch.affine, &inputs, active, negative);
+        #[cfg(feature = "wasm-msm-xyzz")]
+        point.add_affine_masked_indexed_assign(scratch.affine, &inputs, active, negative);
+        #[cfg(not(feature = "wasm-msm-xyzz"))]
+        {
+            point = point.add_affine_masked_indexed(scratch.affine, &inputs, active, negative);
+        }
         stats.vector_mixed_calls += 1;
         stats.mixed_lanes += active.count_ones() as usize;
         if finish != 0 {

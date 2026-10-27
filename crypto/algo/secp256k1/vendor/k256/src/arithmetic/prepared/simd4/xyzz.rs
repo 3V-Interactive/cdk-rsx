@@ -489,6 +489,62 @@ impl PublicXyzzPoint4 {
         )
     }
 
+    /// Update public bucket-chain lanes in place. Ordinary finite additions
+    /// write their coordinates directly into the accumulator, without returning
+    /// a complete four-point value. Masked input indices are never read, and
+    /// their existing lanes retain their exact bounded representations.
+    pub fn add_affine_masked_indexed_assign(
+        &mut self,
+        points: &[PublicSimdAffine],
+        indices: &[usize; 4],
+        mask: u8,
+        negative: u8,
+    ) {
+        let points = Self::affine_refs_masked(points, indices, mask & 15);
+        let qinf = (0..4).fold(0, |m, i| m | (u8::from(points[i].infinity) << i));
+        if qinf == 15 {
+            return;
+        }
+        // Identity and equal/opposite points keep the established complete
+        // formula. No accumulator field changes before either fallback.
+        if self.infinity != 0 {
+            *self = self.mixed::<false>(points, negative);
+            return;
+        }
+        let qx = F4::from_lane_refs(points.map(|p| &p.x));
+        let y = F4::from_lane_refs(points.map(|p| &p.y));
+        let qy = F4::select(&y, &y.negate(1), negative);
+        let u = qx.mul(&self.zz);
+        let s = qy.mul(&self.zzz);
+        let h = u.add(&self.x.negate(6)); // <=8
+        let r = s.add(&self.y.negate(3)); // <=6
+        if h.zero_mask() & !qinf & 15 != 0 {
+            *self = self.mixed::<false>(points, negative);
+            return;
+        }
+        let hh = h.square();
+        let hhh = h.mul(&hh);
+        let v = self.x.mul(&hh);
+        let x = r
+            .square()
+            .add(&hhh.negate(1))
+            .add(&v.mul_small(2).negate(2));
+        let y = r.mul(&v.add(&x.negate(6))).add(&self.y.mul(&hhh).negate(1));
+        // Every use of the old X/Y precedes its write. Each denominator's old
+        // value is used only in its own output, so no whole-point copy is needed.
+        if qinf == 0 {
+            self.x = x;
+            self.y = y;
+            self.zz = self.zz.mul(&hh);
+            self.zzz = self.zzz.mul(&hhh);
+        } else {
+            self.x = F4::select(&x, &self.x, qinf);
+            self.y = F4::select(&y, &self.y, qinf);
+            self.zz = F4::select(&self.zz.mul(&hh), &self.zz, qinf);
+            self.zzz = F4::select(&self.zzz.mul(&hhh), &self.zzz, qinf);
+        }
+    }
+
     #[inline(always)]
     fn add_affine_refs(&self, points: [&PublicSimdAffine; 4], negative: u8) -> Self {
         self.mixed::<false>(points, negative)

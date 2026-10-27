@@ -74,9 +74,23 @@ fn xyzz_long_lazy_chains_and_maximal_coordinate_representatives_match_group() {
     actual.y = actual.y.add(&F4::zero().negate(1));
     actual.zz = F4(p_plus_one.map(Word::splat));
     actual.zzz = F4(p_plus_one.map(Word::splat));
+    let updates = [17u64, 19, 23, 29].map(|s| g * Scalar::from(s));
+    let affine = updates.map(|p| PublicSimdAffine::from_affine(&p.to_affine()));
     for mask in 0..16 {
         let input = PublicXyzzPoint4::select(&actual, &PublicXyzzPoint4::identity(), mask);
         let expected = masked(&expected, mask);
+        let mut assigned = input;
+        assigned.add_affine_masked_indexed_assign(&affine, &[0, 1, 2, 3], 15, mask);
+        check(
+            &assigned,
+            &core::array::from_fn(|i| {
+                if mask & (1 << i) != 0 {
+                    expected[i] - updates[i]
+                } else {
+                    expected[i] + updates[i]
+                }
+            }),
+        );
         check(&input.double(), &expected.map(|p| p.double()));
         let (twice, thrice) = input.double_and_triple();
         check(&twice, &expected.map(|p| p.double()));
@@ -86,6 +100,13 @@ fn xyzz_long_lazy_chains_and_maximal_coordinate_representatives_match_group() {
     }
     for turn in 0..128 {
         let inputs = core::array::from_fn(|i| g * Scalar::from(100 + 4 * turn + i as u64));
+        let affine = inputs.map(|p| PublicSimdAffine::from_affine(&p.to_affine()));
+        let mut assigned = actual;
+        assigned.add_affine_masked_indexed_assign(&affine, &[0, 1, 2, 3], 15, 0);
+        check(
+            &assigned,
+            &core::array::from_fn(|i| expected[i] + inputs[i]),
+        );
         actual = actual.add(&packed(&inputs)).negate();
         expected = core::array::from_fn(|i| -(expected[i] + inputs[i]));
         let (twice, thrice) = actual.double_and_triple();
@@ -181,6 +202,76 @@ fn xyzz_indexed_reads_and_scatter_preserve_masks_tails_and_untouched_buckets() {
             &PublicXyzzPoint4::identity().add_affine_z1_indexed(&affine, &indices, count, 0),
             &expected,
         );
+    }
+}
+
+#[test]
+fn xyzz_in_place_mixed_update_preserves_retained_lanes_and_complete_cases() {
+    let g = ProjectivePoint::GENERATOR;
+    let base = [g, -g, g.double(), g.endomorphism()];
+    for double in [false, true] {
+        let original = if double {
+            packed(&base).double()
+        } else {
+            packed(&base)
+        };
+        let base = if double {
+            base.map(|p| p.double())
+        } else {
+            base
+        };
+        for left_mask in [0, 5, 15] {
+            let left = masked(&base, left_mask);
+            let input =
+                PublicXyzzPoint4::select(&original, &PublicXyzzPoint4::identity(), left_mask);
+            for right in [
+                base,
+                base.map(|p| -p),
+                base.map(|p| p.endomorphism().double()),
+                [ProjectivePoint::IDENTITY; 4],
+            ] {
+                let affine = right.map(|p| PublicSimdAffine::from_affine(&p.to_affine()));
+                for mask in 0u8..16 {
+                    let indices = core::array::from_fn(|lane| {
+                        if mask & (1 << lane) == 0 {
+                            usize::MAX
+                        } else {
+                            lane
+                        }
+                    });
+                    for negative in 0u8..16 {
+                        let value =
+                            input.add_affine_masked_indexed(&affine, &indices, mask, negative);
+                        let mut assigned = input;
+                        assigned
+                            .add_affine_masked_indexed_assign(&affine, &indices, mask, negative);
+                        assert_eq!(assigned.infinity, value.infinity);
+                        for (actual, expected) in [
+                            (&assigned.x, &value.x),
+                            (&assigned.y, &value.y),
+                            (&assigned.zz, &value.zz),
+                            (&assigned.zzz, &value.zzz),
+                        ] {
+                            for limb in 0..10 {
+                                assert_eq!(actual.0[limb].array(), expected.0[limb].array());
+                            }
+                        }
+                        check(
+                            &assigned,
+                            &core::array::from_fn(|lane| {
+                                if mask & (1 << lane) == 0 {
+                                    left[lane]
+                                } else if negative & (1 << lane) != 0 {
+                                    left[lane] - right[lane]
+                                } else {
+                                    left[lane] + right[lane]
+                                }
+                            }),
+                        );
+                    }
+                }
+            }
+        }
     }
 }
 
