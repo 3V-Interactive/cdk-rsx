@@ -13,7 +13,7 @@ pub fn new<'s>(scope: &Scope<'s>, source: Principal, max_archives: u32, max_batc
     cdk_rsx_store::hylix::create(scope, &current::KEY, current::Data { source, max_archives, max_batch_records,
         destinations: cdk_rsx_common::hylix::Vec::new(),
         ranges: cdk_rsx_common::hylix::Vec::new(), targets: cdk_rsx_common::hylix::Map::new(),
-        pending: None,
+        pending: current::PendingSlot::Empty,
     }).map_err(Into::into)
 }
 pub(in crate::archive::coordinator) fn bind(module: ModuleRef<Memory>) -> Binding<Memory> {

@@ -13,7 +13,7 @@ pub fn new<'s>(scope: &Scope<'s>, source: Principal, max_archives: u32, max_batc
     scope.create(&current::KEY, current::Data { source, max_archives, max_batch_records,
         destinations: cdk_rsx_collections::nyxus::Vec::new(),
         ranges: cdk_rsx_collections::nyxus::Vec::new(), targets: cdk_rsx_collections::nyxus::Map::new(),
-        pending: None,
+        pending: current::PendingSlot::Empty,
     }).map_err(Into::into)
 }
 pub(in crate::archive::coordinator) fn bind(module: ModuleRef<Memory>) -> Binding<Memory> {
