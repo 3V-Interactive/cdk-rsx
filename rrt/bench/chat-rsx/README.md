@@ -22,4 +22,4 @@ The original workload remains available for that next campaign.
 From this directory, `npm ci --ignore-scripts` and `npm test` exercise the host
 helpers. The real public interfaces use generated bounded Wire metadata;
 Candid remains only for required fixed management protocols. Normal application
-builds use [the SDK builder](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/building.md).
+builds use [the SDK builder](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/building.md).

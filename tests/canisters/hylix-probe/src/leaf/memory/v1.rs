@@ -8,6 +8,7 @@ pub struct Data {
 // semantic dependency, because reflection cannot establish encoder equivalence.
 #[cfg(feature = "bad-semantics")]
 impl cdk_rsx_engine_hylix::Codec for Data {
+    const __CODEC_POLICY: [u8; 32] = [0xfe; 32];
     const SIZE: usize = 8;
     fn encode(&self, out: &mut [u8]) {
         cdk_rsx_engine_hylix::Codec::encode(&self.value.rotate_left(1), out);

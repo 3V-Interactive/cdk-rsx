@@ -35,7 +35,7 @@ for (const relative of ['../../../../tests/pocketic/session.mjs',
   '../../../../tests/pocketic/verify-build.mjs',
   '../../../../tests/pocketic/package.json',
   '../../../../tests/pocketic/package-lock.json',
-  '../../wire-support.mjs', '../../../../cdk-rsx/ver1/tools/wire-client.mjs',
+  '../../wire-support.mjs', '../../../../tests/pocketic/wire-client.mjs',
   '../../../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs']) {
   const path = new URL(relative, import.meta.url).pathname, bytes = await readFile(path);
   harnessSnapshot.push({path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), source: bytes.toString('utf8')});

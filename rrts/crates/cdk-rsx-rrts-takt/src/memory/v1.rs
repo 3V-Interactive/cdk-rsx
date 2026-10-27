@@ -5,9 +5,10 @@
 //! arrays use the source-owned SharedSlice<T> allocation recipe; elements and
 //! immutable sharing remain direct, without a separate Vec header allocation.
 use cdk_rsx::Principal;
-use cdk_rsx_common::hylix::{Identity, Map, Queue, Rc, HylixValue, Set, SharedSlice, String, Payload};
 use cdk_rsx_collections::hylix::SharedCellIdentity;
-
+use cdk_rsx_common::hylix::{
+    HylixValue, Identity, Map, Payload, Queue, Rc, Set, SharedSlice, String,
+};
 
 /// Frozen application payload interpretation, separate from executable graph
 /// behavior. Implement in the application memory version with every declaration,
@@ -16,7 +17,9 @@ use cdk_rsx_collections::hylix::SharedCellIdentity;
 /// # Safety
 /// CONTRACT must change when those saved declarations/interpretations change;
 /// unchanged physical layouts alone do not establish semantic compatibility.
-pub unsafe trait PayloadContract: serde::Serialize + serde::de::DeserializeOwned + Clone + 'static {
+pub unsafe trait PayloadContract:
+    serde::Serialize + serde::de::DeserializeOwned + Clone + 'static
+{
     const CONTRACT: [u8; 32];
 }
 macro_rules! scalar_contract {
@@ -48,7 +51,7 @@ scalar_contract!(
 );
 
 /// Opaque owner contract for one complete typed workflow memory.
-#[cdk_rsx_store::memory(owner = crate::memory, data = State<D, E>, sources = [include_str!("cell.rs"), include_str!("node_table.rs")], dependencies = [D::CONTRACT, E::CONTRACT, cdk_rsx_common::hylix::CARRIER_POLICY, cdk_rsx_collections::COLLECTIONS_POLICY], hylix)]
+#[cdk_rsx_store::memory(owner = crate::memory, data = State<D, E>, sources = [include_str!("cell.rs"), include_str!("node_table.rs")], dependencies = [D::CONTRACT, E::CONTRACT, cdk_rsx_common::hylix::CARRIER_POLICY], hylix)]
 pub struct Workflow<D: PayloadContract, E: PayloadContract>;
 impl<D: PayloadContract, E: PayloadContract> Workflow<D, E> {
     pub fn create<'s>(
@@ -74,8 +77,18 @@ pub(crate) struct Cell<T: HylixValue> {
 /// return ordinary transient Options; they never reinterpret this enum's bytes.
 #[repr(C, u8)]
 #[derive(
-    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_memory_abi::Tagged,
- cdk_rsx_engine_hylix::Codec)]
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    HylixValue,
+    cdk_rsx_memory_abi::Tagged,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub(crate) enum StoredOption<T> {
     #[default]
     None = 0,
@@ -137,7 +150,18 @@ impl<T> From<StoredOption<T>> for Option<T> {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    HylixValue,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub struct Key {
     pub namespace: u64,
     pub execution: u64,
@@ -146,14 +170,25 @@ pub struct Key {
     pub version: u32,
 }
 #[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    HylixValue,
+    cdk_rsx_memory_abi::Tagged,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub enum Safety {
     ReadOnly = 0,
     Idempotent = 1,
     Reconcile = 2,
 }
 #[repr(C, u8)]
-#[derive(Clone, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec,
+)]
 pub enum Failure<E> {
     App(E) = 0,
     Unknown = 1,
@@ -161,7 +196,16 @@ pub enum Failure<E> {
     Capacity = 3,
 }
 #[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    HylixValue,
+    cdk_rsx_memory_abi::Tagged,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub enum BlockReason {
     Unknown = 0,
     Timeout = 1,
@@ -169,7 +213,16 @@ pub enum BlockReason {
     StorageLimit = 3,
 }
 #[repr(C, u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    HylixValue,
+    cdk_rsx_memory_abi::Tagged,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub enum Phase {
     Ready = 0,
     QueuedCall = 1,
@@ -182,14 +235,32 @@ pub enum Phase {
     Blocked(BlockReason) = 8,
 }
 #[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    HylixValue,
+    cdk_rsx_memory_abi::Tagged,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub enum Transport {
     Reactor = 0,
     NativeUpdate = 1,
     NativeQuery = 2,
 }
 #[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    HylixValue,
+    cdk_rsx_memory_abi::Tagged,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub enum Priority {
     Interactive = 0,
     Maintenance = 1,
@@ -201,7 +272,16 @@ pub struct ExternalAddress {
     pub id: u64,
 }
 #[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    HylixValue,
+    cdk_rsx_memory_abi::Tagged,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub enum EventKind {
     Entered = 0,
     AttemptStarted = 1,
@@ -237,26 +317,34 @@ pub(crate) struct SavedRequest {
     pub priority: Priority,
 }
 #[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_engine_hylix::Codec,
+)]
 pub(crate) struct Work {
     pub execution: u64,
     pub node: u32,
     pub visit: u64,
 }
 #[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_engine_hylix::Codec,
+)]
 pub(crate) struct WakeKey {
     pub at: u64,
     pub ticket: u64,
 }
 #[repr(C, u8)]
-#[derive(Clone, Copy, Debug, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone, Copy, Debug, HylixValue, cdk_rsx_memory_abi::Tagged, cdk_rsx_engine_hylix::Codec,
+)]
 pub(crate) enum Wake {
     Node(Work) = 0,
     Expire(u64) = 1,
 }
 #[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_engine_hylix::Codec)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, HylixValue, cdk_rsx_engine_hylix::Codec,
+)]
 pub(crate) struct CallIdentity {
     pub key: Key,
     pub attempt: u32,
@@ -390,8 +478,17 @@ pub struct RuntimeStats {
 }
 #[repr(C)]
 #[derive(
-    Clone, Copy, Debug, Default, PartialEq, Eq, HylixValue, cdk_rsx::WireType, serde::Serialize,
- cdk_rsx_engine_hylix::Codec)]
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    Eq,
+    HylixValue,
+    cdk_rsx::WireType,
+    serde::Serialize,
+    cdk_rsx_engine_hylix::Codec,
+)]
 pub struct WorkflowMetrics {
     pub entered: u64,
     pub completed: u64,
@@ -432,7 +529,6 @@ impl RuntimeMemory {
         cdk_rsx_store::hylix::binding::Memory::bind(reference, &Self::KEY)
     }
 }
-
 
 // Snapshots below copy only typed descriptors and scalar fields. They neither
 // serialize a row nor create counted owning edges. Like the carriers' unsafe
@@ -478,7 +574,9 @@ impl<D: PayloadContract, E: PayloadContract> SharedStatus<D, E> {
         }
     }
 }
-unsafe fn snapshot_failure<E: PayloadContract>(failure: &Failure<Payload<E>>) -> Failure<Payload<E>> {
+unsafe fn snapshot_failure<E: PayloadContract>(
+    failure: &Failure<Payload<E>>,
+) -> Failure<Payload<E>> {
     match failure {
         Failure::App(value) => Failure::App(unsafe { value.snapshot_handle() }),
         Failure::Unknown => Failure::Unknown,
@@ -486,7 +584,9 @@ unsafe fn snapshot_failure<E: PayloadContract>(failure: &Failure<Payload<E>>) ->
         Failure::Capacity => Failure::Capacity,
     }
 }
-pub(crate) fn share_failure<E: PayloadContract>(failure: &Failure<Payload<E>>) -> Failure<Payload<E>> {
+pub(crate) fn share_failure<E: PayloadContract>(
+    failure: &Failure<Payload<E>>,
+) -> Failure<Payload<E>> {
     match failure {
         Failure::App(value) => Failure::App(value.share()),
         Failure::Unknown => Failure::Unknown,
@@ -533,8 +633,16 @@ impl<D: PayloadContract, E: PayloadContract> Task<D, E> {
             retries: self.retries,
             attempt: self.attempt,
             uncertain: self.uncertain,
-            reply: self.reply.as_ref().map(|reply| unsafe { reply.snapshot_handle() }).into(),
-            request: self.request.as_ref().map(|request| unsafe { request.snapshot_handle() }).into(),
+            reply: self
+                .reply
+                .as_ref()
+                .map(|reply| unsafe { reply.snapshot_handle() })
+                .into(),
+            request: self
+                .request
+                .as_ref()
+                .map(|request| unsafe { request.snapshot_handle() })
+                .into(),
             handler: self.handler,
             external: self.external,
             next: self.next,
@@ -577,13 +685,25 @@ impl<D: PayloadContract, E: PayloadContract> Node<D, E> {
             visit: self.visit,
             visit_finished: self.visit_finished,
             phase: self.phase,
-            task: self.task.as_ref().map(|task| unsafe { task.snapshot_handle() }).into(),
+            task: self
+                .task
+                .as_ref()
+                .map(|task| unsafe { task.snapshot_handle() })
+                .into(),
             wake: self.wake,
             queued: self.queued,
             continuation: self.continuation,
             producer: self.producer,
-            children: self.children.as_ref().map(|children| unsafe { children.snapshot_handle() }).into(),
-            results: self.results.as_ref().map(|results| unsafe { results.snapshot_handle() }).into(),
+            children: self
+                .children
+                .as_ref()
+                .map(|children| unsafe { children.snapshot_handle() })
+                .into(),
+            results: self
+                .results
+                .as_ref()
+                .map(|results| unsafe { results.snapshot_handle() })
+                .into(),
             remaining: self.remaining,
         }
     }
@@ -602,7 +722,7 @@ impl<D: PayloadContract, E: PayloadContract> Node<D, E> {
         match (self.task, current.task) {
             (StoredOption::Some(old), Some(current)) => old.retire_changed(current),
             (StoredOption::Some(old), None) => cdk_rsx_common::hylix::retire(old),
-            (StoredOption::None, _) => {},
+            (StoredOption::None, _) => {}
         }
         if let Some(children) = self.children.into_option() {
             if Some(children.identity()) != current.children {
@@ -646,7 +766,11 @@ impl<D: PayloadContract, E: PayloadContract> Execution<D, E> {
             finished_at: self.finished_at,
             expiry: self.expiry,
             next_node: self.next_node,
-            history: self.history.as_ref().map(|history| unsafe { history.snapshot_handle() }).into(),
+            history: self
+                .history
+                .as_ref()
+                .map(|history| unsafe { history.snapshot_handle() })
+                .into(),
             history_capacity: self.history_capacity,
             trace_sequence: self.trace_sequence,
             trace_generation: self.trace_generation,

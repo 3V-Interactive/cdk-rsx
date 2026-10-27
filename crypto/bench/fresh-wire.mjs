@@ -8,7 +8,7 @@ import {parseArgs} from 'node:util';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createSession, traceCall, inspectCanister} from '../../bench/minima-graph/measurement.mjs';
-import {encodeWireArgs, decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {execution, profile, symbolize} from './profile.mjs';
 import {populations} from './live-bulk-vectors.mjs';
@@ -65,7 +65,7 @@ export async function main(argv = process.argv.slice(2)) {
     const corpusBytes = Buffer.from(JSON.stringify(corpus, json, 2) + '\n');
     await writeFile(join(output, 'generated-corpus.json'), corpusBytes, {flag: 'wx'});
     const sourceNames = ['fresh-wire.mjs', 'fresh-wire-vectors.mjs', 'live-bulk-vectors.mjs', 'live-hint-vectors.mjs',
-      'profile.mjs', 'artifacts.mjs', '../../cdk-rsx/ver1/tools/wire-client.mjs', '../../bench/minima-graph/measurement.mjs',
+      'profile.mjs', 'artifacts.mjs', '../../tests/pocketic/wire-client.mjs', '../../bench/minima-graph/measurement.mjs',
       '../../bench/minima/measurement.mjs', '../../bench/minima/pic-http.mjs'];
     const sources = Object.fromEntries(await Promise.all(sourceNames.map(async name => {
       const path = resolve(HERE, name), bytes = await readFile(path); return [name, {path, bytes: bytes.length, sha256: sha(bytes)}];

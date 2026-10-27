@@ -1,0 +1,17 @@
+[package]
+name = "memory-abi-probe-canister"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+business-two = []
+changed-layout = []
+
+[dependencies]
+cdk-rsx-memory-abi = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }

@@ -17,7 +17,7 @@ const binary = required('pocket-ic');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const stringify = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2) + '\n';
 const {createSession} = await import(pathToFileURL(join(source, 'tests/pocketic/session.mjs')));
-const {createWireActor, encodeWireInit} = await import(pathToFileURL(join(source, 'cdk-rsx/ver1/tools/wire-client.mjs')));
+const {createWireActor, encodeWireInit} = await import(pathToFileURL(join(source, 'tests/pocketic/wire-client.mjs')));
 const {verifyBuild} = await import(pathToFileURL(join(source, 'tests/pocketic/verify-build.mjs')));
 await mkdir(output, {recursive: false});
 const report = {status: 'running', started_at: new Date().toISOString(), checks: {}, snapshots: {}, rejections: {}, artifacts: {},

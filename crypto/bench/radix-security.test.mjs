@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {secp256k1, schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
-import {encodeWireArgs} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs} from '../../tests/pocketic/wire-client.mjs';
 import {sha} from './artifacts.mjs';
 import {FIELD, ORDER} from './schnorr-wire-vectors.mjs';
 import {parameters, recordIdentity, workspaceShape} from './radix-vectors.mjs';

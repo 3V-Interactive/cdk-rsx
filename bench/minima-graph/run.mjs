@@ -9,7 +9,7 @@ import {createSession,traceCall,inspectCanister,PINNED_POCKET_IC_SHA256,IDL,Prin
 import {loadArtifact} from './artifacts.mjs';
 import {extractPaperProfile} from '../minima-papers/profile.mjs';
 import {stats,executionRows} from '../minima/run.mjs';
-import {createWireActor} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 const HERE=dirname(fileURLToPath(import.meta.url));
 const json=(_,v)=>typeof v==='bigint'?v.toString():v;
 const save=(p,v)=>writeFile(p,JSON.stringify(v,json,2)+'\n',{flag:'wx'});
@@ -20,7 +20,7 @@ function checkInterface(iface) {
   for(const m of iface.methods) {assert.equal(m.mode,m.name==='status'?'query':'update');assert.ok(m.requestBytes<=2097152);assert.ok(m.responseBytes<=32768);}
 }
 async function sourceReceipt() {
- const names=['run.mjs','artifacts.mjs','artifacts.test.mjs','oracles.mjs','oracles.test.mjs','arguments.test.mjs','compare.mjs','compare.test.mjs','wire-options.test.mjs','fixtures/wire.json','fixtures/wire-source.json','measurement.mjs','README.md','../minima-papers/profile.mjs','../minima/measurement.mjs','../minima/run.mjs','../minima/pic-http.mjs','../../cdk-rsx/ver1/tools/wire-client.mjs','../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
+ const names=['run.mjs','artifacts.mjs','artifacts.test.mjs','oracles.mjs','oracles.test.mjs','arguments.test.mjs','compare.mjs','compare.test.mjs','wire-options.test.mjs','fixtures/wire.json','fixtures/wire-source.json','measurement.mjs','README.md','../minima-papers/profile.mjs','../minima/measurement.mjs','../minima/run.mjs','../minima/pic-http.mjs','../../tests/pocketic/wire-client.mjs','../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
  return Object.fromEntries(await Promise.all(names.map(async name=>{const path=resolve(HERE,name),bytes=await readFile(path);return[name,{path,sha256:sha(bytes),bytes:bytes.length}];})));
 }
 function checkInstalled(info,artifact) {assert.equal(Buffer.from(info.status.module_hash[0]).toString('hex'),artifact.receipt.wasmSha256);}

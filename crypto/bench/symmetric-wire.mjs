@@ -8,7 +8,7 @@ import {parseArgs} from 'node:util';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createSession,traceCall,inspectCanister} from '../../bench/minima-graph/measurement.mjs';
-import {encodeWireArgs,decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs,decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact,sha} from './artifacts.mjs';
 import {execution,profile,symbolize} from './profile.mjs';
 import {ALGORITHMS,BACKENDS,BUFFERS,WIDTHS,seal,population,request,validate} from './symmetric-wire-vectors.mjs';
@@ -63,7 +63,7 @@ export async function main(argv=process.argv.slice(2)){
       assert.equal(new Set(v.rows.map(r=>r.key)).size,v.shared?1:v.count);assert.equal(new Set(v.rows.map(r=>r.nonce)).size,v.count);
     }
     const corpusBytes=Buffer.from(JSON.stringify(corpora)+'\n');await writeFile(join(output,'generated-corpus.json'),corpusBytes,{flag:'wx'});
-    const sources=Object.fromEntries(await Promise.all(['symmetric-wire.mjs','symmetric-wire-vectors.mjs','profile.mjs','artifacts.mjs','../../cdk-rsx/ver1/tools/wire-client.mjs','../../bench/minima-graph/measurement.mjs','../../bench/minima/measurement.mjs','../../bench/minima/pic-http.mjs'].map(async name=>{const path=resolve(HERE,name),bytes=await readFile(path);return [name,{path,bytes:bytes.length,sha256:sha(bytes)}];})));
+    const sources=Object.fromEntries(await Promise.all(['symmetric-wire.mjs','symmetric-wire-vectors.mjs','profile.mjs','artifacts.mjs','../../tests/pocketic/wire-client.mjs','../../bench/minima-graph/measurement.mjs','../../bench/minima/measurement.mjs','../../bench/minima/pic-http.mjs'].map(async name=>{const path=resolve(HERE,name),bytes=await readFile(path);return [name,{path,bytes:bytes.length,sha256:sha(bytes)}];})));
     await save(join(output,'host-receipt.json'),{argv,options:o,node:process.version,sources,corpusSha256:sha(corpusBytes),clientGenerationMillis:performance.now()-begin,
       oracle:'OpenSSL ChaCha20-Poly1305/AES-GCM; local HChaCha +OpenSSL for XChaCha; public BigInt RFC8452 POLYVAL +OpenSSL AES for GCM-SIV; CC0-derived final Ascon BigInt reference checked against retained official KATs.'});
     const artifact=await loadArtifact(o.artifact);await save(join(output,'artifact.json'),artifact.receipt);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {encodeWireArgs,decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs,decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
 import {population,request,validate} from './symmetric-wire-vectors.mjs';
 // The fixture is native-derived DTO reflection. IDs17/18 are test identities,

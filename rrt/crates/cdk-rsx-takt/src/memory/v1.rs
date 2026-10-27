@@ -5,7 +5,7 @@
 //! arrays use the source-owned SharedSlice<T> allocation recipe; elements and
 //! immutable sharing remain direct, without a separate Vec header allocation.
 use cdk_rsx::Principal;
-use cdk_rsx_collections::nyxus::{Map, Queue, Rc, NyxusData, Set, SharedSlice, String, Vec};
+use cdk_rsx_collections::nyxus::{Map, NyxusData, Queue, Rc, Set, SharedSlice, String, Vec};
 use std::cell::RefCell;
 
 /// Frozen application payload interpretation, separate from executable graph
@@ -72,13 +72,27 @@ pub(crate) struct Cell<T: NyxusData> {
 // by the memory implementation, whose read/write guards require Access/Scope and
 // retain the shared frame's counted Loan. No public DTO exposes Cell or guards.
 // RefCell's actual borrow-flag/value layout is a physical certificate root.
-unsafe impl<T: NyxusData> NyxusData for Cell<T> {}
+unsafe impl<T: NyxusData> NyxusData for Cell<T> {
+    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+        "takt-owner-cell-v1",
+        &[include_str!("v1.rs"), include_str!("cell.rs")],
+    );
+}
 
 /// Persisted optional data with a source-controlled tag. Borrowed projections
 /// return ordinary transient Options; they never reinterpret this enum's bytes.
 #[repr(C, u8)]
 #[derive(
-    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, NyxusData, cdk_rsx_memory_abi::Tagged,
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    NyxusData,
+    cdk_rsx_memory_abi::Tagged,
 )]
 pub(crate) enum StoredOption<T> {
     #[default]

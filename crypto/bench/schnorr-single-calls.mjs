@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {gzipSync} from 'node:zlib';
 import {createSession,traceCall,inspectCanister} from '../../bench/minima-graph/measurement.mjs';
-import {encodeWireArgs,decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs,decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact,sha} from './artifacts.mjs';
 import {execution} from './profile.mjs';
 import {records,validateCorpus,validateReply} from './schnorr-wire-vectors.mjs';
@@ -21,7 +21,7 @@ try{
  const corpus=JSON.parse(corpusBytes);validateCorpus(corpus,100,['many-keys-distinct']);
  const pop=corpus.populations.find(x=>x.id==='many-keys-distinct');assert.ok(pop&&pop.records.length>=100);
  await writeFile(join(output,'generated-corpus.json'),corpusBytes,{flag:'wx'});
- const sourceNames=[fileURLToPath(import.meta.url),'./schnorr-wire-vectors.mjs','./artifacts.mjs','./profile.mjs','../../bench/minima-graph/measurement.mjs','../../bench/minima/measurement.mjs','../../cdk-rsx/ver1/tools/wire-client.mjs'];
+ const sourceNames=[fileURLToPath(import.meta.url),'./schnorr-wire-vectors.mjs','./artifacts.mjs','./profile.mjs','../../bench/minima-graph/measurement.mjs','../../bench/minima/measurement.mjs','../../tests/pocketic/wire-client.mjs'];
  const sources={};for(const name of sourceNames){const path=resolve(here,name),bytes=await readFile(path);sources[name]={path,bytes:bytes.length,sha256:sha(bytes)};}
  await save('host-receipt.json',{argv:process.argv.slice(2),node:process.version,sources,corpusSha256:sha(corpusBytes),scope:'100 distinct archived records, one fresh incoming record per physical update, backend0 individual with checked P+R hints. One traced noop preliminary update, excluded from sample statistics, performs no signature/key preparation. No aggregation, cryptographic warmup, profile calls or repetitions.'});
  const artifact=await loadArtifact(opt.artifact);await save('artifact.json',artifact.receipt);

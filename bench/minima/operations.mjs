@@ -5,7 +5,7 @@ import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {createWireActor} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 import {createSession, inspectCanister, json, traceCall} from './measurement.mjs';
 import {executionRows, expected, loadArtifact, profileDetails, stats, value} from './run.mjs';
 import {counterPositions, xxh64U64LE} from './sketches.mjs';
@@ -172,7 +172,7 @@ function interfaceChecks(iface) {
 async function sourceReceipt() {
   const files = ['operations.mjs', 'run.mjs', 'sketches.mjs', 'measurement.mjs', 'pic-http.mjs',
     'src/lib.rs', 'src/api.rs', 'src/tables/mod.rs', 'src/tables/operations.rs',
-    '../../cdk-rsx/ver1/tools/wire-client.mjs', '../../tests/pocketic/verify-build.mjs'];
+    '../../tests/pocketic/wire-client.mjs', '../../tests/pocketic/verify-build.mjs'];
   return Promise.all(files.map(async name => ({path: resolve(HERE, name), sha256: sha(await readFile(resolve(HERE, name)))})));
 }
 

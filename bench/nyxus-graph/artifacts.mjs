@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFile,readdir,stat} from 'node:fs/promises';
 import {dirname,isAbsolute,join,relative,resolve} from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {encodeWireInit} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireInit} from '../../tests/pocketic/wire-client.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 function guardPath(path) {assert.equal(typeof path,'string');}

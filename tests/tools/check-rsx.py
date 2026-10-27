@@ -29,6 +29,7 @@ def runtime_dependencies(name):
     return {packages[identifier]['name'] for identifier in visited}
 
 assert 'cdk-rsx-collections' not in runtime_dependencies('cdk-rsx-store'), 'Store must not depend on collection implementations'
+assert 'cdk-rsx-collections' not in runtime_dependencies('cdk-rsx'), 'SDK transport must not depend on concrete collection implementations'
 for name in ('cdk-rsx', 'cdk-rsx-wire'):
     assert not {'candid', 'cdk-rsx-candid', 'candid_parser'} & runtime_dependencies(name), (name, 'public runtime must use Wire')
 assert 'cdk-rsx-candid' in runtime_dependencies('cdk-rsx-management'), 'fixed management protocol owns its Candid codec'

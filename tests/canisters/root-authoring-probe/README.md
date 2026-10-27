@@ -2,6 +2,12 @@
 
 The ordinary `root-authoring-lifecycle.mjs` fixture covers compiled admission,
 declared owner conversion, KEEP and rollback after a restore callback error.
+Its root module is private, so the canonical builder must link the generated
+native descriptor symbol. Its unused `(u64,)` constructor has a one-byte encoded
+budget: normal installs pass `[0n]`; the valid two-byte encoding of `[128n]` must
+reject before copying or decoding. Native metadata reports the same tuple and
+limits. After the rejected installation rolls back, that canister accepts the
+normal one-byte input.
 
 `tests/pocketic/transient-recovery.mjs` adds a separate quiescent Runtime-recovery
 check. Build the normal artifact and the `trap-after-save` feature with the

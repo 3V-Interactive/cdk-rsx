@@ -9,7 +9,7 @@ pub struct Data {
     pub(in crate::lab) last_checksum: u64,
 }
 #[cdk_rsx_store::memory(owner=crate::lab, dependencies=[
-    MINIMA_POLICY,COLLECTIONS_POLICY,
+    MINIMA_POLICY,
     FixedVec::<u64>::CONTRACT,SlotArena::<u64>::CONTRACT,
     bitmap_set::BITMAP_SET_POLICY,FrozenHashMap::<u64,u64>::CONTRACT,
     FrozenHashSet::<u64>::CONTRACT,FrozenSortedMap::<u64,u64>::CONTRACT,

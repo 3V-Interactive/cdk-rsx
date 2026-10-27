@@ -20,7 +20,6 @@ pub struct Data {
 }
 #[cdk_rsx_store::memory(owner = crate::sketches, dependencies = [
     cdk_rsx_engine_minima::MINIMA_POLICY,
-    cdk_rsx_collections_minima::COLLECTIONS_POLICY,
     CountMinSketch::<u64>::CONTRACT, BlockedCountingBloom::<u64>::CONTRACT,
     CuckooFilter::<u64>::CONTRACT, FrozenBinaryFuse::<u64>::CONTRACT,
     FrozenHashSet::<u64>::CONTRACT, BlockedBloomFilter::<u64>::CONTRACT,

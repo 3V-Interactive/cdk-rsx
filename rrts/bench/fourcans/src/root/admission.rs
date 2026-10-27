@@ -2,7 +2,7 @@
 include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
 const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<super::memory::v1::Memory>();
 pub fn catalog() -> [u8; 32] {
-    CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY, GRAPH_POLICY])
+    CATALOG.digest(&[GRAPH_POLICY])
 }
 thread_local! {static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
 #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]

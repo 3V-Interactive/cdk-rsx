@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createSession, traceCall, inspectCanister, json} from '../minima/measurement.mjs';
 import {profileDetails} from '../minima/run.mjs';
-import {createWireActor, encodeWireInit} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor, encodeWireInit} from '../../tests/pocketic/wire-client.mjs';
 import {verifyBuild} from '../../tests/pocketic/verify-build.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url));
@@ -44,7 +44,7 @@ function stats(values) {
   const a=values.map(Number).sort((a,b)=>a-b), total=a.reduce((s,v)=>s+v,0);
   return {samples:a.length,total,min:a[0],max:a.at(-1),mean:total/a.length,p50:a[Math.floor((a.length-1)*0.5)],p95:a[Math.ceil((a.length-1)*0.95)]};
 }
-const hostPaths=[fileURLToPath(import.meta.url),join(here,'../minima/measurement.mjs'),join(here,'../minima/pic-http.mjs'),join(here,'../minima/run.mjs'),join(here,'../../cdk-rsx/ver1/tools/wire-client.mjs'),join(here,'../../tests/pocketic/verify-build.mjs'),process.execPath,binary];
+const hostPaths=[fileURLToPath(import.meta.url),join(here,'../minima/measurement.mjs'),join(here,'../minima/pic-http.mjs'),join(here,'../minima/run.mjs'),join(here,'../../tests/pocketic/wire-client.mjs'),join(here,'../../tests/pocketic/verify-build.mjs'),process.execPath,binary];
 const hostHashes=async()=>Object.fromEntries(await Promise.all(hostPaths.map(async p=>[resolve(p),sha(await readFile(p))])));
 await mkdir(output,{recursive:false});
 const hostBefore=await hostHashes();

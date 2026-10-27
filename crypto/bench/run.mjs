@@ -6,7 +6,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createSession, traceCall, inspectCanister, PINNED_POCKET_IC_SHA256} from '../../bench/minima-graph/measurement.mjs';
-import {createWireActor} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {matrix, options, PATTERNS, profileRows, validateReply} from './matrix.mjs';
 import {execution, profile, symbolize} from './profile.mjs';
@@ -34,7 +34,7 @@ async function sources() {
   const files = ['run.mjs', 'matrix.mjs', 'artifacts.mjs', 'profile.mjs',
     '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs',
     '../../bench/minima/pic-http.mjs', '../../bench/minima-graph/artifacts.mjs',
-    '../../bench/minima-papers/profile.mjs', '../../cdk-rsx/ver1/tools/wire-client.mjs',
+    '../../bench/minima-papers/profile.mjs', '../../tests/pocketic/wire-client.mjs',
     '../../cdk-rsx/ver1/tools/wasm-symbolize.py', '../../tests/pocketic/package-lock.json'];
   const hashes = Object.fromEntries(await Promise.all(files.map(async name => {
     const path = resolve(HERE, name), bytes = await readFile(path);

@@ -6,7 +6,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createSession, inspectCanister, json, traceCall} from './measurement.mjs';
-import {createWireActor, encodeWireInit} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor, encodeWireInit} from '../../tests/pocketic/wire-client.mjs';
 import {verifyBuild} from '../../tests/pocketic/verify-build.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -325,7 +325,7 @@ export async function loadArtifact({artifact, wasm, iface, manifest}, label) {
 
 async function sourceReceipt() {
   const files = ['run.mjs', 'README.md', 'measurement.mjs', 'pic-http.mjs',
-    '../../cdk-rsx/ver1/tools/wire-client.mjs', '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs',
+    '../../tests/pocketic/wire-client.mjs', '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs',
     '../../tests/pocketic/verify-build.mjs', '../../tests/pocketic/package-lock.json',
     'src/lib.rs', 'src/api.rs', 'src/tables/mod.rs'];
   return Object.fromEntries(await Promise.all(files.map(async name => {

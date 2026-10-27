@@ -1,6 +1,6 @@
 # Exact Minima graph fixture
 
-The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/graphs.md) owns application usage and storage
+The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/graphs.md) owns application usage and storage
 contracts. This fixture documents its workload and qualification commands.
 
 This standalone wasm64 canister compares the frozen CSR/CSC reference and three
@@ -34,7 +34,7 @@ node --test bench/minima-graph/*.test.mjs
 node bench/minima-graph/run.mjs --self-test
 node bench/minima-graph/run.mjs --artifact /absolute/good \
   --reject-artifact /absolute/reject --out /absolute/new/results \
-  --policy INDEPENDENT_FROZEN_COLLECTIONS_POLICY_HEX \
+  --policy INDEPENDENT_FROZEN_GRAPH_POLICY_HEX \
   --pocket-ic /home/devbox/.local/bin/pocket-ic
 ```
 
@@ -87,7 +87,7 @@ with 1 MiB of decoded admission and 32,768 traversal nodes for up to 1,024
 neighbor records. Native roundtrips check every endpoint's hard count, maximum
 integer widths, optional zero/absent values and traversal statuses.
 
-The status endpoint returns the guest's compiled `COLLECTIONS_POLICY`. The runner
+The status endpoint returns the selected graph layout's compiled `CONTRACT`. The runner
 requires `--policy` from the independent frozen-source length-framed digest audit
 and checks the actual guest bytes before population and after each successful
 upgrade. Generated files alone are not accepted as proof of the installed policy.

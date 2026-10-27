@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {IDL} from '@icp-sdk/core/candid'; // Fixed IC management protocol only.
-import {createWireActor, encodeWireInit, encodeWireArgs, decodeWireResponse} from '../../../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor, encodeWireInit, encodeWireArgs, decodeWireResponse} from '../../../../tests/pocketic/wire-client.mjs';
 import {Principal} from '@icp-sdk/core/principal';
 import {encodeAwaitCanisterCallRequest} from '@dfinity/pic/dist/pocket-ic-client-types.js';
 import {json, sum} from './metrics.mjs';

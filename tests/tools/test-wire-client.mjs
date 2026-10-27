@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
-import {createWireActor, decodeWireResponse, encodeWireArgs, encodeWireInit} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor, decodeWireResponse, encodeWireArgs, encodeWireInit} from '../pocketic/wire-client.mjs';
 
 const unit = {k: 'unit'}, u8 = {k: 'u', bits: 8}, u64 = {k: 'u', bits: 64};
 const tuple = (...items) => ({k: 'tuple', items});

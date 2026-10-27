@@ -1,6 +1,8 @@
 //! Closed admission of the root's complete declared module closure.
 const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<crate::root::memory::v1::Memory>();
-fn target() -> [u8; 32] { CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY]) }
+fn target() -> [u8; 32] {
+    CATALOG.digest(&[])
+}
 thread_local! { static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)}; }
 #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]
 pub extern "C" fn admit(upgrade: i32) -> i32 {

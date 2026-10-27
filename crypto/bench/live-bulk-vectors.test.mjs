@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {populations, records, validateBulk} from './live-bulk-vectors.mjs';
-import {encodeWireArgs} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs} from '../../tests/pocketic/wire-client.mjs';
 
 test('100-operation populations preserve exact repeated tuple versus100 distinct messages/keys', () => {
   const source = populations(100), [repeated, one, many] = source.populations;
