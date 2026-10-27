@@ -122,6 +122,14 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
         check_retry(node.get("Retry"), &format!("{path}/Retry"), &mut problem);
     }
     symbols(doc, "", modules, progress, &mut problem);
+    for field in ["DataBytes", "ErrorBytes"] {
+        if doc["Storage"][field].as_str().is_some_and(|symbol| symbol.starts_with("ops.")) {
+            problem(
+                format!("/Storage/{field}"),
+                "payload bounds must name pure module functions, independent of scoped Operations".into(),
+            );
+        }
+    }
     let memory_owner = owner(doc["Types"]["Memory"].as_str().unwrap());
     let operations_owner = owner(doc["Types"]["Operations"].as_str().unwrap());
     for field in ["Data", "Error"] {

@@ -8,6 +8,12 @@ retained collections rather than individual Store resources.
 Definitions, reducers and custom size functions run outside saved-row mutable
 loans. Short callback-free commits edit existing rows directly. Payloads are
 immutable after admission, and size functions must be pure and truthful.
+`Definition::DATA_BYTES` and `ERROR_BYTES` select optional static size functions;
+admission, transitions, callback capture and explicit resolution share them.
+The scheduler driver binds these functions once during startup. A raw host that
+reconstructs an engine calls `bind_definition::<ItsDefinition>()` before replying
+to or resolving saved work. Bounds are transient function pointers, with no
+persisted registry or per-reply allocation.
 Native and addressed callbacks preserve original request identity, attempt fences
 and outcome certainty. Timeouts retain physical accounting; uncertain effects
 require explicit reconciliation before a drained KEEP.

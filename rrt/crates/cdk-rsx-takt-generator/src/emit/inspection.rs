@@ -51,7 +51,7 @@ impl Emitter<'_> {
                     let safety = if node["Type"] == "Remote" {
                         format!("{}.safety", symbol(node["Contract"].as_str().unwrap()))
                     } else {
-                        "flow::Safety::ReadOnly".into()
+                        "flow::Safety::Idempotent".into()
                     };
                     let mut policy = if let Some(reference) = defaults.as_str() {
                         format!(

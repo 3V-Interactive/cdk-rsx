@@ -241,12 +241,11 @@ pub trait Definition {
     /// does not pin function bodies. None keeps the ordinary full-drain policy.
     const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = None;
     const START: NodeId;
-    fn data_bytes(&self, _data: &Self::Data) -> Option<usize> {
-        None
-    }
-    fn error_bytes(&self, _error: &Self::Error) -> Option<usize> {
-        None
-    }
+    /// Optional pure, truthful payload bounds, fixed by the compiled definition.
+    /// Function pointers let the engine bind the same contract for callbacks
+    /// without retaining a scoped definition or allocating an erased closure.
+    const DATA_BYTES: Option<fn(&Self::Data) -> usize> = None;
+    const ERROR_BYTES: Option<fn(&Self::Error) -> usize> = None;
     fn kind(&self, _node: NodeId) -> NodeKind {
         NodeKind::Control
     }
@@ -369,12 +368,8 @@ impl<F: Definition + ?Sized> Definition for &F {
     const SIGNATURE: Option<[u8; 32]> = F::SIGNATURE;
     const LOCAL_UPGRADE_SOURCE: Option<[u8; 32]> = F::LOCAL_UPGRADE_SOURCE;
     const START: NodeId = F::START;
-    fn data_bytes(&self, data: &Self::Data) -> Option<usize> {
-        (**self).data_bytes(data)
-    }
-    fn error_bytes(&self, error: &Self::Error) -> Option<usize> {
-        (**self).error_bytes(error)
-    }
+    const DATA_BYTES: Option<fn(&Self::Data) -> usize> = F::DATA_BYTES;
+    const ERROR_BYTES: Option<fn(&Self::Error) -> usize> = F::ERROR_BYTES;
     fn kind(&self, node: NodeId) -> NodeKind {
         (**self).kind(node)
     }

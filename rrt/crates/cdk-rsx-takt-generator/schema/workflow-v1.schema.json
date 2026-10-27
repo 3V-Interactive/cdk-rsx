@@ -129,7 +129,7 @@
       ]
     },
     "Storage": {
-      "description": "Bound each stored payload/error. Shared types use CandidX conservative size estimates; stable non-shared types supply truthful typed upper bounds.",
+      "description": "Bound each stored payload/error. PayloadSize supplies the default; custom bounds name pure module functions fixed by the compiled definition, without scoped Operations dependencies.",
       "type": "object",
       "properties": {
         "MaxDataBytes": {

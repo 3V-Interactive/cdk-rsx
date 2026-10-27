@@ -15,11 +15,17 @@ use cdk_rsx_store::{
 };
 use std::{cell::RefCell, ops::Deref, rc::Rc};
 
+struct PayloadSizing<D, E> {
+    data: Option<fn(&D) -> usize>,
+    error: Option<fn(&E) -> usize>,
+}
+
 pub struct Engine<D: PayloadContract, E: PayloadContract> {
     namespace: u64,
     settings: Settings,
     state: Memory<Mem::Workflow<D, E>>,
     runtime: Rc<Runtime>,
+    payload_sizing: std::cell::OnceCell<PayloadSizing<D, E>>,
     // Immutable compiled input witness and its namespace-bound identity. Both
     // are transient; no per-record metadata or repeated hashing is required.
     local_definition: std::cell::Cell<Option<([u8; 32], [u8; 32])>>,
@@ -66,6 +72,7 @@ where
             settings,
             state: Mem::Workflow::bind(reference),
             runtime,
+            payload_sizing: std::cell::OnceCell::new(),
             local_definition: std::cell::Cell::new(None),
         })
     }
@@ -80,7 +87,17 @@ where
     pub fn runtime_handle(&self) -> Rc<Runtime> {
         self.runtime.clone()
     }
-    pub(crate) fn pin_definition<F: Definition<Data = D, Error = E>>(&self) -> Result<Option<[u8; 32]>> {
+    /// Bind the compiled callback bounds once per actor lifetime. The shared
+    /// driver does this at startup; raw hosts must also bind after reopening
+    /// memory, before delivering replies or resolving saved work.
+    pub fn bind_definition<F: Definition<Data = D, Error = E>>(&self) -> Result<Option<[u8; 32]>> {
+        // The ordinary PayloadSize path compiles this entire branch away.
+        if F::DATA_BYTES.is_some() || F::ERROR_BYTES.is_some() {
+            self.payload_sizing.get_or_init(|| PayloadSizing {
+                data: F::DATA_BYTES,
+                error: F::ERROR_BYTES,
+            });
+        }
         let (signature, identity) = const { definition_signature::<F>() };
         if F::LOCAL_UPGRADE_SOURCE.is_none() {
             return Ok(signature);
@@ -475,13 +492,23 @@ impl<
     fn fits<T: PayloadSize>(v: &T, max: u32) -> bool {
         T::FIXED_BYTES.is_some_and(|n| n <= max as usize) || v.payload_bytes() <= max as usize
     }
-    fn data_fits<F: Definition<Data = D, Error = E>>(def: &F, v: &D, max: u32) -> bool {
-        def.data_bytes(v)
-            .map_or_else(|| Self::fits(v, max), |n| n <= max as usize)
+    fn data_fits<F: Definition<Data = D, Error = E>>(_def: &F, v: &D, max: u32) -> bool {
+        F::DATA_BYTES.map_or_else(|| Self::fits(v, max), |size| size(v) <= max as usize)
     }
-    fn error_fits<F: Definition<Data = D, Error = E>>(def: &F, v: &E, max: u32) -> bool {
-        def.error_bytes(v)
-            .map_or_else(|| Self::fits(v, max), |n| n <= max as usize)
+    fn error_fits<F: Definition<Data = D, Error = E>>(_def: &F, v: &E, max: u32) -> bool {
+        F::ERROR_BYTES.map_or_else(|| Self::fits(v, max), |size| size(v) <= max as usize)
+    }
+    fn callback_data_fits(&self, value: &D) -> bool {
+        self.payload_sizing.get().and_then(|s| s.data).map_or_else(
+            || Self::fits(value, self.settings.max_data_bytes),
+            |size| size(value) <= self.settings.max_data_bytes as usize,
+        )
+    }
+    fn callback_error_fits(&self, value: &E) -> bool {
+        self.payload_sizing.get().and_then(|s| s.error).map_or_else(
+            || Self::fits(value, self.settings.max_error_bytes),
+            |size| size(value) <= self.settings.max_error_bytes as usize,
+        )
     }
     fn node(id: u32, step: u32, data: SavedRc<D>, parent: Option<Parent>) -> Node<D, E> {
         Node {
@@ -1087,7 +1114,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         now: u64,
         inline_steps: usize,
     ) -> Outcome<u64> {
-        let signature = self.engine.pin_definition::<F>()?;
+        let signature = self.engine.bind_definition::<F>()?;
         if !Self::data_fits(def, &input, self.settings.max_data_bytes) {
             return Ok(Err(Problem::PayloadTooLarge));
         }
@@ -1160,7 +1187,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             return Ok(());
         };
         if e.version != F::VERSION
-            || e.signature.into_option() != self.engine.pin_definition::<F>()?
+            || e.signature.into_option() != self.engine.bind_definition::<F>()?
             || !matches!(e.status, SharedStatus::Running)
         {
             return Ok(());
@@ -1333,9 +1360,8 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         false
                     }
                     Step::Remote { request, next } => {
-                        let size = def
-                            .data_bytes(&input)
-                            .unwrap_or_else(|| input.payload_bytes())
+                        let size = F::DATA_BYTES
+                            .map_or_else(|| input.payload_bytes(), |size| size(&input))
                             .saturating_add(request.payload_bytes());
                         if request.route.len() > 128
                             || request.args.len() > 65536
@@ -1501,7 +1527,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
     /// One bounded interpreter work item. Native launch tickets must be sent
     /// after this method returns; no heap borrow survives a handler or await.
     pub fn run_one<F: Definition<Data = D, Error = E>>(&self, def: &F, now: u64) -> Result<Run> {
-        self.engine.pin_definition::<F>()?;
+        self.engine.bind_definition::<F>()?;
         // Due selection, lane choice and FIFO front/pop inspect one state
         // borrow. Release it before running any application definition.
         enum Turn {
@@ -1587,7 +1613,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             return Ok(Run::Progress);
         };
         if e.version != F::VERSION
-            || e.signature.into_option() != self.engine.pin_definition::<F>()?
+            || e.signature.into_option() != self.engine.bind_definition::<F>()?
             || !matches!(e.status, SharedStatus::Running)
             || n.visit != work.visit
             || n.phase != Phase::QueuedCall
@@ -1699,7 +1725,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         }),
                         now,
                     )? {
-                        self.apply_reply_to(
+                        self.apply_reply_to::<true>(
                             &ticket.context,
                             Reply::Err((binding.send_error)(error)),
                             now,
@@ -1857,9 +1883,9 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             .ok_or(Error::Corrupt("generated handler missing future"))
     }
     fn apply_reply(&self, context: &Context, reply: Reply<D, E>, now: u64) -> Result<bool> {
-        self.apply_reply_to(context, reply, now, None)
+        self.apply_reply_to::<true>(context, reply, now, None)
     }
-    fn apply_reply_to(
+    fn apply_reply_to<const CHECK_SIZE: bool>(
         &self,
         context: &Context,
         reply: Reply<D, E>,
@@ -1899,15 +1925,15 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         if let Some(wake) = wake {
             self.write_state()?.wakes.remove(&wake);
         }
-        // A custom pure PayloadSize may read this engine again. Match the old
-        // ordering: accounting/timer changed, but the stored Node is still old.
-        // No state, node or history guard survives this application callback.
-        let fits = match &reply {
+        // The configured pure bound may read this engine again. Accounting
+        // has changed, but the stored Node is still old; no guard crosses it.
+        // Explicit resolution already checked once before changing accounting.
+        let fits = !CHECK_SIZE || match &reply {
             Reply::Ok(data) | Reply::Resolved(Known::Ok(data)) => {
-                Self::fits(data, self.settings.max_data_bytes)
+                self.callback_data_fits(data)
             }
             Reply::Err(error) | Reply::Resolved(Known::Err(error)) => {
-                Self::fits(error, self.settings.max_error_bytes)
+                self.callback_error_fits(error)
             }
             Reply::Unknown => true,
         };
@@ -1983,7 +2009,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         bytes: &[u8],
         now: u64,
     ) -> Result<bool> {
-        let signature = self.engine.pin_definition::<F>()?;
+        let signature = self.engine.bind_definition::<F>()?;
         let Some((step, input)) = self
             .inspect_key(ticket.context.key, |e, n| {
                 if e.version != F::VERSION || e.signature.into_option() != signature {
@@ -2005,7 +2031,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         target: crate::driver::Target,
         now: u64,
     ) -> Result<bool> {
-        let signature = self.engine.pin_definition::<F>()?;
+        let signature = self.engine.bind_definition::<F>()?;
         let Some((step, input, mut context, next_key)) = self
             .inspect_key(target.key, |e, n| {
                 if !matches!(e.status, SharedStatus::Running)
@@ -2084,7 +2110,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         };
         if !matches!(e.status, SharedStatus::Running)
             || e.version != F::VERSION
-            || e.signature.into_option() != self.engine.pin_definition::<F>()?
+            || e.signature.into_option() != self.engine.bind_definition::<F>()?
             || key.version != e.version
         {
             return Ok(Err(Problem::StaleKey));
@@ -2185,14 +2211,14 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             Err(p) => return Ok(Err(p)),
         };
         let fits = match &result {
-            Known::Ok(d) => Self::fits(d, self.settings.max_data_bytes),
-            Known::Err(e) => Self::fits(e, self.settings.max_error_bytes),
+            Known::Ok(d) => self.callback_data_fits(d),
+            Known::Err(e) => self.callback_error_fits(e),
         };
         if !fits {
             return Ok(Err(Problem::PayloadTooLarge));
         }
         Ok(
-            if self.apply_reply(&context, Reply::Resolved(result), now)? {
+            if self.apply_reply_to::<false>(&context, Reply::Resolved(result), now, None)? {
                 Ok(())
             } else {
                 Err(Problem::StaleKey)

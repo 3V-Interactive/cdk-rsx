@@ -90,6 +90,18 @@ fn target_bindings_reject_unused_ports() {
 }
 
 #[test]
+fn payload_bounds_reject_scoped_operation_callbacks_at_build_time() {
+    for field in ["DataBytes", "ErrorBytes"] {
+        let mut document = parse(include_str!("fixtures/policy.takt.json")).unwrap();
+        document["Storage"][field] = json!("ops.size");
+        let error = check(&document.to_string()).unwrap_err();
+        assert!(error.0.iter().any(|diagnostic|
+            diagnostic.path == format!("/Storage/{field}")
+                && diagnostic.message.contains("pure module functions")), "{error}");
+    }
+}
+
+#[test]
 fn definition_fingerprint_tracks_semantic_graph_and_target_binding_changes() {
     use cdk_rsx_takt_generator::{RustBindings, generate};
     let bindings: RustBindings =

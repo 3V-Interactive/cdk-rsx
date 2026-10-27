@@ -79,7 +79,8 @@
       "Next": "Local",
       "Capabilities": [
         "Dispatch"
-      ]
+      ],
+      "SafeUntil": "R.safe_until"
     },
     "Local": {
       "Type": "Local",
