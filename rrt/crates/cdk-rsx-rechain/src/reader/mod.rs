@@ -142,8 +142,10 @@ impl Poll {
     /// launched requests still have to be drained before applying this poll.
     pub fn fail(&mut self, request: Request) -> core::result::Result<(), Error> {
         if !Rc::ptr_eq(&request.poll, &self.requests) { return Err(Error::InvalidRange); }
-        if self.in_flight.remove(&request.token).is_none() { return Err(Error::InvalidRange); }
-        self.failure.get_or_insert(Error::FailedRequest);
+        let Some(request) = self.in_flight.remove(&request.token) else { return Err(Error::InvalidRange); };
+        // A failed archive read creates a gap, while an earlier verified prefix
+        // can still make progress. A failed source poll has no valid cycle.
+        if request.depth == 0 { self.failure.get_or_insert(Error::FailedRequest); }
         Ok(())
     }
     pub fn accept(&mut self, request: Request, response: wire::GetBlocksResponse)

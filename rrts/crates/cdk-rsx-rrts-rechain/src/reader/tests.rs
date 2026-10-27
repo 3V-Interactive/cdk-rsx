@@ -204,6 +204,22 @@ fn failed_or_undrained_requests_do_not_apply_any_actions() {
 }
 
 #[test]
+fn unavailable_later_archive_does_not_block_an_earlier_verified_prefix() {
+    let h = Harness::new(Start::At(0));
+    let expected = blocks(4);
+    let mut poll = h.begin();
+    let root = poll.next_request().unwrap();
+    poll.accept(root, response(expected[..2].to_vec(), vec![redirect(archive(), 2, 2)])).unwrap();
+    let archive = poll.next_request().unwrap();
+    poll.fail(archive).unwrap();
+    assert_eq!(h.apply::<()>(poll, |actions, first| {
+        assert_eq!(first, 0);
+        assert_eq!(actions, [0, 1]);
+        ReadResult::Ok(2)
+    }).unwrap().next, 2);
+}
+
+#[test]
 #[should_panic]
 fn acknowledgement_beyond_the_supplied_prefix_traps() {
     let h = Harness::new(Start::At(0));
