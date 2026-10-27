@@ -58,6 +58,9 @@ port, numeric ID and function-free shape. Parallel branch membership, including
 nested work, is computed during generation from the validated graph. Normal
 execution performs no new traversal. Arbitrary source names receive distinct
 Rust names; numeric fallback names are reserved to prevent collisions.
+Parallel references also carry their actual ordered result-port predicates,
+so the cold planner checks completed branch conversions against both graphs'
+merge carriers before installation.
 Generated inspection profiles carry the same definition signature as executable
 wiring, so the inspector can refuse a graph projection for mismatched saved
 state. These follow-up outputs require the evolution module before compiling.

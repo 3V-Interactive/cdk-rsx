@@ -521,7 +521,17 @@ impl<'a> Emitter<'a> {
                 }
                 _ => "flow::migration::Shape::Plain".to_owned(),
             };
-            self.add(format!("pub fn {}<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,{input_ty}> {{ unsafe {{ flow::migration::Node::from_compiled({id},ports::{port}(),{shape}) }} }}", node_ident(name, id)), &format!("/States/{}", pointer(name)));
+            let results = if node["Type"] == "Parallel" {
+                let projections = array(node.get("Branches")).map(|branch| {
+                    let result = branch["Result"].as_str().unwrap();
+                    let port = ident(&format!("{}{}", result[..1].to_ascii_lowercase(), &result[1..]));
+                    format!("|value|(ports::{port}().get)(value).is_some()")
+                }).collect::<Vec<_>>().join(",");
+                format!(".with_parallel_results(&[{projections}])")
+            } else {
+                String::new()
+            };
+            self.add(format!("pub fn {}<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,{input_ty}> {{ unsafe {{ flow::migration::Node::from_compiled({id},ports::{port}(),{shape}){results} }} }}", node_ident(name, id)), &format!("/States/{}", pointer(name)));
         }
         self.add("}", "/States");
     }

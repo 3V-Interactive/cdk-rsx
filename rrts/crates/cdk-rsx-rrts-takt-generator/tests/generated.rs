@@ -195,4 +195,6 @@ fn generated_branch_scopes_include_nested_parallel_work() {
     let output = cdk_rsx_takt_generator::generate(&document.to_string(), &bindings).unwrap();
     assert!(output.code.contains("Shape::Parallel{branches:&[5,7],scopes:&[&[5,6,12,13],&[7,8]],next:Some(9)}"));
     assert!(output.code.contains("Shape::Parallel{branches:&[12],scopes:&[&[12,13]],next:Some(6)}"));
+    assert!(output.code.contains("with_parallel_results(&[|value|(ports::first().get)(value).is_some(),|value|(ports::second().get)(value).is_some()])"));
+    assert!(output.code.contains("with_parallel_results(&[|value|(ports::second().get)(value).is_some()])"));
 }
