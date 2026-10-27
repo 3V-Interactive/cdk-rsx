@@ -1,0 +1,17 @@
+{
+  "implementation": "Allocation-free adapter over the unmodified RustCrypto sha3 registry package; no permutation source copied or redesigned.",
+  "package": "sha3",
+  "version": "0.10.9",
+  "registry_checksum": "77fd7028345d415a4034cf8777cd4f8ab1851274233b45f84e3d955502d93874",
+  "license": "MIT OR Apache-2.0",
+  "upstream_commit": "1637e892b5658941d04a4d895165b66780c7d7ab",
+  "upstream_path": "sha3",
+  "files_sha256": {
+    "Cargo.toml": "df7d885d7804fe8a279a915c6595fd37fed35065b312dc112c6d50a009992509",
+    "src/lib.rs": "5f5baa36551032183bb6df9ffe822fa66cad145c2332bb8eebc907a04f21d275",
+    "LICENSE-MIT": "f18f6229547ab07f0b7b3e1f83acad8bb436f5f4c95a8a98b44f876caa00f04e",
+    "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+  },
+  "contract": "Keccak-256's standard padding suffix; not SHA3-256 or SHAKE. Existing sha3 zeroize feature remains enabled.",
+  "validation": "Empty/abc Ethereum Keccak known answers; explicit SHA3 difference; streaming/parts/continuation at 136-byte rate boundaries. No IC timing or instruction qualification claimed."
+}

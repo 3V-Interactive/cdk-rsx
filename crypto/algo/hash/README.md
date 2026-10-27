@@ -2,9 +2,17 @@
 
 This `no_std` crate provides SHA-256/SHA-512 whole-message and raw compression
 APIs, direct Rust streaming state, prepared HMAC-SHA256/SHA512, HKDF-SHA256,
-BLAKE2s-256 hash/keyed MAC and the pinned BLAKE3 implementation. Algorithms
+BLAKE2s-256 hash/keyed MAC, Ethereum Keccak-256 and the pinned BLAKE3 implementation. Algorithms
 borrow inputs; outputs are fixed arrays or caller-provided slices. None needs
 an allocator. `baseline` exposes independently maintained RustCrypto controls.
+
+`keccak256`, `keccak256_parts` and `Keccak256::{new,update,digest,finalize}`
+use the pinned RustCrypto `sha3 = 0.10.9` Keccak-256 implementation. The parts
+and streaming APIs borrow input without a concatenation allocation. `digest`
+clones the public hashing state without consuming it. This is Ethereum's
+Keccak padding, not FIPS SHA3-256. Never substitute SHA3-256 or BLAKE3 when
+reconstructing an Ethereum address or EIP-712 authorization digest. Hashing
+does not add application replay protection or authenticate a public key.
 
 `sha256_simd4::{sha2564, Sha256x4}` groups four independent standard SHA-256
 messages. `sha256_sms4::{sha256_sms4, Sha256Sms4}` schedules consecutive blocks
@@ -62,6 +70,10 @@ Motoko Blob carriers and canonical serialization are omitted: Rust state is
 owned directly. Independent SHA controls retain `sha2 = 0.10.9`; BLAKE2s uses
 `blake2 = 0.10.6`. HMAC/HKDF controls use 0.12.1/0.12.4. Exact registry source
 identities, upstream commits and licenses are under `provenance/`.
+Keccak reuses the existing pinned `sha3` registry package, without copying or
+modifying its permutation. Its MIT/Apache-2.0 source identity is recorded in
+`provenance/ethereum-keccak.json`; known answers and streaming boundary tests
+live beside the wrapper. This addition has no measured IC cost claim.
 
 `vendor/blake3` preserves BLAKE3 1.8.7 and its license files. Its three existing
 wasm64 gate/import changes are recorded in `vendor/UPSTREAM.showtime.json`.
