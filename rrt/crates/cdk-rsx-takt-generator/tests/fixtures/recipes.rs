@@ -8,6 +8,7 @@
 pub type Progress = M::Progress;
 pub type Error = M::Error;
 pub type Engine = flow::Engine<Progress,Error>;
+#[allow(dead_code)] fn check_memory(value:M::Memory) -> flow::memory::current::Workflow<Progress,Error> { value }
 pub const WORKFLOW_ID: &str = "fixture.recipes";
 pub const DEFINITION_VERSION: u32 = 1;
 pub const START: u32 = 0;
@@ -37,7 +38,7 @@ impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operation
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
 type Data = Progress; type Error = Error;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
-const SIGNATURE:Option<[u8;32]>=Some([242, 101, 244, 50, 17, 170, 15, 53, 94, 24, 76, 101, 212, 205, 0, 244, 247, 63, 91, 37, 18, 86, 254, 33, 6, 193, 140, 92, 166, 90, 95, 130]);
+const SIGNATURE:Option<[u8;32]>=Some([28, 170, 68, 118, 212, 164, 57, 191, 172, 202, 116, 61, 210, 143, 59, 225, 207, 108, 68, 52, 209, 12, 244, 46, 153, 112, 130, 145, 22, 106, 54, 248]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
 0 => flow::NodeKind::Remote,
 1 => flow::NodeKind::Remote,
@@ -81,10 +82,13 @@ _ => panic!("invalid installed Takt node") } }
 fn policy(&self,node:u32)->flow::TaskPolicy { match node {
 0 => flow::TaskPolicy { safety:R::contract.safety, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
 1 => flow::TaskPolicy { safety:R::contract.safety, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
-2 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
-3 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+2 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+3 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
 _ => flow::TaskPolicy::default() } }
 fn safe_until(&self,node:u32,input:&Progress)->Option<u64> { match node {
+2 => {
+let Progress::Request(value) = input else { panic!("Takt carrier does not match installed node") };
+R::safe_until(value) },
 3 => {
 let operation=self.operations.local(); let value=(operation.input().get)(input).expect("Takt operation carrier mismatch");
 operation.safe_until(value) },

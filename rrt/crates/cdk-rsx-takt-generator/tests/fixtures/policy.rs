@@ -7,6 +7,7 @@
 pub type Progress = M::Progress;
 pub type Error = M::Error;
 pub type Engine = flow::Engine<Progress,Error>;
+#[allow(dead_code)] fn check_memory(value:M::Memory) -> flow::memory::current::Workflow<Progress,Error> { value }
 pub const WORKFLOW_ID: &str = "fixture.policy";
 pub const DEFINITION_VERSION: u32 = 1;
 pub const START: u32 = 0;
@@ -56,8 +57,8 @@ operation.safe_until(value) },
 _ => None } }
 fn next_event(&self,node:u32)->bool{
 let _=node;false}
-fn data_bytes(&self,value:&Progress)->Option<usize>{Some(R::dataBytes(value))}
-fn error_bytes(&self,value:&Error)->Option<usize>{Some(R::errorBytes(value))}
+const DATA_BYTES:Option<fn(&Progress)->usize>=Some(R::dataBytes);
+const ERROR_BYTES:Option<fn(&Error)->usize>=Some(R::errorBytes);
 fn catch(&self,node:u32,input:&Progress,failure:&flow::Failure<Error>)->Option<(u32,Progress)> { let flow::Failure::App(error)=failure else {return None}; match node {
 _=>None } }
 fn retry_rule(&self,node:u32,failure:&flow::Failure<Error>)->Option<(u8,flow::Backoff)> { match node {

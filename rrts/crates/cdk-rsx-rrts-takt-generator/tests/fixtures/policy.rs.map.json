@@ -37,7 +37,7 @@
   },
   {
     "line": 10,
-    "path": "/Workflow"
+    "path": "/Types/Memory"
   },
   {
     "line": 11,
@@ -49,7 +49,7 @@
   },
   {
     "line": 13,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 14,
@@ -57,15 +57,15 @@
   },
   {
     "line": 15,
-    "path": "/States/Send"
+    "path": "/States"
   },
   {
     "line": 16,
-    "path": "/States/Done"
+    "path": "/States/Send"
   },
   {
     "line": 17,
-    "path": "/States"
+    "path": "/States/Done"
   },
   {
     "line": 18,
@@ -73,7 +73,7 @@
   },
   {
     "line": 19,
-    "path": "/Types/Data"
+    "path": "/States"
   },
   {
     "line": 20,
@@ -81,35 +81,35 @@
   },
   {
     "line": 21,
-    "path": "/Progress/Request"
-  },
-  {
-    "line": 22,
-    "path": "/Progress/Result"
-  },
-  {
-    "line": 23,
     "path": "/Types/Data"
   },
   {
-    "line": 24,
-    "path": "/Progress"
-  },
-  {
-    "line": 25,
+    "line": 22,
     "path": "/Progress/Request"
   },
   {
-    "line": 26,
+    "line": 23,
     "path": "/Progress/Result"
   },
   {
-    "line": 27,
+    "line": 24,
+    "path": "/Types/Data"
+  },
+  {
+    "line": 25,
     "path": "/Progress"
   },
   {
+    "line": 26,
+    "path": "/Progress/Request"
+  },
+  {
+    "line": 27,
+    "path": "/Progress/Result"
+  },
+  {
     "line": 28,
-    "path": "/Types/Operations"
+    "path": "/Progress"
   },
   {
     "line": 29,
@@ -129,11 +129,11 @@
   },
   {
     "line": 33,
-    "path": "/Workflow"
+    "path": "/Types/Operations"
   },
   {
     "line": 34,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 35,
@@ -149,11 +149,11 @@
   },
   {
     "line": 38,
-    "path": "/States/Send"
+    "path": "/States"
   },
   {
     "line": 39,
-    "path": "/States/Send/Input"
+    "path": "/States/Send"
   },
   {
     "line": 40,
@@ -161,7 +161,7 @@
   },
   {
     "line": 41,
-    "path": "/States/Send"
+    "path": "/States/Send/Input"
   },
   {
     "line": 42,
@@ -169,15 +169,15 @@
   },
   {
     "line": 43,
-    "path": "/States/Done"
+    "path": "/States/Send"
   },
   {
     "line": 44,
-    "path": "/States/Done/Input"
+    "path": "/States/Done"
   },
   {
     "line": 45,
-    "path": "/States/Done"
+    "path": "/States/Done/Input"
   },
   {
     "line": 46,
@@ -185,11 +185,11 @@
   },
   {
     "line": 47,
-    "path": "/States"
+    "path": "/States/Done"
   },
   {
     "line": 48,
-    "path": "/Defaults"
+    "path": "/States"
   },
   {
     "line": 49,
@@ -197,7 +197,7 @@
   },
   {
     "line": 50,
-    "path": "/States"
+    "path": "/Defaults"
   },
   {
     "line": 51,
@@ -205,7 +205,7 @@
   },
   {
     "line": 52,
-    "path": "/States/Send/Operation"
+    "path": "/States"
   },
   {
     "line": 53,
@@ -221,7 +221,7 @@
   },
   {
     "line": 56,
-    "path": "/States"
+    "path": "/States/Send/Operation"
   },
   {
     "line": 57,
@@ -233,15 +233,15 @@
   },
   {
     "line": 59,
-    "path": "/Storage/DataBytes"
+    "path": "/States"
   },
   {
     "line": 60,
-    "path": "/Storage/ErrorBytes"
+    "path": "/Storage/DataBytes"
   },
   {
     "line": 61,
-    "path": "/States"
+    "path": "/Storage/ErrorBytes"
   },
   {
     "line": 62,
@@ -253,19 +253,19 @@
   },
   {
     "line": 64,
-    "path": "/States/Send/Retry"
+    "path": "/States"
   },
   {
     "line": 65,
-    "path": "/Defaults"
-  },
-  {
-    "line": 66,
     "path": "/States/Send/Retry"
   },
   {
+    "line": 66,
+    "path": "/Defaults"
+  },
+  {
     "line": 67,
-    "path": "/States"
+    "path": "/States/Send/Retry"
   },
   {
     "line": 68,
@@ -273,7 +273,7 @@
   },
   {
     "line": 69,
-    "path": "/States/Send/Operation"
+    "path": "/States"
   },
   {
     "line": 70,
@@ -289,7 +289,7 @@
   },
   {
     "line": 73,
-    "path": "/States"
+    "path": "/States/Send/Operation"
   },
   {
     "line": 74,
@@ -329,7 +329,7 @@
   },
   {
     "line": 83,
-    "path": "/Inspection"
+    "path": "/States"
   },
   {
     "line": 84,
@@ -337,31 +337,31 @@
   },
   {
     "line": 85,
-    "path": "/Inspection/Authorize"
+    "path": "/Inspection"
   },
   {
     "line": 86,
-    "path": "/Inspection/Status"
+    "path": "/Inspection/Authorize"
   },
   {
     "line": 87,
-    "path": "/Inspection/Details"
+    "path": "/Inspection/Status"
   },
   {
     "line": 88,
-    "path": "/Inspection/Error"
+    "path": "/Inspection/Details"
   },
   {
     "line": 89,
-    "path": "/Inspection/ArchiveAccess"
+    "path": "/Inspection/Error"
   },
   {
     "line": 90,
-    "path": "/States"
+    "path": "/Inspection/ArchiveAccess"
   },
   {
     "line": 91,
-    "path": "/States/Send"
+    "path": "/States"
   },
   {
     "line": 92,
@@ -377,15 +377,15 @@
   },
   {
     "line": 95,
-    "path": "/States/Done"
+    "path": "/States/Send"
   },
   {
     "line": 96,
-    "path": "/States"
+    "path": "/States/Done"
   },
   {
     "line": 97,
-    "path": "/Inspection"
+    "path": "/States"
   },
   {
     "line": 98,
@@ -405,7 +405,7 @@
   },
   {
     "line": 102,
-    "path": "/Types/Operations"
+    "path": "/Inspection"
   },
   {
     "line": 103,
@@ -425,6 +425,10 @@
   },
   {
     "line": 107,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 108,
     "path": "/Storage"
   }
 ]

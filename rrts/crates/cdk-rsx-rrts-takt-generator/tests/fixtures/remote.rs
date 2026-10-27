@@ -7,6 +7,7 @@
 pub type Progress = M::Progress;
 pub type Error = M::Error;
 pub type Engine = flow::Engine<Progress,Error>;
+#[allow(dead_code)] fn check_memory(value:M::Memory) -> flow::memory::current::Workflow<Progress,Error> { value }
 pub const WORKFLOW_ID: &str = "fixture.remote";
 pub const DEFINITION_VERSION: u32 = 1;
 pub const START: u32 = 0;

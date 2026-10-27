@@ -7,6 +7,7 @@
 pub type Progress = M::Progress;
 pub type Error = M::Error;
 pub type Engine = flow::Engine<Progress,Error>;
+#[allow(dead_code)] fn check_memory(value:M::Memory) -> flow::memory::current::Workflow<Progress,Error> { value }
 pub const WORKFLOW_ID: &str = "fixture.typed_controls";
 pub const DEFINITION_VERSION: u32 = 1;
 pub const START: u32 = 0;
@@ -112,7 +113,7 @@ flow::Step::Fail(R::error(value))
 },
 _ => panic!("invalid installed Takt node") } }
 fn policy(&self,node:u32)->flow::TaskPolicy { match node {
-1 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+1 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:30000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
 _ => flow::TaskPolicy::default() } }
 fn safe_until(&self,node:u32,input:&Progress)->Option<u64> { match node {
 1 => {
@@ -167,7 +168,7 @@ edges.push(i::Edge{from:0u32.into(),to:1u32.into(),kind:i::EdgeKind::Success,lab
 states.push(i::StateView{id:0u32.into(),stableId:"Prepare".into(),label_:"Prepare".into(),internal:false,kind:i::Kind::Pass(i::Pass{next:i::Next::Next(1u32.into())}),execution:None,callTimeoutMillis:None});
 edges.push(i::Edge{from:1u32.into(),to:2u32.into(),kind:i::EdgeKind::Success,label_:"Success".into(),order:0u32.into()});
 edges.push(i::Edge{from:1u32.into(),to:11u32.into(),kind:i::EdgeKind::Catch,label_:"Failed".into(),order:0u32.into()});
-let mut policy=flow::TaskPolicy::default();policy.safety=flow::Safety::ReadOnly;
+let mut policy=flow::TaskPolicy::default();policy.safety=flow::Safety::Idempotent;
 let retry:Vec<flow::Backoff>=vec![flow::Backoff{interval_millis:2,multiplier:2,max_delay_millis:100,max_retries:3}];
 states.push(i::StateView{id:1u32.into(),stableId:"Apply".into(),label_:"Apply".into(),internal:false,kind:i::Kind::Task(i::Task{next:i::Next::Next(2u32.into()),catch_:vec![11u32.into()],retry:retry.into_iter().map(|b|i::Backoff{intervalMillis:b.interval_millis.into(),backoff:b.multiplier.into(),maxDelayMillis:b.max_delay_millis.into(),maxRetries:b.max_retries.into()}).collect(),safety:match policy.safety{flow::Safety::ReadOnly=>i::Safety::ReadOnly,flow::Safety::Idempotent=>i::Safety::Idempotent,flow::Safety::Reconcile=>i::Safety::Reconcile},timeoutMillis:policy.timeout_millis.into(),onExhausted:match policy.on_exhausted{flow::Exhausted::Fail=>i::Exhausted::Fail,flow::Exhausted::Pause=>i::Exhausted::Pause}}),execution:Some(i::ExecutionMode::Local),callTimeoutMillis:None});
 edges.push(i::Edge{from:2u32.into(),to:3u32.into(),kind:i::EdgeKind::Choice,label_:"Delay".into(),order:0u32.into()});

@@ -37,7 +37,7 @@
   },
   {
     "line": 10,
-    "path": "/Workflow"
+    "path": "/Types/Memory"
   },
   {
     "line": 11,
@@ -49,7 +49,7 @@
   },
   {
     "line": 13,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 14,
@@ -57,23 +57,23 @@
   },
   {
     "line": 15,
-    "path": "/States/Schedule"
-  },
-  {
-    "line": 16,
-    "path": "/States/Await"
-  },
-  {
-    "line": 17,
-    "path": "/States/Done"
-  },
-  {
-    "line": 18,
     "path": "/States"
   },
   {
+    "line": 16,
+    "path": "/States/Schedule"
+  },
+  {
+    "line": 17,
+    "path": "/States/Await"
+  },
+  {
+    "line": 18,
+    "path": "/States/Done"
+  },
+  {
     "line": 19,
-    "path": "/Types/Data"
+    "path": "/States"
   },
   {
     "line": 20,
@@ -81,35 +81,35 @@
   },
   {
     "line": 21,
-    "path": "/Progress/Request"
-  },
-  {
-    "line": 22,
-    "path": "/Progress/Result"
-  },
-  {
-    "line": 23,
     "path": "/Types/Data"
   },
   {
-    "line": 24,
-    "path": "/Progress"
-  },
-  {
-    "line": 25,
+    "line": 22,
     "path": "/Progress/Request"
   },
   {
-    "line": 26,
+    "line": 23,
     "path": "/Progress/Result"
   },
   {
-    "line": 27,
+    "line": 24,
+    "path": "/Types/Data"
+  },
+  {
+    "line": 25,
     "path": "/Progress"
   },
   {
+    "line": 26,
+    "path": "/Progress/Request"
+  },
+  {
+    "line": 27,
+    "path": "/Progress/Result"
+  },
+  {
     "line": 28,
-    "path": "/Types/Operations"
+    "path": "/Progress"
   },
   {
     "line": 29,
@@ -129,11 +129,11 @@
   },
   {
     "line": 33,
-    "path": "/Workflow"
+    "path": "/Types/Operations"
   },
   {
     "line": 34,
-    "path": "/States"
+    "path": "/Workflow"
   },
   {
     "line": 35,
@@ -153,15 +153,15 @@
   },
   {
     "line": 39,
-    "path": "/States/Schedule"
+    "path": "/States"
   },
   {
     "line": 40,
-    "path": "/States/Schedule/Input"
+    "path": "/States/Schedule"
   },
   {
     "line": 41,
-    "path": "/States/Schedule"
+    "path": "/States/Schedule/Input"
   },
   {
     "line": 42,
@@ -169,15 +169,15 @@
   },
   {
     "line": 43,
-    "path": "/States/Await"
+    "path": "/States/Schedule"
   },
   {
     "line": 44,
-    "path": "/States/Await/Input"
+    "path": "/States/Await"
   },
   {
     "line": 45,
-    "path": "/States/Await"
+    "path": "/States/Await/Input"
   },
   {
     "line": 46,
@@ -185,15 +185,15 @@
   },
   {
     "line": 47,
-    "path": "/States/Done"
+    "path": "/States/Await"
   },
   {
     "line": 48,
-    "path": "/States/Done/Input"
+    "path": "/States/Done"
   },
   {
     "line": 49,
-    "path": "/States/Done"
+    "path": "/States/Done/Input"
   },
   {
     "line": 50,
@@ -201,19 +201,19 @@
   },
   {
     "line": 51,
-    "path": "/States"
+    "path": "/States/Done"
   },
   {
     "line": 52,
-    "path": "/Defaults"
+    "path": "/States"
   },
   {
     "line": 53,
-    "path": "/States/Schedule/TimeoutMillis"
+    "path": "/Defaults"
   },
   {
     "line": 54,
-    "path": "/States"
+    "path": "/States/Schedule/TimeoutMillis"
   },
   {
     "line": 55,
@@ -245,19 +245,19 @@
   },
   {
     "line": 62,
-    "path": "/States/Schedule/Retry"
+    "path": "/States"
   },
   {
     "line": 63,
-    "path": "/States/Schedule/Retry/0"
-  },
-  {
-    "line": 64,
     "path": "/States/Schedule/Retry"
   },
   {
+    "line": 64,
+    "path": "/States/Schedule/Retry/0"
+  },
+  {
     "line": 65,
-    "path": "/States"
+    "path": "/States/Schedule/Retry"
   },
   {
     "line": 66,
@@ -281,7 +281,7 @@
   },
   {
     "line": 71,
-    "path": "/States/Await/Event"
+    "path": "/States"
   },
   {
     "line": 72,
@@ -293,7 +293,7 @@
   },
   {
     "line": 74,
-    "path": "/States"
+    "path": "/States/Await/Event"
   },
   {
     "line": 75,
@@ -301,7 +301,7 @@
   },
   {
     "line": 76,
-    "path": "/States/Await/Event"
+    "path": "/States"
   },
   {
     "line": 77,
@@ -313,7 +313,7 @@
   },
   {
     "line": 79,
-    "path": "/States"
+    "path": "/States/Await/Event"
   },
   {
     "line": 80,
@@ -329,7 +329,7 @@
   },
   {
     "line": 83,
-    "path": "/Receive"
+    "path": "/States"
   },
   {
     "line": 84,
@@ -345,7 +345,7 @@
   },
   {
     "line": 87,
-    "path": "/Types/Operations"
+    "path": "/Receive"
   },
   {
     "line": 88,
@@ -369,6 +369,10 @@
   },
   {
     "line": 93,
+    "path": "/Types/Operations"
+  },
+  {
+    "line": 94,
     "path": "/Storage"
   }
 ]

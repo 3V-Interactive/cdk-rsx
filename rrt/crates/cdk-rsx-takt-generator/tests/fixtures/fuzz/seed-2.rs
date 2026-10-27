@@ -7,6 +7,7 @@
 pub type Progress = B::Progress;
 pub type Error = B::Error;
 pub type Engine = flow::Engine<Progress,Error>;
+#[allow(dead_code)] fn check_memory(value:B::Memory) -> flow::memory::current::Workflow<Progress,Error> { value }
 pub const WORKFLOW_ID: &str = "checks.fuzz.generated.2";
 pub const DEFINITION_VERSION: u32 = 1;
 pub const START: u32 = 41;
@@ -294,12 +295,12 @@ panic!("no matching declared Takt choice route")
 },
 _ => panic!("invalid installed Takt node") } }
 fn policy(&self,node:u32)->flow::TaskPolicy { match node {
-2 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+2 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
 4 => flow::TaskPolicy { safety:P::contract.safety, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
-11 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
-24 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
-35 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
-37 => flow::TaskPolicy { safety:flow::Safety::ReadOnly, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+11 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+24 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+35 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
+37 => flow::TaskPolicy { safety:flow::Safety::Idempotent, timeout_millis:10000,call_timeout_millis:10000,on_exhausted:flow::Exhausted::Fail },
 _ => flow::TaskPolicy::default() } }
 fn safe_until(&self,node:u32,input:&Progress)->Option<u64> { match node {
 _ => None } }
