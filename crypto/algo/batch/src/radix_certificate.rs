@@ -119,7 +119,29 @@ fn prepare(
     }
     let transcript = crate::hash_transcript_items(items.len(), items.iter().map(|item| item.item));
     let challenge = crate::challenge_prefix();
-    for (i, item) in items.iter().enumerate() {
+    let mut chunks = items.chunks_exact(4);
+    for (chunk, rows) in chunks.by_ref().enumerate() {
+        let challenges =
+            crate::challenge_scalars4(core::array::from_fn(|lane| rows[lane].item), &challenge);
+        for (lane, (item, e)) in rows.iter().zip(challenges).enumerate() {
+            let i = 4 * chunk + lane;
+            let (p, r) =
+                schnorr_hints::points(*item, i, schnorr_hints::HintValidation::DirectField, true)
+                    .map_err(Error::Input)?;
+            crate::store_prepared_item_with_challenge(
+                item.item,
+                i,
+                p,
+                r.unwrap(),
+                workspace.terms,
+                e,
+            )
+            .map_err(|error| Error::Input(schnorr_hints::Error::Input(error)))?;
+        }
+    }
+    let first_tail = items.len() - chunks.remainder().len();
+    for (tail, item) in chunks.remainder().iter().enumerate() {
+        let i = first_tail + tail;
         let (p, r) =
             schnorr_hints::points(*item, i, schnorr_hints::HintValidation::DirectField, true)
                 .map_err(Error::Input)?;
@@ -191,23 +213,41 @@ fn normalize_and_encode<const N: usize>(
     columns: &[PublicSimdPoint; MAX_COLUMNS],
     params: Params,
     proof: &mut [u8],
+    retained: Option<&mut [Term]>,
 ) {
     let points: &[PublicSimdPoint; N] = columns[..N].try_into().unwrap();
     let affine = PublicSimdPoint::batch_to_affine(points);
     for (column, point) in affine.iter().take(params.columns()).enumerate() {
         encode_affine(column, point, params, proof);
     }
+    if let Some(retained) = retained {
+        for (term, point) in retained.iter_mut().zip(affine).take(params.columns()) {
+            *term = Term {
+                point,
+                scalar: Scalar::ZERO,
+            };
+        }
+    }
 }
 
 fn encode_columns(columns: &[PublicSimdPoint; MAX_COLUMNS], params: Params, proof: &mut [u8]) {
+    encode_columns_retaining(columns, params, proof, None);
+}
+
+fn encode_columns_retaining(
+    columns: &[PublicSimdPoint; MAX_COLUMNS],
+    params: Params,
+    proof: &mut [u8],
+    retained: Option<&mut [Term]>,
+) {
     proof.fill(0);
     match params.columns() {
-        8 => normalize_and_encode::<8>(columns, params, proof),
-        11 => normalize_and_encode::<11>(columns, params, proof),
-        13 => normalize_and_encode::<13>(columns, params, proof),
-        14 => normalize_and_encode::<14>(columns, params, proof),
-        16 => normalize_and_encode::<16>(columns, params, proof),
-        _ => normalize_and_encode::<MAX_COLUMNS>(columns, params, proof),
+        8 => normalize_and_encode::<8>(columns, params, proof, retained),
+        11 => normalize_and_encode::<11>(columns, params, proof, retained),
+        13 => normalize_and_encode::<13>(columns, params, proof, retained),
+        14 => normalize_and_encode::<14>(columns, params, proof, retained),
+        16 => normalize_and_encode::<16>(columns, params, proof, retained),
+        _ => normalize_and_encode::<MAX_COLUMNS>(columns, params, proof, retained),
     }
 }
 

@@ -209,6 +209,20 @@ pub fn prove_grouped(
     if proof.len() != params.proof_bytes() {
         return Err(Error::ProofLength);
     }
+    let columns = produce_columns_grouped(items, params, workspace, window)?;
+    encode_columns(&columns, params, proof);
+    Ok(())
+}
+
+// Keep fresh input checks and column construction shared by both ordinary and
+// checkpoint-producing entry points. The returned points are computed in this
+// call, never an externally supplied or retained point cache.
+pub(super) fn produce_columns_grouped(
+    items: &[schnorr_hints::HintedItem<'_>],
+    params: Params,
+    workspace: &mut RadixWorkspace<'_>,
+    window: Window,
+) -> Result<[PublicSimdPoint; MAX_COLUMNS], Error> {
     prepare(items, params, workspace, window)?;
     let count = 2 * items.len() + 1;
     if workspace.msm.encodings.len() < 4 * count
@@ -281,8 +295,7 @@ pub fn prove_grouped(
         .map_err(Error::Msm)?;
         columns[first..first + lanes].copy_from_slice(&points[..lanes]);
     }
-    encode_columns(&columns, params, proof);
-    Ok(())
+    Ok(columns)
 }
 
 fn folded_relation(
