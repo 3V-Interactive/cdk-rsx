@@ -218,6 +218,10 @@ Cold allocation validation can also load a protected descriptor segment. A bound
 decoded slab cache reuses metadata and batches allocator changes until mutable
 eviction or finalization, before the stable flush. Immutable misses preserve
 pending changes; only clean entries survive commit.
+Another bounded cache reuses validated allocation headers by complete block
+identity. Private header writes update it; retirement invalidates the token
+before release, and frame discard clears it. Misses perform protected descriptor
+and header admission; every requested payload range retains its bounds check.
 Pinned views keep their segment payload alive; all-pinned misses use scoped
 scratch rather than extending the resident-cache bound. Collections can decode
 directly from a provider loan when the requested span permits it.

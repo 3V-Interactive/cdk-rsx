@@ -48,10 +48,11 @@ control placement.
    returns slots to that list. Creation does not scan unrelated live modules.
 
 5. The owner's collection runs within that guard. Nyxus directly accesses retained
-   native values. Hylix validates protected slab metadata before its allocation
-   header and payload. Its bounded decoded cache can avoid a repeated metadata
-   load; hot admission borrows it and returns only its class before payload
-   access. A cold descriptor can require another segment read. It then decodes
+   native values. Hylix reuses a validated header keyed by the complete block
+   identity, or checks protected slab metadata and the allocation header on a
+   miss. Free invalidates that entry before release; resize updates its bounds.
+   Its bounded slab cache can avoid a repeated metadata load; cold admission may
+   require another segment read. It then decodes
    stable values from coherent provider bytes. Minima borrows its provider and an
    initialized
    [NodeBuffer](../ver1/crates/cdk-rsx-engine-minima/src/workspace.rs), then reads

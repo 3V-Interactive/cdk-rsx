@@ -39,11 +39,16 @@ payloads share this cache. Within a frame, misses read a
 complete segment; header checks and payload access then reuse its coherent
 bytes. Cold validation can additionally read a protected metadata segment. A
 disposable decoded allocator and bounded slab cache avoid repeated metadata
-decoding. Hot read admission borrows the cached descriptor instead of copying
-it, releasing the loan before payload access. Slab changes accumulate until mutable eviction or
+decoding. Hot descriptor admission borrows instead of copying it, releasing the
+loan before payload access. Slab changes accumulate until mutable eviction or
 frame completion; an immutable miss never evicts a dirty entry. Only clean
-entries survive commit, and frame discard invalidates both caches. Generation
-and logical bounds are still checked. FIFO eviction skips pinned immutable slices, with
+entries survive commit.
+
+A bounded header cache also reuses admission for a complete Block identity.
+Only the arena can change allocation headers: successful header writes update
+the cache, and deallocation invalidates the exact token before release. Misses
+validate both descriptor and header; every requested span keeps its bounds
+check. Frame discard clears all decoded caches. FIFO byte-cache eviction skips pinned immutable slices, with
 scoped uncached scratch if every entry is pinned.
 `read_with` lends a checked segment slice for a range within one segment;
 crossing ranges assemble transient scratch. No borrowed slice can escape.
