@@ -25377,7 +25377,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/xyzz.rs
-@@ -0,0 +1,672 @@
+@@ -0,0 +1,728 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Experimental public MSM coordinates: x=X/ZZ, y=Y/ZZZ, ZZ^3=ZZZ^2.
 +//!
@@ -25869,6 +25869,62 @@
 +        )
 +    }
 +
++    /// Update public bucket-chain lanes in place. Ordinary finite additions
++    /// write their coordinates directly into the accumulator, without returning
++    /// a complete four-point value. Masked input indices are never read, and
++    /// their existing lanes retain their exact bounded representations.
++    pub fn add_affine_masked_indexed_assign(
++        &mut self,
++        points: &[PublicSimdAffine],
++        indices: &[usize; 4],
++        mask: u8,
++        negative: u8,
++    ) {
++        let points = Self::affine_refs_masked(points, indices, mask & 15);
++        let qinf = (0..4).fold(0, |m, i| m | (u8::from(points[i].infinity) << i));
++        if qinf == 15 {
++            return;
++        }
++        // Identity and equal/opposite points keep the established complete
++        // formula. No accumulator field changes before either fallback.
++        if self.infinity != 0 {
++            *self = self.mixed::<false>(points, negative);
++            return;
++        }
++        let qx = F4::from_lane_refs(points.map(|p| &p.x));
++        let y = F4::from_lane_refs(points.map(|p| &p.y));
++        let qy = F4::select(&y, &y.negate(1), negative);
++        let u = qx.mul(&self.zz);
++        let s = qy.mul(&self.zzz);
++        let h = u.add(&self.x.negate(6)); // <=8
++        let r = s.add(&self.y.negate(3)); // <=6
++        if h.zero_mask() & !qinf & 15 != 0 {
++            *self = self.mixed::<false>(points, negative);
++            return;
++        }
++        let hh = h.square();
++        let hhh = h.mul(&hh);
++        let v = self.x.mul(&hh);
++        let x = r
++            .square()
++            .add(&hhh.negate(1))
++            .add(&v.mul_small(2).negate(2));
++        let y = r.mul(&v.add(&x.negate(6))).add(&self.y.mul(&hhh).negate(1));
++        // Every use of the old X/Y precedes its write. Each denominator's old
++        // value is used only in its own output, so no whole-point copy is needed.
++        if qinf == 0 {
++            self.x = x;
++            self.y = y;
++            self.zz = self.zz.mul(&hh);
++            self.zzz = self.zzz.mul(&hhh);
++        } else {
++            self.x = F4::select(&x, &self.x, qinf);
++            self.y = F4::select(&y, &self.y, qinf);
++            self.zz = F4::select(&self.zz.mul(&hh), &self.zz, qinf);
++            self.zzz = F4::select(&self.zzz.mul(&hhh), &self.zzz, qinf);
++        }
++    }
++
 +    #[inline(always)]
 +    fn add_affine_refs(&self, points: [&PublicSimdAffine; 4], negative: u8) -> Self {
 +        self.mixed::<false>(points, negative)
@@ -26111,7 +26167,7 @@
 +workspace tests do not execute dependency unit tests.
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/xyzz/tests.rs
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,298 @@
 +use super::*;
 +use crate::Scalar;
 +use elliptic_curve::group::Group;
@@ -26188,9 +26244,23 @@
 +    actual.y = actual.y.add(&F4::zero().negate(1));
 +    actual.zz = F4(p_plus_one.map(Word::splat));
 +    actual.zzz = F4(p_plus_one.map(Word::splat));
++    let updates = [17u64, 19, 23, 29].map(|s| g * Scalar::from(s));
++    let affine = updates.map(|p| PublicSimdAffine::from_affine(&p.to_affine()));
 +    for mask in 0..16 {
 +        let input = PublicXyzzPoint4::select(&actual, &PublicXyzzPoint4::identity(), mask);
 +        let expected = masked(&expected, mask);
++        let mut assigned = input;
++        assigned.add_affine_masked_indexed_assign(&affine, &[0, 1, 2, 3], 15, mask);
++        check(
++            &assigned,
++            &core::array::from_fn(|i| {
++                if mask & (1 << i) != 0 {
++                    expected[i] - updates[i]
++                } else {
++                    expected[i] + updates[i]
++                }
++            }),
++        );
 +        check(&input.double(), &expected.map(|p| p.double()));
 +        let (twice, thrice) = input.double_and_triple();
 +        check(&twice, &expected.map(|p| p.double()));
@@ -26200,6 +26270,13 @@
 +    }
 +    for turn in 0..128 {
 +        let inputs = core::array::from_fn(|i| g * Scalar::from(100 + 4 * turn + i as u64));
++        let affine = inputs.map(|p| PublicSimdAffine::from_affine(&p.to_affine()));
++        let mut assigned = actual;
++        assigned.add_affine_masked_indexed_assign(&affine, &[0, 1, 2, 3], 15, 0);
++        check(
++            &assigned,
++            &core::array::from_fn(|i| expected[i] + inputs[i]),
++        );
 +        actual = actual.add(&packed(&inputs)).negate();
 +        expected = core::array::from_fn(|i| -(expected[i] + inputs[i]));
 +        let (twice, thrice) = actual.double_and_triple();
@@ -26295,6 +26372,76 @@
 +            &PublicXyzzPoint4::identity().add_affine_z1_indexed(&affine, &indices, count, 0),
 +            &expected,
 +        );
++    }
++}
++
++#[test]
++fn xyzz_in_place_mixed_update_preserves_retained_lanes_and_complete_cases() {
++    let g = ProjectivePoint::GENERATOR;
++    let base = [g, -g, g.double(), g.endomorphism()];
++    for double in [false, true] {
++        let original = if double {
++            packed(&base).double()
++        } else {
++            packed(&base)
++        };
++        let base = if double {
++            base.map(|p| p.double())
++        } else {
++            base
++        };
++        for left_mask in [0, 5, 15] {
++            let left = masked(&base, left_mask);
++            let input =
++                PublicXyzzPoint4::select(&original, &PublicXyzzPoint4::identity(), left_mask);
++            for right in [
++                base,
++                base.map(|p| -p),
++                base.map(|p| p.endomorphism().double()),
++                [ProjectivePoint::IDENTITY; 4],
++            ] {
++                let affine = right.map(|p| PublicSimdAffine::from_affine(&p.to_affine()));
++                for mask in 0u8..16 {
++                    let indices = core::array::from_fn(|lane| {
++                        if mask & (1 << lane) == 0 {
++                            usize::MAX
++                        } else {
++                            lane
++                        }
++                    });
++                    for negative in 0u8..16 {
++                        let value =
++                            input.add_affine_masked_indexed(&affine, &indices, mask, negative);
++                        let mut assigned = input;
++                        assigned
++                            .add_affine_masked_indexed_assign(&affine, &indices, mask, negative);
++                        assert_eq!(assigned.infinity, value.infinity);
++                        for (actual, expected) in [
++                            (&assigned.x, &value.x),
++                            (&assigned.y, &value.y),
++                            (&assigned.zz, &value.zz),
++                            (&assigned.zzz, &value.zzz),
++                        ] {
++                            for limb in 0..10 {
++                                assert_eq!(actual.0[limb].array(), expected.0[limb].array());
++                            }
++                        }
++                        check(
++                            &assigned,
++                            &core::array::from_fn(|lane| {
++                                if mask & (1 << lane) == 0 {
++                                    left[lane]
++                                } else if negative & (1 << lane) != 0 {
++                                    left[lane] - right[lane]
++                                } else {
++                                    left[lane] + right[lane]
++                                }
++                            }),
++                        );
++                    }
++                }
++            }
++        }
 +    }
 +}
 +
