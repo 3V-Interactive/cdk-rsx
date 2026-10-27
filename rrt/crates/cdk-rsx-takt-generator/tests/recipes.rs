@@ -339,7 +339,7 @@ fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_c
                 }
                 let ticket = ticket.expect("generated remote predecessor must launch");
                 assert!(engine.reply(&ticket, flow::Reply::Ok(memory::Progress::Request(2)), 0)?);
-                assert!(engine.physical_exit(&ticket)?);
+                assert_eq!(engine.physical_exit(&ticket)?, ticket.request.transport() != flow::Transport::Reactor);
                 assert!(matches!(engine.run_one(&workflow, 0)?, flow::Run::Progress));
                 assert_eq!(engine.snapshot(id)?.unwrap().nodes[0].step, step + 1);
             }
