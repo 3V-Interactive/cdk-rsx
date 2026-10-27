@@ -1,0 +1,63 @@
+{
+  "capturedAt": "2026-10-27T00:07:56.157407+00:00",
+  "checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "6ffe59de",
+        "a040b807",
+        "--",
+        ":(glob)crypto/algo/**/*.rs",
+        ":(glob)crypto/algo/**/*.toml",
+        ":(glob)crypto/algo/**/*.lock",
+        ":(glob)crypto/bench/canister/**/*.rs",
+        ":(glob)crypto/bench/canister/**/*.toml",
+        ":(glob)crypto/bench/canister/**/*.lock",
+        ":(glob)crypto/bench/api/**/*.rs",
+        ":(glob)crypto/bench/api/**/*.toml",
+        ":(glob)crypto/bench/api/**/*.lock",
+        ":(glob)crypto/bench/cases/**/*.rs",
+        ":(glob)crypto/bench/cases/**/*.toml",
+        ":(glob)crypto/bench/cases/**/*.lock",
+        "crypto/Cargo.toml",
+        "crypto/Cargo.lock"
+      ],
+      "exitCode": 0,
+      "stderrBytes": 0,
+      "stdoutBytes": 0
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "a040b807",
+        "--",
+        ":(glob)crypto/algo/**/*.rs",
+        ":(glob)crypto/algo/**/*.toml",
+        ":(glob)crypto/algo/**/*.lock",
+        ":(glob)crypto/bench/canister/**/*.rs",
+        ":(glob)crypto/bench/canister/**/*.toml",
+        ":(glob)crypto/bench/canister/**/*.lock",
+        ":(glob)crypto/bench/api/**/*.rs",
+        ":(glob)crypto/bench/api/**/*.toml",
+        ":(glob)crypto/bench/api/**/*.lock",
+        ":(glob)crypto/bench/cases/**/*.rs",
+        ":(glob)crypto/bench/cases/**/*.toml",
+        ":(glob)crypto/bench/cases/**/*.lock",
+        "crypto/Cargo.toml",
+        "crypto/Cargo.lock"
+      ],
+      "exitCode": 0,
+      "stderrBytes": 0,
+      "stdoutBytes": 0
+    }
+  ],
+  "measuredBuildSource": "6ffe59de2acca1f6e1214e0c55d92a63da34ca7b",
+  "repository": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration",
+  "restoredSource": "a040b807d551eecf3b46e7802e78b6bd3cdb4bd0",
+  "scope": "Rust/Cargo files matched by the explicit *.rs/*.toml/*.lock pathspecs are identical. Documentation/provenance edits are outside this statement. Measurements remain those of the selected second artifact; no rebuild is implied.",
+  "status": "PASS"
+}

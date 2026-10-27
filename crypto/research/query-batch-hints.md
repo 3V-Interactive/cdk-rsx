@@ -7,6 +7,14 @@ Four reviewers examined the algorithms, mathematics, papers and IC trust
 boundary. This remains a derived experimental protocol, not a published or
 audited signature protocol.
 
+The [second-round qualification](benchmarks/2026-10-26-schnorr-radix-r2.md)
+adds within-call repeated-key reuse and an optional exact checkpoint suffix.
+The 1,026B column proof remains identical; the 1,924B option includes 14 affine
+intermediate Horner points plus identity flags. Every recurrence is checked,
+including the terminal identity, before the unchanged randomized relation.
+This adds no trusted query step or weaker challenge. The report separates
+producer costs, distinct/repeated/interleaved keys and the two proof sizes.
+
 ## Workload and baseline
 
 A query independently checks 105 ordinary BIP340 signatures with checked P/R

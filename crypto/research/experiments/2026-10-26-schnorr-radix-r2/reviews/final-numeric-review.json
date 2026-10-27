@@ -1,0 +1,344 @@
+{
+  "format": "newstack-crypto-final-numeric-review-v1",
+  "reviewer": "radix_r2_math_review",
+  "captured_utc": "2026-10-27T00:10:46.430995+00:00",
+  "status": "PASS",
+  "source_root": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration",
+  "head": "a040b807d551eecf3b46e7802e78b6bd3cdb4bd0",
+  "publication_sha256": {
+    "crypto/research/benchmarks/2026-10-26-schnorr-radix-r2.md": "7d639b54ec1ac8072cd4fc08db1d7af0bf1452fa631337497b0c54dfe8110335",
+    "crypto/best.md": "115f64cbe8dffced8b1d532c131a98f6a314d64baf4a5912a872ac099282c3dc"
+  },
+  "selected_artifact": {
+    "measured_build_source": "6ffe59de2acca1f6e1214e0c55d92a63da34ca7b",
+    "canonical_wasm_sha256": "f26ff3234da27ddc1260fca4f0ef92cae4f415d6e47f4a1ef232c33d8e8e0aae",
+    "pocketic_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "nondebug": true,
+    "runtime_restore_source": "a040b807d551eecf3b46e7802e78b6bd3cdb4bd0",
+    "runtime_equivalence_receipt_sha256": "8a8524ef46b7f4c350b12e2006928ea1084d5f039e94f3ed165cf26ca5a09e1e",
+    "equivalence_commands_rerun_by_reviewer": true,
+    "scope": "Rust/Cargo files are identical under explicit pathspecs; documentation/provenance bytes are outside that statement. No source attribution or rebuild is inferred."
+  },
+  "numeric_rows": [
+    {
+      "population": "distinct",
+      "update_window": 6,
+      "old_update": 47015059,
+      "new_base_update": 46746230,
+      "new_checkpoint_update": 46316453,
+      "reduction_percent": 1.4859196497020242,
+      "published_reduction_percent": "1.49%",
+      "old_query": 175383537,
+      "new_base_query": 175222065,
+      "new_checkpoint_query": 178708574,
+      "update_pages_included": 1200000,
+      "update_allocated_backing_bytes": 79517,
+      "checkpoint_extra_bytes": 898,
+      "checkpoint_update_saving": 429777,
+      "checkpoint_query_extra": 3486509
+    },
+    {
+      "population": "ten-shared",
+      "update_window": 7,
+      "old_update": 46780011,
+      "new_base_update": 46119685,
+      "new_checkpoint_update": 45689908,
+      "reduction_percent": 2.3302752109228875,
+      "published_reduction_percent": "2.33%",
+      "old_query": 175453176,
+      "new_base_query": 174126503,
+      "new_checkpoint_query": 177613012,
+      "update_pages_included": 1200000,
+      "update_allocated_backing_bytes": 83485,
+      "checkpoint_extra_bytes": 898,
+      "checkpoint_update_saving": 429777,
+      "checkpoint_query_extra": 3486509
+    },
+    {
+      "population": "ten-groups",
+      "update_window": 6,
+      "old_update": 46324975,
+      "new_base_update": 36540500,
+      "new_checkpoint_update": 36110723,
+      "reduction_percent": 22.049125768551413,
+      "published_reduction_percent": "22.05%",
+      "old_query": 175892643,
+      "new_base_query": 149937573,
+      "new_checkpoint_query": 153424082,
+      "update_pages_included": 1200000,
+      "update_allocated_backing_bytes": 79517,
+      "checkpoint_extra_bytes": 898,
+      "checkpoint_update_saving": 429777,
+      "checkpoint_query_extra": 3486509
+    },
+    {
+      "population": "ten-shared-scattered",
+      "update_window": 7,
+      "old_update": 46613082,
+      "new_base_update": 45869175,
+      "new_checkpoint_update": 45439398,
+      "reduction_percent": 2.5179283360838487,
+      "published_reduction_percent": "2.52%",
+      "old_query": 175332825,
+      "new_base_query": 174657684,
+      "new_checkpoint_query": 178144193,
+      "update_pages_included": 1200000,
+      "update_allocated_backing_bytes": 83485,
+      "checkpoint_extra_bytes": 898,
+      "checkpoint_update_saving": 429777,
+      "checkpoint_query_extra": 3486509
+    }
+  ],
+  "arithmetic_ablation": [
+    {
+      "population": "distinct",
+      "unfused_minus_selected_update_instructions": 308592,
+      "query_delta": 0
+    },
+    {
+      "population": "ten-shared",
+      "unfused_minus_selected_update_instructions": 270018,
+      "query_delta": 0
+    },
+    {
+      "population": "ten-groups",
+      "unfused_minus_selected_update_instructions": 321450,
+      "query_delta": 0
+    }
+  ],
+  "derived_comparisons": {
+    "ordinary_original_control": 57207852,
+    "distinct_checkpoint_reduction_percent_vs_original_ordinary": 19.038293904130498,
+    "distinct_instructions_per_signature": 463164.53
+  },
+  "independent_audit_checks": {
+    "final_raw_traces": 88,
+    "final_raw_queries": 24,
+    "final_raw_replicated_calls": 64,
+    "final_sample_calls": 48,
+    "final_independent_query_proofs": 24,
+    "final_rejection_checks": 28,
+    "final_fresh_canister_host_proof_calls": 4,
+    "final_unmeasured_noop_primers": 8,
+    "before_primary_raw_traces": 24,
+    "all_traces_had_complete_instruction_and_page_totals": true,
+    "final_trace_raw_and_gzip_hashes_verified": true,
+    "raw_80k_access_plus_update_dirty_page_arithmetic_verified": true,
+    "query_dirty_page_charges_absent": true,
+    "final_module_and_server_hashes_match_selected_pins": true,
+    "no_final_cached_or_missing_wasm_execution": true,
+    "before_and_final_corpora_match_exactly_for_all_four_cohorts": true,
+    "all_accepted_populations_have100_distinct_messages_signatures_and_nonces": true,
+    "three_identical_samples_per_selected_base_and_checkpoint_call": true,
+    "seven_rejections_per_final_population": true,
+    "fresh_host_update_has_zero_prior_queries_same_packet_and_identical_instructions": true,
+    "native_package_tests": 168,
+    "selected_vendor_tests": 4,
+    "host_tests": 28,
+    "campaign_servers_closed_normally": 32,
+    "packet_verifier_passed_at420_indexed_files_before_adding_this_review": true
+  },
+  "retained_validation_logs": {
+    "native-second.log.gz": {
+      "sha256": "ad88bc388268c83788e84b39c7cfa6ebdf98548a949e7c727501818c46a03bbb",
+      "test_results": [
+        "test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.00s",
+        "test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.02s",
+        "test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    "vendor-selected-intern.log.gz": {
+      "sha256": "ee9bf6b0fba520ae7079567f5b6d336ae8ccd95944feffd0800247fb78aa0f98",
+      "test_results": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 86 filtered out; finished in 0.61s"
+      ]
+    },
+    "vendor-selected-lazy.log.gz": {
+      "sha256": "ccd42113180cb39b35f8f2b3f8253295177560e34bf95a38a57af7afd738ef72",
+      "test_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 88 filtered out; finished in 0.03s"
+      ]
+    },
+    "host-final.log.gz": {
+      "sha256": "e26b10efe753a929fb8c34e5c0e983a46928c0c3a6b7914f2f86fef4ee179ade",
+      "test_results": [
+        "\u2139 tests 28",
+        "\u2139 pass 28",
+        "\u2139 fail 0"
+      ]
+    }
+  },
+  "closed_campaign_runs": [
+    "before-distinct",
+    "before-ten-groups",
+    "before-ten-shared",
+    "before-ten-shared-scattered",
+    "checkpoints-first-distinct",
+    "checkpoints-first-ten-groups",
+    "checkpoints-first-ten-shared",
+    "checkpoints-second-distinct",
+    "checkpoints-second-ten-groups",
+    "checkpoints-second-ten-shared",
+    "final-distinct",
+    "final-ten-groups",
+    "final-ten-shared",
+    "final-ten-shared-scattered",
+    "first-distinct",
+    "first-ten-groups",
+    "first-ten-shared",
+    "screen2-distinct-w5",
+    "screen2-distinct-w6",
+    "screen2-distinct-w7",
+    "screen2-distinct-w8",
+    "screen2-ten-groups-w5",
+    "screen2-ten-groups-w6",
+    "screen2-ten-groups-w7",
+    "screen2-ten-groups-w8",
+    "screen2-ten-shared-w5",
+    "screen2-ten-shared-w6",
+    "screen2-ten-shared-w7",
+    "screen2-ten-shared-w8",
+    "unfused-distinct",
+    "unfused-ten-groups",
+    "unfused-ten-shared"
+  ],
+  "numeric_evidence_sha256": [
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/summary.json",
+      "bytes": 18920,
+      "sha256": "4138060b7cbf459e166f1347dd3153a4564cfa714366beb68f9343e0fc8db2f8"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/summary.json",
+      "bytes": 11054,
+      "sha256": "ad494c51b1f5d149052dc1e05f4f4a90214c84b4701a2a4425ebfedd047a2bf9"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/results.json",
+      "bytes": 527625,
+      "sha256": "de0d2a683deb47dceb34a61836a5b4ac684a8396c3b16437cd51d3916ae42d89"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/oracle.json",
+      "bytes": 1232,
+      "sha256": "0ce3721ef8dca8e32cb40d6801465d6493906df603450d75beef8a5e279806a0"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/offchain-direct-update.json",
+      "bytes": 13593,
+      "sha256": "723450d18c93e6561d26ba2989874d6708a32c812ffc2cee5d166033f0565064"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/generated-corpus.json",
+      "bytes": 59796,
+      "sha256": "ada5188565629c880312030c7b9effacfc1ddda48b4c0fbd3c7e943b9e0ead73"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/summary.json",
+      "bytes": 19106,
+      "sha256": "366670ae86d91b13fd1ffc72863aa00d6c01508b2790d6ce15cc0e94f11a872d"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/summary.json",
+      "bytes": 10860,
+      "sha256": "fc748e34566f55f3a987f4ee01bf612f89eab578c64dda418baeb627d4aaae58"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/results.json",
+      "bytes": 527471,
+      "sha256": "56a6feb30b613c854daa171651235767a9d2483f78ddd678193d6def3e67fbcd"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/oracle.json",
+      "bytes": 1222,
+      "sha256": "6ae13a77109d2adf5f12babf32d27c9969188575b81946be4bc71ca44c163eab"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/offchain-direct-update.json",
+      "bytes": 13400,
+      "sha256": "90d8549e8caa2ca296ad843083c5df5540c923ded120dc5a8471cc697e655e88"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/generated-corpus.json",
+      "bytes": 59530,
+      "sha256": "7354e899454fa9ffd7bb33c75a5688816247d44634e6b1829a6c0d95f66af482"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/summary.json",
+      "bytes": 15256,
+      "sha256": "3a5e781adb728b55254086bf4a8affd63d8f6e04706b92291f268bd936f0d009"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/summary.json",
+      "bytes": 9086,
+      "sha256": "0923de5d46dc7e3c1bd73503cb42e2949f0d26eb9798f0b66e5bdbc9dffa39f0"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/results.json",
+      "bytes": 525690,
+      "sha256": "23a4389282aff71604db98defabd8dd0e9096278ad505b2ced123506b10a92ed"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/oracle.json",
+      "bytes": 1224,
+      "sha256": "ca09447a9846245a47e03e896603b9ae537477f23fa0d9dcd9cd235490a2a8af"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/offchain-direct-update.json",
+      "bytes": 11633,
+      "sha256": "f9db563cd699535d097e540fc07e2837b2365114f59d40186b8e5f8dbb718d1d"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/generated-corpus.json",
+      "bytes": 57118,
+      "sha256": "b7305cd06eb652809a4d84b5d9321c08e66177e14851b8fb1f5630c8600ff8a7"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared-scattered/summary.json",
+      "bytes": 19110,
+      "sha256": "bdb3e954c30c966c3363233b16ca1e8c84c2669e190b184ff1c9fc0627e91755"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/summary.json",
+      "bytes": 10856,
+      "sha256": "7abb21796f9243ab32be44e2fa835cd5e1e31e4a47f2b208c15fcf9a49464a8a"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/results.json",
+      "bytes": 527657,
+      "sha256": "48ab0cb825ce43849dae3bc056d40cdb884f86a1060103d07061be3846a83bc6"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/oracle.json",
+      "bytes": 1232,
+      "sha256": "0975f9704502bbf4a945cdc223bc012a282a1ee8f8001634d093f4cf19ef5fe5"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/offchain-direct-update.json",
+      "bytes": 13417,
+      "sha256": "c3936c39df7926330be8db382e8cdbc0811bf897044b8380c043a14fcb0f2b71"
+    },
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/generated-corpus.json",
+      "bytes": 59642,
+      "sha256": "3710e38f5aeafddd3063d29e233a52a860eab4928b8900790de3cb2bb6fa7a66"
+    }
+  ],
+  "corrections_resolved": [
+    "Report now distinguishes W6 allocated update backing79,517B from W7 backing83,485B.",
+    "Report distinguishes original base proof/coefficient parameter metadata from longer checkpoint bytes, wider folded integers and allocated versus used MSM terms.",
+    "Packet now retains selected3+1 vendor tests and host28 separately from earlier failed or rejected-candidate logs.",
+    "Runtime equivalence statement now explicitly excludes documentation/provenance files and reruns narrowly scoped Rust/Cargo comparisons."
+  ],
+  "scope_and_limits": [
+    "Read-only numeric/publication review. Reviewer ran saved-receipt/hash/trace/corpus analysis and the packet read-only verifier; no build, native test run, benchmark server or runtime/doc edits.",
+    "The selected nondebug artifact has complete whole instruction/page evidence and no DWARF/source-line attribution claim.",
+    "The19.04percent comparison is explicitly against the original ordinary aggregate artifact. Matched population before/after reductions use the earlier radix certificate; no matched folded ordinary control is claimed.",
+    "Query and update totals remain separate; checkpoints add3,486,509 query instructions while saving429,777 update instructions. Smaller proofs minimize combined query-plus-update work.",
+    "Experimental Fiat-Shamir composition and original outer batch assumptions remain unaudited. This publication audit establishes measured evidence consistency, not production cryptographic security.",
+    "Packet owner will add this review and regenerate the final index/SHA256SUMS;420 is the verified pre-review indexed file count, not a claim about the later frozen count."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "format": "canonical-manifest-excerpt-v1",
+  "manifestSha256": "1c560a1ce87ac11d7195409588c492c4519ddc3ff66791ce4cd77ad87a321b83",
+  "outputs": [
+    {
+      "bytes": 4573314,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.wasm",
+      "sha256": "f26ff3234da27ddc1260fca4f0ef92cae4f415d6e47f4a1ef232c33d8e8e0aae"
+    },
+    {
+      "bytes": 4525611,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.raw.wasm",
+      "sha256": "78b2a24874940f2949e02e34d611b8b3f9a682b78a9aa3a988b5ba1e33fc84cd"
+    },
+    {
+      "bytes": 46011,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.wire.json",
+      "sha256": "3f9ca1739d50e48224983b018481f771ab2d127b866ea30b76a3d5d9791469bf"
+    },
+    {
+      "bytes": 43301,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.wire.ts",
+      "sha256": "bca25b2deece5c39c9dd9c654524b5cccfa8a808f2cf74b7ef19add5146c9c3d"
+    },
+    {
+      "bytes": 1269,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.memory.json",
+      "sha256": "e6b433f099f6fc61bac2c776fcd0cf6e3a5429de04a45ec7556013b8c0e9a19f"
+    },
+    {
+      "bytes": 158,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.inspect.json",
+      "sha256": "8fe821cae3606795201e589c76c82edff0e58c1c2facc93f6e91380cac668bd0"
+    },
+    {
+      "bytes": 214,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "bytes": 2544,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.build.json",
+      "sha256": "1a43226c0c28c576924f6b27afcca192ba62889ad5f8e3ba12692062244e5324"
+    },
+    {
+      "bytes": 87840,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.metadata.json.gz",
+      "sha256": "4d1db6bbfd8cb900c5f70065115cc123fcc767f43b61ff78197f05e45c72f763"
+    },
+    {
+      "bytes": 277041,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.source-before.json",
+      "sha256": "6a2839cab1597f9ff8eb8e19b7cb0f9888563c6aa505bf72738846262af3e6a2"
+    },
+    {
+      "bytes": 8701923,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.source-archive.json.gz",
+      "sha256": "cba2577110f3cb552d02c8372b9a7bbd7892834475c130f6e02604f1431c2640"
+    },
+    {
+      "bytes": 4310440,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.wasm-tool",
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "bytes": 16813,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.wire.runtime.ts",
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "bytes": 17736,
+      "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/artifacts/second/crypto-bench.wire.runtime.mjs",
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    }
+  ],
+  "scope": "Derived output hashes only; complete binaries, source/debug archives and catalog are excluded.",
+  "sourceCommit": "6ffe59de2acca1f6e1214e0c55d92a63da34ca7b",
+  "sourceUnchangedDuringBuild": true,
+  "wasmSha256": "f26ff3234da27ddc1260fca4f0ef92cae4f415d6e47f4a1ef232c33d8e8e0aae"
+}

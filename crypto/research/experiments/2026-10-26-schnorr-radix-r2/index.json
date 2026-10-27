@@ -1,0 +1,4601 @@
+{
+  "campaign": "/dev/shm/newstack-schnorr-radix-r2-20261026",
+  "created": "2026-10-26T23:58:06.982324+00:00",
+  "files": [
+    {
+      "bytes": 9734,
+      "encoding": "generated",
+      "path": "README.md",
+      "sha256": "bc228cf1ef96b4643b00da812ff15e7bb50efda26e98e3ad92c33772efffc778"
+    },
+    {
+      "bytes": 25775,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 59796,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/host-corpora/distinct/generated-corpus.json",
+        "sha256": "ada5188565629c880312030c7b9effacfc1ddda48b4c0fbd3c7e943b9e0ead73"
+      },
+      "path": "corpora/distinct.json.gz",
+      "sha256": "cefc3c23a6c65fc9c1fb571a21a0b7ac0e1d705b2bc41d23c75e54b8e09ac405"
+    },
+    {
+      "bytes": 18747,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 57118,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/host-corpora/ten-groups/generated-corpus.json",
+        "sha256": "b7305cd06eb652809a4d84b5d9321c08e66177e14851b8fb1f5630c8600ff8a7"
+      },
+      "path": "corpora/ten-groups.json.gz",
+      "sha256": "e6cede88bdcc4aa9b47ce32a1ce9bd3d73dc683da6c3a548ce858e8c64f1255a"
+    },
+    {
+      "bytes": 25221,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 59642,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/host-corpora/ten-shared-scattered/generated-corpus.json",
+        "sha256": "3710e38f5aeafddd3063d29e233a52a860eab4928b8900790de3cb2bb6fa7a66"
+      },
+      "path": "corpora/ten-shared-scattered.json.gz",
+      "sha256": "8af2b10af39fc62860203e1853bd467c58cfa66b3cf2ab948685e40087648299"
+    },
+    {
+      "bytes": 25094,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 59530,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/host-corpora/ten-shared/generated-corpus.json",
+        "sha256": "7354e899454fa9ffd7bb33c75a5688816247d44634e6b1829a6c0d95f66af482"
+      },
+      "path": "corpora/ten-shared.json.gz",
+      "sha256": "418461433c43649a7fe0f9a13c9bea91fdca22504969785c7bdef110c4203b4a"
+    },
+    {
+      "bytes": 3561,
+      "encoding": "generated",
+      "path": "final/distinct/artifact-output-index.json",
+      "sha256": "6f72a15a44f2e7d77d7700417167c4a2b75bda9d707d7a84b9d222e67334cb09"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "final/distinct/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 25775,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 59796,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/generated-corpus.json",
+        "sha256": "ada5188565629c880312030c7b9effacfc1ddda48b4c0fbd3c7e943b9e0ead73"
+      },
+      "path": "final/distinct/generated-corpus.json.gz",
+      "sha256": "cefc3c23a6c65fc9c1fb571a21a0b7ac0e1d705b2bc41d23c75e54b8e09ac405"
+    },
+    {
+      "bytes": 7162,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 7162,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/host-receipt.json",
+        "sha256": "7c482ab3a13ba8181282f79e523625060c708d8960cb480b44a1bd50f269573c"
+      },
+      "path": "final/distinct/host-receipt.json",
+      "sha256": "7c482ab3a13ba8181282f79e523625060c708d8960cb480b44a1bd50f269573c"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/finished.cycles.json",
+        "sha256": "fcacb47b32e2162bc46dbcadb0b3b89466d33cbb620b03eb87591632616a767e"
+      },
+      "path": "final/distinct/inspection/finished.cycles.json",
+      "sha256": "fcacb47b32e2162bc46dbcadb0b3b89466d33cbb620b03eb87591632616a767e"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/finished.json",
+        "sha256": "8a6ea7d30f806aa36fd3ebba74111052ab5ed14676b363d1adf2551f1a95e288"
+      },
+      "path": "final/distinct/inspection/finished.json",
+      "sha256": "8a6ea7d30f806aa36fd3ebba74111052ab5ed14676b363d1adf2551f1a95e288"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/installed.cycles.json",
+        "sha256": "eaea8c3489078d96cadb640af6335d86ebb1751b43a39ee87d564a11f29098b9"
+      },
+      "path": "final/distinct/inspection/installed.cycles.json",
+      "sha256": "eaea8c3489078d96cadb640af6335d86ebb1751b43a39ee87d564a11f29098b9"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/installed.json",
+        "sha256": "ea507b820d1bf79ec7b5659a0b8ea1746eb7640c7cf3b6b57a1a8a28ac3ce3da"
+      },
+      "path": "final/distinct/inspection/installed.json",
+      "sha256": "ea507b820d1bf79ec7b5659a0b8ea1746eb7640c7cf3b6b57a1a8a28ac3ce3da"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/offchain-finished.cycles.json",
+        "sha256": "4fa5b5655dbbdf5299d980ff5fd6e3357a6ff488d89b7853eb7deafc94e5d69c"
+      },
+      "path": "final/distinct/inspection/offchain-finished.cycles.json",
+      "sha256": "4fa5b5655dbbdf5299d980ff5fd6e3357a6ff488d89b7853eb7deafc94e5d69c"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/offchain-finished.json",
+        "sha256": "f03b94ebbba5d079a0ece9fcc1a0e3d4813f051ed66ef0fb69597b760a2199b2"
+      },
+      "path": "final/distinct/inspection/offchain-finished.json",
+      "sha256": "f03b94ebbba5d079a0ece9fcc1a0e3d4813f051ed66ef0fb69597b760a2199b2"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/offchain-installed.cycles.json",
+        "sha256": "e64915e8cf8b5cb16f378113261f5f86e7e3cfe10c5c7c22440b6854a0423fc4"
+      },
+      "path": "final/distinct/inspection/offchain-installed.cycles.json",
+      "sha256": "e64915e8cf8b5cb16f378113261f5f86e7e3cfe10c5c7c22440b6854a0423fc4"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/inspection/offchain-installed.json",
+        "sha256": "3779e3a1e7b2f5c03bff1eb49a2d3ae2de2466c083d7575416e8fe90dc20b251"
+      },
+      "path": "final/distinct/inspection/offchain-installed.json",
+      "sha256": "3779e3a1e7b2f5c03bff1eb49a2d3ae2de2466c083d7575416e8fe90dc20b251"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/installation.json",
+        "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+      },
+      "path": "final/distinct/installation.json",
+      "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+    },
+    {
+      "bytes": 13593,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 13593,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/offchain-direct-update.json",
+        "sha256": "723450d18c93e6561d26ba2989874d6708a32c812ffc2cee5d166033f0565064"
+      },
+      "path": "final/distinct/offchain-direct-update.json",
+      "sha256": "723450d18c93e6561d26ba2989874d6708a32c812ffc2cee5d166033f0565064"
+    },
+    {
+      "bytes": 1232,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1232,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/oracle.json",
+        "sha256": "0ce3721ef8dca8e32cb40d6801465d6493906df603450d75beef8a5e279806a0"
+      },
+      "path": "final/distinct/oracle.json",
+      "sha256": "0ce3721ef8dca8e32cb40d6801465d6493906df603450d75beef8a5e279806a0"
+    },
+    {
+      "bytes": 1673,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1673,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/primer.json",
+        "sha256": "6f0944fec6b98070dd88c01a16a9577537b0c36366b3e7d4a1aea518e58a2228"
+      },
+      "path": "final/distinct/primer.json",
+      "sha256": "6f0944fec6b98070dd88c01a16a9577537b0c36366b3e7d4a1aea518e58a2228"
+    },
+    {
+      "bytes": 148576,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 527625,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/results.json",
+        "sha256": "de0d2a683deb47dceb34a61836a5b4ac684a8396c3b16437cd51d3916ae42d89"
+      },
+      "path": "final/distinct/results.json.gz",
+      "sha256": "65f405ad800f542784fa2e798aacba6b1fc017db6f9f8dbb61e972e27ff96740"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "final/distinct/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2531,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2531,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/session/receipt.json",
+        "sha256": "10265b1d1c250bfe3fe16663827e419d83581e2c0e00fc5110c09aba06fcae63"
+      },
+      "path": "final/distinct/session/receipt.json",
+      "sha256": "10265b1d1c250bfe3fe16663827e419d83581e2c0e00fc5110c09aba06fcae63"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/session/shutdown.json",
+        "sha256": "28f92de73d3e8fc3b220c64783c69d4b7b439fa850f7874f6e4b91135155a390"
+      },
+      "path": "final/distinct/session/shutdown.json",
+      "sha256": "28f92de73d3e8fc3b220c64783c69d4b7b439fa850f7874f6e4b91135155a390"
+    },
+    {
+      "bytes": 11054,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 11054,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/summary.json",
+        "sha256": "ad494c51b1f5d149052dc1e05f4f4a90214c84b4701a2a4425ebfedd047a2bf9"
+      },
+      "path": "final/distinct/summary.json",
+      "sha256": "ad494c51b1f5d149052dc1e05f4f4a90214c84b4701a2a4425ebfedd047a2bf9"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-query/cycles-after.json",
+        "sha256": "46b29e43bfc6375a4703e48eb4e41a1f2d5efff502577d1d2eb85d4d20c5803c"
+      },
+      "path": "final/distinct/traces/base-s2-query/cycles-after.json",
+      "sha256": "46b29e43bfc6375a4703e48eb4e41a1f2d5efff502577d1d2eb85d4d20c5803c"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-query/cycles-before.json",
+        "sha256": "46b29e43bfc6375a4703e48eb4e41a1f2d5efff502577d1d2eb85d4d20c5803c"
+      },
+      "path": "final/distinct/traces/base-s2-query/cycles-before.json",
+      "sha256": "46b29e43bfc6375a4703e48eb4e41a1f2d5efff502577d1d2eb85d4d20c5803c"
+    },
+    {
+      "bytes": 3919,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3919,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-query/receipt.json",
+        "sha256": "0b4dba9a4b65b97797d5c07139fe5e9d3c5cda997f1da3cec94e5610701c1f43"
+      },
+      "path": "final/distinct/traces/base-s2-query/receipt.json",
+      "sha256": "0b4dba9a4b65b97797d5c07139fe5e9d3c5cda997f1da3cec94e5610701c1f43"
+    },
+    {
+      "bytes": 59931,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 59931,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-query/trace.json.gz",
+        "sha256": "8cfe59be8edef9f99776530652f3a0fd74cd16ebd1345912c70ac7a6f6e5ee7e"
+      },
+      "path": "final/distinct/traces/base-s2-query/trace.json.gz",
+      "sha256": "8cfe59be8edef9f99776530652f3a0fd74cd16ebd1345912c70ac7a6f6e5ee7e"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-update/cycles-after.json",
+        "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+      },
+      "path": "final/distinct/traces/base-s2-update/cycles-after.json",
+      "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-update/cycles-before.json",
+        "sha256": "46b29e43bfc6375a4703e48eb4e41a1f2d5efff502577d1d2eb85d4d20c5803c"
+      },
+      "path": "final/distinct/traces/base-s2-update/cycles-before.json",
+      "sha256": "46b29e43bfc6375a4703e48eb4e41a1f2d5efff502577d1d2eb85d4d20c5803c"
+    },
+    {
+      "bytes": 3928,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3928,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-update/receipt.json",
+        "sha256": "e3f381e5a859dcffc4e6f3bfbdae95b3ff5c9b9948bdcc3523b837b762dd4f1d"
+      },
+      "path": "final/distinct/traces/base-s2-update/receipt.json",
+      "sha256": "e3f381e5a859dcffc4e6f3bfbdae95b3ff5c9b9948bdcc3523b837b762dd4f1d"
+    },
+    {
+      "bytes": 60560,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60560,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/base-s2-update/trace.json.gz",
+        "sha256": "026ab09337ae19cb21d0c7ab0312b9d720aa4de9f0c624371066d9f9d863bc7f"
+      },
+      "path": "final/distinct/traces/base-s2-update/trace.json.gz",
+      "sha256": "026ab09337ae19cb21d0c7ab0312b9d720aa4de9f0c624371066d9f9d863bc7f"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-query/cycles-after.json",
+        "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-query/cycles-after.json",
+      "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-query/cycles-before.json",
+        "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-query/cycles-before.json",
+      "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+    },
+    {
+      "bytes": 3926,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3926,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-query/receipt.json",
+        "sha256": "0c0279b050bcacc881c1324ac4c1803ee879ee37f4f09571b33f7a665e0ce660"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-query/receipt.json",
+      "sha256": "0c0279b050bcacc881c1324ac4c1803ee879ee37f4f09571b33f7a665e0ce660"
+    },
+    {
+      "bytes": 59932,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 59932,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-query/trace.json.gz",
+        "sha256": "b8f7a95ef7cf9196747cf641cd9a6e884cae4f06a13b71bd8022ecd84d69a332"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-query/trace.json.gz",
+      "sha256": "b8f7a95ef7cf9196747cf641cd9a6e884cae4f06a13b71bd8022ecd84d69a332"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-update/cycles-after.json",
+        "sha256": "b4ebdd92d364af10d3bb0e19497fcf1130d063c9f4076945e866b26a1d3dd9b3"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-update/cycles-after.json",
+      "sha256": "b4ebdd92d364af10d3bb0e19497fcf1130d063c9f4076945e866b26a1d3dd9b3"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-update/cycles-before.json",
+        "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-update/cycles-before.json",
+      "sha256": "017969c956787c8a7a144ff8197226c8094ed23d9655eaed2e39d1cb2a126ded"
+    },
+    {
+      "bytes": 3935,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3935,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-update/receipt.json",
+        "sha256": "43baf47bf5be60f4675b1720f068c116a7a4554872a67cff76ce86b94ce7bce0"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-update/receipt.json",
+      "sha256": "43baf47bf5be60f4675b1720f068c116a7a4554872a67cff76ce86b94ce7bce0"
+    },
+    {
+      "bytes": 60564,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60564,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/checkpoints-s2-update/trace.json.gz",
+        "sha256": "65e5781570efe0af1050833cb10a218fe73a7a8e938590d9820fc90ef5b06df6"
+      },
+      "path": "final/distinct/traces/checkpoints-s2-update/trace.json.gz",
+      "sha256": "65e5781570efe0af1050833cb10a218fe73a7a8e938590d9820fc90ef5b06df6"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/offchain-checkpoint-update/cycles-after.json",
+        "sha256": "4fa5b5655dbbdf5299d980ff5fd6e3357a6ff488d89b7853eb7deafc94e5d69c"
+      },
+      "path": "final/distinct/traces/offchain-checkpoint-update/cycles-after.json",
+      "sha256": "4fa5b5655dbbdf5299d980ff5fd6e3357a6ff488d89b7853eb7deafc94e5d69c"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/offchain-checkpoint-update/cycles-before.json",
+        "sha256": "99140e103c916a1ad04c8a51d8cc612a0b78b176fe5dd458d31431156224cc03"
+      },
+      "path": "final/distinct/traces/offchain-checkpoint-update/cycles-before.json",
+      "sha256": "99140e103c916a1ad04c8a51d8cc612a0b78b176fe5dd458d31431156224cc03"
+    },
+    {
+      "bytes": 3941,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3941,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/offchain-checkpoint-update/receipt.json",
+        "sha256": "df536f97c2d6d1ba7b8ca06c132cd6240e1793bfa07ef648a0261fd7bf620582"
+      },
+      "path": "final/distinct/traces/offchain-checkpoint-update/receipt.json",
+      "sha256": "df536f97c2d6d1ba7b8ca06c132cd6240e1793bfa07ef648a0261fd7bf620582"
+    },
+    {
+      "bytes": 60563,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60563,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/traces/offchain-checkpoint-update/trace.json.gz",
+        "sha256": "7c6d8648afabd83f1abb6a41c7bb46e3652f37dfd2c90cae96cd28a4f0a48a74"
+      },
+      "path": "final/distinct/traces/offchain-checkpoint-update/trace.json.gz",
+      "sha256": "7c6d8648afabd83f1abb6a41c7bb46e3652f37dfd2c90cae96cd28a4f0a48a74"
+    },
+    {
+      "bytes": 20482,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20482,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/base-s2-query.request.wire",
+        "sha256": "58141983ba3480be20cd0b365fc3193c22aaf6f880f99369d61a27fb7a01067b"
+      },
+      "path": "final/distinct/wire/base-s2-query.request.wire",
+      "sha256": "58141983ba3480be20cd0b365fc3193c22aaf6f880f99369d61a27fb7a01067b"
+    },
+    {
+      "bytes": 20687,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20687,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/base-s2-query.response.wire",
+        "sha256": "03a6c698890c6c3ce0a48bb922e2b23113f8ecee65360b25e1aea516bde60a14"
+      },
+      "path": "final/distinct/wire/base-s2-query.response.wire",
+      "sha256": "03a6c698890c6c3ce0a48bb922e2b23113f8ecee65360b25e1aea516bde60a14"
+    },
+    {
+      "bytes": 20533,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20533,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/base-s2-update.request.wire",
+        "sha256": "36fe4a19a74b5d5886254fad860d5782048088329949836ea5d53032336e7c0b"
+      },
+      "path": "final/distinct/wire/base-s2-update.request.wire",
+      "sha256": "36fe4a19a74b5d5886254fad860d5782048088329949836ea5d53032336e7c0b"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/base-s2-update.response.wire",
+        "sha256": "25a211441b9beaf20fabf44c4785d523758918c3ce0e87fc1e31a1ff4d91a995"
+      },
+      "path": "final/distinct/wire/base-s2-update.response.wire",
+      "sha256": "25a211441b9beaf20fabf44c4785d523758918c3ce0e87fc1e31a1ff4d91a995"
+    },
+    {
+      "bytes": 20482,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20482,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/checkpoints-s2-query.request.wire",
+        "sha256": "4ee3f8e1f376eeb69cb762aef981aa95a12d1cb457cd5326734495c3a17c9b2b"
+      },
+      "path": "final/distinct/wire/checkpoints-s2-query.request.wire",
+      "sha256": "4ee3f8e1f376eeb69cb762aef981aa95a12d1cb457cd5326734495c3a17c9b2b"
+    },
+    {
+      "bytes": 21585,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21585,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/checkpoints-s2-query.response.wire",
+        "sha256": "fc0cca94276d4cfed9bd5bda98b110fce4dde42cec7ffe090422018c6a7b81bf"
+      },
+      "path": "final/distinct/wire/checkpoints-s2-query.response.wire",
+      "sha256": "fc0cca94276d4cfed9bd5bda98b110fce4dde42cec7ffe090422018c6a7b81bf"
+    },
+    {
+      "bytes": 21431,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21431,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/checkpoints-s2-update.request.wire",
+        "sha256": "f2eecbdaebffa031442fec1ae5c25ce0d712e8794acab5a6a4e83026baa1b78b"
+      },
+      "path": "final/distinct/wire/checkpoints-s2-update.request.wire",
+      "sha256": "f2eecbdaebffa031442fec1ae5c25ce0d712e8794acab5a6a4e83026baa1b78b"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/checkpoints-s2-update.response.wire",
+        "sha256": "a5b119e19b1113db550273ab8b98d328715466561dec6fc9d89d86d9c2f5c972"
+      },
+      "path": "final/distinct/wire/checkpoints-s2-update.response.wire",
+      "sha256": "a5b119e19b1113db550273ab8b98d328715466561dec6fc9d89d86d9c2f5c972"
+    },
+    {
+      "bytes": 21431,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21431,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/offchain-checkpoint-update.request.wire",
+        "sha256": "f2eecbdaebffa031442fec1ae5c25ce0d712e8794acab5a6a4e83026baa1b78b"
+      },
+      "path": "final/distinct/wire/offchain-checkpoint-update.request.wire",
+      "sha256": "f2eecbdaebffa031442fec1ae5c25ce0d712e8794acab5a6a4e83026baa1b78b"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-distinct/wire/offchain-checkpoint-update.response.wire",
+        "sha256": "a5b119e19b1113db550273ab8b98d328715466561dec6fc9d89d86d9c2f5c972"
+      },
+      "path": "final/distinct/wire/offchain-checkpoint-update.response.wire",
+      "sha256": "a5b119e19b1113db550273ab8b98d328715466561dec6fc9d89d86d9c2f5c972"
+    },
+    {
+      "bytes": 3561,
+      "encoding": "generated",
+      "path": "final/ten-groups/artifact-output-index.json",
+      "sha256": "6f72a15a44f2e7d77d7700417167c4a2b75bda9d707d7a84b9d222e67334cb09"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "final/ten-groups/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 18747,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 57118,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/generated-corpus.json",
+        "sha256": "b7305cd06eb652809a4d84b5d9321c08e66177e14851b8fb1f5630c8600ff8a7"
+      },
+      "path": "final/ten-groups/generated-corpus.json.gz",
+      "sha256": "e6cede88bdcc4aa9b47ce32a1ce9bd3d73dc683da6c3a548ce858e8c64f1255a"
+    },
+    {
+      "bytes": 5200,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5200,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/host-receipt.json",
+        "sha256": "565477b5202d82b0b53e352be6a207505460f3ffd652bb0c8c4ef371104d479c"
+      },
+      "path": "final/ten-groups/host-receipt.json",
+      "sha256": "565477b5202d82b0b53e352be6a207505460f3ffd652bb0c8c4ef371104d479c"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/finished.cycles.json",
+        "sha256": "61de8a077967894a5119a497cf2e61aaafef3e940d79e3f9ce726953e5bc5d08"
+      },
+      "path": "final/ten-groups/inspection/finished.cycles.json",
+      "sha256": "61de8a077967894a5119a497cf2e61aaafef3e940d79e3f9ce726953e5bc5d08"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/finished.json",
+        "sha256": "e423c6b103880b148a7fe9788010c83d5fef0df476a9789fc5eaf66cff9d999b"
+      },
+      "path": "final/ten-groups/inspection/finished.json",
+      "sha256": "e423c6b103880b148a7fe9788010c83d5fef0df476a9789fc5eaf66cff9d999b"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/installed.cycles.json",
+        "sha256": "eaea8c3489078d96cadb640af6335d86ebb1751b43a39ee87d564a11f29098b9"
+      },
+      "path": "final/ten-groups/inspection/installed.cycles.json",
+      "sha256": "eaea8c3489078d96cadb640af6335d86ebb1751b43a39ee87d564a11f29098b9"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/installed.json",
+        "sha256": "ea507b820d1bf79ec7b5659a0b8ea1746eb7640c7cf3b6b57a1a8a28ac3ce3da"
+      },
+      "path": "final/ten-groups/inspection/installed.json",
+      "sha256": "ea507b820d1bf79ec7b5659a0b8ea1746eb7640c7cf3b6b57a1a8a28ac3ce3da"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/offchain-finished.cycles.json",
+        "sha256": "446880f348a96ce8b57b1dd22e7ae87347b328ec8d98016f683045e9b9c8f54e"
+      },
+      "path": "final/ten-groups/inspection/offchain-finished.cycles.json",
+      "sha256": "446880f348a96ce8b57b1dd22e7ae87347b328ec8d98016f683045e9b9c8f54e"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/offchain-finished.json",
+        "sha256": "cbe2fbd287a4d1178589cbed40945b0e532f934f9a4a8e72047fcacdae36efc3"
+      },
+      "path": "final/ten-groups/inspection/offchain-finished.json",
+      "sha256": "cbe2fbd287a4d1178589cbed40945b0e532f934f9a4a8e72047fcacdae36efc3"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/offchain-installed.cycles.json",
+        "sha256": "e64915e8cf8b5cb16f378113261f5f86e7e3cfe10c5c7c22440b6854a0423fc4"
+      },
+      "path": "final/ten-groups/inspection/offchain-installed.cycles.json",
+      "sha256": "e64915e8cf8b5cb16f378113261f5f86e7e3cfe10c5c7c22440b6854a0423fc4"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/inspection/offchain-installed.json",
+        "sha256": "3779e3a1e7b2f5c03bff1eb49a2d3ae2de2466c083d7575416e8fe90dc20b251"
+      },
+      "path": "final/ten-groups/inspection/offchain-installed.json",
+      "sha256": "3779e3a1e7b2f5c03bff1eb49a2d3ae2de2466c083d7575416e8fe90dc20b251"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/installation.json",
+        "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+      },
+      "path": "final/ten-groups/installation.json",
+      "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+    },
+    {
+      "bytes": 11633,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 11633,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/offchain-direct-update.json",
+        "sha256": "f9db563cd699535d097e540fc07e2837b2365114f59d40186b8e5f8dbb718d1d"
+      },
+      "path": "final/ten-groups/offchain-direct-update.json",
+      "sha256": "f9db563cd699535d097e540fc07e2837b2365114f59d40186b8e5f8dbb718d1d"
+    },
+    {
+      "bytes": 1224,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1224,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/oracle.json",
+        "sha256": "ca09447a9846245a47e03e896603b9ae537477f23fa0d9dcd9cd235490a2a8af"
+      },
+      "path": "final/ten-groups/oracle.json",
+      "sha256": "ca09447a9846245a47e03e896603b9ae537477f23fa0d9dcd9cd235490a2a8af"
+    },
+    {
+      "bytes": 1675,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1675,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/primer.json",
+        "sha256": "6cca0fac2d10d3beb370d70e97cdb99f2a4ad5c0f7b95a831fd8cbc00b4f6db0"
+      },
+      "path": "final/ten-groups/primer.json",
+      "sha256": "6cca0fac2d10d3beb370d70e97cdb99f2a4ad5c0f7b95a831fd8cbc00b4f6db0"
+    },
+    {
+      "bytes": 112148,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 525690,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/results.json",
+        "sha256": "23a4389282aff71604db98defabd8dd0e9096278ad505b2ced123506b10a92ed"
+      },
+      "path": "final/ten-groups/results.json.gz",
+      "sha256": "043ff7e2a7250f2f9213fdfdae81119eeeb59d5ba9cd74742de8651fd6b9734e"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "final/ten-groups/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2535,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2535,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/session/receipt.json",
+        "sha256": "17e8713325c7eadfe50f86eeaa9a1a08256d37d17acb11bb8ba3cea966627397"
+      },
+      "path": "final/ten-groups/session/receipt.json",
+      "sha256": "17e8713325c7eadfe50f86eeaa9a1a08256d37d17acb11bb8ba3cea966627397"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/session/shutdown.json",
+        "sha256": "d1fd1adc8b52bd9a4cf240a90f9d6d75c8ce00893f7f3a98deed7a50490d6c91"
+      },
+      "path": "final/ten-groups/session/shutdown.json",
+      "sha256": "d1fd1adc8b52bd9a4cf240a90f9d6d75c8ce00893f7f3a98deed7a50490d6c91"
+    },
+    {
+      "bytes": 9086,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 9086,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/summary.json",
+        "sha256": "0923de5d46dc7e3c1bd73503cb42e2949f0d26eb9798f0b66e5bdbc9dffa39f0"
+      },
+      "path": "final/ten-groups/summary.json",
+      "sha256": "0923de5d46dc7e3c1bd73503cb42e2949f0d26eb9798f0b66e5bdbc9dffa39f0"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-query/cycles-after.json",
+        "sha256": "37f12c399fc53e568cb4b89d1b1ba07763bc0c7cddb1f46ee16fb07153112548"
+      },
+      "path": "final/ten-groups/traces/base-s2-query/cycles-after.json",
+      "sha256": "37f12c399fc53e568cb4b89d1b1ba07763bc0c7cddb1f46ee16fb07153112548"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-query/cycles-before.json",
+        "sha256": "37f12c399fc53e568cb4b89d1b1ba07763bc0c7cddb1f46ee16fb07153112548"
+      },
+      "path": "final/ten-groups/traces/base-s2-query/cycles-before.json",
+      "sha256": "37f12c399fc53e568cb4b89d1b1ba07763bc0c7cddb1f46ee16fb07153112548"
+    },
+    {
+      "bytes": 3918,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3918,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-query/receipt.json",
+        "sha256": "504be0756709070ddab40c3477319e862691e2966949f5dd4f03928729da16e9"
+      },
+      "path": "final/ten-groups/traces/base-s2-query/receipt.json",
+      "sha256": "504be0756709070ddab40c3477319e862691e2966949f5dd4f03928729da16e9"
+    },
+    {
+      "bytes": 59931,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 59931,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-query/trace.json.gz",
+        "sha256": "1805667588b04423e4a0256018a01473bcc41bf4e2ecabb15d08045509aace4c"
+      },
+      "path": "final/ten-groups/traces/base-s2-query/trace.json.gz",
+      "sha256": "1805667588b04423e4a0256018a01473bcc41bf4e2ecabb15d08045509aace4c"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-update/cycles-after.json",
+        "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+      },
+      "path": "final/ten-groups/traces/base-s2-update/cycles-after.json",
+      "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-update/cycles-before.json",
+        "sha256": "37f12c399fc53e568cb4b89d1b1ba07763bc0c7cddb1f46ee16fb07153112548"
+      },
+      "path": "final/ten-groups/traces/base-s2-update/cycles-before.json",
+      "sha256": "37f12c399fc53e568cb4b89d1b1ba07763bc0c7cddb1f46ee16fb07153112548"
+    },
+    {
+      "bytes": 3929,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3929,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-update/receipt.json",
+        "sha256": "87c4475bae9cfdfab6141125dc0fedbdb838bdf65a1f047a1fd87b4319d6ec83"
+      },
+      "path": "final/ten-groups/traces/base-s2-update/receipt.json",
+      "sha256": "87c4475bae9cfdfab6141125dc0fedbdb838bdf65a1f047a1fd87b4319d6ec83"
+    },
+    {
+      "bytes": 60560,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60560,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/base-s2-update/trace.json.gz",
+        "sha256": "ea78eeffd43767ed7afc335f35c441bc89339b7f10237f1ea9fc3f4217c23763"
+      },
+      "path": "final/ten-groups/traces/base-s2-update/trace.json.gz",
+      "sha256": "ea78eeffd43767ed7afc335f35c441bc89339b7f10237f1ea9fc3f4217c23763"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-query/cycles-after.json",
+        "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-query/cycles-after.json",
+      "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-query/cycles-before.json",
+        "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-query/cycles-before.json",
+      "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+    },
+    {
+      "bytes": 3926,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3926,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-query/receipt.json",
+        "sha256": "d5acf45ccce4b65fb44d4e4f905d0c498dda4f09dd9c08b6ce05dec13cf38f1d"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-query/receipt.json",
+      "sha256": "d5acf45ccce4b65fb44d4e4f905d0c498dda4f09dd9c08b6ce05dec13cf38f1d"
+    },
+    {
+      "bytes": 59933,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 59933,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-query/trace.json.gz",
+        "sha256": "9708b2b42450e703a5ad7333ef17291aa57b43242df3098b2abba004c580f3d7"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-query/trace.json.gz",
+      "sha256": "9708b2b42450e703a5ad7333ef17291aa57b43242df3098b2abba004c580f3d7"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-update/cycles-after.json",
+        "sha256": "4a3944febddbfcd95e2e4aa4d24d0bf0ed7e0cf9eac6775c7a22bf2efc4b2c4d"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-update/cycles-after.json",
+      "sha256": "4a3944febddbfcd95e2e4aa4d24d0bf0ed7e0cf9eac6775c7a22bf2efc4b2c4d"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-update/cycles-before.json",
+        "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-update/cycles-before.json",
+      "sha256": "3cd52312f2a1ebda21383959f1e975985ca9547e871ce117d35d4ee76ec0768f"
+    },
+    {
+      "bytes": 3936,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3936,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-update/receipt.json",
+        "sha256": "5eb4dddf5f44078da3d7b00bc530cb0eefb3a42d692d29856144716a94697920"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-update/receipt.json",
+      "sha256": "5eb4dddf5f44078da3d7b00bc530cb0eefb3a42d692d29856144716a94697920"
+    },
+    {
+      "bytes": 60563,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60563,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/checkpoints-s2-update/trace.json.gz",
+        "sha256": "fcb40f8215fabd336fe34a4296d81c9cec738ba31cae2fe36464e3de7b35b891"
+      },
+      "path": "final/ten-groups/traces/checkpoints-s2-update/trace.json.gz",
+      "sha256": "fcb40f8215fabd336fe34a4296d81c9cec738ba31cae2fe36464e3de7b35b891"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/offchain-checkpoint-update/cycles-after.json",
+        "sha256": "446880f348a96ce8b57b1dd22e7ae87347b328ec8d98016f683045e9b9c8f54e"
+      },
+      "path": "final/ten-groups/traces/offchain-checkpoint-update/cycles-after.json",
+      "sha256": "446880f348a96ce8b57b1dd22e7ae87347b328ec8d98016f683045e9b9c8f54e"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/offchain-checkpoint-update/cycles-before.json",
+        "sha256": "99140e103c916a1ad04c8a51d8cc612a0b78b176fe5dd458d31431156224cc03"
+      },
+      "path": "final/ten-groups/traces/offchain-checkpoint-update/cycles-before.json",
+      "sha256": "99140e103c916a1ad04c8a51d8cc612a0b78b176fe5dd458d31431156224cc03"
+    },
+    {
+      "bytes": 3940,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3940,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/offchain-checkpoint-update/receipt.json",
+        "sha256": "2f8a5c5020dce54b3bf72e0a6b7fbea672887181c9f00bb2a1553971b234f18b"
+      },
+      "path": "final/ten-groups/traces/offchain-checkpoint-update/receipt.json",
+      "sha256": "2f8a5c5020dce54b3bf72e0a6b7fbea672887181c9f00bb2a1553971b234f18b"
+    },
+    {
+      "bytes": 60565,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60565,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/traces/offchain-checkpoint-update/trace.json.gz",
+        "sha256": "9123698e4fea80bb8d72b75019740bd269f3a8a951ea646533688938e968ccf1"
+      },
+      "path": "final/ten-groups/traces/offchain-checkpoint-update/trace.json.gz",
+      "sha256": "9123698e4fea80bb8d72b75019740bd269f3a8a951ea646533688938e968ccf1"
+    },
+    {
+      "bytes": 20482,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20482,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/base-s2-query.request.wire",
+        "sha256": "eb872cce776d413f8a579275d54e2c40ded4c345ee17008b76077a4f95ba4434"
+      },
+      "path": "final/ten-groups/wire/base-s2-query.request.wire",
+      "sha256": "eb872cce776d413f8a579275d54e2c40ded4c345ee17008b76077a4f95ba4434"
+    },
+    {
+      "bytes": 20687,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20687,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/base-s2-query.response.wire",
+        "sha256": "d1db608c0664383c83c7d2bbbfd27d4c5b8cdbb5f996082112b80d9018f2df13"
+      },
+      "path": "final/ten-groups/wire/base-s2-query.response.wire",
+      "sha256": "d1db608c0664383c83c7d2bbbfd27d4c5b8cdbb5f996082112b80d9018f2df13"
+    },
+    {
+      "bytes": 20533,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20533,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/base-s2-update.request.wire",
+        "sha256": "ec3389c322d74baf926b79c508f2ab8f72ccf3cf5494610db00bc61c1759242c"
+      },
+      "path": "final/ten-groups/wire/base-s2-update.request.wire",
+      "sha256": "ec3389c322d74baf926b79c508f2ab8f72ccf3cf5494610db00bc61c1759242c"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/base-s2-update.response.wire",
+        "sha256": "d23ac2b6abb18e74ae0126152be810f5acd7138ae56ccdda58b10337aa14f63f"
+      },
+      "path": "final/ten-groups/wire/base-s2-update.response.wire",
+      "sha256": "d23ac2b6abb18e74ae0126152be810f5acd7138ae56ccdda58b10337aa14f63f"
+    },
+    {
+      "bytes": 20482,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20482,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/checkpoints-s2-query.request.wire",
+        "sha256": "7b39070b0d76b11e3b6503ffac3aa8653c9b2717d880ff78b66e1eb2a52ac5eb"
+      },
+      "path": "final/ten-groups/wire/checkpoints-s2-query.request.wire",
+      "sha256": "7b39070b0d76b11e3b6503ffac3aa8653c9b2717d880ff78b66e1eb2a52ac5eb"
+    },
+    {
+      "bytes": 21585,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21585,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/checkpoints-s2-query.response.wire",
+        "sha256": "ddddf5ccf0d276b9b6f7dd9d8ed7d96933b0d8c1d76b10e4cc432ac2e8a146ba"
+      },
+      "path": "final/ten-groups/wire/checkpoints-s2-query.response.wire",
+      "sha256": "ddddf5ccf0d276b9b6f7dd9d8ed7d96933b0d8c1d76b10e4cc432ac2e8a146ba"
+    },
+    {
+      "bytes": 21431,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21431,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/checkpoints-s2-update.request.wire",
+        "sha256": "e94dd1c74c7e6ebc6032794edc6c3620c740dd06b52b539b7ad2c366ddb5468d"
+      },
+      "path": "final/ten-groups/wire/checkpoints-s2-update.request.wire",
+      "sha256": "e94dd1c74c7e6ebc6032794edc6c3620c740dd06b52b539b7ad2c366ddb5468d"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/checkpoints-s2-update.response.wire",
+        "sha256": "fe125ad38f1a1f8b83ba1260d644cbe5a2b4dabb3f764e0ad4da9838c2513f3c"
+      },
+      "path": "final/ten-groups/wire/checkpoints-s2-update.response.wire",
+      "sha256": "fe125ad38f1a1f8b83ba1260d644cbe5a2b4dabb3f764e0ad4da9838c2513f3c"
+    },
+    {
+      "bytes": 21431,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21431,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/offchain-checkpoint-update.request.wire",
+        "sha256": "e94dd1c74c7e6ebc6032794edc6c3620c740dd06b52b539b7ad2c366ddb5468d"
+      },
+      "path": "final/ten-groups/wire/offchain-checkpoint-update.request.wire",
+      "sha256": "e94dd1c74c7e6ebc6032794edc6c3620c740dd06b52b539b7ad2c366ddb5468d"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-groups/wire/offchain-checkpoint-update.response.wire",
+        "sha256": "fe125ad38f1a1f8b83ba1260d644cbe5a2b4dabb3f764e0ad4da9838c2513f3c"
+      },
+      "path": "final/ten-groups/wire/offchain-checkpoint-update.response.wire",
+      "sha256": "fe125ad38f1a1f8b83ba1260d644cbe5a2b4dabb3f764e0ad4da9838c2513f3c"
+    },
+    {
+      "bytes": 3561,
+      "encoding": "generated",
+      "path": "final/ten-shared/artifact-output-index.json",
+      "sha256": "6f72a15a44f2e7d77d7700417167c4a2b75bda9d707d7a84b9d222e67334cb09"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "final/ten-shared/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 25094,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 59530,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/generated-corpus.json",
+        "sha256": "7354e899454fa9ffd7bb33c75a5688816247d44634e6b1829a6c0d95f66af482"
+      },
+      "path": "final/ten-shared/generated-corpus.json.gz",
+      "sha256": "418461433c43649a7fe0f9a13c9bea91fdca22504969785c7bdef110c4203b4a"
+    },
+    {
+      "bytes": 6962,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 6962,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/host-receipt.json",
+        "sha256": "8a6569c7b2a34d0a611f3d73210203df227a711fe5d56c31e2b20c0a84274aed"
+      },
+      "path": "final/ten-shared/host-receipt.json",
+      "sha256": "8a6569c7b2a34d0a611f3d73210203df227a711fe5d56c31e2b20c0a84274aed"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/finished.cycles.json",
+        "sha256": "c235930b4bf51db9c02f2eb61c048920698288fa9016b4754ad6f735c8b94f77"
+      },
+      "path": "final/ten-shared/inspection/finished.cycles.json",
+      "sha256": "c235930b4bf51db9c02f2eb61c048920698288fa9016b4754ad6f735c8b94f77"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/finished.json",
+        "sha256": "6ca1833e4735242c321594a87c0be0c10e6df27ae3c35e8a1d1a0edac8ea429a"
+      },
+      "path": "final/ten-shared/inspection/finished.json",
+      "sha256": "6ca1833e4735242c321594a87c0be0c10e6df27ae3c35e8a1d1a0edac8ea429a"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/installed.cycles.json",
+        "sha256": "eaea8c3489078d96cadb640af6335d86ebb1751b43a39ee87d564a11f29098b9"
+      },
+      "path": "final/ten-shared/inspection/installed.cycles.json",
+      "sha256": "eaea8c3489078d96cadb640af6335d86ebb1751b43a39ee87d564a11f29098b9"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/installed.json",
+        "sha256": "ea507b820d1bf79ec7b5659a0b8ea1746eb7640c7cf3b6b57a1a8a28ac3ce3da"
+      },
+      "path": "final/ten-shared/inspection/installed.json",
+      "sha256": "ea507b820d1bf79ec7b5659a0b8ea1746eb7640c7cf3b6b57a1a8a28ac3ce3da"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/offchain-finished.cycles.json",
+        "sha256": "58c50b36bf3fa61737b4068da15a32e4d7cac31866152918274bc698090825ee"
+      },
+      "path": "final/ten-shared/inspection/offchain-finished.cycles.json",
+      "sha256": "58c50b36bf3fa61737b4068da15a32e4d7cac31866152918274bc698090825ee"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/offchain-finished.json",
+        "sha256": "5b1a8b261ece321bcce16f9b94b25feed29557a9fdd4346ee863e856a77ef3d9"
+      },
+      "path": "final/ten-shared/inspection/offchain-finished.json",
+      "sha256": "5b1a8b261ece321bcce16f9b94b25feed29557a9fdd4346ee863e856a77ef3d9"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/offchain-installed.cycles.json",
+        "sha256": "e64915e8cf8b5cb16f378113261f5f86e7e3cfe10c5c7c22440b6854a0423fc4"
+      },
+      "path": "final/ten-shared/inspection/offchain-installed.cycles.json",
+      "sha256": "e64915e8cf8b5cb16f378113261f5f86e7e3cfe10c5c7c22440b6854a0423fc4"
+    },
+    {
+      "bytes": 2391,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2391,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/inspection/offchain-installed.json",
+        "sha256": "3779e3a1e7b2f5c03bff1eb49a2d3ae2de2466c083d7575416e8fe90dc20b251"
+      },
+      "path": "final/ten-shared/inspection/offchain-installed.json",
+      "sha256": "3779e3a1e7b2f5c03bff1eb49a2d3ae2de2466c083d7575416e8fe90dc20b251"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/installation.json",
+        "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+      },
+      "path": "final/ten-shared/installation.json",
+      "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+    },
+    {
+      "bytes": 13400,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 13400,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/offchain-direct-update.json",
+        "sha256": "90d8549e8caa2ca296ad843083c5df5540c923ded120dc5a8471cc697e655e88"
+      },
+      "path": "final/ten-shared/offchain-direct-update.json",
+      "sha256": "90d8549e8caa2ca296ad843083c5df5540c923ded120dc5a8471cc697e655e88"
+    },
+    {
+      "bytes": 1222,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1222,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/oracle.json",
+        "sha256": "6ae13a77109d2adf5f12babf32d27c9969188575b81946be4bc71ca44c163eab"
+      },
+      "path": "final/ten-shared/oracle.json",
+      "sha256": "6ae13a77109d2adf5f12babf32d27c9969188575b81946be4bc71ca44c163eab"
+    },
+    {
+      "bytes": 1676,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1676,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/primer.json",
+        "sha256": "e1f396b592d8fbfe08bb2c2df1cd41792fc3e7fc6609c30d7306ce83858e25f0"
+      },
+      "path": "final/ten-shared/primer.json",
+      "sha256": "e1f396b592d8fbfe08bb2c2df1cd41792fc3e7fc6609c30d7306ce83858e25f0"
+    },
+    {
+      "bytes": 144881,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 527471,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/results.json",
+        "sha256": "56a6feb30b613c854daa171651235767a9d2483f78ddd678193d6def3e67fbcd"
+      },
+      "path": "final/ten-shared/results.json.gz",
+      "sha256": "9974d37ff18eadab6fe5998c630669355c04ebe1a9d14df995c089a485d17567"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "final/ten-shared/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2535,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2535,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/session/receipt.json",
+        "sha256": "89e84b10b1f70f2d34e4cb31a528c7fe0ace1fe83510f512b3ad35d5661e9e31"
+      },
+      "path": "final/ten-shared/session/receipt.json",
+      "sha256": "89e84b10b1f70f2d34e4cb31a528c7fe0ace1fe83510f512b3ad35d5661e9e31"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/session/shutdown.json",
+        "sha256": "6134469d44f0097d9059381a020822cc9cd40091ebff27d2bd33937ae4481876"
+      },
+      "path": "final/ten-shared/session/shutdown.json",
+      "sha256": "6134469d44f0097d9059381a020822cc9cd40091ebff27d2bd33937ae4481876"
+    },
+    {
+      "bytes": 10860,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 10860,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/summary.json",
+        "sha256": "fc748e34566f55f3a987f4ee01bf612f89eab578c64dda418baeb627d4aaae58"
+      },
+      "path": "final/ten-shared/summary.json",
+      "sha256": "fc748e34566f55f3a987f4ee01bf612f89eab578c64dda418baeb627d4aaae58"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-query/cycles-after.json",
+        "sha256": "7b555a5882e1685c1cda53234dbf7d4c216af076510c2c185fac9e0b80c4f383"
+      },
+      "path": "final/ten-shared/traces/base-s2-query/cycles-after.json",
+      "sha256": "7b555a5882e1685c1cda53234dbf7d4c216af076510c2c185fac9e0b80c4f383"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-query/cycles-before.json",
+        "sha256": "7b555a5882e1685c1cda53234dbf7d4c216af076510c2c185fac9e0b80c4f383"
+      },
+      "path": "final/ten-shared/traces/base-s2-query/cycles-before.json",
+      "sha256": "7b555a5882e1685c1cda53234dbf7d4c216af076510c2c185fac9e0b80c4f383"
+    },
+    {
+      "bytes": 3919,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3919,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-query/receipt.json",
+        "sha256": "ca55eb90daab7c7dec5b4db432b82134e09cd3da6c8b63c6a650cf43190d0fcb"
+      },
+      "path": "final/ten-shared/traces/base-s2-query/receipt.json",
+      "sha256": "ca55eb90daab7c7dec5b4db432b82134e09cd3da6c8b63c6a650cf43190d0fcb"
+    },
+    {
+      "bytes": 59931,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 59931,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-query/trace.json.gz",
+        "sha256": "c9b1d0f5633246731e87a923235681b87897f906ad1a6ef0cca9258efce57fd1"
+      },
+      "path": "final/ten-shared/traces/base-s2-query/trace.json.gz",
+      "sha256": "c9b1d0f5633246731e87a923235681b87897f906ad1a6ef0cca9258efce57fd1"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-update/cycles-after.json",
+        "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+      },
+      "path": "final/ten-shared/traces/base-s2-update/cycles-after.json",
+      "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-update/cycles-before.json",
+        "sha256": "7b555a5882e1685c1cda53234dbf7d4c216af076510c2c185fac9e0b80c4f383"
+      },
+      "path": "final/ten-shared/traces/base-s2-update/cycles-before.json",
+      "sha256": "7b555a5882e1685c1cda53234dbf7d4c216af076510c2c185fac9e0b80c4f383"
+    },
+    {
+      "bytes": 3928,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3928,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-update/receipt.json",
+        "sha256": "a21b8ad12aa6d8df239fdff81d330a3e012ee25ab9c31d2e5598d46a5ceb12b4"
+      },
+      "path": "final/ten-shared/traces/base-s2-update/receipt.json",
+      "sha256": "a21b8ad12aa6d8df239fdff81d330a3e012ee25ab9c31d2e5598d46a5ceb12b4"
+    },
+    {
+      "bytes": 60563,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60563,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/base-s2-update/trace.json.gz",
+        "sha256": "891972b5e631e8519007a02e8dcf5c68d437eff0893f779df890d30cc32c032d"
+      },
+      "path": "final/ten-shared/traces/base-s2-update/trace.json.gz",
+      "sha256": "891972b5e631e8519007a02e8dcf5c68d437eff0893f779df890d30cc32c032d"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-query/cycles-after.json",
+        "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-query/cycles-after.json",
+      "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-query/cycles-before.json",
+        "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-query/cycles-before.json",
+      "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+    },
+    {
+      "bytes": 3927,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3927,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-query/receipt.json",
+        "sha256": "4402f9a36f5218f6e921c6c01a85a493316ada66b6221918cb4ea8a7904f9092"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-query/receipt.json",
+      "sha256": "4402f9a36f5218f6e921c6c01a85a493316ada66b6221918cb4ea8a7904f9092"
+    },
+    {
+      "bytes": 59936,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 59936,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-query/trace.json.gz",
+        "sha256": "85e05bada05e3ad6d392f166f2ab1dd6799fc3c2abda1d24540824a74c490d73"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-query/trace.json.gz",
+      "sha256": "85e05bada05e3ad6d392f166f2ab1dd6799fc3c2abda1d24540824a74c490d73"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-update/cycles-after.json",
+        "sha256": "9ca7dab1ea2bf0d0e4ddb8858a609a906331bd2d62baadb9654742c7d4e8574a"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-update/cycles-after.json",
+      "sha256": "9ca7dab1ea2bf0d0e4ddb8858a609a906331bd2d62baadb9654742c7d4e8574a"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-update/cycles-before.json",
+        "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-update/cycles-before.json",
+      "sha256": "18cefc9c7f58848a5606f86933b672ff02def22a4bfb19e3bfc47ee773ad4b94"
+    },
+    {
+      "bytes": 3935,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3935,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-update/receipt.json",
+        "sha256": "220e91383b766b2930393391c799af349bc911bfd30adf1fbd66e6a962f4c543"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-update/receipt.json",
+      "sha256": "220e91383b766b2930393391c799af349bc911bfd30adf1fbd66e6a962f4c543"
+    },
+    {
+      "bytes": 60564,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60564,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/checkpoints-s2-update/trace.json.gz",
+        "sha256": "715e9aa9fa8fb1d585d9a1048b7e8f57a5abeee12c9c5ef9aaede93dd1756a09"
+      },
+      "path": "final/ten-shared/traces/checkpoints-s2-update/trace.json.gz",
+      "sha256": "715e9aa9fa8fb1d585d9a1048b7e8f57a5abeee12c9c5ef9aaede93dd1756a09"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/offchain-checkpoint-update/cycles-after.json",
+        "sha256": "58c50b36bf3fa61737b4068da15a32e4d7cac31866152918274bc698090825ee"
+      },
+      "path": "final/ten-shared/traces/offchain-checkpoint-update/cycles-after.json",
+      "sha256": "58c50b36bf3fa61737b4068da15a32e4d7cac31866152918274bc698090825ee"
+    },
+    {
+      "bytes": 27,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 27,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/offchain-checkpoint-update/cycles-before.json",
+        "sha256": "99140e103c916a1ad04c8a51d8cc612a0b78b176fe5dd458d31431156224cc03"
+      },
+      "path": "final/ten-shared/traces/offchain-checkpoint-update/cycles-before.json",
+      "sha256": "99140e103c916a1ad04c8a51d8cc612a0b78b176fe5dd458d31431156224cc03"
+    },
+    {
+      "bytes": 3941,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3941,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/offchain-checkpoint-update/receipt.json",
+        "sha256": "9c2c0cfe78c4ea89d1fd4779e1fbdfc108d3655906758bfee021d45402fcf280"
+      },
+      "path": "final/ten-shared/traces/offchain-checkpoint-update/receipt.json",
+      "sha256": "9c2c0cfe78c4ea89d1fd4779e1fbdfc108d3655906758bfee021d45402fcf280"
+    },
+    {
+      "bytes": 60566,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 60566,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/offchain-checkpoint-update/trace.json.gz",
+        "sha256": "7b31fefc96fcad052d6d79920e6c5a369ac278df064513a23485a9060a3f20e9"
+      },
+      "path": "final/ten-shared/traces/offchain-checkpoint-update/trace.json.gz",
+      "sha256": "7b31fefc96fcad052d6d79920e6c5a369ac278df064513a23485a9060a3f20e9"
+    },
+    {
+      "bytes": 20482,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20482,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/base-s2-query.request.wire",
+        "sha256": "42ea592a11a8cb75de1a3f043f4180aca96f863c9d68eb22a07d0d542536435c"
+      },
+      "path": "final/ten-shared/wire/base-s2-query.request.wire",
+      "sha256": "42ea592a11a8cb75de1a3f043f4180aca96f863c9d68eb22a07d0d542536435c"
+    },
+    {
+      "bytes": 20687,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20687,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/base-s2-query.response.wire",
+        "sha256": "a0cb5f27865ac6f54501292c19d1a2ae655a355fc6104574e32c0d49dfd31c09"
+      },
+      "path": "final/ten-shared/wire/base-s2-query.response.wire",
+      "sha256": "a0cb5f27865ac6f54501292c19d1a2ae655a355fc6104574e32c0d49dfd31c09"
+    },
+    {
+      "bytes": 20533,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20533,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/base-s2-update.request.wire",
+        "sha256": "25fcaf8f22233d79b43532407bc06215588228ab96e4200fda9ee0fcbdc10230"
+      },
+      "path": "final/ten-shared/wire/base-s2-update.request.wire",
+      "sha256": "25fcaf8f22233d79b43532407bc06215588228ab96e4200fda9ee0fcbdc10230"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/base-s2-update.response.wire",
+        "sha256": "0f934f8d39117eb14af2eb7f5f019bdd4a1d786746eab61bd0c18f09794d60cf"
+      },
+      "path": "final/ten-shared/wire/base-s2-update.response.wire",
+      "sha256": "0f934f8d39117eb14af2eb7f5f019bdd4a1d786746eab61bd0c18f09794d60cf"
+    },
+    {
+      "bytes": 20482,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 20482,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/checkpoints-s2-query.request.wire",
+        "sha256": "ae17c492d873525cb2737b5ecc28f0b129237427d12c84a755c2c3beccaf36c7"
+      },
+      "path": "final/ten-shared/wire/checkpoints-s2-query.request.wire",
+      "sha256": "ae17c492d873525cb2737b5ecc28f0b129237427d12c84a755c2c3beccaf36c7"
+    },
+    {
+      "bytes": 21585,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21585,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/checkpoints-s2-query.response.wire",
+        "sha256": "6e05898992ee7f7efbf1883133b3e7df99492c8ee17a08775af0ccc93962e44a"
+      },
+      "path": "final/ten-shared/wire/checkpoints-s2-query.response.wire",
+      "sha256": "6e05898992ee7f7efbf1883133b3e7df99492c8ee17a08775af0ccc93962e44a"
+    },
+    {
+      "bytes": 21431,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21431,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/checkpoints-s2-update.request.wire",
+        "sha256": "9941854cb3a4cc67c7355e09f9ac20a645fa7cf81c8bbf5fc0eecef28b39b0a9"
+      },
+      "path": "final/ten-shared/wire/checkpoints-s2-update.request.wire",
+      "sha256": "9941854cb3a4cc67c7355e09f9ac20a645fa7cf81c8bbf5fc0eecef28b39b0a9"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/checkpoints-s2-update.response.wire",
+        "sha256": "44868e0fe480328d5e6161ae56a546aa80266d45cb9fbd05428b23b257fbe42b"
+      },
+      "path": "final/ten-shared/wire/checkpoints-s2-update.response.wire",
+      "sha256": "44868e0fe480328d5e6161ae56a546aa80266d45cb9fbd05428b23b257fbe42b"
+    },
+    {
+      "bytes": 21431,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 21431,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/offchain-checkpoint-update.request.wire",
+        "sha256": "9941854cb3a4cc67c7355e09f9ac20a645fa7cf81c8bbf5fc0eecef28b39b0a9"
+      },
+      "path": "final/ten-shared/wire/offchain-checkpoint-update.request.wire",
+      "sha256": "9941854cb3a4cc67c7355e09f9ac20a645fa7cf81c8bbf5fc0eecef28b39b0a9"
+    },
+    {
+      "bytes": 32,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 32,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/wire/offchain-checkpoint-update.response.wire",
+        "sha256": "44868e0fe480328d5e6161ae56a546aa80266d45cb9fbd05428b23b257fbe42b"
+      },
+      "path": "final/ten-shared/wire/offchain-checkpoint-update.response.wire",
+      "sha256": "44868e0fe480328d5e6161ae56a546aa80266d45cb9fbd05428b23b257fbe42b"
+    },
+    {
+      "bytes": 4991,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4991,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/artifact.json",
+        "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+      },
+      "path": "history/before-distinct/artifact.json",
+      "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+    },
+    {
+      "bytes": 10690,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 10690,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/host-receipt.json",
+        "sha256": "9dea3a480345fcbb6c95fddf48e18450877bda5d5989c064d8348741f1fa9a32"
+      },
+      "path": "history/before-distinct/host-receipt.json",
+      "sha256": "9dea3a480345fcbb6c95fddf48e18450877bda5d5989c064d8348741f1fa9a32"
+    },
+    {
+      "bytes": 214,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 214,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/installation.json",
+        "sha256": "10581779f46e787863aeb7f0c7b84581119f083ab3a095087e3ef85ee1c4a994"
+      },
+      "path": "history/before-distinct/installation.json",
+      "sha256": "10581779f46e787863aeb7f0c7b84581119f083ab3a095087e3ef85ee1c4a994"
+    },
+    {
+      "bytes": 14883,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 14883,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/offchain-direct-update.json",
+        "sha256": "0cb691a7ff4e1e294492fb5771527d6ddf16fb6913f53539a40e0c6437dd964d"
+      },
+      "path": "history/before-distinct/offchain-direct-update.json",
+      "sha256": "0cb691a7ff4e1e294492fb5771527d6ddf16fb6913f53539a40e0c6437dd964d"
+    },
+    {
+      "bytes": 4263,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4263,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/plan.json",
+        "sha256": "14f0bbe63d9b504589234a8434b76bb65a59928ca03328b1506d53b0dd7d6043"
+      },
+      "path": "history/before-distinct/plan.json",
+      "sha256": "14f0bbe63d9b504589234a8434b76bb65a59928ca03328b1506d53b0dd7d6043"
+    },
+    {
+      "bytes": 1884,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1884,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/primer.json",
+        "sha256": "ea14c869377eb94f44839ce9841bd53d511f9d59d81701cc510beb314e00f340"
+      },
+      "path": "history/before-distinct/primer.json",
+      "sha256": "ea14c869377eb94f44839ce9841bd53d511f9d59d81701cc510beb314e00f340"
+    },
+    {
+      "bytes": 4118,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4118,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/proof-oracle.json",
+        "sha256": "8837401d39968dd9f31bc1106fd40d30f380ccdd9721281a2c270a8316a91db3"
+      },
+      "path": "history/before-distinct/proof-oracle.json",
+      "sha256": "8837401d39968dd9f31bc1106fd40d30f380ccdd9721281a2c270a8316a91db3"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "history/before-distinct/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2533,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2533,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/session/receipt.json",
+        "sha256": "975c1d9321606520985e3a0477d240be1833563bbaa6ba2947116817130aa893"
+      },
+      "path": "history/before-distinct/session/receipt.json",
+      "sha256": "975c1d9321606520985e3a0477d240be1833563bbaa6ba2947116817130aa893"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/session/shutdown.json",
+        "sha256": "85f31bcdda316a51ea8b17240fda37c5159469023ac0c570e9014bf62f2e1075"
+      },
+      "path": "history/before-distinct/session/shutdown.json",
+      "sha256": "85f31bcdda316a51ea8b17240fda37c5159469023ac0c570e9014bf62f2e1075"
+    },
+    {
+      "bytes": 18920,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 18920,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-distinct/summary.json",
+        "sha256": "4138060b7cbf459e166f1347dd3153a4564cfa714366beb68f9343e0fc8db2f8"
+      },
+      "path": "history/before-distinct/summary.json",
+      "sha256": "4138060b7cbf459e166f1347dd3153a4564cfa714366beb68f9343e0fc8db2f8"
+    },
+    {
+      "bytes": 4991,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4991,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/artifact.json",
+        "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+      },
+      "path": "history/before-ten-groups/artifact.json",
+      "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+    },
+    {
+      "bytes": 8734,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 8734,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/host-receipt.json",
+        "sha256": "db02c760872c97b1171e495786b5f3a1f3ccd7688b1cd8758f47a5640f23add4"
+      },
+      "path": "history/before-ten-groups/host-receipt.json",
+      "sha256": "db02c760872c97b1171e495786b5f3a1f3ccd7688b1cd8758f47a5640f23add4"
+    },
+    {
+      "bytes": 214,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 214,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/installation.json",
+        "sha256": "10581779f46e787863aeb7f0c7b84581119f083ab3a095087e3ef85ee1c4a994"
+      },
+      "path": "history/before-ten-groups/installation.json",
+      "sha256": "10581779f46e787863aeb7f0c7b84581119f083ab3a095087e3ef85ee1c4a994"
+    },
+    {
+      "bytes": 12927,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 12927,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/offchain-direct-update.json",
+        "sha256": "7a7746d687336c9ad07adbbc7be95face6677e99f07fd090c910382db11e135d"
+      },
+      "path": "history/before-ten-groups/offchain-direct-update.json",
+      "sha256": "7a7746d687336c9ad07adbbc7be95face6677e99f07fd090c910382db11e135d"
+    },
+    {
+      "bytes": 2303,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2303,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/plan.json",
+        "sha256": "f2ad566917bda53b7ee54a983df5b563f685856d03c045dfa794bc284a0bb1f6"
+      },
+      "path": "history/before-ten-groups/plan.json",
+      "sha256": "f2ad566917bda53b7ee54a983df5b563f685856d03c045dfa794bc284a0bb1f6"
+    },
+    {
+      "bytes": 1885,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1885,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/primer.json",
+        "sha256": "c3726550f173e7932d7362535aa7c5e48fb53884e630a850502d1057a162560c"
+      },
+      "path": "history/before-ten-groups/primer.json",
+      "sha256": "c3726550f173e7932d7362535aa7c5e48fb53884e630a850502d1057a162560c"
+    },
+    {
+      "bytes": 2157,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2157,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/proof-oracle.json",
+        "sha256": "d7222991c2d8b3d2a1841e23b72e561305336302f1666a6baf8a78fc79f6318f"
+      },
+      "path": "history/before-ten-groups/proof-oracle.json",
+      "sha256": "d7222991c2d8b3d2a1841e23b72e561305336302f1666a6baf8a78fc79f6318f"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "history/before-ten-groups/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2537,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2537,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/session/receipt.json",
+        "sha256": "46fa45b9cc663952e97eef371ad1b5dd9edea6d0d94a1eeff1b919c3fa1004c1"
+      },
+      "path": "history/before-ten-groups/session/receipt.json",
+      "sha256": "46fa45b9cc663952e97eef371ad1b5dd9edea6d0d94a1eeff1b919c3fa1004c1"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/session/shutdown.json",
+        "sha256": "989e8eadb6ae1a1814e9ffed13520858cf0983693136556f32a3c3aeb89d4ec7"
+      },
+      "path": "history/before-ten-groups/session/shutdown.json",
+      "sha256": "989e8eadb6ae1a1814e9ffed13520858cf0983693136556f32a3c3aeb89d4ec7"
+    },
+    {
+      "bytes": 15256,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 15256,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-groups/summary.json",
+        "sha256": "3a5e781adb728b55254086bf4a8affd63d8f6e04706b92291f268bd936f0d009"
+      },
+      "path": "history/before-ten-groups/summary.json",
+      "sha256": "3a5e781adb728b55254086bf4a8affd63d8f6e04706b92291f268bd936f0d009"
+    },
+    {
+      "bytes": 4991,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4991,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/artifact.json",
+        "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+      },
+      "path": "history/before-ten-shared/artifact.json",
+      "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+    },
+    {
+      "bytes": 10492,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 10492,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/host-receipt.json",
+        "sha256": "28c1f0e26a2e376a4eab34dc27e0f82e423e4ef96638611595084b0648c36214"
+      },
+      "path": "history/before-ten-shared/host-receipt.json",
+      "sha256": "28c1f0e26a2e376a4eab34dc27e0f82e423e4ef96638611595084b0648c36214"
+    },
+    {
+      "bytes": 214,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 214,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/installation.json",
+        "sha256": "10581779f46e787863aeb7f0c7b84581119f083ab3a095087e3ef85ee1c4a994"
+      },
+      "path": "history/before-ten-shared/installation.json",
+      "sha256": "10581779f46e787863aeb7f0c7b84581119f083ab3a095087e3ef85ee1c4a994"
+    },
+    {
+      "bytes": 14691,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 14691,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/offchain-direct-update.json",
+        "sha256": "9a50f4b4dc02b84203b7993b9a7badaaf41be4ba7778ad442f15610c7339b8dd"
+      },
+      "path": "history/before-ten-shared/offchain-direct-update.json",
+      "sha256": "9a50f4b4dc02b84203b7993b9a7badaaf41be4ba7778ad442f15610c7339b8dd"
+    },
+    {
+      "bytes": 4067,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4067,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/plan.json",
+        "sha256": "00a979a38fac827f3d26f0c83c89a2ed3bc0a2fc7e46bcf7c75f5ced4b0da261"
+      },
+      "path": "history/before-ten-shared/plan.json",
+      "sha256": "00a979a38fac827f3d26f0c83c89a2ed3bc0a2fc7e46bcf7c75f5ced4b0da261"
+    },
+    {
+      "bytes": 1885,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1885,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/primer.json",
+        "sha256": "01654b4b263b135bd29b3e230e0bb63b3a90f0d14541ae7a7c7a3790448c7b51"
+      },
+      "path": "history/before-ten-shared/primer.json",
+      "sha256": "01654b4b263b135bd29b3e230e0bb63b3a90f0d14541ae7a7c7a3790448c7b51"
+    },
+    {
+      "bytes": 3922,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3922,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/proof-oracle.json",
+        "sha256": "7b5d11b6de480c3d00e2795a50385c073c8d3e6ef4a196a03cee1ab07f3c79d8"
+      },
+      "path": "history/before-ten-shared/proof-oracle.json",
+      "sha256": "7b5d11b6de480c3d00e2795a50385c073c8d3e6ef4a196a03cee1ab07f3c79d8"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "history/before-ten-shared/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2537,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2537,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/session/receipt.json",
+        "sha256": "af498925831ad80cb2371c213ee8a1118d0e6fe7be41c0c2fd034ee4d073ab10"
+      },
+      "path": "history/before-ten-shared/session/receipt.json",
+      "sha256": "af498925831ad80cb2371c213ee8a1118d0e6fe7be41c0c2fd034ee4d073ab10"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/session/shutdown.json",
+        "sha256": "16b680b27a6e9baa07e1e2b946f37f58d2acc35218c1724fe8ca19f356e7ac12"
+      },
+      "path": "history/before-ten-shared/session/shutdown.json",
+      "sha256": "16b680b27a6e9baa07e1e2b946f37f58d2acc35218c1724fe8ca19f356e7ac12"
+    },
+    {
+      "bytes": 19106,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19106,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared/summary.json",
+        "sha256": "366670ae86d91b13fd1ffc72863aa00d6c01508b2790d6ce15cc0e94f11a872d"
+      },
+      "path": "history/before-ten-shared/summary.json",
+      "sha256": "366670ae86d91b13fd1ffc72863aa00d6c01508b2790d6ce15cc0e94f11a872d"
+    },
+    {
+      "bytes": 5001,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5001,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/artifact.json",
+        "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+      },
+      "path": "history/checkpoints-first-distinct/artifact.json",
+      "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+    },
+    {
+      "bytes": 6807,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 6807,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/host-receipt.json",
+        "sha256": "948353ab7d1b09b8f1a8deebf58357efcea94b1adf87546ead67a8015619dfc8"
+      },
+      "path": "history/checkpoints-first-distinct/host-receipt.json",
+      "sha256": "948353ab7d1b09b8f1a8deebf58357efcea94b1adf87546ead67a8015619dfc8"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/installation.json",
+        "sha256": "b1980bafc154f75e3b83d0d5c1954b40ed42094f86baa4274e5c47012f01e686"
+      },
+      "path": "history/checkpoints-first-distinct/installation.json",
+      "sha256": "b1980bafc154f75e3b83d0d5c1954b40ed42094f86baa4274e5c47012f01e686"
+    },
+    {
+      "bytes": 1223,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1223,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/oracle.json",
+        "sha256": "57f4d333e472d8de24ce1742aeefa8e0b2a1a7f61a4cfcd87ffb7a631ac13c60"
+      },
+      "path": "history/checkpoints-first-distinct/oracle.json",
+      "sha256": "57f4d333e472d8de24ce1742aeefa8e0b2a1a7f61a4cfcd87ffb7a631ac13c60"
+    },
+    {
+      "bytes": 1637,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1637,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/primer.json",
+        "sha256": "0e613e1d349a90814700eb6d4a9e81df49d1aaba9bac98e1242df7ce7fcf9465"
+      },
+      "path": "history/checkpoints-first-distinct/primer.json",
+      "sha256": "0e613e1d349a90814700eb6d4a9e81df49d1aaba9bac98e1242df7ce7fcf9465"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/checkpoints-first-distinct/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2555,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2555,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/session/receipt.json",
+        "sha256": "ab7709261cd0bd3fb3026598968ba20765bc6bdf23ac25645f0e828e798a75c9"
+      },
+      "path": "history/checkpoints-first-distinct/session/receipt.json",
+      "sha256": "ab7709261cd0bd3fb3026598968ba20765bc6bdf23ac25645f0e828e798a75c9"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/session/shutdown.json",
+        "sha256": "a05afb1607ef02f5b83bd931a441cd32eef24ac8243e53ca5457f0cdca86036f"
+      },
+      "path": "history/checkpoints-first-distinct/session/shutdown.json",
+      "sha256": "a05afb1607ef02f5b83bd931a441cd32eef24ac8243e53ca5457f0cdca86036f"
+    },
+    {
+      "bytes": 9609,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 9609,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-distinct/summary.json",
+        "sha256": "48e8b8dc4430284afa7bf80e2cd5b7e21a909668300248e04e0ec8bb2799927a"
+      },
+      "path": "history/checkpoints-first-distinct/summary.json",
+      "sha256": "48e8b8dc4430284afa7bf80e2cd5b7e21a909668300248e04e0ec8bb2799927a"
+    },
+    {
+      "bytes": 5001,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5001,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/artifact.json",
+        "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+      },
+      "path": "history/checkpoints-first-ten-groups/artifact.json",
+      "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+    },
+    {
+      "bytes": 4861,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4861,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/host-receipt.json",
+        "sha256": "6c7546eec80091893c79946120ea64464b45109d1f71e488edea9222e89450b5"
+      },
+      "path": "history/checkpoints-first-ten-groups/host-receipt.json",
+      "sha256": "6c7546eec80091893c79946120ea64464b45109d1f71e488edea9222e89450b5"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/installation.json",
+        "sha256": "b1980bafc154f75e3b83d0d5c1954b40ed42094f86baa4274e5c47012f01e686"
+      },
+      "path": "history/checkpoints-first-ten-groups/installation.json",
+      "sha256": "b1980bafc154f75e3b83d0d5c1954b40ed42094f86baa4274e5c47012f01e686"
+    },
+    {
+      "bytes": 1231,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1231,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/oracle.json",
+        "sha256": "d24fafd166a202b8ad746a9266e84ae2ef573db01157f0c9ab6e2b9c1cb06184"
+      },
+      "path": "history/checkpoints-first-ten-groups/oracle.json",
+      "sha256": "d24fafd166a202b8ad746a9266e84ae2ef573db01157f0c9ab6e2b9c1cb06184"
+    },
+    {
+      "bytes": 1640,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1640,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/primer.json",
+        "sha256": "0e1706179f12b299e95064d2bb1a7cd03f394d24d3f679fe7f697dd38a7c53a5"
+      },
+      "path": "history/checkpoints-first-ten-groups/primer.json",
+      "sha256": "0e1706179f12b299e95064d2bb1a7cd03f394d24d3f679fe7f697dd38a7c53a5"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/checkpoints-first-ten-groups/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2559,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2559,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/session/receipt.json",
+        "sha256": "bbfea8a79732234ce17eddc3ea72d0e7f2acbbbc748f1565b82c3fdd3f56246a"
+      },
+      "path": "history/checkpoints-first-ten-groups/session/receipt.json",
+      "sha256": "bbfea8a79732234ce17eddc3ea72d0e7f2acbbbc748f1565b82c3fdd3f56246a"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/session/shutdown.json",
+        "sha256": "26afaacfb6ab16266e6317153efc39e7ffd1df049a60647810a23e07a9cd28d5"
+      },
+      "path": "history/checkpoints-first-ten-groups/session/shutdown.json",
+      "sha256": "26afaacfb6ab16266e6317153efc39e7ffd1df049a60647810a23e07a9cd28d5"
+    },
+    {
+      "bytes": 7650,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 7650,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-groups/summary.json",
+        "sha256": "94f0561845da015aef8997f005bc8a1eca894bfd04b97d84b5ea6d6e4a5caed1"
+      },
+      "path": "history/checkpoints-first-ten-groups/summary.json",
+      "sha256": "94f0561845da015aef8997f005bc8a1eca894bfd04b97d84b5ea6d6e4a5caed1"
+    },
+    {
+      "bytes": 5001,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5001,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/artifact.json",
+        "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+      },
+      "path": "history/checkpoints-first-ten-shared/artifact.json",
+      "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+    },
+    {
+      "bytes": 6618,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 6618,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/host-receipt.json",
+        "sha256": "ece5748175d9eeb73b9edfa55eec374644f4c6e92f8b3efe983441d0a79e059c"
+      },
+      "path": "history/checkpoints-first-ten-shared/host-receipt.json",
+      "sha256": "ece5748175d9eeb73b9edfa55eec374644f4c6e92f8b3efe983441d0a79e059c"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/installation.json",
+        "sha256": "b1980bafc154f75e3b83d0d5c1954b40ed42094f86baa4274e5c47012f01e686"
+      },
+      "path": "history/checkpoints-first-ten-shared/installation.json",
+      "sha256": "b1980bafc154f75e3b83d0d5c1954b40ed42094f86baa4274e5c47012f01e686"
+    },
+    {
+      "bytes": 1224,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1224,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/oracle.json",
+        "sha256": "5554f119d7979e27fbc371f29bbb23608d52f375591ab69102ccef958ea6b605"
+      },
+      "path": "history/checkpoints-first-ten-shared/oracle.json",
+      "sha256": "5554f119d7979e27fbc371f29bbb23608d52f375591ab69102ccef958ea6b605"
+    },
+    {
+      "bytes": 1641,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1641,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/primer.json",
+        "sha256": "5610ff4578e3850b74cd88a9c404d7ad2e9c2ee6dc69a5a27bf9b1c7ae1f14a7"
+      },
+      "path": "history/checkpoints-first-ten-shared/primer.json",
+      "sha256": "5610ff4578e3850b74cd88a9c404d7ad2e9c2ee6dc69a5a27bf9b1c7ae1f14a7"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/checkpoints-first-ten-shared/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2559,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2559,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/session/receipt.json",
+        "sha256": "5a7448e5eb28aa4c47357532f1124b0fe321ec3b941f77b45af9ae664447ab8b"
+      },
+      "path": "history/checkpoints-first-ten-shared/session/receipt.json",
+      "sha256": "5a7448e5eb28aa4c47357532f1124b0fe321ec3b941f77b45af9ae664447ab8b"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/session/shutdown.json",
+        "sha256": "64b537d661304d0cd1188fd13b569aa7df3b4ecab4ca67164658c47ac294ae9d"
+      },
+      "path": "history/checkpoints-first-ten-shared/session/shutdown.json",
+      "sha256": "64b537d661304d0cd1188fd13b569aa7df3b4ecab4ca67164658c47ac294ae9d"
+    },
+    {
+      "bytes": 9411,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 9411,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-first-ten-shared/summary.json",
+        "sha256": "4dc724f44a81ca65c8334047bf1a4b768c5d2c9488d178ef6960bda597c94f92"
+      },
+      "path": "history/checkpoints-first-ten-shared/summary.json",
+      "sha256": "4dc724f44a81ca65c8334047bf1a4b768c5d2c9488d178ef6960bda597c94f92"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "history/checkpoints-second-distinct/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 6809,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 6809,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/host-receipt.json",
+        "sha256": "284dbbf3d076a382b455da6ce759f783cbfcb806ef2b89ec364543c6b6072c7f"
+      },
+      "path": "history/checkpoints-second-distinct/host-receipt.json",
+      "sha256": "284dbbf3d076a382b455da6ce759f783cbfcb806ef2b89ec364543c6b6072c7f"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/installation.json",
+        "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+      },
+      "path": "history/checkpoints-second-distinct/installation.json",
+      "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+    },
+    {
+      "bytes": 1223,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1223,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/oracle.json",
+        "sha256": "7cbf51bf94138672a27e9c525112ebf3dceaef661934c33575575fad8bf74636"
+      },
+      "path": "history/checkpoints-second-distinct/oracle.json",
+      "sha256": "7cbf51bf94138672a27e9c525112ebf3dceaef661934c33575575fad8bf74636"
+    },
+    {
+      "bytes": 1640,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1640,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/primer.json",
+        "sha256": "a61612ec83c6ada92832f146d3bdd0e4d95f0757c9994e988de77a97894fddcd"
+      },
+      "path": "history/checkpoints-second-distinct/primer.json",
+      "sha256": "a61612ec83c6ada92832f146d3bdd0e4d95f0757c9994e988de77a97894fddcd"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/checkpoints-second-distinct/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2557,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2557,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/session/receipt.json",
+        "sha256": "221150282884dde4487f7311ea497145b54ac9ba06cc387f501ec23637933301"
+      },
+      "path": "history/checkpoints-second-distinct/session/receipt.json",
+      "sha256": "221150282884dde4487f7311ea497145b54ac9ba06cc387f501ec23637933301"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/session/shutdown.json",
+        "sha256": "4763df7806d96d06865066b13a2b1beac27b02b8b5bb5f4c88724f4098a09f87"
+      },
+      "path": "history/checkpoints-second-distinct/session/shutdown.json",
+      "sha256": "4763df7806d96d06865066b13a2b1beac27b02b8b5bb5f4c88724f4098a09f87"
+    },
+    {
+      "bytes": 9611,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 9611,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-distinct/summary.json",
+        "sha256": "ab8bbc1e3045772d598ddab373632183c7906cc4705106cea4583ce928dc7c90"
+      },
+      "path": "history/checkpoints-second-distinct/summary.json",
+      "sha256": "ab8bbc1e3045772d598ddab373632183c7906cc4705106cea4583ce928dc7c90"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "history/checkpoints-second-ten-groups/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 4856,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4856,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/host-receipt.json",
+        "sha256": "b51744c0e407990a7ea18edd1f42f9a391bdf6a29341eebc62b803655cb69ce6"
+      },
+      "path": "history/checkpoints-second-ten-groups/host-receipt.json",
+      "sha256": "b51744c0e407990a7ea18edd1f42f9a391bdf6a29341eebc62b803655cb69ce6"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/installation.json",
+        "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+      },
+      "path": "history/checkpoints-second-ten-groups/installation.json",
+      "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+    },
+    {
+      "bytes": 1224,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1224,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/oracle.json",
+        "sha256": "e26ebc649ca0212c8e9f1bef6a44a25a5888ccdd192b3aa5331a4500b04922ad"
+      },
+      "path": "history/checkpoints-second-ten-groups/oracle.json",
+      "sha256": "e26ebc649ca0212c8e9f1bef6a44a25a5888ccdd192b3aa5331a4500b04922ad"
+    },
+    {
+      "bytes": 1642,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1642,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/primer.json",
+        "sha256": "11eb85e1249af7854497fbf05ae37fbb75d9619576b0a4f0ec0ab3d55c27a3f4"
+      },
+      "path": "history/checkpoints-second-ten-groups/primer.json",
+      "sha256": "11eb85e1249af7854497fbf05ae37fbb75d9619576b0a4f0ec0ab3d55c27a3f4"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/checkpoints-second-ten-groups/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2561,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2561,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/session/receipt.json",
+        "sha256": "18da0bb60759414b2b39401d464fdd0f1784d50585e708ada17d555a539de6a7"
+      },
+      "path": "history/checkpoints-second-ten-groups/session/receipt.json",
+      "sha256": "18da0bb60759414b2b39401d464fdd0f1784d50585e708ada17d555a539de6a7"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/session/shutdown.json",
+        "sha256": "311f62963c58f3b62d2afc3a66fe54af9366beba64b7bc8c4128131e7a42761f"
+      },
+      "path": "history/checkpoints-second-ten-groups/session/shutdown.json",
+      "sha256": "311f62963c58f3b62d2afc3a66fe54af9366beba64b7bc8c4128131e7a42761f"
+    },
+    {
+      "bytes": 7643,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 7643,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-groups/summary.json",
+        "sha256": "0d80bf0746b45f092d2d07cf0455265a560f98e599206cac7166ffc984f3f75f"
+      },
+      "path": "history/checkpoints-second-ten-groups/summary.json",
+      "sha256": "0d80bf0746b45f092d2d07cf0455265a560f98e599206cac7166ffc984f3f75f"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "history/checkpoints-second-ten-shared/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 6627,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 6627,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/host-receipt.json",
+        "sha256": "1b4e4a99f5ffcc854ec51f80d4a881ca53fcc230d134a1c9be8e06a0777d42f4"
+      },
+      "path": "history/checkpoints-second-ten-shared/host-receipt.json",
+      "sha256": "1b4e4a99f5ffcc854ec51f80d4a881ca53fcc230d134a1c9be8e06a0777d42f4"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/installation.json",
+        "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+      },
+      "path": "history/checkpoints-second-ten-shared/installation.json",
+      "sha256": "2f6049ad987a25efa85689863599f7c7521336933148ab09117b62f410f9f5c2"
+    },
+    {
+      "bytes": 1231,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1231,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/oracle.json",
+        "sha256": "10536eee9cb44b3003e07ce71f2bc9086cd20d448cdf91dc16642f8d8cb2f4f0"
+      },
+      "path": "history/checkpoints-second-ten-shared/oracle.json",
+      "sha256": "10536eee9cb44b3003e07ce71f2bc9086cd20d448cdf91dc16642f8d8cb2f4f0"
+    },
+    {
+      "bytes": 1641,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1641,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/primer.json",
+        "sha256": "5e4b6dd5a8235b1bf6f298f7d3a204f469b19f8fa124026a706d0ad0bbc3214c"
+      },
+      "path": "history/checkpoints-second-ten-shared/primer.json",
+      "sha256": "5e4b6dd5a8235b1bf6f298f7d3a204f469b19f8fa124026a706d0ad0bbc3214c"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/checkpoints-second-ten-shared/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2561,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2561,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/session/receipt.json",
+        "sha256": "70c28312be6e89a42d4096408a5defc2203c5e704a6d94a525e32181ec7e214b"
+      },
+      "path": "history/checkpoints-second-ten-shared/session/receipt.json",
+      "sha256": "70c28312be6e89a42d4096408a5defc2203c5e704a6d94a525e32181ec7e214b"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/session/shutdown.json",
+        "sha256": "0b63ca071598054ae9d69703d08faa7763349714eff7bc0117301582fe9ff56d"
+      },
+      "path": "history/checkpoints-second-ten-shared/session/shutdown.json",
+      "sha256": "0b63ca071598054ae9d69703d08faa7763349714eff7bc0117301582fe9ff56d"
+    },
+    {
+      "bytes": 9415,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 9415,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/checkpoints-second-ten-shared/summary.json",
+        "sha256": "6a2979e164c03ab32fda11fc83000a83cf82058397e18e4e298b1fb7db6e27ff"
+      },
+      "path": "history/checkpoints-second-ten-shared/summary.json",
+      "sha256": "6a2979e164c03ab32fda11fc83000a83cf82058397e18e4e298b1fb7db6e27ff"
+    },
+    {
+      "bytes": 5001,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5001,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/artifact.json",
+        "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+      },
+      "path": "history/first-distinct/artifact.json",
+      "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+    },
+    {
+      "bytes": 10687,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 10687,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/host-receipt.json",
+        "sha256": "c6c03e399a87910c2051413465b9be34b8d43003e4890014a3879850b1a26b34"
+      },
+      "path": "history/first-distinct/host-receipt.json",
+      "sha256": "c6c03e399a87910c2051413465b9be34b8d43003e4890014a3879850b1a26b34"
+    },
+    {
+      "bytes": 214,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 214,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/installation.json",
+        "sha256": "e5903937c4ee2981e0d053b0b49e53282033db4474960c619ee4776dd7e75835"
+      },
+      "path": "history/first-distinct/installation.json",
+      "sha256": "e5903937c4ee2981e0d053b0b49e53282033db4474960c619ee4776dd7e75835"
+    },
+    {
+      "bytes": 14898,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 14898,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/offchain-direct-update.json",
+        "sha256": "a6bf0e209377d04811f651c54df656635ff6e63be27eb74babadfa91557745a3"
+      },
+      "path": "history/first-distinct/offchain-direct-update.json",
+      "sha256": "a6bf0e209377d04811f651c54df656635ff6e63be27eb74babadfa91557745a3"
+    },
+    {
+      "bytes": 4270,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4270,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/plan.json",
+        "sha256": "1b8de3f1c8d6f8d96559237eda5aa4503127538c3730f039ec999783a9303217"
+      },
+      "path": "history/first-distinct/plan.json",
+      "sha256": "1b8de3f1c8d6f8d96559237eda5aa4503127538c3730f039ec999783a9303217"
+    },
+    {
+      "bytes": 1882,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1882,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/primer.json",
+        "sha256": "f59ed533f126ff143a00a6fc0abf3f0e4f81ad824a74f2f6e1a01c56b55ff58a"
+      },
+      "path": "history/first-distinct/primer.json",
+      "sha256": "f59ed533f126ff143a00a6fc0abf3f0e4f81ad824a74f2f6e1a01c56b55ff58a"
+    },
+    {
+      "bytes": 4110,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4110,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/proof-oracle.json",
+        "sha256": "fb84dad4ea9e6a20fc57bf7c8266de6acf974412d3107c15b0e79ae36f641f2c"
+      },
+      "path": "history/first-distinct/proof-oracle.json",
+      "sha256": "fb84dad4ea9e6a20fc57bf7c8266de6acf974412d3107c15b0e79ae36f641f2c"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "history/first-distinct/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2531,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2531,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/session/receipt.json",
+        "sha256": "557f2d258b2765cf311f0757436fb61ce34287cec77c638370350dbe36eef36f"
+      },
+      "path": "history/first-distinct/session/receipt.json",
+      "sha256": "557f2d258b2765cf311f0757436fb61ce34287cec77c638370350dbe36eef36f"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/session/shutdown.json",
+        "sha256": "1c92b4d63eb93bf0ec05a450dfd1f56edfaa6a1d579b63d3350fa51e3d4ae619"
+      },
+      "path": "history/first-distinct/session/shutdown.json",
+      "sha256": "1c92b4d63eb93bf0ec05a450dfd1f56edfaa6a1d579b63d3350fa51e3d4ae619"
+    },
+    {
+      "bytes": 18915,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 18915,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-distinct/summary.json",
+        "sha256": "8ef0698429a51b566e889b2a871268e55638dad42c4a59d6fa282c261ce2471b"
+      },
+      "path": "history/first-distinct/summary.json",
+      "sha256": "8ef0698429a51b566e889b2a871268e55638dad42c4a59d6fa282c261ce2471b"
+    },
+    {
+      "bytes": 5001,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5001,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/artifact.json",
+        "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+      },
+      "path": "history/first-ten-groups/artifact.json",
+      "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+    },
+    {
+      "bytes": 8747,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 8747,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/host-receipt.json",
+        "sha256": "09eab146d68ce82bfa6b1e167d742682dd3734b7b62b2dac7de6367497f4447d"
+      },
+      "path": "history/first-ten-groups/host-receipt.json",
+      "sha256": "09eab146d68ce82bfa6b1e167d742682dd3734b7b62b2dac7de6367497f4447d"
+    },
+    {
+      "bytes": 214,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 214,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/installation.json",
+        "sha256": "e5903937c4ee2981e0d053b0b49e53282033db4474960c619ee4776dd7e75835"
+      },
+      "path": "history/first-ten-groups/installation.json",
+      "sha256": "e5903937c4ee2981e0d053b0b49e53282033db4474960c619ee4776dd7e75835"
+    },
+    {
+      "bytes": 12941,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 12941,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/offchain-direct-update.json",
+        "sha256": "6ad13a4aa0b1c7d13aab5bcf388c8dbc35c27a7f2fbe276accf67deec60e8ccf"
+      },
+      "path": "history/first-ten-groups/offchain-direct-update.json",
+      "sha256": "6ad13a4aa0b1c7d13aab5bcf388c8dbc35c27a7f2fbe276accf67deec60e8ccf"
+    },
+    {
+      "bytes": 2310,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2310,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/plan.json",
+        "sha256": "7a71375705a402327b883e076accedd3ee48ea67de4e0f011cb5ef2c21b56662"
+      },
+      "path": "history/first-ten-groups/plan.json",
+      "sha256": "7a71375705a402327b883e076accedd3ee48ea67de4e0f011cb5ef2c21b56662"
+    },
+    {
+      "bytes": 1884,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1884,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/primer.json",
+        "sha256": "ea6aabe36d9b6748c200e5addcb20736a708966aa300ad89ff432fa412437b69"
+      },
+      "path": "history/first-ten-groups/primer.json",
+      "sha256": "ea6aabe36d9b6748c200e5addcb20736a708966aa300ad89ff432fa412437b69"
+    },
+    {
+      "bytes": 2158,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2158,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/proof-oracle.json",
+        "sha256": "8f68b330542a851ce31313eb91c6a90dd352a628b834798366ecbbbd514ed814"
+      },
+      "path": "history/first-ten-groups/proof-oracle.json",
+      "sha256": "8f68b330542a851ce31313eb91c6a90dd352a628b834798366ecbbbd514ed814"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "history/first-ten-groups/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2535,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2535,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/session/receipt.json",
+        "sha256": "d1011ca9beacdebe6471eaa07be7d0acb50aafc22520b876019c70166ee46037"
+      },
+      "path": "history/first-ten-groups/session/receipt.json",
+      "sha256": "d1011ca9beacdebe6471eaa07be7d0acb50aafc22520b876019c70166ee46037"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/session/shutdown.json",
+        "sha256": "77eaead76e526d8f7d2c7d8d19aba8c8b87ec8cf1d0f1eb379d15cc2291b09c0"
+      },
+      "path": "history/first-ten-groups/session/shutdown.json",
+      "sha256": "77eaead76e526d8f7d2c7d8d19aba8c8b87ec8cf1d0f1eb379d15cc2291b09c0"
+    },
+    {
+      "bytes": 15266,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 15266,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-groups/summary.json",
+        "sha256": "d3d690bd18169ee4642b47dc6d0b9916c1b9055a98c88b59b0043afb8d2af7b7"
+      },
+      "path": "history/first-ten-groups/summary.json",
+      "sha256": "d3d690bd18169ee4642b47dc6d0b9916c1b9055a98c88b59b0043afb8d2af7b7"
+    },
+    {
+      "bytes": 5001,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5001,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/artifact.json",
+        "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+      },
+      "path": "history/first-ten-shared/artifact.json",
+      "sha256": "a4612e50907f42f693769503e8e6194c6e62a6ec36156d2194d35ebb1f81c50a"
+    },
+    {
+      "bytes": 10489,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 10489,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/host-receipt.json",
+        "sha256": "9103b6638226ef1900c53eb1b0a7f478fb6726f6dfe67582604d06366c4e315b"
+      },
+      "path": "history/first-ten-shared/host-receipt.json",
+      "sha256": "9103b6638226ef1900c53eb1b0a7f478fb6726f6dfe67582604d06366c4e315b"
+    },
+    {
+      "bytes": 214,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 214,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/installation.json",
+        "sha256": "e5903937c4ee2981e0d053b0b49e53282033db4474960c619ee4776dd7e75835"
+      },
+      "path": "history/first-ten-shared/installation.json",
+      "sha256": "e5903937c4ee2981e0d053b0b49e53282033db4474960c619ee4776dd7e75835"
+    },
+    {
+      "bytes": 14705,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 14705,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/offchain-direct-update.json",
+        "sha256": "2220cfb71037811f731bc0dff17c03dabd31bc9db9559d410d76dd7d85946e51"
+      },
+      "path": "history/first-ten-shared/offchain-direct-update.json",
+      "sha256": "2220cfb71037811f731bc0dff17c03dabd31bc9db9559d410d76dd7d85946e51"
+    },
+    {
+      "bytes": 4074,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4074,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/plan.json",
+        "sha256": "f4a6ac794e4a6e62e84801e086be5fc316fb61ee787f6487a3a83213b697d403"
+      },
+      "path": "history/first-ten-shared/plan.json",
+      "sha256": "f4a6ac794e4a6e62e84801e086be5fc316fb61ee787f6487a3a83213b697d403"
+    },
+    {
+      "bytes": 1884,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1884,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/primer.json",
+        "sha256": "a5784435326d3a4ee7f3af2be5a588dd1118604c9e04eda56ca1c41426f22d07"
+      },
+      "path": "history/first-ten-shared/primer.json",
+      "sha256": "a5784435326d3a4ee7f3af2be5a588dd1118604c9e04eda56ca1c41426f22d07"
+    },
+    {
+      "bytes": 3914,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3914,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/proof-oracle.json",
+        "sha256": "544038c555027cef9f71d43cdaa4cd80ee58077bbb07b0fbc87f315ca2cf9d8d"
+      },
+      "path": "history/first-ten-shared/proof-oracle.json",
+      "sha256": "544038c555027cef9f71d43cdaa4cd80ee58077bbb07b0fbc87f315ca2cf9d8d"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "history/first-ten-shared/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2535,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2535,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/session/receipt.json",
+        "sha256": "1b153b43f442f7eb28a57750348a247e61ee4abaac4bafda3e611f9b7d6d2de0"
+      },
+      "path": "history/first-ten-shared/session/receipt.json",
+      "sha256": "1b153b43f442f7eb28a57750348a247e61ee4abaac4bafda3e611f9b7d6d2de0"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/session/shutdown.json",
+        "sha256": "e6a525747c4047a00632395b2e5de210abe49bdac1ec920a51b440ed73fcb8db"
+      },
+      "path": "history/first-ten-shared/session/shutdown.json",
+      "sha256": "e6a525747c4047a00632395b2e5de210abe49bdac1ec920a51b440ed73fcb8db"
+    },
+    {
+      "bytes": 19102,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19102,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/first-ten-shared/summary.json",
+        "sha256": "e377358d95fe49609a3e33c6d13d1dc5dd360d55619972d8cab262cf80f12dc0"
+      },
+      "path": "history/first-ten-shared/summary.json",
+      "sha256": "e377358d95fe49609a3e33c6d13d1dc5dd360d55619972d8cab262cf80f12dc0"
+    },
+    {
+      "bytes": 3325,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3325,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/artifact.json",
+        "sha256": "52a0507e55862309c31ab4421f5bd1f3a58c3fb50712b52aa96fad219b430f8d"
+      },
+      "path": "history/unfused-distinct/artifact.json",
+      "sha256": "52a0507e55862309c31ab4421f5bd1f3a58c3fb50712b52aa96fad219b430f8d"
+    },
+    {
+      "bytes": 7157,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 7157,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/host-receipt.json",
+        "sha256": "b0ee51fdab323a7d152e2deafdce6582d400de8fe80608ccb54f473115b649b2"
+      },
+      "path": "history/unfused-distinct/host-receipt.json",
+      "sha256": "b0ee51fdab323a7d152e2deafdce6582d400de8fe80608ccb54f473115b649b2"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/installation.json",
+        "sha256": "404e4020f98f06e0e0964bb2d0c97f05e1c20320ca8701e5ee0d2ff9d0906c06"
+      },
+      "path": "history/unfused-distinct/installation.json",
+      "sha256": "404e4020f98f06e0e0964bb2d0c97f05e1c20320ca8701e5ee0d2ff9d0906c06"
+    },
+    {
+      "bytes": 13593,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 13593,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/offchain-direct-update.json",
+        "sha256": "9d0430708871c9044de596809e0f402c811e003a71cdf7658e495f250a760654"
+      },
+      "path": "history/unfused-distinct/offchain-direct-update.json",
+      "sha256": "9d0430708871c9044de596809e0f402c811e003a71cdf7658e495f250a760654"
+    },
+    {
+      "bytes": 1224,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1224,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/oracle.json",
+        "sha256": "1cc93376c3c25fd0f98224f0e508c8b95bf799a4271efb42641a3b933a3beda5"
+      },
+      "path": "history/unfused-distinct/oracle.json",
+      "sha256": "1cc93376c3c25fd0f98224f0e508c8b95bf799a4271efb42641a3b933a3beda5"
+    },
+    {
+      "bytes": 1674,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1674,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/primer.json",
+        "sha256": "901100173d0178842a336a43c02e6ad98990983064d28160f3053a33e9585dbd"
+      },
+      "path": "history/unfused-distinct/primer.json",
+      "sha256": "901100173d0178842a336a43c02e6ad98990983064d28160f3053a33e9585dbd"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/unfused-distinct/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2535,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2535,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/session/receipt.json",
+        "sha256": "0b4347899f1634d350e3fed5390346be67921bd2a23fffd461cce32e8f0c537a"
+      },
+      "path": "history/unfused-distinct/session/receipt.json",
+      "sha256": "0b4347899f1634d350e3fed5390346be67921bd2a23fffd461cce32e8f0c537a"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/session/shutdown.json",
+        "sha256": "35c4a8d83f46e7476cbd3dc8b8f3bae9a43cc88a3aca762728219acc709dce0a"
+      },
+      "path": "history/unfused-distinct/session/shutdown.json",
+      "sha256": "35c4a8d83f46e7476cbd3dc8b8f3bae9a43cc88a3aca762728219acc709dce0a"
+    },
+    {
+      "bytes": 11053,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 11053,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-distinct/summary.json",
+        "sha256": "70caa8148f3ccffd2449920eda78494356316770735af83ba8ec873690725ae7"
+      },
+      "path": "history/unfused-distinct/summary.json",
+      "sha256": "70caa8148f3ccffd2449920eda78494356316770735af83ba8ec873690725ae7"
+    },
+    {
+      "bytes": 3325,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3325,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/artifact.json",
+        "sha256": "52a0507e55862309c31ab4421f5bd1f3a58c3fb50712b52aa96fad219b430f8d"
+      },
+      "path": "history/unfused-ten-groups/artifact.json",
+      "sha256": "52a0507e55862309c31ab4421f5bd1f3a58c3fb50712b52aa96fad219b430f8d"
+    },
+    {
+      "bytes": 5202,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5202,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/host-receipt.json",
+        "sha256": "ccf406ded4bf00ae020d4e6b5fb608caf463954a25291a97934880cbf4e0466c"
+      },
+      "path": "history/unfused-ten-groups/host-receipt.json",
+      "sha256": "ccf406ded4bf00ae020d4e6b5fb608caf463954a25291a97934880cbf4e0466c"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/installation.json",
+        "sha256": "404e4020f98f06e0e0964bb2d0c97f05e1c20320ca8701e5ee0d2ff9d0906c06"
+      },
+      "path": "history/unfused-ten-groups/installation.json",
+      "sha256": "404e4020f98f06e0e0964bb2d0c97f05e1c20320ca8701e5ee0d2ff9d0906c06"
+    },
+    {
+      "bytes": 11641,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 11641,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/offchain-direct-update.json",
+        "sha256": "b3d961320d45f12c1183563740eae8a8aa9fe78ce3ab12af86e06d8dd1e45881"
+      },
+      "path": "history/unfused-ten-groups/offchain-direct-update.json",
+      "sha256": "b3d961320d45f12c1183563740eae8a8aa9fe78ce3ab12af86e06d8dd1e45881"
+    },
+    {
+      "bytes": 1223,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1223,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/oracle.json",
+        "sha256": "b15e6a5f3192aba3933f8dc8bd915095639a44fe021483fae278bffd2a1e1068"
+      },
+      "path": "history/unfused-ten-groups/oracle.json",
+      "sha256": "b15e6a5f3192aba3933f8dc8bd915095639a44fe021483fae278bffd2a1e1068"
+    },
+    {
+      "bytes": 1677,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1677,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/primer.json",
+        "sha256": "a5d152ea85364566bf106c38df9489c28d6fb727128628c4359e1c11d6b93da1"
+      },
+      "path": "history/unfused-ten-groups/primer.json",
+      "sha256": "a5d152ea85364566bf106c38df9489c28d6fb727128628c4359e1c11d6b93da1"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/unfused-ten-groups/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2539,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2539,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/session/receipt.json",
+        "sha256": "de911a7e199e8c1e44a90045a9b46e7f5a2f1a590942ba99b19671c3ea7ea078"
+      },
+      "path": "history/unfused-ten-groups/session/receipt.json",
+      "sha256": "de911a7e199e8c1e44a90045a9b46e7f5a2f1a590942ba99b19671c3ea7ea078"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/session/shutdown.json",
+        "sha256": "3c4f41cd8f4f88dc047d19b87cc4caa2e0501eaa96de78498f1152f8c8fdf9ee"
+      },
+      "path": "history/unfused-ten-groups/session/shutdown.json",
+      "sha256": "3c4f41cd8f4f88dc047d19b87cc4caa2e0501eaa96de78498f1152f8c8fdf9ee"
+    },
+    {
+      "bytes": 9088,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 9088,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-groups/summary.json",
+        "sha256": "cdb270062cda6c6bc5691739cc5592d65f8506e651b6d860c798b8050f669813"
+      },
+      "path": "history/unfused-ten-groups/summary.json",
+      "sha256": "cdb270062cda6c6bc5691739cc5592d65f8506e651b6d860c798b8050f669813"
+    },
+    {
+      "bytes": 3325,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3325,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/artifact.json",
+        "sha256": "52a0507e55862309c31ab4421f5bd1f3a58c3fb50712b52aa96fad219b430f8d"
+      },
+      "path": "history/unfused-ten-shared/artifact.json",
+      "sha256": "52a0507e55862309c31ab4421f5bd1f3a58c3fb50712b52aa96fad219b430f8d"
+    },
+    {
+      "bytes": 6967,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 6967,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/host-receipt.json",
+        "sha256": "e79de3e189025198cae35a570def29721bb52619e13e82358af37ba6150870e8"
+      },
+      "path": "history/unfused-ten-shared/host-receipt.json",
+      "sha256": "e79de3e189025198cae35a570def29721bb52619e13e82358af37ba6150870e8"
+    },
+    {
+      "bytes": 185,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 185,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/installation.json",
+        "sha256": "404e4020f98f06e0e0964bb2d0c97f05e1c20320ca8701e5ee0d2ff9d0906c06"
+      },
+      "path": "history/unfused-ten-shared/installation.json",
+      "sha256": "404e4020f98f06e0e0964bb2d0c97f05e1c20320ca8701e5ee0d2ff9d0906c06"
+    },
+    {
+      "bytes": 13405,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 13405,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/offchain-direct-update.json",
+        "sha256": "0a9740c732380535e557e14e31ffc34f34de446f92f6ee9a3446ab12e955b143"
+      },
+      "path": "history/unfused-ten-shared/offchain-direct-update.json",
+      "sha256": "0a9740c732380535e557e14e31ffc34f34de446f92f6ee9a3446ab12e955b143"
+    },
+    {
+      "bytes": 1224,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1224,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/oracle.json",
+        "sha256": "12029563329a92b9d7416dded7281a3cf2882e0988166965ec6598113c525852"
+      },
+      "path": "history/unfused-ten-shared/oracle.json",
+      "sha256": "12029563329a92b9d7416dded7281a3cf2882e0988166965ec6598113c525852"
+    },
+    {
+      "bytes": 1677,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1677,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/primer.json",
+        "sha256": "f65a101a322f8e7cba9add948f17341ea466f4af291aa0684898a5dad2ef9d0d"
+      },
+      "path": "history/unfused-ten-shared/primer.json",
+      "sha256": "f65a101a322f8e7cba9add948f17341ea466f4af291aa0684898a5dad2ef9d0d"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "history/unfused-ten-shared/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2539,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2539,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/session/receipt.json",
+        "sha256": "9544fef91f505a3a5b7aa9acbbbe6c19d1c0d693035c08dcba2a9f12c4d3ab6a"
+      },
+      "path": "history/unfused-ten-shared/session/receipt.json",
+      "sha256": "9544fef91f505a3a5b7aa9acbbbe6c19d1c0d693035c08dcba2a9f12c4d3ab6a"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/session/shutdown.json",
+        "sha256": "a010cd9d6803d70c18f0c7d10fb108b17372effc0585048a3d4f56687e4d3fd2"
+      },
+      "path": "history/unfused-ten-shared/session/shutdown.json",
+      "sha256": "a010cd9d6803d70c18f0c7d10fb108b17372effc0585048a3d4f56687e4d3fd2"
+    },
+    {
+      "bytes": 10862,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 10862,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/unfused-ten-shared/summary.json",
+        "sha256": "da17b858f28a5e7e816ee7abbdd17074048b6522532948aec51722c1bc52a101"
+      },
+      "path": "history/unfused-ten-shared/summary.json",
+      "sha256": "da17b858f28a5e7e816ee7abbdd17074048b6522532948aec51722c1bc52a101"
+    },
+    {
+      "bytes": 994,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 994,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/simd-candidate-1.commit.txt",
+        "sha256": "fa9b5dc8f89f1fb2c311776f1ac72da28e633fa8ea4224886baaf514f2b115fe"
+      },
+      "path": "notes/simd-candidate-1.commit.txt",
+      "sha256": "fa9b5dc8f89f1fb2c311776f1ac72da28e633fa8ea4224886baaf514f2b115fe"
+    },
+    {
+      "bytes": 1152,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1152,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/simd-candidate-2.commit.txt",
+        "sha256": "ef050718f52ef84b673f46c147205bb28fbec7855022a83dede30b6da5781d5f"
+      },
+      "path": "notes/simd-candidate-2.commit.txt",
+      "sha256": "ef050718f52ef84b673f46c147205bb28fbec7855022a83dede30b6da5781d5f"
+    },
+    {
+      "bytes": 1253,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1253,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/simd-candidate-3.commit.txt",
+        "sha256": "a95f9781a8c7aaa00bcb87701a154c3d4f487eccbb8e683e9f5c71ce15bf6fb9"
+      },
+      "path": "notes/simd-candidate-3.commit.txt",
+      "sha256": "a95f9781a8c7aaa00bcb87701a154c3d4f487eccbb8e683e9f5c71ce15bf6fb9"
+    },
+    {
+      "bytes": 558,
+      "encoding": "generated",
+      "path": "ordering-qualification.json",
+      "sha256": "b4be6081c5b02b0709182890acae5e6a8eaac3a2cd2930377974199e4a3f4344"
+    },
+    {
+      "bytes": 19670,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19670,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/prepare-evidence.py",
+        "sha256": "0d98cd51cfd24cedb6c4280ec62895b52906c6a377c8e0a1842e069e78e51214"
+      },
+      "path": "prepare-evidence.py",
+      "sha256": "0d98cd51cfd24cedb6c4280ec62895b52906c6a377c8e0a1842e069e78e51214"
+    },
+    {
+      "bytes": 15011,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 15011,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/reviews/final-numeric-review.json",
+        "sha256": "2ae63ba97c5bc7e24c29f88a421a2880d453988d051d16b2c5681286ed4ace93"
+      },
+      "path": "reviews/final-numeric-review.json",
+      "sha256": "2ae63ba97c5bc7e24c29f88a421a2880d453988d051d16b2c5681286ed4ace93"
+    },
+    {
+      "bytes": 5050,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 5050,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/reviews/math-source-review.json",
+        "sha256": "b8e7432d52defc516a1feee2ce1fbad149856c44d186eb082f285f144896712a"
+      },
+      "path": "reviews/math-source-review.json",
+      "sha256": "b8e7432d52defc516a1feee2ce1fbad149856c44d186eb082f285f144896712a"
+    },
+    {
+      "bytes": 3809,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3809,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/reviews/q-table-interning-source-review.json",
+        "sha256": "691bb490565b9432a42d6c5bafc0c919ca8c9e5613f10bab247f8957d1078bb0"
+      },
+      "path": "reviews/q-table-interning-source-review.json",
+      "sha256": "691bb490565b9432a42d6c5bafc0c919ca8c9e5613f10bab247f8957d1078bb0"
+    },
+    {
+      "bytes": 3697,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3697,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/reviews/top-shards-source-review.json",
+        "sha256": "8fe6a478fe399068513cb6d369438c3f8603a7a0e4d0158054e22a77f798f528"
+      },
+      "path": "reviews/top-shards-source-review.json",
+      "sha256": "8fe6a478fe399068513cb6d369438c3f8603a7a0e4d0158054e22a77f798f528"
+    },
+    {
+      "bytes": 18042,
+      "encoding": "generated",
+      "path": "run-index.json",
+      "sha256": "e47a287752e7a6fcae697698350bd50ea17944d9e844651df38a30fec4e2ebb5"
+    },
+    {
+      "bytes": 4991,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4991,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared-scattered/artifact.json",
+        "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+      },
+      "path": "screens/order-before/artifact.json",
+      "sha256": "afda86e24472f1a8077b251bdf58dff0c11abb96cf8297e2e6855c39f0c258a5"
+    },
+    {
+      "bytes": 3922,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3922,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared-scattered/proof-oracle.json",
+        "sha256": "5e3cd694247ebea7cdb083987efbdb04a54ab51fc1e9901eb2b03b03158e481e"
+      },
+      "path": "screens/order-before/proof-oracle.json",
+      "sha256": "5e3cd694247ebea7cdb083987efbdb04a54ab51fc1e9901eb2b03b03158e481e"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared-scattered/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/order-before/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2557,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2557,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared-scattered/session/receipt.json",
+        "sha256": "ddbecbf62b439a61c1a01d4ba89c20493ba137e51459012d1f126bb3c207fde2"
+      },
+      "path": "screens/order-before/session/receipt.json",
+      "sha256": "ddbecbf62b439a61c1a01d4ba89c20493ba137e51459012d1f126bb3c207fde2"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared-scattered/session/shutdown.json",
+        "sha256": "eab8aebacc4adb3ca08cd6cc0dca3a0953a598d443be5359b53f1f7abf79ef6a"
+      },
+      "path": "screens/order-before/session/shutdown.json",
+      "sha256": "eab8aebacc4adb3ca08cd6cc0dca3a0953a598d443be5359b53f1f7abf79ef6a"
+    },
+    {
+      "bytes": 19110,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19110,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/before-ten-shared-scattered/summary.json",
+        "sha256": "bdb3e954c30c966c3363233b16ca1e8c84c2669e190b184ff1c9fc0627e91755"
+      },
+      "path": "screens/order-before/summary.json",
+      "sha256": "bdb3e954c30c966c3363233b16ca1e8c84c2669e190b184ff1c9fc0627e91755"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/order-final/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 1232,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 1232,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/oracle.json",
+        "sha256": "0975f9704502bbf4a945cdc223bc012a282a1ee8f8001634d093f4cf19ef5fe5"
+      },
+      "path": "screens/order-final/oracle.json",
+      "sha256": "0975f9704502bbf4a945cdc223bc012a282a1ee8f8001634d093f4cf19ef5fe5"
+    },
+    {
+      "bytes": 119,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 119,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/session/closed-binary-removal.json",
+        "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+      },
+      "path": "screens/order-final/session/closed-binary-removal.json",
+      "sha256": "975c80d0081df0e539d861013a45023474981685d43963b55c69a86b780890f2"
+    },
+    {
+      "bytes": 2555,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2555,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/session/receipt.json",
+        "sha256": "9f8e7a1e0039a0b4ffeebe9cd4091042de5e25574da48788c63d09701bb1bdce"
+      },
+      "path": "screens/order-final/session/receipt.json",
+      "sha256": "9f8e7a1e0039a0b4ffeebe9cd4091042de5e25574da48788c63d09701bb1bdce"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/session/shutdown.json",
+        "sha256": "18b27f0d23c52f176ca51b5079fcee570cb8bdbbccd641f6a7a3b4c94a0298c7"
+      },
+      "path": "screens/order-final/session/shutdown.json",
+      "sha256": "18b27f0d23c52f176ca51b5079fcee570cb8bdbbccd641f6a7a3b4c94a0298c7"
+    },
+    {
+      "bytes": 10856,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 10856,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared-scattered/summary.json",
+        "sha256": "7abb21796f9243ab32be44e2fa835cd5e1e31e4a47f2b208c15fcf9a49464a8a"
+      },
+      "path": "screens/order-final/summary.json",
+      "sha256": "7abb21796f9243ab32be44e2fa835cd5e1e31e4a47f2b208c15fcf9a49464a8a"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w5/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-distinct-w5/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 4110,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4110,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w5/proof-oracle.json",
+        "sha256": "08e9f0291c164b131ec4c8548dddd3b645b78dd68518bdea6a55ced2827d9416"
+      },
+      "path": "screens/screen2-distinct-w5/proof-oracle.json",
+      "sha256": "08e9f0291c164b131ec4c8548dddd3b645b78dd68518bdea6a55ced2827d9416"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w5/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-distinct-w5/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2541,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2541,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w5/session/receipt.json",
+        "sha256": "f863877849ea73cefd5da64ca0771c70f34f00ae680f7fecb5c6d4242fd4143c"
+      },
+      "path": "screens/screen2-distinct-w5/session/receipt.json",
+      "sha256": "f863877849ea73cefd5da64ca0771c70f34f00ae680f7fecb5c6d4242fd4143c"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w5/session/shutdown.json",
+        "sha256": "313335272f2e0f4c9919fa30410bd86ddfe080dd24f1fd448c11f81e25042f75"
+      },
+      "path": "screens/screen2-distinct-w5/session/shutdown.json",
+      "sha256": "313335272f2e0f4c9919fa30410bd86ddfe080dd24f1fd448c11f81e25042f75"
+    },
+    {
+      "bytes": 18905,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 18905,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w5/summary.json",
+        "sha256": "87f0155653aa6ebd429e540545eb4dac3b3b25fa5691a3bbdd42b508d133e1a8"
+      },
+      "path": "screens/screen2-distinct-w5/summary.json",
+      "sha256": "87f0155653aa6ebd429e540545eb4dac3b3b25fa5691a3bbdd42b508d133e1a8"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w6/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-distinct-w6/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 4117,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4117,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w6/proof-oracle.json",
+        "sha256": "35d5e65d53ef3b9ca796d85fdb47e4a68e6d7bfa440862395b24857077f4b5ab"
+      },
+      "path": "screens/screen2-distinct-w6/proof-oracle.json",
+      "sha256": "35d5e65d53ef3b9ca796d85fdb47e4a68e6d7bfa440862395b24857077f4b5ab"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w6/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-distinct-w6/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2541,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2541,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w6/session/receipt.json",
+        "sha256": "a0d35d8e7533d77b10ebef8cdcc4b979f68ef65124963ad60cad31ec2bf73956"
+      },
+      "path": "screens/screen2-distinct-w6/session/receipt.json",
+      "sha256": "a0d35d8e7533d77b10ebef8cdcc4b979f68ef65124963ad60cad31ec2bf73956"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w6/session/shutdown.json",
+        "sha256": "866ca559a18ae3d7300a49d125ae46316de5258e4a0c6ec06a0ee6e6c9aab5fd"
+      },
+      "path": "screens/screen2-distinct-w6/session/shutdown.json",
+      "sha256": "866ca559a18ae3d7300a49d125ae46316de5258e4a0c6ec06a0ee6e6c9aab5fd"
+    },
+    {
+      "bytes": 18912,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 18912,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w6/summary.json",
+        "sha256": "14a501c0c1d96f7c30086e8c93be5d7197a1009ac4aa687abf297f5c1b0fbc82"
+      },
+      "path": "screens/screen2-distinct-w6/summary.json",
+      "sha256": "14a501c0c1d96f7c30086e8c93be5d7197a1009ac4aa687abf297f5c1b0fbc82"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w7/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-distinct-w7/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 4117,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4117,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w7/proof-oracle.json",
+        "sha256": "e270b952e5832df294fd73c23595fafecd1660326c61a834d6c876987669d40c"
+      },
+      "path": "screens/screen2-distinct-w7/proof-oracle.json",
+      "sha256": "e270b952e5832df294fd73c23595fafecd1660326c61a834d6c876987669d40c"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w7/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-distinct-w7/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2541,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2541,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w7/session/receipt.json",
+        "sha256": "df294bd1a7a2ec5b210c0144b9e371fe263ff9bfc9a3aa40bb7008f3c76e63a6"
+      },
+      "path": "screens/screen2-distinct-w7/session/receipt.json",
+      "sha256": "df294bd1a7a2ec5b210c0144b9e371fe263ff9bfc9a3aa40bb7008f3c76e63a6"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w7/session/shutdown.json",
+        "sha256": "81bb5250c5fa79c5b21b87d6324c92ddee7cf792a742d9765026544ea57f996d"
+      },
+      "path": "screens/screen2-distinct-w7/session/shutdown.json",
+      "sha256": "81bb5250c5fa79c5b21b87d6324c92ddee7cf792a742d9765026544ea57f996d"
+    },
+    {
+      "bytes": 18912,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 18912,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w7/summary.json",
+        "sha256": "a3e61cd53b876d67aca8c50cd3d8a30c9763402e8a80628a6f3b6f39e4ba486f"
+      },
+      "path": "screens/screen2-distinct-w7/summary.json",
+      "sha256": "a3e61cd53b876d67aca8c50cd3d8a30c9763402e8a80628a6f3b6f39e4ba486f"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w8/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-distinct-w8/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 4117,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 4117,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w8/proof-oracle.json",
+        "sha256": "c4883079efcb938292d506e0027a66dd241b8a3a4d052bcea61eec868430eefb"
+      },
+      "path": "screens/screen2-distinct-w8/proof-oracle.json",
+      "sha256": "c4883079efcb938292d506e0027a66dd241b8a3a4d052bcea61eec868430eefb"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w8/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-distinct-w8/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2541,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2541,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w8/session/receipt.json",
+        "sha256": "d9befca71f7b237e72795f47f1899d9c87f24a4a3e2707bd2063a6b5b6846259"
+      },
+      "path": "screens/screen2-distinct-w8/session/receipt.json",
+      "sha256": "d9befca71f7b237e72795f47f1899d9c87f24a4a3e2707bd2063a6b5b6846259"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w8/session/shutdown.json",
+        "sha256": "f97832685716f9c8e277a5c0dadcc306f121d0f5e6c486eab2ca5fe0c06d7e90"
+      },
+      "path": "screens/screen2-distinct-w8/session/shutdown.json",
+      "sha256": "f97832685716f9c8e277a5c0dadcc306f121d0f5e6c486eab2ca5fe0c06d7e90"
+    },
+    {
+      "bytes": 18921,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 18921,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-distinct-w8/summary.json",
+        "sha256": "705725d88cec924b78d6a176ab67e746e20ebedd96e4179df8ad4abceae9c666"
+      },
+      "path": "screens/screen2-distinct-w8/summary.json",
+      "sha256": "705725d88cec924b78d6a176ab67e746e20ebedd96e4179df8ad4abceae9c666"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w5/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-groups-w5/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 2157,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2157,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w5/proof-oracle.json",
+        "sha256": "dd53b71116821550b26fb0e63f8398af208169613b66e883d5337cee335cc916"
+      },
+      "path": "screens/screen2-ten-groups-w5/proof-oracle.json",
+      "sha256": "dd53b71116821550b26fb0e63f8398af208169613b66e883d5337cee335cc916"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w5/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-groups-w5/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w5/session/receipt.json",
+        "sha256": "c4884bee00d978d8c1f407a6d69ec16061efcd438704659b23ff4aa952a6792d"
+      },
+      "path": "screens/screen2-ten-groups-w5/session/receipt.json",
+      "sha256": "c4884bee00d978d8c1f407a6d69ec16061efcd438704659b23ff4aa952a6792d"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w5/session/shutdown.json",
+        "sha256": "d91f7fce4f7396591d090f3d2264dac68d3dec17f362ff859f7369ceb7529c48"
+      },
+      "path": "screens/screen2-ten-groups-w5/session/shutdown.json",
+      "sha256": "d91f7fce4f7396591d090f3d2264dac68d3dec17f362ff859f7369ceb7529c48"
+    },
+    {
+      "bytes": 15226,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 15226,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w5/summary.json",
+        "sha256": "c0b9a2807971f205841536ca613c7ca60f2ea233839a4ea273705011bae02cda"
+      },
+      "path": "screens/screen2-ten-groups-w5/summary.json",
+      "sha256": "c0b9a2807971f205841536ca613c7ca60f2ea233839a4ea273705011bae02cda"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w6/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-groups-w6/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 2157,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2157,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w6/proof-oracle.json",
+        "sha256": "ca2a7ab14eea086850688001e1943dc189a95a0d76802c360434225a07861b82"
+      },
+      "path": "screens/screen2-ten-groups-w6/proof-oracle.json",
+      "sha256": "ca2a7ab14eea086850688001e1943dc189a95a0d76802c360434225a07861b82"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w6/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-groups-w6/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w6/session/receipt.json",
+        "sha256": "c6c1d838ccf4d39d8fcc4b19b70b829750f6ae12949abf6f5e0f4571f19648ae"
+      },
+      "path": "screens/screen2-ten-groups-w6/session/receipt.json",
+      "sha256": "c6c1d838ccf4d39d8fcc4b19b70b829750f6ae12949abf6f5e0f4571f19648ae"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w6/session/shutdown.json",
+        "sha256": "5c58834b6f462d2d1d9100a3ea56db8064333eba58c588b97d1104fd638bfce3"
+      },
+      "path": "screens/screen2-ten-groups-w6/session/shutdown.json",
+      "sha256": "5c58834b6f462d2d1d9100a3ea56db8064333eba58c588b97d1104fd638bfce3"
+    },
+    {
+      "bytes": 15229,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 15229,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w6/summary.json",
+        "sha256": "ce7ac3ac41566d65dc9ebc9c86d5d2f2e5745d1097c97889452b2931a8d8ab5a"
+      },
+      "path": "screens/screen2-ten-groups-w6/summary.json",
+      "sha256": "ce7ac3ac41566d65dc9ebc9c86d5d2f2e5745d1097c97889452b2931a8d8ab5a"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w7/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-groups-w7/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 2158,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2158,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w7/proof-oracle.json",
+        "sha256": "7b19c7744e3b07bdba914cfb14d10d212a44a9b993cf1452008fb5b9eb475c74"
+      },
+      "path": "screens/screen2-ten-groups-w7/proof-oracle.json",
+      "sha256": "7b19c7744e3b07bdba914cfb14d10d212a44a9b993cf1452008fb5b9eb475c74"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w7/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-groups-w7/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w7/session/receipt.json",
+        "sha256": "89c36357e193c0735512d2aacb5b5fc10fbcfc0955d79926485e54983b5d7b9b"
+      },
+      "path": "screens/screen2-ten-groups-w7/session/receipt.json",
+      "sha256": "89c36357e193c0735512d2aacb5b5fc10fbcfc0955d79926485e54983b5d7b9b"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w7/session/shutdown.json",
+        "sha256": "cb9234596392f646cc7beb51f3d425250a30e8971b6069debcb6eaf56b32651e"
+      },
+      "path": "screens/screen2-ten-groups-w7/session/shutdown.json",
+      "sha256": "cb9234596392f646cc7beb51f3d425250a30e8971b6069debcb6eaf56b32651e"
+    },
+    {
+      "bytes": 15242,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 15242,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w7/summary.json",
+        "sha256": "7da159a8695da3c61d59035ba6f16c76dddbe1ad75e69c35a5d44bbcc056287f"
+      },
+      "path": "screens/screen2-ten-groups-w7/summary.json",
+      "sha256": "7da159a8695da3c61d59035ba6f16c76dddbe1ad75e69c35a5d44bbcc056287f"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w8/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-groups-w8/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 2149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w8/proof-oracle.json",
+        "sha256": "6494d4dac027d4281ff4b1c6e00949ca07fb7d09c3160caabb72b1955f260631"
+      },
+      "path": "screens/screen2-ten-groups-w8/proof-oracle.json",
+      "sha256": "6494d4dac027d4281ff4b1c6e00949ca07fb7d09c3160caabb72b1955f260631"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w8/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-groups-w8/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w8/session/receipt.json",
+        "sha256": "a77b2e29c0589678a48ec7a4a8049d23f1008c2cbaf732acb517e5f75d80c051"
+      },
+      "path": "screens/screen2-ten-groups-w8/session/receipt.json",
+      "sha256": "a77b2e29c0589678a48ec7a4a8049d23f1008c2cbaf732acb517e5f75d80c051"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w8/session/shutdown.json",
+        "sha256": "2739de38bb99a95c75a272ddb4451d1afdaf1a14c09d03f609a9272cf53fa574"
+      },
+      "path": "screens/screen2-ten-groups-w8/session/shutdown.json",
+      "sha256": "2739de38bb99a95c75a272ddb4451d1afdaf1a14c09d03f609a9272cf53fa574"
+    },
+    {
+      "bytes": 15233,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 15233,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-groups-w8/summary.json",
+        "sha256": "eb52c28ccee0649cb2450c785ebf8a5c22c3943ba664190ed295e8aaca3c1d56"
+      },
+      "path": "screens/screen2-ten-groups-w8/summary.json",
+      "sha256": "eb52c28ccee0649cb2450c785ebf8a5c22c3943ba664190ed295e8aaca3c1d56"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w5/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-shared-w5/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 3921,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3921,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w5/proof-oracle.json",
+        "sha256": "50ab6c7cdc8d1402e9736653cae99793e2080cd27ac16aa0b0032fc4b20f1582"
+      },
+      "path": "screens/screen2-ten-shared-w5/proof-oracle.json",
+      "sha256": "50ab6c7cdc8d1402e9736653cae99793e2080cd27ac16aa0b0032fc4b20f1582"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w5/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-shared-w5/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w5/session/receipt.json",
+        "sha256": "c8a03d4e3b36f98ce2f8feea0eaa2d02ef9fce162f28670737401fb0dea82a90"
+      },
+      "path": "screens/screen2-ten-shared-w5/session/receipt.json",
+      "sha256": "c8a03d4e3b36f98ce2f8feea0eaa2d02ef9fce162f28670737401fb0dea82a90"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w5/session/shutdown.json",
+        "sha256": "ce976fc7ea54676c5f266771852f9b4aa811c40bba8f7d7fb0ac6b18d73ac5fa"
+      },
+      "path": "screens/screen2-ten-shared-w5/session/shutdown.json",
+      "sha256": "ce976fc7ea54676c5f266771852f9b4aa811c40bba8f7d7fb0ac6b18d73ac5fa"
+    },
+    {
+      "bytes": 19106,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19106,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w5/summary.json",
+        "sha256": "0ebfd59751ba3105776d9e47cd9b9ccf3ddaf63a154a30c6e57b718695cd080b"
+      },
+      "path": "screens/screen2-ten-shared-w5/summary.json",
+      "sha256": "0ebfd59751ba3105776d9e47cd9b9ccf3ddaf63a154a30c6e57b718695cd080b"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w6/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-shared-w6/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 3914,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3914,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w6/proof-oracle.json",
+        "sha256": "d094b87acd7dd7599d992cfb7d19ee57e69dee16d2d6b76552403936ec3381ef"
+      },
+      "path": "screens/screen2-ten-shared-w6/proof-oracle.json",
+      "sha256": "d094b87acd7dd7599d992cfb7d19ee57e69dee16d2d6b76552403936ec3381ef"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w6/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-shared-w6/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w6/session/receipt.json",
+        "sha256": "927cde6fa662ae2d8a90bc824881682f4190207cb315bf4f8c222866e57c7823"
+      },
+      "path": "screens/screen2-ten-shared-w6/session/receipt.json",
+      "sha256": "927cde6fa662ae2d8a90bc824881682f4190207cb315bf4f8c222866e57c7823"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w6/session/shutdown.json",
+        "sha256": "7f6c7a9a85b802cb050bae8486854ddf9c95548fc6257e5d46eb4f2a8e31c0ff"
+      },
+      "path": "screens/screen2-ten-shared-w6/session/shutdown.json",
+      "sha256": "7f6c7a9a85b802cb050bae8486854ddf9c95548fc6257e5d46eb4f2a8e31c0ff"
+    },
+    {
+      "bytes": 19092,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19092,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w6/summary.json",
+        "sha256": "7611a503ad72d6706b33f736866cd385a2c5f75265ec8a6a0b967a1460811bdd"
+      },
+      "path": "screens/screen2-ten-shared-w6/summary.json",
+      "sha256": "7611a503ad72d6706b33f736866cd385a2c5f75265ec8a6a0b967a1460811bdd"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w7/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-shared-w7/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 3920,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3920,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w7/proof-oracle.json",
+        "sha256": "23af2a2219236772d54c98de24cd73a83d35c07eb903fd075094d9f8bee4440b"
+      },
+      "path": "screens/screen2-ten-shared-w7/proof-oracle.json",
+      "sha256": "23af2a2219236772d54c98de24cd73a83d35c07eb903fd075094d9f8bee4440b"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w7/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-shared-w7/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w7/session/receipt.json",
+        "sha256": "fb82245e23730d5772aa8ccc01a0e0667a8bea0b8a36f92ccdb8878db68bec93"
+      },
+      "path": "screens/screen2-ten-shared-w7/session/receipt.json",
+      "sha256": "fb82245e23730d5772aa8ccc01a0e0667a8bea0b8a36f92ccdb8878db68bec93"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w7/session/shutdown.json",
+        "sha256": "8a7de219f282c3cc7503ec8cd17177da736fb54a00290899493c6324ac020b07"
+      },
+      "path": "screens/screen2-ten-shared-w7/session/shutdown.json",
+      "sha256": "8a7de219f282c3cc7503ec8cd17177da736fb54a00290899493c6324ac020b07"
+    },
+    {
+      "bytes": 19108,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19108,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w7/summary.json",
+        "sha256": "188d281f3cd40d42c81e497dcd06c6d45a8273a2c53f59892af58db50898452d"
+      },
+      "path": "screens/screen2-ten-shared-w7/summary.json",
+      "sha256": "188d281f3cd40d42c81e497dcd06c6d45a8273a2c53f59892af58db50898452d"
+    },
+    {
+      "bytes": 3321,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3321,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w8/artifact.json",
+        "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+      },
+      "path": "screens/screen2-ten-shared-w8/artifact.json",
+      "sha256": "ef990dbe3da7ea0fc12a11e3e6aea52ce1d59107e9673eb7755c5261716b9fe8"
+    },
+    {
+      "bytes": 3921,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 3921,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w8/proof-oracle.json",
+        "sha256": "cd7c09eb2e7d1a8cf3a70446c1e9eefe614bf7ac63af7289c1f642b0148db957"
+      },
+      "path": "screens/screen2-ten-shared-w8/proof-oracle.json",
+      "sha256": "cd7c09eb2e7d1a8cf3a70446c1e9eefe614bf7ac63af7289c1f642b0148db957"
+    },
+    {
+      "bytes": 149,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 149,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w8/session/closed-binary-removal.json",
+        "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+      },
+      "path": "screens/screen2-ten-shared-w8/session/closed-binary-removal.json",
+      "sha256": "19c5508262797950d0c147dc8de9846782b496793fe039fc157bcc9c56fa0721"
+    },
+    {
+      "bytes": 2545,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 2545,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w8/session/receipt.json",
+        "sha256": "e7711489a25338c21c96fc307acfdc2ee507ada574054d675de4b0b4ccaac791"
+      },
+      "path": "screens/screen2-ten-shared-w8/session/receipt.json",
+      "sha256": "e7711489a25338c21c96fc307acfdc2ee507ada574054d675de4b0b4ccaac791"
+    },
+    {
+      "bytes": 195,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 195,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w8/session/shutdown.json",
+        "sha256": "c3ec0651d764794c6d9cac69ce18e607ce49c6b322e0ee7a5b937242f00eac38"
+      },
+      "path": "screens/screen2-ten-shared-w8/session/shutdown.json",
+      "sha256": "c3ec0651d764794c6d9cac69ce18e607ce49c6b322e0ee7a5b937242f00eac38"
+    },
+    {
+      "bytes": 19106,
+      "encoding": "copy",
+      "origin": {
+        "bytes": 19106,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/screen2-ten-shared-w8/summary.json",
+        "sha256": "c6ba2f09717c8e99583609488ad4eb97895f475c2b923a0b5d524f458c686a43"
+      },
+      "path": "screens/screen2-ten-shared-w8/summary.json",
+      "sha256": "c6ba2f09717c8e99583609488ad4eb97895f475c2b923a0b5d524f458c686a43"
+    },
+    {
+      "bytes": 11420,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 75719,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/build-first.log",
+        "sha256": "16c9428c8d5a94c7d2f467ae8e964168270590dd948c5350256f8a454d68b28a"
+      },
+      "path": "validation/build-first.log.gz",
+      "sha256": "e4c83c84d2ed0412728fc09e336541246ce13034d8050e48aaf2b8afbc949bd5"
+    },
+    {
+      "bytes": 10433,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 67521,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/build-second.log",
+        "sha256": "c9b273b48d6be6493a9a8988149014fb564a016c85d9156f8f393fd79d1f1213"
+      },
+      "path": "validation/build-second.log.gz",
+      "sha256": "29d14abcb927437b8f28df17ab63f2d9ab04ed18387ddd072164d573acb32e32"
+    },
+    {
+      "bytes": 9692,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 62433,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/build-unfused.log",
+        "sha256": "fdfe5cd1a1a93d4a5609c4bd28f9dd6f0b0c0c5d99b84eddeb6712d2e41cd750"
+      },
+      "path": "validation/build-unfused.log.gz",
+      "sha256": "19992497ea2abab06f37d663eca603bc16f281fd37d98e9101c42519a3a4bbcc"
+    },
+    {
+      "bytes": 1454,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 2937,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/host-final.log",
+        "sha256": "a68d61b8ffafd4ee7bfff56ba7abc036dd5094ce43d39b548a49d2ca03145468"
+      },
+      "path": "validation/host-final.log.gz",
+      "sha256": "e26b10efe753a929fb8c34e5c0e983a46928c0c3a6b7914f2f86fef4ee179ade"
+    },
+    {
+      "bytes": 11859,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 66747,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-ablation.log",
+        "sha256": "61a5edd2c42c5ca798aa200d0022da878f075ad283b34bc2f8ef4f73ba4b3d00"
+      },
+      "path": "validation/native-ablation.log.gz",
+      "sha256": "099cc088e1c57c3581b216b8b0479599c0e86950a674b817d28ece835151cfc1"
+    },
+    {
+      "bytes": 1913,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 10698,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-checkpoints-extra.log",
+        "sha256": "10911c1ebc799772a5a850292614dfc1b7b01cb5d7f1faa232b9451c69b56db0"
+      },
+      "path": "validation/native-checkpoints-extra.log.gz",
+      "sha256": "812c0b09a9de9c61469438d1963ec943a6df083a3aff640bcbd558995bdae3b2"
+    },
+    {
+      "bytes": 3697,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 16718,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-checkpoints.log",
+        "sha256": "04e494619ed846bd545299b05726d79ac58a40c5a2b600ed60b519759cc6479e"
+      },
+      "path": "validation/native-checkpoints.log.gz",
+      "sha256": "7d78af55d8fda06a7797eb5cc6e33846a2ba41f1f517378648004aff6db6de18"
+    },
+    {
+      "bytes": 11805,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 66474,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-combined-11m.log",
+        "sha256": "beaa04d6b959bb7203c5b508d22b8a634915bbed9d98fb3c10f97b109904b15b"
+      },
+      "path": "validation/native-combined-11m.log.gz",
+      "sha256": "89738602c63053020ba2adb6ca49bb1944437160f3f199588adb714ba2edf2f5"
+    },
+    {
+      "bytes": 12228,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 70395,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-combined.log",
+        "sha256": "79137e01911ddf5ebf532993db88f86ce1a6621dc1b186c19a0c4959cb3d2d3f"
+      },
+      "path": "validation/native-combined.log.gz",
+      "sha256": "aacc08b77f582d1bd97b7dbe7ac297f089d779a236f723f7c09bc11c2f1c0e6a"
+    },
+    {
+      "bytes": 11862,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 66759,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-interned.log",
+        "sha256": "84fbc0b05e1436765d4d608a4cf5cdedba3542d0c86d99e9922c7bc6147852ed"
+      },
+      "path": "validation/native-interned.log.gz",
+      "sha256": "f27f62abf7515f673d2e75c12ba408c03154d2bce3ee7f642620b64bfa28c847"
+    },
+    {
+      "bytes": 11892,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 66869,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-second.log",
+        "sha256": "3fb312435eed0ac7b68339f9431ff01bc2899e2db5318586e32f987f28d431a7"
+      },
+      "path": "validation/native-second.log.gz",
+      "sha256": "ad88bc388268c83788e84b39c7cfa6ebdf98548a949e7c727501818c46a03bbb"
+    },
+    {
+      "bytes": 3549,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 17249,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-vendor-direct.log",
+        "sha256": "2dd33bd10580bc09d98922c28597b34041fd8992005a58d714be5d89d6b60648"
+      },
+      "path": "validation/native-vendor-direct.log.gz",
+      "sha256": "a97f7d100d48e97761a0402fb343e2a3b810601f44671fd17396d0bbc86b9b44"
+    },
+    {
+      "bytes": 2731,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 14334,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-vendor-intern.log",
+        "sha256": "95059c81647df6544aaf23d24601c5294773556fba548c00d03921b0d84e46a3"
+      },
+      "path": "validation/native-vendor-intern.log.gz",
+      "sha256": "1620e33f3773481ececbc6fc1f426554e59120da480b601b9bb3218ad11e5cca"
+    },
+    {
+      "bytes": 113,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 113,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/integration/crypto/tmp/radix-r2/native-vendor-lazy.log",
+        "sha256": "51abd2c5efffa6a6fb3c66914dac67f23a50b3ace277e4ee2d6e308bf3e22e24"
+      },
+      "path": "validation/native-vendor-lazy.log.gz",
+      "sha256": "5a32f3b7b4802a3439a0bcd541f4f950dbc52c4bd5386a98d5220b29f7d1c869"
+    },
+    {
+      "bytes": 8934,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 34037,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/native-vendor-selected.Cargo.lock",
+        "sha256": "b718a65a4c3a87885012372481e0a804f813981e1d7b4765582cacbc47228c96"
+      },
+      "path": "validation/native-vendor-selected.Cargo.lock.gz",
+      "sha256": "8979e84634c1c81dcf3284b389868ec0daebb37bb2424ed202d392b4ab552123"
+    },
+    {
+      "bytes": 2145,
+      "encoding": "generated",
+      "path": "validation/runtime-source-equivalence.json",
+      "sha256": "8a8524ef46b7f4c350b12e2006928ea1084d5f039e94f3ed165cf26ca5a09e1e"
+    },
+    {
+      "bytes": 2424,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 13528,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/vendor-selected-intern.log",
+        "sha256": "3102c243c35b334d54242b4bb74e2ed3132f0fc476685910a2f9f3a31155a576"
+      },
+      "path": "validation/vendor-selected-intern.log.gz",
+      "sha256": "ee9bf6b0fba520ae7079567f5b6d336ae8ccd95944feffd0800247fb78aa0f98"
+    },
+    {
+      "bytes": 2655,
+      "encoding": "gzip",
+      "origin": {
+        "bytes": 13980,
+        "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/vendor-selected-lazy.log",
+        "sha256": "49bf0405a9365b07771a64b075c2a861a28456191a07938f50c3c4c8ac4c8809"
+      },
+      "path": "validation/vendor-selected-lazy.log.gz",
+      "sha256": "ccd42113180cb39b35f8f2b3f8253295177560e34bf95a38a57af7afd738ef72"
+    },
+    {
+      "bytes": 3026,
+      "encoding": "generated",
+      "path": "verify.py",
+      "sha256": "516d7b4d1963f360257a917db2a625f8915010180be9957077c074c020dbe13e"
+    }
+  ],
+  "format": "schnorr-radix-r2-evidence-v1",
+  "restoredRuntimeSource": "a040b807d551eecf3b46e7802e78b6bd3cdb4bd0",
+  "scope": "Complete selected results and compact historical/screen summaries; no binaries/catalog/raw profile captures.",
+  "selectedPrefix": "final"
+}

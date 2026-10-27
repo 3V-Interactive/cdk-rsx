@@ -1,10 +1,11 @@
-# Per-call repeated-public-key folding candidate
+# Per-call repeated-public-key folding
 
-This unmeasured candidate adds `radix_certificate::prove_grouped` and
-`verify_grouped` as explicit controls. Existing `prove`, `verify`, the exact
-independent filter, wire format and transcript domains remain unchanged. No
-previous-call state or trusted query result is consumed. Root owns native and
-IC qualification; no performance result is claimed here.
+`radix_certificate::prove_grouped` and `verify_grouped` are explicit
+experimental execution choices. Existing `prove`, `verify`, the exact independent
+filter acceptance policy, proof format and transcript domains remain unchanged.
+No previous-call state or trusted query result is consumed. The
+[qualification report](../../research/benchmarks/2026-10-26-schnorr-radix-r2.md)
+records complete-call costs and the optional checkpoint reconstruction.
 
 Every original row is freshly validated before looking for equal keys. Grouping
 compares complete canonical public-X bytes after a bounded public hash probe;
@@ -44,10 +45,9 @@ The public producer policy folds only when `(N+unique_keys+1)*ceil((B+2)/W)` is
 strictly smaller than `(2*N+1)*ceil((b+2)/W)`. In particular, at b16,W6 the
 91-unique-key workload retains the original producer schedule, while ten groups
 of ten use folding. This is a conservative work estimate, not measured cost.
-Root should measure query and update separately at the
-same proof schema and per-call validation coverage. Promotion requires matched
-complete-call evidence, including any indexing and stack/page overhead on the
-all-distinct control.
+The qualification measures query and update separately with the same proof
+schema and per-call validation coverage, including indexing and stack/page
+overhead on the all-distinct control.
 
 Native tests cover ten same-key signatures, ten plus ninety distinct signatures,
 ten groups of ten, all-distinct control, noncontiguous/reordered groups, all six

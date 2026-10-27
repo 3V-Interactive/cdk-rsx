@@ -1,0 +1,19 @@
+Try an eleven-multiply public SIMD Jacobian addition
+
+The selected radix update's profile contains about 626 general vector
+additions in the running/sums bucket reduction. Replace the public-only
+12M+4S addition with the equivalent 11M+5S doubled-H/doubled-r formula.
+Compute output Z as ((Z1+Z2)^2-Z1^2-Z2^2)*H. Weakly reduce temporary Y
+magnitude four to one, preserving the existing X6/Y3/Z2 result contract.
+
+Retain explicit identity, equal and opposite handling. Every multiply and
+square input remains at magnitude eight or less, and all secret point and
+field kernels stay unchanged. This arithmetic candidate is separate from
+the preceding fused double/triple helper and can be measured independently.
+
+Add a vendor-private test at both operands' maximal lazy bounds across
+all 16x16 identity masks, including equal, opposite, endomorphism horizontal
+chords and double inputs, compared with ordinary ProjectivePoint arithmetic.
+Existing long-chain wrapper tests exercise the revised formula as well.
+Formatting and git diff --check passed; builds and IC measurement are
+root-owned. A lower source multiplication count is not a measured IC win.
