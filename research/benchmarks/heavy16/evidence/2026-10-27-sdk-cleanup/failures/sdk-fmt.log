@@ -1,0 +1,47 @@
+Diff in /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/transient.rs:3:
+ pub use cdk_rsx_executor::lifecycle::{HotRoot, RootKey};
+ pub use cdk_rsx_executor::lifecycle::{Reclaimable, ReclaimableKey};
+ #[cfg(target_family = "wasm")]
+-use cdk_rsx_platform::profile::{BOOTSTRAP_BASE, ROOT_CLEAN_MARKER_MAGIC, ROOT_CLEAN_MARKER_OFFSET};
++use cdk_rsx_platform::profile::{
++    BOOTSTRAP_BASE, ROOT_CLEAN_MARKER_MAGIC, ROOT_CLEAN_MARKER_OFFSET,
++};
+ thread_local! {
+     // A nonowning old-code inventory, never persisted in a retained contract.
+     static INVENTORY: std::cell::Cell<Option<&'static [TransientRoot]>> = const { std::cell::Cell::new(None) };
+Diff in /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs:18:
+ pub use arena::{Arena, Block, Storage};
+ pub use cdk_rsx_engine_hylix_derive::{Codec, HylixValue};
+ pub use cdk_rsx_platform::memory::{MemoryError as Error, MemoryResult as Result};
+-pub use working_set::{WorkingSetConfig, WorkingSetStats};
+ pub use codec::{
+     Buffer, Codec, Field, FieldwiseValue, HylixValue, decode, encode, read_value, with_encoded,
+     write_value,
+Diff in /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs:28:
+ pub use context::{
+     ContextLoan, check_no_loans, context_id, using, using_read, with_storage, with_storage_read,
+ };
++pub use working_set::{WorkingSetConfig, WorkingSetStats};
+ 
+Diff in /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs:1:
+-use core::{
+-    alloc::Layout,
+-    any::TypeId,
+-    ops::Range,
+-    ptr::NonNull,
+-};
++use core::{alloc::Layout, any::TypeId, ops::Range, ptr::NonNull};
+ use std::alloc::{AllocError, Allocator, AllocatorClone, StaticAllocator};
+ 
+ // This is the same pinned allocation algorithm used by the platform. Its
+Diff in /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/lib.rs:759:
+             align: 3,
+             memory_index: 0,
+         }))
+-        .instruction(&enc::Instruction::I64Const(profile::ROOT_CLEAN_MARKER_MAGIC as i64))
++        .instruction(&enc::Instruction::I64Const(
++            profile::ROOT_CLEAN_MARKER_MAGIC as i64,
++        ))
+         .instruction(&enc::Instruction::I64Ne)
+         .instruction(&enc::Instruction::If(enc::BlockType::Empty))
+         .instruction(&enc::Instruction::Unreachable)

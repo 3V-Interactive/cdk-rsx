@@ -65,8 +65,9 @@ node bench/nyxus-graph/run.mjs --artifact /absolute/primary \
   --out /absolute/new/results --samples 8 --vertices 10000
 ```
 
-The runner owns a new auto-port PocketIC server and no viewer, pinned to SHA256
-`360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67`.
+The runner owns a new auto-port PocketIC server and no viewer. The
+[measurement helper](../minima-graph/measurement.mjs) pins the binary and records
+its exact identity with each run.
 It warms each lane once before consecutive measured calls and preserves raw
 execution traces, exact complete instructions, heap access/dirty regions, body
 Counter0, cycle debits, source receipts and memory snapshots separately. No no-op

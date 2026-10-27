@@ -1,0 +1,28 @@
+{
+  "independent_digest_hex": "6594247bf1d638fb9c372f1515d5d28ec9006fd82e11efec43d999e226e44abc",
+  "archive": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph/nyxus-graph-canister.source-archive.json.gz",
+  "files": {
+    "implementation/Cargo.toml": {
+      "bytes": 217,
+      "sha256": "883dd5cc9a885c00fe0caf9388d64eba0afe25a6b0712c81d2e8816fcae69f2a"
+    },
+    "implementation/src/lib.rs": {
+      "bytes": 6873,
+      "sha256": "6523f5e55e146db37ed7b912a02fbe1c47f6da27deb1f2562d7aba170c759c09"
+    },
+    "package/Cargo.toml": {
+      "bytes": 414,
+      "sha256": "b783e6a258e36a14ed9baba0c28d8b48e124a0046b9bafc4536b18b8702fa070"
+    },
+    "package/src/adjacency.rs": {
+      "bytes": 16426,
+      "sha256": "82b253e5667fd54649ae8e36cf358f0a023ab4cac9a797c6e3b2db6d91e250a0"
+    },
+    "package/src/lib.rs": {
+      "bytes": 11305,
+      "sha256": "2396a267ee79f84f60d1a66ddb6ac6b72ff81d69b7f6e959bb30a8720d6fed00"
+    }
+  },
+  "guest_checked": false,
+  "scope": "Complete recursive package src/**/*.rs, package manifest, and policy macro manifest/source; length-framed independent SHA256. Actual guest bytes checked separately by runner."
+}

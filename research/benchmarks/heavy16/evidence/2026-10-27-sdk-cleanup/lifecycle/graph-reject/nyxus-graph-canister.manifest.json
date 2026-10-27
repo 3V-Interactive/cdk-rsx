@@ -1,0 +1,2071 @@
+{
+  "format": "cdk-rsx-typed-root-artifacts-v1",
+  "implementation": "cdk-rsx",
+  "package": "nyxus-graph-canister",
+  "commit": "21d4c05815378e47b70d3fd9c4c1b32c6f680e10",
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "wasmSha256": "ce5113527edd923c68812bbc7cde2d4d5ebcf31b4a675af311dfc43e8236576b",
+  "features": [
+    "reject-contract"
+  ],
+  "sourceUnchangedDuringBuild": true,
+  "buildSeconds": 6.362620922969654,
+  "canonicalBuild": {
+    "manifest_path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/Cargo.toml",
+    "package": "nyxus-graph-canister",
+    "library": "nyxus_graph_canister",
+    "features": [
+      "reject-contract"
+    ],
+    "feature_options": [
+      "--features",
+      "reject-contract"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1081344",
+      "-Clink-arg=--global-base=1085440",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "compiler_path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/nyxus_graph_canister.wasm",
+    "raw_wasm_sha256": "a913740d82aae887d10c3d22f97a443700c5c55fc7075c47f04bd650f41c1473",
+    "wasm_tool_sha256": "423b312486df04cde8db1f306bf8ce5ed3da77101bd68382c0f6b63ef5f1d68d",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "wire_source": "root::wire_interface() from the application's native rlib",
+    "cargo_fingerprint": "content",
+    "runtime": "typed-root",
+    "source_unchanged_during_build": true,
+    "source_files": 386,
+    "build_seconds": 6.362620922969654,
+    "debug_artifacts": false,
+    "generated_directories": []
+  },
+  "sources": [
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/Cargo.lock",
+      "bytes": 13429,
+      "sha256": "3f4f327ee1911734e6377b4158e414383b83edc64fb0e39ef82a0020244b5c49"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/Cargo.toml",
+      "bytes": 587,
+      "sha256": "209775f8bbbb38d2838ffc72e6c5711f55cd930cf239a5e51f12a94e866e2a0a"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/README.md",
+      "bytes": 5144,
+      "sha256": "8b7a7240b66992b960178f9d9f5c5638a81dce932e4df0736abacf2506326239"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/artifacts.mjs",
+      "bytes": 7421,
+      "sha256": "d928ad37896eb2979a845e36e29eff579a7ba6661848a64164392c020cc2d1ba"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/audit-policy.py",
+      "bytes": 3316,
+      "sha256": "2050b3bf6eba3412e44dff28ee340a8bd1e7152ae01f65e4d5a6c4c0276b88b9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/oracles.mjs",
+      "bytes": 6291,
+      "sha256": "66ed0b1ca40272535a5d374a316f1fcd13c80202542ce4dd35b2dcca3ea055b9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/oracles.test.mjs",
+      "bytes": 959,
+      "sha256": "28b57186f447e121b8fd5b58bdd4233be84e3f6089097992bb7a420a7a2ffca5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/run.mjs",
+      "bytes": 9528,
+      "sha256": "e68264b8e9b077f12c4b2d3f3168edfeb309530402c0f6fbf94a0f368a6a4134"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/api.rs",
+      "bytes": 1204,
+      "sha256": "329d253e88a7f4ad66992759c1da44be31af29b58d076334fd705990ef0b78f2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/diagnostics/tests.rs",
+      "bytes": 9153,
+      "sha256": "37489c7cf86afd90ec7e024ae12cbcc4388d89b79e46c7d6b06b6d27ee5ca7f8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/diagnostics.rs",
+      "bytes": 8015,
+      "sha256": "73a4415b3345b76086835da8b1ea50b4055f0d262dec5a99707068050a825878"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/lab/memory/mod.rs",
+      "bytes": 325,
+      "sha256": "599c8075404e08f769f3162649abe0eb643bb9091767171abaa4f9c472ce1916"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/lab/memory/v1.rs",
+      "bytes": 467,
+      "sha256": "00848c81a645460bb1d8e3fe115e0e48fdbc98a5e9f78b4071a808fb10a2c4ff"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/lab/mod.rs",
+      "bytes": 8116,
+      "sha256": "65f0a6987ed6393f25e7f1d9ce991d730d445648b8eecf1a77347dc6cec6bac5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/lib.rs",
+      "bytes": 1601,
+      "sha256": "aa182c9b246a747fb5d4a79b2051263aa4b652e2a0933929883a26410cddf51e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/root/memory/mod.rs",
+      "bytes": 35,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/root/memory/v1.rs",
+      "bytes": 243,
+      "sha256": "7a7e16835e1d4bf99f4907e1f4b6a4864cfddc54507e999429108a2976756b94"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/src/root/mod.rs",
+      "bytes": 2487,
+      "sha256": "61917800b12ab455af396a51323393353d6295a9305edaf745d46ac905454819"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/.cargo/config.toml",
+      "bytes": 1284,
+      "sha256": "0cca37b028cf4cc8f464f99126ae44e89013d58d93e7767fe664fbbe2674a7c0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/Cargo.lock",
+      "bytes": 30001,
+      "sha256": "bb3b563c37a40700d120b523e2942718cbbe6ce9765d42d053a9f0560364483c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/Cargo.toml",
+      "bytes": 1193,
+      "sha256": "8d1f2004f4e610b5ae5f8232a7970432724201a68ee190753986f0d81ad0dadb"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/Cargo.toml",
+      "bytes": 1040,
+      "sha256": "be4665c3acc9c59cf2eec360450fbcd79972392c774a750ed139235b0338b27c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/README.md",
+      "bytes": 1526,
+      "sha256": "dbea43cc004b96567fcdb8da012ee085d83b6fd30c9528533e6d07595aa18545"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/UPSTREAM.json",
+      "bytes": 1391,
+      "sha256": "c30f3c5d8c8972c0c495b437e258b3c2e457ecdaf09b91c32f05b0d453599541"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/UPSTREAM.md",
+      "bytes": 2858,
+      "sha256": "2df4c34caeedb4d7564eca8251c7966b7a56955cb530009206f070162438a0d0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/api.rs",
+      "bytes": 25690,
+      "sha256": "3ae3bd641bd64e98203d753f66055e9b86e853dd7a84299b87fa802209ffbf77"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/call.rs",
+      "bytes": 46258,
+      "sha256": "2f293c07cdf977e08f5cc177fde3877d90fb6277996edfa4da8092d155c827c5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/futures/internals.rs",
+      "bytes": 1084,
+      "sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/futures.rs",
+      "bytes": 7018,
+      "sha256": "499c7e7426ffb060efbe9b38087d94c035371099d0640409e7ee114de511516c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/guards.rs",
+      "bytes": 414,
+      "sha256": "318e82c94ad14adcfdcb4b9016b58f08765f804d41d7f9e2d9cb8564e21a0e3c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/interface.rs",
+      "bytes": 9988,
+      "sha256": "b3084d56a4f16e1075c96f95351747aeaa5f85c95ae08c1e83ad878e8cda457f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/lib.rs",
+      "bytes": 4514,
+      "sha256": "4e1dcdc81553043f0d62dd7ec5d6f7cd0d0694ecce197b900d92975084dde2aa"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/memory.rs",
+      "bytes": 3431,
+      "sha256": "6e5f1ea1a58a5104e069ff54eb9a82b2521486b675944abf25ae42eb783e525e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/transient.rs",
+      "bytes": 5398,
+      "sha256": "42442ee2506e535be99497e4ee3f35c43028b6d0dcf359030730a474a72afd89"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/wasm.rs",
+      "bytes": 1422,
+      "sha256": "15d3684828c043b8cedec0faeca34077288cf3b34a5cf3875133faee99ba87a2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx/src/wire.rs",
+      "bytes": 2696,
+      "sha256": "9e1fbb40ed2f45568a21edad1a296edbb566ea4f1c2303f431cd9cc90d216962"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/Cargo.toml",
+      "bytes": 2803,
+      "sha256": "b4b2bfa6b2b0d748e6575c7f253e906489f8de3351d04d54e4f53bd8db932c99"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/LICENSE",
+      "bytes": 11347,
+      "sha256": "3ec7531366b7e2440aa35dd675edc479f7690099821ce68b64c5548ba4849daa"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/README.md",
+      "bytes": 1147,
+      "sha256": "489934da5dad54257f626ecace2022d7c7c60c22773b360940467ba55d8db211"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/UPSTREAM.json",
+      "bytes": 3958,
+      "sha256": "5f880936c0234345812de78310ac14342e131baf7dd9f5521d683b81c1faf038"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/UPSTREAM.md",
+      "bytes": 1770,
+      "sha256": "2c6cbdbb0acedd046dccf277fbd1dc6ef707a351adaaad6dfee703b9f72c9035"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/binary_parser.rs",
+      "bytes": 14162,
+      "sha256": "ead03b49577bde71fbbb81cb5a3175b4b5a0709376a587289b21f604de4871ec"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/de.rs",
+      "bytes": 82928,
+      "sha256": "2abf86021c23db7d5c134ea79823acd2846a3ef34dc3283fcd4d0483b781c883"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/error.rs",
+      "bytes": 4775,
+      "sha256": "6d68622a07f0e0914dcb5c8b4289ce9240b69cb68422e69ce93142b0664a5bc0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/lib.rs",
+      "bytes": 12480,
+      "sha256": "024b18152e17a685c4dfba91050b2d54edc735cc445a40e9726a3479297ef733"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/lifecycle.rs",
+      "bytes": 1866,
+      "sha256": "a08f5a31b76ff6aaf4ef1aaed227e35374974bb640e9889fb8c2e2d622dae3a5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/pretty/candid.rs",
+      "bytes": 20909,
+      "sha256": "2b46a9e7b15cdaa56c792681dd0c361f07ae68f135c40b3b9950c9947c426cfc"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/pretty/mod.rs",
+      "bytes": 77,
+      "sha256": "fc55e8e096c95f49bf331d6f9c2d96f11067a81127470a8c76fd79aef4a07c04"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/pretty/utils.rs",
+      "bytes": 4288,
+      "sha256": "7b7e408599df837425e10b55055b7fbdf9314fb2f1c7b9e80c1be148631fe1ad"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/ser.rs",
+      "bytes": 19674,
+      "sha256": "db6a3d1e2d96fe4980fb66f33b872c2fcb8dac325d854edd6cfc4c2d8518a1e4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/arc.rs",
+      "bytes": 756,
+      "sha256": "7ed1f548155c79654f00e1e3f7efbb7e86817c9c5e8ded366671330d6a655075"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/bounded_vec.rs",
+      "bytes": 16147,
+      "sha256": "cd88fbc7aefcc73d55bd94f172cda4c13b373f41cdc5bc1d8828f544bd627792"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/impls.rs",
+      "bytes": 16314,
+      "sha256": "a78bede56cfd232e51b8a55a71ae5d783e1d032dd5c5ac7c03cbb3ff1e2a30f8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/internal.rs",
+      "bytes": 29743,
+      "sha256": "425e1ceecb07694d7e19d1d3aa38599985b0a19972252a14daa835fa223dbbd5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/leb128.rs",
+      "bytes": 3897,
+      "sha256": "8320065572a19582cf297edd0bc732bca390be6af5e887a230ae8bd69f576f66"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/mod.rs",
+      "bytes": 4251,
+      "sha256": "db7f38cb422c134e35fe48c772ddb2b66a7f2c726b1fb65496b57b9aaf060edb"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/number.rs",
+      "bytes": 20687,
+      "sha256": "bef3c79d1150ee5bb18748d1064a697ba725da6a0048b1058603fdeca697a2de"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/principal.rs",
+      "bytes": 377,
+      "sha256": "34ee786d9484169b9750de3737731717ce90ebc79c3071cae5f8d078285527db"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/rc.rs",
+      "bytes": 742,
+      "sha256": "8d0b04babb4ed3c981ae4b1e3780b0a02a413f68ee62000219944b1b0fab4b1c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/reference.rs",
+      "bytes": 5725,
+      "sha256": "972daa9780a6533dc7cdf36b97f30ae76930f12c5438a928572870e8581f3eac"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/reserved.rs",
+      "bytes": 2537,
+      "sha256": "149d9143c22afd5a5bef1d44be2b63f9561ce623ea502e0cb93e40bc46bbea97"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/result.rs",
+      "bytes": 1664,
+      "sha256": "b12ec280264936ff9833496227598203a4c00ce70159b98362f4d81a0c69c1d9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/static_type.rs",
+      "bytes": 1891,
+      "sha256": "65cb0ad0e6966411a84a207cabe92da0b21b9ed0abcd26db82ccfe162542e7b3"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/subtype.rs",
+      "bytes": 31719,
+      "sha256": "53746155beaeafc93077649b0591598fa53a8ede9c5f942fec8ba65ca215d394"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/type_env.rs",
+      "bytes": 6365,
+      "sha256": "f28f73a2a2160d271cb031f752d85c582bf655e355bef295472652bed2bcb570"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/types/value.rs",
+      "bytes": 24994,
+      "sha256": "34f1d62838044b83de54271a029c418752f20dcbeff41915ccd9c311c6495e41"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/src/utils.rs",
+      "bytes": 21964,
+      "sha256": "a565bf42ec73d6496ed4259570ab0d10f8a8a8e90ba64d14917c1d74710ddb57"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/tests/conformance.rs",
+      "bytes": 7949,
+      "sha256": "5258aeeaa3fc624e51742456dbd024568069c420602dc9b9186555e0b263be07"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid/tests/lifecycle.rs",
+      "bytes": 4950,
+      "sha256": "3574387abf356abaf5be54041e8072eddf2f69935a19a129ff82930653fce608"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/Cargo.toml",
+      "bytes": 1251,
+      "sha256": "19063cf1b4403a42bec253e287858bb74e58b7ce487f22752ad0269e6668e753"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/LICENSE",
+      "bytes": 11347,
+      "sha256": "3ec7531366b7e2440aa35dd675edc479f7690099821ce68b64c5548ba4849daa"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/README.md",
+      "bytes": 509,
+      "sha256": "3ed979f9d31dedbbdefe97a5c3a2495c14b72425ed746d764d1ce64f573e66ca"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/UPSTREAM.json",
+      "bytes": 1295,
+      "sha256": "28ae63875f9d991d007b9a431003009f1ff4dc3f0b98c86df076092a1243a76f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/UPSTREAM.md",
+      "bytes": 1341,
+      "sha256": "ed6721c881765665a3bde5b2e103419d15864309f84ca59c2ceb78dbceaa8272"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/src/derive.rs",
+      "bytes": 17914,
+      "sha256": "8bc838e21e1c1580f8bfa9460111a11d8be471422e21ac6ff95c24f7764b2ef8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/src/docs.rs",
+      "bytes": 743,
+      "sha256": "9460958f6339f9e11cb7f2011083ccf3c34c866a82ce2a7a2f6596ce6af35160"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/src/func.rs",
+      "bytes": 8716,
+      "sha256": "bfac10d1f96999aca52ce5a3da9c1947305f31c1bec293b5b6446b1864cc16cd"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-candid-derive/src/lib.rs",
+      "bytes": 2624,
+      "sha256": "cbbb8ae501801cbade4ea6f39a68218683d8fc3dfe798de2f01885dfbfc041b0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/Cargo.toml",
+      "bytes": 618,
+      "sha256": "3e27d1584820082a13afc26987fb5058fa96e6c0c5dad5a99ce05f0830059634"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/README.md",
+      "bytes": 4886,
+      "sha256": "ba1c03f4a05a714d6df7209033d5be11ae07be3dce5d45dd74604f0326c50d58"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/build.rs",
+      "bytes": 1497,
+      "sha256": "726696c3b8e7655127dffc140facb0f098884cc23b3155969c0b9bf52186a015"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map.rs",
+      "bytes": 45209,
+      "sha256": "eab1d558ea9797a9481e2ea0b3c4603267d24f63c7bcd5134560a46751437cf6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_build.rs",
+      "bytes": 7136,
+      "sha256": "a3cab6b8dbc80581a178b05c2b583cef3e9374765490a1bc9de8344c73b81783"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs",
+      "bytes": 40437,
+      "sha256": "8821e61a7aa1c76ae8c1b119e5d52c6942fc5e1bf67959d358d28e6a80fa3bc3"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/mod.rs",
+      "bytes": 4747,
+      "sha256": "b4bc40627dfd8635d16cc5b345f8831719425ebef4cad65a1f2dc92eef531e80"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/ownership.rs",
+      "bytes": 17710,
+      "sha256": "46d881e401b1b79b21a5560a79d368e6ce09905483833c7151ea3445f09bdd14"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/sequence.rs",
+      "bytes": 22214,
+      "sha256": "17b02de141e011a0eee3441e3e2f17768348ab52df67b474ea84973840b07737"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/shared.rs",
+      "bytes": 25312,
+      "sha256": "e63e982406ad609dbe310294aea51012b0b7e90790bcd9aeb5499534ae8fb05b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/shared_cell.rs",
+      "bytes": 6389,
+      "sha256": "4337f2b225a22a443304235a679a5d98db6b4a00d97b04f0b8a13594ab0b1678"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/string.rs",
+      "bytes": 2589,
+      "sha256": "538089ab1f7cea9567a20abae86cf7ecaf202cefa8d4baaf8eeefe2426133fc0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/hylix/transform.rs",
+      "bytes": 2040,
+      "sha256": "d9f262d57d89a97a19c7e669847e1e7a12307348f8a44ed5eb5e945b671e50e0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/lib.rs",
+      "bytes": 360,
+      "sha256": "20f80b279bfedf63271b541d63edd63269c4858f505596969bd750fb8fff370b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/collections.rs",
+      "bytes": 14750,
+      "sha256": "b7373d2b30d7b626c787a5b5810e6bf4b27dee4a75ed4b92fc59546839d0d7bc"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/mod.rs",
+      "bytes": 350,
+      "sha256": "51a9e66a95505575c82960aef5cd1cdc36050d7d60f4491e9bf7ad3d7f9ad32f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs",
+      "bytes": 11508,
+      "sha256": "35baf76deffee8fc618fb56fecfdc70d9f94fdee21809e31660287c13338b834"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/string.rs",
+      "bytes": 6588,
+      "sha256": "d7b508a899dccc8c2966d71b24c06606732ac895dd86b9ef1314e5c0fb978911"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/collections.rs",
+      "bytes": 5292,
+      "sha256": "58df086cc447502e64e1599e88657b99483712d09740f39fef55e11ac8c18a89"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix.rs",
+      "bytes": 19804,
+      "sha256": "5b74eea70cf154450aaa342b67d72bd4a654811d460f32118dc2aea5379e522f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_map_removal.rs",
+      "bytes": 8950,
+      "sha256": "6d2124981a5b42d63db27b5efe4504ce67622e821456b3c5ad81661b98df0160"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs",
+      "bytes": 11016,
+      "sha256": "09f673203f007970001797ae4bb7f29529d4bf63b7d7e0638a28f82306a7b536"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_ownership.rs",
+      "bytes": 14370,
+      "sha256": "2e5c5972c54a2094e22867c6b7a87e2638c52f3177c37b5db5dd2ff69d50429a"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_sequence.rs",
+      "bytes": 16750,
+      "sha256": "0a755b5f80ef77e7370a53e36673287b93e9b579db9dfa01e0bbb174c1eb3f93"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_shared_cell.rs",
+      "bytes": 13280,
+      "sha256": "bc03f6d72772dd160b7ef7ee20f3c417e192438256af04e1738171cf7a556c60"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/hylix_transform.rs",
+      "bytes": 9959,
+      "sha256": "772d699e56d7689abf7fb6ffaef807cc4a7c5f2a83536574a9a538c911f9d64e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/shared.rs",
+      "bytes": 4322,
+      "sha256": "0b7ff4d0e245720155d4558c0a5d9154b3178956bcbfc2718978203c5e9da94f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections/tests/support_hylix/counting.rs",
+      "bytes": 5838,
+      "sha256": "3c9f06935c2c0b132e62769c86ba450d48b0edc89f7958a5007b9b9b645a54f8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-derive/Cargo.toml",
+      "bytes": 280,
+      "sha256": "35c7ae4732cb2aa638eab214c6bc07e63e4472fcd239d273bc790013f8a69fc2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-derive/README.md",
+      "bytes": 416,
+      "sha256": "781d62507070a2adcba6eca0be97d347ecf8d460ea4b5960e12eb1cac50392e6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-derive/src/lib.rs",
+      "bytes": 8045,
+      "sha256": "f45c453ee79636ed5a97c3b6d7a8d3befab7f513d4a1437a6b0dc8f7a58f4ea7"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/Cargo.toml",
+      "bytes": 479,
+      "sha256": "10a3542dce1860ef40351c1ef257debaaf3818c0515fb6c0e643d7daf3a14b24"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/LICENSE",
+      "bytes": 10758,
+      "sha256": "a111b5902eaeb94cb51b3ead2fef619724817bf55ebe561b3d7caeb1d5305190"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/NOTICE",
+      "bytes": 430,
+      "sha256": "399f5e155253fcb5e777626dc38b2a17586860b0cc02d8e539cbeddf127ad240"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/README.md",
+      "bytes": 20739,
+      "sha256": "d99a9af82a77e9d20518cff461057836334b096512e6d016d1101f89b4d54acd"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/provenance/LICENSE.aeris-reference",
+      "bytes": 1503,
+      "sha256": "1d9147f282e992b0fcb098a3351694acf05887b6680aa41f37e31f3dc97bdf35"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/provenance/LICENSE.breadcrumb-reference",
+      "bytes": 1503,
+      "sha256": "1d9147f282e992b0fcb098a3351694acf05887b6680aa41f37e31f3dc97bdf35"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/provenance/aeris.md",
+      "bytes": 3522,
+      "sha256": "da7b0000a7f9800e56b0aae88214dc7004a899902fcaaab866855fee87088afd"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/provenance/breadcrumb.md",
+      "bytes": 2593,
+      "sha256": "194e0db7463455e6fe170ef18eaeb85cdb8290f7a181bbe8e03a0fee5b096890"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/provenance/ddsketch.md",
+      "bytes": 2286,
+      "sha256": "da63b64427ef15aec8b292e6d8d19b4c65921375302d7d64e9a1f723c0430ccf"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/provenance/memento.md",
+      "bytes": 2448,
+      "sha256": "b562e67c6b649827c49aa1cb467743886d0634c3ee8d6752aa08f078ec352270"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/aeris.rs",
+      "bytes": 44074,
+      "sha256": "a7c97c70fef527a8472f911d0a99f1829f1903c175be5dd65b30371275edf1b9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/aeris_tests.rs",
+      "bytes": 33534,
+      "sha256": "cfe1a569affb4a8b6a20b227c1e06fb2ad8bfe769069932f8371aa318500463b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs",
+      "bytes": 35537,
+      "sha256": "b4fb6c404276d765e845fcd8a4ee773c66c3d02ab76335d8b113ba813a6c5f41"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs",
+      "bytes": 34455,
+      "sha256": "4ac9dd3ed150205417d90ea8b4d04642c356fbd3bedde7d4b585043cee0299e5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs",
+      "bytes": 16421,
+      "sha256": "42a8e999681a01f7e48afd2490361e659e96a73252f43c2c018ded8df3bd3679"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bitmap_set_tests.rs",
+      "bytes": 27825,
+      "sha256": "b7f283ad69658031216a9af9ec6999484d09420444fe9adece7814bb8a8317d5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bloom_filter.rs",
+      "bytes": 14915,
+      "sha256": "13975f25e0b0282acca7f4a844fc71ca02ca84b07ef923a62b64fd203c3930ad"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/bloom_filter_tests.rs",
+      "bytes": 21466,
+      "sha256": "319cc893eab9521b07a582d653af5a5c68850cf394f5677f5e9a9e43339b8948"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/breadcrumb.rs",
+      "bytes": 24160,
+      "sha256": "3c8dac4de6557c00fd135d10d0d4ba94d7657e5cee1cc05669c476ba96a1c91e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/breadcrumb_tests.rs",
+      "bytes": 11610,
+      "sha256": "51022182c6a24303977c8262a3f97461eff72c506856f1f34de25e46c38c96e3"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+      "bytes": 33971,
+      "sha256": "26d9a4c404ae700709af12f3958f9571539bc56279a39701b675d841fa473079"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs",
+      "bytes": 49871,
+      "sha256": "92e6f46990cb20596483fe9f62c025179ff8f9be656c0efe70d22a49f5984cf0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs",
+      "bytes": 33471,
+      "sha256": "1dc3257b9f5694b774aa09386978f6c15f3ba4657ee27a21a8afa8e805d0ff36"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/counting_bloom_tests.rs",
+      "bytes": 42402,
+      "sha256": "fd1aec8cdf06663d639cd65254da176c5952c5a022d9992f58df45848a23df7d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs",
+      "bytes": 18582,
+      "sha256": "170e56490d88ca3ae94e8e1cf1a0eec30802316dba37c021a4837569b03ce47b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs",
+      "bytes": 39460,
+      "sha256": "48185b9938f0a0f0e6191cfbfe0e16473fea8f5750abc709784845276a19a3a9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ddsketch.rs",
+      "bytes": 18575,
+      "sha256": "6e2ab524f82e8c2593fe350a8015352e55cd884d8242998a0670d6de268e5bbf"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ddsketch_tests.rs",
+      "bytes": 20499,
+      "sha256": "9ce410718c3a0864029af6d74e318232b7cc852ddbfa6cd9d4230b4ebccd7e99"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs",
+      "bytes": 18454,
+      "sha256": "415ddae65ee385715dc6196e06ac201e3c5f70cd3a921ad888fb40c1017241f7"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/exaloglog_provenance.md",
+      "bytes": 3165,
+      "sha256": "e0675c4c0682db3927c662e7d2ddf2fece26b8932896927802ee37ba60f69c0e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/exaloglog_tests.rs",
+      "bytes": 20127,
+      "sha256": "cbd674fbf9c717deba6caafda0d7ace8bc5cd5b80fc05b07093082267f7dfc97"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs",
+      "bytes": 33551,
+      "sha256": "a38d66c36a6607f1e5720f82256aee6b4e7e31f396f856b81a748ce814bfb6c2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs",
+      "bytes": 19740,
+      "sha256": "206e9e8f55b285082393e3331c41552fd14087c362f20e558d039776a31cbce1"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/algorithms.rs",
+      "bytes": 22353,
+      "sha256": "a63c154f1c81d929df0cf1120ce84666d16b1423447e89acae23f7058881f437"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/csr.rs",
+      "bytes": 15413,
+      "sha256": "7da244d57b980972db2d70721992f3aad16366d41440a6c567b7d5144407e1f1"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/delta.rs",
+      "bytes": 42944,
+      "sha256": "dc0d730feaa99cad8150fbde666be0672e09f41b6c494df4508a2ff26372cf42"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/mod.rs",
+      "bytes": 3567,
+      "sha256": "10ec47fee982ff8003a12e8a350b787c34b86079d6926f0c2baf3b8c0b8c23b6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pages.rs",
+      "bytes": 61405,
+      "sha256": "5c58972826f45b3db919b6629ad3052a44db027369d995b522d721a553e96532"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pma.rs",
+      "bytes": 43098,
+      "sha256": "fc648439bf2ba04cff8412a4cb280411d17f17ecd454e752afc58dbd34c72b50"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs",
+      "bytes": 27044,
+      "sha256": "fa6d82d0e156aef3d5cdf6fd399909118c3864acfecdbfe9e6551cc9864d95fb"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_provenance.md",
+      "bytes": 6451,
+      "sha256": "895268777de585a8865d0b0c679c25c86e9d8e2a8553df7e727029475da4856a"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs",
+      "bytes": 20459,
+      "sha256": "c48a8ce8ba53a6e62d1e5b07634d1ca9bc3de77c237e57e2658aef9c48a99a90"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hash.rs",
+      "bytes": 6156,
+      "sha256": "8baee4fb58a63a5a4c555794e911414ccb30ca7bbc8cf48975bf7629704f75b8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs",
+      "bytes": 6967,
+      "sha256": "9f32d95f9d8a1f6ad69e53934430e575c79c49181d9f615ae6e5045e85e3d313"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+      "bytes": 21202,
+      "sha256": "bf67c7f6554cdf9f8f9790da71673fd1c2cd1d9e82a32dbec47c30802102d964"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/hll_tests.rs",
+      "bytes": 38221,
+      "sha256": "35f216180195632badf6c8a45daee0882b9091615090de899446e078255a37e7"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/indexed.rs",
+      "bytes": 16177,
+      "sha256": "63f2efeaaa9113ce901f34a80792892fc7108d4bfe30c3870c7e4627c6870768"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/lib.rs",
+      "bytes": 2874,
+      "sha256": "6f4a54811853fc1eacfa433e6be59699eb6aaac17f150fc3217f220e5170768d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/memento.rs",
+      "bytes": 52464,
+      "sha256": "4342a84cfc6410976485466f96648d5309875f0fbd55f58d189955eef6e8ae54"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/memento_tests.rs",
+      "bytes": 32459,
+      "sha256": "c4c49d173582b349ceec3a8ec914c111bd544541cde989270bd095924bfecf21"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+      "bytes": 20232,
+      "sha256": "b8ec21f1355055ad3ee8eca145fbbee6baf34b68bfda1f91ac5dba2ec71022cd"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch_provenance.md",
+      "bytes": 3985,
+      "sha256": "976d429f56420883a1fdcc68a47d89fb73d494939daf8754ed1cc958f1898fc5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/omni_sketch_tests.rs",
+      "bytes": 29599,
+      "sha256": "0a53efd113b0a3f8d476ebdaf12ffc317b7bea48b150c3487936027eda52112e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/phobic-NOTICE",
+      "bytes": 1469,
+      "sha256": "6b9f10e200dbd5ef76700d7eba97715825752507a33fffa4d597d59010ed7931"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/phobic.rs",
+      "bytes": 45655,
+      "sha256": "9938cca3e73be04354d10eb4c2441b5b2552d11c8f602377ac45863ad096d3a4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs",
+      "bytes": 22666,
+      "sha256": "d37c7ed9113d96b13a222a802d8bc2558c8f1849c1c3a731b06c592479abcf4b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs",
+      "bytes": 9225,
+      "sha256": "6246431e27ace2a6082e6a2c6da2fbf7d2be514b76abb00c37069fcabaaff6e6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/prefix_sums_tests.rs",
+      "bytes": 12763,
+      "sha256": "4d92d4655728792fd690af8da346a92499cc87cc4ff503cddff01129fe143b1f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs",
+      "bytes": 18341,
+      "sha256": "b33b1d3c6a961a608720c6c9d72e88baff3df509b43c6d99039e327f15773966"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/qsketch_provenance.md",
+      "bytes": 3088,
+      "sha256": "0c577f84e7e44bceb46625c8cdb9ff61b997f5d0fb43a3d76fb93a2bc9fc29f5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs",
+      "bytes": 17269,
+      "sha256": "fdf16407994c520a05c6f8c381da9d0ceb583c9289ead12f0f9428e1e68c5aba"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs",
+      "bytes": 21087,
+      "sha256": "7e71bf680b210d70dca17902c54422a7089a4b37af409c393569a556b9e861b9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt.rs",
+      "bytes": 24164,
+      "sha256": "0dfa162f3b88a0e8cd9c09d1adb23fdb5ab90cecdfe6bf3f18cbcd7cce2007cb"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_provenance.md",
+      "bytes": 5320,
+      "sha256": "c099f98ba4c254cc8f41895b137ff94fdb7d4d91b1c29fa1b3e8c32400312b74"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs",
+      "bytes": 20212,
+      "sha256": "b26ef8ee3a2662b6c5f2b5a27684771f7845cb996316b68844048941bb22a47b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ribbon.rs",
+      "bytes": 16950,
+      "sha256": "c8738d76c3aa0898ef0de525a84eb62300e6060519bfdf51c6e5b84bed6675c1"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs",
+      "bytes": 25638,
+      "sha256": "6180927070b2fcf1ce1deab39721f698bb0255235796b23df3ebbff982d7f730"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+      "bytes": 34832,
+      "sha256": "0a990515965a37c5fcd83bf610f7b98c95cefa91360fd688e9f15edf4b463e16"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_provenance.md",
+      "bytes": 2578,
+      "sha256": "62597f10f76503b452d70447221d1495bfcc8e1cdf255afb3f7771050e87d26c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs",
+      "bytes": 44458,
+      "sha256": "6940dd2369adf03b6e21ef1ecf51c1f154af5b7f68ddf4c90074c1fa9145936a"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs",
+      "bytes": 26569,
+      "sha256": "e9a27fbca2d1c429bdeb45c817b2731cde37bdb7bee9e0130451c1753c529690"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/zor.rs",
+      "bytes": 21729,
+      "sha256": "9704eb884d8f897a09aef683b74089df8282f8f5c76cca958f4aa78173a42826"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs",
+      "bytes": 23203,
+      "sha256": "3470246c8957db5b1e838b43b3f49e6f2a18d2118a11335c2dc593434578a6c2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs",
+      "bytes": 14827,
+      "sha256": "d69c841b64dc2137da0f7de8bb22bb63133451ddd001e934ca50fc1962f41d41"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/frozen_build_prefixes.rs",
+      "bytes": 7226,
+      "sha256": "2b432fb4da4182b7a680f45315a679becd4d329cbf9594ec13e4b977fc112b25"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/frozen_hash_batch.rs",
+      "bytes": 6660,
+      "sha256": "ff57e66d23a88d19a3112f0262d94b21aa5b9bf76d7279eb25c4a1408c2ea539"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs",
+      "bytes": 12201,
+      "sha256": "5a9594d19a1a23df70d3726849086a4c9abd2b2eb221cfd5e4998f93a6f9a865"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_algorithms.rs",
+      "bytes": 38586,
+      "sha256": "7fba782e3d972cbcd1cd310e01504940600327b41edf138838075e409e2e023f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_contract.rs",
+      "bytes": 2185,
+      "sha256": "05f1164744aa8d28ba82d951ee1267f22e5da4cd666fcd7890eee505392241d4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_delta.rs",
+      "bytes": 19480,
+      "sha256": "0bea1470cc72643462c58e82578298e9ca8992f4eb53f37ad25d0e59e994ced7"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_pages.rs",
+      "bytes": 13242,
+      "sha256": "e630b1f59cfa01f2b8b85d91f8ac277f2003590ee094e55a1efbb4bf1ab7f5e4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_physical.rs",
+      "bytes": 725,
+      "sha256": "533f1b251583cff9cc16a17840c1b22d9032243036cea02d644d3c482132b66f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_pma.rs",
+      "bytes": 38033,
+      "sha256": "7bc4e196db66cd843c265cbfa28abb4da61c5f6ffec89d24360020912118096f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_policy.rs",
+      "bytes": 546,
+      "sha256": "e099c413b39714afaebbd35f4549badbe44436f2f5d38742f04c1d387de6219c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/graph_support/mod.rs",
+      "bytes": 22209,
+      "sha256": "37d1663521c09728b943151322f91ef86f881050375fe5b961f15fcdea616df5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/indexed.rs",
+      "bytes": 20388,
+      "sha256": "24c4fc89d78b9fa008b99fea642eae151b261295732c0a00e360e97e3cde3174"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/indexed_faults.rs",
+      "bytes": 7697,
+      "sha256": "f662455232e2123cbac17fd1974aa27059cbc29cf20a344c0ec52aa0d5915114"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/indexed_next.rs",
+      "bytes": 10681,
+      "sha256": "ffda696441e58756d01c46425b2eb504ac1b43890b3a86a19c5e44329eebebeb"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/indexed_support/mod.rs",
+      "bytes": 2896,
+      "sha256": "c719855a6e22b18341e251b4924fd4066c6b8b705051e1a49743801ab6b089da"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/tests/slot_arena.rs",
+      "bytes": 18894,
+      "sha256": "d4b7473c5a91158c12db6b60c1a1feefa1fb462a6ab6077d51febaf6a740529b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256/Cargo.toml",
+      "bytes": 389,
+      "sha256": "80659d45d328ee20b84a82a918f5b1c71bae1fd0faed3d0e8e714e308debc297"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256/LICENSE-APACHE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256/LICENSE-MIT",
+      "bytes": 1078,
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256/NOTICE",
+      "bytes": 1195,
+      "sha256": "d90685883189e4a6599d5ad14b715289399cbe6e66dd428a6305bac515eb0319"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256/UPSTREAM.json",
+      "bytes": 2283,
+      "sha256": "feae4fc6c4576f87a047ce340c9a9f576257520e39ff628c0367930ad411a367"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256/src/lib.rs",
+      "bytes": 8117,
+      "sha256": "9e0bda205dfbcd4140fd4caa3971ea7800f358041a246083637b95ad7346b78c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-const-sha256/tests/sha256.rs",
+      "bytes": 4631,
+      "sha256": "407f4e808bddc4fdf2c468d659720fe0456656ce18574e33375f43d81b49a3a2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/Cargo.toml",
+      "bytes": 384,
+      "sha256": "673bfe4b30709312e15c9850866fcc24c799ced6b39682582fbee2f8d7db2c1e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/README.md",
+      "bytes": 8117,
+      "sha256": "b95a1328452df0f91253661395ad55b05b47a5347648b89d2aecd68851a26751"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/build.rs",
+      "bytes": 1541,
+      "sha256": "2104ed4427ea0585f55bf2dab6d53d72552262679605f235266ffad02ea03da4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs",
+      "bytes": 24508,
+      "sha256": "faa3bcfec2bbd08e254a71d0dafec7509bda4c7474bf442e5ced009f1f6daa22"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/codec.rs",
+      "bytes": 16294,
+      "sha256": "96e7af10f90ebd48a4af6025da0c57794c14976e0a980b1894dccab508e6ec42"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/context/hot.rs",
+      "bytes": 3103,
+      "sha256": "7b899584e7634a95628fd081efa5132d73e7b967942dfbc6d9552f3260868897"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/context.rs",
+      "bytes": 9036,
+      "sha256": "d3abab4b546b5569cd947b680e22855e45440905c96027e3df6727d54232a6b5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs",
+      "bytes": 1225,
+      "sha256": "6b0e9de24157723a9f1c1bf3d7d7db6508329528705d6a32056dae74fa4b837b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/plain.rs",
+      "bytes": 5371,
+      "sha256": "eb415117937889d05a3aa91fae955727e91c2f5011974628e4fa37a2204765da"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs",
+      "bytes": 39049,
+      "sha256": "ef4d384b46c98beb9ad02749d4f426adb8a4b75e499e195d39475abcb71a29e3"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/arena.rs",
+      "bytes": 13609,
+      "sha256": "215f462ece691669df2a44528ecb52211d43df716712c70062f33e8403e1e835"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/arena_prefix.rs",
+      "bytes": 12860,
+      "sha256": "73a0b72db67e9beafa21fac5904235cfdfbf31050f135c07e8c169ddbf4702db"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/codec.rs",
+      "bytes": 4466,
+      "sha256": "33133fccf3e54409c0bf8ea9800ee3a154f60ab53a1b08406011585a63b2152a"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/context.rs",
+      "bytes": 6305,
+      "sha256": "89b4ad1e042925339b846064ba82ec0bb53a1cbffdb8a19cb470502a719ebcb3"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/copy.rs",
+      "bytes": 7427,
+      "sha256": "165f03a8bb083b8efa9fdb282f3673c52a533c87c83f7a20f3198864bf53470c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/derive.rs",
+      "bytes": 5951,
+      "sha256": "31a05f6c49e394faddd9ffe4cb0643d240c55f614a58dcb3eed1200d380fa416"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/tests/working_set.rs",
+      "bytes": 27605,
+      "sha256": "a8f93bb6280bcc71820f393661a2f8699318d1056921761ee495bd2f3507a540"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive/Cargo.toml",
+      "bytes": 281,
+      "sha256": "8a4a8ffe4b130486fbbd0152f09d920637728bb0daa7642e0d163e4c8d218116"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive/src/lib.rs",
+      "bytes": 13630,
+      "sha256": "c531abd142af7f33282897c7b16ba0b0afced6a5ab3459b8416886afa7239b57"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/Cargo.toml",
+      "bytes": 496,
+      "sha256": "032b42216bbe11832f2e829106ec73d0f144df16a99a3e4e6f62252a0efcdfef"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/README.md",
+      "bytes": 7215,
+      "sha256": "04f811c9006692af74b97f7b60667c88921fab1b0222c59fa8fc9f372b82fb16"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/build.rs",
+      "bytes": 1160,
+      "sha256": "beb1298147e3549d00e9eeee2318343e9b49c85ee3ad68bc06d6e40301c22f37"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/fixed.rs",
+      "bytes": 11646,
+      "sha256": "e0572705abaf6789216301f344cd547fab1131ab7a4a8cb575fb09e99ec3dfd5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+      "bytes": 952,
+      "sha256": "7262c950a185fa45dc258fd464243007985ff2138fe1d2f25433bf5ecd595fd6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+      "bytes": 59457,
+      "sha256": "51c78ff54e20bdbf3c7ff3a1d095892e8248507bc44cf4f6b3299626f4188f14"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/src/workspace.rs",
+      "bytes": 1445,
+      "sha256": "72bfaf968af8164a222498c66a72777b2d25ae2560f610970617265305d54a18"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs",
+      "bytes": 13998,
+      "sha256": "867ab6324f18cd84a0c1f983f583abc2d35ee395f6f9387675b9c1c205a167d5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/tests/foundation.rs",
+      "bytes": 12275,
+      "sha256": "ca161703ca49e94ad57b4c888959081d340801b130d218e10fde6d96fc2c1dc1"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-minima/tests/owner_contract.rs",
+      "bytes": 2553,
+      "sha256": "fb8fa8409acd7b39bbba8851f77b2550fe9885f1fe4091d476e4ef9df48c249d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/Cargo.toml",
+      "bytes": 387,
+      "sha256": "56bdc8b296f7e1992e99c0c0149c57e3504a29bca0a612c0b97a60d229bac0c1"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/README.md",
+      "bytes": 2235,
+      "sha256": "dea9f904b0337f71e854b6cf7bba95a3dadec592cbe29df27f3ffe5febea00d2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/build.rs",
+      "bytes": 1767,
+      "sha256": "d7f68e205e8f649b7eb3f3e3652627f274ff84d4da6ffb16275288a82b695055"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/allocator.rs",
+      "bytes": 17066,
+      "sha256": "a20ca4bc19810bffec800b48373376fbf4f3292203a3d9b3a6ffdb085544242f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/data.rs",
+      "bytes": 6213,
+      "sha256": "0f331a82cee461b4158351fc533b9269e13fe90dff47c02d3b25178238e2eb93"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/src/lib.rs",
+      "bytes": 802,
+      "sha256": "48aab572cfb6f7f7d827f51c4ea42bd5bb635e87b02db1efb8254ce7693de733"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/tests/allocator.rs",
+      "bytes": 4082,
+      "sha256": "0dc09b66a36d139420c5e90f7d5b8b4ac94100197aae36d5d006d8af0ffa782f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive/Cargo.toml",
+      "bytes": 268,
+      "sha256": "66868cbc6656ab6dcade0b05ba70794fcdcec78fc2e152e567bb6304df9eb6d0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive/src/lib.rs",
+      "bytes": 2422,
+      "sha256": "787ed62ce3a1cd13c0af79071dcecce1816d4296d55e589968cdf67009238fe2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/Cargo.toml",
+      "bytes": 493,
+      "sha256": "88829932a6ea7e6d3c3908d11733da08e196a1dc90d88cae09ef71d2afb8cab1"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/README.md",
+      "bytes": 170,
+      "sha256": "3699495609a23783a00253d10b2a8d42e876f1314c0231c08b6d74af6ed74b4c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/build.rs",
+      "bytes": 69,
+      "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/hot_control.rs",
+      "bytes": 6046,
+      "sha256": "80e18d9a14eed2fce4ab70ac56faaf55a5e1befa1307534fc26d97d552e824d9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/lib.rs",
+      "bytes": 7023,
+      "sha256": "ebda808b0cfe3c33361826d6b731811755e736fc842e99763d016380d3e1db0f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+      "bytes": 9218,
+      "sha256": "2420c85edc88a871df9ce8fc7d0ba2e8d12eb719518ea41e040e14dec9048bec"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+      "bytes": 25345,
+      "sha256": "8fff2f45c6eeb5b7d80ec552410ee11e1d624a42d3616dbb9fe7f6f3c5256dda"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/method_registry.rs",
+      "bytes": 6515,
+      "sha256": "50e2d86609f9ada3b1b18da5f507db60204bcaab72ab1031fdec9aafb817dad6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/root_control.rs",
+      "bytes": 13751,
+      "sha256": "409fd74f44b77efdf63e61358ebb03db62dd105c38d443998e72c546ed742d5b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/Cargo.toml",
+      "bytes": 414,
+      "sha256": "b783e6a258e36a14ed9baba0c28d8b48e124a0046b9bafc4536b18b8702fa070"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/README.md",
+      "bytes": 4808,
+      "sha256": "77c89929504e2b72ed8aa6dd922a67b3fb466c37146b1153ab7b80a432958150"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/src/adjacency.rs",
+      "bytes": 16426,
+      "sha256": "82b253e5667fd54649ae8e36cf358f0a023ab4cac9a797c6e3b2db6d91e250a0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/src/lib.rs",
+      "bytes": 11305,
+      "sha256": "2396a267ee79f84f60d1a66ddb6ac6b72ff81d69b7f6e959bb30a8720d6fed00"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/tests/degree_adaptive.rs",
+      "bytes": 11620,
+      "sha256": "ad26b471303536a00230f27343c820cb388c795c46496e8aec2bdb42a33653c2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/tests/graph.rs",
+      "bytes": 9259,
+      "sha256": "14b1b427a9afb77ad29c043edf68c131aabf50a2bf60fb318cfa25efd1ce97c8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/Cargo.toml",
+      "bytes": 597,
+      "sha256": "81d0c654c90c7501d81824899464c47b6341ff8b0aa0173757f8d8f1ea31bf5b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/LICENSE",
+      "bytes": 1077,
+      "sha256": "2b3c93f312d2c539f0e289f2517830eb6ffc2564d000b2e2bee896e8423c85e0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/README.md",
+      "bytes": 2029,
+      "sha256": "1a08f8fa189be8f712ad74535c327068fb11c1973700358c4b84ebdfb53db901"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/UPSTREAM-README.md",
+      "bytes": 26336,
+      "sha256": "757af866af21978da4cb09bb1ea313420013aedd8d21345bb113ef314eedac2b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/UPSTREAM.json",
+      "bytes": 3019,
+      "sha256": "df52b7525a5cb99e1cda21e30a569ab983e36e4a54eb0c20caee2b362dd26c21"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/bounded/borrowed/mod.rs",
+      "bytes": 3848,
+      "sha256": "593e8dc9772cad8d6d1f8562fd003c3698f45626a09491f8fbb71bcbf991b2a3"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/bounded/mod.rs",
+      "bytes": 7421,
+      "sha256": "9a0cd55eacab994bdd82ddf9e9e314bb9c7d389aa4cc651600568739c141f88e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/contract/mod.rs",
+      "bytes": 7297,
+      "sha256": "ac3d6028a3949ef581f3d01555f88dfb7e1a8a9be836a9f20af4eda80b693ade"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/float/mod.rs",
+      "bytes": 1774,
+      "sha256": "ed8eb372a3a69f4f1b27a47ec37426ac56232d812bfe94763150530c51f2ea04"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/lib.rs",
+      "bytes": 1813,
+      "sha256": "0f5ab2b4dfc4ca4b7c4b3134e736c4c024c0a4d2698033ae6162ea9b0a9ed76d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/native/LICENSE-MIT",
+      "bytes": 1075,
+      "sha256": "1aa5c150aae323f3bc58c967cc1579561cb9c6d255a9f19c6bab8e593dd818b6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/native/decode/mod.rs",
+      "bytes": 17206,
+      "sha256": "67fb248f509704d50c5f75f48d2ececf5fe23bd466a9e455a92bce8518083569"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/native/encode/mod.rs",
+      "bytes": 10396,
+      "sha256": "cea5c51b99dd586a6726841a24a1d4ce9977517290d4a14c4cee770515a12598"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+      "bytes": 12647,
+      "sha256": "9a494e7d88b80cee0419d9165262f5270589406b2d0a3cf022ab970928375d2c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/schema/mod.rs",
+      "bytes": 1907,
+      "sha256": "e177ff609382eff2aaa687013506d963465782120f6e9896d1af150ea15e6ba8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/shape/mod.rs",
+      "bytes": 5065,
+      "sha256": "878f30ac44e95495fcd4b108bd4cd6701f006e681f5cad5a84c774e1f576781c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/metadata/mod.rs",
+      "bytes": 9824,
+      "sha256": "05e7427da02cb3b08d1d3f1523e536a6a8a97f1fefeba6a665d77a301ed76421"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/mod.rs",
+      "bytes": 6012,
+      "sha256": "c68bfed7b84f64150dd40a0cf42913ce03b883dfc073cf71bfde6cae301dad7c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.ts",
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/Cargo.toml",
+      "bytes": 404,
+      "sha256": "dfe73a35b0321056308bcd3e96fb9d63ddbd9caeac1ee4c235113b49bc716f6c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/README.md",
+      "bytes": 990,
+      "sha256": "933e2e44a2e26c72cfc0ce6da60343e9941613352c2f19138354f9d4fafb1a30"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/src/export.rs",
+      "bytes": 20729,
+      "sha256": "f78e726890637b749753b6de6ae040e0654db70baf6b445fb4b8c5e9ee2fd751"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/src/lib.rs",
+      "bytes": 5276,
+      "sha256": "f4c244c1ac84fdaf022fb81535dd28bd2942b205ee40c15ca99adc16a1c0a2d8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/src/root.rs",
+      "bytes": 17521,
+      "sha256": "ad010ca229be741553500473d0fc21889767eef2d62e508eea2849ef6501f2d7"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/src/service.rs",
+      "bytes": 10907,
+      "sha256": "e8678aa88212eb8eb1d579d8dc99ba40194bb8eac948426fbbfe8ccf2d5acede"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/src/service_view.rs",
+      "bytes": 4744,
+      "sha256": "3a6465f7415d1f7a5bbe973e92803df5d60e7485448f811eae4ccc6ce3bf39aa"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-macros/src/wire_type.rs",
+      "bytes": 7731,
+      "sha256": "eabefeb0cf85acb301ed5a298cd33566e92db06d9295dd4642f7782ca7fde7e5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management/Cargo.toml",
+      "bytes": 1020,
+      "sha256": "b891f0b4ada9183e2583016c71f02b6163f1ae6cc0fd9754c8ed5c717fe6bd6c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management/LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management/README.md",
+      "bytes": 172,
+      "sha256": "fb095def0d2d7e1dc15f822aaea6b57f53697a526eaebaa441732dd0f668e3cd"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management/src/lib.rs",
+      "bytes": 77520,
+      "sha256": "2f9c37060351891b242b59eb19b38b982b1e2336e0c4fc9ddca381addc71e12c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management/tests/candid_identity.rs",
+      "bytes": 701,
+      "sha256": "f1ea0fb7b36bf25d06bbba3341547a24376f745839331909faf3f5c7d93249d9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management-types/CHANGELOG.md",
+      "bytes": 7041,
+      "sha256": "055da06fd207e60a606e04720bdf1042fede4e447bd9023c27746585ea55f7a2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management-types/Cargo.toml",
+      "bytes": 1068,
+      "sha256": "ec7c77c8784043987bc0e48f179c1780d627d87ea7ed0618969d14a8b5a99bd8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management-types/LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management-types/README.md",
+      "bytes": 769,
+      "sha256": "92e3aa2b604be169d933b81fc345e54329ae264b6db3bef69911f46253e2f905"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management-types/UPSTREAM.json",
+      "bytes": 733,
+      "sha256": "0c8a5ff9061804fb897cd070e72b596e9643e917c8d27fce0b9ef6f7ad765625"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management-types/UPSTREAM.md",
+      "bytes": 656,
+      "sha256": "5ca1463464c2dfe9c8cc7b10a3352f88f82fc78d75e14e3687ecb334ad3cff80"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-management-types/src/lib.rs",
+      "bytes": 77816,
+      "sha256": "11f1c93fc9034e3dbcc35ff377e2356a07439382bbcfad8ad213327d83c1c554"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+      "bytes": 712,
+      "sha256": "27c5a93ac79cd5a44b830e53ab862bf46f53f5919b75e1e1a3f0c3b73f15362b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/README.md",
+      "bytes": 7097,
+      "sha256": "f5d6c1a7fe521c0d0d1d0cb37f95cb1ee672629a5fd85a3e66f306f079e84e7b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/build.rs",
+      "bytes": 5492,
+      "sha256": "5833b5edef5437fa3b8c57b5ae80bd7fcf48c6265edb72a207aefef58b293436"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/examples/abi_probe.rs",
+      "bytes": 3799,
+      "sha256": "ecd3f2577e9dddb1e838f725182214f79d5420a3b4ed6cae1e2632b4cc50dd99"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/catalog.rs",
+      "bytes": 3458,
+      "sha256": "51a9a092d2834ceb85aed7f836dda385d0a88b2ab1ddbe0e4d0ba3a88768e75d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/lib.rs",
+      "bytes": 30484,
+      "sha256": "5b98dc042218e79f29dfc8257464cfed3318c9562d0c03675a369fe6871e0dcd"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs",
+      "bytes": 9084,
+      "sha256": "224cbe5e617a9452ee5a19634c654e9453ce9400361aaf5d330f5546c1dab304"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/tagged.rs",
+      "bytes": 1179,
+      "sha256": "e71696b7eea1ad15364004ce5939a781eeca184f11b3459587236609941bfcd3"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/tests/nyxus_roots.rs",
+      "bytes": 4277,
+      "sha256": "b01eb46fb3400f165f0adccce9a8acb08ebf798a3c33366754f94b7ee463125d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive/Cargo.toml",
+      "bytes": 387,
+      "sha256": "7141fc507198a716039cb245d311a0c52dece8d900d09c4e569e5866929ef700"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive/src/lib.rs",
+      "bytes": 5277,
+      "sha256": "bebfd888b67827b50c9e2adcd13a3d8d574446ea265316c4389306168fff18ea"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-page-profile/Cargo.toml",
+      "bytes": 240,
+      "sha256": "0a8e7cf27e9cefbe63fcb53e375afba189dd56129a7bc0dc59e4f0c7b3a3704d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-page-profile/examples/markers.rs",
+      "bytes": 1638,
+      "sha256": "b76bea3f9a267c41d4ebb3875c84ca668e89cb486da9a964c6e71a285190198d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-page-profile/src/lib.rs",
+      "bytes": 7706,
+      "sha256": "a4b0895216ed932f01d81699390f216aae4668c23cba062b6496ddf29b8610a9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/Cargo.toml",
+      "bytes": 277,
+      "sha256": "d51c3e52f7a9f1b5d1ee7ce1648795ca89789fc25778310ee8c138ebab110ac2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/README.md",
+      "bytes": 3872,
+      "sha256": "57de71d05a49b2c86744095f25d37a1318bf39d12f4b17ac57aa6693c42fdf75"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/allocation.rs",
+      "bytes": 4252,
+      "sha256": "33c040f095370bfb6c5d205ea264965d000f5bf031ecf006abe470eb840fb268"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/lib.rs",
+      "bytes": 1575,
+      "sha256": "d7897c5dcc60d1c78dd1ad3d7d4ea7067863b702e4bdcbdfd953cb22845ed343"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/error.rs",
+      "bytes": 534,
+      "sha256": "5fbb78a91479ccbad073788fd9f41ac1877eefb30d74003c0cac5498888022c9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs",
+      "bytes": 31752,
+      "sha256": "b7b7cde9964c7a2a9d3284722956a0aa7a547ea9f092ba678918b63962751f9e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/region.rs",
+      "bytes": 12850,
+      "sha256": "32d7754c5a67327e06bb770beecdeff994552a360e685fe35b8dca99808f8b80"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory.rs",
+      "bytes": 26070,
+      "sha256": "d009fccc8862347e746873cb41053ab8b6340bf60dc5442924cc6e77da1e3de4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/page_reservation.rs",
+      "bytes": 733,
+      "sha256": "674da8f36a232e462c0c08299e1c664e03e425c7387d154985becfdfefaf9c95"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/profile.rs",
+      "bytes": 9974,
+      "sha256": "43020a8bb3bc507b3a15581b4e28f1a2f7a96d80a938bd91d962478ebf7ff541"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+      "bytes": 4409,
+      "sha256": "99f606b89e922d57d61546ea59471eaae6d2fd23412ffbe25abcaa63dd13c399"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/stable_capacity.rs",
+      "bytes": 3117,
+      "sha256": "fd88d2ba8ecfafebc0b0fc2fda1c265d8ee3bded3f030af4be7f96544b86fe79"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs",
+      "bytes": 52914,
+      "sha256": "ef8a693319b888f94a88c4d9fa24797a5bd367b06cec1e71bbd8a3ab50dfb291"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-platform/src/wasm.rs",
+      "bytes": 21399,
+      "sha256": "1f7e0eecff7f7fd1cf148c83a006d15c48ca5170b2ac61a21f6d489945d2515a"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-source-policy/Cargo.toml",
+      "bytes": 217,
+      "sha256": "883dd5cc9a885c00fe0caf9388d64eba0afe25a6b0712c81d2e8816fcae69f2a"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/lib.rs",
+      "bytes": 6873,
+      "sha256": "6523f5e55e146db37ed7b912a02fbe1c47f6da27deb1f2562d7aba170c759c09"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/Cargo.toml",
+      "bytes": 655,
+      "sha256": "d0a4dc3f76ca01c0e779b41ab7317632d163092e0791f7dbe966e951e94b88db"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/README.md",
+      "bytes": 4601,
+      "sha256": "1d86545a74c02f3d3211444fb488540d0ac2271ed55a13ba3610cd2bec9a1fb9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/build.rs",
+      "bytes": 1488,
+      "sha256": "e4509171a6dfacbc461367d6c03bb4b5473d5d59bb9ae9539429e54c974f347c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs",
+      "bytes": 17804,
+      "sha256": "38d2ed4ea534635bf724b5a837e9eba71c1e879530ff678cf46bbcecc09328de"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/binding.rs",
+      "bytes": 5513,
+      "sha256": "3485f97e1c3cfc986ab245b0f4264e8b2d7935c375b77367fb58bbf0b474cd06"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/catalog.rs",
+      "bytes": 1754,
+      "sha256": "61f5ec2d3640b3a80e4df6c44f65b4ecb9bd12573659cc87bec7d6ace7affb76"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/children.rs",
+      "bytes": 9622,
+      "sha256": "512e68bdc4923eafab7c9ba96932c371f4e4935b2f59dd2d4a8b8d37d3768b8c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/hylix.rs",
+      "bytes": 17147,
+      "sha256": "5d0c92ab906bd5b3738cde01b95c71f28c97b2e1d2781d83e17d2f09ecd5ea6b"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs",
+      "bytes": 13392,
+      "sha256": "bd42083e796c73e131b7251f8fc1004a2608543576060b50f6af287c489e1a6e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs",
+      "bytes": 18653,
+      "sha256": "49516db4390bacee885ac66a8a48edbe8e6679d81804cc71f6657e4774e11a52"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/tests.rs",
+      "bytes": 16893,
+      "sha256": "40e4ef86116e5a7ec1f594e1f6ae107dc6355c93a40e1e0df223b0151b393677"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/tests/binding.rs",
+      "bytes": 5770,
+      "sha256": "7d89d25a9340a839006a425334fb27393ba39a8991d549e29de2b82922224b21"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/tests/catalog.rs",
+      "bytes": 6656,
+      "sha256": "c732636f219c81e6399c272175014da323c5c80874cdac030959443efb212d80"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/tests/hylix.rs",
+      "bytes": 35866,
+      "sha256": "de383ba1890de9d417dd07136a049d171e50911f98034bd177f7c859d4bdbb7c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store-derive/Cargo.toml",
+      "bytes": 299,
+      "sha256": "cbd9009b4cc146b2565a01c4c737317272bd8972a47126e959928071a836876f"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store-derive/src/lib.rs",
+      "bytes": 8695,
+      "sha256": "3f774d7742a2b76781d64487f65948e5be42043f2ea2db97a496f12c6f8d23a0"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-sys/Cargo.toml",
+      "bytes": 222,
+      "sha256": "de8e04e427d88bcaa5109093ef2db898564aba3285134e90f5ca364841003372"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-sys/LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-sys/README.md",
+      "bytes": 176,
+      "sha256": "0a6532355bacc1bc1b0e848724f0426a48c762c5342dfb2b95a05faf886c7166"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-sys/src/lib.rs",
+      "bytes": 27373,
+      "sha256": "d8047c3092503099bc8aa0d5faafd20b897b2a2ec107a8cbff241fa28e49e9eb"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-sys/src/sys.rs",
+      "bytes": 28974,
+      "sha256": "79a2c79b4b783bf97c502a76decb30389c662c09d38630c3f57fd796aa0f96a2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/Cargo.toml",
+      "bytes": 504,
+      "sha256": "18cb1deb15b4e710464465087a08534546a3b68d425b92f9103708fd59e7b322"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/LICENSE",
+      "bytes": 10173,
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/README.md",
+      "bytes": 168,
+      "sha256": "f0f3530f2d53ac6da680b33f913694708ef23b59d7cdb3e9b4040f9f59a74cd7"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/build.rs",
+      "bytes": 69,
+      "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/src/global_timer.rs",
+      "bytes": 17555,
+      "sha256": "cbc1c2d991f2ff1b841af59c88bb145faf41767aac7af018ff4fade79179be68"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/src/lib.rs",
+      "bytes": 7645,
+      "sha256": "fd92c40adf2d134f875c4a8d9c150bcfc94916b10a3a18f0185073d1add1b6a8"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/src/state.rs",
+      "bytes": 10075,
+      "sha256": "b3141f5f4d4504082ce997dc3fbe6a38c8da19dd89023fe9ca1564f280d7eeb2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-timers/src/timer_executor.rs",
+      "bytes": 8032,
+      "sha256": "c324e40f18a53dd321280ff7052cf539ee3d503d5f0ce1d0a9ab98bc31a64b72"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/Cargo.toml",
+      "bytes": 417,
+      "sha256": "adeed7235499f77165a28dd40481b845346a20230ce95eed124f27e4cc0ba55e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/PAGE_PROFILE.md",
+      "bytes": 491,
+      "sha256": "6ca3b0d9a7c13acf2c0ce6c37488da807ba94ada4fa0c502eaa5194a27b79cc4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/lib.rs",
+      "bytes": 39975,
+      "sha256": "589c5ef3a040ef30cb103f2e60fa9ef9b615517e9941b7e64e5e6153b57ad388"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/main.rs",
+      "bytes": 4292,
+      "sha256": "8248b487371b22406c44d566165596ae2e6c9ae3ae2936fa31cf8d530e6c25a5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/origin.rs",
+      "bytes": 4823,
+      "sha256": "f4e0c997a593e0f87caf3565f46aa021e548dd1ef01509706f3699ecc94d00b6"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/page_profile/host.rs",
+      "bytes": 3523,
+      "sha256": "859e71e1b3fd598080927f77ce6d935292cdff34ea4beb596c4e397fafe0887e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/page_profile/mod.rs",
+      "bytes": 35815,
+      "sha256": "d8733b9a5e8e12b218a9353f1cb61f708beaf6cbb3058acf6257aad9471d02af"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/page_profile/rewrite.rs",
+      "bytes": 10594,
+      "sha256": "67d27187ac9ff15cd5e1e891e4810d3aee1da95008683583d09cf6190e49bd44"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/src/page_profile/runtime.rs",
+      "bytes": 18056,
+      "sha256": "e8b968e74d2666b0f207448936b8e8458bc96bd2848d296fcf17c2242e288ab4"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/memory_profiles.rs",
+      "bytes": 12194,
+      "sha256": "fc14768279a667c2fb812ddf87f3c4a4dd0eae3f3600031a8669ca06927e8c48"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/origin.rs",
+      "bytes": 3824,
+      "sha256": "4d639caa663ee01935865e4fa4c1b8a87ae5c079c2a77cc8a6373c70391f9771"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/page_profile.rs",
+      "bytes": 6104,
+      "sha256": "01c8dbd67351c6a07c4412b2414538f5d713e83155a0f86161425277f300a3e5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/profile.rs",
+      "bytes": 26090,
+      "sha256": "44eaf907ce8b9b9ddf4a6ecd7b06e46aeb322f29c3ed2d741b91b16750f84fa2"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/Cargo.toml",
+      "bytes": 870,
+      "sha256": "7f1ad91dfc7db4a73fc2fe1730f7b9d5f4490ba10445a9f5f0dc6779df5dadba"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/README.md",
+      "bytes": 978,
+      "sha256": "a2a18aac4e51b43453d3cad3045822e1c2e953b95c5afdea17a75d7e9ef289c5"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/UPSTREAM.json",
+      "bytes": 785,
+      "sha256": "e1793a8f2ed72eec347e30025bb53b174dea536c52cf65d44190f421c357da9d"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/build.rs",
+      "bytes": 2777,
+      "sha256": "384d99d322f2150f3bdf089f5d42b68d627473376a1c1402aeedbd8678bfc43e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/src/lib.rs",
+      "bytes": 9275,
+      "sha256": "b39acf03b749f1dcb7815458dd490d793ef63a46ff01e78c2d8cbac190ac40ef"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/src/schema.rs",
+      "bytes": 6489,
+      "sha256": "d66405bf4f68addb4b88c8bd8d94ead9047b0c2fa3c8842a990eef15ec21067e"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs",
+      "bytes": 13685,
+      "sha256": "d14e6eab53e3ab69003711ec219a4dca7362e96408fb72ec73829ab282448971"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/tests/schema.rs",
+      "bytes": 5031,
+      "sha256": "429e9c5829612272d73c7ea284aee37c613ed884e27c5fa8bbd93cccab38f394"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-wire/tests/scoped_encode.rs",
+      "bytes": 8447,
+      "sha256": "29d20187354a29e38d8763fdde89ec20449075dffab7f83970228580917d830c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/rust-toolchain.toml",
+      "bytes": 110,
+      "sha256": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/tools/build-app.py",
+      "bytes": 32657,
+      "sha256": "4661b9e1fc2672cbaa9649daf568a18ea816d04a29110fdf4a76bf191e4a9524"
+    },
+    {
+      "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/tools/env.sh",
+      "bytes": 1724,
+      "sha256": "20062eda2a9947f3a15df84c40410b2e34dab40f607c2e93b1bbf5393874ae45"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.wasm",
+      "bytes": 329700,
+      "sha256": "ce5113527edd923c68812bbc7cde2d4d5ebcf31b4a675af311dfc43e8236576b"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.raw.wasm",
+      "bytes": 320255,
+      "sha256": "a913740d82aae887d10c3d22f97a443700c5c55fc7075c47f04bd650f41c1473"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.wire.json",
+      "bytes": 7755,
+      "sha256": "7f64a1383cbd860887bb54e5b61781351bb195c1b9503550e5410a61ffdae98f"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.wire.ts",
+      "bytes": 8529,
+      "sha256": "d72b9561ded7476cadaea4546dc952f39de2990775fd7d762cd239e05a6ecdca"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.memory.json",
+      "bytes": 1268,
+      "sha256": "f59acf6d2aa4152a541c393892308f55320f62ce279d3b6dcb91943d1bc2aa23"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.inspect.json",
+      "bytes": 153,
+      "sha256": "c4c471c02a5048c6eb4b433e44e867ee252812c150b4e239bbc57b6bf1cb899c"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.build.json",
+      "bytes": 1846,
+      "sha256": "1f936f8cb2b2415f9c17c2d3a984ad8e08b5c567217fa7e412f60c4c5e2d2fbf"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.metadata.json.gz",
+      "bytes": 62222,
+      "sha256": "209bc93888e2b6a8220e8bc59d9100cc6af923850dc7f91159dca44337d25837"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.source-before.json",
+      "bytes": 87388,
+      "sha256": "c2546899a6d1334b23f43edc47b6e4084497d9476d6c0b8b2108948f626d8266"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.source-archive.json.gz",
+      "bytes": 1616756,
+      "sha256": "4b943b7aa4100548e850511ce2381ec6591748c6aa6a4fe0fc233b4d7611beff"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.wasm-tool",
+      "bytes": 4310440,
+      "sha256": "423b312486df04cde8db1f306bf8ce5ed3da77101bd68382c0f6b63ef5f1d68d"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.wire.runtime.ts",
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "/dev/shm/newstack-sdk-cleanup-20261027/artifacts/graph-reject/nyxus-graph-canister.wire.runtime.mjs",
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    }
+  ]
+}

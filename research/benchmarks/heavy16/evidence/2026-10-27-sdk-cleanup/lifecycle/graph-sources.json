@@ -1,0 +1,57 @@
+{
+  "run.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/run.mjs",
+    "bytes": 9528,
+    "sha256": "e68264b8e9b077f12c4b2d3f3168edfeb309530402c0f6fbf94a0f368a6a4134"
+  },
+  "oracles.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/oracles.mjs",
+    "bytes": 6291,
+    "sha256": "66ed0b1ca40272535a5d374a316f1fcd13c80202542ce4dd35b2dcca3ea055b9"
+  },
+  "oracles.test.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/oracles.test.mjs",
+    "bytes": 959,
+    "sha256": "28b57186f447e121b8fd5b58bdd4233be84e3f6089097992bb7a420a7a2ffca5"
+  },
+  "../minima-graph/measurement.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/minima-graph/measurement.mjs",
+    "bytes": 7835,
+    "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+  },
+  "artifacts.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/nyxus-graph/artifacts.mjs",
+    "bytes": 7421,
+    "sha256": "d928ad37896eb2979a845e36e29eff579a7ba6661848a64164392c020cc2d1ba"
+  },
+  "../minima/measurement.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/minima/measurement.mjs",
+    "bytes": 17463,
+    "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+  },
+  "../minima/run.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/minima/run.mjs",
+    "bytes": 42839,
+    "sha256": "e968e7851d7ebc230830b059a9ecd852b6439f2dbff082a6a5667c84e25d2c8d"
+  },
+  "../minima/pic-http.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/bench/minima/pic-http.mjs",
+    "bytes": 2642,
+    "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+  },
+  "../../cdk-rsx/ver1/tools/wire-client.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/tools/wire-client.mjs",
+    "bytes": 5414,
+    "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+  },
+  "../../tests/pocketic/verify-build.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/tests/pocketic/verify-build.mjs",
+    "bytes": 1797,
+    "sha256": "3fbeee08997f450b2968709d42ebab7e87ad9d69dbe97e650aa4ab99c68f04dc"
+  },
+  "../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs": {
+    "path": "/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+    "bytes": 17736,
+    "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+  }
+}

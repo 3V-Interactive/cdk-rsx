@@ -1,0 +1,14 @@
+node:internal/fs/promises:861
+  return await PromisePrototypeThen(
+         ^
+
+Error: ENOENT: no such file or directory, mkdir '/dev/shm/newstack-takt-ux-20261027/integration/rrt/tmp/sdk-cleanup-20261027/lifecycle-rrt'
+    at async mkdir (node:internal/fs/promises:861:10)
+    at async file:///dev/shm/newstack-takt-ux-20261027/integration/rrt/tools/fourcans-lifecycle.mjs:28:1 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'mkdir',
+  path: '/dev/shm/newstack-takt-ux-20261027/integration/rrt/tmp/sdk-cleanup-20261027/lifecycle-rrt'
+}
+
+Node.js v24.11.1
