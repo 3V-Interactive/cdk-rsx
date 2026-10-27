@@ -38,6 +38,7 @@ pub struct Node<F: Definition, I> {
     id: u32,
     port: Port<F::Data, I>,
     shape: Shape,
+    results: &'static [fn(&F::Data) -> bool],
     definition: PhantomData<fn() -> F>,
 }
 impl<F: Definition, I> Copy for Node<F, I> {}
@@ -57,6 +58,16 @@ impl<F: Definition, I> Node<F, I> {
         self.port
     }
     /// # Safety
+    /// Each predicate must be the actual compiled parallel branch Result port,
+    /// in source branch order. Generated Parallel references supply these.
+    pub const unsafe fn with_parallel_results(
+        mut self,
+        results: &'static [fn(&F::Data) -> bool],
+    ) -> Self {
+        self.results = results;
+        self
+    }
+    /// # Safety
     /// `id`, `port` and complete `shape` must describe this exact compiled F.
     /// Use generated named nodes. Handwritten definitions must pin and review
     /// these declarations together with their executable graph and signature.
@@ -65,6 +76,7 @@ impl<F: Definition, I> Node<F, I> {
             id,
             port,
             shape,
+            results: &[],
             definition: PhantomData,
         }
     }
@@ -85,6 +97,8 @@ struct Parallel<D, T> {
     results: Vec<Change<D, T>>,
     source_scopes: &'static [&'static [u32]],
     target_scopes: &'static [&'static [u32]],
+    source_results: &'static [fn(&D) -> bool],
+    target_results: &'static [fn(&T) -> bool],
 }
 struct Rule<D, T> {
     target: u32,
@@ -286,9 +300,11 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
             || branches.len() != before.len()
             || source_scopes.len() != before.len()
             || target_scopes.len() != after.len()
+            || old.results.len() != before.len()
+            || next.results.len() != after.len()
         {
             return Err(Issue::Plan(
-                "every parallel branch needs a mapping and scope",
+                "every parallel branch needs a mapping, scope and compiled result port",
             ));
         }
         let mut claimed = BTreeSet::new();
@@ -316,6 +332,8 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
                     results,
                     source_scopes,
                     target_scopes,
+                    source_results: old.results,
+                    target_results: next.results,
                 }),
             },
         )
@@ -531,6 +549,15 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
                         .permutation
                         .get(index)
                         .ok_or_else(|| fail("parent branch is out of range"))?;
+                    if old_parent.phase != Phase::Joining
+                        || old_parent
+                            .children
+                            .as_ref()
+                            .and_then(|children| children.get(index))
+                            != Some(&node.id)
+                    {
+                        return Err(fail("live child does not match its parent's branch slot"));
+                    }
                     if !parallel.source_scopes[index].contains(&node.step)
                         || !parallel.target_scopes[destination].contains(&rule.target)
                     {
@@ -559,7 +586,11 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
                 };
                 match node.phase {
                     Phase::Ready => {
-                        if node.wake.is_some() || node.children.is_some() || node.results.is_some()
+                        if node.wake.is_some()
+                            || node.children.is_some()
+                            || node.results.is_some()
+                            || node.continuation.is_some()
+                            || node.remaining != 0
                         {
                             return Err(fail("ready node contains entered wait/join state"));
                         }
@@ -573,6 +604,10 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
                         };
                         if node.continuation.into_option() != before || node.wake.is_none() {
                             return Err(fail("saved wait differs from source definition"));
+                        }
+                        if node.children.is_some() || node.results.is_some() || node.remaining != 0
+                        {
+                            return Err(fail("timed wait contains parallel state"));
                         }
                         next.continuation = after.into();
                     }
@@ -684,7 +719,17 @@ impl<F: Definition, T: Definition<Error = F::Error>> Planner<F, T> {
                 }
                 let result = match result {
                     Mem::SharedOutcome::Ok(value) => {
+                        if !(parallel.source_results[index])(value) {
+                            return Err(fail(
+                                "saved branch result differs from its compiled source port",
+                            ));
+                        }
                         let value = (parallel.results[index])(value).map_err(fail)?;
+                        if !(parallel.target_results[destination])(&value) {
+                            return Err(fail(
+                                "converted branch result differs from its compiled target port",
+                            ));
+                        }
                         Mem::SharedOutcome::Ok(self.data(value, execution, Some(node.id))?)
                     }
                     Mem::SharedOutcome::Err(error) => {

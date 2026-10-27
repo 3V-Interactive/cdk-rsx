@@ -16,23 +16,35 @@ const NAMESPACE: u64 = 7;
 fn old_port() -> Port<u64, u64> {
     Port {
         put: |value| value,
-        get: Some,
+        get: |value| Some(value),
     }
 }
 fn next_port() -> Port<u128, u128> {
     Port {
         put: |value| value,
-        get: Some,
+        get: |value| Some(value),
     }
 }
 fn old_node<F: Definition<Data = u64, Error = u32>>(id: u32, shape: Shape) -> Node<F, u64> {
     // SAFETY: the handwritten fixture definitions below declare these exact
     // stages, successors and isolated parallel scopes under their signatures.
-    unsafe { Node::from_compiled(id, old_port(), shape) }
+    let node = unsafe { Node::from_compiled(id, old_port(), shape) };
+    if matches!(shape, Shape::Parallel { .. }) {
+        // SAFETY: Source's two branch results use the identity u64 port.
+        unsafe { node.with_parallel_results(&[|_| true, |_| true]) }
+    } else {
+        node
+    }
 }
 fn next_node(id: u32, shape: Shape) -> Node<Target, u128> {
     // SAFETY: exact Target declaration below, pinned in the fixture root policy.
-    unsafe { Node::from_compiled(id, next_port(), shape) }
+    let node = unsafe { Node::from_compiled(id, next_port(), shape) };
+    if matches!(shape, Shape::Parallel { .. }) {
+        // SAFETY: Target's two branch results use the identity u128 port.
+        unsafe { node.with_parallel_results(&[|_| true, |_| true]) }
+    } else {
+        node
+    }
 }
 struct Source;
 impl Definition for Source {
@@ -192,7 +204,8 @@ macro_rules! root_contract {
                 &[RuntimeMemory::CONTRACT, <Workflow<$data, u32>>::CONTRACT],
             );
             fn physical_contract() -> [u8; 32] {
-                cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Self>>().digest()
+                const { cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Self>>() }
+                    .digest()
             }
         }
     };

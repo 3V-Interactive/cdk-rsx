@@ -25,6 +25,7 @@ pub struct Node<F: Definition, I> {
     id: u32,
     port: Port<F::Data, I>,
     shape: Shape,
+    results: &'static [fn(&F::Data) -> bool],
     definition: PhantomData<fn() -> F>,
 }
 impl<F: Definition, I> Copy for Node<F, I> {}
@@ -44,6 +45,15 @@ impl<F: Definition, I> Node<F, I> {
         self.port
     }
     /// # Safety
+    /// Predicates must be the exact compiled parallel Result ports in order.
+    pub const unsafe fn with_parallel_results(
+        mut self,
+        results: &'static [fn(&F::Data) -> bool],
+    ) -> Self {
+        self.results = results;
+        self
+    }
+    /// # Safety
     /// All arguments must describe the exact compiled F, including complete
     /// parallel scopes. Prefer generated named references.
     pub const unsafe fn from_compiled(id: u32, port: Port<F::Data, I>, shape: Shape) -> Self {
@@ -51,6 +61,7 @@ impl<F: Definition, I> Node<F, I> {
             id,
             port,
             shape,
+            results: &[],
             definition: PhantomData,
         }
     }
