@@ -37,19 +37,29 @@ impl<A: Access> View<'_, A> {
         for index in 0..data.values.len() {
             values.push(checked(data.values.get(&*arena, index, &mut workspace))?.unwrap());
         }
-        let slot_value = match data.current {
-            Some(id) => checked(data.slots.get(&*arena, id, &mut workspace))?.unwrap(),
-            None => 0,
+        let slot_value = if data.initialized {
+            checked(data.slots.get(&*arena, data.current, &mut workspace))?.unwrap()
+        } else {
+            0
         };
-        let previous_valid = match data.previous {
-            Some(id) => checked(data.slots.get(&*arena, id, &mut workspace))?.is_some(),
-            None => false,
+        let previous_valid = if data.has_previous {
+            checked(data.slots.get(&*arena, data.previous, &mut workspace))?.is_some()
+        } else {
+            false
         };
         Ok(MinimaSnapshot {
             values,
             owner: fixed(&data.slots.identity()),
-            current_slot: data.current.as_ref().map(fixed).unwrap_or_default(),
-            previous_slot: data.previous.as_ref().map(fixed).unwrap_or_default(),
+            current_slot: if data.initialized {
+                fixed(&data.current)
+            } else {
+                Vec::new()
+            },
+            previous_slot: if data.has_previous {
+                fixed(&data.previous)
+            } else {
+                Vec::new()
+            },
             previous_valid,
             slot_value,
             revision: data.revision,
@@ -62,7 +72,7 @@ impl<A: Access> View<'_, A> {
 impl View<'_, Scope<'_>> {
     pub(crate) fn seed(&self, count: u32) -> Result<()> {
         let mut data = self.memory.write()?;
-        assert!(data.values.is_empty() && data.current.is_none());
+        assert!(data.values.is_empty() && !data.initialized);
         let mut arena = self.service.provider.borrow_mut();
         let mut buffer = NodeBuffer::new();
         let mut workspace = buffer.workspace();
@@ -72,16 +82,19 @@ impl View<'_, Scope<'_>> {
                     .push(&mut *arena, &value(index, 0), &mut workspace),
             )?;
         }
-        data.current = Some(checked(data.slots.allocate(
-            &mut *arena,
-            &value(0, 0),
-            &mut workspace,
-        ))?);
+        data.current = checked(
+            data.slots
+                .allocate(&mut *arena, &value(0, 0), &mut workspace),
+        )?;
+        data.initialized = true;
         Ok(())
     }
     pub(crate) fn rewrite(&self, salt: u64) -> Result<()> {
         let mut data = self.memory.write()?;
-        let current = data.current.ok_or(Error::NotInstalled)?;
+        if !data.initialized {
+            return Err(Error::NotInstalled);
+        }
+        let current = data.current;
         let count = data.values.len();
         let mut arena = self.service.provider.borrow_mut();
         let mut buffer = NodeBuffer::new();
@@ -105,8 +118,9 @@ impl View<'_, Scope<'_>> {
         )?;
         assert_eq!(current.index(), next.index());
         assert_ne!(current.generation(), next.generation());
-        data.previous = Some(current);
-        data.current = Some(next);
+        data.previous = current;
+        data.has_previous = true;
+        data.current = next;
         data.revision = salt;
         Ok(())
     }

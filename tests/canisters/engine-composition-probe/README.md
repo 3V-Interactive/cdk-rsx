@@ -21,10 +21,9 @@ followed by fresh writes. `trap-upgrade` additionally mutates both owners after
 app save during admitted restoration and traps, testing late rollback.
 
 Build all companions from the same frozen source, target, debug mode and pinned
-environment using the canonical SDK builder. The build owner must refresh the
-fixture workspace lock after adding this package before locked builds; this
-fixture does not carry a second lockfile. From the factory root, with an
-exclusive `CARGO_TARGET_DIR` and a fresh artifact destination:
+environment using the canonical SDK builder and the fixture workspace's
+committed lockfile. From the factory root, with an exclusive `CARGO_TARGET_DIR`
+and a fresh artifact destination:
 
 ```sh
 source tools/env.sh
