@@ -6,9 +6,9 @@ Source-review lane, 27 October 2026. Base: factory
 The assigned worktree is sparse; the existing
 [parity report](../../benchmarks/heavy16/bench-2026-10-27-parity.md) was read from
 the main checkout. Its source, binary and benchmark qualification remain frozen.
-No source edits, Cargo/compiler/build invocations, PocketIC runs, server changes
-or IC pricing extrapolations were performed by this lane. This note is the only
-owned modification.
+No application/runtime edits, Cargo/Rust compiler/Wasm build invocations,
+PocketIC runs, server changes or IC pricing extrapolations were performed by
+this lane. This note and the host-only source verifier are its owned changes.
 
 ## Identity changes need separate accounting
 
@@ -197,13 +197,12 @@ existing source file and leaves a memory-version authoring TODO; it invents no
 schema, field, participant contract or migration. Both engines' new modules
 match. This lane did not execute those tests.
 
-The integrated app rewrite, root-added runtime include macro and final artifact
-results remain separate root-owned gates. Integration must attach source
-descriptors to every supported author-check build path: these commits alone do
-not change the old low-level `build()` helper. The removed old-format independent
-definition-fingerprint vector should be replaced with a new-shape vector if that
-framing guard is retained. The supplied graph comparison procedure must be
-applied to the actual integrated rewrite, rather than assumed from lane scope.
+The integrated source rewrite is reviewed below; final artifact/runtime results
+remain separate root-owned gates. The app integration removes the old low-level
+`build()` helper, resolving the earlier source-descriptor coverage concern: the
+supported registration output path writes its descriptor. The removed old-format
+independent definition-fingerprint vector should be replaced with a new-shape
+vector if that framing guard is retained.
 
 One scope limit is deliberate: an import witness for `Types.Operations` checks
 path resolution/accessibility without instantiating its possibly generic type
@@ -212,3 +211,83 @@ An import alone does not prove that the declared path occupies the type
 namespace or equals that concrete `Ops`; do not claim otherwise. The previous
 Chat JSON names `O.Operations` although its operations module has no such item,
 so the strengthened resolution check requires an explicit authoring fix there.
+
+## Integrated app source audit and verifier
+
+The root-owned working rewrite in
+`/dev/shm/newstack-takt-ux-20261027/apps` passes the independent host source audit.
+The control checkout at `integration` was not changed by this lane. No app file
+was edited by this review.
+
+[`verify_authoring.py`](verify_authoring.py) uses Python's standard library and
+takes an archived baseline plus a candidate factory root:
+
+```sh
+python3 research/experiments/2026-10-27-takt-ux/verify_authoring.py \
+  --baseline research/experiments/2026-10-27-takt-ux/source-inputs/fourcans \
+  --candidate . --self-test
+```
+
+The snapshot contains `index.json`, each engine's original `build.rs`, and its
+seven `<name>/<name>.takt.json` / `<name>/v1.rs` pairs. Index rows have `path`,
+`source_path`, `bytes` and `sha256`; `source_commit` identifies full `0363af02`.
+The helper independently pins all original hashes, verifies the complete index
+before reading candidate inputs, and checks for source changes during its run.
+Changing a snapshot and its index together therefore cannot replace the frozen
+baseline. The fourteen original JSON hashes retain the historical Heavy16 pins.
+
+The verifier constructs the exact expected document from each frozen graph:
+engine-specific schema link, direct `./memory/v1`, the three `M.Mem.*` aliases
+flattened to `M.*`, original stage names in original order, and explicit operation
+ports equal to the frozen build-script map or original single-stage inference.
+It then compares the entire ordered document, including every state/property,
+state ID order, branch/route/policy array and behavior value. No part of `States`
+is ignored. Schema links must resolve to the actual candidate generator schema.
+Decoded duplicate keys, non-finite numbers and Boolean/integer substitutions
+are rejected.
+
+For memory, the helper compares full Rust token text after removing only the
+new derive immediately attached to the existing `Progress` enum and the exact
+obsolete `Mem` reexport/allow block from original fanout/relay sources. Whitespace
+outside tokens is ignored; string/character/raw-string contents and comments
+remain exact. This is a narrow lexer for these frozen inputs, not a general
+Rust parser or an ABI certificate. Fields, payload types, discriminants, codec
+attributes, source-contract literals and all `PayloadSize` bodies are unchanged.
+The leftover `allow(non_snake_case)` attribute was removed with its obsolete
+module before the passing run.
+
+The actual run verified **30 original files, 14 complete ordered documents,
+14 memory token transformations and 44 explicit operation nodes**, with 61 files
+guarded. All rewritten JSON files differ in raw bytes: the receipt reports zero
+raw byte-identical graphs. Seventeen forbidden source mutations were rejected,
+covering graph/state/branch order, an edge, an unknown property, timeout, stage
+order, ports, memory/schema binding, payload field/discriminant/size/literal,
+derive attachment, duplicate JSON keys and baseline-index rewriting. A formatting
+control passed. Separate real CLI invocations passed from a minimal copied
+candidate with no Git/Cargo state, rejected a changed business edge with exit 1,
+and rejected a changed snapshot plus matching forged index before candidate
+comparison.
+
+The passing verifier SHA-256 is
+`65c4e022e145ba258199ce61892902cbe982b68a7a37a30a21910a2ede8c1e50`;
+the baseline-index SHA-256 is
+`78953e361c3b1f91dce6fcb805a3e9887d7c5d25b2d2ea6cee3d52bfcd6e488a`.
+Future candidate edits must rerun the verifier; these are source receipts only.
+
+Separate read-only checks covered the new runtime include macro and Chat:
+
+- Both `authoring.rs` files contain only the former generated-module/include
+  operation behind `workflow!(name)`. Their identical SHA-256 is
+  `a6c8aead39000f59f4501a4b158d0ec072e354634e14436387ff6f5bc5a59d7e`.
+  All fourteen Fourcans module edits select their original generated filename.
+- Chat retains its complete ordered graph after the exact single-stage operation
+  port additions, schema link, memory alias flattening and deliberate
+  `O.Operations` → `O.SendView` resolution fix. The latter reexports the existing
+  scoped view; operations bodies are token-identical. Its memory adds only the
+  derive, and its selector module removes only the obsolete `Mem` alias.
+
+No saved metadata table, new memory field, request codec, payload-bound body,
+participant effect or runtime registration path was introduced by these app
+edits. Actual erasure, instructions, latency, page/capacity costs and artifact
+qualification still require the fresh root-owned builds and complete matched
+Heavy16 runs. This audit supplies no new runtime/performance qualification.
