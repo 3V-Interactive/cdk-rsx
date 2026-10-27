@@ -1,0 +1,36 @@
+{
+  "rrt": {
+    "heavy16-audit.json": {
+      "path": "research/benchmarks/heavy16/evidence/2026-10-27-sdk-cleanup/rrt/heavy16-audit.json",
+      "bytes": 5349,
+      "sha256": "c0da1096ab2a1d6e69da648898f57e005b7c220174cdd3fc1342cd621a4563d7"
+    },
+    "manifest.json": {
+      "path": "research/benchmarks/heavy16/evidence/2026-10-27-sdk-cleanup/rrt/manifest.json",
+      "bytes": 231457,
+      "sha256": "4127396e885bb035830e571f3868d8a6c13f290cb3004b0bacbb28d04e770686"
+    },
+    "result.json": {
+      "path": "research/benchmarks/heavy16/evidence/2026-10-27-sdk-cleanup/rrt/result.json",
+      "bytes": 5754600,
+      "sha256": "e2afc79f89521e9ea3d8792d829f4190adaecdc5038b210e75cef27faf7e3579"
+    }
+  },
+  "rrts": {
+    "heavy16-audit.json": {
+      "path": "research/benchmarks/heavy16/evidence/2026-10-27-sdk-cleanup/rrts/heavy16-audit.json",
+      "bytes": 5577,
+      "sha256": "bf2450c93ca56e649a00ff2883436fec3233dfa20a1353918828c9420157eb33"
+    },
+    "manifest.json": {
+      "path": "research/benchmarks/heavy16/evidence/2026-10-27-sdk-cleanup/rrts/manifest.json",
+      "bytes": 212213,
+      "sha256": "c50e490e791294f7b80f2d227e51dcb87256fa59356cb79f2d7aecaf6643473b"
+    },
+    "result.json": {
+      "path": "research/benchmarks/heavy16/evidence/2026-10-27-sdk-cleanup/rrts/result.json",
+      "bytes": 6809313,
+      "sha256": "0e540ebfd08f40541a418a7adea4748af4d6d030b5054e91f5c5cbdd6089d0a8"
+    }
+  }
+}

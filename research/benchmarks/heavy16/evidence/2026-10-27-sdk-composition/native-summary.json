@@ -1,0 +1,37 @@
+{
+  "sdk-native-context": {
+    "summaries": 119,
+    "passed": 978,
+    "failed": 0,
+    "ignored": 10,
+    "status": "PASS"
+  },
+  "tests-native-context": {
+    "summaries": 17,
+    "passed": 15,
+    "failed": 0,
+    "ignored": 0,
+    "status": "PASS"
+  },
+  "rrt-native": {
+    "summaries": 62,
+    "passed": 275,
+    "failed": 0,
+    "ignored": 0,
+    "status": "PASS"
+  },
+  "rrts-native": {
+    "summaries": 38,
+    "passed": 264,
+    "failed": 0,
+    "ignored": 0,
+    "status": "PASS"
+  },
+  "context-and-lifecycle-native": {
+    "summaries": 3,
+    "passed": 8,
+    "failed": 0,
+    "ignored": 0,
+    "status": "PASS"
+  }
+}

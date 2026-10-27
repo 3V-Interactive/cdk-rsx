@@ -1,0 +1,248 @@
+warning: value assigned to `node` is never read
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pma.rs:942:24
+    |
+942 |         let mut node = found.node;
+    |                        ^^^^^^^^^^ this value is reassigned later and never used
+...
+964 |             node = u64_at(bytes, 8);
+    |             ----------------------- `node` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-collections-minima` (lib) generated 1 warning
+   Compiling minima-graph-canister v0.1.0 (/srv/shared/code/newstack/bench/minima-graph)
+warning: field `0` is never read
+  --> src/lab/mod.rs:25:31
+   |
+25 | pub(crate) struct ScratchPool(RefCell<std::boxed::Box<NodeBuffer>>);
+   |                   ----------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |                   |
+   |                   field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `new_in` and `borrow` are never used
+  --> src/lab/mod.rs:27:19
+   |
+26 | impl ScratchPool {
+   | ---------------- associated items in this implementation
+27 |     pub(crate) fn new_in(_: std::alloc::Global) -> Self {
+   |                   ^^^^^^
+...
+30 |     fn borrow(&self) -> RefMut<'_, NodeBuffer> {
+   |        ^^^^^^
+
+warning: function `instructions` is never used
+  --> src/lab/mod.rs:50:4
+   |
+50 | fn instructions() -> u64 {
+   |    ^^^^^^^^^^^^
+
+warning: function `measurement` is never used
+  --> src/lab/mod.rs:60:4
+   |
+60 | fn measurement(start: u64, storage: &MeasuredStorage<'_>) -> api::Measurement {
+   |    ^^^^^^^^^^^
+
+warning: function `graph` is never used
+  --> src/lab/mod.rs:70:4
+   |
+70 | fn graph(data: &Mem::Data) -> Result<&dyn GraphRead> {
+   |    ^^^^^
+
+warning: function `mutable` is never used
+  --> src/lab/mod.rs:79:4
+   |
+79 | fn mutable(data: &mut Mem::Data) -> Result<&mut dyn GraphMut> {
+   |    ^^^^^^^
+
+warning: function `clear` is never used
+  --> src/lab/mod.rs:87:4
+   |
+87 | fn clear(data: &mut Mem::Data) {
+   |    ^^^^^
+
+warning: function `direction` is never used
+  --> src/lab/mod.rs:95:4
+   |
+95 | fn direction(incoming: bool) -> Direction {
+   |    ^^^^^^^^^
+
+warning: function `key` is never used
+   --> src/lab/mod.rs:102:4
+    |
+102 | fn key(key: api::Key) -> EdgeKey {
+    |    ^^^
+
+warning: function `edge` is never used
+   --> src/lab/mod.rs:108:4
+    |
+108 | fn edge(edge: api::EdgeInput) -> GraphEdge {
+    |    ^^^^
+
+warning: function `snapshot` is never used
+   --> src/lab/mod.rs:115:4
+    |
+115 | fn snapshot(data: &Mem::Data) -> api::State {
+    |    ^^^^^^^^
+
+warning: fields `provider` and `scratch` are never read
+   --> src/lab/mod.rs:168:5
+    |
+167 | pub(crate) struct Lab {
+    |                   --- fields in this struct
+168 |     provider: Provider,
+    |     ^^^^^^^^
+169 |     scratch: ScratchPool,
+    |     ^^^^^^^
+
+warning: function `descriptor` is never used
+   --> src/lab/mod.rs:171:15
+    |
+171 | pub(crate) fn descriptor<A: Access>(scope: &A, reference: ModuleRef<Mem::Memory>) -> Result<Root> {
+    |               ^^^^^^^^^^
+
+warning: method `status` is never used
+   --> src/lab/mod.rs:175:19
+    |
+174 | impl<A: Access> View<'_, A> {
+    | --------------------------- method in this implementation
+175 |     pub(crate) fn status(&self) -> Result<api::State> {
+    |                   ^^^^^^
+
+warning: multiple methods are never used
+   --> src/lab/mod.rs:181:19
+    |
+180 | impl View<'_, Scope<'_>> {
+    | ------------------------ methods in this implementation
+181 |     pub(crate) fn reset(
+    |                   ^^^^^
+...
+219 |     pub(crate) fn freeze(
+    |                   ^^^^^^
+...
+258 |     pub(crate) fn mutate(&self, changes: Vec<api::EdgeChange>, trap: bool) -> Result<api::Changed> {
+    |                   ^^^^^^
+...
+304 |     pub(crate) fn grow(&self, vertices: u64, trap: bool) -> Result<api::State> {
+    |                   ^^^^
+...
+320 |     pub(crate) fn lookup(&self, edges: Vec<api::EdgeInput>) -> Result<api::Lookups> {
+    |                   ^^^^^^
+...
+345 |     pub(crate) fn neighbors(
+    |                   ^^^^^^^^^
+...
+390 |     pub(crate) fn scan(
+    |                   ^^^^
+...
+453 |     pub(crate) fn bfs_start(
+    |                   ^^^^^^^^^
+...
+481 |     pub(crate) fn bfs_step(&self, work: u32, batches: u32, edges: u32) -> Result<api::Traversal> {
+    |                   ^^^^^^^^
+...
+523 |     pub(crate) fn intersection(
+    |                   ^^^^^^^^^^^^
+
+warning: function `new` is never used
+ --> src/lab/memory/mod.rs:5:15
+  |
+5 | pub(crate) fn new<'s>(
+  |               ^^^
+
+warning: struct `Traffic` is never constructed
+ --> src/lab/traffic.rs:5:19
+  |
+5 | pub(super) struct Traffic {
+  |                   ^^^^^^^
+
+warning: struct `MeasuredStorage` is never constructed
+  --> src/lab/traffic.rs:11:19
+   |
+11 | pub(super) struct MeasuredStorage<'a> {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: associated items `new` and `traffic` are never used
+  --> src/lab/traffic.rs:17:19
+   |
+16 | impl<'a> MeasuredStorage<'a> {
+   | ---------------------------- associated items in this implementation
+17 |     pub(super) fn new(inner: &'a mut dyn Storage) -> Self {
+   |                   ^^^
+...
+24 |     pub(super) fn traffic(&self) -> Traffic {
+   |                   ^^^^^^^
+
+warning: fields `actor` and `lab` are never read
+  --> src/root/mod.rs:16:5
+   |
+15 | pub(crate) struct App {
+   |                   --- fields in this struct
+16 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+17 |     #[service]
+18 |     lab: Lab,
+   |     ^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> src/root/mod.rs:21:8
+   |
+20 | impl App {
+   | -------- associated functions in this implementation
+21 |     fn install(store: Store, arena: Arena<Physical>) -> Result<Self> {
+   |        ^^^^^^^
+...
+34 |     fn bind(actor: Actor<Mem::Memory>, provider: Provider) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> src/root/mod.rs:65:4
+   |
+65 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> src/root/mod.rs:78:4
+   |
+78 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: function `descriptor` is never used
+   --> src/lab/mod.rs:171:15
+    |
+171 | pub(crate) fn descriptor<A: Access>(scope: &A, reference: ModuleRef<Mem::Memory>) -> Result<Root> {
+    |               ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `scan` is never used
+   --> src/lab/mod.rs:390:19
+    |
+180 | impl View<'_, Scope<'_>> {
+    | ------------------------ method in this implementation
+...
+390 |     pub(crate) fn scan(
+    |                   ^^^^
+
+warning: `minima-graph-canister` (lib) generated 23 warnings
+warning: `minima-graph-canister` (lib test) generated 3 warnings (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.14s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/minima-graph-canister/5caf3495bea98ddf/out/minima_graph_canister-5caf3495bea98ddf)
+
+running 5 tests
+test lab::policy_tests::status_identifies_each_selected_layout_and_empty_state ... ok
+test wire_tests::every_small_request_admits_its_hard_count_bound_and_maximum_scalar_widths ... ok
+test root::tests::every_real_graph_owner_binds_and_runs_exact_fixture_operations ... ok
+test wire_tests::every_response_admits_its_hard_count_bound_and_maximum_scalar_widths ... ok
+test wire_tests::build_wire_admits_all_65536_max_width_edges_under_its_finite_limits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+   Doc-tests minima_graph_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

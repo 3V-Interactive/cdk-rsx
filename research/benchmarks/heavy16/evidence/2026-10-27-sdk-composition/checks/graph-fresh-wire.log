@@ -1,0 +1,11 @@
+✔ all option-bearing requests roundtrip through the actual generated Wire descriptor (3.862168ms)
+✔ lookup and mutation results preserve None and Some zero through Wire (0.619969ms)
+✔ pending, found-at-zero and unreachable traversal statuses preserve optional distance (1.579289ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.647172

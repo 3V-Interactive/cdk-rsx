@@ -1,0 +1,2339 @@
+{
+  "status": "PASS",
+  "serverSha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "vertices": 1000,
+  "rows": [
+    {
+      "shape": "sparse",
+      "name": "candidate-intersections-64",
+      "kind": 0,
+      "amount": 64,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 0,
+          "seed": 17,
+          "amount": 64,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "0",
+          "checksum": "0",
+          "work": "1216",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "0",
+          "body_instructions": "869920",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "1118560",
+        "min": "1118560",
+        "max": "1118560",
+        "mean": "1118560",
+        "meanNumerator": "1118560",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "869920",
+        "min": "869920",
+        "max": "869920",
+        "mean": "869920",
+        "meanNumerator": "869920",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "880000",
+        "min": "880000",
+        "max": "880000",
+        "mean": "880000",
+        "meanNumerator": "880000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "8",
+        "min": "8",
+        "max": "8",
+        "mean": "8",
+        "meanNumerator": "8",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "8699120",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/sparse-candidate-intersections-64/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "sparse",
+      "name": "impact-8-khop",
+      "kind": 1,
+      "amount": 8,
+      "hops": 4,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 1,
+          "seed": 17,
+          "amount": 8,
+          "hops": 4,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "760",
+          "checksum": "9703789865276306732",
+          "work": "4640",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "896",
+          "body_instructions": "1264641",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "1514032",
+        "min": "1514032",
+        "max": "1514032",
+        "mean": "1514032",
+        "meanNumerator": "1514032",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "1264641",
+        "min": "1264641",
+        "max": "1264641",
+        "mean": "1264641",
+        "meanNumerator": "1264641",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "880000",
+        "min": "880000",
+        "max": "880000",
+        "mean": "880000",
+        "meanNumerator": "880000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "8",
+        "min": "8",
+        "max": "8",
+        "mean": "8",
+        "meanNumerator": "8",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "9490064",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/sparse-impact-8-khop/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "sparse",
+      "name": "overlapping-neighborhood-reductions-128",
+      "kind": 2,
+      "amount": 128,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 2,
+          "seed": 17,
+          "amount": 128,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "1280",
+          "checksum": "16487033315844401344",
+          "work": "1280",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "0",
+          "body_instructions": "470880",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "720230",
+        "min": "720230",
+        "max": "720230",
+        "mean": "720230",
+        "meanNumerator": "720230",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "470880",
+        "min": "470880",
+        "max": "470880",
+        "mean": "470880",
+        "meanNumerator": "470880",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "560000",
+        "min": "560000",
+        "max": "560000",
+        "mean": "560000",
+        "meanNumerator": "560000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "4",
+        "min": "4",
+        "max": "4",
+        "mean": "4",
+        "meanNumerator": "4",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "7904460",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/sparse-overlapping-neighborhood-reductions-128/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "sparse",
+      "name": "mixed-1024-sequential-updates-plus-reduction",
+      "kind": 3,
+      "amount": 1024,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 3,
+          "seed": 17,
+          "amount": 1024,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "512",
+          "checksum": "4366489642516327024",
+          "work": "512",
+          "complete": true,
+          "previous_checksum": "231879680",
+          "scratch_bytes": "0",
+          "body_instructions": "2186899",
+          "revision": "11536"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "2436476",
+        "min": "2436476",
+        "max": "2436476",
+        "mean": "2436476",
+        "meanNumerator": "2436476",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "2186899",
+        "min": "2186899",
+        "max": "2186899",
+        "mean": "2186899",
+        "meanNumerator": "2186899",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "1040000",
+        "min": "1040000",
+        "max": "1040000",
+        "mean": "1040000",
+        "meanNumerator": "1040000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "8",
+        "min": "8",
+        "max": "8",
+        "mean": "8",
+        "meanNumerator": "8",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "5",
+        "min": "5",
+        "max": "5",
+        "mean": "5",
+        "meanNumerator": "5",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "11336952",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/sparse-mixed-1024-sequential-updates-plus-reduction/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "hubs",
+      "name": "candidate-intersections-64",
+      "kind": 0,
+      "amount": 64,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 0,
+          "seed": 17,
+          "amount": 64,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "30",
+          "checksum": "2883586196990701324",
+          "work": "17577",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "0",
+          "body_instructions": "3374006",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "3623344",
+        "min": "3623344",
+        "max": "3623344",
+        "mean": "3623344",
+        "meanNumerator": "3623344",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "3374006",
+        "min": "3374006",
+        "max": "3374006",
+        "mean": "3374006",
+        "meanNumerator": "3374006",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "800000",
+        "min": "800000",
+        "max": "800000",
+        "mean": "800000",
+        "meanNumerator": "800000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "7",
+        "min": "7",
+        "max": "7",
+        "mean": "7",
+        "meanNumerator": "7",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "13708688",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/hubs-candidate-intersections-64/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "hubs",
+      "name": "impact-8-khop",
+      "kind": 1,
+      "amount": 8,
+      "hops": 4,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 1,
+          "seed": 17,
+          "amount": 8,
+          "hops": 4,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "960",
+          "checksum": "11930531726696692137",
+          "work": "1745",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "4352",
+          "body_instructions": "861576",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "1110967",
+        "min": "1110967",
+        "max": "1110967",
+        "mean": "1110967",
+        "meanNumerator": "1110967",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "861576",
+        "min": "861576",
+        "max": "861576",
+        "mean": "861576",
+        "meanNumerator": "861576",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "800000",
+        "min": "800000",
+        "max": "800000",
+        "mean": "800000",
+        "meanNumerator": "800000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "7",
+        "min": "7",
+        "max": "7",
+        "mean": "7",
+        "meanNumerator": "7",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "8683934",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/hubs-impact-8-khop/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "hubs",
+      "name": "overlapping-neighborhood-reductions-128",
+      "kind": 2,
+      "amount": 128,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 2,
+          "seed": 17,
+          "amount": 128,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "40640",
+          "checksum": "8099302414980908992",
+          "work": "40640",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "0",
+          "body_instructions": "4291360",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "4540867",
+        "min": "4540867",
+        "max": "4540867",
+        "mean": "4540867",
+        "meanNumerator": "4540867",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "4291360",
+        "min": "4291360",
+        "max": "4291360",
+        "mean": "4291360",
+        "meanNumerator": "4291360",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "720000",
+        "min": "720000",
+        "max": "720000",
+        "mean": "720000",
+        "meanNumerator": "720000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "6",
+        "min": "6",
+        "max": "6",
+        "mean": "6",
+        "meanNumerator": "6",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "15545734",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/hubs-overlapping-neighborhood-reductions-128/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "hubs",
+      "name": "mixed-1024-sequential-updates-plus-reduction",
+      "kind": 3,
+      "amount": 1024,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 3,
+          "seed": 17,
+          "amount": 1024,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "10352",
+          "checksum": "16104614972582617648",
+          "work": "10352",
+          "complete": true,
+          "previous_checksum": "231879680",
+          "scratch_bytes": "0",
+          "body_instructions": "3272259",
+          "revision": "11536"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "3521889",
+        "min": "3521889",
+        "max": "3521889",
+        "mean": "3521889",
+        "meanNumerator": "3521889",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "3272259",
+        "min": "3272259",
+        "max": "3272259",
+        "mean": "3272259",
+        "meanNumerator": "3272259",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "1200000",
+        "min": "1200000",
+        "max": "1200000",
+        "mean": "1200000",
+        "meanNumerator": "1200000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "10",
+        "min": "10",
+        "max": "10",
+        "mean": "10",
+        "meanNumerator": "10",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "5",
+        "min": "5",
+        "max": "5",
+        "mean": "5",
+        "meanNumerator": "5",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "13507778",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/hubs-mixed-1024-sequential-updates-plus-reduction/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "path",
+      "name": "candidate-intersections-64",
+      "kind": 0,
+      "amount": 64,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 0,
+          "seed": 17,
+          "amount": 64,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "0",
+          "checksum": "0",
+          "work": "1216",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "0",
+          "body_instructions": "789607",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "1038247",
+        "min": "1038247",
+        "max": "1038247",
+        "mean": "1038247",
+        "meanNumerator": "1038247",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "789607",
+        "min": "789607",
+        "max": "789607",
+        "mean": "789607",
+        "meanNumerator": "789607",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "800000",
+        "min": "800000",
+        "max": "800000",
+        "mean": "800000",
+        "meanNumerator": "800000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "7",
+        "min": "7",
+        "max": "7",
+        "mean": "7",
+        "meanNumerator": "7",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "8538494",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/path-candidate-intersections-64/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "path",
+      "name": "deep-impact-complete",
+      "kind": 1,
+      "amount": 1,
+      "hops": 10000,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 1,
+          "seed": 0,
+          "amount": 1,
+          "hops": 10000,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "1000",
+          "checksum": "8370042138786059872",
+          "work": "10000",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "192",
+          "body_instructions": "1878231",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "2127598",
+        "min": "2127598",
+        "max": "2127598",
+        "mean": "2127598",
+        "meanNumerator": "2127598",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "1878231",
+        "min": "1878231",
+        "max": "1878231",
+        "mean": "1878231",
+        "meanNumerator": "1878231",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "800000",
+        "min": "800000",
+        "max": "800000",
+        "mean": "800000",
+        "meanNumerator": "800000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "7",
+        "min": "7",
+        "max": "7",
+        "mean": "7",
+        "meanNumerator": "7",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "10719196",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/path-deep-impact-complete/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "path",
+      "name": "overlapping-neighborhood-reductions-128",
+      "kind": 2,
+      "amount": 128,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 2,
+          "seed": 17,
+          "amount": 128,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "1280",
+          "checksum": "6538734028470541184",
+          "work": "1280",
+          "complete": true,
+          "previous_checksum": "0",
+          "scratch_bytes": "0",
+          "body_instructions": "470880",
+          "revision": "10000"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "720177",
+        "min": "720177",
+        "max": "720177",
+        "mean": "720177",
+        "meanNumerator": "720177",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "470880",
+        "min": "470880",
+        "max": "470880",
+        "mean": "470880",
+        "meanNumerator": "470880",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "560000",
+        "min": "560000",
+        "max": "560000",
+        "mean": "560000",
+        "meanNumerator": "560000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "4",
+        "min": "4",
+        "max": "4",
+        "mean": "4",
+        "meanNumerator": "4",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "3",
+        "min": "3",
+        "max": "3",
+        "mean": "3",
+        "meanNumerator": "3",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "7904354",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/path-overlapping-neighborhood-reductions-128/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    },
+    {
+      "shape": "path",
+      "name": "mixed-1024-sequential-updates-plus-reduction",
+      "kind": 3,
+      "amount": 1024,
+      "hops": 0,
+      "budget": "1000000",
+      "samples": 1,
+      "inputs": [
+        {
+          "kind": 3,
+          "seed": 17,
+          "amount": 1024,
+          "hops": 0,
+          "budget": "1000000"
+        }
+      ],
+      "replies": [
+        {
+          "count": "512",
+          "checksum": "15714472875955025696",
+          "work": "512",
+          "complete": true,
+          "previous_checksum": "231879680",
+          "scratch_bytes": "0",
+          "body_instructions": "2186899",
+          "revision": "11536"
+        }
+      ],
+      "instructions": {
+        "samples": 1,
+        "total": "2436529",
+        "min": "2436529",
+        "max": "2436529",
+        "mean": "2436529",
+        "meanNumerator": "2436529",
+        "meanDenominator": 1
+      },
+      "bodyCounter0": {
+        "samples": 1,
+        "total": "2186899",
+        "min": "2186899",
+        "max": "2186899",
+        "mean": "2186899",
+        "meanNumerator": "2186899",
+        "meanDenominator": 1
+      },
+      "heapPageInstructions": {
+        "samples": 1,
+        "total": "1040000",
+        "min": "1040000",
+        "max": "1040000",
+        "mean": "1040000",
+        "meanNumerator": "1040000",
+        "meanDenominator": 1
+      },
+      "accessedHeapRegions": {
+        "samples": 1,
+        "total": "8",
+        "min": "8",
+        "max": "8",
+        "mean": "8",
+        "meanNumerator": "8",
+        "meanDenominator": 1
+      },
+      "dirtyHeapRegions": {
+        "samples": 1,
+        "total": "5",
+        "min": "5",
+        "max": "5",
+        "mean": "5",
+        "meanNumerator": "5",
+        "meanDenominator": 1
+      },
+      "cycleDebit": "11337058",
+      "tracePath": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/path-mixed-1024-sequential-updates-plus-reduction/trace.json.gz",
+      "scope": "Complete awaited fresh update calls including input preparation/sorting, frontier/visited scratch, sequential mutation/reverse maintenance, result checksums, Wire, cleanup and page fees. Scratch bytes are reported backing estimates; IC memory snapshots remain separate."
+    }
+  ],
+  "setup": [
+    {
+      "shape": "sparse",
+      "empty": {
+        "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+        "cyclesBeforeStatus": "99999998500870582",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200403",
+          "cycles": "99999998499362582",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "0",
+            "num_instructions_total": "0",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAAngMAAICAhAiAAeZFAQEEAoCangEBAQCWruCggK/RsQGT6pkIAAEAAAAAAAAAlq7goICv0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALa6w+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "11a92478b09ee6cbc5084b5e5896d59b9ea817c6fab2cd969a2243548b98e10b",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      },
+      "populated": {
+        "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+        "cyclesBeforeStatus": "99999998245818672",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200403",
+          "cycles": "99999998244310672",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "0",
+            "num_instructions_total": "0",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAAngMAAICAhAiAAeZFAQEEAoCangEBAQCQnZGn/67RsQGT6pkIABgAAAAAAAAAkJ2Rp/+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALa6w+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "fca77d3c36e446418d3dcc1564f678d65e37fd7de43601de743610ac560fba02",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      },
+      "graphState": {
+        "graph_policy": {
+          "0": 133,
+          "1": 237,
+          "2": 171,
+          "3": 137,
+          "4": 74,
+          "5": 125,
+          "6": 226,
+          "7": 183,
+          "8": 95,
+          "9": 124,
+          "10": 77,
+          "11": 207,
+          "12": 99,
+          "13": 71,
+          "14": 175,
+          "15": 212,
+          "16": 179,
+          "17": 253,
+          "18": 3,
+          "19": 222,
+          "20": 86,
+          "21": 133,
+          "22": 56,
+          "23": 32,
+          "24": 207,
+          "25": 115,
+          "26": 254,
+          "27": 166,
+          "28": 119,
+          "29": 201,
+          "30": 200,
+          "31": 198
+        },
+        "vertices": "1000",
+        "edges": "10000",
+        "revision": "10000",
+        "reverse": true
+      },
+      "populationSummary": {
+        "formatVersion": 2,
+        "serverGeneration": "153db13f-cd84-40f1-9360-9a470973656c",
+        "serverBinaryHash": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+        "traceGeneration": "0",
+        "truncated": false,
+        "droppedExecutions": "0",
+        "droppedInstructions": "0",
+        "droppedInstructionsIncomplete": false,
+        "recordedBytes": "86204",
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "expectedCalls": 3,
+        "observedExecutions": 3,
+        "missingExecutionRows": 0,
+        "cacheOrNoWasmExecution": false,
+        "runtimeCostsTruncated": false,
+        "subnetRuntimeCostsTruncated": false,
+        "runtimeCostTotalsIncomplete": false,
+        "subnetRuntimeCostTotalsIncomplete": false,
+        "groups": {
+          "replicated": {
+            "executions": 3,
+            "instructions": "39776505",
+            "pageAccessInstructions": "7920000",
+            "accessedPages": "50",
+            "dirtyPages": "49",
+            "roundInstructions": "39776505",
+            "completed": 3,
+            "aborted": 0,
+            "committed": 3,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "query": {
+            "executions": 0,
+            "instructions": "0",
+            "pageAccessInstructions": "0",
+            "accessedPages": "0",
+            "dirtyPages": "0",
+            "roundInstructions": "0",
+            "completed": 0,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "inspection": {
+            "executions": 0,
+            "instructions": "0",
+            "pageAccessInstructions": "0",
+            "accessedPages": "0",
+            "dirtyPages": "0",
+            "roundInstructions": "0",
+            "completed": 0,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          }
+        },
+        "rows": [
+          {
+            "sequence": "0",
+            "api": "update",
+            "function": "canister_update reset",
+            "category": "replicated",
+            "instructions": "1405527",
+            "pageAccessInstructions": "1200000",
+            "accessedPages": "8",
+            "dirtyPages": "7",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "1",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "1405527",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "1405527",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "1",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          },
+          {
+            "sequence": "1",
+            "api": "update",
+            "function": "canister_update seed",
+            "category": "replicated",
+            "instructions": "28428974",
+            "pageAccessInstructions": "4000000",
+            "accessedPages": "25",
+            "dirtyPages": "25",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "2",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "28428974",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "28428974",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "2",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          },
+          {
+            "sequence": "2",
+            "api": "update",
+            "function": "canister_update seed",
+            "category": "replicated",
+            "instructions": "9942004",
+            "pageAccessInstructions": "2720000",
+            "accessedPages": "17",
+            "dirtyPages": "17",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "3",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "9942004",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "9942004",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "3",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          }
+        ]
+      },
+      "populationTrace": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/sparse-population/trace.json.gz",
+      "scope": "Complete reset, generated input preparation and sequential seed updates in earlier committed calls; observer queries separate."
+    },
+    {
+      "shape": "sparse",
+      "final": {
+        "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+        "cyclesBeforeStatus": "99999995130568101",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200595",
+          "cycles": "99999995129060101",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "195",
+            "num_instructions_total": "1279200",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAA3gQAAICAhAiAAeZFAQEEAoCangEBAQCFttXZ867RsQHT65kIAIcAAAAAAAAAhbbV2fOu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAwwHgiU4AAN/gw+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "61ed67a70c156bcbec6ff2b82ac83d3723fa6a8f51a5e8ca395c4b63247eac54",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      }
+    },
+    {
+      "shape": "hubs",
+      "empty": {
+        "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+        "cyclesBeforeStatus": "99999999290914342",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200403",
+          "cycles": "99999999289406342",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "0",
+            "num_instructions_total": "0",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAAngMAAICAhAiAAeZFAQEEAoCangEBAQCG57yZg6/RsQGT6pkIAAEAAAAAAAAAhue8mYOv0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALa6w+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "3be0a31823ddbf9ff56389e94f6c5fee3ef8f19e4f1f3bc9ca8acf71ef97430b",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      },
+      "populated": {
+        "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+        "cyclesBeforeStatus": "99999998978604212",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200403",
+          "cycles": "99999998977096212",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "0",
+            "num_instructions_total": "0",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAAngMAAICAhAiAAeZFAQEEAoCangEBAQCU9MaEgq/RsQGT6pkIAB4AAAAAAAAAlPTGhIKv0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALa6w+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "7d80c9032d3b350a6f029b38fdc90b38f65589740069a6c2a62a64e9da6f240b",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      },
+      "graphState": {
+        "graph_policy": {
+          "0": 133,
+          "1": 237,
+          "2": 171,
+          "3": 137,
+          "4": 74,
+          "5": 125,
+          "6": 226,
+          "7": 183,
+          "8": 95,
+          "9": 124,
+          "10": 77,
+          "11": 207,
+          "12": 99,
+          "13": 71,
+          "14": 175,
+          "15": 212,
+          "16": 179,
+          "17": 253,
+          "18": 3,
+          "19": 222,
+          "20": 86,
+          "21": 133,
+          "22": 56,
+          "23": 32,
+          "24": 207,
+          "25": 115,
+          "26": 254,
+          "27": 166,
+          "28": 119,
+          "29": 201,
+          "30": 200,
+          "31": 198
+        },
+        "vertices": "1000",
+        "edges": "10000",
+        "revision": "10000",
+        "reverse": true
+      },
+      "populationSummary": {
+        "formatVersion": 2,
+        "serverGeneration": "153db13f-cd84-40f1-9360-9a470973656c",
+        "serverBinaryHash": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+        "traceGeneration": "5",
+        "truncated": false,
+        "droppedExecutions": "0",
+        "droppedInstructions": "0",
+        "droppedInstructionsIncomplete": false,
+        "recordedBytes": "86208",
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "expectedCalls": 3,
+        "observedExecutions": 3,
+        "missingExecutionRows": 0,
+        "cacheOrNoWasmExecution": false,
+        "runtimeCostsTruncated": false,
+        "subnetRuntimeCostsTruncated": false,
+        "runtimeCostTotalsIncomplete": false,
+        "subnetRuntimeCostTotalsIncomplete": false,
+        "groups": {
+          "replicated": {
+            "executions": 3,
+            "instructions": "42751108",
+            "pageAccessInstructions": "8400000",
+            "accessedPages": "53",
+            "dirtyPages": "52",
+            "roundInstructions": "42751108",
+            "completed": 3,
+            "aborted": 0,
+            "committed": 3,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "query": {
+            "executions": 0,
+            "instructions": "0",
+            "pageAccessInstructions": "0",
+            "accessedPages": "0",
+            "dirtyPages": "0",
+            "roundInstructions": "0",
+            "completed": 0,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "inspection": {
+            "executions": 0,
+            "instructions": "0",
+            "pageAccessInstructions": "0",
+            "accessedPages": "0",
+            "dirtyPages": "0",
+            "roundInstructions": "0",
+            "completed": 0,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          }
+        },
+        "rows": [
+          {
+            "sequence": "7",
+            "api": "update",
+            "function": "canister_update reset",
+            "category": "replicated",
+            "instructions": "1405527",
+            "pageAccessInstructions": "1200000",
+            "accessedPages": "8",
+            "dirtyPages": "7",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "8",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "1405527",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "1405527",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "8",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          },
+          {
+            "sequence": "8",
+            "api": "update",
+            "function": "canister_update seed",
+            "category": "replicated",
+            "instructions": "29437948",
+            "pageAccessInstructions": "4000000",
+            "accessedPages": "25",
+            "dirtyPages": "25",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "9",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "29437948",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "29437948",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "9",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          },
+          {
+            "sequence": "9",
+            "api": "update",
+            "function": "canister_update seed",
+            "category": "replicated",
+            "instructions": "11907633",
+            "pageAccessInstructions": "3200000",
+            "accessedPages": "20",
+            "dirtyPages": "20",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "10",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "11907633",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "11907633",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "10",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          }
+        ]
+      },
+      "populationTrace": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/hubs-population/trace.json.gz",
+      "scope": "Complete reset, generated input preparation and sequential seed updates in earlier committed calls; observer queries separate."
+    },
+    {
+      "shape": "hubs",
+      "final": {
+        "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+        "cyclesBeforeStatus": "99999995502058447",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200595",
+          "cycles": "99999995500550447",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "195",
+            "num_instructions_total": "1279200",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAA3gQAAICAhAiAAeZFAQEEAoCangEBAQCvsueK9a7RsQHT65kIALUAAAAAAAAAr7LnivWu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAwwHgiU4AAN/gw+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "c6bd0a92a62f5fdf0ea9c1147c243dbb4fc452d0b4b3c84298d72b073000b367",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      }
+    },
+    {
+      "shape": "path",
+      "empty": {
+        "canisterId": "xbze6-vd777-77777-aaaba-cai",
+        "cyclesBeforeStatus": "99999999290914342",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200403",
+          "cycles": "99999999289406342",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "0",
+            "num_instructions_total": "0",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAAngMAAICAhAiAAeZFAQEEAoCangEBAQCG57yZg6/RsQGT6pkIAAEAAAAAAAAAhue8mYOv0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALa6w+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "3be0a31823ddbf9ff56389e94f6c5fee3ef8f19e4f1f3bc9ca8acf71ef97430b",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      },
+      "populated": {
+        "canisterId": "xbze6-vd777-77777-aaaba-cai",
+        "cyclesBeforeStatus": "99999999076923796",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200403",
+          "cycles": "99999999075415796",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "0",
+            "num_instructions_total": "0",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAAngMAAICAhAiAAeZFAQEEAoCangEBAQD07bezgq/RsQGT6pkIABgAAAAAAAAA9O23s4Kv0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALa6w+0EASAxsYazPCmX8CbTzc3FDrvdN+VBs/AfPAv62UB0f09LrAA=",
+        "rawStatusSha256": "e1e93dcd6029cafa6dc607db0af55cc59d1cbb93698f2e37aaaed57094eaab7d",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      },
+      "graphState": {
+        "graph_policy": {
+          "0": 133,
+          "1": 237,
+          "2": 171,
+          "3": 137,
+          "4": 74,
+          "5": 125,
+          "6": 226,
+          "7": 183,
+          "8": 95,
+          "9": 124,
+          "10": 77,
+          "11": 207,
+          "12": 99,
+          "13": 71,
+          "14": 175,
+          "15": 212,
+          "16": 179,
+          "17": 253,
+          "18": 3,
+          "19": 222,
+          "20": 86,
+          "21": 133,
+          "22": 56,
+          "23": 32,
+          "24": 207,
+          "25": 115,
+          "26": 254,
+          "27": 166,
+          "28": 119,
+          "29": 201,
+          "30": 200,
+          "31": 198
+        },
+        "vertices": "1000",
+        "edges": "10000",
+        "revision": "10000",
+        "reverse": true
+      },
+      "populationSummary": {
+        "formatVersion": 2,
+        "serverGeneration": "153db13f-cd84-40f1-9360-9a470973656c",
+        "serverBinaryHash": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+        "traceGeneration": "10",
+        "truncated": false,
+        "droppedExecutions": "0",
+        "droppedInstructions": "0",
+        "droppedInstructionsIncomplete": false,
+        "recordedBytes": "86400",
+        "instructionTotalsComplete": true,
+        "memoryDetailsComplete": true,
+        "expectedCalls": 3,
+        "observedExecutions": 3,
+        "missingExecutionRows": 0,
+        "cacheOrNoWasmExecution": false,
+        "runtimeCostsTruncated": false,
+        "subnetRuntimeCostsTruncated": false,
+        "runtimeCostTotalsIncomplete": false,
+        "subnetRuntimeCostTotalsIncomplete": false,
+        "groups": {
+          "replicated": {
+            "executions": 3,
+            "instructions": "19451578",
+            "pageAccessInstructions": "7440000",
+            "accessedPages": "47",
+            "dirtyPages": "46",
+            "roundInstructions": "19451578",
+            "completed": 3,
+            "aborted": 0,
+            "committed": 3,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "query": {
+            "executions": 0,
+            "instructions": "0",
+            "pageAccessInstructions": "0",
+            "accessedPages": "0",
+            "dirtyPages": "0",
+            "roundInstructions": "0",
+            "completed": 0,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "inspection": {
+            "executions": 0,
+            "instructions": "0",
+            "pageAccessInstructions": "0",
+            "accessedPages": "0",
+            "dirtyPages": "0",
+            "roundInstructions": "0",
+            "completed": 0,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          }
+        },
+        "rows": [
+          {
+            "sequence": "14",
+            "api": "update",
+            "function": "canister_update reset",
+            "category": "replicated",
+            "instructions": "1405527",
+            "pageAccessInstructions": "1200000",
+            "accessedPages": "8",
+            "dirtyPages": "7",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "15",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "1405527",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "1405527",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "15",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          },
+          {
+            "sequence": "15",
+            "api": "update",
+            "function": "canister_update seed",
+            "category": "replicated",
+            "instructions": "12387429",
+            "pageAccessInstructions": "4000000",
+            "accessedPages": "25",
+            "dirtyPages": "25",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "16",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "12387429",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "12387429",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "16",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          },
+          {
+            "sequence": "16",
+            "api": "update",
+            "function": "canister_update seed",
+            "category": "replicated",
+            "instructions": "5658622",
+            "pageAccessInstructions": "2240000",
+            "accessedPages": "14",
+            "dirtyPages": "14",
+            "instructionsAvailable": true,
+            "memoryAvailable": true,
+            "detailTruncated": false,
+            "attempt": {
+              "attempt_id": "17",
+              "status": "completed",
+              "slice_count": "1",
+              "total_round_instructions": "5658622",
+              "slices": [
+                {
+                  "slice_index": "0",
+                  "event": "finished",
+                  "instructions": "5658622",
+                  "instruction_kind": "round_instructions"
+                }
+              ],
+              "slice_details_truncated": false,
+              "memory_details_available": true,
+              "instructions_available": true
+            },
+            "disposition": {
+              "logical_execution_id": "17",
+              "state": "committed",
+              "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+            },
+            "moduleHash": "31b186b33c2997f026d3cdcdc50ebbdd37e541b3f01f3c0bfad940747f4f4bac",
+            "moduleHashKind": "installed_uncompressed_sha256"
+          }
+        ]
+      },
+      "populationTrace": "/dev/shm/newstack-sdk-composition-20261027/results/graph-nyxus/traces/path-population/trace.json.gz",
+      "scope": "Complete reset, generated input preparation and sequential seed updates in earlier committed calls; observer queries separate."
+    },
+    {
+      "shape": "path",
+      "final": {
+        "canisterId": "xbze6-vd777-77777-aaaba-cai",
+        "cyclesBeforeStatus": "99999995963608569",
+        "status": {
+          "memory_metrics": {
+            "wasm_binary_size": "335887",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "0",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "8934"
+          },
+          "memory_size": "17200595",
+          "cycles": "99999995962100569",
+          "settings": {
+            "freezing_threshold": "2592000",
+            "wasm_memory_limit": "3221225472",
+            "memory_allocation": "0",
+            "compute_allocation": "0"
+          },
+          "query_stats": {
+            "response_payload_bytes_total": "39",
+            "num_instructions_total": "255840",
+            "num_calls_total": "0",
+            "request_payload_bytes_total": "0"
+          },
+          "module_hash": [
+            {
+              "0": 49,
+              "1": 177,
+              "2": 134,
+              "3": 179,
+              "4": 60,
+              "5": 41,
+              "6": 151,
+              "7": 240,
+              "8": 38,
+              "9": 211,
+              "10": 205,
+              "11": 205,
+              "12": 197,
+              "13": 14,
+              "14": 187,
+              "15": 221,
+              "16": 55,
+              "17": 229,
+              "18": 65,
+              "19": 179,
+              "20": 240,
+              "21": 31,
+              "22": 60,
+              "23": 11,
+              "24": 250,
+              "25": 217,
+              "26": 64,
+              "27": 116,
+              "28": 127,
+              "29": 79,
+              "30": 75,
+              "31": 172
+            }
+          ],
+          "reserved_cycles": "0"
+        },
+        "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAj8AUgGAA3gQAAICAhAiAAeZFAQEEAoCangEBAQDZlvLm9q7RsQHT65kIAIcAAAAAAAAA2Zby5vau0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAJ+DODwAA3+DD7QQBIDGxhrM8KZfwJtPNzcUOu9035UGz8B88C/rZQHR/T0usAA==",
+        "rawStatusSha256": "e14ebc2f00e72559760dcf7c988699a47f0013022ca7e339e0890a06fad742b1",
+        "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+      }
+    }
+  ],
+  "lifecycle": [
+    {
+      "shape": "sparse",
+      "name": "populated-same-artifact-KEEP",
+      "status": "PASS"
+    },
+    {
+      "shape": "sparse",
+      "name": "native-edge-and-allocator-update-trap-rollback",
+      "status": "PASS"
+    },
+    {
+      "shape": "sparse",
+      "name": "graph-drop-replacement-trap-rollback",
+      "status": "PASS"
+    },
+    {
+      "shape": "sparse",
+      "name": "graph-contract-rejected-before-open",
+      "status": "PASS"
+    },
+    {
+      "shape": "sparse",
+      "name": "growth-preserves-edges-and-noop-revision",
+      "status": "PASS"
+    },
+    {
+      "shape": "hubs",
+      "name": "populated-same-artifact-KEEP",
+      "status": "PASS"
+    },
+    {
+      "shape": "hubs",
+      "name": "native-edge-and-allocator-update-trap-rollback",
+      "status": "PASS"
+    },
+    {
+      "shape": "hubs",
+      "name": "graph-drop-replacement-trap-rollback",
+      "status": "PASS"
+    },
+    {
+      "shape": "hubs",
+      "name": "graph-contract-rejected-before-open",
+      "status": "PASS"
+    },
+    {
+      "shape": "hubs",
+      "name": "growth-preserves-edges-and-noop-revision",
+      "status": "PASS"
+    },
+    {
+      "shape": "path",
+      "name": "populated-same-artifact-KEEP",
+      "status": "PASS"
+    },
+    {
+      "shape": "path",
+      "name": "native-edge-and-allocator-update-trap-rollback",
+      "status": "PASS"
+    },
+    {
+      "shape": "path",
+      "name": "graph-drop-replacement-trap-rollback",
+      "status": "PASS"
+    },
+    {
+      "shape": "path",
+      "name": "graph-contract-rejected-before-open",
+      "status": "PASS"
+    },
+    {
+      "shape": "path",
+      "name": "growth-preserves-edges-and-noop-revision",
+      "status": "PASS"
+    }
+  ]
+}

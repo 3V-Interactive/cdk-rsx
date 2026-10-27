@@ -1,0 +1,32 @@
+{
+  "normal": {
+    "label": "primary",
+    "manifestPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-primary/minima-graph-canister.manifest.json",
+    "manifestSha256": "447528f147254552812901d0c7adb339f9097ceb7d77a4b43ecebc48807b9000",
+    "wasmPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-primary/minima-graph-canister.wasm",
+    "wasmSha256": "14f3076aa3a207d02b90e9f4baf06c69b0209b6bb0786cfc832bb80d2aa487f4",
+    "interfacePath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-primary/minima-graph-canister.wire.json",
+    "interfaceSha256": "48deeb9db0702935b5a2e18eeb4992c30cf9df3d1001f2daab1c1274563e3669",
+    "filesChecked": 405,
+    "sourceFiles": 391,
+    "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+    "commit": "5a32b65c4df321d3f1c516112bb276ab3c2db8c7",
+    "features": []
+  },
+  "reject": {
+    "label": "reject-contract",
+    "manifestPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-reject/minima-graph-canister.manifest.json",
+    "manifestSha256": "6a385e5d2b511d2cdb79118310defa9c7f3d208cdbebc02ffa165ce62d1190ff",
+    "wasmPath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-reject/minima-graph-canister.wasm",
+    "wasmSha256": "66da104ed2cd4301e877fef50e8d1099cf211d9e3c93eb3f7a36894a93b33206",
+    "interfacePath": "/dev/shm/newstack-sdk-composition-20261027/artifacts/graph-minima-reject/minima-graph-canister.wire.json",
+    "interfaceSha256": "48deeb9db0702935b5a2e18eeb4992c30cf9df3d1001f2daab1c1274563e3669",
+    "filesChecked": 405,
+    "sourceFiles": 391,
+    "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+    "commit": "5a32b65c4df321d3f1c516112bb276ab3c2db8c7",
+    "features": [
+      "reject-contract"
+    ]
+  }
+}

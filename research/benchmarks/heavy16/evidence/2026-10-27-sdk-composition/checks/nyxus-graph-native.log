@@ -1,0 +1,190 @@
+   Compiling cdk-rsx-engine-nyxus-derive v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive)
+   Compiling cdk-rsx-engine-hylix-derive v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive)
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-macros)
+   Compiling cdk-rsx-memory-abi-derive v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive)
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store-derive)
+   Compiling ic-error-types v0.2.0
+   Compiling ic_principal v0.1.5
+   Compiling cdk-rsx-source-policy v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy)
+   Compiling postcard v1.1.3
+   Compiling cdk-rsx-ic-wire v0.5.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-ic-wire)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-graph v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-graph)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-graph-nyxus v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx)
+   Compiling nyxus-graph-canister v0.1.0 (/srv/shared/code/newstack/bench/nyxus-graph)
+warning: struct `Reduction` is never constructed
+ --> src/diagnostics.rs:6:19
+  |
+6 | pub(crate) struct Reduction {
+  |                   ^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `edge_checksum` is never used
+  --> src/diagnostics.rs:12:4
+   |
+12 | fn edge_checksum(target: u64, relation: u32, weight: u32) -> u64 {
+   |    ^^^^^^^^^^^^^
+
+warning: trait `GraphDiagnostics` is never used
+  --> src/diagnostics.rs:20:18
+   |
+20 | pub(crate) trait GraphDiagnostics {
+   |                  ^^^^^^^^^^^^^^^^
+
+warning: struct `TraversalScratch` is never constructed
+   --> src/diagnostics.rs:213:19
+    |
+213 | pub(crate) struct TraversalScratch {
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: associated items `new`, `contains`, `mark`, and `capacity_bytes` are never used
+   --> src/diagnostics.rs:219:19
+    |
+218 | impl TraversalScratch {
+    | --------------------- associated items in this implementation
+219 |     pub(crate) fn new() -> Self {
+    |                   ^^^
+...
+222 |     fn contains(&self, vertex: u64) -> bool {
+    |        ^^^^^^^^
+...
+225 |     fn mark(&mut self, vertex: u64) {
+    |        ^^^^
+...
+228 |     pub(crate) fn capacity_bytes(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^
+
+warning: function `counter` is never used
+  --> src/lab/mod.rs:12:4
+   |
+12 | fn counter() -> u64 {
+   |    ^^^^^^^
+
+warning: function `state` is never used
+  --> src/lab/mod.rs:22:4
+   |
+22 | fn state(graph: &NyxusGraph) -> api::State {
+   |    ^^^^^
+
+warning: function `seed_edge` is never used
+  --> src/lab/mod.rs:31:4
+   |
+31 | fn seed_edge(shape: u8, vertices: u64, i: u64) -> EdgeChange {
+   |    ^^^^^^^^^
+
+warning: function `mixed_change` is never used
+  --> src/lab/mod.rs:56:4
+   |
+56 | fn mixed_change(vertices: u64, seed: u32, i: u64) -> EdgeChange {
+   |    ^^^^^^^^^^^^
+
+warning: methods `status` and `neighbors` are never used
+  --> src/lab/mod.rs:69:12
+   |
+68 | impl<A: Access> View<'_, A> {
+   | --------------------------- methods in this implementation
+69 |     pub fn status(&self) -> Result<api::State> {
+   |            ^^^^^^
+...
+72 |     pub fn neighbors(
+   |            ^^^^^^^^^
+
+warning: methods `reset`, `grow`, `seed`, `run`, and `mutate_trap` are never used
+   --> src/lab/mod.rs:115:12
+    |
+114 | impl View<'_, Scope<'_>> {
+    | ------------------------ methods in this implementation
+115 |     pub fn reset(&self, vertices: u64, reverse: bool, trap: bool) -> Result<api::State> {
+    |            ^^^^^
+...
+124 |     pub fn grow(&self, vertices: u64) -> Result<api::State> {
+    |            ^^^^
+...
+129 |     pub fn seed(&self, shape: u8, begin: u64, count: u32) -> Result<api::State> {
+    |            ^^^^
+...
+141 |     pub fn run(
+    |            ^^^
+...
+228 |     pub fn mutate_trap(&self) -> Result<()> {
+    |            ^^^^^^^^^^^
+
+warning: function `new` is never used
+ --> src/lab/memory/mod.rs:4:15
+  |
+4 | pub(crate) fn new<'s>(scope: &Scope<'s>) -> Result<Detached<'s, current::Memory>> {
+  |               ^^^
+
+warning: fields `actor` and `lab` are never read
+  --> src/root/mod.rs:9:5
+   |
+ 8 | pub(crate) struct App {
+   |                   --- fields in this struct
+ 9 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+10 |     #[service]
+11 |     lab: Lab,
+   |     ^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> src/root/mod.rs:14:8
+   |
+13 | impl App {
+   | -------- associated functions in this implementation
+14 |     fn install(store: &Store) -> Result<Self> {
+   |        ^^^^^^^
+...
+29 |     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> src/root/mod.rs:41:4
+   |
+41 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> src/root/mod.rs:49:4
+   |
+49 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: methods `grow` and `mutate_trap` are never used
+   --> src/lab/mod.rs:124:12
+    |
+114 | impl View<'_, Scope<'_>> {
+    | ------------------------ methods in this implementation
+...
+124 |     pub fn grow(&self, vertices: u64) -> Result<api::State> {
+    |            ^^^^
+...
+228 |     pub fn mutate_trap(&self) -> Result<()> {
+    |            ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nyxus-graph-canister` (lib) generated 16 warnings
+warning: `nyxus-graph-canister` (lib test) generated 2 warnings (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.97s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/nyxus-graph-canister/dac768d81fa67ba8/out/nyxus_graph_canister-dac768d81fa67ba8)
+
+running 3 tests
+test root::tests::private_owner_composes_and_does_full_work ... ok
+test diagnostics::tests::bounded_impact_reuses_scratch_without_retaining_previous_search_membership ... ok
+test diagnostics::tests::useful_work_reductions_and_bounded_impact_match_an_independent_oracle ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests nyxus_graph_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

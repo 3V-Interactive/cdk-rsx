@@ -3,9 +3,10 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
-The [SDK crate cleanup qualification](bench-2026-10-27-sdk-cleanup.md) records
-the latest matched RRT/RRts result: unchanged instructions, work, recorded
-latency summaries and capacity, with actual lifecycle checks. The
+The [SDK composition qualification](bench-2026-10-27-sdk-composition.md) records
+the latest matched RRT/RRts result: a small Nyxus page-fee reduction and unchanged
+Hylix instructions, with actual lifecycle checks. The
+[previous crate cleanup](bench-2026-10-27-sdk-cleanup.md) retains its controls. The
 [Takt authoring qualification](bench-2026-10-27-takt-ux.md) preserves its
 separate controls and compiler-UX checks. The
 [capability and recovery qualification](bench-2026-10-27-parity.md) retains the

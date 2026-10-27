@@ -1,0 +1,25 @@
+✔ large screen options parse as valued arguments (0.849649ms)
+✔ out-of-bound experiments and unknown options reject before creating a session (6.301517ms)
+✔ bounded screen is an explicit flag and records omitted lifecycle scope (0.678749ms)
+✔ frozen source proof matches original absolute receipts without opening live files (2.775259ms)
+✔ archive proof rejects tampered, duplicate, missing and ambiguous source entries (6.431176ms)
+✔ immutable artifact verification rejects changed outputs and a missing archived source output (32.745802ms)
+✔ comparison preserves complete totals while allowing measured body costs to change (1.987069ms)
+✔ comparison rejects changed pins, requests and exact logical answers (6.440406ms)
+✔ comparison rejects different lifecycle and bounded screen protocols (0.55479ms)
+✔ weighted labelled graph oracles, all topologies and hand-checked distances (77.135907ms)
+✔ query workloads preserve zero weights, arbitrary order and exact mixed edits (8.386036ms)
+✔ all option-bearing requests roundtrip through the actual generated Wire descriptor (3.804428ms)
+✔ lookup and mutation results preserve None and Some zero through Wire (0.589629ms)
+✔ pending, found-at-zero and unreachable traversal statuses preserve optional distance (1.643079ms)
+✔ all native useful-work oracle lanes and sequential zero semantics (27.486865ms)
+✔ deep paths return exact complete or explicitly inconclusive impact (1.296629ms)
+✔ sparse and hub 10k datasets each retain exactly 100k edge identities (177.333431ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.989826
