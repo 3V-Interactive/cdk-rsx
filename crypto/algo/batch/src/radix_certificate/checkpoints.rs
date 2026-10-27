@@ -63,21 +63,51 @@ pub fn extend(params: Params, prefix: &[u8], suffix: &mut [u8]) -> Result<(), Er
     }
     let mut columns = [Term::ZERO; MAX_COLUMNS];
     decode_columns(params, prefix, &mut columns)?;
+    extend_columns(params, &columns, suffix);
+    Ok(())
+}
+
+/// Produce a complete checkpoint certificate from freshly checked inputs.
+/// This emits the exact `super::prove_grouped` plus `extend` bytes, retaining
+/// generated affine columns only within this call instead of decoding them
+/// back from their just-written prefix. Workspace bounds are unchanged.
+/// This constructs a witness and does not assert signature validity.
+pub fn prove_grouped(
+    items: &[schnorr_hints::HintedItem<'_>],
+    params: Params,
+    proof: &mut [u8],
+    workspace: &mut RadixWorkspace<'_>,
+    window: Window,
+) -> Result<(), Error> {
+    if proof.len() != proof_bytes(params) {
+        return Err(Error::ProofLength);
+    }
+    let columns = super::grouping::produce_columns_grouped(items, params, workspace, window)?;
+    let (prefix, suffix) = proof.split_at_mut(params.proof_bytes());
+    encode_columns_retaining(
+        &columns,
+        params,
+        prefix,
+        Some(&mut workspace.checks[..params.columns()]),
+    );
+    extend_columns(params, &workspace.checks[..params.columns()], suffix);
+    Ok(())
+}
+
+fn extend_columns(params: Params, columns: &[Term], suffix: &mut [u8]) {
     let mut saved = [PublicSimdPoint::IDENTITY; MAX_COLUMNS];
     let last = params.columns() - 1;
-    let mut point =
-        PublicSimdPoint::from_affine(&PublicSimdAffine::from_affine(&columns[last].point), false);
+    let mut point = PublicSimdPoint4::from_points(&[
+        PublicSimdPoint::from_affine(&PublicSimdAffine::from_affine(&columns[last].point), false),
+        PublicSimdPoint::IDENTITY,
+        PublicSimdPoint::IDENTITY,
+        PublicSimdPoint::IDENTITY,
+    ]);
     for j in (1..last).rev() {
         for _ in 0..params.digit_bits() {
             point = point.double();
         }
-        point = PublicSimdPoint4::from_points(&[
-            point,
-            PublicSimdPoint::IDENTITY,
-            PublicSimdPoint::IDENTITY,
-            PublicSimdPoint::IDENTITY,
-        ])
-        .add_affine(
+        point = point.add_affine(
             &[
                 PublicSimdAffine::from_affine(&columns[j].point),
                 PublicSimdAffine::IDENTITY,
@@ -85,17 +115,27 @@ pub fn extend(params: Params, prefix: &[u8], suffix: &mut [u8]) -> Result<(), Er
                 PublicSimdAffine::IDENTITY,
             ],
             0,
-        )
-        .to_points()[0];
-        saved[j - 1] = point;
+        );
+        // The dependent Horner chain stays in SIMD storage between steps.
+        // Save only the live lane; do not repack it after every doubling.
+        point.scatter_indexed(&mut saved, &[j - 1, 0, 0, 0], 1);
     }
     let affine = PublicSimdPoint::batch_to_affine(&saved);
     encode(&affine[..last - 1], suffix);
-    Ok(())
 }
 
-fn reconstruct(params: Params, columns: &[Term], saved: &[AffinePoint]) -> bool {
+fn reconstruct(
+    params: Params,
+    columns: &[Term],
+    saved: &[AffinePoint],
+    prepared: &mut [PublicSimdAffine],
+) -> bool {
     let last = params.columns() - 1;
+    // Each saved checkpoint occurs in two adjacent recurrences. Convert it
+    // once in this call, using scratch that the relation will later overwrite.
+    for (affine, point) in prepared[..last - 1].iter_mut().zip(saved) {
+        *affine = PublicSimdAffine::from_affine(point);
+    }
     for first in (0..last).step_by(4) {
         let lanes = (last - first).min(4);
         let mut initial = [PublicSimdPoint::IDENTITY; 4];
@@ -104,15 +144,14 @@ fn reconstruct(params: Params, columns: &[Term], saved: &[AffinePoint]) -> bool 
         for lane in 0..lanes {
             let j = first + lane;
             let next = if j + 1 == last {
-                &columns[last].point
+                PublicSimdAffine::from_affine(&columns[last].point)
             } else {
-                &saved[j]
+                prepared[j]
             };
-            initial[lane] =
-                PublicSimdPoint::from_affine(&PublicSimdAffine::from_affine(next), false);
+            initial[lane] = PublicSimdPoint::from_affine(&next, false);
             additions[lane] = PublicSimdAffine::from_affine(&columns[j].point);
             if j > 0 {
-                expected[lane] = PublicSimdAffine::from_affine(&saved[j - 1]);
+                expected[lane] = prepared[j - 1];
             }
         }
         let mut result = PublicSimdPoint4::from_points(&initial);
@@ -144,7 +183,12 @@ pub fn verify(
     decode_columns(params, prefix, &mut workspace.checks[count..])?;
     let mut saved = [AffinePoint::IDENTITY; MAX_COLUMNS];
     decode(suffix, &mut saved[..params.columns() - 2])?;
-    if !reconstruct(params, &workspace.checks[count..], &saved) {
+    if !reconstruct(
+        params,
+        &workspace.checks[count..],
+        &saved,
+        workspace.msm.affine,
+    ) {
         return Ok(false);
     }
     super::grouping::relation_grouped(
@@ -200,7 +244,15 @@ mod tests {
                 extend(params, &encoded(params, &columns), &mut suffix).unwrap();
                 let mut saved = [AffinePoint::IDENTITY; MAX_COLUMNS];
                 decode(&suffix, &mut saved[..params.columns() - 2]).unwrap();
-                assert_eq!(reconstruct(params, &columns, &saved), case != 3);
+                assert_eq!(
+                    reconstruct(
+                        params,
+                        &columns,
+                        &saved,
+                        &mut [PublicSimdAffine::IDENTITY; MAX_COLUMNS],
+                    ),
+                    case != 3
+                );
                 if case == 0 {
                     let mut bad = suffix.clone();
                     bad[0] = 1;
@@ -233,6 +285,121 @@ mod tests {
                     assert!(decode(&bad, &mut decoded).is_err());
                 }
             }
+        }
+    }
+
+    #[test]
+    fn resident_horner_suffix_matches_independent_python_curve_vectors() {
+        // Python affine secp256k1 arithmetic computes the signed column
+        // multiples and every Horner point, then hashes canonical XY+bitmap.
+        for (b, expected) in [
+            (
+                8,
+                "f9ec3c14c81ee6a630a3a288c91d2ba8be93a112cf3b03b51f21408769cc4b5f",
+            ),
+            (
+                16,
+                "45559fb5eda00acf356491a40affcd3408baad33a0cf4b8d7f675ba3800f0bbd",
+            ),
+            (
+                20,
+                "6fae65a2334fbade645a3cf07e77288045d0f52e6853e6700652c8ac0242deed",
+            ),
+            (
+                28,
+                "e7ef49095adab1087625554c633abe398853af28e47344a44b761de02ba24b1c",
+            ),
+            (
+                29,
+                "a59ad306fb360c4c0d97947246b50019cb23033276c887670a36ac8189a4d423",
+            ),
+            (
+                32,
+                "b1f5eec1acacbbb58a788d45665f3c58577fdff34e773f9ba41d14e1153ff7d2",
+            ),
+        ] {
+            let params = Params::new(b, 128).unwrap();
+            let mut columns = [Term::ZERO; MAX_COLUMNS];
+            for (j, column) in columns[..params.columns()].iter_mut().enumerate() {
+                if j % 5 != 0 {
+                    let point = ProjectivePoint::GENERATOR * Scalar::from(j as u64 + 1);
+                    column.point = if j % 3 == 0 { -point } else { point }.to_affine();
+                }
+            }
+            let mut suffix = vec![0; proof_bytes(params) - params.proof_bytes()];
+            extend(params, &encoded(params, &columns), &mut suffix).unwrap();
+            assert_eq!(
+                Sha256::digest(&suffix).as_slice(),
+                crate::tests::hex(expected)
+            );
+        }
+    }
+
+    #[test]
+    fn combined_producer_preserves_complete_bytes_for_every_width_and_repeated_keys() {
+        use crate::radix_certificate::tests::with_radix;
+        use crate::schnorr_hints::tests::cohort;
+
+        let rows = cohort(4, 32);
+        let window = Window::new(6).unwrap();
+        for b in 8..=32 {
+            for (t, order) in [(128, [0, 1, 2, 3]), (160, [0, 1, 0, 1])] {
+                let params = Params::new(b, t).unwrap();
+                let items = order.map(|i| rows[i].hinted(true));
+                with_radix(items.len(), params, true, |workspace| {
+                    let mut reference = vec![0; proof_bytes(params)];
+                    let (prefix, suffix) = reference.split_at_mut(params.proof_bytes());
+                    super::super::prove_grouped(&items, params, prefix, workspace, window).unwrap();
+                    extend(params, prefix, suffix).unwrap();
+                    let mut combined = vec![255; proof_bytes(params)];
+                    prove_grouped(&items, params, &mut combined, workspace, window).unwrap();
+                    assert_eq!(combined, reference, "b{b}t{t}");
+                    assert_eq!(
+                        verify(&items, params, &combined, workspace, window),
+                        Ok(true)
+                    );
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn combined_producer_checks_every_hint_and_minimal_verifier_scratch_still_works() {
+        use crate::radix_certificate::tests::with_radix;
+        use crate::schnorr_hints::tests::cohort;
+
+        let rows = cohort(2, 32);
+        let window = Window::new(6).unwrap();
+        let params = Params::new(16, 128).unwrap();
+        let mut items = [
+            rows[0].hinted(true),
+            rows[1].hinted(true),
+            rows[0].hinted(true),
+        ];
+        let bad_y = [0; 32];
+        items[2].public_y = &bad_y;
+        with_radix(items.len(), params, true, |workspace| {
+            let mut proof = vec![0; proof_bytes(params)];
+            assert_eq!(
+                prove_grouped(&items, params, &mut proof, workspace, window),
+                Err(Error::Input(schnorr_hints::Error::PublicY(2)))
+            );
+            proof.pop();
+            assert_eq!(
+                prove_grouped(&items, params, &mut proof, workspace, window),
+                Err(Error::ProofLength)
+            );
+        });
+        for b in [8, 16, 32] {
+            let params = Params::new(b, 128).unwrap();
+            let items = [rows[0].hinted(true)];
+            let mut proof = vec![0; proof_bytes(params)];
+            with_radix(1, params, true, |workspace| {
+                prove_grouped(&items, params, &mut proof, workspace, window).unwrap();
+            });
+            with_radix(1, params, false, |workspace| {
+                assert_eq!(verify(&items, params, &proof, workspace, window), Ok(true));
+            });
         }
     }
 }
