@@ -6,7 +6,7 @@ import test from 'node:test';
 import {gzipSync} from 'node:zlib';
 import {loadArtifact, sha} from './artifacts.mjs';
 
-async function fixture(directory, extraEndpoints = []) {
+async function fixture(directory, extraEndpoints = [], extraOverrides = {}) {
   const stem = 'fixture', source = Buffer.from('archived source, not live checkout');
   const sources = [{path: '/recorded/crypto/src/lib.rs', bytes: source.length, sha256: sha(source)}];
   const archive = {format: 'cdk-rsx-exact-source-v1', recorded_build_root: '/recorded/crypto', commit: 'fixture',
@@ -20,8 +20,11 @@ async function fixture(directory, extraEndpoints = []) {
       responseAllocation: name.startsWith('fresh_open_symmetric') ? 39428096 : 4194304, responseNodes: name.startsWith('fresh_open_symmetric') ? 10036 : 131072, responseDepth: 16}))};
   for (const name of extraEndpoints) iface.methods.push({name, mode: name.endsWith('_query') ? 'query' : 'update',
     request: {k: 'unit'}, response: {k: 'unit'}, requestBytes: 32768, responseBytes: 32768,
-    requestAllocation: 4194304, responseAllocation: 4194304, requestNodes: 4 * (105 * 200 + 8),
-    responseNodes: 4 * (105 * 202 + 64), requestDepth: 16, responseDepth: 16});
+    requestAllocation: name.includes('_packed_') ? 262144 : 4194304,
+    responseAllocation: name.includes('_packed_') ? 262144 : 4194304,
+    requestNodes: name.includes('_packed_') ? 512 : 4 * (105 * 200 + 8),
+    responseNodes: name.includes('_packed_') ? 4096 : 4 * (105 * 202 + 64),
+    requestDepth: name.includes('_packed_') ? 8 : 16, responseDepth: 16, ...extraOverrides});
   const canonicalBuild = {target: 'wasm64-unknown-unknown', runtime: 'typed-root', features: [], debug_artifacts: false};
   const texts = {'wasm': Buffer.from('test-only module bytes'), 'raw.wasm': Buffer.from('raw'),
     'wire.json': Buffer.from(JSON.stringify(iface)), 'wire.ts': Buffer.from('bindings'),
@@ -72,6 +75,30 @@ test('current and candidate radix endpoints retain explicit paired bounds and mo
     await assert.rejects(() => loadArtifact(path), /Fast radix experiment endpoints must appear together/);
   } finally {await rm(directory, {recursive: true, force: true});}
 });
+test('packed radix endpoints require their complete pair and exact byte-buffer budgets', async () => {
+  const packed = ['fresh_schnorr_radix_packed_query', 'fresh_schnorr_radix_packed_verify'];
+  for (const extra of [packed, ['fresh_schnorr_radix_fast_query', 'fresh_schnorr_radix_fast_verify', ...packed]]) {
+    const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-radix-packed-test-'));
+    try {
+      const {path} = await fixture(directory, extra), artifact = await loadArtifact(path);
+      assert.equal(artifact.iface.methods.length, 14 + extra.length);
+    } finally {await rm(directory, {recursive: true, force: true});}
+  }
+  for (const override of [{requestBytes: 32767}, {requestAllocation: 262143}, {requestNodes: 513},
+    {requestDepth: 16}, {responseBytes: 32767}, {responseAllocation: 262143}, {responseNodes: 4097}, {responseDepth: 15}]) {
+    const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-radix-packed-bounds-'));
+    try {
+      const {path} = await fixture(directory, packed, override);
+      await assert.rejects(() => loadArtifact(path));
+    } finally {await rm(directory, {recursive: true, force: true});}
+  }
+  const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-radix-packed-half-'));
+  try {
+    const {path} = await fixture(directory, [packed[0]]);
+    await assert.rejects(() => loadArtifact(path), /Packed radix experiment endpoints must appear together/);
+  } finally {await rm(directory, {recursive: true, force: true});}
+});
+
 test('omitted canonical artifacts and a different memory profile cannot qualify', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-test-'));
   try {
