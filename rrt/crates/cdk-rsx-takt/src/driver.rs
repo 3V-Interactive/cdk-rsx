@@ -409,14 +409,14 @@ impl<F: crate::DefinitionFactory + 'static> Host for WorkflowHost<F> {
         self.engine.namespace().expect("workflow namespace")
     }
     fn bind(&self, wake: Wake) -> Result<()> {
-        self.engine.pin_definition::<F::View<'_, '_>>()?;
+        self.engine.bind_definition::<F::View<'_, '_>>()?;
         self.engine
             .bind_coordinated(self.reactor.clone(), wake, self.send_error)
     }
     fn local_upgrade(&self, scope: &ReadScope<'_>) -> Result<u32> {
         self.reactor.view(scope).assert_drained()?;
         let signature = if <F::View<'_, '_> as crate::Definition>::LOCAL_UPGRADE_SOURCE.is_some() {
-            self.engine.pin_definition::<F::View<'_, '_>>()?
+            self.engine.bind_definition::<F::View<'_, '_>>()?
         } else {
             None
         };

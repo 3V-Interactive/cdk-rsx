@@ -334,6 +334,13 @@ impl<'a> Emitter<'a> {
             ),
             "/Types",
         );
+        self.add(
+            format!(
+                "#[allow(dead_code)] fn check_memory(value:{}) -> flow::memory::current::Workflow<Progress,Error> {{ value }}",
+                symbol(self.doc["Types"]["Memory"].as_str().unwrap())
+            ),
+            "/Types/Memory",
+        );
         self.add(format!("pub const WORKFLOW_ID: &str = {:?};\npub const DEFINITION_VERSION: u32 = {};\npub const START: u32 = {};",self.doc["Workflow"]["Id"].as_str().unwrap(),self.doc["Workflow"]["Version"],self.ids[self.doc["StartAt"].as_str().unwrap()]),"/Workflow");
         self.add("#[derive(Clone, Copy, Debug)] pub struct NodeDescriptor { pub id: u32, pub name: &'static str, pub label: &'static str, pub kind: &'static str }\npub const NODES: &[NodeDescriptor] = &[","/States");
         for (id, (name, node)) in self.nodes.clone().into_iter().enumerate() {
@@ -868,19 +875,13 @@ impl<'a> Emitter<'a> {
     }
 
     fn estimators(&mut self) -> Result<(), Error> {
-        for (field, method, ty) in [
-            ("DataBytes", "data_bytes", "Progress"),
-            ("ErrorBytes", "error_bytes", "Error"),
+        for (field, constant, ty) in [
+            ("DataBytes", "DATA_BYTES", "Progress"),
+            ("ErrorBytes", "ERROR_BYTES", "Error"),
         ] {
             if let Some(reference) = self.doc["Storage"][field].as_str() {
-                let call = self.call(
-                    reference,
-                    &[("value", format!("&{ty}"))],
-                    "usize",
-                    &format!("/Storage/{field}"),
-                )?;
                 self.add(
-                    format!("fn {method}(&self,value:&{ty})->Option<usize>{{Some({call})}}"),
+                    format!("const {constant}:Option<fn(&{ty})->usize>=Some({});", symbol(reference)),
                     &format!("/Storage/{field}"),
                 );
             }
@@ -925,7 +926,7 @@ impl<'a> Emitter<'a> {
                     )?
                 )
             } else {
-                "flow::Safety::ReadOnly".into()
+                "flow::Safety::Idempotent".into()
             };
             if let Some(reference) = defaults.as_str() {
                 let policy = self.value(reference, "flow::Policy<Error>", "/Defaults")?;

@@ -288,6 +288,7 @@ impl<F: crate::DefinitionFactory + 'static> Host for WorkflowHost<F> {
         self.engine.namespace().expect("workflow namespace")
     }
     fn bind(&self, wake: Wake) -> Result<()> {
+        self.engine.bind_definition::<F::View<'_, '_>>()?;
         self.engine
             .bind_coordinated(self.reactor.clone(), wake, self.send_error)
     }

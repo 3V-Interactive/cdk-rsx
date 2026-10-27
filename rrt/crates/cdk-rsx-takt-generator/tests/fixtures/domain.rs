@@ -1,6 +1,9 @@
 // Handwritten version-owned carrier for compiler and runtime fixtures.
 macro_rules! fixture_memory {
  ($first:ty; $($extra:ident($extra_ty:ty),)*) => {
+ fixture_memory!(@with_memory $first; cdk_rsx_takt::memory::v1::Workflow<Progress,Error>; $($extra($extra_ty),)*);
+ };
+ (@with_memory $first:ty; $memory:ty; $($extra:ident($extra_ty:ty),)*) => {
  pub mod memory {
  use cdk_rsx_collections::nyxus::NyxusData;
  use cdk_rsx_common::PayloadSize;
@@ -13,7 +16,7 @@ macro_rules! fixture_memory {
  impl PayloadSize for Error{fn payload_bytes(&self)->usize{16}}
  unsafe impl cdk_rsx_takt::memory::PayloadContract for Progress{const CONTRACT:[u8;32]=cdk_rsx_memory_abi::semantic_source(concat!("generator-test/",module_path!(),"/Progress"),&[]);}
  unsafe impl cdk_rsx_takt::memory::PayloadContract for Error{const CONTRACT:[u8;32]=cdk_rsx_memory_abi::semantic_source(concat!("generator-test/",module_path!(),"/Error"),&[]);}
- pub type Memory=cdk_rsx_takt::memory::v1::Workflow<Progress,Error>;
+ pub type Memory=$memory;
  }
  }
 }

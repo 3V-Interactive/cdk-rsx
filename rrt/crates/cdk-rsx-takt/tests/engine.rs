@@ -1,5 +1,4 @@
-//! Source-derived runtime behavior on ordinary heap values. Upgrade/reopen
-//! tests are deliberately absent: this experiment loses all state on upgrade.
+//! Source-derived runtime behavior on the typed persistent engine.
 use cdk_rsx_common::Result;
 use cdk_rsx_takt::*;
 use std::cell::Cell;
@@ -585,6 +584,143 @@ fn replay_horizon_checked_when_local_node_actually_runs() -> Result<()> {
             snapshot(a.first(), 0)?.nodes[0].phase,
             Phase::Blocked(BlockReason::RetryExhausted)
         );
+        Ok(())
+    })
+}
+
+struct CustomBounds;
+thread_local! {
+    static DATA_BOUND_CALLS: Cell<usize> = const { Cell::new(0) };
+    static ERROR_BOUND_CALLS: Cell<usize> = const { Cell::new(0) };
+}
+impl Definition for CustomBounds {
+    type Data = u64;
+    type Error = u32;
+    const ID: &'static str = "tests.custom-bounds";
+    const VERSION: u32 = 1;
+    const START: u32 = 0;
+    const DATA_BYTES: Option<fn(&u64) -> usize> = Some(|value| {
+        DATA_BOUND_CALLS.with(|calls| calls.set(calls.get() + 1));
+        *value as usize
+    });
+    const ERROR_BYTES: Option<fn(&u32) -> usize> = Some(|value| {
+        ERROR_BOUND_CALLS.with(|calls| calls.set(calls.get() + 1));
+        *value as usize
+    });
+    fn kind(&self, _: u32) -> NodeKind {
+        NodeKind::Remote
+    }
+    fn step(&self, _: u32, _: &u64, _: &Context) -> Step<u64, u32> {
+        Step::Handler { next: None }
+    }
+}
+fn start_custom_handler(engine: EngineView<'_, Scope<'_>, u64, u32>) -> Result<HandlerTicket> {
+    engine.send(&CustomBounds, 1, 0, 20)?.unwrap();
+    let Run::Handler(ticket) = engine.run_one(&CustomBounds, 0)? else {
+        panic!("custom-bound handler must launch");
+    };
+    Ok(ticket)
+}
+fn custom_settings(max_data_bytes: u32, max_error_bytes: u32) -> Settings {
+    Settings { max_data_bytes, max_error_bytes, ..Settings::default() }
+}
+#[test]
+fn callback_capture_uses_custom_bounds_in_both_directions() -> Result<()> {
+    // Generic u64/u32 sizes are eight/four. The configured bounds deliberately
+    // admit smaller reports and reject larger reports than those fixed sizes.
+    for (limit, reply, accepted, data_calls, error_calls) in [
+        (1, Reply::Ok(1), true, 1, 0),
+        (8, Reply::Ok(9), false, 1, 0),
+        (1, Reply::Err(1), true, 0, 1),
+        (4, Reply::Err(5), false, 0, 1),
+    ] {
+        let h = setup(custom_settings(limit, limit), RuntimeSettings::default())?;
+        h.run(|app| {
+            let ticket = start_custom_handler(app.first())?;
+            DATA_BOUND_CALLS.with(|calls| calls.set(0));
+            ERROR_BOUND_CALLS.with(|calls| calls.set(0));
+            assert!(app.first().handler_reply(&ticket, reply, 1)?);
+            assert_eq!(DATA_BOUND_CALLS.with(Cell::get), data_calls);
+            assert_eq!(ERROR_BOUND_CALLS.with(Cell::get), error_calls);
+            let saved = snapshot(app.first(), ticket.context.key.execution)?;
+            assert_eq!(saved.nodes[0].data, 1);
+            if accepted {
+                assert_eq!(saved.nodes[0].phase, Phase::Received);
+            } else {
+                assert_eq!(saved.nodes[0].phase, Phase::Blocked(BlockReason::StorageLimit));
+                assert!(saved.nodes[0].uncertain);
+                assert!(!saved.nodes[0].confirmed_success);
+                assert!(saved.nodes[0].failure.is_none(), "oversized errors are never retained");
+            }
+            assert!(app.first().handler_exit(&ticket)?);
+            if accepted {
+                pump(app.first(), &CustomBounds, 1)?;
+                assert!(!matches!(snapshot(app.first(), 0)?.status, Status::Running));
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+#[test]
+fn resolution_uses_custom_bounds_once_and_rejects_without_mutation() -> Result<()> {
+    for (limit, result, accepted, data_calls, error_calls) in [
+        (1, Known::Ok(1), true, 1, 0),
+        (8, Known::Ok(9), false, 1, 0),
+        (1, Known::Err(1), true, 0, 1),
+        (4, Known::Err(5), false, 0, 1),
+    ] {
+        let h = setup(custom_settings(limit, limit), RuntimeSettings::default())?;
+        h.run(|app| {
+            let ticket = start_custom_handler(app.first())?;
+            app.first().handler_reply(&ticket, Reply::Unknown, 1)?;
+            app.first().handler_exit(&ticket)?;
+            pump(app.first(), &CustomBounds, 1)?;
+            let before = snapshot(app.first(), ticket.context.key.execution)?;
+            assert!(matches!(before.nodes[0].phase, Phase::Blocked(_)));
+            DATA_BOUND_CALLS.with(|calls| calls.set(0));
+            ERROR_BOUND_CALLS.with(|calls| calls.set(0));
+            assert_eq!(app.first().resolve(ticket.context.key, result, 2)?,
+                if accepted { Ok(()) } else { Err(Problem::PayloadTooLarge) });
+            assert_eq!(DATA_BOUND_CALLS.with(Cell::get), data_calls);
+            assert_eq!(ERROR_BOUND_CALLS.with(Cell::get), error_calls);
+            let after = snapshot(app.first(), ticket.context.key.execution)?;
+            if accepted {
+                assert_eq!(after.nodes[0].phase, Phase::Received);
+                pump(app.first(), &CustomBounds, 2)?;
+                assert!(!matches!(snapshot(app.first(), 0)?.status, Status::Running));
+            } else {
+                assert_eq!(after.nodes[0].phase, before.nodes[0].phase);
+                assert_eq!(after.nodes[0].uncertain, before.nodes[0].uncertain);
+                assert_eq!(after.nodes[0].failure, before.nodes[0].failure);
+                assert!(!app.first().has_ready()?);
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
+}
+#[test]
+fn reopened_raw_engine_rebinds_custom_callback_bounds() -> Result<()> {
+    let settings = custom_settings(8, 4);
+    let global = RuntimeSettings::default();
+    let engines = support::Engines::new(settings, global)?;
+    let key = engines.with(|scope| {
+        let engine = engines.first.view(scope);
+        let ticket = start_custom_handler(engine)?;
+        let engine = engines.first.view(scope);
+        engine.handler_reply(&ticket, Reply::Unknown, 1)?;
+        engine.handler_exit(&ticket)?;
+        pump(engines.first.view(scope), &CustomBounds, 1)?;
+        Ok(ticket.context.key)
+    })?;
+    let engines = engines.reopen(settings, global)?;
+    engines.first.bind_definition::<CustomBounds>()?;
+    engines.with(|scope| {
+        assert_eq!(engines.first.view(scope).resolve(key, Known::Ok(9), 2)?, Err(Problem::PayloadTooLarge));
+        assert_eq!(engines.first.view(scope).resolve(key, Known::Ok(1), 2)?, Ok(()));
+        pump(engines.first.view(scope), &CustomBounds, 2)?;
+        assert_eq!(engines.first.view(scope).snapshot(0)?.unwrap().status, Status::Succeeded(1));
         Ok(())
     })
 }

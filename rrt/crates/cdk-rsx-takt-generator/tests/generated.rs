@@ -7,6 +7,7 @@ mod generated {
 }
 use cdk_rsx_takt::{Context, Definition, Failure, Key, Known, Principal, Step};
 use memory::Progress as P;
+mod support;
 fn context() -> Context {
     Context {
         key: Key::default(),
@@ -130,4 +131,40 @@ fn policies_keep_unknown_outcomes_out_of_catch() {
     );
     assert!(w.catch(1, &P::Intermediate(3), &Failure::Unknown).is_none());
     assert_eq!(w.safe_until(1, &P::Intermediate(3)), Some(1_000_000_000));
+    assert_eq!(w.policy(1).safety, cdk_rsx_takt::Safety::Idempotent);
+}
+
+struct RejectingLocal(std::cell::Cell<u32>);
+impl generated::Bindings for RejectingLocal {
+    fn apply(&self, _: &Context, _: &u64) -> Known<u64, memory::Error> {
+        self.0.set(self.0.get() + 1);
+        Known::Err(memory::Error::Rejected)
+    }
+}
+#[test]
+fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_common::Result<()> {
+    use cdk_rsx_takt::{BlockReason, Phase, Problem};
+    const DEADLINE: u64 = 1_000_000_000;
+    for first_at in [DEADLINE, DEADLINE - 1_000_000] {
+        let host = support::Harness::new()?;
+        let workflow = generated::Workflow::new(RejectingLocal(std::cell::Cell::new(0)));
+        host.with(|engine| {
+            let id = engine.send(&workflow, P::Start(1), 0, 0)?.unwrap();
+            support::pump(&engine, &workflow, first_at)?;
+            let first = engine.snapshot(id)?.unwrap();
+            if first_at < DEADLINE {
+                assert_eq!(workflow.operations.0.get(), 1);
+                assert_eq!(first.nodes[0].phase, Phase::Sleeping);
+                let retry_at = first.nodes[0].wake_at.unwrap();
+                assert!(retry_at >= DEADLINE);
+                support::pump(&engine, &workflow, retry_at)?;
+            }
+            assert_eq!(workflow.operations.0.get(), u32::from(first_at < DEADLINE));
+            let blocked = engine.snapshot(id)?.unwrap();
+            assert_eq!(blocked.nodes[0].phase, Phase::Blocked(BlockReason::RetryExhausted));
+            assert_eq!(engine.retry_node(blocked.nodes[0].key, DEADLINE + 2_000_000)?, Err(Problem::UnsafeRetry));
+            Ok(())
+        })?;
+    }
+    Ok(())
 }

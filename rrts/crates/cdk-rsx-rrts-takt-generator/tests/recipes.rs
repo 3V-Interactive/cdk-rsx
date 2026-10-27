@@ -1,6 +1,7 @@
 #![feature(arbitrary_self_types_pointers)]
 #![allow(dead_code, unused_variables, non_snake_case, non_upper_case_globals)]
 use cdk_rsx_takt::{self as flow, Definition};
+mod support;
 mod generated {
     include!("fixtures/recipes.rs");
 }
@@ -66,6 +67,9 @@ mod rules {
     pub fn all(_: &memory::Error) -> bool {
         true
     }
+    pub fn safe_until(_: &u64) -> Option<u64> {
+        Some(1_000_000_000)
+    }
     pub fn reply(value: &u64, result: u64) -> flow::Reply<u64, memory::Error> {
         flow::Reply::Resolved(flow::Known::Ok(*value + result))
     }
@@ -82,6 +86,7 @@ mod operations {
     pub struct Operations {
         pub prepared: std::cell::Cell<u32>,
         pub submitted: std::cell::Cell<u32>,
+        pub plans: std::cell::Cell<u32>,
     }
     pub struct Local;
     pub struct Read;
@@ -106,6 +111,7 @@ mod operations {
             _: &flow::Context,
             value: &u64,
         ) -> flow::DispatchPlan<u64, u64, memory::Error> {
+            self.plans.set(self.plans.get() + 1);
             match *value {
                 0 => flow::DispatchPlan::Done(77),
                 1 => flow::DispatchPlan::Reject(memory::Error::Rejected),
@@ -312,4 +318,49 @@ fn generated_recipe_fixture_is_current() {
         cdk_rsx_takt_generator::generate(include_str!("fixtures/recipes.takt.json"), &bindings)
             .unwrap();
     assert_eq!(generated.code, include_str!("fixtures/recipes.rs"));
+}
+
+#[test]
+fn generated_dispatch_checks_deadline_before_first_plan_and_retry() -> cdk_rsx_common::Result<()> {
+    const DEADLINE: u64 = 1_000_000_000;
+    for first_at in [DEADLINE, DEADLINE - 500_000] {
+        let host = support::Harness::new()?;
+        let workflow = workflow();
+        assert_eq!(workflow.policy(2).safety, flow::Safety::Idempotent);
+        host.with(|engine| {
+            let id = engine.send(&workflow, memory::Progress::Request(2), 0, 20)?.unwrap();
+            for step in 0..2 {
+                let mut ticket = None;
+                for _ in 0..32 {
+                    if let flow::Run::Call(next) = engine.run_one(&workflow, 0)? {
+                        ticket = Some(next);
+                        break;
+                    }
+                }
+                let ticket = ticket.expect("generated remote predecessor must launch");
+                assert!(engine.reply(&ticket, flow::Reply::Ok(memory::Progress::Request(2)), 0)?);
+                assert!(engine.physical_exit(&ticket)?);
+                assert!(matches!(engine.run_one(&workflow, 0)?, flow::Run::Progress));
+                assert_eq!(engine.snapshot(id)?.unwrap().nodes[0].step, step + 1);
+            }
+            assert_eq!(workflow.operations.plans.get(), 0);
+            assert_eq!(workflow.operations.submitted.get(), 0);
+            engine.run_one(&workflow, first_at)?;
+            let first = engine.snapshot(id)?.unwrap();
+            if first_at < DEADLINE {
+                assert_eq!(workflow.operations.submitted.get(), 1);
+                assert_eq!(first.nodes[0].phase, flow::Phase::Sleeping);
+                let retry_at = first.nodes[0].wake_at.unwrap();
+                assert!(retry_at >= DEADLINE);
+                support::pump(&engine, &workflow, retry_at)?;
+            }
+            assert_eq!(workflow.operations.plans.get(), u32::from(first_at < DEADLINE));
+            assert_eq!(workflow.operations.submitted.get(), u32::from(first_at < DEADLINE));
+            let blocked = engine.snapshot(id)?.unwrap();
+            assert_eq!(blocked.nodes[0].phase, flow::Phase::Blocked(flow::BlockReason::RetryExhausted));
+            assert_eq!(engine.retry_node(blocked.nodes[0].key, DEADLINE + 1_000_000)?, Err(flow::Problem::UnsafeRetry));
+            Ok(())
+        })?;
+    }
+    Ok(())
 }

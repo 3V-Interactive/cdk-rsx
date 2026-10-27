@@ -294,8 +294,8 @@ fn named_policy_overrides_and_custom_estimators_are_applied() {
         3
     );
     assert!(w.retry_rule(0, &flow::Failure::Capacity).is_none());
-    assert_eq!(w.data_bytes(&memory::Progress::Request(5)), Some(24));
-    assert_eq!(w.error_bytes(&memory::Error::Rejected), Some(16));
+    assert_eq!(<policy_generated::Workflow<operations::Operations> as Definition>::DATA_BYTES.unwrap()(&memory::Progress::Request(5)), 24);
+    assert_eq!(<policy_generated::Workflow<operations::Operations> as Definition>::ERROR_BYTES.unwrap()(&memory::Error::Rejected), 16);
     let bindings = serde_json::from_str(include_str!("fixtures/remote-bindings.json")).unwrap();
     let output =
         cdk_rsx_takt_generator::generate(include_str!("fixtures/policy.takt.json"), &bindings)
