@@ -58,11 +58,11 @@ python3 cdk-rsx/ver1/tools/build-app.py --manifest-path bench/nyxus-graph/Cargo.
   --out-dir /absolute/new/primary --offline --locked
 python3 cdk-rsx/ver1/tools/build-app.py --manifest-path bench/nyxus-graph/Cargo.toml \
   --out-dir /absolute/new/reject --features reject-contract --offline --locked
-node --test bench/nyxus-graph/oracles.test.mjs
-python3 bench/nyxus-graph/audit-policy.py --archive /absolute/primary/nyxus-graph-canister.source-archive.json.gz
+node --test bench/nyxus-graph/oracles.test.mjs bench/minima-graph/artifacts.test.mjs
 node bench/nyxus-graph/run.mjs --artifact /absolute/primary \
-  --reject-artifact /absolute/reject --policy INDEPENDENT_DIGEST_HEX \
-  --out /absolute/new/results --samples 8 --vertices 10000
+  --reject-artifact /absolute/reject \
+  --out /absolute/new/results --samples 8 --vertices 10000 \
+  --pocket-ic /qualified/frozen/path/pocket-ic
 ```
 
 The runner owns a new auto-port PocketIC server and no viewer. The
@@ -80,3 +80,10 @@ trap rollback, drop/replacement trap rollback, graph contract rejection before
 opening retained pointers, and append-only vertex-domain growth. The bounded
 impact API owns no resumable state, so the fixture makes no pending-cursor KEEP
 claim. Benchmark records qualify only their exact source/artifact identities.
+
+The loader verifies every canonical output and matches the embedded source
+archive to its original receipts, including exact bytes and unique paths. Active
+host sources have a separate receipt and must stay unchanged throughout a run.
+The guest's fixed `GRAPH_POLICY` is recorded in the populated graph status as a
+diagnostic identity. The wrong-contract KEEP companion exercises root catalog
+admission before retained state opens.

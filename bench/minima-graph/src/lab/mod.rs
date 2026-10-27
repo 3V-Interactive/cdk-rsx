@@ -116,9 +116,10 @@ fn snapshot(data: &Mem::Data) -> api::State {
     let selected = graph(data).ok();
     api::State {
         collection_policy: match data.kind {
-            0 => PackedGraph::CONTRACT,
-            1 => PagedGraph::CONTRACT,
-            2 => DeltaGraph::CONTRACT,
+            0 => FrozenGraph::CONTRACT,
+            1 => PackedGraph::CONTRACT,
+            2 => PagedGraph::CONTRACT,
+            3 => DeltaGraph::CONTRACT,
             _ => [0; 32],
         },
         kind: data.kind,
@@ -131,6 +132,37 @@ fn snapshot(data: &Mem::Data) -> api::State {
         bfs_pending: data.bfs.is_some(),
     }
 }
+
+#[cfg(test)]
+mod policy_tests {
+    use super::*;
+
+    #[test]
+    fn status_identifies_each_selected_layout_and_empty_state() {
+        let arena =
+            cdk_rsx_engine_minima::Arena::format(cdk_rsx_platform::VecMemory::new()).unwrap();
+        let mut data = Mem::Data {
+            root: arena.root(),
+            frozen: None,
+            packed: None,
+            paged: None,
+            delta: None,
+            bfs: None,
+            kind: 255,
+        };
+        assert_eq!(snapshot(&data).collection_policy, [0; 32]);
+        for (kind, expected) in [
+            (0, FrozenGraph::CONTRACT),
+            (1, PackedGraph::CONTRACT),
+            (2, PagedGraph::CONTRACT),
+            (3, DeltaGraph::CONTRACT),
+        ] {
+            data.kind = kind;
+            assert_eq!(snapshot(&data).collection_policy, expected);
+        }
+    }
+}
+
 #[cdk_rsx::service(memory=Mem,view=View)]
 pub(crate) struct Lab {
     provider: Provider,
