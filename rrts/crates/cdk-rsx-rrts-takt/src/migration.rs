@@ -66,17 +66,7 @@ impl<F: Definition, I> Node<F, I> {
         }
     }
 }
-/// Namespace-bound identity used by local KEEP and inspection profiles.
-pub fn signature<F: Definition>(namespace: u64) -> Option<[u8; 32]> {
-    let (signature, identity) = crate::types::definition_signature::<F>();
-    if F::LOCAL_UPGRADE_SOURCE.is_none() {
-        return signature;
-    }
-    let mut namespace_bytes = [0; 32];
-    namespace_bytes[..8].copy_from_slice(&namespace.to_le_bytes());
-    Some(cdk_rsx_memory_abi::semantic_contract(
-        "takt/namespace-bound-local-definition/v1",
-        &[],
-        &[identity, namespace_bytes],
-    ))
+/// RRts retains the compiled graph fingerprint. It has no local-work KEEP opt-in.
+pub fn signature<F: Definition>(_namespace: u64) -> Option<[u8; 32]> {
+    F::SIGNATURE
 }
