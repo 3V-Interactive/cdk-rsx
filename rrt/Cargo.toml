@@ -13,6 +13,7 @@ members = [
     "tests/callback-probe",
     "tests/pending-local-probe",
     "tests/reader-upgrade-probe",
+    "tests/cold-migration-probe",
     "tests/fourcans-wire-verify",
     "bench/fourcans",
 ]
