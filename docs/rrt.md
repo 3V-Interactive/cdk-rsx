@@ -102,10 +102,16 @@ or event addresses reject conversion; Ready and entered event waits remain on
 their original definition. Conversion runs no handler, clock or participant
 effect and creates no replacement request identity.
 
-The [native migration fixture](../rrt/crates/cdk-rsx-takt/tests/migration.rs)
-exercises owner conversion and resumption. The installer does not declare a root
-predecessor catalog, suspend drivers or relax KEEP checks; a host needs a
-separately admitted lifecycle for an actual definition-changing upgrade.
+The [native fixture](../rrt/crates/cdk-rsx-takt/tests/migration.rs) covers
+conversion and join resumption. The [two-image IC fixture](../rrt/tests/cold-migration-probe/README.md)
+demonstrates an admitted carrier/definition change with an absolute wait and
+terminal results. Each frozen root version includes only its own definition's
+complete interpretation contract in memory `dependencies`; V2 declares V1 as
+its predecessor. V1 needs no future graph or converter. Keep version-specific
+contracts out of shared root `policies`, which also apply to predecessors.
+The installed source must already permit safe local-work teardown; the target
+previews/converts its owner before binding the new definition and controller.
+No SDK admission, callback or physical-drain guard is relaxed.
 [RRts](../rrts/crates/cdk-rsx-rrts-takt/src/migration.rs) shares the generated
 typed graph references and inspection improvements, but has no Hylix evolution
 installer. Native conversion, actual KEEP and full Motoko feature coverage remain
@@ -268,6 +274,7 @@ Choose actual IC fixtures according to the changed boundary:
 | Callback traps and physical timer cancellation | [Callback probe](../rrt/tests/callback-probe/) with [`callback-safety.mjs`](../rrt/tools/callback-safety.mjs) and [`timer-cancellation.mjs`](../rrt/tools/timer-cancellation.mjs) |
 | Explicit native RRT pending-local KEEP | [Pending-local probe](../rrt/tests/pending-local-probe/) with [`pending-local-lifecycle.mjs`](../rrt/tools/pending-local-lifecycle.mjs) |
 | Explicit future-reader RRT KEEP | [Reader-upgrade probe](../rrt/tests/reader-upgrade-probe/README.md) with [`reader-upgrade-lifecycle.mjs`](../rrt/tools/reader-upgrade-lifecycle.mjs) |
+| Typed cold RRT definition/carrier change | [Cold-migration probe](../rrt/tests/cold-migration-probe/README.md) with [`cold-migration-lifecycle.mjs`](../rrt/tools/cold-migration-lifecycle.mjs) |
 | Composed RRT/RRts workload recovery | [`fourcans-lifecycle.mjs`](../rrt/tools/fourcans-lifecycle.mjs) |
 
 Newstack runners take this repository root as `--source-root` and keep output

@@ -23,6 +23,13 @@ Physical catalogs independently certify every reachable saved representation.
 The JSON generator emits typed definitions and source maps; it does not own
 application memory or add a separate host queue.
 
+Cold `migration::Planner<Source, Target>` conversions cover unattempted local
+work, absolute waits, joins and terminal results. Saved tasks and unresolved
+effects remain on their source definition. See the
+[upgrade guide](../../../docs/rrt.md#workflow-evolution-and-upgrade-boundaries)
+and [two-image fixture](../../tests/cold-migration-probe/README.md) for frozen
+version-specific contracts and admitted owner conversion.
+
 See [RRT](../../README.md), the [memory contract](src/memory/README.md), and the
 current native, callback and nested-upgrade fixtures. Historical receipts do not
 qualify a newly compiled artifact automatically.

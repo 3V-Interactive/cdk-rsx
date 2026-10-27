@@ -32,8 +32,11 @@ selector visibility or reentry requires them. No borrowed view crosses await.
 Owned native/handler cleanup opens a fresh Store frame after a real callback trap.
 
 Requests preserve original bytes and addresses through retries and uncertainty.
-Logical completion does not release a physical callback permit. KEEP requires
+Logical completion does not release a physical callback permit. KEEP defaults to
 full business/transport/callback drain and explicit transient service teardown.
+The [upgrade guide](../../../../../docs/rrt.md#workflow-evolution-and-upgrade-boundaries)
+separates source-pinned local-work KEEP and explicit cold owner conversion from
+that default. Neither permits unresolved task/effect conversion.
 Native tests, complete application IC tests, real callback trap gates and nested
 version conversions establish different parts of that contract. Historical
 experiment receipts remain under research; a fresh binary is qualified separately.

@@ -16,8 +16,9 @@ Use the [RRT guide](../docs/rrt.md) for builds and workspace boundaries, and
 belongs to [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/convention.md). Full drain is the default upgrade
 policy. The [upgrade boundaries](../docs/rrt.md#workflow-evolution-and-upgrade-boundaries)
 distinguish unchanged local-work KEEP, Reactor's opt-in future-reader recovery,
-and Takt's cold typed definition conversion. The converter has native fixtures;
-it does not itself admit a changed-definition KEEP upgrade.
+and Takt's cold typed definition conversion. The
+[two-image fixture](tests/cold-migration-probe/README.md) demonstrates explicit
+predecessor admission and owner conversion before target binding.
 
 [Rechain](crates/cdk-rsx-rechain/README.md) provides optional source-bound block
 Reader and archive storage/transfer primitives, exact retries and acknowledged

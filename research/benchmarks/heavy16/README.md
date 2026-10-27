@@ -3,8 +3,10 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
-The [hash transition](bench-2026-10-26-hash-transition.md) records the latest
-matched Nyxus RRT wasm64 workload comparison. The
+The [capability and recovery qualification](bench-2026-10-27-parity.md) records
+the latest matched RRT/RRts workload comparison and its latency tradeoffs. The
+[hash transition](bench-2026-10-26-hash-transition.md) retains the earlier
+per-family controls and heap-only qualification. The
 [Showtime qualification](bench-2026-10-24-showtime.md) retains its separate
 SDK integration and companion lifecycle probes. Its
 [portable receipt index](../../experiments/2026-10-24-showtime-qualification/evidence/index.json)
