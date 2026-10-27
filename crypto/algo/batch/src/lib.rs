@@ -196,6 +196,50 @@ fn challenge_hash32(public: &[u8; 32], r: &[u8; 32], message: &[u8; 32]) -> [u8;
     digest
 }
 
+// Callers first validate every input shape. Each lane is one ordinary BIP340
+// challenge; sequential blocks retain their own lane's chaining state.
+fn challenge_hash32_four(items: [Item<'_>; 4]) -> [[u8; 32]; 4] {
+    let mut blocks = [[0u8; 128]; 4];
+    for (block, item) in blocks.iter_mut().zip(items) {
+        block[..32].copy_from_slice(&item.signature[..32]);
+        block[32..64].copy_from_slice(item.public_key);
+        block[64..96].copy_from_slice(item.message);
+        block[96] = 0x80;
+        block[120..].copy_from_slice(&1280u64.to_be_bytes());
+    }
+    let mut states = [CHALLENGE_MIDSTATE; 4];
+    cdk_rsx_crypto_hash::sha256_simd4::compress256_4_blocks(
+        &mut states,
+        blocks.each_ref().map(|block| block.as_slice()),
+    )
+    .expect("four complete two-block challenge streams");
+    states.map(|state| {
+        let mut digest = [0u8; 32];
+        for (out, word) in digest.chunks_exact_mut(4).zip(state) {
+            out.copy_from_slice(&word.to_be_bytes());
+        }
+        digest
+    })
+}
+
+// The complete batch has already passed validate_items. Only four message32
+// rows use SIMD; ragged groups preserve the scalar helper and exact padding.
+fn challenge_scalars4(items: [Item<'_>; 4], prefix: &Sha256) -> [Scalar; 4] {
+    if items.iter().all(|item| item.message.len() == 32) {
+        challenge_hash32_four(items)
+            .map(|digest| <Scalar as Reduce<U256>>::reduce_bytes(&digest.into()))
+    } else {
+        items.map(|item| {
+            challenge_with_prefix(
+                prefix,
+                item.public_key.try_into().unwrap(),
+                item.signature[..32].try_into().unwrap(),
+                item.message,
+            )
+        })
+    }
+}
+
 fn store_prepared_item(
     item: Item<'_>,
     i: usize,
@@ -204,16 +248,41 @@ fn store_prepared_item(
     terms: &mut [Term],
     challenge: &Sha256,
 ) -> Result<(), Error> {
+    store_prepared_item_inner(item, i, p, r_point, terms, || {
+        challenge_with_prefix(
+            challenge,
+            item.public_key.try_into().unwrap(),
+            item.signature[..32].try_into().unwrap(),
+            item.message,
+        )
+    })
+}
+
+fn store_prepared_item_with_challenge(
+    item: Item<'_>,
+    i: usize,
+    p: AffinePoint,
+    r_point: AffinePoint,
+    terms: &mut [Term],
+    e: Scalar,
+) -> Result<(), Error> {
+    store_prepared_item_inner(item, i, p, r_point, terms, || e)
+}
+
+#[inline(always)]
+fn store_prepared_item_inner(
+    item: Item<'_>,
+    i: usize,
+    p: AffinePoint,
+    r_point: AffinePoint,
+    terms: &mut [Term],
+    challenge: impl FnOnce() -> Scalar,
+) -> Result<(), Error> {
     let s_bytes: [u8; 32] = item.signature[32..]
         .try_into()
         .map_err(|_| Error::Signature(i))?;
     let s = Option::<Scalar>::from(Scalar::from_repr(s_bytes.into())).ok_or(Error::Signature(i))?;
-    let e = challenge_with_prefix(
-        challenge,
-        item.public_key.try_into().unwrap(),
-        item.signature[..32].try_into().unwrap(),
-        item.message,
-    );
+    let e = challenge();
     // Temporary scalar slots hold s/e until all parsing succeeds.
     terms[2 * i] = Term {
         point: r_point,
@@ -240,17 +309,39 @@ fn prepare(
     // Reuse only the fixed BIP340 tagged prefix. All per-record bytes and the
     // complete coefficient transcript are still hashed during this call.
     let challenge = challenge_prefix();
-    for (i, item) in items.iter().enumerate() {
-        let public: &[u8; 32] = item
-            .public_key
-            .try_into()
-            .map_err(|_| Error::PublicKey(i))?;
-        let p = lift_x(public).ok_or(Error::PublicKey(i))?;
-        let r: &[u8; 32] = item.signature[..32]
-            .try_into()
-            .map_err(|_| Error::Signature(i))?;
-        let r_point = lift_x(r).ok_or(Error::Signature(i))?;
-        store_prepared_item(*item, i, p, r_point, workspace.terms, &challenge)?;
+    for (group, chunk) in items.chunks(4).enumerate() {
+        let challenges = if chunk.len() == 4 {
+            Some(challenge_scalars4(
+                core::array::from_fn(|lane| chunk[lane]),
+                &challenge,
+            ))
+        } else {
+            None
+        };
+        for (lane, item) in chunk.iter().enumerate() {
+            let i = 4 * group + lane;
+            let public: &[u8; 32] = item
+                .public_key
+                .try_into()
+                .map_err(|_| Error::PublicKey(i))?;
+            let p = lift_x(public).ok_or(Error::PublicKey(i))?;
+            let r: &[u8; 32] = item.signature[..32]
+                .try_into()
+                .map_err(|_| Error::Signature(i))?;
+            let r_point = lift_x(r).ok_or(Error::Signature(i))?;
+            if let Some(values) = &challenges {
+                store_prepared_item_with_challenge(
+                    *item,
+                    i,
+                    p,
+                    r_point,
+                    workspace.terms,
+                    values[lane],
+                )?;
+            } else {
+                store_prepared_item(*item, i, p, r_point, workspace.terms, &challenge)?;
+            }
+        }
     }
     Ok(transcript)
 }
@@ -421,6 +512,8 @@ pub fn verify_bip340_batch_randomized_with_fallback<R: CryptoRng + RngCore>(
 
 #[cfg(test)]
 extern crate std;
+#[cfg(test)]
+mod challenge_tests;
 #[cfg(test)]
 mod ecdsa_tests;
 #[cfg(test)]
