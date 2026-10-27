@@ -6,7 +6,7 @@ import {secp256k1, schnorr} from '../../tests/pocketic/node_modules/@noble/curve
 // Independent JavaScript oracle. This module imports no Rust/Wasm benchmark,
 // batch preparation, SIMD, scalar recoding or certificate implementation.
 export const ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
-export const DIGIT_BITS = Object.freeze([8, 16, 32]);
+export const DIGIT_BITS = Object.freeze(Array.from({length: 25}, (_, i) => i + 8));
 const TRANSCRIPT_DOMAIN = 'newstack/BIP340/batch-transcript/v1';
 const Point = secp256k1.Point;
 const mod = value => (value % ORDER + ORDER) % ORDER;
@@ -119,7 +119,7 @@ export function statementTerms(records) {
 export function proofColumns(terms, digitBits) {
   assert.ok(DIGIT_BITS.includes(digitBits));
   for (const term of terms) assert.ok(term.scalar >= 0n && term.scalar < ORDER);
-  const count = 256 / digitBits, mask = (1n << BigInt(digitBits)) - 1n;
+  const count = Math.ceil(256 / digitBits), mask = (1n << BigInt(digitBits)) - 1n;
   return Array.from({length: count}, (_, column) => {
     const shift = BigInt(column * digitBits);
     let sum = Point.ZERO;
@@ -132,7 +132,7 @@ export function proofColumns(terms, digitBits) {
 }
 
 export function encodeColumns(columns) {
-  assert.ok([8, 16, 32].includes(columns.length));
+  assert.ok(DIGIT_BITS.some(bits => Math.ceil(256 / bits) === columns.length));
   const bytes = Buffer.alloc(64 * columns.length + Math.ceil(columns.length / 8));
   for (let j = 0; j < columns.length; j++) {
     if (columns[j].is0()) bytes[64 * columns.length + (j >> 3)] |= 1 << (j & 7);
@@ -145,7 +145,8 @@ export function encodeColumns(columns) {
 }
 
 export function reconstructColumns(columns, digitBits) {
-  assert.equal(columns.length, 256 / digitBits);
+  assert.ok(DIGIT_BITS.includes(digitBits));
+  assert.equal(columns.length, Math.ceil(256 / digitBits));
   let sum = columns.at(-1);
   for (let j = columns.length - 2; j >= 0; j--) {
     for (let bit = 0; bit < digitBits; bit++) sum = sum.double();

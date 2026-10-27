@@ -4,8 +4,8 @@ import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {secp256k1} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {makeCorpus, records} from './schnorr-wire-vectors.mjs';
-import {ORDER, transcriptHash, bip340Challenge, chacha20Bytes, sampleNonzero, batchWeights,
-  proofColumns, encodeColumns, createProofOracle} from './radix-proof-oracle.mjs';
+import {ORDER, DIGIT_BITS, transcriptHash, bip340Challenge, chacha20Bytes, sampleNonzero, batchWeights,
+  proofColumns, encodeColumns, reconstructColumns, createProofOracle} from './radix-proof-oracle.mjs';
 
 const hex = bytes => Buffer.from(bytes).toString('hex');
 const scalarBytes = value => Buffer.from(value.toString(16).padStart(64, '0'), 'hex');
@@ -56,8 +56,8 @@ test('radix columns use unsigned low-first digits, exact XY and canonical identi
   const generatorBytes = Buffer.from(
     '79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798' +
     '483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8', 'hex');
-  for (const b of [8, 16, 32]) {
-    const count = 256 / b;
+  for (const b of DIGIT_BITS) {
+    const count = Math.ceil(256 / b);
     for (const j of [0, 1, count - 1]) {
       const columns = proofColumns([{point: G, scalar: 1n << BigInt(j * b)}], b);
       const proof = encodeColumns(columns);
@@ -69,19 +69,42 @@ test('radix columns use unsigned low-first digits, exact XY and canonical identi
     }
     const identity = encodeColumns(proofColumns([{point: G, scalar: 1n}, {point: G.negate(), scalar: 1n}], b));
     assert.deepEqual(identity.subarray(0, 64 * count), Buffer.alloc(64 * count));
-    assert.deepEqual(identity.subarray(64 * count), Buffer.alloc(Math.ceil(count / 8), 255));
+    const flags = Buffer.alloc(Math.ceil(count / 8), 255);
+    if (count % 8) flags[flags.length - 1] = (1 << (count % 8)) - 1;
+    assert.deepEqual(identity.subarray(64 * count), flags);
+  }
+  for (const b of [7, 33, 16.5, NaN]) assert.throws(() => proofColumns([{point: G, scalar: 1n}], b));
+});
+
+test('non-byte-aligned radix extraction preserves every bit and the partial top column', () => {
+  const G = secp256k1.Point.BASE, scalar = ORDER - 1n;
+  for (const b of DIGIT_BITS) {
+    const columns = proofColumns([{point: G, scalar}], b), count = Math.ceil(256 / b);
+    const mask = (1n << BigInt(b)) - 1n, topBits = 256 - b * (count - 1);
+    assert.equal(columns.length, count);
+    for (let j = 0; j < count; j++) {
+      const digit = scalar >> BigInt(j * b) & mask;
+      assert.equal(columns[j].equals(digit ? G.multiplyUnsafe(digit) : secp256k1.Point.ZERO), true);
+    }
+    assert.ok(scalar >> BigInt(b * (count - 1)) < 1n << BigInt(topBits));
+    assert.equal(reconstructColumns(columns, b).equals(G.negate()), true);
+    const proof = encodeColumns(columns);
+    assert.equal(proof.length, 64 * count + Math.ceil(count / 8));
+    if (count % 8) assert.equal(proof.at(-1) >> (count % 8), 0);
   }
 });
 
-test('official fixed proofs have stable independent column commitments for all digit widths', () => {
+test('official fixed proofs retain established hashes and reconstruct at every allowed width', () => {
   const oracle = createProofOracle(official);
   const expected = {8: '4919af337f4b61d5c80315e55f6b0f782668200d64b235ff2e0ea4067a42d530',
     16: '6945a81641dbcffb94e4758df08bd0171fc814118b3423f5cdb1e6ef96a40222',
     32: 'a72a312bb92dba1deed951778a6415c37b8599cd152d3422743ae4e9cbffd265'};
-  for (const b of [8, 16, 32]) {
-    const proof = oracle.expectedProof(b); assert.equal(sha(proof), expected[b]); oracle.assertProof(proof, b);
+  for (const b of DIGIT_BITS) {
+    const proof = oracle.expectedProof(b), hash = sha(proof);
+    if (Object.hasOwn(expected, b)) assert.equal(hash, expected[b]);
+    oracle.assertProof(proof, b);
     proof[0] ^= 1; assert.throws(() => oracle.assertProof(proof, b));
-    assert.equal(sha(oracle.expectedProof(b)), expected[b], 'Caller cannot mutate the host cache');
+    assert.equal(sha(oracle.expectedProof(b)), hash, 'Caller cannot mutate the host cache');
   }
 });
 
