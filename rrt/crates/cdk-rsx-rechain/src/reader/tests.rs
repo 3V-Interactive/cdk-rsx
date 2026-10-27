@@ -267,9 +267,14 @@ fn bounded_polls_resume_nested_prefix_routes_before_crowded_later_siblings() {
 
 #[test]
 fn individually_valid_large_replies_defer_later_blocks_instead_of_stalling_replay() {
+    #[derive(serde::Serialize, serde::Deserialize)]
+    struct BytePayload {
+        #[serde(with = "cdk_rsx::wire::bytes")]
+        bytes: Vec<u8>,
+    }
     let h = Harness::new(Start::At(0));
-    let first = Block { payload: block::encode(&vec![7u8; 800_000]).unwrap(), phash: None };
-    let second = Block { payload: block::encode(&vec![8u8; 800_000]).unwrap(), phash: Some(first.hash()) };
+    let first = Block { payload: block::encode(&BytePayload { bytes: vec![7u8; 800_000] }).unwrap(), phash: None };
+    let second = Block { payload: block::encode(&BytePayload { bytes: vec![8u8; 800_000] }).unwrap(), phash: Some(first.hash()) };
     for expected in 0..2 {
         let mut poll = h.begin();
         while let Some(request) = poll.next_request() {
@@ -285,11 +290,11 @@ fn individually_valid_large_replies_defer_later_blocks_instead_of_stalling_repla
             assert!(poll.bytes <= 1_450_000);
         }
         h.actor.with(|cx, _| {
-            let applied = h.reader.view(cx).apply::<Vec<u8>, ()>(poll, |actions, first| {
+            let applied = h.reader.view(cx).apply::<BytePayload, ()>(poll, |actions, first| {
                 assert_eq!(first, expected);
                 assert_eq!(actions.len(), 1);
-                assert_eq!(actions[0].len(), 800_000);
-                assert!(actions[0].iter().all(|byte| *byte == 7 + expected as u8));
+                assert_eq!(actions[0].bytes.len(), 800_000);
+                assert!(actions[0].bytes.iter().all(|byte| *byte == 7 + expected as u8));
                 ReadResult::Ok(1)
             }).unwrap().unwrap();
             assert_eq!(applied.next, expected + 1);

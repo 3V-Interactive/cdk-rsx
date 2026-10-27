@@ -29,7 +29,7 @@ impl Transfer {
     pub fn call(&self) -> cdk_rsx::call::Call<'static, '_> {
         cdk_rsx::call::Call::bounded_wait(self.destination, Self::METHOD)
             .with_raw_args(&self.bytes)
-            .with_response_limits(cdk_rsx_reactor::wire::ACK_LIMITS)
+            .with_response_limits(super::ACK_LIMITS)
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]

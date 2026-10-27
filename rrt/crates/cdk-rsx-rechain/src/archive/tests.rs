@@ -289,8 +289,8 @@ fn saved_transfer_interoperates_with_normal_sdk_wire_arguments_and_reply() {
     let (request,): (AppendRequest,) = cdk_rsx::decode_arguments_with_limits(
         &transfer.bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap();
     let response = h.actor.with(|cx, _| Ok(h.archive.view(cx).append(source(), request).unwrap())).unwrap();
-    let reply = cdk_rsx::encode_reply_with_limits(response.clone(), cdk_rsx_reactor::wire::ACK_LIMITS).unwrap();
-    let decoded: AppendResponse = cdk_rsx::wire::decode(&reply, cdk_rsx_reactor::wire::ACK_LIMITS).unwrap();
+    let reply = cdk_rsx::encode_reply_with_limits(response.clone(), ACK_LIMITS).unwrap();
+    let decoded: AppendResponse = cdk_rsx::wire::decode(&reply, ACK_LIMITS).unwrap();
     assert_eq!(decoded, response);
     assert_eq!(h.finish(&transfer, decoded.unwrap()).unwrap().count, 4);
 }
