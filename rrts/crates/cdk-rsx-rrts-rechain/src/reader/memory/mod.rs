@@ -15,7 +15,12 @@ pub fn new<'s>(
     };
     cdk_rsx_store::hylix::create(scope, &current::KEY, current::Data {
         source, chain, initialized, next, has_hash: false, hash: [0; 32], generation: 0,
+        redirects: cdk_rsx_common::hylix::Vec::new(),
     }).map_err(Into::into)
+}
+pub(in crate::reader) fn replace_redirects(target: &mut cdk_rsx_common::hylix::Vec<current::Redirect>,
+    redirects: impl Iterator<Item = current::Redirect>) {
+    cdk_rsx_common::hylix::replace(target, redirects.collect());
 }
 pub(in crate::reader) fn bind(module: ModuleRef<Memory>) -> Binding<Memory> {
     Binding::bind(module, &current::KEY)
