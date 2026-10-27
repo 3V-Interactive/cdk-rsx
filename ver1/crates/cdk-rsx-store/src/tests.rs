@@ -2,6 +2,8 @@
 //! are not ABI qualification; the actual fixture uses cdk-rsx-memory-abi certificates.
 use super::*;
 
+mod directory;
+
 struct Leaf;
 struct Leaf2;
 struct Node;
@@ -470,18 +472,64 @@ fn native_panic_or_error_in_converter_poison_instead_of_guessing_destructors() {
 }
 #[test]
 fn failed_registration_keeps_typed_box_owned() {
-    let store = Store::default();
-    let actor = install(&store);
-    store.exhaust_generation();
-    actor
-        .with(|cx, _| {
-            assert!(matches!(
-                cx.create(&LEAF, 1),
-                Err(Error::GenerationExhausted)
-            ));
-            Ok(())
-        })
-        .unwrap();
+    thread_local! {
+        static DROPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+    struct Data;
+    // SAFETY: this native test fixture contains no pointers or owning edges.
+    unsafe impl NyxusData for Data {
+        const __NYXUS_POLICY: [u8; 32] = [0; 32];
+    }
+    impl Drop for Data {
+        fn drop(&mut self) {
+            DROPS.set(DROPS.get() + 1);
+        }
+    }
+    struct Registration;
+    memory!(Registration, Data, (), 7);
+    const KEY: MemoryKey<Registration> = unsafe { MemoryKey::new() };
+
+    for state in 0..3 {
+        let store = Store::default();
+        let actor = (state != 0).then(|| install(&store));
+        if state == 2 {
+            // Two orphan retirements leave a nontrivial free list beside live
+            // root/child ownership; exhausted creates must not consume it.
+            store
+                .with(|cx| {
+                    cx.create(&LEAF, 1)?;
+                    cx.create(&LEAF, 2)?;
+                    Ok(())
+                })
+                .unwrap();
+        }
+        store.exhaust_generation();
+        let before = store.directory_snapshot();
+        let drops = DROPS.get();
+        for attempt in 1..=3 {
+            store
+                .with(|cx| {
+                    assert!(matches!(
+                        cx.create(&KEY, Data),
+                        Err(Error::GenerationExhausted)
+                    ));
+                    Ok(())
+                })
+                .unwrap();
+            assert_eq!(DROPS.get(), drops + attempt);
+            assert_eq!(store.directory_snapshot(), before);
+        }
+        if let Some(actor) = actor {
+            actor
+                .read(|cx, root| {
+                    assert_eq!(*root.read(cx, &R1)?, 10);
+                    let leaf = root.children(cx, &R1)?.entries.reference(cx, &7)?.unwrap();
+                    assert_eq!(*leaf.read(cx, &LEAF)?, 41);
+                    Ok(())
+                })
+                .unwrap();
+        }
+    }
 }
 
 #[test]

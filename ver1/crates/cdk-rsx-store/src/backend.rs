@@ -22,27 +22,16 @@ pub(crate) const CONVERTING: u64 = 4;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 pub(crate) struct Slot {
     pub generation: u64,
+    // A live module address, or the next one-based free index while VACANT.
     pub pointer: usize,
     pub binding_epoch: u64,
     pub semantic: [u8; 32],
     pub physical: [u8; 32],
     pub parent: Identity,
     pub state: u64,
-}
-impl Slot {
-    fn empty() -> Self {
-        Self {
-            generation: 0,
-            pointer: 0,
-            binding_epoch: 0,
-            semantic: [0; 32],
-            physical: [0; 32],
-            parent: Identity::NONE,
-            state: VACANT,
-        }
-    }
 }
 
 /// Allocator-backed directory metadata. This index does not own each module;
@@ -53,6 +42,9 @@ pub struct PhysicalDirectory {
     next_generation: u64,
     root: Identity,
     slots: std::vec::Vec<Slot, Nyxus>,
+    // Zero ends the list. The u32 slot-count bound leaves slot+1 representable
+    // on every target, including when its links occupy a vacant pointer word.
+    free_head: u32,
 }
 impl PhysicalDirectory {
     fn empty(namespace: u64) -> Self {
@@ -61,6 +53,7 @@ impl PhysicalDirectory {
             next_generation: 0,
             root: Identity::NONE,
             slots: std::vec::Vec::new_in(Nyxus),
+            free_head: 0,
         }
     }
 }
@@ -221,6 +214,18 @@ impl Store {
     pub(crate) fn exhaust_generation(&self) {
         self.directory(|d| d.next_generation = u64::MAX);
     }
+    #[cfg(test)]
+    pub(crate) fn directory_snapshot(&self) -> (u64, u64, Identity, std::vec::Vec<Slot>, u32) {
+        self.directory(|d| {
+            (
+                d.namespace,
+                d.next_generation,
+                d.root,
+                d.slots.to_vec(),
+                d.free_head,
+            )
+        })
+    }
     pub(crate) fn slots_len(&self) -> usize {
         self.directory(|d| d.slots.len())
     }
@@ -314,17 +319,7 @@ impl Store {
                 .next_generation
                 .checked_add(1)
                 .ok_or(Error::GenerationExhausted)?;
-            let slot = if let Some(index) = d.slots.iter().position(|s| s.state == VACANT) {
-                index
-            } else {
-                if d.slots.len() == u32::MAX as usize {
-                    return Err(Error::TooManyModules);
-                }
-                d.slots.push(Slot::empty());
-                d.slots.len() - 1
-            };
-            d.next_generation = generation;
-            d.slots[slot] = Slot {
+            let entry = Slot {
                 generation,
                 pointer,
                 binding_epoch: 1,
@@ -333,6 +328,20 @@ impl Store {
                 parent: Identity::NONE,
                 state: DETACHED,
             };
+            let slot = if d.free_head != 0 {
+                let index = d.free_head as usize - 1;
+                d.free_head = d.slots[index].pointer as u32;
+                d.slots[index] = entry;
+                index
+            } else {
+                if d.slots.len() == u32::MAX as usize {
+                    return Err(Error::TooManyModules);
+                }
+                let index = d.slots.len();
+                d.slots.push(entry);
+                index
+            };
+            d.next_generation = generation;
             Ok(Identity {
                 namespace: d.namespace,
                 slot: slot as u64,
@@ -352,11 +361,21 @@ impl Store {
         let _ = id;
     }
     pub(crate) fn remove(&self, id: Identity) -> Result<Slot> {
-        let old = self.slot(id)?;
-        self.update(id, |s| {
-            s.pointer = 0;
-            s.parent = Identity::NONE;
-            s.state = VACANT;
+        self.healthy()?;
+        let old = self.directory(|d| {
+            if id.namespace != d.namespace {
+                return Err(Error::WrongNamespace);
+            }
+            let slot = d.slots.get_mut(id.slot as usize).ok_or(Error::Stale)?;
+            if slot.generation != id.generation || slot.state == VACANT {
+                return Err(Error::Stale);
+            }
+            let old = *slot;
+            slot.pointer = d.free_head as usize;
+            slot.parent = Identity::NONE;
+            slot.state = VACANT;
+            d.free_head = id.slot as u32 + 1;
+            Ok(old)
         })?;
         #[cfg(not(target_family = "wasm"))]
         self.core.destructors.borrow_mut().remove(&id.slot);
