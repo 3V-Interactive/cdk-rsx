@@ -298,7 +298,7 @@ impl View<'_, Scope<'_>> {
         // Rejections are complete. An invariant failure after this point traps
         // so IC rollback covers the history and every reducer synchronously.
         let committed = (|| -> Result<()> {
-            if let Some(payload) = payload {
+            let recorded_hash = if let Some(payload) = payload {
                 let block = block::Block { payload, phash };
                 let hash = block.hash();
                 let payload = cdk_rsx_common::hylix::SharedSlice::copy_from_slice(&block.payload);
@@ -313,7 +313,10 @@ impl View<'_, Scope<'_>> {
                     payload,
                     phash: ParentHash::from_option(block.phash),
                 });
-            }
+                Some(hash)
+            } else {
+                None
+            };
             reducers.commit(plan, block_id, &CommitToken { chain: id })?;
             {
                 let mut saved = self.state.write()?;
@@ -323,11 +326,7 @@ impl View<'_, Scope<'_>> {
                     .ok_or(Error::Corrupt("missing Rechain chain"))?
                     .next = next;
             }
-            if c.limits.record {
-                let hash = self.state.read()?.chains.get(&id).expect("recorded chain")
-                    .phash
-                    .get()
-                    .expect("recorded hash");
+            if let Some(hash) = recorded_hash {
                 ic::recorded(
                     id,
                     certification::Tip::Tip {
