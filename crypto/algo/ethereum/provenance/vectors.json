@@ -1,0 +1,50 @@
+{
+  "source": "https://eips.ethereum.org/EIPS/eip-712",
+  "independent_implementation": {
+    "signatures": "@noble/curves 2.4.0 secp256k1.sign(digest, public_test_secret, {prehash:false, lowS:true, format:'recovered'})",
+    "hashes": "@noble/hashes 2.4.0 keccak_256",
+    "test_secrets": "Public deterministic integers 1, 2 and 17; never application keys.",
+    "public_key_form": "Validated compressed SEC1; address derives from uncompressed X/Y."
+  },
+  "ether_mail": {
+    "domain_type": "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)",
+    "name": "Ether Mail",
+    "version": "1",
+    "chain_id": "1",
+    "verifying_contract": "cccccccccccccccccccccccccccccccccccccccc",
+    "person_type": "Person(string name,address wallet)",
+    "mail_type": "Mail(Person from,Person to,string contents)Person(string name,address wallet)",
+    "from": {"name": "Cow", "wallet": "cd2a3d9f938e13cd947ec05abc7fe734df8dd826"},
+    "to": {"name": "Bob", "wallet": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    "contents": "Hello, Bob!",
+    "domain_hash": "f2cee375fa42b42143804025fc449deafd50cc031ca257e0b194a650a912090f",
+    "struct_hash": "c52c0ee5d84264471806290a3f2c4cecfc5490626bf912d01f240d7a274b371e",
+    "digest": "be609aee343fb3c4b28e1df9e632fca64fcfaede20f02e86244efddf30957bd2"
+  },
+  "signatures": [
+    {
+      "test_key_integer": 1,
+      "digest": "be609aee343fb3c4b28e1df9e632fca64fcfaede20f02e86244efddf30957bd2",
+      "public_key": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+      "address": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "signature": "25ee9afa55806b99c9709a93ab967e487ad3a7cfdc421612e68cef7a737355246000f332e3f5e9ca5942275745c8b04523e17b57ef576e8362c74458fc62a623",
+      "recovery_parity": 1
+    },
+    {
+      "test_key_integer": 2,
+      "digest": "e55554e17fb16e0d6062e89cdf3d4f83fd55352e05f7c9ca62bef78c9d03e409",
+      "public_key": "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+      "address": "2b5ad5c4795c026514f8317c7a215e218dccd6cf",
+      "signature": "cb0d7a6e37cd7b091b6a89107ab7299248d0731876da87bf9ecf54058ee912c76e668a98dee939788711f8878de34c511d11608c5d81a0dd121d4d848183cf88",
+      "recovery_parity": 1
+    },
+    {
+      "test_key_integer": 17,
+      "digest": "eba5c9e0526abaa0d1cbc27ec2d68d2c9391225101844f07d5f0911df0e86c65",
+      "public_key": "03defdea4cdb677750a420fee807eacf21eb9898ae79b9768766e4faa04a2d4a34",
+      "address": "252dae0a4b9d9b80f504f6418acd2d364c0c59cd",
+      "signature": "f81fb5cf58f437560ce6e36c5769fcab0470e7f0362e94c8e768e2ae5a53b4b54f3b205605fc84b3c88b9dc845d80e12c50349bbe366aeeda583afec7533c87e",
+      "recovery_parity": 1
+    }
+  ]
+}

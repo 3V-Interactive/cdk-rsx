@@ -9,6 +9,7 @@
 
 mod blake;
 pub mod blake_candidates;
+mod keccak;
 mod mac;
 mod sha256;
 pub mod sha256_sms4;
@@ -18,6 +19,7 @@ pub mod user_kdf;
 
 pub use blake::{Blake2s, Blake2sKey, blake2s, blake2s_keyed};
 pub use blake3;
+pub use keccak::{Keccak256, keccak256, keccak256_parts};
 pub use mac::{HkdfSha256, HmacSha256, HmacSha512, PreparedHmacSha256, PreparedHmacSha512};
 pub use sha256::{INITIAL256, Sha256, compress256, sha256};
 pub use sha512::{INITIAL512, Sha512, compress512, sha384, sha512};

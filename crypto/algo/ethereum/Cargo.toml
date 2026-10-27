@@ -1,0 +1,15 @@
+[package]
+name = "cdk-rsx-crypto-ethereum"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+cdk-rsx-crypto-hash = { path = "../hash" }
+cdk-rsx-crypto-secp256k1 = { path = "../secp256k1" }
+
+[dev-dependencies]
+hex-literal = "=0.4.1"
+
