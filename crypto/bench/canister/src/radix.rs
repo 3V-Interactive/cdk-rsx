@@ -242,18 +242,28 @@ fn query_impl(
                         window,
                         u8::from(prover_mode > 0),
                         |workspace| {
+                            if extended {
+                                return radix_certificate::checkpoints::prove_grouped(
+                                    black_box(&descriptors),
+                                    params,
+                                    &mut proof,
+                                    workspace,
+                                    window,
+                                );
+                            }
                             if prover_mode > 0 {
-                                let (prefix, suffix) = proof.split_at_mut(params.proof_bytes());
                                 let prove = if fast {
                                     radix_certificate::prove_grouped
                                 } else {
                                     radix_certificate::prove
                                 };
-                                prove(black_box(&descriptors), params, prefix, workspace, window)?;
-                                if extended {
-                                    radix_certificate::checkpoints::extend(params, prefix, suffix)?;
-                                }
-                                Ok(())
+                                prove(
+                                    black_box(&descriptors),
+                                    params,
+                                    &mut proof,
+                                    workspace,
+                                    window,
+                                )
                             } else {
                                 radix_certificate::prove_reference_columns(
                                     black_box(&descriptors),

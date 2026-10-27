@@ -132,13 +132,20 @@ pub(crate) fn query(
                                     window,
                                     u8::from(prover_mode > 0),
                                     |workspace| {
-                                        let (prefix, suffix) =
-                                            proof.split_at_mut(params.proof_bytes());
+                                        if extended {
+                                            return radix_certificate::checkpoints::prove_grouped(
+                                                &descriptors,
+                                                params,
+                                                &mut proof,
+                                                workspace,
+                                                window,
+                                            );
+                                        }
                                         if prover_mode == 0 {
                                             radix_certificate::prove_reference_columns(
                                                 &descriptors,
                                                 params,
-                                                prefix,
+                                                &mut proof,
                                                 workspace,
                                                 window,
                                             )?;
@@ -146,14 +153,9 @@ pub(crate) fn query(
                                             radix_certificate::prove_grouped(
                                                 &descriptors,
                                                 params,
-                                                prefix,
+                                                &mut proof,
                                                 workspace,
                                                 window,
-                                            )?;
-                                        }
-                                        if extended {
-                                            radix_certificate::checkpoints::extend(
-                                                params, prefix, suffix,
                                             )?;
                                         }
                                         Ok::<(), radix_certificate::Error>(())
