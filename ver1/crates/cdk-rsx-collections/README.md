@@ -38,6 +38,9 @@ These use the one `cdk-rsx-engine-hylix` arena supplied by a Store frame. Nyxus
 containers above retain their ordinary direct operations.
 
 Hylix carriers implement fixed `Codec` plus explicit `HylixValue` ownership.
+Named records import `OwnedRecord` from `cdk_rsx_collections::hylix`; its
+implementation belongs to [Collections' derive crate](../cdk-rsx-collections-derive/README.md).
+The Hylix engine supplies the `Codec` and `HylixValue` derives.
 Their normal Rust destructors are inert. Insertion consumes an owned carrier;
 removal returns its ownership. Retire removed values which are not moved, and
 use `hylix::replace` when replacing an owning field. Shared `snapshot()` returns

@@ -9,6 +9,7 @@ rust-version.workspace = true
 sha2 = "0.10"
 cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
 cdk-rsx-memory-abi-derive = { path = "../cdk-rsx-memory-abi-derive" }
+cdk-rsx-platform = { path = "../cdk-rsx-platform" }
 
 [build-dependencies]
 sha2 = "0.10"

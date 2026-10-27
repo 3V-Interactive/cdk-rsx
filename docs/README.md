@@ -19,6 +19,7 @@ historical source snapshots for an example.
 | Measure or attribute execution costs | [Benchmarks](benchmarks.md), [profiling](profiling.md) |
 | Understand and optimize call entry and heap-page charges | [Call path](initpath.md) |
 | Find incomplete or experimental features | [Status](status.md) |
+| Understand package responsibilities | [Crate map](crates.md) |
 
 The [conventions](convention.md) contain inline application examples. The
 [workspace index](../ver1/README.md) links to SDK packages and tools; each crate

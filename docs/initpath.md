@@ -21,7 +21,9 @@ control placement.
    byte allowance before copying IC argument bytes, then decodes the declared
    parameter tuple under Wire's allocation, node and depth limits. Small requests
    use [scoped scratch](../ver1/crates/cdk-rsx/src/memory.rs); larger requests use
-   ordinary backing. Decoded values are owned and may allocate independently.
+   ordinary runtime backing. The [Wire wrappers](../ver1/crates/cdk-rsx/src/wire.rs)
+   keep profiling scopes around direct codec calls. Decoded values are owned and
+   may allocate independently through the ordinary runtime allocator.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
    See [Wire](wire.md).
 

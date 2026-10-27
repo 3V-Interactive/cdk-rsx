@@ -37,21 +37,13 @@ promise for a returned error.
 arbitrary anchors and zero-size output are valid. Pagination is weakly consistent
 across mutations. No reference, owner guard or iterator may cross `await`.
 
-`intersection`, `candidates`, `reduce_neighbors` and `impact` are the experiment's
-bounded diagnostic reductions: they return counts, checksums and work. Their
-checksums validate the benchmark; they do not return common-neighbor IDs,
-recommendation top-K IDs, visited IDs or reconstructed paths. `neighbors` returns
-real sorted edge/vertex IDs, which callers can use for those richer algorithms. Exhaustion returns
-`complete=false`, which is inconclusive. Impact is unweighted BFS to a hop bound,
-with an edge and discovered-vertex limit; it includes its start vertex. Its
-caller-owned scratch is transient. These APIs do not persist a resumable cursor or
-claim to prove unreachable from an exhausted traversal. Include scratch creation,
-initialization and preparation in complete-call measurements.
+Callers build intersections, recommendations and traversals over the actual
+sorted edge/vertex IDs returned by `neighbors` and `neighbors_into`. They own
+work limits, result bounds and transient scratch. The SDK supplies no native
+persisted traversal cursor.
 
 The native interface is independent of the current Minima `GraphRead` trait,
-which requires stable providers and workspace. A future common core could extract
-the logical edge types and a provider-free visitor contract; this experiment does
-not refactor other graph implementations.
+which requires stable providers and workspace.
 
 The [native oracle tests](tests/graph.rs) show graph construction, mutation and
 bounded queries. Native tests and compile-time physical gates are separate from
@@ -80,11 +72,3 @@ Vertex directories contain a row for every admitted logical vertex. Releasing
 an empty adjacency frees its edge backing; directory growth still initializes
 the admitted rows. Bounded leaf shifts do not make total hub mutation constant
 time: suffix ranks and directory growth remain work.
-
-Impact scratch uses an exact dense-ID bitset and current/next level frontiers.
-Backing is reused between searches within a synchronous caller scope, and every
-search resets membership. `capacity_bytes` counts bitset/frontier element backing,
-excluding container headers, allocator overhead and other caller temporaries.
-Historical baseline scratch reports were queue-only and excluded visited B-tree
-nodes; they are explicitly partial. The IC's observed heap regions remain a
-separate complete-execution metric.

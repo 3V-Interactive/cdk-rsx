@@ -1,11 +1,10 @@
 //! Closed source/target catalogs checked before native-pointer interpretation.
 use crate::Physical;
+#[cfg(target_family = "wasm")]
+use cdk_rsx_platform::profile::{BOOTSTRAP_BASE, ROOT_CATALOG_OFFSET};
 use sha2::{Digest, Sha256};
 
 include!(concat!(env!("OUT_DIR"), "/compiler_class.rs"));
-
-pub const BOOTSTRAP_BASE: usize = 16 * 1024 * 1024;
-pub const DIGEST_OFFSET: usize = 128;
 
 /// Source qualification and physical compatibility are independent inputs.
 ///
@@ -50,7 +49,7 @@ pub unsafe fn read_saved_digest() -> [u8; 32] {
     let mut digest = [0u8; 32];
     unsafe {
         core::ptr::copy_nonoverlapping(
-            (BOOTSTRAP_BASE + DIGEST_OFFSET) as *const u8,
+            (BOOTSTRAP_BASE + ROOT_CATALOG_OFFSET) as *const u8,
             digest.as_mut_ptr(),
             32,
         );
@@ -68,7 +67,7 @@ pub unsafe fn write_saved_digest(digest: [u8; 32]) {
     unsafe {
         core::ptr::copy_nonoverlapping(
             digest.as_ptr(),
-            (BOOTSTRAP_BASE + DIGEST_OFFSET) as *mut u8,
+            (BOOTSTRAP_BASE + ROOT_CATALOG_OFFSET) as *mut u8,
             32,
         );
     }

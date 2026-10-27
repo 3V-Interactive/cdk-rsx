@@ -142,13 +142,13 @@ fn main() {
         "build.rs",
         "../cdk-rsx-memory-abi-derive/Cargo.toml",
         "../cdk-rsx-memory-abi-derive/src/lib.rs",
+        "../cdk-rsx-platform/Cargo.toml",
+        "../cdk-rsx-platform/src/profile.rs",
     ] {
         file(&mut hash, name, Path::new(name));
     }
     let digest: [u8; 32] = hash.finalize().into();
-    let generated = format!(
-        "pub const COMPILER_SOURCE_CLASS: [u8;32] = {digest:?};\npub const COMPILER_VERSION: &str = {version:?};\n"
-    );
+    let generated = format!("pub const COMPILER_SOURCE_CLASS: [u8;32] = {digest:?};\n");
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiler_class.rs"),
         generated,

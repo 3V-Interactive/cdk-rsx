@@ -1,10 +1,5 @@
-use core::{
-    alloc::Layout,
-    any::TypeId,
-    ops::Range,
-    ptr::{self, NonNull},
-};
-use std::alloc::{AllocError, Allocator, AllocatorClone, GlobalAlloc, StaticAllocator};
+use core::{alloc::Layout, any::TypeId, ops::Range, ptr::NonNull};
+use std::alloc::{AllocError, Allocator, AllocatorClone, StaticAllocator};
 
 // This is the same pinned allocation algorithm used by the platform. Its
 // concrete private types are an explicit root of the separate ABI certificate.
@@ -46,11 +41,6 @@ impl std::error::Error for ArenaError {}
 /// cloning this ZST do not change or invalidate any allocation.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Nyxus;
-
-/// Optional allocator adapter for dedicated probes. Ordinary applications keep
-/// the platform transient allocator as Global and use `Nyxus` explicitly.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct NyxusAllocator;
 
 /// Initialize a fresh Nyxus Heap. A repeated call in this opening is inert;
 /// a saved allocator requires guarded `reopen` and is never reset here.
@@ -175,33 +165,6 @@ impl Nyxus {
 unsafe impl AllocatorClone for Nyxus {}
 // SAFETY: safe APIs never reset/release live allocations; dropping a ZST is inert.
 unsafe impl StaticAllocator for Nyxus {}
-
-// SAFETY: exact global Layout requests delegate to the same retained authority.
-// No path calls Global: native backing and its bookkeeping use System directly.
-unsafe impl GlobalAlloc for NyxusAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        Nyxus
-            .allocate(layout)
-            .map_or(ptr::null_mut(), |p| p.cast::<u8>().as_ptr())
-    }
-    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        Nyxus
-            .allocate_zeroed(layout)
-            .map_or(ptr::null_mut(), |p| p.cast::<u8>().as_ptr())
-    }
-    unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
-        // SAFETY: GlobalAlloc requires a nonnull live pointer and actual layout.
-        unsafe { Nyxus.deallocate(NonNull::new_unchecked(pointer), layout) }
-    }
-    unsafe fn realloc(&self, pointer: *mut u8, old: Layout, size: usize) -> *mut u8 {
-        let Ok(new) = Layout::from_size_align(size, old.align()) else {
-            return ptr::null_mut();
-        };
-        // SAFETY: GlobalAlloc supplies live ownership and an exact old layout.
-        unsafe { Nyxus.resize(NonNull::new_unchecked(pointer), old, new, false) }
-            .map_or(ptr::null_mut(), |p| p.cast::<u8>().as_ptr())
-    }
-}
 
 #[cfg(not(target_family = "wasm"))]
 mod backend {

@@ -2,7 +2,7 @@
 static DEFAULT_ALLOCATOR: cdk_rsx_platform::RuntimeAllocator = cdk_rsx_platform::RuntimeAllocator;
 
 pub fn argument_bytes() -> Vec<u8> {
-    crate::codec_allocations(crate::api::msg_arg_data)
+    crate::api::msg_arg_data()
 }
 pub fn argument_bytes_with_limit(max: usize) -> Vec<u8> {
     if cdk_rsx_sys::msg_arg_data_size() > max {

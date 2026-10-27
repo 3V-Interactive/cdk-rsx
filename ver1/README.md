@@ -17,3 +17,4 @@ records, scoped services and root wiring. Start with the
 [Store](crates/cdk-rsx-store/README.md) and
 [collections](crates/cdk-rsx-collections/README.md) for package APIs.
 All documented source paths and crate-local checks are available in this checkout.
+The [crate map](../docs/crates.md) explains the runtime, optional library and host-tool boundaries.

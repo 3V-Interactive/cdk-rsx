@@ -26,6 +26,11 @@ pub const WASM_PAGE: usize = 65536;
 pub const CONTROL_BASE: usize = STATIC_LIMIT;
 pub const STORE_ROOT_BYTES: usize = 512;
 pub const BOOTSTRAP_BASE: usize = 16 * 1024 * 1024;
+/// Old-code teardown publishes this protected word before KEEP replacement.
+pub const ROOT_CLEAN_MARKER_OFFSET: usize = 80;
+pub const ROOT_CLEAN_MARKER_MAGIC: u64 = 0x334e_4145_4c43_5453;
+/// The admitted actor-root catalog occupies 32 bytes in the bootstrap page.
+pub const ROOT_CATALOG_OFFSET: usize = 128;
 pub const ANCHOR_SIZE: usize = 64;
 pub const PROVIDER_HEADER: usize = CONTROL_BASE + 576;
 pub const PROVIDER_METADATA_END: usize = 50560;
@@ -156,6 +161,9 @@ mod tests {
     fn initial_memory_reserves_controls_without_a_payload_quota() {
         assert_eq!(INITIAL_MEMORY, 257 * WASM_PAGE);
         assert_eq!(BOOTSTRAP_BASE, 16 * 1024 * 1024);
+        assert_eq!(ROOT_CLEAN_MARKER_OFFSET, 80);
+        assert_eq!(ROOT_CLEAN_MARKER_MAGIC, 0x334e_4145_4c43_5453);
+        assert_eq!(ROOT_CATALOG_OFFSET, 128);
         assert_eq!(ANCHOR_WORDS[0].1, u64::from_le_bytes(*b"ICRMPAG1"));
         assert_eq!(
             POOL_MAX_PAGES * WASM_PAGE + CONTROL_BASE,

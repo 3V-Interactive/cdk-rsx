@@ -56,9 +56,8 @@ supply a native stable Map or general Plain application conversion/KEEP; see
 [Exact graphs](graphs.md) provide labelled, weighted adjacency with optional
 reverse indexes. Minima has mutable packed, degree-aware and base/delta layouts,
 frozen CSR/CSC, and persisted bounded BFS/intersection cursors. `NyxusGraph`
-operates directly on retained native values and exposes adjacency IDs; its
-bounded algorithm helpers return diagnostic counts/checksums within one call.
-Native reductions have neither persisted cursors nor ID-result helpers.
+operates directly on retained native values and exposes bounded adjacency pages
+and iterators. Callers own their native graph algorithms and traversal state.
 Weighted shortest paths and SCC/GRAIL/two-hop indexes are outside the current APIs.
 
 ## Async and upgrade boundaries

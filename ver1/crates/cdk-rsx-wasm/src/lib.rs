@@ -20,8 +20,6 @@ pub const WIRE_NAME: &str = "icp:public cdk-rsx:wire";
 pub const RAW_METHODS_NAME: &str = "cdk-rsx:raw-methods";
 /// Closed typed-root lifecycle hook, consumed by the startup transformer.
 pub const ABI_ADMIT_EXPORT: &str = "__cdk_rsx_memory_abi_admit";
-pub const TYPED_ROOT_CLEAN_OFFSET: usize = 80;
-pub const TYPED_ROOT_CLEAN_MAGIC: u64 = 0x334e_4145_4c43_5453;
 
 /// Deliberate IC feature allowlist; new wasmparser defaults cannot broaden it.
 pub fn features() -> WasmFeatures {
@@ -567,9 +565,9 @@ pub fn transform(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>, Value)> {
     manifest["typed_root"] = json!({
         "contract": "cdk-rsx-closed-catalog-v1",
         "handoff_policy": "quiescent-owners-runtime-recovery-v1",
-        "clean_marker_address": profile::BOOTSTRAP_BASE + TYPED_ROOT_CLEAN_OFFSET,
-        "clean_marker_magic": TYPED_ROOT_CLEAN_MAGIC,
-        "saved_catalog_address": profile::BOOTSTRAP_BASE + 128,
+        "clean_marker_address": profile::BOOTSTRAP_BASE + profile::ROOT_CLEAN_MARKER_OFFSET,
+        "clean_marker_magic": profile::ROOT_CLEAN_MARKER_MAGIC,
+        "saved_catalog_address": profile::BOOTSTRAP_BASE + profile::ROOT_CATALOG_OFFSET,
         "admission_hook": ABI_ADMIT_EXPORT,
         "digest_check": "after-new-static-replay-before-retained-pointers",
         "target_publication": "root-lifecycle-after-successful-conversion"
@@ -753,7 +751,7 @@ fn guard_bootstrap(body: &mut enc::Function, profile: MemoryProfile) -> Result<(
 fn guard_clean_shutdown(body: &mut enc::Function, profile: MemoryProfile) -> Result<()> {
     let marker = address(
         profile,
-        (profile::BOOTSTRAP_BASE + TYPED_ROOT_CLEAN_OFFSET) as u64,
+        (profile::BOOTSTRAP_BASE + profile::ROOT_CLEAN_MARKER_OFFSET) as u64,
     )?;
     body.instruction(&marker)
         .instruction(&enc::Instruction::I64Load(enc::MemArg {
@@ -761,7 +759,9 @@ fn guard_clean_shutdown(body: &mut enc::Function, profile: MemoryProfile) -> Res
             align: 3,
             memory_index: 0,
         }))
-        .instruction(&enc::Instruction::I64Const(TYPED_ROOT_CLEAN_MAGIC as i64))
+        .instruction(&enc::Instruction::I64Const(
+            profile::ROOT_CLEAN_MARKER_MAGIC as i64,
+        ))
         .instruction(&enc::Instruction::I64Ne)
         .instruction(&enc::Instruction::If(enc::BlockType::Empty))
         .instruction(&enc::Instruction::Unreachable)

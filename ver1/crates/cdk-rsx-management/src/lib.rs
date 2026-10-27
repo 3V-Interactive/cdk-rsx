@@ -31,10 +31,7 @@ trait ManagementRequest: Sized {
 }
 impl ManagementRequest for Call<'_, '_> {
     fn management_arg<A: CandidType>(self, value: A) -> Self {
-        self.take_raw_args(
-            cdk_rsx::codec_allocations(|| candid::encode_one(value))
-                .expect("management argument encoding"),
-        )
+        self.take_raw_args(candid::encode_one(value).expect("management argument encoding"))
     }
 }
 trait ManagementResponse {
@@ -46,8 +43,7 @@ impl ManagementResponse for Response {
     fn management<R: CandidType + for<'de> Deserialize<'de>>(
         &self,
     ) -> Result<R, ManagementDecodeFailed> {
-        cdk_rsx::codec_allocations(|| candid::decode_one(self))
-            .map_err(|e| ManagementDecodeFailed(e.to_string()))
+        candid::decode_one(self).map_err(|e| ManagementDecodeFailed(e.to_string()))
     }
 }
 use serde::{Deserialize, Serialize};

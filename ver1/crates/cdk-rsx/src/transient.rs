@@ -2,11 +2,10 @@
 #[doc(hidden)]
 pub use cdk_rsx_executor::lifecycle::{HotRoot, RootKey};
 pub use cdk_rsx_executor::lifecycle::{Reclaimable, ReclaimableKey};
-/// Protected bootstrap handoff slot, checked before new startup resets statics.
-pub const CLEAN_MARKER_OFFSET: usize = 80;
-/// Known old-code owners and physical work are quiescent. Orphaned Runtime
-/// allocations may remain; validated new startup reclaims their page runs.
-pub const CLEAN_MAGIC: u64 = 0x334e_4145_4c43_5453;
+#[cfg(target_family = "wasm")]
+use cdk_rsx_platform::profile::{
+    BOOTSTRAP_BASE, ROOT_CLEAN_MARKER_MAGIC, ROOT_CLEAN_MARKER_OFFSET,
+};
 thread_local! {
     // A nonowning old-code inventory, never persisted in a retained contract.
     static INVENTORY: std::cell::Cell<Option<&'static [TransientRoot]>> = const { std::cell::Cell::new(None) };
@@ -55,7 +54,7 @@ pub fn mark_running() {
     #[cfg(target_family = "wasm")]
     // SAFETY: this aligned protected bootstrap word belongs to this lifecycle.
     unsafe {
-        ((cdk_rsx_platform::profile::BOOTSTRAP_BASE + CLEAN_MARKER_OFFSET) as *mut u64).write(0);
+        ((BOOTSTRAP_BASE + ROOT_CLEAN_MARKER_OFFSET) as *mut u64).write(0);
     }
 }
 /// Final old-code operation. Known roots, registries and teardown temporaries
@@ -70,8 +69,7 @@ pub fn finish_shutdown() {
     // SAFETY: same protected word; publishing follows final old-code quiescence,
     // declared-root and provider checks. No old Runtime page is freed here.
     unsafe {
-        ((cdk_rsx_platform::profile::BOOTSTRAP_BASE + CLEAN_MARKER_OFFSET) as *mut u64)
-            .write(CLEAN_MAGIC);
+        ((BOOTSTRAP_BASE + ROOT_CLEAN_MARKER_OFFSET) as *mut u64).write(ROOT_CLEAN_MARKER_MAGIC);
     }
 }
 
