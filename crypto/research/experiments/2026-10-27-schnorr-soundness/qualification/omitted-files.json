@@ -1,0 +1,14 @@
+[
+  {
+    "bytes": 694423,
+    "member": "live-r4/session/computation-catalog.json",
+    "originalPath": "/dev/shm/newstack-schnorr-soundness-20261027/live-r4/session/computation-catalog.json",
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "bytes": 694423,
+    "member": "live-r4-fixed/session/computation-catalog.json",
+    "originalPath": "/dev/shm/newstack-schnorr-soundness-20261027/live-r4-fixed/session/computation-catalog.json",
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  }
+]

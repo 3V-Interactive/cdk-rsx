@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "mutations": [
+    {
+      "name": "skip_checkpoint_horner",
+      "file": "crypto/algo/batch/src/radix_certificate/checkpoints.rs",
+      "test": "true_columns_for_false_statements_and_canonical_s_extremes_cannot_replace_reconstruction",
+      "originalSha256": "daa0db4ed464d2f5094101d5d9f274df0a83d631da2459144760e60016cfd9e0",
+      "mutantSha256": "ac39b3e18d7bbce925f97f7c425ed6ec85931cb6df3084b0084a99a62d68aca7",
+      "scope": "Deliberately incorrect source only in isolated mutant worktree; never committed or merged.",
+      "exitCode": 101,
+      "log": "/dev/shm/newstack-schnorr-soundness-20261027/logs/skip_checkpoint_horner.log",
+      "logSha256": "ff0b2a1d8e3b80ed607cbed99c8030bad51d1a3077403e63fc21daedb2e98231",
+      "exactFilterSelectedNoneThenRetried": true,
+      "status": "KILLED_BY_ASSERTION"
+    },
+    {
+      "name": "skip_grouped_relation",
+      "file": "crypto/algo/batch/src/radix_certificate/grouping.rs",
+      "test": "horner_preserving_column_forgeries_still_fail_relation_with_exact_checkpoints",
+      "originalSha256": "1f4a55df836d04a4d793bb4596c1d4d7882ad63cb14b13c27ca915749503bc36",
+      "mutantSha256": "a55183875cfc5422843e340bafe7ab16e0c71cf28bce13c3dc2a348151a4c8c3",
+      "scope": "Deliberately incorrect source only in isolated mutant worktree; never committed or merged.",
+      "exitCode": 101,
+      "log": "/dev/shm/newstack-schnorr-soundness-20261027/logs/skip_grouped_relation.log",
+      "logSha256": "8258735288dcaabd9a613965f9367164eaaec2f5720542df80515252086a477b",
+      "exactFilterSelectedNoneThenRetried": true,
+      "status": "KILLED_BY_ASSERTION"
+    }
+  ],
+  "restoredWorktreeClean": true
+}

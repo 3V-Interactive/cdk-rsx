@@ -7,6 +7,14 @@ Four reviewers examined the algorithms, mathematics, papers and IC trust
 boundary. This remains a derived experimental protocol, not a published or
 audited signature protocol.
 
+The [adversarial qualification](experiments/2026-10-27-schnorr-soundness/README.md)
+adds independent arithmetic, malformed/forged witness, cancellation, direct-Wasm
+and check-removal tests, plus an exhaustive small-group model. Its mathematical
+review supports the fixed-commitment interactive bound and keeps deterministic
+outer batching and the nested Fiat–Shamir assumptions separate. It does not
+close the independent cryptographic audit. [Security checks](../SECURITY.md)
+provides current commands and assurance boundaries.
+
 The [latest qualification](benchmarks/2026-10-27-schnorr-radix-r4.md)
 reduces recoding, copying, exact coefficient arithmetic and challenge hashing
 without changing proof or transcript bytes. The producer reuses freshly

@@ -1,0 +1,42 @@
+{
+  "changed_files": [
+    "crypto/bench/radix-soundness-model.py"
+  ],
+  "default_root_receipt_sha256": "a083cab1e435e1106552279af935aead5b83c1ad75266bdfee4b280817f4d5cd",
+  "default_root_source_commit": "fd38719c79d0456f7b378d065be6bc369dbfe80c",
+  "explicit_root_source_commit": "14a43f00dcd473471584ad160720baada9004dba",
+  "frozen_sha256_unchanged": {
+    "reviews/math-review.md": "8f218e2091eba8fef4fd139f9b341fb8674588266a105414694d78fb85bfdd19",
+    "reviews/math-toy-receipt.json": "0fc8826cccc39048a1651d55564d166b7b4a7d30a709275b34aa3f37aca74f08",
+    "temp/math-toy-proof.py": "9fa17be9ceb85ec525951dd172d4b98ac93039a7a8437727f7d7220a7dff467a"
+  },
+  "git_status": "clean",
+  "mathematical_sections_equal": [
+    "inner_exhaustive",
+    "outer_exhaustive",
+    "checkpoints_exhaustive",
+    "modified_protocol_counterexamples",
+    "toy_fiat_shamir_grinding",
+    "arithmetic_bounds",
+    "total_inner_error_challenge_pairs"
+  ],
+  "native_or_IC_runs": false,
+  "parent_commit": "fd38719c79d0456f7b378d065be6bc369dbfe80c",
+  "portability_receipt_sha256": "fc49d6a0d4381ef12c46f98d860093eea015ed3b0febfa39ed2f36cba7b06cc4",
+  "portable_script_sha256": "ef0abd2dbbc30e906780b5f2cd0e9f92fdeed478bfc8dd24632f8a2b1a02f6d6",
+  "source_commit": "14a43f00dcd473471584ad160720baada9004dba",
+  "status": "PASS",
+  "unchanged_model_functions": [
+    "arithmetic_bounds",
+    "checkpoint_accepts",
+    "checkpoint_suffix",
+    "dot",
+    "exhaustive_checkpoints",
+    "exhaustive_inner",
+    "exhaustive_outer",
+    "horner",
+    "modified_protocol_counterexamples",
+    "relation",
+    "toy_fiat_shamir_grinding"
+  ]
+}

@@ -234,6 +234,18 @@ validation and implicit-rejection behavior.
       controls; keep the losing field prescale as research rather than runtime code.
       See the [fourth-round report](research/benchmarks/2026-10-27-schnorr-radix-r4.md).
 
+## Adversarial correctness and soundness checks
+
+- [x] Add independent arithmetic differentials and targeted proof/encoding,
+      statement-binding, scalar/field, mask, scratch and failure-reuse tests.
+- [x] Exercise malicious producers and cancellation attacks directly against
+      the installed Wasm, preserving strict rejection/recovery evidence.
+- [x] Verify that new tests detect removal of either critical proof check.
+- [x] Retain an independently reviewed finite-group model and conditional
+      mathematical argument; keep full cryptographic audit open above.
+      See [security checks](SECURITY.md) and the
+      [dated qualification](research/experiments/2026-10-27-schnorr-soundness/README.md).
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.
