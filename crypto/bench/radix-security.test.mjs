@@ -13,7 +13,7 @@ import {statementTerms, reconstructColumns, createProofOracle} from './radix-pro
 import {checkpointLayout, checkpointProof, decodePointSlots, CHECKPOINT_TRANSPORTS} from './radix-checkpoints.mjs';
 import {packRadixRecords, unpackRadixRecords} from './radix-packed.mjs';
 import {SECURITY_SEED, SELECTED_R4_WASM, PINNED_SDK, scalarBytes, untrustedStatementTerms,
-  falseEquationWitness, cancellationWitness, checkpointRelations, hornerPreservingForgery,
+  falseEquationWitness, cancellationWitness, columnRelation, checkpointRelations, hornerPreservingForgery,
   securityCaseArgs, encodeSecurityCase, buildSecurityPlan, wireUpdateWithStatus,
   validateSecurityReply, isExpectedSdkTrap} from './radix-security.mjs';
 
@@ -72,8 +72,8 @@ const sdkArgumentTrapFixture = {
 test('bounded repeatable actual-update plan covers scheduling tails and selected parameter widths', () => {
   assert.equal(plan.seed, SECURITY_SEED);
   assert.match(SELECTED_R4_WASM, /^[0-9a-f]{64}$/); assert.match(PINNED_SDK, /^[0-9a-f]{40}$/);
-  assert.equal(plan.valid.length, 13); assert.equal(plan.rejects.length, 68); assert.equal(plan.recoveryAfter.length, 6);
-  assert.equal(plan.applicationCalls, 100);
+  assert.equal(plan.valid.length, 13); assert.equal(plan.rejects.length, 69); assert.equal(plan.recoveryAfter.length, 6);
+  assert.equal(plan.applicationCalls, 101);
   assert.deepEqual(plan.valid.filter(row => /^valid-n\d+-b16-t128$/.test(row.id)).map(row => row.records.length), [1, 3, 4, 5, 16, 17, 100]);
   assert.deepEqual([...new Set(plan.valid.map(row => row.digitBits))].sort((a, b) => a - b), [16, 20, 32]);
   assert.deepEqual([...new Set(plan.valid.map(row => row.challengeBits))].sort(), [128, 160]);
@@ -136,6 +136,26 @@ test('two false singles cancel under naive or old weights while current full-tra
     assert.equal(attack.equation.equals(expected), true);
     assert.deepEqual(checkpointRelations(row.proof, 16), [false, ...Array(14).fill(true)]);
   }
+});
+
+test('original valid proof keeps zero Horner after old-weight cancellation but current transcript column relation rejects', () => {
+  const original = full.records.slice(0, 3), oracle = createProofOracle(original), proof = checkpointProof(oracle.expectedProof(16));
+  const row = byId('untrusted-cancellation-old-transcript-original-proof'), old = untrustedStatementTerms(original);
+  assert.deepEqual(row.proof, proof, 'Send original valid proof byte-for-byte');
+  assert.deepEqual(row.records.map(recordIdentity), byId('untrusted-cancellation-old-transcript').records.map(recordIdentity));
+  const cancelled = untrustedStatementTerms(row.records, old.weights), current = untrustedStatementTerms(row.records);
+  assert.deepEqual(cancelled.terms.map(term => term.scalar), old.terms.map(term => term.scalar));
+  assert.ok(cancelled.terms.every((term, i) => term.point.equals(old.terms[i].point)));
+  assert.equal(cancelled.terms.at(-1).scalar, old.terms.at(-1).scalar, 'Old weighted generator is unchanged');
+  assert.equal(sumTerms(cancelled.terms).is0(), true);
+  assert.equal(sumTerms(current.terms).is0(), false);
+  assert.ok(checkpointRelations(row.proof, 16).every(Boolean));
+  assert.equal(columnRelation(original, row.proof).point.is0(), true, 'Independent honest relation control');
+  assert.equal(columnRelation(row.records, row.proof, 16, 128, old.weights).point.is0(), true, 'Old prepared terms still exactly match all columns');
+  const relation = columnRelation(row.records, row.proof);
+  assert.equal(relation.point.is0(), false, 'Current exact indexed Fiat-Shamir relation must reject');
+  assert.equal(Buffer.from(relation.seed).toString('hex'), row.evidence.currentRelationSeed);
+  assert.equal(Buffer.from(relation.point.toBytes(false)).toString('hex'), row.evidence.currentRelationSec1);
 });
 
 test('every checkpoint attack changes exactly its intended canonical point and both neighboring recurrences', () => {
