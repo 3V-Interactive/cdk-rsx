@@ -293,8 +293,6 @@ impl Controller {
         if self.pumping.replace(true) {
             return false;
         }
-        #[cfg(any(feature = "instruction-profile", feature = "hylix-page-reuse"))]
-        let stable_profile = cdk_rsx_common::hylix::profile::begin();
         let plan = checked(crate::profile::measure(
             crate::profile::Phase::ControllerTurn,
             || {
@@ -305,10 +303,6 @@ impl Controller {
                 })
             },
         ));
-        // Store::with has completed retirement, publication and the final
-        // stable working-set flush before this controller-turn capture ends.
-        #[cfg(any(feature = "instruction-profile", feature = "hylix-page-reuse"))]
-        drop(stable_profile);
         self.pumping.set(false);
         self.arm(plan);
         plan.immediate

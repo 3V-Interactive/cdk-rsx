@@ -13,7 +13,6 @@ path = "src/bin/wire.rs"
 [features]
 page-profile = ["cdk-rsx/page-profile", "cdk-rsx-reactor/page-profile"]
 instruction-profile = ["cdk-rsx-reactor/instruction-profile", "cdk-rsx-takt/instruction-profile"]
-hylix-page-reuse = ["cdk-rsx-reactor/hylix-page-reuse"]
 [dependencies]
 cdk-rsx-engine-hylix.workspace = true
 cdk-rsx-engine-nyxus = { workspace = true }

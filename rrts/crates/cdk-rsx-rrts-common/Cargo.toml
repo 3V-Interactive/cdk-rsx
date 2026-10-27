@@ -4,10 +4,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-[features]
-hylix-profile = []
-hylix-page-reuse = ["hylix-profile"]
-
 [dependencies]
 cdk-rsx-store.workspace = true
 
