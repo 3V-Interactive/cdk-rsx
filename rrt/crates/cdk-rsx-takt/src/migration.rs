@@ -92,7 +92,7 @@ pub struct Branch<F: Definition, T: Definition, I, J> {
     result: Change<F::Data, T::Data>,
     inputs: PhantomData<fn(I) -> J>,
 }
-struct Parallel<D, T> {
+struct Parallel<D: 'static, T: 'static> {
     permutation: Vec<usize>,
     results: Vec<Change<D, T>>,
     source_scopes: &'static [&'static [u32]],
@@ -100,7 +100,7 @@ struct Parallel<D, T> {
     source_results: &'static [fn(&D) -> bool],
     target_results: &'static [fn(&T) -> bool],
 }
-struct Rule<D, T> {
+struct Rule<D: 'static, T: 'static> {
     target: u32,
     source_shape: Shape,
     target_shape: Shape,
