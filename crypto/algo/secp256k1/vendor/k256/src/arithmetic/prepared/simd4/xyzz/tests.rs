@@ -203,5 +203,5 @@ fn xyzz_batch_normalization_and_horizontal_sum_preserve_identity_and_denominator
         PublicXyzzPoint::batch_to_affine(&[PublicXyzzPoint::IDENTITY; 4]),
         [AffinePoint::IDENTITY; 4]
     );
-    assert_eq!(PublicXyzzPoint::batch_to_affine::<0>(&[]), []);
+    assert!(PublicXyzzPoint::batch_to_affine::<0>(&[]).is_empty());
 }

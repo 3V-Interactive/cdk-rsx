@@ -668,4 +668,5 @@ impl PublicXyzzPoint4 {
 }
 
 #[cfg(test)]
+#[path = "xyzz/tests.rs"]
 mod tests;
