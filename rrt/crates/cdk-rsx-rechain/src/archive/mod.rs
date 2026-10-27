@@ -40,6 +40,12 @@ pub struct Acknowledgement {
     pub last_hash: Option<block::Hash>, pub full: bool,
 }
 pub type AppendResponse = core::result::Result<Acknowledgement, Error>;
+/// Archive acknowledgements include source/range/accounting and a 32-byte
+/// accepted-prefix hash. Their budget belongs to this contract, independently
+/// of Reactor's smaller delivery acknowledgement.
+pub const ACK_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 1024, allocation: 32_768, nodes: 512, depth: 16,
+};
 
 pub struct Store { state: Binding<memory::Memory> }
 pub struct View<'a, A: Access> { state: MemoryView<'a, A, memory::Memory> }
