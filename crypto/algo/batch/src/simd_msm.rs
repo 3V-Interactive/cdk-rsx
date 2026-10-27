@@ -395,12 +395,9 @@ fn accumulate_chains<const AFFINITY: bool, const HEADS: usize, const LINKS: usiz
         if finish != 0 {
             point.scatter_masked(scratch.buckets, &buckets, finish);
             active &= !finish;
-            // Finished lanes are true identity padding before any reactivation.
-            point = if finish == 15 {
-                PublicSimdPoint4::identity()
-            } else {
-                PublicSimdPoint4::select(&point, &PublicSimdPoint4::identity(), finish)
-            };
+            // Finished lanes retain bounded coordinates. Masked additions
+            // preserve them, no later scatter reads an inactive lane, and a
+            // refill overwrites the lane before it becomes active again.
         }
     }
 }
@@ -958,6 +955,77 @@ mod bounded_tests {
                 }
             })
             .collect()
+    }
+
+    fn chain_lifecycle<const AFFINITY: bool>(form: usize) {
+        let lengths = [0usize, 1, 3, 8, 2, 7, 1, 11];
+        let mut links = [NO_LINK; 64];
+        let mut heads = [NO_LINK; 8];
+        let mut encodings = [];
+        let mut affine = [PublicSimdAffine::IDENTITY; 64];
+        let mut buckets = [PublicSimdPoint::IDENTITY; 8];
+        let mut expected = [ProjectivePoint::IDENTITY; 8];
+        let mut next = 0;
+        for (bucket, length) in lengths.into_iter().enumerate() {
+            let base = ProjectivePoint::GENERATOR * Scalar::from((bucket + 1) as u64);
+            expected[bucket] = if form == 2 || form == 0 && bucket % 3 == 0 {
+                ProjectivePoint::IDENTITY
+            } else {
+                base
+            };
+            buckets[bucket] = PublicSimdPoint::from_affine(
+                &PublicSimdAffine::from_affine(&expected[bucket].to_affine()),
+                false,
+            );
+            for turn in 0..length {
+                let input = if form == 2 {
+                    ProjectivePoint::IDENTITY
+                } else if form == 1 {
+                    match turn % 3 {
+                        0 => -base,
+                        1 => base,
+                        _ => ProjectivePoint::IDENTITY,
+                    }
+                } else {
+                    match (turn + bucket) % 4 {
+                        0 => base,
+                        1 => -base,
+                        2 => ProjectivePoint::IDENTITY,
+                        _ => base.double(),
+                    }
+                };
+                let negative = form == 0 && (turn + bucket) % 3 == 0;
+                affine[next] = PublicSimdAffine::from_affine(&input.to_affine());
+                links[next] = heads[bucket];
+                heads[bucket] = ((next as u16) << 1) | u16::from(negative);
+                expected[bucket] += if negative { -input } else { input };
+                next += 1;
+            }
+        }
+        let mut scratch = Workspace {
+            encodings: &mut encodings,
+            affine: &mut affine,
+            buckets: &mut buckets,
+        };
+        let mut stats = Stats::default();
+        accumulate_chains::<AFFINITY, 8, 64>(&mut scratch, &mut heads, &links, 8, &mut stats);
+        assert!(heads.iter().all(|head| *head == NO_LINK));
+        assert_eq!(stats.mixed_lanes, lengths.iter().sum::<usize>());
+        for (bucket, expected) in expected.iter().enumerate() {
+            assert_eq!(
+                scratch.buckets[bucket].to_projective(),
+                *expected,
+                "affinity{AFFINITY}/form{form}/bucket{bucket}"
+            );
+        }
+    }
+
+    #[test]
+    fn finished_chain_lanes_remain_masked_through_reactivation_and_cancellation() {
+        for form in 0..3 {
+            chain_lifecycle::<false>(form);
+            chain_lifecycle::<true>(form);
+        }
     }
 
     #[test]
