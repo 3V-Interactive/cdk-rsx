@@ -43,6 +43,21 @@ pub fn second()->flow::Port<Progress,M::Second> { flow::Port {put:Progress::Seco
 pub fn result()->flow::Port<Progress,M::Result> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
 pub fn failure()->flow::Port<Progress,M::Failure> { flow::Port {put:Progress::Failure,get:|value|if let Progress::Failure(payload)=value{Some(payload)}else{None}} }
 }
+/// Typed migration references from this exact compiled graph.
+#[allow(non_snake_case)] pub mod nodes { use super::*;
+pub fn n0<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Start> { unsafe { flow::migration::Node::from_compiled(0,ports::start(),flow::migration::Shape::Plain) } }
+pub fn Foo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Intermediate> { unsafe { flow::migration::Node::from_compiled(1,ports::intermediate(),flow::migration::Shape::Local) } }
+pub fn foo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Intermediate> { unsafe { flow::migration::Node::from_compiled(2,ports::intermediate(),flow::migration::Shape::Plain) } }
+pub fn n3<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(3,ports::first(),flow::migration::Shape::Wait{next:Some(4)}) } }
+pub fn n4<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(4,ports::second(),flow::migration::Shape::Parallel{branches:&[5,7],scopes:&[&[5,6],&[7,8]],next:Some(9)}).with_parallel_results(&[|value|(ports::first().get)(value).is_some(),|value|(ports::second().get)(value).is_some()]) } }
+pub fn n5<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(5,ports::first(),flow::migration::Shape::Plain) } }
+pub fn r#type<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(6,ports::second(),flow::migration::Shape::Plain) } }
+pub fn lower<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(7,ports::second(),flow::migration::Shape::Plain) } }
+pub fn n8<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(8,ports::first(),flow::migration::Shape::Plain) } }
+pub fn r#async<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(9,ports::result(),flow::migration::Shape::Await) } }
+pub fn n10<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(10,ports::result(),flow::migration::Shape::Plain) } }
+pub fn n11<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Failure> { unsafe { flow::migration::Node::from_compiled(11,ports::failure(),flow::migration::Shape::Plain) } }
+}
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {

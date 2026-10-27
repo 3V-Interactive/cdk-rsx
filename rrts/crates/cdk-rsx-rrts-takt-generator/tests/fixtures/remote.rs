@@ -26,6 +26,11 @@ Progress::Result(payload) => { let _: &M::Result = payload; },
 pub fn request()->flow::Port<Progress,M::Request> { flow::Port {put:Progress::Request,get:|value|if let Progress::Request(payload)=value{Some(payload)}else{None}} }
 pub fn result()->flow::Port<Progress,M::Result> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
 }
+/// Typed migration references from this exact compiled graph.
+#[allow(non_snake_case)] pub mod nodes { use super::*;
+pub fn Send<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Request> { unsafe { flow::migration::Node::from_compiled(0,ports::request(),flow::migration::Shape::Remote) } }
+pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(1,ports::result(),flow::migration::Shape::Plain) } }
+}
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
@@ -80,7 +85,7 @@ fn join(&self,node:u32,input:&Progress,branches:&[Progress])->Progress { match n
 _=>input.clone() } }
 }
 pub type InspectionStatus=R::Status;pub const INSPECTION_TAG:&str="Remote";
-pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;
+pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;const SIGNATURE:Option<[u8;32]>=Some([126, 24, 39, 53, 105, 248, 163, 58, 126, 206, 222, 7, 62, 229, 233, 249, 155, 128, 144, 160, 162, 254, 109, 24, 2, 198, 117, 200, 221, 229, 67, 69]);
 fn authorize(&self,caller:flow::Principal,snapshot:&flow::Snapshot<Progress,Error>)->bool{R::authorize(caller, snapshot)}
 fn status(&self,snapshot:&flow::Snapshot<Progress,Error>)->InspectionStatus{R::status(snapshot)}
 fn details(&self,value:&Progress)->Vec<flow::inspector::Field>{R::details(value).into_iter().map(|field|flow::inspector::Field{name:field.name,text:field.text}).collect()}
