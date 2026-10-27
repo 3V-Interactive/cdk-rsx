@@ -1,0 +1,32 @@
+[
+  {
+    "bytes": 20169,
+    "member": "checkpoints-s2-query.request.wire",
+    "sha256": "39ea1924171454986ad890d063ae3219f2830895c7ac2e1911d90ab208de35a2"
+  },
+  {
+    "bytes": 21287,
+    "member": "checkpoints-s2-query.response.wire",
+    "sha256": "390b8570c2d61c0b0984eef4b348d749f976867fcff5801d84ae129a8645366f"
+  },
+  {
+    "bytes": 21133,
+    "member": "checkpoints-s2-update.request.wire",
+    "sha256": "4fb56fd89102b54fed0befbbefaaaf94be4c5d544e53d1d480a197d1c6140385"
+  },
+  {
+    "bytes": 32,
+    "member": "checkpoints-s2-update.response.wire",
+    "sha256": "e3bd2d320d2a18934349bf05faa521e3920bf5a07515357ae769ac9b2f2ce413"
+  },
+  {
+    "bytes": 21133,
+    "member": "offchain-checkpoint-update.request.wire",
+    "sha256": "4fb56fd89102b54fed0befbbefaaaf94be4c5d544e53d1d480a197d1c6140385"
+  },
+  {
+    "bytes": 32,
+    "member": "offchain-checkpoint-update.response.wire",
+    "sha256": "e3bd2d320d2a18934349bf05faa521e3920bf5a07515357ae769ac9b2f2ce413"
+  }
+]

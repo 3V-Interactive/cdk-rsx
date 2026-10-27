@@ -7,7 +7,13 @@ Four reviewers examined the algorithms, mathematics, papers and IC trust
 boundary. This remains a derived experimental protocol, not a published or
 audited signature protocol.
 
-The [latest qualification](benchmarks/2026-10-27-schnorr-radix-r3.md)
+The [latest qualification](benchmarks/2026-10-27-schnorr-radix-r4.md)
+reduces recoding, copying, exact coefficient arithmetic and challenge hashing
+without changing proof or transcript bytes. The producer reuses freshly
+computed columns within its call; the update still checks the complete witness.
+It also records a correct field rewrite rejected for higher compiled IC cost.
+
+The [third-round qualification](benchmarks/2026-10-27-schnorr-radix-r3.md)
 adds packed borrowed ingress, public XYZZ MSM and bounded scheduling changes.
 Every integer digit width from 8 to 32 is supported, including a partial top
 column. Existing b8/b16/b32 proofs remain exact. Its complete-call comparisons

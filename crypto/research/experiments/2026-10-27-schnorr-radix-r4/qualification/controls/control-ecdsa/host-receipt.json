@@ -1,0 +1,101 @@
+{
+  "argv": [
+    "--artifact",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/artifacts/xyzz",
+    "--out",
+    "/dev/shm/newstack-schnorr-radix-r4-20261027/control-ecdsa",
+    "--pocket-ic",
+    "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "--batches",
+    "100",
+    "--populations",
+    "many-keys-distinct",
+    "--backends",
+    "direct,packed-simd4-dense-g12",
+    "--encodings",
+    "uncompressed",
+    "--hints",
+    "hinted",
+    "--patterns",
+    "valid,mixed",
+    "--samples",
+    "1",
+    "--profiles",
+    "0",
+    "--symbolize",
+    "none"
+  ],
+  "options": {
+    "artifact": "/dev/shm/newstack-schnorr-radix-r3-20261027/artifacts/xyzz",
+    "out": "/dev/shm/newstack-schnorr-radix-r4-20261027/control-ecdsa",
+    "pocket-ic": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "batches": "100",
+    "populations": "many-keys-distinct",
+    "backends": "direct,packed-simd4-dense-g12",
+    "encodings": "uncompressed",
+    "hints": "hinted",
+    "patterns": "valid,mixed",
+    "samples": "1",
+    "profiles": "0",
+    "symbolize": "none",
+    "seed": "fresh-wire-2026-10-25"
+  },
+  "sources": {
+    "fresh-wire.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/crypto/bench/fresh-wire.mjs",
+      "bytes": 12213,
+      "sha256": "ac77f63bd7bfbb85ca64473d2f14633480b68abbc9e572ed2576a57db2235d8d"
+    },
+    "fresh-wire-vectors.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/crypto/bench/fresh-wire-vectors.mjs",
+      "bytes": 6031,
+      "sha256": "addce9b9281cbdbc3f1c38806ccd3436b793ba36de01ab3754ab1dd42511ad61"
+    },
+    "live-bulk-vectors.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/crypto/bench/live-bulk-vectors.mjs",
+      "bytes": 4384,
+      "sha256": "766e43fd003f6349a585978941f4c3ab627143007a4f2eeb80e2e01f0ca1dc1e"
+    },
+    "live-hint-vectors.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/crypto/bench/live-hint-vectors.mjs",
+      "bytes": 1820,
+      "sha256": "98201bf2f71faaff779282d6294adb065431b1f3ef66cfe9adf781bbeca30373"
+    },
+    "profile.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/crypto/bench/profile.mjs",
+      "bytes": 4762,
+      "sha256": "bf840ecfed6c508463431a391367807a496b5a1a854ce29ccc298e4ab9d84a9e"
+    },
+    "artifacts.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/crypto/bench/artifacts.mjs",
+      "bytes": 7128,
+      "sha256": "ed700a7c584f95d2f06ae45c4332afcde5252be782929566d7bc6449620b9f7f"
+    },
+    "../../cdk-rsx/ver1/tools/wire-client.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/cdk-rsx/ver1/tools/wire-client.mjs",
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    },
+    "../../bench/minima-graph/measurement.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/bench/minima-graph/measurement.mjs",
+      "bytes": 7835,
+      "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+    },
+    "../../bench/minima/measurement.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/bench/minima/measurement.mjs",
+      "bytes": 17463,
+      "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+    },
+    "../../bench/minima/pic-http.mjs": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/bench/minima/pic-http.mjs",
+      "bytes": 2642,
+      "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+    }
+  },
+  "node": "v24.11.1",
+  "corpusSha256": "89becea621d0c375d7d8c97834c9b87ec723be8e9b142a43de43845226d13513",
+  "corpusBytes": 285856,
+  "clientGenerationMillis": 239.30858399999997,
+  "clientVerificationMillis": 50.90892500000001,
+  "clientWork": "Independent OpenSSL signatures with low-S normalization/reverification and BigInt public inverses; archived exact bytes reused for every backend."
+}

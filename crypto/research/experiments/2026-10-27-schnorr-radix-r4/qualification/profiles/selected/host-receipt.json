@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/nix/store/hkvwiwp6vdy0z1yqq5giinvbxj4h8516-nodejs-24.11.1/bin/node",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/profile-packet.mjs",
+    "--root",
+    "/dev/shm/newstack-schnorr-radix-r4-20261027/integration",
+    "--artifact",
+    "/dev/shm/newstack-schnorr-radix-r4-20261027/artifacts/selected",
+    "--out",
+    "/dev/shm/newstack-schnorr-radix-r4-20261027/profile-selected",
+    "--binary",
+    "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "--request",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/final-distinct/wire/checkpoints-s2-update.request.wire",
+    "--method",
+    "fresh_schnorr_radix_packed_verify"
+  ],
+  "node": "v24.11.1",
+  "toolSha256": "961344e8ce1a35f7f64c90995b89c9cecaa170584e52ca6a009245f3a8f45d05",
+  "requestSha256": "9b4eef9555e849ddc698f6242450280cd0136417b00e6c2d899c6c942cdf3713",
+  "method": "fresh_schnorr_radix_packed_verify",
+  "root": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration",
+  "source": "Already independently qualified full request; no input, key or result staging"
+}

@@ -1,0 +1,38 @@
+{
+  "scope": "independent Python bigint/source vectors; no Rust/native/Wasm build",
+  "source_base": "bcac71eaf0a8e82dffa3b1db8c4c2882e9fa02a8",
+  "coefficient_cases": 5000,
+  "fixed_hashlib_bigint_vectors": 10,
+  "all_widths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+  ],
+  "challenge_bits": [
+    128,
+    160
+  ],
+  "result": "PASS"
+}

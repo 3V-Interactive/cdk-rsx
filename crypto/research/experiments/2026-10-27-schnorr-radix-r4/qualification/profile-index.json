@@ -1,0 +1,12 @@
+[
+  {
+    "name": "selected",
+    "path": "profiles/selected",
+    "profile": "profiles/selected/profile.json.gz"
+  },
+  {
+    "name": "combined",
+    "path": "profiles/combined",
+    "profile": "profiles/combined/profile.json.gz"
+  }
+]

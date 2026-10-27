@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "bytes": 34490501,
+      "gzipSha256": "ddb00e49ab887d204b06f7801681a9d48402fb4d6fb1ecbcd4b810896b53c8a6",
+      "originalPath": "/dev/shm/newstack-schnorr-radix-r4-20261027/profile-selected/traces/captured/trace.json.gz",
+      "rawBytes": 399141801,
+      "rawSha256": "b7be355d3d3ab221c8042a77e01ba94ac22790648db51fde03cbdcad812a82d7"
+    }
+  ],
+  "scope": "Large native profile/origin-map captures omitted. Exact hashes retained; extracted charge/page/stack completeness remains unchanged."
+}

@@ -1,0 +1,448 @@
+{
+  "status": "PASS_READONLY_IC_REVIEW",
+  "sourceCommit": "0b3a569461a835d1f4d28416aa6ae12b8e5aa29a",
+  "selectedWasmSha256": "a89924270e454e0ce252ef5a7361610b3f9d444ac4d859b647cffc937128b698",
+  "sdkRevision": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "sdkCapturedSourceFilesUnchanged": 366,
+  "pocketIcSha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "scope": "Canonical artifact bodies, matched N100 distinct-key checkpoint update profiles, and final runner summaries inspected read-only. Reviewer authored SHA source, so this is not an independent source audit of that helper. No builds, new IC runs, source-line attribution, or independent Fiat-Shamir/security audit.",
+  "matchedProfiles": {
+    "R3": {
+      "whole": 41122086,
+      "static": 38676360,
+      "bulkDynamic": 1220093,
+      "api": 25633,
+      "heapPages": 1200000,
+      "pageEvents": {
+        "access": 8,
+        "dirty": 7
+      },
+      "observerDelta": 0,
+      "unexplained": 0,
+      "adjustment": 0,
+      "requestSha256": "9b4eef9555e849ddc698f6242450280cd0136417b00e6c2d899c6c942cdf3713",
+      "profileSha256": "55bf47fe165256fff90a7d28ecb2eb7d2639f2e6e667ad7e71c376352b9de9fd"
+    },
+    "combined": {
+      "whole": 41347795,
+      "static": 39159205,
+      "bulkDynamic": 802957,
+      "api": 25633,
+      "heapPages": 1360000,
+      "pageEvents": {
+        "access": 9,
+        "dirty": 8
+      },
+      "observerDelta": 0,
+      "unexplained": 0,
+      "adjustment": 0,
+      "requestSha256": "9b4eef9555e849ddc698f6242450280cd0136417b00e6c2d899c6c942cdf3713",
+      "profileSha256": "0e45d8d7445d25e43b0d48175ff5b304499844c8f5a32d6cc3b37f7f5ca9e8c3"
+    },
+    "selected": {
+      "whole": 39643555,
+      "static": 37454965,
+      "bulkDynamic": 802957,
+      "api": 25633,
+      "heapPages": 1360000,
+      "pageEvents": {
+        "access": 9,
+        "dirty": 8
+      },
+      "observerDelta": 0,
+      "unexplained": 0,
+      "adjustment": 0,
+      "requestSha256": "9b4eef9555e849ddc698f6242450280cd0136417b00e6c2d899c6c942cdf3713",
+      "profileSha256": "548443f1d918b11d345cf8a488d30895b8de405252c659b982841005c5569743"
+    }
+  },
+  "identifiedPhysicalFunctions": [
+    {
+      "function": "SIMD field multiply",
+      "R3": [
+        {
+          "functionIndex": 2197,
+          "instructions": 20666936,
+          "calls": 14372
+        }
+      ],
+      "combined": [
+        {
+          "functionIndex": 2208,
+          "instructions": 21960416,
+          "calls": 14372
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 2208,
+          "instructions": 20666936,
+          "calls": 14372
+        }
+      ]
+    },
+    {
+      "function": "SIMD field square",
+      "R3": [
+        {
+          "functionIndex": 2196,
+          "instructions": 5230344,
+          "calls": 4564
+        }
+      ],
+      "combined": [
+        {
+          "functionIndex": 2207,
+          "instructions": 5641104,
+          "calls": 4564
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 2207,
+          "instructions": 5230344,
+          "calls": 4564
+        }
+      ]
+    },
+    {
+      "function": "Bucket driver",
+      "R3": [
+        {
+          "functionIndex": 1871,
+          "instructions": 3979718,
+          "calls": 1
+        }
+      ],
+      "combined": [
+        {
+          "functionIndex": 1746,
+          "instructions": 1753372,
+          "calls": 1
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 1746,
+          "instructions": 1753372,
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "function": "Separate chain accumulator",
+      "R3": null,
+      "combined": [
+        {
+          "functionIndex": 1737,
+          "instructions": 1391436,
+          "calls": 25
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 1737,
+          "instructions": 1391436,
+          "calls": 25
+        }
+      ]
+    },
+    {
+      "function": "Masked mixed point update",
+      "R3": [
+        {
+          "functionIndex": 2303,
+          "instructions": 1801329,
+          "calls": 951
+        }
+      ],
+      "combined": null,
+      "selected": null
+    },
+    {
+      "function": "In-place masked mixed point update",
+      "R3": null,
+      "combined": [
+        {
+          "functionIndex": 2316,
+          "instructions": 2097021,
+          "calls": 951
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 2316,
+          "instructions": 2097021,
+          "calls": 951
+        }
+      ]
+    },
+    {
+      "function": "Packed term preparation",
+      "R3": [
+        {
+          "functionIndex": 1868,
+          "instructions": 941906,
+          "calls": 1
+        }
+      ],
+      "combined": null,
+      "selected": null
+    },
+    {
+      "function": "Byte digit preparation",
+      "R3": null,
+      "combined": [
+        {
+          "functionIndex": 1745,
+          "instructions": 534325,
+          "calls": 1
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 1745,
+          "instructions": 534325,
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "function": "Bounded coefficient",
+      "R3": [
+        {
+          "functionIndex": 1915,
+          "instructions": 475164,
+          "calls": 201
+        }
+      ],
+      "combined": [
+        {
+          "functionIndex": 1792,
+          "instructions": 289641,
+          "calls": 201
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 1792,
+          "instructions": 289641,
+          "calls": 201
+        }
+      ]
+    },
+    {
+      "function": "Scalar SHA compression",
+      "R3": [
+        {
+          "functionIndex": 2365,
+          "instructions": 2246885,
+          "calls": 341
+        }
+      ],
+      "combined": [
+        {
+          "functionIndex": 2378,
+          "instructions": 1262985,
+          "calls": 241
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 2378,
+          "instructions": 1262985,
+          "calls": 241
+        }
+      ]
+    },
+    {
+      "function": "Four-way SHA compression",
+      "R3": null,
+      "combined": [
+        {
+          "functionIndex": 1902,
+          "instructions": 445825,
+          "calls": 25
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 1902,
+          "instructions": 445825,
+          "calls": 25
+        }
+      ]
+    }
+  ],
+  "fieldConclusion": {
+    "sourceRestoredExactlyBase": true,
+    "rawBodiesByteIdenticalToR3": true,
+    "multiplyWeight": 1438,
+    "squareWeight": 1146,
+    "multiplyCalls": 14372,
+    "squareCalls": 4564,
+    "rejectedCombinedWeights": [
+      1528,
+      1236
+    ],
+    "combinedMinusSelected": 1704240,
+    "allOtherNamedPhysicalSelfChargesIdenticalCombinedAndSelected": true,
+    "explanation": "The measured complete-call drop from rejected combined to selected equals exactly90*(14372+4564). Dynamic/API/page charges are unchanged between these two profiles.",
+    "exactNamedFunctionDifferences": {
+      "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField46square": [
+        5641104,
+        5230344
+      ],
+      "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField43mul": [
+        21960416,
+        20666936
+      ]
+    }
+  },
+  "bulkConclusion": {
+    "dynamic656ByteSites": {
+      "R3": [
+        {
+          "functionIndex": 1871,
+          "bodyOffset": "32011",
+          "events": 1,
+          "instructions": 656
+        },
+        {
+          "functionIndex": 1871,
+          "bodyOffset": "46966",
+          "events": 951,
+          "instructions": 623856
+        }
+      ],
+      "combined": [
+        {
+          "functionIndex": 1746,
+          "bodyOffset": "29778",
+          "events": 1,
+          "instructions": 656
+        }
+      ],
+      "selected": [
+        {
+          "functionIndex": 1746,
+          "bodyOffset": "29778",
+          "events": 1,
+          "instructions": 656
+        }
+      ]
+    },
+    "repeated951CopySiteRemoved": true,
+    "allDynamicInstructionsR3ToSelected": [
+      1220093,
+      802957
+    ],
+    "netDynamicReduction": 417136,
+    "explanation": "The former951 whole656B return copies are absent. Other656B/fallback sites still exist statically, and added160B field-return copies occur. The net bulk ledger saving is417136;623856 is the removed site alone, not a whole-call or net copy saving."
+  },
+  "pageConclusion": {
+    "selectedVsR3AddedRegion": "15",
+    "addedAccessAndDirty": 160000,
+    "distinctUpdateR3ToSelected": [
+      1200000,
+      1360000
+    ],
+    "explanation": "Selected distinct update touches9 access regions and8 dirty regions, vs8/7 in R3. Every80k event is already included in complete totals. This is a measured layout cost; no claim of an isolated source allocation is made. Other primary updates retain1.20M and queries1.28M."
+  },
+  "wholeCallConclusion": {
+    "R3": 41122086,
+    "rejectedCombined": 41347795,
+    "selected": 39643555,
+    "R3MinusSelected": 1478531,
+    "reductionPct": 3.595467
+  },
+  "finalPrimaryCheckpointCalls": [
+    {
+      "population": "distinct",
+      "query": 164395069,
+      "update": 39643555,
+      "queryPages": 1280000,
+      "updatePages": 1360000,
+      "updateWindow": 6,
+      "previousR3Query": 166061062,
+      "previousR3Update": 41122086,
+      "updateReductionPct": 3.5955,
+      "acceptedRecords": 100,
+      "uniqueAcceptedKeys": 100,
+      "queryRecords": 105,
+      "expectedRejected": 5
+    },
+    {
+      "population": "ten-shared",
+      "query": 163329275,
+      "update": 39509449,
+      "queryPages": 1280000,
+      "updatePages": 1200000,
+      "updateWindow": 7,
+      "previousR3Query": 164989064,
+      "previousR3Update": 40901160,
+      "updateReductionPct": 3.4026,
+      "acceptedRecords": 100,
+      "uniqueAcceptedKeys": 91,
+      "queryRecords": 105,
+      "expectedRejected": 5
+    },
+    {
+      "population": "ten-groups",
+      "query": 140246064,
+      "update": 30578851,
+      "queryPages": 1280000,
+      "updatePages": 1200000,
+      "updateWindow": 6,
+      "previousR3Query": 141471847,
+      "previousR3Update": 31803607,
+      "updateReductionPct": 3.851,
+      "acceptedRecords": 100,
+      "uniqueAcceptedKeys": 10,
+      "queryRecords": 105,
+      "expectedRejected": 5
+    },
+    {
+      "population": "ten-shared-scattered",
+      "query": 163797475,
+      "update": 39334014,
+      "queryPages": 1280000,
+      "updatePages": 1200000,
+      "updateWindow": 7,
+      "previousR3Query": 165471087,
+      "previousR3Update": 40724750,
+      "updateReductionPct": 3.415,
+      "acceptedRecords": 100,
+      "uniqueAcceptedKeys": 91,
+      "queryRecords": 105,
+      "expectedRejected": 5
+    }
+  ],
+  "freshReplaySummary": {
+    "status": "PASS",
+    "canisters": 13,
+    "priorQueriesEach": 0,
+    "allVerify100": true,
+    "allImproveR3": true,
+    "deltaRange": [
+      -1478531,
+      -1219646
+    ]
+  },
+  "attributionLimits": [
+    "All three profile ledgers are complete and reconcile with zero adjustment/unexplained charges and zero observer delta.",
+    "No DWARF in these artifacts; names identify physical Wasm functions only. Compiler inlining/splitting changes physical attribution. Stack details are partial; origin/page/charge ledgers are complete.",
+    "Identified decoder functions do not represent all codec cost. Identified SHA functions do not represent all hashing/preparation cost. Function self-charge differences are not isolated ablations.",
+    "Whole/body/page/phase views overlap; nothing is subtracted from headline complete-call measurements. Local host wall time is diagnostic.",
+    "Primary costs have three identical instruction samples, while zero-query direct checks and13 fresh corpus replays have their separately recorded sample scope. Native/backend gate ownership remains with root."
+  ],
+  "evidence": [
+    "selected-artifact-audit.json",
+    "combined-field-opcode-audit.json",
+    "msm-peer-review.json",
+    "field-peer-review.json",
+    "../profile-selected/summary.json",
+    "../profile-combined/summary.json",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/selected-profile/summary.json"
+  ]
+}

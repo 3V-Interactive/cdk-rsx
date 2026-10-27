@@ -1,0 +1,42 @@
+[
+  {
+    "bytes": 20169,
+    "member": "checkpoints-s2-query.request.wire",
+    "sha256": "f891d956dd9bfbd6e8d8d792e7fe542888570d9a2d9071959f4848ec21c5e600"
+  },
+  {
+    "bytes": 21287,
+    "member": "checkpoints-s2-query.response.wire",
+    "sha256": "25939638d96afb552ab685f1c74e57e70786b942978fc2ed75c207306917d7b8"
+  },
+  {
+    "bytes": 21133,
+    "member": "checkpoints-s2-update.request.wire",
+    "sha256": "9b4eef9555e849ddc698f6242450280cd0136417b00e6c2d899c6c942cdf3713"
+  },
+  {
+    "bytes": 32,
+    "member": "checkpoints-s2-update.response.wire",
+    "sha256": "696550741860a3a7d3befa8e0109394acf6106e31a6069fa3bbb6562413b0dad"
+  },
+  {
+    "bytes": 21133,
+    "member": "offchain-checkpoint-update.request.wire",
+    "sha256": "9b4eef9555e849ddc698f6242450280cd0136417b00e6c2d899c6c942cdf3713"
+  },
+  {
+    "bytes": 32,
+    "member": "offchain-checkpoint-update.response.wire",
+    "sha256": "696550741860a3a7d3befa8e0109394acf6106e31a6069fa3bbb6562413b0dad"
+  },
+  {
+    "bytes": 21133,
+    "member": "reject-valid-wrong-checkpoint.request.wire",
+    "sha256": "bf313e65f4d78140940ad69d2ace8d9420519b92b0612d9161dfb5542aa75689"
+  },
+  {
+    "bytes": 32,
+    "member": "reject-valid-wrong-checkpoint.response.wire",
+    "sha256": "dfe93113ef727436378c20f10133490a7811389feaf683a7b5cd2349d3acb6fd"
+  }
+]
