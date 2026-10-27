@@ -1,0 +1,5 @@
+error: Takt Progress needs at least one stage
+ --> tests/ui/empty.rs:2:6
+  |
+2 | enum Progress {}
+  |      ^^^^^^^^

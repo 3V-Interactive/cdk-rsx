@@ -33,6 +33,7 @@ cdk-rsx-timers = { path = "../cdk-rsx/ver1/crates/cdk-rsx-timers" }
 cdk-rsx-reactor = { package = "cdk-rsx-rrts-reactor", path = "crates/cdk-rsx-rrts-reactor" }
 cdk-rsx-rechain = { package = "cdk-rsx-rrts-rechain", path = "crates/cdk-rsx-rrts-rechain" }
 cdk-rsx-takt = { package = "cdk-rsx-rrts-takt", path = "crates/cdk-rsx-rrts-takt" }
+cdk-rsx-takt-derive = { path = "../rrt/crates/cdk-rsx-takt-derive" }
 cdk-rsx-takt-generator = { package = "cdk-rsx-rrts-takt-generator", path = "crates/cdk-rsx-rrts-takt-generator" }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"

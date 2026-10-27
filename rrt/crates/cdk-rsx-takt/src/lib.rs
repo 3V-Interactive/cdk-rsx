@@ -16,6 +16,7 @@ mod ready;
 pub mod runtime;
 mod state;
 pub mod types;
+pub use cdk_rsx_takt_derive::Progress;
 pub use engine::{
     CallTicket, Engine, EngineView, ExecutionPage, HandlerTicket, HistoryMetadata, NodeSnapshot,
     PreparedRequest, Run, Snapshot,

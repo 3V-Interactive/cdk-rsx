@@ -8,6 +8,7 @@ edition.workspace = true
 instruction-profile = ["cdk-rsx-reactor/instruction-profile"]
 
 [dependencies]
+cdk-rsx-takt-derive.workspace = true
 cdk-rsx-engine-hylix.workspace = true
 cdk-rsx-engine-nyxus = { workspace = true }
 cdk-rsx-store.workspace = true
