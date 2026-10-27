@@ -244,9 +244,9 @@ pub fn weighted_msm_with_stats_vartime(
     // coordinate classification or policy branch inside its loops.
     let bits = if config.glv { 129 } else { 257 };
     if config.encodings(terms.len()) <= 8 * config.buckets() {
-        weighted_msm_bucket_chains::<true>(terms, scratch, config, bits)
+        weighted_msm_bucket_chains::<true, false>(terms, scratch, config, bits)
     } else {
-        weighted_msm_bucket_chains::<false>(terms, scratch, config, bits)
+        weighted_msm_bucket_chains::<false, false>(terms, scratch, config, bits)
     }
 }
 
@@ -298,9 +298,9 @@ pub fn weighted_msm_bounded_with_stats_vartime(
     // (scalar_bits+1) is exactly divisible by the window width.
     let bits = scalar_bits + 2;
     if terms.len() <= 8 * config.buckets() {
-        weighted_msm_bucket_chains::<true>(terms, scratch, config, bits)
+        weighted_msm_bucket_chains::<true, true>(terms, scratch, config, bits)
     } else {
-        weighted_msm_bucket_chains::<false>(terms, scratch, config, bits)
+        weighted_msm_bucket_chains::<false, true>(terms, scratch, config, bits)
     }
 }
 
@@ -309,7 +309,40 @@ pub fn weighted_msm_bounded_with_stats_vartime(
 const NO_LINK: u16 = u16::MAX;
 const _: () = assert!(8 * msm::MAX_TERMS < u16::MAX as usize);
 
-fn accumulate_chains<const AFFINITY: bool, const HEADS: usize, const LINKS: usize>(
+fn longest_chain_order<const HEADS: usize, const LINKS: usize>(
+    heads: &[u16; HEADS],
+    links: &[u16; LINKS],
+    highest: usize,
+    order: &mut [u32; HEADS],
+) -> usize {
+    const {
+        assert!(HEADS <= u16::MAX as usize && LINKS <= u16::MAX as usize);
+    }
+    let mut used = 0;
+    for (bucket, head) in heads[..highest].iter().enumerate() {
+        let mut entry = *head;
+        let mut length = 0u32;
+        while entry != NO_LINK {
+            length += 1;
+            entry = links[usize::from(entry >> 1)];
+        }
+        if length != 0 {
+            // Private head/link capacities fit u16. Sorting packed keys avoids
+            // point reads or comparator lookups into the chain graph.
+            order[used] = (length << 16) | bucket as u32;
+            used += 1;
+        }
+    }
+    order[..used].sort_unstable();
+    used
+}
+
+fn accumulate_chains<
+    const AFFINITY: bool,
+    const LONGEST: bool,
+    const HEADS: usize,
+    const LINKS: usize,
+>(
     scratch: &mut Workspace<'_>,
     heads: &mut [u16; HEADS],
     links: &[u16; LINKS],
@@ -343,6 +376,17 @@ fn accumulate_chains<const AFFINITY: bool, const HEADS: usize, const LINKS: usiz
         flush(scratch, &indices, &inputs, negative, count, true, stats);
     }
 
+    // Only the bounded MSM selects this candidate. The affine-first pass has
+    // already removed its cheap second assignments, so order the actual
+    // remaining work. Descending lengths reduce the final underfilled rounds.
+    // Default/full-width and four-column controls keep their original order.
+    let mut order = [0u32; HEADS];
+    let ordered = if LONGEST {
+        longest_chain_order(heads, links, highest, &mut order)
+    } else {
+        0
+    };
+
     let mut point = PublicSimdPoint4::identity();
     let mut buckets = [0; 4];
     let mut inputs = [0; 4];
@@ -354,13 +398,21 @@ fn accumulate_chains<const AFFINITY: bool, const HEADS: usize, const LINKS: usiz
             if active & (1 << lane) != 0 {
                 continue;
             }
-            while next < highest && heads[next] == NO_LINK {
-                next += 1;
-            }
-            if next == highest {
-                continue;
-            }
-            buckets[lane] = next;
+            let bucket = if LONGEST {
+                if next == ordered {
+                    continue;
+                }
+                (order[ordered - next - 1] & 0xffff) as usize
+            } else {
+                while next < highest && heads[next] == NO_LINK {
+                    next += 1;
+                }
+                if next == highest {
+                    continue;
+                }
+                next
+            };
+            buckets[lane] = bucket;
             next += 1;
             active |= 1 << lane;
             refill |= 1 << lane;
@@ -405,7 +457,7 @@ fn accumulate_chains<const AFFINITY: bool, const HEADS: usize, const LINKS: usiz
     }
 }
 
-fn weighted_msm_bucket_chains<const AFFINITY: bool>(
+fn weighted_msm_bucket_chains<const AFFINITY: bool, const LONGEST: bool>(
     terms: &[Term],
     scratch: &mut Workspace<'_>,
     config: Config,
@@ -485,7 +537,7 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool>(
                 heads[index] = ((i as u16) << 1) | u16::from(negative);
             }
         }
-        accumulate_chains::<AFFINITY, 128, { 2 * msm::MAX_TERMS }>(
+        accumulate_chains::<AFFINITY, LONGEST, 128, { 2 * msm::MAX_TERMS }>(
             scratch, &mut heads, &links, highest, &mut stats,
         );
         let mut running = PublicSimdPoint4::identity();
@@ -622,11 +674,11 @@ pub fn weighted_msm_radix4_with_stats_vartime(
             }
         }
         if terms.len() <= 8 * buckets {
-            accumulate_chains::<true, 512, { 4 * msm::MAX_TERMS }>(
+            accumulate_chains::<true, false, 512, { 4 * msm::MAX_TERMS }>(
                 scratch, &mut heads, &links, highest, &mut stats,
             );
         } else {
-            accumulate_chains::<false, 512, { 4 * msm::MAX_TERMS }>(
+            accumulate_chains::<false, false, 512, { 4 * msm::MAX_TERMS }>(
                 scratch, &mut heads, &links, highest, &mut stats,
             );
         }
@@ -960,7 +1012,7 @@ mod bounded_tests {
             .collect()
     }
 
-    fn chain_lifecycle<const AFFINITY: bool>(form: usize) {
+    fn chain_lifecycle<const AFFINITY: bool, const LONGEST: bool>(form: usize) {
         let lengths = [0usize, 1, 3, 8, 2, 7, 1, 11];
         let mut links = [NO_LINK; 64];
         let mut heads = [NO_LINK; 8];
@@ -1011,14 +1063,20 @@ mod bounded_tests {
             buckets: &mut buckets,
         };
         let mut stats = Stats::default();
-        accumulate_chains::<AFFINITY, 8, 64>(&mut scratch, &mut heads, &links, 8, &mut stats);
+        accumulate_chains::<AFFINITY, LONGEST, 8, 64>(
+            &mut scratch,
+            &mut heads,
+            &links,
+            8,
+            &mut stats,
+        );
         assert!(heads.iter().all(|head| *head == NO_LINK));
         assert_eq!(stats.mixed_lanes, lengths.iter().sum::<usize>());
         for (bucket, expected) in expected.iter().enumerate() {
             assert_eq!(
                 scratch.buckets[bucket].to_projective(),
                 *expected,
-                "affinity{AFFINITY}/form{form}/bucket{bucket}"
+                "affinity{AFFINITY}/longest{LONGEST}/form{form}/bucket{bucket}"
             );
         }
     }
@@ -1026,9 +1084,73 @@ mod bounded_tests {
     #[test]
     fn finished_chain_lanes_remain_masked_through_reactivation_and_cancellation() {
         for form in 0..3 {
-            chain_lifecycle::<false>(form);
-            chain_lifecycle::<true>(form);
+            chain_lifecycle::<false, false>(form);
+            chain_lifecycle::<true, false>(form);
+            chain_lifecycle::<false, true>(form);
+            chain_lifecycle::<true, true>(form);
         }
+    }
+
+    fn unequal_chain_schedule<const AFFINITY: bool, const LONGEST: bool>() -> Stats {
+        let lengths = [10usize, 10, 1, 1, 1, 1, 10, 10];
+        let mut links = [NO_LINK; 64];
+        let mut heads = [NO_LINK; 8];
+        let mut encodings = [];
+        let generator = ProjectivePoint::GENERATOR;
+        let affine_g = PublicSimdAffine::from_affine(&AffinePoint::GENERATOR);
+        let mut affine = [affine_g; 64];
+        let mut buckets = [PublicSimdPoint::IDENTITY; 8];
+        let mut expected = [ProjectivePoint::IDENTITY; 8];
+        let mut input = 0;
+        for (bucket, length) in lengths.into_iter().enumerate() {
+            expected[bucket] = generator * Scalar::from((bucket + 1) as u64);
+            buckets[bucket] = PublicSimdPoint::from_affine(
+                &PublicSimdAffine::from_affine(&expected[bucket].to_affine()),
+                false,
+            );
+            for turn in 0..length + usize::from(AFFINITY) {
+                let negative = (bucket + turn) % 2 == 0;
+                links[input] = heads[bucket];
+                heads[bucket] = ((input as u16) << 1) | u16::from(negative);
+                expected[bucket] += if negative { -generator } else { generator };
+                input += 1;
+            }
+        }
+        let mut scratch = Workspace {
+            encodings: &mut encodings,
+            affine: &mut affine,
+            buckets: &mut buckets,
+        };
+        let mut stats = Stats::default();
+        accumulate_chains::<AFFINITY, LONGEST, 8, 64>(
+            &mut scratch,
+            &mut heads,
+            &links,
+            8,
+            &mut stats,
+        );
+        assert!(heads.iter().all(|head| *head == NO_LINK));
+        assert_eq!(stats.mixed_lanes, input);
+        for (bucket, expected) in expected.iter().enumerate() {
+            assert_eq!(
+                scratch.buckets[bucket].to_projective(),
+                *expected,
+                "affinity{AFFINITY}/longest{LONGEST}/bucket{bucket}"
+            );
+        }
+        stats
+    }
+
+    #[test]
+    fn longest_first_chains_preserve_results_and_reduce_underfilled_tail_rounds() {
+        let original = unequal_chain_schedule::<false, false>();
+        let ordered = unequal_chain_schedule::<false, true>();
+        assert_eq!(ordered.vector_mixed_calls + 1, original.vector_mixed_calls);
+        assert_eq!(ordered.mixed_lanes, original.mixed_lanes);
+        let original = unequal_chain_schedule::<true, false>();
+        let ordered = unequal_chain_schedule::<true, true>();
+        assert_eq!(ordered.vector_mixed_calls + 1, original.vector_mixed_calls);
+        assert_eq!(ordered.mixed_lanes, original.mixed_lanes);
     }
 
     #[test]
