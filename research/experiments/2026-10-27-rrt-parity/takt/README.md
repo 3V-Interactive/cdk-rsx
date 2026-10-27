@@ -65,6 +65,14 @@ Generated inspection profiles carry the same definition signature as executable
 wiring, so the inspector can refuse a graph projection for mismatched saved
 state. These follow-up outputs require the evolution module before compiling.
 
+The root-owned full-suite run also exposed an obsolete heap-generation test.
+RRT/RRts RustBindings has only module and operation-port bindings; HRRT uses its
+own generator crate. The current `tests/fourcans.rs` checks deterministic code
+and source maps for all seven unchanged benchmark graphs, exact compiled node
+IDs/shapes and the selected memory witness. It retains guards against generated
+StoreWrite, MemoryHandle and manual Persistent owners. Cold migration references
+are valid output; no heap backend switch or compatibility mode was added.
+
 ## Root-owned validation
 
 Build generator binaries first, then regenerate complete fixtures through their
