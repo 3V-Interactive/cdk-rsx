@@ -536,9 +536,8 @@ impl<M: Memory> Arena<M> {
         }
         self.slab_cache.get_mut()[slot] = Some((at, slab));
     }
-    fn admitted_slab(&self, block: Block) -> Result<Slab> {
-        Self::address(block)?;
-        let slab = self.slab(Self::descriptor(block))?;
+    fn validate_slab(block: Block, slab: &Slab, segment: u64, length: u64) -> Result<u8> {
+        // Both callers check the Block address before resolving its descriptor.
         let counter = (block.generation & COUNTER_MAX as u64) as u32;
         if slab.base == 0
             || slab.first == 0
@@ -553,18 +552,47 @@ impl<M: Memory> Arena<M> {
         let order = u32::from(slab.class) + 5;
         let span = 1u64 << order;
         let base = block.offset - HEADER_BYTES;
-        if slab.span != span.max(self.working.segment_bytes() as u64)
+        if slab.span != span.max(segment)
             || base < slab.base
             || (base - slab.base) & (span - 1) != 0
             || (base - slab.base) >> order >= slab.cursor as u64
             || slab
                 .base
                 .checked_add(slab.span)
-                .is_none_or(|end| end > self.working.len())
+                .is_none_or(|end| end > length)
         {
             return Err(Error::Corrupt("Hylix block capacity"));
         }
+        Ok(slab.class)
+    }
+    fn admitted_slab(&self, block: Block) -> Result<Slab> {
+        Self::address(block)?;
+        let slab = self.slab(Self::descriptor(block))?;
+        Self::validate_slab(
+            block,
+            &slab,
+            self.working.segment_bytes() as u64,
+            self.working.len(),
+        )?;
         Ok(slab)
+    }
+    fn admitted_class(&self, block: Block) -> Result<u8> {
+        Self::address(block)?;
+        let at = Self::descriptor(block);
+        // Provider access finishes before the cache loan. Only pure internal
+        // validation runs under this loan; no payload visitor can retain it.
+        let segment = self.working.segment_bytes() as u64;
+        let length = self.working.len();
+        {
+            let cache = self.slab_cache.borrow();
+            if let Some((cached, slab)) = cache[Self::cache_slot(at)].as_ref() {
+                if *cached == at {
+                    return Self::validate_slab(block, slab, segment, length);
+                }
+            }
+        }
+        let slab = self.slab(at)?;
+        Self::validate_slab(block, &slab, segment, length)
     }
     // Descriptor pages are permanent islands. Starting a new island breaks
     // the physical extent chain: no coalesce can turn metadata into payload.
@@ -881,8 +909,8 @@ impl<M: Memory> Arena<M> {
         Ok((self.admitted_header(block, slab.class)?, slab))
     }
     fn header(&self, block: Block) -> Result<Header> {
-        let slab = self.admitted_slab(block)?;
-        self.admitted_header(block, slab.class)
+        let class = self.admitted_class(block)?;
+        self.admitted_header(block, class)
     }
     fn save_header(&mut self, block: Block, header: Header) {
         let mut bytes = [0; 16];
@@ -1112,7 +1140,7 @@ impl<M: Memory> Storage for Arena<M> {
         visit: &mut dyn FnMut(&[u8]) -> Result<()>,
     ) -> Result<()> {
         if self.working.active() && !block.is_null() {
-            let slab = self.admitted_slab(block)?;
+            let class = self.admitted_class(block)?;
             let header_at = block.offset - HEADER_BYTES;
             let segment = self.working.segment_bytes() as u64;
             let remaining = segment - (header_at & (segment - 1));
@@ -1124,14 +1152,14 @@ impl<M: Memory> Storage for Arena<M> {
                 // One initialized segment loan validates the live allocation
                 // and lends its payload without a second cache lookup/pin.
                 return self.working.visit(header_at, span as usize, |bytes| {
-                    let header = self.decode_header(block, slab.class, bytes)?;
+                    let header = self.decode_header(block, class, bytes)?;
                     let offset = Self::payload_address(block, header, at, len)?;
                     visit(&bytes[(offset - header_at) as usize..])
                 });
             }
             // Crossing ranges retain the same protected admission instead of
             // re-entering checked_address and repeating descriptor validation.
-            let header = self.admitted_header(block, slab.class)?;
+            let header = self.admitted_header(block, class)?;
             let offset = Self::payload_address(block, header, at, len)?;
             return self.working.visit(offset, len, visit);
         }
@@ -1438,6 +1466,65 @@ mod allocator_tests {
         }
         let arena = Arena::open(snapshot, [61; 32]).unwrap();
         assert_eq!(arena.len(committed).unwrap(), 8);
+    }
+
+    #[test]
+    fn scalar_admission_releases_cache_loan_before_colliding_nested_visitors() {
+        let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
+        let first = arena.allocate(8).unwrap();
+        arena.write(first, 0, &[59; 8]).unwrap();
+        let rows: Vec<_> = (0..DESCRIPTOR_CACHE_ENTRIES)
+            .map(|_| arena.allocate(3_000).unwrap())
+            .collect();
+        let collision = *rows.last().unwrap();
+        arena.write(collision, 0, &[61]).unwrap();
+        let first_at = Arena::<VecMemory>::descriptor(first);
+        let slot = Arena::<VecMemory>::cache_slot(first_at);
+        assert_eq!(
+            slot,
+            Arena::<VecMemory>::cache_slot(Arena::<VecMemory>::descriptor(collision))
+        );
+        let snapshot = arena.into_memory();
+        for writable in [false, true] {
+            let mut arena = Arena::open(snapshot.clone(), [61; 32]).unwrap();
+            arena.frame_begin(writable).unwrap();
+            let added = if writable {
+                Some(arena.allocate(8).unwrap())
+            } else {
+                None
+            };
+            assert_eq!(arena.admitted_class(first).unwrap(), 0);
+            arena
+                .read_with(first, 0, 8, &mut |outer| {
+                    assert_eq!(outer, &[59; 8]);
+                    assert!(
+                        arena.slab_cache.try_borrow_mut().is_ok(),
+                        "the application visitor cannot inherit the admission cache loan"
+                    );
+                    arena.read_with(collision, 0, 1, &mut |inner| {
+                        assert_eq!(inner, &[61]);
+                        assert!(arena.slab_cache.try_borrow_mut().is_ok());
+                        Ok(())
+                    })?;
+                    assert_eq!(outer, &[59; 8]);
+                    Ok(())
+                })
+                .unwrap();
+            if let Some(added) = added {
+                assert_eq!(
+                    arena.slab_cache.borrow()[slot].unwrap().0,
+                    first_at,
+                    "the colliding immutable visitor preserves pending descriptor state"
+                );
+                assert_eq!(arena.len(added).unwrap(), 8);
+                arena.frame_finish().unwrap();
+                let arena = Arena::open(arena.into_memory(), [61; 32]).unwrap();
+                assert_eq!(arena.len(added).unwrap(), 8);
+            } else {
+                arena.frame_discard();
+                assert!(arena.slab_cache.borrow().iter().all(Option::is_none));
+            }
+        }
     }
 
     #[test]
