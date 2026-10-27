@@ -272,7 +272,7 @@ def rust_tokens(source):
     return result
 
 
-DERIVE = rust_tokens("#[derive(cdk_rsx_takt::Progress)]")
+DERIVE_PATH = rust_tokens("cdk_rsx_takt::Progress")
 
 
 def occurrences(tokens, pattern):
@@ -280,22 +280,78 @@ def occurrences(tokens, pattern):
             if tokens[index:index + len(pattern)] == pattern]
 
 
+def derive_tokens(tokens, label, remove_progress=False):
+    """Normalize derive-list trailing commas; remove exactly the added path.
+
+    The path may be a standalone attribute or appended to the original derive.
+    Rebuilding each attribute preserves every other path, order and attachment.
+    """
+    output, at, removed = [], 0, 0
+    while at < len(tokens):
+        if tokens[at:at + 4] != ["#", "[", "derive", "("]:
+            output.append(tokens[at])
+            at += 1
+            continue
+        try:
+            end = tokens.index(")", at + 4)
+        except ValueError as error:
+            raise VerificationError(f"{label}: unterminated derive attribute") from error
+        require(tokens[end + 1:end + 2] == ["]"], f"{label}: malformed derive attribute")
+        entries = [[]]
+        for token in tokens[at + 4:end]:
+            if token == ",":
+                entries.append([])
+            else:
+                entries[-1].append(token)
+        if not entries[-1]:
+            entries.pop()  # A derive-list trailing comma is formatting only.
+        require(entries and all(entry for entry in entries), f"{label}: empty derive path")
+        for entry in entries:
+            require(all(IDENT.fullmatch(token) if index % 2 == 0 else token == "::"
+                        for index, token in enumerate(entry)) and len(entry) % 2 == 1,
+                    f"{label}: unexpected derive path syntax")
+        if remove_progress and DERIVE_PATH in entries:
+            require(tokens[end + 2:end + 5] == ["pub", "enum", "Progress"],
+                    f"{label}: new derive must remain attached to Progress")
+            require(entries[-1] == DERIVE_PATH, f"{label}: new derive must be appended")
+            entries.pop()
+            removed += 1
+        if entries:
+            body = []
+            for entry in entries:
+                if body:
+                    body.append(",")
+                body.extend(entry)
+            output.extend(["#", "[", "derive", "(", *body, ")", "]"])
+        at = end + 2
+    require(not remove_progress or removed == 1, f"{label}: expected exactly one added derive path")
+    return output
+
+
+def formatted_imports(tokens):
+    # rustfmt sorts this exact RRts header. No arbitrary use-item sorting.
+    original = rust_tokens("use cdk_rsx::Principal; use std::vec::Vec; use cdk_rsx_common::PayloadSize;")
+    replacement = rust_tokens("use cdk_rsx::Principal; use cdk_rsx_common::PayloadSize; use std::vec::Vec;")
+    positions = occurrences(tokens, original)
+    if positions:
+        require(positions == [1] and tokens[0].startswith("//!"), "unexpected reordered import location")
+        tokens = [tokens[0], *replacement, *tokens[1 + len(original):]]
+    return tokens
+
+
 def check_memory(old, new, name, label):
     before, after = rust_tokens(old), rust_tokens(new)
-    require(not occurrences(before, DERIVE), f"{label}: frozen source already contains the new derive")
-    added = occurrences(after, DERIVE)
-    require(len(added) == 1, f"{label}: expected exactly one new Progress derive")
-    index = added[0]
-    require(after[index + len(DERIVE):index + len(DERIVE) + 3] == ["pub", "enum", "Progress"],
-            f"{label}: derive must attach directly to the existing Progress enum")
-    del after[index:index + len(DERIVE)]
+    require(not occurrences(before, DERIVE_PATH), f"{label}: frozen source already contains the new derive")
+    require(len(occurrences(after, DERIVE_PATH)) == 1, f"{label}: expected exactly one new derive path")
+    before = formatted_imports(derive_tokens(before, label))
+    after = formatted_imports(derive_tokens(after, label, remove_progress=True))
     if name in ("fanout", "relay"):
         exports = "Branch, Error, Progress, Reply, Request, Memory" if name == "fanout" else "Branch, Error, Progress, Request, Memory"
         obsolete = rust_tokens("#[allow(non_snake_case)] pub mod Mem { pub use super::{" + exports + "}; }")
         found = occurrences(before, obsolete)
         require(len(found) == 1, f"{label}: expected the exact obsolete Mem reexport block")
         del before[found[0]:found[0] + len(obsolete)]
-    require(before == after, f"{label}: memory tokens changed beyond derive/obsolete Mem removal/whitespace")
+    require(before == after, f"{label}: memory tokens changed beyond the exact derive/Mem/formatting transform")
     return sha(encoded(before))
 
 
@@ -370,13 +426,21 @@ def self_test(inputs, index, candidate):
         require(before in new_memory, f"self-test source anchor missing: {label}")
         reject(label, lambda before=before, after=after: check_memory(memory, new_memory.replace(before, after, 1), "local", label))
     reject("derive attachment", lambda: check_memory(memory, new_memory.replace("pub enum Progress", "pub enum OtherProgress", 1), "local", "derive"))
+    reject("other derive order", lambda: check_memory(memory, new_memory.replace("Clone, Debug", "Debug, Clone", 1), "local", "derive order"))
+    reject("duplicate derive path", lambda: check_memory(memory, new_memory.replace("pub enum Progress", "#[derive(cdk_rsx_takt::Progress)] pub enum Progress", 1), "local", "duplicate derive"))
     reject("decoded duplicate JSON key", lambda: strict_json(r'{"States":{},"Sta\u0074es":{}}', "duplicate"))
     forged = copy.deepcopy(index)
     forged["files"][0]["sha256"] = "0" * 64
     reject("baseline hash rewrite", lambda: index_rows(forged))
     # Formatting-only changes outside literals/comments remain accepted.
     check_memory(memory, "\n  " + new_memory.replace("pub enum Progress", "pub  enum\nProgress") + "\n", "local", "whitespace control")
-    return {"forbidden_mutations_rejected": rejected, "accepted_whitespace_control": True}
+    standalone = memory.replace("pub enum Progress", "#[derive(cdk_rsx_takt::Progress)] pub enum Progress", 1)
+    check_memory(memory, standalone, "local", "standalone derive control")
+    merged = memory.replace("cdk_rsx_memory_abi::Tagged)]\npub enum Progress", "cdk_rsx_memory_abi::Tagged, cdk_rsx_takt::Progress,)]\npub enum Progress", 1)
+    require(merged != memory, "merged derive control anchor missing")
+    check_memory(memory, merged, "local", "merged derive control")
+    return {"forbidden_mutations_rejected": rejected, "accepted_whitespace_control": True,
+            "accepted_derive_forms": ["standalone", "merged"]}
 
 
 def main():
