@@ -188,7 +188,7 @@ impl View<'_, Scope<'_>> {
         if first_index + chain_records != stats.first_index { return Ok(Err(Error::InvalidRange)); }
         drop(saved);
         let mut saved = self.state.write()?;
-        saved.pending = Some(memory::current::Pending { destination: destination_index as u32, chain,
+        saved.pending = memory::current::PendingSlot::Pending(memory::current::Pending { destination: destination_index as u32, chain,
             start: stats.first_index, count: accepted as u32, first_index, chain_records,
             request: memory::request(bytes.clone()) });
         Ok(Ok(TransferStatus::Prepared(Transfer { destination: principal, bytes })))
@@ -198,7 +198,7 @@ impl View<'_, Scope<'_>> {
     pub fn finish(&self, history: crate::View<'_, Scope<'_>>, destination: Principal, response: AppendResponse)
         -> Result<core::result::Result<Moved, Error>> {
         let saved = self.state.read()?;
-        let Some(pending) = &saved.pending else { return Ok(Err(Error::NoPendingTransfer)); };
+        let Some(pending) = saved.pending.as_ref() else { return Ok(Err(Error::NoPendingTransfer)); };
         let entry = saved.destinations.get(pending.destination as usize).expect("saved archive destination");
         if entry.principal != destination { return Ok(Err(Error::WrongDestination)); }
         let ack = match response { Ok(ack) => ack, Err(error) => return Ok(Err(Error::Rejected(error))) };
@@ -238,7 +238,7 @@ impl View<'_, Scope<'_>> {
                 } else { saved.ranges.push(memory::current::Range { destination: destination_index, chain,
                     start: first_index, length: ack.accepted as u64 }); }
             }
-            saved.pending = None;
+            saved.pending = memory::current::PendingSlot::Empty;
             if ack.next >= target { saved.targets.remove(&chain); }
             Ok(())
         })());

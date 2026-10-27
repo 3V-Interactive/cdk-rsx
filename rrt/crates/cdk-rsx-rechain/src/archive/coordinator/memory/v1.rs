@@ -32,6 +32,17 @@ pub struct Pending {
     pub(in crate::archive::coordinator) chain_records: u64,
     pub(in crate::archive::coordinator) request: SharedSlice<u8>,
 }
+#[repr(C, u8)]
+#[derive(NyxusData, cdk_rsx_memory_abi::Tagged)]
+pub enum PendingSlot { Empty = 0, Pending(Pending) = 1 }
+impl PendingSlot {
+    pub(in crate::archive::coordinator) fn as_ref(&self) -> Option<&Pending> {
+        match self { Self::Empty => None, Self::Pending(value) => Some(value) }
+    }
+    pub(in crate::archive::coordinator) fn take(&mut self) -> Option<Pending> {
+        match std::mem::replace(self, Self::Empty) { Self::Empty => None, Self::Pending(value) => Some(value) }
+    }
+}
 #[repr(C)]
 #[derive(NyxusData)]
 pub struct Data {
@@ -41,7 +52,7 @@ pub struct Data {
     pub(in crate::archive::coordinator) destinations: Vec<Destination>,
     pub(in crate::archive::coordinator) ranges: Vec<Range>,
     pub(in crate::archive::coordinator) targets: Map<u8, u64>,
-    pub(in crate::archive::coordinator) pending: Option<Pending>,
+    pub(in crate::archive::coordinator) pending: PendingSlot,
 }
 #[cdk_rsx_store::memory(owner = crate::archive::coordinator::memory, sources = [include_str!("../../mod.rs")], dependencies = [cdk_rsx::wire::WIRE_POLICY])]
 pub struct Memory;
