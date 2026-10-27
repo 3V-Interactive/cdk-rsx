@@ -104,3 +104,29 @@ ports, then matched Heavy16 before making performance claims. Actual Wasm
 catalog/KEEP qualification remains separate from these native tests. If that
 lifecycle cannot be made concrete without weakening guards, leave the cold
 converter as an isolated experiment and retain the proven runtime fixes.
+
+## Isolated two-image IC qualification fixture
+
+At root's request, `rrt/tests/cold-migration-probe` now attempts one concrete
+actual-IC boundary without changing library execution or SDK guards. It uses
+`#[root(state = App, previous = [root::memory::v1::Memory])]` in the second
+image, with the same complete frozen definition/host policies in both images.
+The first image validates and suspends only its own existing local definition.
+The second admits its declared source catalog, delegates the workflow child to
+`memory::evolve`, binds the target once, validates its target local definition,
+and only then arms the shared Reactor controller. It has no custom ABI admission
+export and no task, producer or remote-effect exception.
+
+The source graph is a timed wait followed by success with u64 data. The target
+uses u128, distinct node IDs and graph version two; conversion adds seven to the
+carrier while retaining the original absolute wake, and target success doubles
+the converted value. A terminal control result is converted independently with
+its original finish/expiry. The runner also checks same-target reconstruction
+without repeated conversion, undeclared downgrade rejection/rollback, resumed
+original timer and fresh target admission. Thirty-day bounded result retention
+keeps the terminal control through its twenty-day simulated wait.
+
+`rrt/tools/cold-migration-lifecycle.mjs` passed Node syntax checking in this lane.
+No Cargo, canonical build or PocketIC command was run here. The source is an
+unqualified isolated fixture until the root execution owner records the exact
+native/build/actual-IC outcomes. This adds no Hylix or attempted-task capability.
