@@ -18,7 +18,7 @@ mod shared_cell;
 mod string;
 pub mod transform;
 
-pub use cdk_rsx_engine_hylix::OwnedRecord;
+pub use cdk_rsx_collections_derive::OwnedRecord;
 pub use cdk_rsx_engine_hylix::{Codec, HylixValue};
 pub use map::{Iter as MapIter, Key, Map, Range as MapRange, Set};
 pub use sequence::{Queue, Vec};

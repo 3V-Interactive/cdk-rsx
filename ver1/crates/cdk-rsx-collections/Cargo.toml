@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+cdk-rsx-collections-derive = { path = "../cdk-rsx-collections-derive" }
 cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
 cdk-rsx-engine-hylix = { path = "../cdk-rsx-engine-hylix" }
 serde = { version = "1", features = ["derive", "rc"] }

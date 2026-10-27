@@ -21,6 +21,8 @@ fn main() {
         "src/hylix/shared_cell.rs",
         "src/hylix/string.rs",
         "src/hylix/transform.rs",
+        "../cdk-rsx-collections-derive/Cargo.toml",
+        "../cdk-rsx-collections-derive/src/lib.rs",
     ] {
         println!("cargo:rerun-if-changed={path}");
         let bytes = fs::read(path).unwrap_or_else(|error| panic!("policy source {path}: {error}"));

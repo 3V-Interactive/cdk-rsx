@@ -168,7 +168,8 @@ pub extern "C" fn __cdk_rsx_page_profile_exit(token: u32) {
     core::hint::black_box(token);
 }
 
-/// Shared SDK labels. Application labels use IDs 32–63.
+/// Shared SDK labels. Dependent libraries coordinate IDs below 32; application
+/// labels use IDs 32–63.
 pub mod labels {
     crate::declare_scope!(pub const WIRE_ENCODE = 1, "sdk.wire.encode");
     crate::declare_scope!(pub const WIRE_DECODE = 2, "sdk.wire.decode");
@@ -176,24 +177,6 @@ pub mod labels {
     crate::declare_scope!(pub const CANDID_DECODE = 4, "sdk.candid.decode");
     crate::declare_scope!(pub const STORE_READ = 5, "store.read");
     crate::declare_scope!(pub const STORE_WRITE = 6, "store.write");
-    crate::declare_scope!(pub const RECEIVE = 7, "reactor.receive");
-    crate::declare_scope!(pub const PROCESS = 8, "reactor.process");
-    crate::declare_scope!(pub const FANOUT = 9, "reactor.fanout");
-    crate::declare_scope!(pub const PREPARE = 10, "reactor.prepare");
-    crate::declare_scope!(pub const FINISH = 11, "reactor.finish");
-    crate::declare_scope!(pub const WORKFLOW_STEP = 12, "takt.step");
-    crate::declare_scope!(pub const WORKFLOW_COMPLETION = 13, "takt.completion");
-    crate::declare_scope!(pub const WORKFLOW_NATIVE_REPLY = 14, "takt.native_reply");
-    crate::declare_scope!(pub const WORKFLOW_READINESS = 15, "takt.readiness");
-    crate::declare_scope!(pub const ROUTER = 16, "reactor.router");
-    crate::declare_scope!(pub const PREFIX_STORAGE = 17, "reactor.prefix_storage");
-    crate::declare_scope!(pub const FRAME_READ = 18, "reactor.frame_read");
-    crate::declare_scope!(pub const ACK_REMOVAL = 19, "reactor.ack_removal");
-    crate::declare_scope!(pub const WORKFLOW_COMMAND = 20, "takt.command");
-    crate::declare_scope!(pub const SCHEDULER_RECONCILE = 21, "reactor.reconcile");
-    crate::declare_scope!(pub const CONTROLLER_TURN = 22, "reactor.turn");
-    crate::declare_scope!(pub const PEER_ENCODE = 23, "reactor.peer_encode");
-    crate::declare_scope!(pub const PEER_DECODE = 24, "reactor.peer_decode");
     crate::declare_scope!(pub const STORE_ALLOCATE = 25, "store.allocate");
     crate::declare_scope!(pub const STORE_RECLAIM = 26, "store.reclaim");
     crate::declare_scope!(pub const MODULE_PROJECTION = 27, "store.project");
@@ -209,7 +192,7 @@ mod tests {
     #[test]
     fn synchronous_scopes_preserve_nested_results_and_mutations() {
         let mut total = 1;
-        let result = scope(labels::RECEIVE, || {
+        let result = scope(labels::STORE_READ, || {
             total += 2;
             scope(labels::WIRE_DECODE, || Err::<(), _>("rejected"))
         });

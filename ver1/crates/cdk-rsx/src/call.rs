@@ -1065,10 +1065,7 @@ unsafe extern "C" fn callback(env: usize) {
                     }
                     .into())
                 } else {
-                    Ok(Response(
-                        crate::codec_allocations(msg_arg_data),
-                        response_limits,
-                    ))
+                    Ok(Response(msg_arg_data(), response_limits))
                 }
             }
             code => {

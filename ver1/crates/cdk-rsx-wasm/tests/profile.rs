@@ -55,7 +55,7 @@ fn operators(raw: &[u8]) -> Vec<Vec<Operator<'_>>> {
 
 #[test]
 fn typed_root_requires_shutdown_then_fresh_statics_then_catalog_before_startup() {
-    use cdk_rsx_wasm::TYPED_ROOT_CLEAN_MAGIC;
+    use cdk_rsx_platform::profile::ROOT_CLEAN_MARKER_MAGIC;
     let raw = module_unchecked(
         r#"(func (export "canister_pre_upgrade"))
         (func (export "__cdk_rsx_memory_abi_admit") (param i32) (result i32) i32.const 1)"#,
@@ -101,7 +101,7 @@ fn typed_root_requires_shutdown_then_fresh_statics_then_catalog_before_startup()
                 Operator::If { .. }, Operator::Unreachable, Operator::End,
                 Operator::I64Const { value: 16777296 }, Operator::I64Const { value: 0 },
                 Operator::I64Store { memarg },
-            ] if *value == TYPED_ROOT_CLEAN_MAGIC as i64 && memarg.memory == 0 && memarg.offset == 0));
+            ] if *value == ROOT_CLEAN_MARKER_MAGIC as i64 && memarg.memory == 0 && memarg.offset == 0));
         } else {
             assert_eq!(reset, 0);
         }

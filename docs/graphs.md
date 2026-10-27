@@ -141,8 +141,6 @@ validate before mutation; grouping, sorting and reverse maintenance remain work.
 | --- | --- |
 | Minima `BfsCursor` | Exact unweighted reachability and shortest hop distance. Constructor limits bound visited/frontier capacity; each resume bounds work, neighbor batches and fresh edge records. |
 | Minima `IntersectionCursor` | Streams common `(relation, target)` identities with both weights. Each resume bounds merge work, batches, edges and emitted results. |
-| Native `intersection`, `candidates`, `reduce_neighbors` | Diagnostic reductions return count, checksum, work and `complete`. Candidate budgets apply to each candidate; neighbor reduction has one shared edge budget. |
-| Native `impact` | Computes a breadth-first reduction through `max_hops`, including the source. Edge and discovered-vertex limits bound progress; caller-owned `TraversalScratch` is transient. |
 
 Minima cursors own admitted Nyxus continuation data and can be stored by their
 owner with the corresponding `CONTRACT` in memory dependencies. They bind graph
@@ -151,21 +149,13 @@ including a completed one. `Reachability::Unreachable` requires exhausting the
 search; budget or capacity exhaustion returns `Inconclusive`. A valid self path
 has distance zero. Weights do not affect BFS distance.
 
-The native reductions finish within one synchronous call. `complete=false`
-means partial, inconclusive work; it is not an unreachable certificate or a
-resumable position. `impact` completion covers its requested hop range, not the
-entire graph. Bound input-list lengths at application admission: a per-candidate
-budget does not bound the whole candidates call. Impact scratch includes a dense
-visited bitset and two frontiers; initialization and capacity belong in the
-call's cost. Minima BFS likewise
-retains its visited table, queue and saved edge batch beyond node workspace.
+Minima BFS retains its visited table, queue and saved edge batch beyond node
+workspace. Include their initialization, capacity and cleanup in complete-call costs.
 Algorithm work units are not IC instruction or page-fee guarantees.
 
-Ordinary adjacency APIs expose IDs. Native reduction helpers currently do not
-return common-neighbor IDs, individual candidate scores or discovered impact
-IDs. A bounded visitor or output-slice API for those results is a useful future
-addition; it must be implemented before applications advertise that behavior.
-No native persistent traversal cursor is supplied.
+Native callers build higher-level algorithms over the IDs exposed by ordinary
+adjacency APIs. They own work limits, result bounds, scratch and any continuation
+contract. The SDK supplies no native persisted traversal cursor.
 
 No provider, workspace, iterator, graph loan or memory guard crosses `await`.
 Save only an admitted continuation or owned request/result, release the frame,
@@ -193,7 +183,7 @@ the IC execution. The IC supplies rollback; a returned error is not a local
 transaction.
 
 Weighted shortest paths, SCC/GRAIL, two-hop reachability labels, automatic record
-integrity and native resumable reductions are outside the current APIs. Source
+integrity and native persisted traversals are outside the current APIs. Source
 policies and graph tests do not establish universal performance. The native
 [graph tests](../ver1/crates/cdk-rsx-graph-nyxus/tests/graph.rs),
 [degree-adaptive tests](../ver1/crates/cdk-rsx-graph-nyxus/tests/degree_adaptive.rs),

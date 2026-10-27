@@ -1,9 +1,9 @@
 # Nyxus persistent heap engine
 
 `cdk-rsx-engine-nyxus` implements Nyxus, the persistent heap engine. It owns the
-explicit `Nyxus` allocator, its `NyxusAllocator` implementation, initialization
-and reopening, and the recursive `NyxusData` trait/derive. Ordinary Rust Global
-allocations remain transient. Its container facades live in
+explicit `Nyxus` allocator, initialization and reopening, and the recursive
+`NyxusData` trait/derive. Ordinary Rust Global allocations remain transient.
+Its container facades live in
 `cdk_rsx_collections::nyxus`; the shared module tree lives in `cdk-rsx-store`.
 Nyxus is the default for a `Memory` declaration and its complete Data record.
 

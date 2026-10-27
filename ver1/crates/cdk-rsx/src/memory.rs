@@ -51,13 +51,6 @@ pub use crate::wasm::{
     reply_with_limits,
 };
 
-/// Codec buffers use the ordinary transient allocator; retained containers
-/// select their allocator explicitly. This scope does not change ownership.
-#[inline]
-pub fn codec_allocations<T>(f: impl FnOnce() -> T) -> T {
-    f()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

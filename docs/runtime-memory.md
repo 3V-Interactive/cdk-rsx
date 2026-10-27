@@ -93,15 +93,13 @@ its requested bytes.
 
 Wire endpoints use scoped 128-byte argument/reply scratch for small encodings,
 with ordinary allocation fallback. Owned decoded values retain their normal
-lifetimes and may allocate. Other serializer backing uses the ordinary runtime
-allocator. The SDK's
-`codec_allocations` helper currently passes through; it does not select separate
-codec slabs. Nyxus priority hints do not change ordinary serializer buffers or
+lifetimes and may allocate. Serializer calls use the ordinary runtime allocator
+directly. Nyxus priority hints do not change ordinary serializer buffers or
 reserve codec capacity.
 
 Returned values have normal ownership and may outlive a function or cross await.
 Drop frees owned backing; `Vec::clear` keeps capacity. The allocator cannot reclaim
-live capacity underneath a container. Neither codec scope exit nor message
+live capacity underneath a container. Neither serializer return nor message
 completion resets ordinary allocations.
 
 ## KEEP and measurement

@@ -83,6 +83,10 @@ change ownership. Shared carriers add a second owning edge only through explicit
 share/retain. Retiring the true owner recursively releases its compiled fields.
 `retain` is never an automatic attach hook for record or collection writes.
 
+The engine's derive crate implements `Codec` and `HylixValue`.
+Collections owns the scoped field-transfer derive
+[`cdk_rsx_collections::hylix::OwnedRecord`](../cdk-rsx-collections-derive/README.md).
+
 These are trusted infrastructure contracts. A nonowning snapshot must not be
 retired or persisted as a second owning alias. Collections implement algorithms,
 sharing and transfer APIs; Store implements module ownership and lifetimes. The

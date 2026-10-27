@@ -148,8 +148,8 @@ are separate; [the graph guide](graphs.md) owns signatures, ownership and limits
 ### Selection and measurement
 
 Minima has persisted bounded BFS and ID-emitting intersection cursors; mutation
-invalidates them. Nyxus exposes neighbor IDs, while its diagnostic algorithm
-helpers have no persistent continuation. Read the [graph API](graphs.md) before
+invalidates them. Nyxus lends sorted neighbor IDs for application-owned
+algorithms; it has no persisted traversal cursor. Read the [graph API](graphs.md) before
 choosing a query or result shape.
 
 Compare layouts using the same graph, reverse-index policy, requests and returned

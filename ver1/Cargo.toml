@@ -9,6 +9,7 @@ members = [
     "crates/cdk-rsx-const-sha256",
     "crates/cdk-rsx-source-policy",
     "crates/cdk-rsx-collections",
+    "crates/cdk-rsx-collections-derive",
     "crates/cdk-rsx-collections-minima",
     "crates/cdk-rsx-graph-nyxus",
     "crates/cdk-rsx-engine-nyxus",

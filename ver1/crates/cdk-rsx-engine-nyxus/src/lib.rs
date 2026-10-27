@@ -10,7 +10,7 @@ mod allocator;
 mod data;
 pub use allocator::{
     ALLOCATOR_FORMAT, ALLOCATOR_RECIPE_SOURCE, ArenaError, HEAP_END, HEAP_OFFSET, MARK_OFFSET,
-    Nyxus, NyxusAllocator, PAGE_BYTES, allocator_layout_types, contains, initialize, reopen,
+    Nyxus, PAGE_BYTES, allocator_layout_types, contains, initialize, reopen,
 };
 pub use cdk_rsx_engine_nyxus_derive::NyxusData;
 pub use data::NyxusData;

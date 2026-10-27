@@ -336,5 +336,3 @@ struct Update {
     weight: Option<u32>,
     present: bool,
 }
-
-pub mod algorithms;
