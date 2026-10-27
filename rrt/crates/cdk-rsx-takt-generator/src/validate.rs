@@ -23,7 +23,8 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
     }
     let nodes = doc["States"].as_object().unwrap();
     let modules = doc["Modules"].as_object().unwrap();
-    let progress = doc["Progress"].as_object().unwrap();
+    let progress: BTreeSet<_> = doc["Progress"].as_array().unwrap().iter()
+        .map(|tag| tag.as_str().unwrap()).collect();
     let mut errors = Vec::new();
     let mut problem = |path: String, message: String| errors.push(Diagnostic { path, message });
     let target = |name: &str, path: String, problem: &mut dyn FnMut(String, String)| {
@@ -52,7 +53,7 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
         &mut problem,
     );
     if let Some(receive) = doc.get("Receive") {
-        if !progress.contains_key(receive["Input"].as_str().unwrap()) {
+        if !progress.contains(receive["Input"].as_str().unwrap()) {
             problem(
                 "/Receive/Input".into(),
                 "Receive requires a declared Progress input".into(),
@@ -62,7 +63,7 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
     for (name, node) in nodes {
         let path = format!("/States/{}", pointer(name));
         if node["Type"] == "ScheduleWorkflow" {
-            if !progress.contains_key(node["Input"].as_str().unwrap()) {
+            if !progress.contains(node["Input"].as_str().unwrap()) {
                 problem(format!("{path}/Input"), "unknown Progress tag".into());
             }
             if doc.get("Coordination").is_none() {
@@ -82,12 +83,12 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
                 );
             }
         }
-        if ["Handler", "Call", "Dispatch"]
+        if ["Operation", "Handler", "Call", "Dispatch"]
             .iter()
             .any(|field| node.get(*field).is_some())
         {
             for field in ["Input", "Output"] {
-                if !progress.contains_key(node[field].as_str().unwrap()) {
+                if !progress.contains(node[field].as_str().unwrap()) {
                     problem(format!("{path}/{field}"), "unknown Progress tag".into());
                 }
             }
@@ -121,7 +122,7 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
         }
         check_retry(node.get("Retry"), &format!("{path}/Retry"), &mut problem);
     }
-    symbols(doc, "", modules, progress, &mut problem);
+    symbols(doc, "", modules, &progress, &mut problem);
     let memory_owner = owner(doc["Types"]["Memory"].as_str().unwrap());
     let operations_owner = owner(doc["Types"]["Operations"].as_str().unwrap());
     for field in ["Data", "Error"] {
@@ -132,29 +133,13 @@ pub fn validate(doc: &Value) -> Result<(), Error> {
             );
         }
     }
+    if modules.get(memory_owner) == modules.get(operations_owner) {
+        problem("/Types/Memory".into(), "Memory must be separate from Operations".into());
+    }
     let mut ports = BTreeSet::new();
-    for (tag, payload) in progress {
-        let path = format!("/Progress/{}", pointer(tag));
-        let payload_owner = owner(payload.as_str().unwrap());
-        if !modules.contains_key(payload_owner) {
-            problem(
-                path.clone(),
-                format!("unknown payload module {payload_owner}"),
-            );
-        } else {
-            if payload_owner != memory_owner {
-                problem(
-                    path.clone(),
-                    "stored payload types must use the selected Memory module".into(),
-                );
-            }
-            if modules.get(payload_owner) == modules.get(operations_owner) {
-                problem(
-                    path.clone(),
-                    "Memory must be separate from Operations".into(),
-                );
-            }
-        }
+    for (index, tag) in doc["Progress"].as_array().unwrap().iter().enumerate() {
+        let tag = tag.as_str().unwrap();
+        let path = format!("/Progress/{index}");
         let port = format!("{}{}", tag[..1].to_ascii_lowercase(), &tag[1..]);
         if !ports.insert(port) {
             problem(path.clone(), "generated port name is duplicated".into());
@@ -341,7 +326,7 @@ fn symbols(
     value: &Value,
     path: &str,
     modules: &Map<String, Value>,
-    progress: &Map<String, Value>,
+    progress: &BTreeSet<&str>,
     problem: &mut dyn FnMut(String, String),
 ) {
     if path == "/Modules" {
@@ -358,7 +343,7 @@ fn symbols(
     };
     for (key, item) in values {
         let here = format!("{path}/{}", pointer(key));
-        if ["Handler", "Call", "Dispatch"]
+        if ["Operation", "Handler", "Call", "Dispatch"]
             .iter()
             .any(|field| values.contains_key(*field))
             && ["Input", "Output"].contains(&key.as_str())
@@ -366,7 +351,7 @@ fn symbols(
             continue;
         }
         if path != "/Progress" && item.is_string() && ["Input", "Result"].contains(&key.as_str()) {
-            if !progress.contains_key(item.as_str().unwrap()) {
+            if !progress.contains(item.as_str().unwrap()) {
                 problem(here, "unknown Progress tag".into());
             }
             continue;

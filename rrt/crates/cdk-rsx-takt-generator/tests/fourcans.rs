@@ -2,8 +2,7 @@
 //! Their actual generated connections also compile in the Fourcans application;
 //! this test checks deterministic output, origins and library-owned boundaries.
 #![feature(arbitrary_self_types_pointers)]
-use cdk_rsx_takt_generator::{OperationPorts, RustBindings, generate};
-use std::collections::BTreeMap;
+use cdk_rsx_takt_generator::{RustBindings, generate};
 #[test]
 fn all_seven_json_graphs_generate_deterministic_typed_definitions_and_source_maps() {
     for name in [
@@ -28,27 +27,7 @@ fn all_seven_json_graphs_generate_deterministic_typed_definitions_and_source_map
         .into_iter()
         .map(|(k, v)| (k.into(), v))
         .collect();
-        let operation_ports = match name {
-            "parallel" | "fanout" => BTreeMap::from([(
-                "ops.branch".into(),
-                OperationPorts {
-                    input: "Branch".into(),
-                    output: "Reply".into(),
-                },
-            )]),
-            "relay" => BTreeMap::from([(
-                "ops.branch".into(),
-                OperationPorts {
-                    input: "Branch".into(),
-                    output: "Request".into(),
-                },
-            )]),
-            _ => BTreeMap::new(),
-        };
-        let bindings = RustBindings {
-            modules,
-            operation_ports,
-        };
+        let bindings = RustBindings { modules };
         let first = generate(&source, &bindings).unwrap();
         let second = generate(&source, &bindings).unwrap();
         assert_eq!(first.code, second.code);

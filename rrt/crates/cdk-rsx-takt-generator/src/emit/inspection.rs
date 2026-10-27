@@ -225,12 +225,13 @@ impl Emitter<'_> {
         };
         let saved_methods = std::mem::take(&mut self.methods);
         let status_ty = symbol(profile["StatusType"].as_str().unwrap());
+        self.add(format!("pub type InspectionStatus={status_ty};"), "/Inspection/StatusType");
         self.add(
             format!(
-                "pub type InspectionStatus={status_ty};pub const INSPECTION_TAG:&str={:?};",
+                "pub const INSPECTION_TAG:&str={:?};",
                 profile["Tag"].as_str().unwrap()
             ),
-            "/Inspection",
+            "/Inspection/Tag",
         );
         self.add(format!("{}const SIGNATURE:Option<[u8;32]>=Some({:?});", "pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;", definition_signature(self.doc, self.bindings)), "/Inspection");
         let snapshot = "&flow::Snapshot<Progress,Error>".to_owned();
@@ -290,7 +291,7 @@ impl Emitter<'_> {
         self.add("}", "/Inspection");
         self.add("/// Read-only inspection dependencies; independent of executable Operations.\n#[allow(non_snake_case)] pub trait InspectionBindings{", "/Inspection");
         for method in self.methods.values().cloned().collect::<Vec<_>>() {
-            self.add(method, "/Inspection");
+            self.add(method.declaration, &method.path);
         }
         self.add("}", "/Inspection");
         if self.methods.is_empty() {

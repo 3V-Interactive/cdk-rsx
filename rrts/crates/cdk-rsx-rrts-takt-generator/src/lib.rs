@@ -6,8 +6,9 @@
 mod emit;
 mod parse;
 mod validate;
+pub mod diagnostics;
 
-pub use emit::{Generated, OperationPorts, RustBindings, SourceLine, generate};
+pub use emit::{Generated, RustBindings, SourceLine, generate};
 pub use parse::parse;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
