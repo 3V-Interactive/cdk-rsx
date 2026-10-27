@@ -68,6 +68,51 @@ pub fn input()->flow::Port<Progress,B::Input> { flow::Port {put:Progress::Input,
 pub fn stage()->flow::Port<Progress,B::Stage> { flow::Port {put:Progress::Stage,get:|value|if let Progress::Stage(payload)=value{Some(payload)}else{None}} }
 pub fn finished()->flow::Port<Progress,B::Finished> { flow::Port {put:Progress::Finished,get:|value|if let Progress::Finished(payload)=value{Some(payload)}else{None}} }
 }
+/// Typed migration references from this exact compiled graph.
+#[allow(non_snake_case)] pub mod nodes { use super::*;
+pub fn N000<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Finished> { unsafe { flow::migration::Node::from_compiled(0,ports::finished(),flow::migration::Shape::Plain) } }
+pub fn N001<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(1,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N002<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(2,ports::stage(),flow::migration::Shape::Local) } }
+pub fn N003<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(3,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N004<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(4,ports::stage(),flow::migration::Shape::Remote) } }
+pub fn N005<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(5,ports::stage(),flow::migration::Shape::Wait{next:Some(4)}) } }
+pub fn N006<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(6,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N007<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(7,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N008<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(8,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N009<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(9,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N010<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(10,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N011<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(11,ports::stage(),flow::migration::Shape::Local) } }
+pub fn N012<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(12,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N013<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(13,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N014<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(14,ports::stage(),flow::migration::Shape::Wait{next:Some(13)}) } }
+pub fn N015<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(15,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N016<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(16,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N017<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(17,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N018<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(18,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N019<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(19,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N020<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(20,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N021<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(21,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N022<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(22,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N023<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(23,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N024<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(24,ports::stage(),flow::migration::Shape::Local) } }
+pub fn N025<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(25,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N026<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(26,ports::stage(),flow::migration::Shape::Parallel{branches:&[25],scopes:&[&[23,24,25]],next:Some(22)}).with_parallel_results(&[|value|(ports::stage().get)(value).is_some()]) } }
+pub fn N027<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(27,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N028<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(28,ports::stage(),flow::migration::Shape::Parallel{branches:&[21,27],scopes:&[&[17,18,19,20,21],&[22,23,24,25,26,27]],next:Some(16)}).with_parallel_results(&[|value|(ports::stage().get)(value).is_some(),|value|(ports::stage().get)(value).is_some()]) } }
+pub fn N029<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(29,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N030<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(30,ports::stage(),flow::migration::Shape::Parallel{branches:&[12,15,29],scopes:&[&[10,11,12],&[13,14,15],&[16,17,18,19,20,21,22,23,24,25,26,27,28,29]],next:Some(9)}).with_parallel_results(&[|value|(ports::stage().get)(value).is_some(),|value|(ports::stage().get)(value).is_some(),|value|(ports::stage().get)(value).is_some()]) } }
+pub fn N031<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(31,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N032<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(32,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N033<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(33,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N034<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(34,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N035<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(35,ports::stage(),flow::migration::Shape::Local) } }
+pub fn N036<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(36,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N037<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(37,ports::stage(),flow::migration::Shape::Local) } }
+pub fn N038<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Stage> { unsafe { flow::migration::Node::from_compiled(38,ports::stage(),flow::migration::Shape::Plain) } }
+pub fn N039<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Input> { unsafe { flow::migration::Node::from_compiled(39,ports::input(),flow::migration::Shape::Plain) } }
+pub fn N040<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Input> { unsafe { flow::migration::Node::from_compiled(40,ports::input(),flow::migration::Shape::Plain) } }
+pub fn N041<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,B::Input> { unsafe { flow::migration::Node::from_compiled(41,ports::input(),flow::migration::Shape::Plain) } }
+}
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {

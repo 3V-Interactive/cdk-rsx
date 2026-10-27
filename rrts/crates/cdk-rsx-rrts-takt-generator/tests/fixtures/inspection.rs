@@ -43,6 +43,21 @@ pub fn second()->flow::Port<Progress,M::Second> { flow::Port {put:Progress::Seco
 pub fn result()->flow::Port<Progress,M::Result> { flow::Port {put:Progress::Result,get:|value|if let Progress::Result(payload)=value{Some(payload)}else{None}} }
 pub fn failure()->flow::Port<Progress,M::Failure> { flow::Port {put:Progress::Failure,get:|value|if let Progress::Failure(payload)=value{Some(payload)}else{None}} }
 }
+/// Typed migration references from this exact compiled graph.
+#[allow(non_snake_case)] pub mod nodes { use super::*;
+pub fn Prepare<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Start> { unsafe { flow::migration::Node::from_compiled(0,ports::start(),flow::migration::Shape::Plain) } }
+pub fn Apply<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Intermediate> { unsafe { flow::migration::Node::from_compiled(1,ports::intermediate(),flow::migration::Shape::Local) } }
+pub fn Decide<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Intermediate> { unsafe { flow::migration::Node::from_compiled(2,ports::intermediate(),flow::migration::Shape::Plain) } }
+pub fn Delay<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(3,ports::first(),flow::migration::Shape::Wait{next:Some(4)}) } }
+pub fn Fork<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(4,ports::second(),flow::migration::Shape::Parallel{branches:&[5,7],scopes:&[&[5,6],&[7,8]],next:Some(9)}).with_parallel_results(&[|value|(ports::first().get)(value).is_some(),|value|(ports::second().get)(value).is_some()]) } }
+pub fn BranchOne<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(5,ports::first(),flow::migration::Shape::Plain) } }
+pub fn ReturnOne<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(6,ports::second(),flow::migration::Shape::Plain) } }
+pub fn BranchTwo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Second> { unsafe { flow::migration::Node::from_compiled(7,ports::second(),flow::migration::Shape::Plain) } }
+pub fn ReturnTwo<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::First> { unsafe { flow::migration::Node::from_compiled(8,ports::first(),flow::migration::Shape::Plain) } }
+pub fn Event<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(9,ports::result(),flow::migration::Shape::Await) } }
+pub fn Done<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Result> { unsafe { flow::migration::Node::from_compiled(10,ports::result(),flow::migration::Shape::Plain) } }
+pub fn Failed<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,M::Failure> { unsafe { flow::migration::Node::from_compiled(11,ports::failure(),flow::migration::Shape::Plain) } }
+}
 pub struct Workflow<Ops> { pub operations: Ops }
 impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operations } } }
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
@@ -157,7 +172,7 @@ let output:M::Result=merged; Progress::Result(output) },
 _=>input.clone() } }
 }
 pub type InspectionStatus=R::Status;pub const INSPECTION_TAG:&str="Controls";
-pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;
+pub struct Profile<Ops=()>{pub operations:Ops} impl<Ops> Profile<Ops>{pub fn new(operations:Ops)->Self{Self{operations}}} #[allow(unused_variables)] impl<Ops:InspectionBindings> flow::inspector::Profile<Progress,Error> for Profile<Ops>{const ID:&'static str=WORKFLOW_ID;const VERSION:u32=DEFINITION_VERSION;type Status=InspectionStatus;const SIGNATURE:Option<[u8;32]>=Some([1, 148, 235, 69, 34, 142, 93, 103, 68, 105, 73, 184, 202, 155, 240, 119, 41, 205, 106, 249, 232, 1, 226, 95, 244, 61, 190, 210, 23, 19, 62, 46]);
 fn authorize(&self,caller:flow::Principal,snapshot:&flow::Snapshot<Progress,Error>)->bool{R::authorize(caller, snapshot)}
 fn status(&self,snapshot:&flow::Snapshot<Progress,Error>)->InspectionStatus{R::status(snapshot)}
 fn details(&self,value:&Progress)->Vec<flow::inspector::Field>{R::details(value).into_iter().map(|field|flow::inspector::Field{name:field.name,text:field.text}).collect()}
