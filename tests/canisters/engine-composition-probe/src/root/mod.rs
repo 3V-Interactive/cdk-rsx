@@ -1,0 +1,122 @@
+//! Attachments, sole-provider construction and transient service wiring only.
+#[cdk_rsx::root(state = App, init = install, restore = reopen)]
+pub mod memory;
+use crate::{
+    payloads::{self, Payloads},
+    records::{self, Records},
+};
+use cdk_rsx_engine_minima::Arena;
+use cdk_rsx_store::{Actor, Error, Result, Store};
+use memory::current as Mem;
+use std::{cell::RefCell, rc::Rc};
+
+#[cfg(target_family = "wasm")]
+pub(crate) type Physical = cdk_rsx_platform::StableMemory;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) type Physical = cdk_rsx_platform::memory::VecMemory;
+pub(crate) type Provider = Rc<RefCell<Arena<Physical>>>;
+const HYLIX_CONTRACT: [u8; 32] = [0x63; 32];
+
+#[cdk_rsx::service(actor = actor)]
+pub(crate) struct App {
+    actor: Actor<Mem::Memory>,
+    #[service]
+    payloads: Payloads,
+    #[service]
+    records: Records,
+}
+impl App {
+    fn install(store: Store, arena: Arena<Physical>) -> Result<Self> {
+        let store = store.with_hylix(
+            cdk_rsx_engine_hylix::Arena::format(arena.hylix_memory(), HYLIX_CONTRACT)
+                .map_err(|_| Error::Hylix)?,
+        )?;
+        let provider = Rc::new(RefCell::new(arena));
+        let actor = store.install(&Mem::KEY, |scope| {
+            let root = scope.create(&Mem::KEY, ())?;
+            root.reference()
+                .children(scope, &Mem::KEY)?
+                .payloads
+                .attach(
+                    scope,
+                    payloads::memory::new(scope, &mut *provider.borrow_mut())?,
+                )?;
+            root.reference()
+                .children(scope, &Mem::KEY)?
+                .records
+                .attach(scope, records::memory::new(scope)?)?;
+            Ok(root)
+        })?;
+        Self::bind(actor, provider)
+    }
+    fn bind(actor: Actor<Mem::Memory>, provider: Provider) -> Result<Self> {
+        let (payloads, records) = actor.read(|scope, root| {
+            let children = root.children(scope, &Mem::KEY)?;
+            Ok((
+                Payloads::bind(
+                    children
+                        .payloads
+                        .reference(scope)?
+                        .ok_or(Error::NotInstalled)?,
+                    provider,
+                ),
+                Records::bind(
+                    children
+                        .records
+                        .reference(scope)?
+                        .ok_or(Error::NotInstalled)?,
+                ),
+            ))
+        })?;
+        Ok(Self::new(actor, payloads, records))
+    }
+    #[cfg(target_family = "wasm")]
+    fn open(store: Store) -> Result<Self> {
+        let preliminary = store.open(&Mem::KEY)?;
+        let descriptor = preliminary.read(|scope, root| {
+            let child = root
+                .children(scope, &Mem::KEY)?
+                .payloads
+                .reference(scope)?
+                .ok_or(Error::NotInstalled)?;
+            payloads::descriptor(scope, child)
+        })?;
+        // SAFETY: old-code generated teardown dropped every transient provider.
+        // This root acquires the sole physical stable capability and shares it
+        // through Minima; Hylix never independently acquires StableMemory.
+        let arena =
+            Arena::open(unsafe { Physical::acquire() }, descriptor).map_err(|_| Error::Arena)?;
+        let store = store.with_hylix(
+            cdk_rsx_engine_hylix::Arena::open(arena.hylix_memory(), HYLIX_CONTRACT)
+                .map_err(|_| Error::Hylix)?,
+        )?;
+        Self::bind(store.open(&Mem::KEY)?, Rc::new(RefCell::new(arena)))
+    }
+}
+fn install((): ()) -> Result<()> {
+    #[cfg(target_family = "wasm")]
+    let store = Store::initialize()?;
+    #[cfg(not(target_family = "wasm"))]
+    let store = Store::default();
+    #[cfg(target_family = "wasm")]
+    let memory = unsafe { Physical::acquire() };
+    #[cfg(not(target_family = "wasm"))]
+    let memory = Physical::new();
+    let arena = Arena::format(memory).map_err(|_| Error::Arena)?;
+    save(App::install(store, arena)?);
+    Ok(())
+}
+fn reopen() -> Result<()> {
+    #[cfg(target_family = "wasm")]
+    {
+        // SAFETY: canonical startup admitted the exact retained catalog.
+        let store = unsafe { Store::reopen() }?;
+        save(App::open(store)?);
+        #[cfg(feature = "trap-upgrade")]
+        crate::trap_restoration();
+        #[cfg(not(feature = "trap-upgrade"))]
+        Ok(())
+    }
+    #[cfg(not(target_family = "wasm"))]
+    Err(Error::NotInstalled)
+}
