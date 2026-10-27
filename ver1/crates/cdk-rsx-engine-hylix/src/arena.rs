@@ -150,7 +150,7 @@ pub struct Arena<M: Memory> {
     working: crate::working_set::WorkingSet<M>,
     // Both decoded caches are disposable, including after a query or unwind.
     allocator: RefCell<Option<Allocator>>,
-    slab_cache: RefCell<Option<(u64, Slab)>>,
+    slab_cache: RefCell<[Option<(u64, Slab)>; DESCRIPTOR_CACHE_ENTRIES]>,
 }
 const MAGIC: [u8; 8] = crate::HYLIX_FORMAT;
 const ANCHOR_BYTES: u64 = 4096;
@@ -167,6 +167,9 @@ const PAGE_BYTES: u64 = 65_536;
 const LIVE: u64 = 1 << 63;
 const LENGTH_MASK: u64 = (1 << 56) - 1;
 const DESCRIPTOR_BYTES: u64 = 64;
+// Direct mapping keeps decoded authority bounded without a heap allocation or
+// list walk. Every descriptor has exactly one possible cache slot.
+const DESCRIPTOR_CACHE_ENTRIES: usize = 16;
 // The high forty bits identify a permanently protected descriptor in 16-byte
 // units. Low bits never wrap: an exhausted descriptor is permanently retired.
 const COUNTER_BITS: u32 = 24;
@@ -188,7 +191,7 @@ struct Slab {
     next: u64,
     first: u32,
     counter: u32,
-    class: usize,
+    class: u8,
     live: u16,
     cursor: u16,
     free: u16,
@@ -207,7 +210,7 @@ impl Slab {
             next: word(40),
             first: counters as u32,
             counter: (counters >> 32) as u32,
-            class: (packed & 255) as usize,
+            class: packed as u8,
             live: (packed >> 8) as u16,
             cursor: (packed >> 24) as u16,
             free: (packed >> 40) as u16,
@@ -239,9 +242,14 @@ impl Slab {
         self.counter < COUNTER_MAX && (self.free != 0 || (self.cursor as u64) < self.slots())
     }
     fn slots(self) -> u64 {
-        self.span / (32u64 << self.class)
+        self.span >> (u32::from(self.class) + 5)
     }
 }
+// The decoded cache is transient; saved descriptors still use their explicit
+// positional encoder. These bounds execute on every supported target build.
+const _: () = assert!(core::mem::size_of::<Slab>() == DESCRIPTOR_BYTES as usize);
+const _: () =
+    assert!(core::mem::size_of::<[Option<(u64, Slab)>; DESCRIPTOR_CACHE_ENTRIES]>() <= 1280);
 struct Allocator {
     end: u64,
     tail: u64,
@@ -288,7 +296,7 @@ impl<M: Memory> Arena<M> {
         let mut arena = Self {
             working: crate::working_set::WorkingSet::new(memory, config)?,
             allocator: RefCell::new(None),
-            slab_cache: RefCell::new(None),
+            slab_cache: RefCell::new([None; DESCRIPTOR_CACHE_ENTRIES]),
         };
         arena.working.grow(PAGE_BYTES);
         let mut anchor = [0; ANCHOR_USED];
@@ -318,7 +326,7 @@ impl<M: Memory> Arena<M> {
         let arena = Self {
             working: crate::working_set::WorkingSet::new(memory, config)?,
             allocator: RefCell::new(None),
-            slab_cache: RefCell::new(None),
+            slab_cache: RefCell::new([None; DESCRIPTOR_CACHE_ENTRIES]),
         };
         let mut anchor = [0; ANCHOR_USED];
         arena.working.read(0, &mut anchor)?;
@@ -463,8 +471,12 @@ impl<M: Memory> Arena<M> {
     fn descriptor(block: Block) -> u64 {
         (block.generation >> COUNTER_BITS) << 4
     }
+    fn cache_slot(at: u64) -> usize {
+        ((at / DESCRIPTOR_BYTES) as usize) & (DESCRIPTOR_CACHE_ENTRIES - 1)
+    }
     fn slab(&self, at: u64) -> Result<Slab> {
-        if let Some((cached, slab)) = *self.slab_cache.borrow() {
+        let slot = Self::cache_slot(at);
+        if let Some((cached, slab)) = self.slab_cache.borrow()[slot] {
             if cached == at {
                 return Ok(slab);
             }
@@ -480,12 +492,12 @@ impl<M: Memory> Arena<M> {
         let mut bytes = [0; DESCRIPTOR_BYTES as usize];
         self.working.read(at, &mut bytes)?;
         let slab = Slab::decode(&bytes);
-        *self.slab_cache.borrow_mut() = Some((at, slab));
+        self.slab_cache.borrow_mut()[slot] = Some((at, slab));
         Ok(slab)
     }
     fn save_slab(&mut self, at: u64, slab: Slab) {
         self.persist(at, &slab.encode());
-        *self.slab_cache.get_mut() = Some((at, slab));
+        self.slab_cache.get_mut()[Self::cache_slot(at)] = Some((at, slab));
     }
     fn admitted_slab(&self, block: Block) -> Result<Slab> {
         Self::address(block)?;
@@ -494,19 +506,20 @@ impl<M: Memory> Arena<M> {
         if slab.base == 0
             || slab.first == 0
             || slab.live == 0
-            || slab.class >= BINS
+            || slab.class as usize >= BINS
             || counter < slab.first
             || counter > slab.counter
             || slab.counter > COUNTER_MAX
         {
             return Err(Error::Corrupt("stale Hylix block"));
         }
-        let span = 32u64 << slab.class;
+        let order = u32::from(slab.class) + 5;
+        let span = 1u64 << order;
         let base = block.offset - HEADER_BYTES;
         if slab.span != span.max(self.working.segment_bytes() as u64)
             || base < slab.base
-            || !(base - slab.base).is_multiple_of(span)
-            || (base - slab.base) / span >= slab.cursor as u64
+            || (base - slab.base) & (span - 1) != 0
+            || (base - slab.base) >> order >= slab.cursor as u64
             || slab
                 .base
                 .checked_add(slab.span)
@@ -588,7 +601,7 @@ impl<M: Memory> Arena<M> {
                 }
                 allocator.dirty_common = true;
             } else {
-                allocator.bins[slab.class] = slab.next;
+                allocator.bins[slab.class as usize] = slab.next;
                 allocator.dirty_bins |= 1 << slab.class;
             }
         }
@@ -612,8 +625,8 @@ impl<M: Memory> Arena<M> {
             allocator.dirty_frees |= 1 << bin;
             allocator.dirty_common = true;
         } else {
-            slab.next = allocator.bins[slab.class];
-            allocator.bins[slab.class] = at;
+            slab.next = allocator.bins[slab.class as usize];
+            allocator.bins[slab.class as usize] = at;
             allocator.dirty_bins |= 1 << slab.class;
         }
         if slab.next != 0 {
@@ -697,7 +710,7 @@ impl<M: Memory> Arena<M> {
                 }
                 self.insert_list(rest_at, rest, true);
             }
-            slab.class = class;
+            slab.class = class as u8;
             slab.first = slab.counter + 1;
             slab.live = 0;
             slab.cursor = 0;
@@ -714,7 +727,7 @@ impl<M: Memory> Arena<M> {
                 base,
                 span: needed,
                 before,
-                class,
+                class: class as u8,
                 first: fresh.counter + 1,
                 counter: fresh.counter,
                 ..Slab::default()
@@ -796,7 +809,7 @@ impl<M: Memory> Arena<M> {
         }
         Ok(())
     }
-    fn decode_header(&self, block: Block, slab: Slab, bytes: &[u8]) -> Result<Header> {
+    fn decode_header(&self, block: Block, admitted_class: u8, bytes: &[u8]) -> Result<Header> {
         // The caller checks the handle's address before reading these bytes.
         let generation = u64::from_le_bytes(bytes[..8].try_into().unwrap());
         let packed = u64::from_le_bytes(bytes[8..16].try_into().unwrap());
@@ -806,7 +819,7 @@ impl<M: Memory> Arena<M> {
             return Err(Error::Corrupt("stale Hylix block"));
         }
         let capacity = (32u64 << class) - HEADER_BYTES;
-        if class != slab.class
+        if class != admitted_class as usize
             || len > capacity
             || block
                 .offset
@@ -821,14 +834,18 @@ impl<M: Memory> Arena<M> {
             class,
         })
     }
-    fn allocation(&self, block: Block) -> Result<(Header, Slab)> {
-        let slab = self.admitted_slab(block)?;
+    fn admitted_header(&self, block: Block, class: u8) -> Result<Header> {
         let mut bytes = [0; 16];
         self.working.read(block.offset - HEADER_BYTES, &mut bytes)?;
-        Ok((self.decode_header(block, slab, &bytes)?, slab))
+        self.decode_header(block, class, &bytes)
+    }
+    fn allocation(&self, block: Block) -> Result<(Header, Slab)> {
+        let slab = self.admitted_slab(block)?;
+        Ok((self.admitted_header(block, slab.class)?, slab))
     }
     fn header(&self, block: Block) -> Result<Header> {
-        self.allocation(block).map(|(header, _)| header)
+        let slab = self.admitted_slab(block)?;
+        self.admitted_header(block, slab.class)
     }
     fn save_header(&mut self, block: Block, header: Header) {
         let mut bytes = [0; 16];
@@ -886,7 +903,7 @@ impl<M: Memory> Storage for Arena<M> {
     fn frame_discard(&self) {
         self.working.discard();
         *self.allocator.borrow_mut() = None;
-        *self.slab_cache.borrow_mut() = None;
+        self.slab_cache.borrow_mut().fill(None);
     }
     fn allocate(&mut self, len: u64) -> Result<Block> {
         if len == 0 {
@@ -900,7 +917,7 @@ impl<M: Memory> Storage for Arena<M> {
             (at, slab, false)
         } else {
             let slab = self.slab(head)?;
-            if slab.first == 0 || slab.class != class || !slab.available() {
+            if slab.first == 0 || slab.class as usize != class || !slab.available() {
                 return Err(Error::Corrupt("Hylix partial slab"));
             }
             (head, slab, true)
@@ -969,7 +986,7 @@ impl<M: Memory> Storage for Arena<M> {
             let mut free = [0; 16];
             free[..8].copy_from_slice(&(slab.free as u64).to_le_bytes());
             self.persist(base, &free);
-            slab.free = ((base - slab.base) / (32u64 << slab.class) + 1) as u16;
+            slab.free = (((base - slab.base) >> (u32::from(slab.class) + 5)) + 1) as u16;
             if !listed && slab.available() {
                 self.insert_list(at, slab, false);
             } else {
@@ -1068,11 +1085,16 @@ impl<M: Memory> Storage for Arena<M> {
                 // One initialized segment loan validates the live allocation
                 // and lends its payload without a second cache lookup/pin.
                 return self.working.visit(header_at, span as usize, |bytes| {
-                    let header = self.decode_header(block, slab, bytes)?;
+                    let header = self.decode_header(block, slab.class, bytes)?;
                     let offset = Self::payload_address(block, header, at, len)?;
                     visit(&bytes[(offset - header_at) as usize..])
                 });
             }
+            // Crossing ranges retain the same protected admission instead of
+            // re-entering checked_address and repeating descriptor validation.
+            let header = self.admitted_header(block, slab.class)?;
+            let offset = Self::payload_address(block, header, at, len)?;
+            return self.working.visit(offset, len, visit);
         }
         let offset = self.checked_address(block, at, len)?;
         self.working.visit(offset, len, visit)
@@ -1089,6 +1111,98 @@ mod allocator_tests {
     use super::*;
     use cdk_rsx_platform::memory::VecMemory;
 
+    #[derive(Clone, Default)]
+    struct CountedDescriptors {
+        memory: VecMemory,
+        reads: std::rc::Rc<core::cell::Cell<usize>>,
+    }
+    // SAFETY: each provider owns its image, and clones copy bytes independently.
+    // The shared counter cannot inspect or change the image outside Memory.
+    unsafe impl Memory for CountedDescriptors {
+        fn len(&self) -> u64 {
+            self.memory.len()
+        }
+        fn grow_to(&mut self, len: u64) -> cdk_rsx_platform::memory::MemoryResult<()> {
+            self.memory.grow_to(len)
+        }
+        fn read(&self, at: u64, out: &mut [u8]) -> cdk_rsx_platform::memory::MemoryResult<()> {
+            // These tests use unscoped len() calls: object headers are 16-byte
+            // reads and protected descriptor fills are exactly 64 bytes.
+            if out.len() == DESCRIPTOR_BYTES as usize {
+                self.reads.set(self.reads.get() + 1);
+            }
+            self.memory.read(at, out)
+        }
+        fn write(&mut self, at: u64, bytes: &[u8]) -> cdk_rsx_platform::memory::MemoryResult<()> {
+            self.memory.write(at, bytes)
+        }
+    }
+
+    #[test]
+    fn bounded_descriptor_cache_hits_and_collisions_preserve_exact_keys_and_reassignment() {
+        let memory = CountedDescriptors::default();
+        let reads = memory.reads.clone();
+        let mut arena = Arena::format(memory, [61; 32]).unwrap();
+        let rows: Vec<_> = (0..=DESCRIPTOR_CACHE_ENTRIES)
+            .map(|_| arena.allocate(3_000).unwrap())
+            .collect();
+        arena.write(rows[0], 0, &[47; 8]).unwrap();
+        arena.frame_discard();
+        let before = reads.get();
+        for row in &rows[..DESCRIPTOR_CACHE_ENTRIES] {
+            assert_eq!(arena.len(*row).unwrap(), 3_000);
+        }
+        assert_eq!(reads.get() - before, DESCRIPTOR_CACHE_ENTRIES);
+        for row in rows[..DESCRIPTOR_CACHE_ENTRIES].iter().rev() {
+            assert_eq!(arena.len(*row).unwrap(), 3_000);
+        }
+        assert_eq!(
+            reads.get() - before,
+            DESCRIPTOR_CACHE_ENTRIES,
+            "different resident descriptors avoid repeated byte reads and decoding"
+        );
+        assert!(arena.slab_cache.borrow().iter().all(Option::is_some));
+        let first_at = Arena::<CountedDescriptors>::descriptor(rows[0]);
+        let last = rows[DESCRIPTOR_CACHE_ENTRIES];
+        let last_at = Arena::<CountedDescriptors>::descriptor(last);
+        assert_eq!(
+            Arena::<CountedDescriptors>::cache_slot(first_at),
+            Arena::<CountedDescriptors>::cache_slot(last_at)
+        );
+        for (n, row) in [last, rows[0], last].into_iter().enumerate() {
+            assert_eq!(arena.len(row).unwrap(), 3_000);
+            assert_eq!(
+                reads.get() - before,
+                DESCRIPTOR_CACHE_ENTRIES + n + 1,
+                "a collision refills instead of accepting another descriptor's authority"
+            );
+        }
+        arena.deallocate(last).unwrap();
+        assert!(arena.len(last).is_err());
+        let replacement = arena.allocate(3_000).unwrap();
+        assert_eq!(replacement.offset, last.offset);
+        assert_ne!(replacement.generation, last.generation);
+        assert!(arena.len(last).is_err());
+        assert_eq!(arena.len(rows[0]).unwrap(), 3_000);
+        arena.frame_begin(false).unwrap();
+        arena
+            .read_with(rows[0], 0, 8, &mut |outer| {
+                assert_eq!(outer, &[47; 8]);
+                arena.read_with(replacement, 0, 0, &mut |inner| {
+                    assert!(inner.is_empty());
+                    Ok(())
+                })?;
+                assert_eq!(outer, &[47; 8]);
+                Ok(())
+            })
+            .unwrap();
+        arena.frame_discard();
+        assert!(arena.slab_cache.borrow().iter().all(Option::is_none));
+        let arena = Arena::open(arena.into_memory(), [61; 32]).unwrap();
+        assert!(arena.len(last).is_err());
+        assert_eq!(arena.len(replacement).unwrap(), 3_000);
+    }
+
     #[test]
     fn descriptor_cache_is_disposable_and_tracks_unscoped_reassignment() {
         let mut arena = Arena::format(VecMemory::new(), [61; 32]).unwrap();
@@ -1096,9 +1210,9 @@ mod allocator_tests {
         arena.write(old, 0, &[41; 8]).unwrap();
         arena.frame_begin(false).unwrap();
         assert_eq!(arena.len(old).unwrap(), 8);
-        assert!(arena.slab_cache.borrow().is_some());
+        assert!(arena.slab_cache.borrow().iter().any(Option::is_some));
         arena.frame_discard();
-        assert!(arena.slab_cache.borrow().is_none());
+        assert!(arena.slab_cache.borrow().iter().all(Option::is_none));
         assert!(arena.allocator.borrow().is_none());
         assert_eq!(arena.len(old).unwrap(), 8);
         arena.deallocate(old).unwrap();
