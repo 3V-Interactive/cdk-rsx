@@ -375,8 +375,11 @@ impl Runtime {
         let indexes = Memory::bind(reference, &memory::RUNTIME_KEY);
         {
             let saved = indexes.view(access).read()?;
-            if saved.canister != canister || saved.reader_version != reader_version {
-                return Err(Error::InvalidInput("saved Reactor identity/reader differs"));
+            if saved.canister != canister {
+                return Err(Error::InvalidInput("saved Reactor identity differs"));
+            }
+            if reader_version < saved.reader_version {
+                return Err(Error::InvalidInput("Reactor reader version cannot decrease"));
             }
         }
         Ok(ServiceRc::new(Self {
@@ -412,6 +415,23 @@ impl Runtime {
     }
 }
 impl<A: Access> RuntimeView<'_, A> {
+    pub(crate) fn assert_reader_upgrade_ready(&self) -> Result<()> {
+        let saved = self.indexes.borrow();
+        if !saved.in_flight.is_empty()
+            || saved.outgoing != 0
+            || saved.subscriptions != 0
+            || saved.recipients != 0
+            || saved.ready.iter().any(|queue| !queue.is_empty())
+            || saved.delayed.iter().any(|queue| !queue.is_empty())
+            || !self.watches.borrow().is_empty()
+        {
+            return Err(Error::InvalidInput(
+                "Reactor reader upgrade requires idle transport with only future-reader inbox work",
+            ));
+        }
+        Ok(())
+    }
+
     pub fn assert_drained(&self) -> Result<()> {
         let saved = self.indexes.borrow();
         if !saved.in_flight.is_empty()
@@ -629,6 +649,32 @@ impl Reactor {
     }
 }
 impl<A: Access> ReactorView<'_, A> {
+    /// Opt-in cold KEEP boundary for frames retained by an older reader.
+    /// The host must separately drain business work. Addressed results, outgoing
+    /// work, subscriptions and physical calls still require full drain.
+    pub fn assert_reader_upgrade_ready(&self) -> Result<()> {
+        self.runtime.assert_reader_upgrade_ready()?;
+        let state = self.state.borrow();
+        if !state.completions.is_empty()
+            || state.active_calls != 0
+            || !state.publications.is_empty()
+        {
+            return Err(Error::InvalidInput("Reactor has pending addressed state"));
+        }
+        for (_, peer) in state.peers.iter() {
+            for lane in &peer.lanes {
+                if lane.incoming.iter().any(|(_, entry)| {
+                    entry.blocked || entry.frame.required_reader <= self.runtime.reader_version
+                }) {
+                    return Err(Error::InvalidInput(
+                        "Reactor reader upgrade requires only future-reader inbox work",
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn runtime_handle(&self) -> ServiceRc<Runtime> {
         self.service.runtime.clone()
     }
@@ -713,6 +759,41 @@ impl<A: Access> ReactorView<'_, A> {
     }
 }
 impl ReactorView<'_, Scope<'_>> {
+    /// Call once during cold restoration, before starting the controller.
+    /// Advancing this capability promises that installed handlers still accept
+    /// the exact retained contracts; it does not convert positional Wire schemas.
+    /// Existing readiness, blocked entries, deadlines, bytes and cursors survive.
+    pub fn restore_reader(&self, now: u64) -> Result<u64> {
+        let previous = self.runtime.indexes.borrow().reader_version;
+        if previous == self.runtime.reader_version {
+            return Ok(0);
+        }
+        let mut promoted = 0;
+        {
+            let state = self.state.borrow();
+            for (sender, peer) in state.peers.iter() {
+                for priority in Priority::ALL {
+                    for (sequence, entry) in peer.lanes[priority.rank()].incoming.iter() {
+                        if !entry.blocked
+                            && previous < entry.frame.required_reader
+                            && entry.frame.required_reader <= self.runtime.reader_version
+                        {
+                            self.runtime.receive_at(
+                                IncomingKey { sender: sender.0, priority, sequence: *sequence },
+                                entry.due,
+                                false,
+                            );
+                            promoted += 1;
+                        }
+                    }
+                }
+            }
+        }
+        self.runtime.indexes.borrow_mut().reader_version = self.runtime.reader_version;
+        self.runtime.changed(TransportKind::Receive, now);
+        Ok(promoted)
+    }
+
     fn index_peer(&self, destination: Principal) -> Result<()> {
         let s = self.state.borrow();
         let peer = s.peers.get(destination.as_slice()).ok_or(Error::NotFound)?;

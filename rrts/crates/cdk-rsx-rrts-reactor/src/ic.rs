@@ -202,6 +202,14 @@ pub fn stats() -> ControllerStats {
 }
 /// Detach the old controller and its scheduled futures before service Drop.
 pub fn shutdown() -> Result<()> {
+    shutdown_checked(false)
+}
+/// Opt-in teardown after `ReactorView::assert_reader_upgrade_ready` and the
+/// host's business-drain check. Only future-reader inbox work may remain.
+pub fn shutdown_for_reader_upgrade() -> Result<()> {
+    shutdown_checked(true)
+}
+fn shutdown_checked(reader_upgrade: bool) -> Result<()> {
     let state = stats();
     if state.pumping || state.continuing {
         return Err(cdk_rsx_common::Error::InvalidInput(
@@ -211,7 +219,12 @@ pub fn shutdown() -> Result<()> {
     CONTROLLER.with_borrow(|saved| -> Result<()> {
         if let Some(controller) = saved {
             read_frame(&controller.store, |scope| {
-                controller.runtime.view(scope).assert_drained()
+                let runtime = controller.runtime.view(scope);
+                if reader_upgrade {
+                    runtime.assert_reader_upgrade_ready()
+                } else {
+                    runtime.assert_drained()
+                }
             })?;
         }
         Ok(())
