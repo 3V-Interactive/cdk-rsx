@@ -291,3 +291,21 @@ participant effect or runtime registration path was introduced by these app
 edits. Actual erasure, instructions, latency, page/capacity costs and artifact
 qualification still require the fresh root-owned builds and complete matched
 Heavy16 runs. This audit supplies no new runtime/performance qualification.
+
+## Rustfmt form of the reviewed memory edit
+
+Root formatting merged the appended `cdk_rsx_takt::Progress` path into each
+original derive list and added its trailing comma. The verifier now accepts that
+form or the original standalone attribute. It removes exactly one appended path
+from a derive still attached to `Progress`, preserving every other derive item,
+its order and all remaining tokens. It also normalizes only the exact original
+RRts header pair `use std::vec::Vec; use cdk_rsx_common::PayloadSize;` into
+rustfmt's reversed order. It does not sort arbitrary attributes or imports.
+Baseline hashes remain fixed.
+
+The formatted apps tree passes all fourteen document/memory checks and 44
+operation-node checks. Nineteen forbidden mutations are rejected, including
+changed original derive order and a duplicate new derive path; both standalone
+and merged positive controls pass. Updated verifier SHA-256:
+`c7030dc5750dc15d9ecf4b46e0d5445f24dc2032147bc140e76f1d3f49629b11`.
+This extends the source formatting comparison, without adding a runtime claim.
