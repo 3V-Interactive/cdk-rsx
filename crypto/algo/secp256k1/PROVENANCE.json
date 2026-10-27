@@ -198,7 +198,7 @@
     },
     "vendor/k256/src/arithmetic/prepared/simd4/xyzz.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "e9aad0c1af0d37ea687310b014a3888f45d7b399a40b53fd5257e6750f383605"
+      "integrated_sha256": "f1b123fd53dae2a0c41385d73d2d5a3d7d1ea4825e6603350a1dda9064840643"
     },
     "vendor/k256/src/arithmetic/prepared/simd4/xyzz/README.md": {
       "imported_sha256": null,
@@ -206,7 +206,7 @@
     },
     "vendor/k256/src/arithmetic/prepared/simd4/xyzz/tests.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "5322008f6a4a2b79852304086704c596a3756578a329abe8cba7bcff6c90a3fe"
+      "integrated_sha256": "cad34099748125ddf8c865818a17f432a665706a65d18c4eff081ef2b9962271"
     },
     "vendor/k256/src/arithmetic/prepared/window8.rs": {
       "imported_sha256": null,
@@ -287,9 +287,9 @@
     "vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/intern_tests.rs": "3037434fb088e8e06c28e286ad748d66c8d3ca57737244bc43de693d74a81f1e",
     "vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/transposed.rs": "b028d20744ad42614c11fda3a6371d576da52e48d5a0874600f74a951bd24608",
     "vendor/k256/src/arithmetic/prepared/simd4/schnorr_independent.rs": "dbf66e6f4497aba0e8cc24cb890cbbc2761d8fcdc2a21fd8a9b86091d181146b",
-    "vendor/k256/src/arithmetic/prepared/simd4/xyzz.rs": "e9aad0c1af0d37ea687310b014a3888f45d7b399a40b53fd5257e6750f383605",
+    "vendor/k256/src/arithmetic/prepared/simd4/xyzz.rs": "f1b123fd53dae2a0c41385d73d2d5a3d7d1ea4825e6603350a1dda9064840643",
     "vendor/k256/src/arithmetic/prepared/simd4/xyzz/README.md": "da07d59c8a25077af465d096f492ea343ef760f007ed196a0c38be39988a11b6",
-    "vendor/k256/src/arithmetic/prepared/simd4/xyzz/tests.rs": "5322008f6a4a2b79852304086704c596a3756578a329abe8cba7bcff6c90a3fe",
+    "vendor/k256/src/arithmetic/prepared/simd4/xyzz/tests.rs": "cad34099748125ddf8c865818a17f432a665706a65d18c4eff081ef2b9962271",
     "vendor/k256/src/arithmetic/prepared/window8.rs": "daec333c6128a75fbedd89217ca490a22b959c71cf582e8500bd8bdd2874e10b",
     "vendor/k256/src/arithmetic/prepared/window8_recode.rs": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
     "vendor/k256/src/arithmetic/prepared/window8_table.rs": "de6355f54bf2a3639e738e3116ee3ebd35566b4c4001b52980efcf0ab76edb13",
@@ -366,7 +366,7 @@
   },
   "integration_patch": {
     "path": "VENDOR-INTEGRATION.patch",
-    "sha256": "af1d679591cf57465f057308272e544bcaa2e08cc6988f5edd492e242462fc07",
+    "sha256": "2e3536690b3b87a2862a69f9e1a835d0881242df39d62af7c1e623910a970993",
     "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
     "original_files_verified": 47,
     "integrated_files_verified": 80

@@ -25377,7 +25377,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/xyzz.rs
-@@ -0,0 +1,671 @@
+@@ -0,0 +1,672 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Experimental public MSM coordinates: x=X/ZZ, y=Y/ZZZ, ZZ^3=ZZZ^2.
 +//!
@@ -26048,6 +26048,7 @@
 +}
 +
 +#[cfg(test)]
++#[path = "xyzz/tests.rs"]
 +mod tests;
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/xyzz/README.md
@@ -26315,7 +26316,7 @@
 +        PublicXyzzPoint::batch_to_affine(&[PublicXyzzPoint::IDENTITY; 4]),
 +        [AffinePoint::IDENTITY; 4]
 +    );
-+    assert_eq!(PublicXyzzPoint::batch_to_affine::<0>(&[]), []);
++    assert!(PublicXyzzPoint::batch_to_affine::<0>(&[]).is_empty());
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/window8.rs
