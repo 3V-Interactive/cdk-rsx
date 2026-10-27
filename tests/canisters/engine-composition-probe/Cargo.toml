@@ -1,0 +1,24 @@
+[package]
+name = "engine-composition-probe-canister"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+reject-contract = []
+trap-upgrade = []
+
+[dependencies]
+cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-engine-minima = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-minima" }
+cdk-rsx-collections-minima = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
