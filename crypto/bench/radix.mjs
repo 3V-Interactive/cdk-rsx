@@ -8,7 +8,7 @@ import {parseArgs} from 'node:util';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createSession, traceCall, inspectCanister, Principal} from '../../bench/minima-graph/measurement.mjs';
-import {encodeWireArgs, decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {execution, profile, symbolize} from './profile.mjs';
 import {queryExecution, queryProfile} from './radix-query-profile.mjs';
@@ -144,7 +144,7 @@ export async function main(argv = process.argv.slice(2)) {
       records: population.incoming, expectedRejectedIndices: [100, 101, 102, 103, 104]});
     const sourceNames = ['radix.mjs', 'radix-vectors.mjs', 'radix-query-profile.mjs', 'radix-proof-oracle.mjs', 'schnorr-wire-vectors.mjs',
       'artifacts.mjs', 'profile.mjs', '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs',
-      '../../bench/minima/pic-http.mjs', '../../cdk-rsx/ver1/tools/wire-client.mjs',
+      '../../bench/minima/pic-http.mjs', '../../tests/pocketic/wire-client.mjs',
       '../../tests/pocketic/node_modules/@noble/curves/package.json', '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js',
       '../../tests/pocketic/node_modules/@noble/curves/abstract/weierstrass.js',
       '../../tests/pocketic/node_modules/@noble/curves/abstract/modular.js',

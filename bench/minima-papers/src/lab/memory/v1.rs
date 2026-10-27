@@ -99,7 +99,6 @@ pub struct Data {
 }
 #[cdk_rsx_store::memory(owner = crate::lab, dependencies = [
     cdk_rsx_engine_minima::MINIMA_POLICY,
-    cdk_rsx_collections_minima::COLLECTIONS_POLICY,
     FrozenRibbon::<u64,8>::CONTRACT, FrozenPhobic::<u64>::CONTRACT, FrozenZor::<u64>::CONTRACT,
     MementoFilter::CONTRACT, MEMENTO.contract(), BreadcrumbFilter::<u64>::CONTRACT, BREADCRUMB.contract(),
     SetSketch::<u64>::CONTRACT, QSketch::<u64,1024,FixedWeight>::CONTRACT,

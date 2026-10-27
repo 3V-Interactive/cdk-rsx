@@ -14,7 +14,7 @@ assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'));
 const load=path=>import(pathToFileURL(join(source,path)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
 const checks=[],rejections=[],snapshots=[],artifacts={};
@@ -33,7 +33,7 @@ for(const name of ['normal','trap-after-save']) {
 assert.equal(artifacts.normal.manifest.commit,artifacts['trap-after-save'].manifest.commit);
 const session=await createSession({binary,subnets:1}),{pic}=session;
 async function upgrade(id,artifact,skip=false) {
-  await pic.upgradeCanister({canisterId:id,wasm:gzipSync(artifact.wasm),arg:encodeWireInit(artifact.iface,[]),
+  await pic.upgradeCanister({canisterId:id,wasm:gzipSync(artifact.wasm),arg:encodeWireInit(artifact.iface,[0n]),
     upgradeModeOptions:{skip_pre_upgrade:skip?[true]:[],wasm_memory_persistence:[{keep:null}]}});
 }
 async function rejected(name,expected,operation) {
@@ -46,7 +46,7 @@ async function rejected(name,expected,operation) {
 const pass=name=>{checks.push(name);console.log(name)};
 try {
   const id=await pic.createCanister({cycles:100_000_000_000_000n});
-  await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.normal.wasm),arg:encodeWireInit(artifacts.normal.iface,[])});
+  await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.normal.wasm),arg:encodeWireInit(artifacts.normal.iface,[0n])});
   const app=createWireActor({pic,canisterId:id,interface:artifacts.normal.iface});
   const values=new Map([[7n,91n],[8n,92n],[11n,0xffffffffffffffffn],[12n,0xfedcba9876543210n]]);
   for(const [key,value] of values) await app.put(key,value);

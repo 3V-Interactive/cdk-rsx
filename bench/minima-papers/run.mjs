@@ -33,11 +33,11 @@ export async function loadArtifact(path,label,validateInterface=checkInterface) 
   const checked=await verifyBuild(manifest),wasm=await readFile(wasmPath),wireBytes=await readFile(ifacePath),iface=JSON.parse(wireBytes);
   assert.equal(sha(wasm),parsed.wasmSha256);assert.ok(parsed.outputs.some(x=>resolve(x.path)===ifacePath&&x.sha256===sha(wireBytes)));
   validateInterface(iface);
-  const {encodeWireInit}=await import('../../cdk-rsx/ver1/tools/wire-client.mjs');
+  const {encodeWireInit}=await import('../../tests/pocketic/wire-client.mjs');
   return {wasm,iface,init:encodeWireInit(iface,[]),receipt:{label,manifestPath:manifest,manifestSha256:sha(await readFile(manifest)),wasmPath,wasmSha256:sha(wasm),interfacePath:ifacePath,interfaceSha256:sha(wireBytes),filesChecked:checked.filesChecked,commit:parsed.commit,features:parsed.features}};
 }
 async function sourceReceipt() {
-  const names=['run.mjs','oracles.mjs','oracles.test.mjs','profile.mjs','profile.test.mjs','README.md','../minima/measurement.mjs','../minima/run.mjs','../minima/pic-http.mjs','../../cdk-rsx/ver1/tools/wire-client.mjs','../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
+  const names=['run.mjs','oracles.mjs','oracles.test.mjs','profile.mjs','profile.test.mjs','README.md','../minima/measurement.mjs','../minima/run.mjs','../minima/pic-http.mjs','../../tests/pocketic/wire-client.mjs','../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
   return Object.fromEntries(await Promise.all(names.map(async name=>{const path=resolve(HERE,name),bytes=await readFile(path);return[name,{path,bytes:bytes.length,sha256:sha(bytes)}];})));
 }
 function checkInstalled(info,artifact) {
@@ -87,7 +87,7 @@ export async function main(argv=process.argv.slice(2)) {
   let session,normal,rejected,io,provenance;
   const {createSession,traceCall,inspectCanister}=await import('../minima/measurement.mjs');
   const {stats,executionRows}=await import('../minima/run.mjs');
-  const {createWireActor}=await import('../../cdk-rsx/ver1/tools/wire-client.mjs');
+  const {createWireActor}=await import('../../tests/pocketic/wire-client.mjs');
   try {
     provenance=await sourceReceipt();await save(join(output,'sources.json'),provenance);
     [normal,rejected,io]=await Promise.all([loadArtifact(args.artifact,'primary'),loadArtifact(args['reject-artifact'],'reject-contract'),loadArtifact(args['io-artifact'],'io-counts')]);

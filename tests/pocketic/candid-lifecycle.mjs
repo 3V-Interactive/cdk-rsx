@@ -14,7 +14,7 @@ assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'), 'Output mus
 const load=path=>import(pathToFileURL(join(source,path)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const {IDL}=await load('tests/pocketic/node_modules/@icp-sdk/core/lib/esm/candid/index.js');
 const {Principal}=await load('tests/pocketic/node_modules/@icp-sdk/core/lib/esm/principal/index.js');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {IDL} from '@icp-sdk/core/candid'; // Fixed IC management protocol only.
-import {encodeWireArgs, decodeWireResponse} from '../../../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../../../tests/pocketic/wire-client.mjs';
 import {Principal} from '@icp-sdk/core/principal';
 import {encodeAwaitCanisterCallRequest} from '@dfinity/pic/dist/pocket-ic-client-types.js';
 import {artifact, install, owner} from '../support/harness.mjs';

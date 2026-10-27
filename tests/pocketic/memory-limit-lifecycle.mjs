@@ -16,7 +16,7 @@ assert.ok(within && !within.startsWith('..') && !within.startsWith('/'), 'Result
 const load = path => import(pathToFileURL(join(source, path)));
 const {verifyBuild} = await load('tests/pocketic/verify-build.mjs');
 const {createSession} = await load('tests/pocketic/session.mjs');
-const {createWireActor, encodeWireInit} = await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const {createWireActor, encodeWireInit} = await load('tests/pocketic/wire-client.mjs');
 const {resources} = await load('tests/pocketic/resources.mjs');
 const require = createRequire(join(source, 'tests/pocketic/package.json'));
 const {IDL} = require('@icp-sdk/core/candid');
@@ -57,7 +57,7 @@ try {
   assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
   assert.equal(manifest.sourceUnchangedDuringBuild, true);
   assert.equal(manifest.canonicalBuild.target, 'wasm32-unknown-unknown');
-  assert.equal(manifest.canonicalBuild.wire_source, "root::wire_interface() from the application's native rlib");
+  assert.equal(manifest.canonicalBuild.wire_source, "generated __cdk_rsx_wire_interface symbol from the application's native rlib");
   assert.equal(memory.pointer_width, 32);
   assert.equal(memory.memory64, false);
   assert.equal(memory.platform_format, 32);

@@ -9,8 +9,8 @@ source tools/env.sh
 
 Use one active build owner per Cargo target directory. Select an isolated or
 exclusively leased `CARGO_TARGET_DIR` before sourcing the environment when needed.
-See [building](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/building.md) for artifact preparation and
-[upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/upgrades.md) for lifecycle requirements.
+See [building](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/building.md) for artifact preparation and
+[upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/upgrades.md) for lifecycle requirements.
 
 ## Native and tooling checks
 
@@ -27,7 +27,7 @@ and SDK package boundaries. Independent Wire client compilation checks that
 pointer-sized DTOs reject for the intended trait error and fixed-width DTOs
 roundtrip extreme values. It does not build canister Wasm or run PocketIC.
 
-Crate-local checks remain documented in [product testing](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/testing.md).
+Crate-local checks remain documented in [product testing](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/testing.md).
 RRT, RRts and HRRT checks belong to the [orchestration guide](rrt.md#test-and-qualify).
 
 Additional focused tools are maintained outside the default SDK check:
@@ -36,7 +36,7 @@ Additional focused tools are maintained outside the default SDK check:
 | --- | --- |
 | `python3 tests/tools/test-memory-authoring.py` | Compile independent clients; require intended privacy, ownership and contract rejection diagnostics |
 | `python3 tests/tools/test-cargo-freshness.py` | Check dependency rebuilds after content changes across checkouts |
-| `python3 tests/tools/test-source-policy.py --output /new/evidence/path --target-dir /leased/target` | Compare actual compiled source-policy literals with independent digests across checkout and in-place old-mtime edits, source additions, deletions and renames |
+| `python3 tests/tools/test-source-policy.py --output /new/evidence/path --target-dir /leased/target` | Compare actual compiled policy outputs across checkout and in-place old-mtime edits: declared production helpers must change identity; unrelated modules, comments and test-only edits must preserve it |
 | `python3 tests/tools/test-wasm-symbolize.py` | Check source-bundle validation and Wasm/DWARF address mapping |
 
 Some focused tools invoke Cargo themselves. Keep the pinned environment and
@@ -99,4 +99,4 @@ fixture's assertions before extending a qualification claim.
 Historical fixture reports remain evidence for their recorded artifacts; they
 are not current commands. Current performance results live in
 [benchmark records](../research/benchmarks/README.md); performance methodology
-belongs in [profiling](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/profiling.md).
+belongs in [profiling](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/profiling.md).

@@ -115,7 +115,12 @@ fn edge(edge: api::EdgeInput) -> GraphEdge {
 fn snapshot(data: &Mem::Data) -> api::State {
     let selected = graph(data).ok();
     api::State {
-        collection_policy: cdk_rsx_collections_minima::COLLECTIONS_POLICY,
+        collection_policy: match data.kind {
+            0 => PackedGraph::CONTRACT,
+            1 => PagedGraph::CONTRACT,
+            2 => DeltaGraph::CONTRACT,
+            _ => [0; 32],
+        },
         kind: data.kind,
         vertices: selected.map_or(0, |g| g.vertex_count()),
         edges: selected.map_or(0, |g| g.edge_count()),

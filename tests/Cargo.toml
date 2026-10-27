@@ -7,6 +7,7 @@ members = [
     "canisters/root-authoring-probe",
     "canisters/candid-probe",
     "canisters/memory-limit-probe",
+    "canisters/memory-abi-probe",
 ]
 resolver = "3"
 

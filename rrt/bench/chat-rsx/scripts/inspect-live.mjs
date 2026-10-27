@@ -3,7 +3,7 @@
 // or deletion. The live runner remains the sole owner of time and rounds.
 import {readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {encodeWireArgs, decodeWireResponse} from '../../../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../../../tests/pocketic/wire-client.mjs';
 import {Principal} from '@icp-sdk/core/principal';
 import {PocketIcClient} from '@dfinity/pic/dist/pocket-ic-client.js';
 import {Http2Client} from '@dfinity/pic/dist/http2-client.js';

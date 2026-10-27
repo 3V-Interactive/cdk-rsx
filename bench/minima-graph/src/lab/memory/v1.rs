@@ -19,7 +19,6 @@ pub struct Data {
 }
 #[cdk_rsx_store::memory(owner=crate::lab, dependencies=[
     cdk_rsx_engine_minima::MINIMA_POLICY,
-    cdk_rsx_collections_minima::COLLECTIONS_POLICY,
     FrozenGraph::CONTRACT, PackedGraph::CONTRACT, PagedGraph::CONTRACT, DeltaGraph::CONTRACT, BfsCursor::CONTRACT,
     crate::lab::LAB_POLICY,
 ])]

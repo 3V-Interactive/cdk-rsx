@@ -17,7 +17,7 @@ const load = name => import(pathToFileURL(join(source, name)));
 const {verifyBuild} = await load('tests/pocketic/verify-build.mjs');
 const {createSession} = await load('tests/pocketic/session.mjs');
 const {readRawTrace} = await load('tests/pocketic/native-memory-trace.mjs');
-const {createWireActor, encodeWireInit} = await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const {createWireActor, encodeWireInit} = await load('tests/pocketic/wire-client.mjs');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2) + '\n';
 const artifacts = {}, checks = [], failures = [], measurements = [], restorations = [];

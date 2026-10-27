@@ -8,7 +8,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {secp256k1, schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {createSession, traceCall, inspectCanister, Principal} from '../../bench/minima-graph/measurement.mjs';
-import {encodeWireArgs, decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {execution} from './profile.mjs';
@@ -422,7 +422,7 @@ export async function main(argv = process.argv.slice(2)) {
     const sources = Object.fromEntries(await Promise.all(['radix-security.mjs', 'radix-security.test.mjs', 'radix-checkpoints.mjs',
       'radix-proof-oracle.mjs', 'radix-packed.mjs', 'radix-vectors.mjs', 'schnorr-wire-vectors.mjs', 'radix.mjs', 'profile.mjs', 'artifacts.mjs',
       '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs', '../../bench/minima/pic-http.mjs',
-      '../../cdk-rsx/ver1/tools/wire-client.mjs', '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs',
+      '../../tests/pocketic/wire-client.mjs', '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs',
       '../../tests/pocketic/node_modules/@dfinity/pic/dist/pocket-ic-client.js',
       '../../tests/pocketic/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js',
       '../../tests/pocketic/package.json', '../../tests/pocketic/package-lock.json', '../../tests/pocketic/binary.mjs',

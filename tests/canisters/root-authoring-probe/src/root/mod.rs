@@ -1,11 +1,18 @@
 //! Root attachments and startup only; admission derives from the actual Actor.
 #[cfg_attr(all(feature = "v2", not(feature = "undeclared-source")),
     cdk_rsx::root(state = App, error = Error, init = install, restore = reopen,
-        policies = [ROOT_POLICY], previous = [memory::v1::Memory]))]
+        arguments = (u64,), policies = [ROOT_POLICY], previous = [memory::v1::Memory], request_limits = INIT_LIMITS))]
 #[cfg_attr(any(not(feature = "v2"), feature = "undeclared-source"),
     cdk_rsx::root(state = App, error = Error, init = install, restore = reopen,
-        policies = [ROOT_POLICY]))]
+        arguments = (u64,), policies = [ROOT_POLICY], request_limits = INIT_LIMITS))]
 pub mod memory;
+
+const INIT_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 1,
+    allocation: 256,
+    nodes: 8,
+    depth: 4,
+};
 use crate::scores::{self, Scores};
 use cdk_rsx_store::{Access, Actor, Store};
 use memory::current as Mem;
@@ -90,7 +97,7 @@ impl<A: Access> AppView<'_, A> {
         }
     }
 }
-fn install((): ()) -> Result<()> {
+fn install(_: (u64,)) -> Result<()> {
     #[cfg(target_family = "wasm")]
     let store = Store::initialize()?;
     #[cfg(not(target_family = "wasm"))]
@@ -124,26 +131,16 @@ fn reopen() -> Result<()> {
 mod tests {
     use super::*;
     #[test]
-    fn generated_catalog_uses_actor_alias_builtin_policy_and_explicit_sources() {
+    fn generated_catalog_uses_actor_alias_and_explicit_sources() {
         let target = const { cdk_rsx_store::catalog::<Mem::Memory>() };
-        assert_eq!(
-            __cdk_rsx_catalog_digest(),
-            target.digest(&[
-                cdk_rsx_collections::COLLECTIONS_POLICY,
-                cdk_rsx::wire::WIRE_POLICY,
-                ROOT_POLICY
-            ])
-        );
+        assert_eq!(__cdk_rsx_catalog_digest(), target.digest(&[ROOT_POLICY]));
         assert!(__cdk_rsx_admit_digest(1, __cdk_rsx_catalog_digest()));
         assert!(!__cdk_rsx_admit_digest(1, [0; 32]));
         assert!(!__cdk_rsx_admit_digest(7, __cdk_rsx_catalog_digest()));
         #[cfg(feature = "v2")]
         {
-            let source = const { cdk_rsx_store::catalog::<memory::v1::Memory>() }.digest(&[
-                cdk_rsx_collections::COLLECTIONS_POLICY,
-                cdk_rsx::wire::WIRE_POLICY,
-                ROOT_POLICY,
-            ]);
+            let source =
+                const { cdk_rsx_store::catalog::<memory::v1::Memory>() }.digest(&[ROOT_POLICY]);
             assert_eq!(
                 __cdk_rsx_admit_digest(1, source),
                 !cfg!(feature = "undeclared-source")
@@ -152,11 +149,11 @@ mod tests {
     }
     #[test]
     fn startup_requires_admission_and_successful_callback_must_install_app() {
-        assert!(std::panic::catch_unwind(|| __cdk_rsx_initialize_root(())).is_err());
+        assert!(std::panic::catch_unwind(|| __cdk_rsx_initialize_root((0,))).is_err());
         assert!(cdk_rsx::transient::RootKey::is_empty(&APP));
         assert!(__cdk_rsx_admit_digest(0, [0; 32]));
         assert!(std::panic::catch_unwind(__cdk_rsx_publish_root).is_err());
-        __cdk_rsx_initialize_root(()).unwrap();
+        __cdk_rsx_initialize_root((0,)).unwrap();
         assert_eq!(
             read(|app| app.generation()),
             if cfg!(feature = "v2") { 2 } else { 1 }

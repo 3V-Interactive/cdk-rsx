@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {artifactDirectory, flagValue, selectBlockVerifier} from './run-io.mjs';
-import {createWireActor, encodeWireInit} from '../../../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor, encodeWireInit} from '../../../../tests/pocketic/wire-client.mjs';
 import {Principal} from '@icp-sdk/core/principal';
 import {session as createSession} from '../bench/session.mjs';
 

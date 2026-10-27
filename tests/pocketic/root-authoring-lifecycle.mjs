@@ -14,7 +14,7 @@ assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'));
 const load=path=>import(pathToFileURL(join(source,path)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
 const checks=[],failures=[],artifacts={};
@@ -25,11 +25,16 @@ for(const name of ['v1','v2','bad-policy','undeclared-source','trap-after-save']
   assert.equal(manifest.sourceUnchangedDuringBuild,true);
   artifacts[name]={manifest,filesChecked,wasm:await readFile(stem+'.wasm'),
     iface:JSON.parse(await readFile(stem+'.wire.json','utf8'))};
+  assert.equal(artifacts[name].iface.constructor.requestBytes,1);
+  assert.equal(artifacts[name].iface.constructor.requestAllocation,256);
+  assert.equal(artifacts[name].iface.constructor.requestNodes,8);
+  assert.equal(artifacts[name].iface.constructor.requestDepth,4);
+  assert.deepEqual(artifacts[name].iface.constructor.request,{k:'tuple',items:[{k:'u',bits:64}]});
 }
 const session=await createSession({binary,subnets:1}),{pic}=session;
 const actor=(id,artifact)=>createWireActor({pic,canisterId:id,interface:artifact.iface});
 async function upgrade(id,artifact) {
-  await pic.upgradeCanister({canisterId:id,wasm:gzipSync(artifact.wasm),arg:encodeWireInit(artifact.iface,[]),
+  await pic.upgradeCanister({canisterId:id,wasm:gzipSync(artifact.wasm),arg:encodeWireInit(artifact.iface,[0n]),
     upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
 }
 async function rejected(name,expected,operation) {
@@ -42,7 +47,13 @@ async function rejected(name,expected,operation) {
 const pass=name=>{checks.push(name);console.log(name)};
 try {
   const id=await pic.createCanister({cycles:100_000_000_000_000n});
-  await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:encodeWireInit(artifacts.v1.iface,[])});
+  const oversizedInit=Uint8Array.of(128,1);
+  const widened={...artifacts.v1.iface,constructor:{...artifacts.v1.iface.constructor,requestBytes:2}};
+  assert.deepEqual(encodeWireInit(widened,[128n]),oversizedInit,'Oversized input must remain a valid Wire u64 tuple');
+  await rejected('constructor byte budget',/raw request exceeds endpoint byte allowance[\s\S]*CanisterCalledTrap/,
+    ()=>pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:oversizedInit}));
+  await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:encodeWireInit(artifacts.v1.iface,[0n])});
+  pass('private root descriptor carries constructor limits; valid oversized integer tuple rejects before decoding');
   let app=actor(id,artifacts.v1);
   assert.equal(await app.generation(),1n);
   await app.put(7n,91n);

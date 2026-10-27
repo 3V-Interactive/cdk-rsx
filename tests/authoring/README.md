@@ -6,9 +6,9 @@ checks roundtrip decoding and rejection of trailing bytes. It is separate from
 the SDK workspace and does not exercise root upgrades.
 
 Maintained native tests live with their owners, including
-[Store](https://github.com/Neutrinomic/cdk-rsx/tree/65ea04622ab5eff96363deb167dad74b20bcdf95/ver1/crates/cdk-rsx-store/tests),
-[Collections](https://github.com/Neutrinomic/cdk-rsx/tree/65ea04622ab5eff96363deb167dad74b20bcdf95/ver1/crates/cdk-rsx-collections/tests) and
-[memory ABI](https://github.com/Neutrinomic/cdk-rsx/tree/65ea04622ab5eff96363deb167dad74b20bcdf95/ver1/crates/cdk-rsx-memory-abi/tests). Current public-application
+[Store](https://github.com/Neutrinomic/cdk-rsx/tree/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/ver1/crates/cdk-rsx-store/tests),
+[Collections](https://github.com/Neutrinomic/cdk-rsx/tree/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/ver1/crates/cdk-rsx-collections/tests) and
+[memory ABI](https://github.com/Neutrinomic/cdk-rsx/tree/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/ver1/crates/cdk-rsx-memory-abi/tests). Current public-application
 fixtures live under [canisters](../canisters/); composed runtime and upgrade
 fixtures live under [rrt/tests](../../rrt/tests/) in this factory.
 

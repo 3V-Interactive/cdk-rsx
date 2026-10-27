@@ -1,6 +1,6 @@
 //! Generated admission and publication through an intentional typed root upgrade.
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
-pub mod root;
+mod root;
 mod runtime;
 pub mod scores;
 

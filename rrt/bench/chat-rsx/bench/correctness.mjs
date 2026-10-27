@@ -4,7 +4,7 @@ import {resolve, join} from 'node:path';
 import {pathToFileURL, fileURLToPath} from 'node:url';
 import {Principal} from '@icp-sdk/core/principal';
 import {encodeWithId} from 'dcid';
-import {createWireActor} from '../../../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor} from '../../../../tests/pocketic/wire-client.mjs';
 import {assertReactorUnauthorized, expectVariant} from '../../wire-support.mjs';
 import {parseOptions} from './config.mjs';
 import {createSession} from '../../../../tests/pocketic/session.mjs';

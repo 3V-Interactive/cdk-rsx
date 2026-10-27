@@ -2,10 +2,10 @@
 const V1: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<super::memory::v1::Memory>();
 const V2: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<super::memory::v2::Memory>();
 fn catalog_v1() -> [u8; 32] {
-    V1.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY])
+    V1.digest(&[])
 }
 fn catalog_v2() -> [u8; 32] {
-    V2.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY])
+    V2.digest(&[])
 }
 fn catalog() -> [u8; 32] {
     if cfg!(feature = "v2") {

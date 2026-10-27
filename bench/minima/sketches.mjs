@@ -8,7 +8,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {loadArtifact, stats, executionRows, profileDetails} from './run.mjs';
 import {createSession, inspectCanister, json, traceCall} from './measurement.mjs';
-import {createWireActor} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const N = 100_000, SAMPLES = 32, MASK = (1n << 64n) - 1n;
@@ -218,7 +218,7 @@ async function rsFiles(path) {
 async function sourceReceipt() {
   const files = [resolve(HERE, 'sketches.mjs'), resolve(HERE, 'README.md'), resolve(HERE, 'run.mjs'),
     resolve(HERE, 'measurement.mjs'), resolve(HERE, 'pic-http.mjs'),
-    resolve(HERE, '../../cdk-rsx/ver1/tools/wire-client.mjs'),
+    resolve(HERE, '../../tests/pocketic/wire-client.mjs'),
     resolve(HERE, '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs'),
     resolve(HERE, '../../tests/pocketic/package-lock.json'),
     resolve(HERE, '../../cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/count_min.rs'),

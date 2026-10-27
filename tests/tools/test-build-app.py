@@ -281,7 +281,10 @@ class BuildTests(unittest.TestCase):
         if argv[0] == self.rustc:
             driver = next(Path(arg) for arg in argv if arg.endswith(".rs"))
             self.drivers.append(driver)
-            self.assertIn("rsx_app::root::wire_interface()", driver.read_text())
+            self.assertIn("extern crate rsx_app;", driver.read_text())
+            self.assertIn('unsafe extern "Rust"', driver.read_text())
+            self.assertIn("unsafe { __cdk_rsx_wire_interface()? }", driver.read_text())
+            self.assertNotIn("rsx_app::root", driver.read_text())
             self.assertEqual(driver.parent.parent, Path(self.environment["TMPDIR"]).resolve())
             self.assertIn(f"rsx_app={self.rlib}", argv)
             self.assertIn("native=/native library path", argv)

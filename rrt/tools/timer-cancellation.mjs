@@ -11,7 +11,7 @@ const artifact=resolve(artifactArg), output=resolve(outputArg), source=resolve(s
 assert.ok(output.startsWith(join(source,'rrt/tmp/')));
 const load=relative=>import(pathToFileURL(join(source,relative)));
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {readRawTrace}=await load('tests/pocketic/native-memory-trace.mjs');
 const {manifest,filesChecked}=await verifyBuild(join(artifact,'manifest.json'));

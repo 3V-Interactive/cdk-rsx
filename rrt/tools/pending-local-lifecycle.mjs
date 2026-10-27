@@ -13,7 +13,7 @@ assert.ok(within && !within.startsWith('..') && !within.startsWith('/'));
 const load=p=>import(pathToFileURL(join(source,p)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
 const {createSession}=await load('tests/pocketic/session.mjs');
-const {createWireActor,encodeWireInit}=await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const {createWireActor,encodeWireInit}=await load('tests/pocketic/wire-client.mjs');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const json=x=>JSON.stringify(x,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
 const artifacts={},checks=[],failures=[],snapshots={};

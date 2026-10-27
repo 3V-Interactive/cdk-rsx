@@ -4,7 +4,7 @@ import {readFile, readdir, stat} from 'node:fs/promises';
 import {basename, dirname, isAbsolute, join, resolve} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {verifyArchivedSources} from '../../bench/minima-graph/artifacts.mjs';
-import {encodeWireInit} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireInit} from '../../tests/pocketic/wire-client.mjs';
 
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 export async function loadArtifact(path) {

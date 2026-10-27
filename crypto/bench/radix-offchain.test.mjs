@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {encodeWireArgs} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs} from '../../tests/pocketic/wire-client.mjs';
 import {makeCorpus, records} from './schnorr-wire-vectors.mjs';
 import {createProofOracle} from './radix-proof-oracle.mjs';
 import {requireSameUpdatePacket} from './radix.mjs';

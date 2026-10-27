@@ -1,6 +1,6 @@
 use super::*;
-use cdk_rsx_platform::memory::VecMemory;
 use cdk_rsx_engine_hylix::{Arena, Block, Storage};
+use cdk_rsx_platform::memory::VecMemory;
 use std::{cell::RefCell, collections::HashSet, rc::Rc as Observer};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -16,9 +16,15 @@ struct ObservedStorage {
     counts: Observer<RefCell<Counts>>,
 }
 impl Storage for ObservedStorage {
-    fn frame_begin(&self, writable: bool) -> cdk_rsx_engine_hylix::Result<()> { self.arena.frame_begin(writable) }
-    fn frame_finish(&mut self) -> cdk_rsx_engine_hylix::Result<()> { self.arena.frame_finish() }
-    fn frame_discard(&self) { self.arena.frame_discard(); }
+    fn frame_begin(&self, writable: bool) -> cdk_rsx_engine_hylix::Result<()> {
+        self.arena.frame_begin(writable)
+    }
+    fn frame_finish(&mut self) -> cdk_rsx_engine_hylix::Result<()> {
+        self.arena.frame_finish()
+    }
+    fn frame_discard(&self) {
+        self.arena.frame_discard();
+    }
 
     fn allocate(&mut self, len: u64) -> cdk_rsx_engine_hylix::Result<Block> {
         let block = self.arena.allocate(len)?;

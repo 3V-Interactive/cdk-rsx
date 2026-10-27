@@ -7,7 +7,7 @@ import {parseArgs} from 'node:util';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {createSession, traceCall, inspectCanister} from '../../bench/minima-graph/measurement.mjs';
-import {encodeWireArgs, decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {execution} from './profile.mjs';
 import {algorithmId, makeCorpus, validateCorpus, signatureRequest, checkSignatures, dhRequest, checkDh, pipelineRows} from './interop-vectors.mjs';

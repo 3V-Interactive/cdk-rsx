@@ -25,7 +25,6 @@ cdk_rsx_store::module_children! { pub struct Children {
 } }
 #[cdk_rsx_store::memory(owner = crate::tables, children = Children, dependencies = [
     if cfg!(feature = "reject-contract") { [0xf3; 32] } else { cdk_rsx_engine_minima::MINIMA_POLICY },
-    cdk_rsx_collections_minima::COLLECTIONS_POLICY,
     MinimaHll::<u64,8>::CONTRACT,
     cdk_rsx_collections_minima::CountMinSketch::<u64>::CONTRACT,
     cdk_rsx_collections_minima::CuckooFilter::<u64>::CONTRACT,

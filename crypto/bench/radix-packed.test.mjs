@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {encodeWireArgs, decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
 import {sha} from './artifacts.mjs';
 import {makeRadixCorpus, prepareCorpus, parameters, recordIdentity, repeatedPublicYCase} from './radix-vectors.mjs';

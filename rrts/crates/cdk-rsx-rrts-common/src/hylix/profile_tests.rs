@@ -2,8 +2,8 @@ use super::{
     page_reuse::{GRANULE_BYTES, MAX_REGIONS, REGION_BYTES, Regions},
     *,
 };
-use cdk_rsx_platform::memory::VecMemory;
 use cdk_rsx_engine_hylix::{Arena, WorkingSetConfig, using, with_storage};
+use cdk_rsx_platform::memory::VecMemory;
 
 fn reset() {
     COUNTS.with_borrow_mut(|slot| assert!(slot.take().is_none()));

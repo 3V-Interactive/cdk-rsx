@@ -8,7 +8,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {secp256k1} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {createSession, traceCall, inspectCanister, Principal} from '../../bench/minima-graph/measurement.mjs';
-import {encodeWireArgs, decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {execution} from './profile.mjs';
 import {queryExecution} from './radix-query-profile.mjs';
@@ -154,7 +154,7 @@ export async function main(argv = process.argv.slice(2)) {
     await save(join(output, 'generated-corpus.json'), population.corpus);
     const hostSources = Object.fromEntries(await Promise.all(['radix-checkpoints.mjs', 'radix.mjs', 'radix-vectors.mjs',
       'schnorr-wire-vectors.mjs', 'radix-proof-oracle.mjs', 'radix-packed.mjs', 'radix-query-profile.mjs', 'profile.mjs', 'artifacts.mjs',
-      '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs', '../../cdk-rsx/ver1/tools/wire-client.mjs',
+      '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs', '../../tests/pocketic/wire-client.mjs',
       '../../tests/pocketic/node_modules/@noble/curves/package.json', '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js',
       '../../tests/pocketic/node_modules/@noble/curves/abstract/weierstrass.js']
       .map(async name => {const bytes = await readFile(resolve(HERE, name)); return [name, {bytes: bytes.length, sha256: sha(bytes)}];})));

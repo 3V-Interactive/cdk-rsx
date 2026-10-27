@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {inverse, ORDER, scalar, scalarBytes, vectors} from './live-hint-vectors.mjs';
-import {encodeWireArgs} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs} from '../../tests/pocketic/wire-client.mjs';
 
 test('client inverse is canonical and algebraically checked for32 distinct independent equations', async () => {
   const text = await readFile(new URL('../algo/secp256k1/tests/vectors/independent-ecdsa.csv', import.meta.url), 'utf8');

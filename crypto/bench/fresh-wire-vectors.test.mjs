@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {encodeWireArgs} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {encodeWireArgs} from '../../tests/pocketic/wire-client.mjs';
 import {populations} from './live-bulk-vectors.mjs';
 import {BACKENDS, freshRecords, validateCorpus, validateFresh} from './fresh-wire-vectors.mjs';
 

@@ -4,8 +4,8 @@
 //! observer. `hylix-page-reuse` adds bounded absolute 64-KiB range counts below
 //! the Arena working cache and 4-KiB read/write history within that interval;
 //! these observations do not establish IC page fees or mapping bypass eligibility.
-use cdk_rsx_platform::memory::Memory;
 use cdk_rsx_engine_hylix::{Block, Result, Storage};
+use cdk_rsx_platform::memory::Memory;
 use std::cell::{Cell, RefCell};
 
 #[cfg(feature = "hylix-page-reuse")]

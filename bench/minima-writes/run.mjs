@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {appendFile,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {createWireActor} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 import {createSession,traceCall,inspectCanister,json} from '../minima/measurement.mjs';
 import {stats} from '../minima/run.mjs';
 import {loadArtifact} from '../minima-papers/run.mjs';
@@ -20,7 +20,7 @@ export function checkInterface(iface){
   for(const method of iface.methods){assert.equal(method.mode,modes[method.name]);assert.ok(method.requestBytes<=128&&method.responseBytes<=2048);assert.ok(method.requestNodes<=32&&method.responseNodes<=128);}
 }
 async function sources(){
-  const names=['run.mjs','oracles.mjs','oracles.test.mjs','executions.mjs','executions.test.mjs','compare.mjs','README.md','../minima/measurement.mjs','../minima/run.mjs','../minima/sketches.mjs','../minima/pic-http.mjs','../minima-papers/run.mjs','../../cdk-rsx/ver1/tools/wire-client.mjs','../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
+  const names=['run.mjs','oracles.mjs','oracles.test.mjs','executions.mjs','executions.test.mjs','compare.mjs','README.md','../minima/measurement.mjs','../minima/run.mjs','../minima/sketches.mjs','../minima/pic-http.mjs','../minima-papers/run.mjs','../../tests/pocketic/wire-client.mjs','../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
   return Object.fromEntries(await Promise.all(names.map(async name=>{const path=resolve(HERE,name),bytes=await readFile(path);return [name,{path,bytes:bytes.length,sha256:sha(bytes)}]})));
 }
 function installed(info,artifact){assert.equal(info.status.module_hash.length,1);assert.equal(Buffer.from(info.status.module_hash[0]).toString('hex'),artifact.receipt.wasmSha256);}

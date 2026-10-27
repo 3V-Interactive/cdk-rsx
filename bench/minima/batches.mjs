@@ -5,7 +5,7 @@ import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {createWireActor} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {createWireActor} from '../../tests/pocketic/wire-client.mjs';
 import {createSession, inspectCanister, json, traceCall} from './measurement.mjs';
 import {executionRows, expected, loadArtifact, profileDetails, stats} from './run.mjs';
 
@@ -38,7 +38,7 @@ function check(reply, row, start) {
 
 async function sourceReceipt() {
   const files = ['batches.mjs', 'run.mjs', 'measurement.mjs', 'pic-http.mjs',
-    '../../cdk-rsx/ver1/tools/wire-client.mjs', '../../tests/pocketic/package-lock.json'];
+    '../../tests/pocketic/wire-client.mjs', '../../tests/pocketic/package-lock.json'];
   return Promise.all(files.map(async name => {
     const path = resolve(HERE, name), bytes = await readFile(path);
     return {path, bytes: bytes.length, sha256: sha(bytes)};
