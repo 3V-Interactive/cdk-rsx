@@ -9,6 +9,7 @@ pub mod cleanup;
 pub mod ic;
 pub mod idempotency;
 pub mod memory;
+pub mod reader;
 pub mod reducer;
 pub mod settings;
 pub mod wire;

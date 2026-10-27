@@ -23,8 +23,22 @@ optimized `cdk-rsx-crypto-hash` backend. These are fresh prototype contracts,
 with no previous-hash reader or replay-key conversion.
 
 This version supports local histories, bounded replay-index cleanup and adaptive
-certification. It has no archive fleet or asynchronous Reader API. Old archive
+certification. The independent `reader` owner provides bounded source/chain replay; it has no automatic archive fleet. Old archive
 policies, no-op reconciliation APIs and their former canisters are removed.
 Public chain descriptors truthfully report local ranges and no remote fleet.
 See [RRT](../../README.md), [source provenance](UPSTREAM.md) and the native/actual
 IC tests for the separately qualified lifecycle boundaries.
+
+The optional `reader::Reader` binds one persisted cursor to one source and chain.
+Create its `reader::memory` attachment only in consumers that replay history.
+`begin` returns an owned poll; the host executes `next_request` plans using its
+shared Reactor callback permits, passes every completion to `accept` or `fail`,
+then calls `apply` in a fresh Store write frame. No Store view crosses an await.
+The Reader checks chains, bounded archive redirects, duplicate identities and
+contiguous parent hashes before decoding the entire prefix. Its synchronous
+application callback acknowledges a leading prefix, including partial failure;
+the saved cursor and hash advance by exactly that acknowledgement. A newer poll
+supersedes older continuations before their callbacks can run. Hosts supply
+polling/backoff and physical-call drain on upgrade; this primitive does not
+create a private scheduler, timer or detached future. Native tests are separate
+from actual IC lifecycle qualification.
