@@ -214,8 +214,10 @@ lose committed state. Queries discard their buffers without flushing, and
 provider teardown releases cache backing before KEEP.
 
 Cache misses copy stable bytes into initialized transient heap workspace.
-Cold allocation validation can also load a protected descriptor segment; one
-disposable decoded descriptor caches the most recently accessed slab.
+Cold allocation validation can also load a protected descriptor segment. A bounded
+decoded slab cache reuses metadata and batches allocator changes until mutable
+eviction or finalization, before the stable flush. Immutable misses preserve
+pending changes; only clean entries survive commit.
 Pinned views keep their segment payload alive; all-pinned misses use scoped
 scratch rather than extending the resident-cache bound. Collections can decode
 directly from a provider loan when the requested span permits it.
