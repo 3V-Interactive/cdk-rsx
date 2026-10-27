@@ -206,7 +206,10 @@ fn fragmented_reuse_and_fresh_growth_form_one_zeroed_exclusive_contiguous_image(
     let mut next = Collection::new(&mut arena).unwrap();
     next.ensure_nodes(&mut arena, 16).unwrap(); // physical 7
     next.write_at(&mut arena, 0, &[89; 32]).unwrap();
-    assert_eq!(observed.borrow().grows, vec![7 * BLOCK_BYTES, 8 * BLOCK_BYTES]);
+    assert_eq!(
+        observed.borrow().grows,
+        vec![7 * BLOCK_BYTES, 8 * BLOCK_BYTES]
+    );
     drop(linear);
     let memory = arena.into_memory().unwrap();
     let arena = Arena::open(memory, root).unwrap();
@@ -276,14 +279,19 @@ fn unrepresentable_growth_and_exact_physical_cap_refusal_trap() {
         let mut linear = arena.hylix_memory();
         linear.grow_to(2 * BLOCK_BYTES).unwrap(); // includes reserved physical zero
         observed.borrow_mut().grows.clear();
-        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            linear.grow_to(requested)
-        }));
-        assert_eq!(failure.unwrap_err().downcast_ref::<Error>(), Some(&Error::Capacity));
+        let failure =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| linear.grow_to(requested)));
+        assert_eq!(
+            failure.unwrap_err().downcast_ref::<Error>(),
+            Some(&Error::Capacity)
+        );
         assert_eq!(linear.len(), 2 * BLOCK_BYTES);
         assert_eq!(root.allocated_blocks(), 2);
         assert_eq!(arena.with_memory(Memory::len), 3 * BLOCK_BYTES);
-        assert_eq!(observed.borrow().grows.len(), usize::from(requested != u64::MAX));
+        assert_eq!(
+            observed.borrow().grows.len(),
+            usize::from(requested != u64::MAX)
+        );
         // Dispose each faulted native image rather than continuing an aborted call.
     }
 }

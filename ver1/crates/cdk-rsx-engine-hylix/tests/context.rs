@@ -1,8 +1,82 @@
 use cdk_rsx_engine_hylix::{
-    Arena, Block, ContextLoan, Error, Result, context_id, reset_context_after_rollback, using,
-    using_read, with_storage, with_storage_read,
+    Arena, Block, ContextLoan, Error, Result, Storage, context_id, reset_context_after_rollback,
+    using, using_read, with_storage, with_storage_read,
 };
 use cdk_rsx_platform::memory::VecMemory;
+
+struct RejectingFrame {
+    reject_begin: bool,
+    finished: usize,
+    discarded: std::cell::Cell<usize>,
+}
+impl Storage for RejectingFrame {
+    fn frame_begin(&self, _: bool) -> Result<()> {
+        if self.reject_begin {
+            Err(Error::InvalidInput("injected entry rejection"))
+        } else {
+            Ok(())
+        }
+    }
+    fn frame_finish(&mut self) -> Result<()> {
+        self.finished += 1;
+        Err(Error::InvalidInput("injected finalization failure"))
+    }
+    fn frame_discard(&self) {
+        self.discarded.set(self.discarded.get() + 1);
+    }
+    fn allocate(&mut self, _: u64) -> Result<Block> {
+        Err(Error::Bounds)
+    }
+    fn deallocate(&mut self, _: Block) -> Result<()> {
+        Err(Error::Bounds)
+    }
+    fn resize(&mut self, _: Block, _: u64) -> Result<Block> {
+        Err(Error::Bounds)
+    }
+    fn len(&self, _: Block) -> Result<u64> {
+        Err(Error::Bounds)
+    }
+    fn read(&self, _: Block, _: u64, _: &mut [u8]) -> Result<()> {
+        Err(Error::Bounds)
+    }
+    fn write(&mut self, _: Block, _: u64, _: &[u8]) -> Result<()> {
+        Err(Error::Bounds)
+    }
+}
+
+#[test]
+fn entry_rejection_returns_but_failed_publication_never_returns_to_the_caller() {
+    let mut storage = RejectingFrame {
+        reject_begin: true,
+        finished: 0,
+        discarded: std::cell::Cell::new(0),
+    };
+    let mut entered = false;
+    let result = using(&mut storage, || {
+        entered = true;
+        Ok(17)
+    });
+    assert_eq!(result, Err(Error::InvalidInput("injected entry rejection")));
+    assert!(!entered);
+    assert_eq!(storage.finished, 0);
+    assert_eq!(storage.discarded.get(), 0);
+
+    storage.reject_begin = false;
+    let mut returned = false;
+    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _result = using(&mut storage, || {
+            entered = true;
+            Ok(17)
+        });
+        returned = true;
+    }));
+    assert!(failure.is_err());
+    assert!(entered);
+    assert!(!returned);
+    assert_eq!(storage.finished, 1);
+    assert_eq!(storage.discarded.get(), 1);
+    assert!(context_id().is_err());
+}
 
 #[test]
 fn scoped_context_enforces_read_only_and_short_nonreentrant_loans() {
