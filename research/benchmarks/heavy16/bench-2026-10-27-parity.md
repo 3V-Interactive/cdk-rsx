@@ -2,7 +2,7 @@
 
 The selected Nyxus RRT adds recovery and history capabilities with **0.3832%
 fewer complete Heavy16 instructions**, unchanged simulated latency and unchanged
-grown Wasm/stable capacity. Hylix RRts uses **0.7776% fewer instructions** and
+grown Wasm/stable capacity. Hylix RRts uses **0.7775% fewer instructions** and
 improves root p95, with a one-round completion tradeoff. This report qualifies
 these frozen artifacts; the [current guide](../../../docs/rrt.md) describes APIs.
 
