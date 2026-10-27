@@ -11,6 +11,7 @@ pub mod driver;
 mod engine;
 pub mod inspector;
 pub mod memory;
+pub mod migration;
 mod ready;
 pub mod runtime;
 mod state;
