@@ -27,6 +27,11 @@ algorithms and their semantic recipes remain with Collections. Native module
 cells retain their actual private RefCell/children carriers, exposed solely as
 PhysicalModule/PhysicalDirectory roots for compiler-derived certificates.
 
+The persisted directory links vacant slots through their unused pointer words.
+Creation pops the head or appends, checking global generation exhaustion before
+mutation; retirement pushes a slot back without scanning live modules. Slot
+storage retains its peak capacity, and fresh generations reject earlier bindings.
+
 Wasm initialize/reopen retains the selected admitted directory-pointer cache,
 slot namespaces/generations, binding epochs and scoped loans. Reopening requires
 the complete closed ABI/source catalog before typed-pointer interpretation.
@@ -55,6 +60,9 @@ transient teardown; never format on an unknown saved contract. The directory,
 native cell descriptors and child-attachment metadata remain retained in this
 shared engine composition. Domain scalar and collection data may be stable,
 but this does not support an upgrade that discards the retained heap.
+Provider finalization after the callback traps on failure; ordinary returned
+business errors still finalize writes. See the
+[Hylix provider contract](../cdk-rsx-engine-hylix/README.md).
 
 Stable ownership transfers are explicit. A newly constructed carrier supplies
 one owner; insertion or Record construction consumes that owner. Snapshot Drop

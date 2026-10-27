@@ -44,10 +44,15 @@ control placement.
    Namespace, generation, binding epoch and borrow checks protect live access.
    A pure read scope uses the private read carrier without changing module
    RefCell bookkeeping; it still validates identity and loans.
+   Module creation pops a persisted vacant-slot head or appends; retirement
+   returns slots to that list. Creation does not scan unrelated live modules.
 
 5. The owner's collection runs within that guard. Nyxus directly accesses retained
-   native values. Hylix accesses its coherent byte provider and decodes stable
-   values. Minima borrows its provider and an initialized
+   native values. Hylix validates protected slab metadata before its allocation
+   header and payload. Its last-descriptor cache can avoid a repeated metadata
+   load; a cold descriptor can require another segment read. It then decodes
+   stable values from coherent provider bytes. Minima borrows its provider and an
+   initialized
    [NodeBuffer](../ver1/crates/cdk-rsx-engine-minima/src/workspace.rs), then reads
    the operation's exact stable spans. Request grouping, sorting, scratch and
    result allocation are caller or collection work, not free endpoint overhead.
@@ -56,9 +61,11 @@ control placement.
 6. The handler produces its result and releases memory guards, service views and
    the actor frame. [Frame finalization](../ver1/crates/cdk-rsx-store/src/scope.rs)
    checks loans, retires pending detached ownership and publishes write-frame
-   changes. Hylix publishes dirty records before flushing coherent dirty bytes;
-   queries discard without flushing. Returning an error does not undo mutations;
-   expected business rejections must precede writes.
+   changes. Hylix publishes dirty records before flushing coherent dirty bytes.
+   Its [provider finalization](../ver1/crates/cdk-rsx-engine-hylix/src/context.rs)
+   traps on failure after the callback; pre-entry provider rejection may return
+   an error. Queries discard without flushing. Returning a business error does
+   not undo mutations; expected rejections must precede writes.
 
 7. [Reply handling](../ver1/crates/cdk-rsx/src/wasm.rs) encodes the declared return
    value under the response budget before appending bytes and replying. Result

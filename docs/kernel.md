@@ -116,10 +116,13 @@ module alive. Module references carry namespace, slot, generation, an admitted
 pointer and a binding epoch. Slot reuse rejects stale identities; conversion
 changes the epoch so an earlier typed binding cannot interpret its successor.
 
-Directory size follows module count, not collection-entry count. Native values
+The directory persists a vacant-slot head; retired slots link through their
+unused pointer word. Creation pops one vacancy or appends, without scanning live
+modules, and checks global generation exhaustion before changing the directory.
+The directory keeps its high-water capacity. Native collection values
 have no individual Store objects or per-entry ownership records. Reclamation
-visits the owned subtree or values being removed rather than sweeping all
-application state at startup or on ordinary calls.
+visits the owned subtree or values being removed rather than sweeping unrelated
+application state.
 
 ## Scoped services
 
@@ -189,11 +192,21 @@ Offset/generation identities distinguish live allocations from reused storage.
 The arena owns allocation, reuse and bounded byte access; collections own their
 layouts, read spans and decoded working rows.
 
+Protected slab descriptors validate allocation identities before payload headers.
+Empty slabs become reusable extents across size classes; adjacent free extents
+can coalesce within the boundaries left by protected descriptor segments. A
+request still needs one suitable contiguous extent. Block generations are opaque
+identities, without global numeric ordering. The
+[engine contract](../ver1/crates/cdk-rsx-engine-hylix/README.md) defines the
+allocator format and reuse rules.
+
 One actor frame decodes each accessed module record once. Later guards borrow
 that frame's current value under the existing module loan. Successful write-frame
 finalization retires pending owners, publishes remaining dirty module records,
 then flushes the arena's dirty byte spans. Collection row edit guards publish
-their own rows into coherent arena buffers when they end.
+their own rows into coherent arena buffers when they end. A provider finalization
+failure after the callback traps, so retained and stable changes rely on the
+same IC rollback boundary.
 
 Decoded module workspaces do not survive the frame. The bounded segment cache
 may retain clean bytes after committed write frames. Losing that cache cannot
@@ -201,6 +214,8 @@ lose committed state. Queries discard their buffers without flushing, and
 provider teardown releases cache backing before KEEP.
 
 Cache misses copy stable bytes into initialized transient heap workspace.
+Cold allocation validation can also load a protected descriptor segment; one
+disposable decoded descriptor caches the most recently accessed slab.
 Pinned views keep their segment payload alive; all-pinned misses use scoped
 scratch rather than extending the resident-cache bound. Collections can decode
 directly from a provider loan when the requested span permits it.
@@ -235,9 +250,10 @@ and its admitted block base. That lifetime proves live owner/page ownership;
 provider access still checks exact Root and byte bounds. Separate raw `BlockRef`
 access retains domain and live owner-generation checks because a raw block can
 outlive its collection. Wrappers forward both typed paths. Drop checks physical
-generations and reclaims whole blocks through retained authority.
-Transient providers must end before KEEP and
-reopen from the admitted Root afterward. The
+generations and reclaims whole blocks through retained authority. Collection and
+virtual Hylix growth share bulk page acquisition, reserving metadata and growing
+only the fresh physical extent needed after reuse. Transient providers must end
+before KEEP and reopen from the admitted Root afterward. The
 [foundation setup](../ver1/crates/cdk-rsx-engine-minima/README.md) describes this
 binding. Native provider reopening does not establish actual canister KEEP or
 rollback; verify those lifecycle boundaries separately.

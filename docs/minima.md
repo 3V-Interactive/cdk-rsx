@@ -184,18 +184,22 @@ its owned blocks, then retires its owner. Storage wrappers forward both typed
 access paths and their instrumentation without converting capabilities.
 
 Growth can borrow the live collection through `CollectionAllocation`, avoiding
-an extra retained Root reference per acquired block. `grow_collection` reserves
-the exact requested directory capacity and fresh physical extent together;
-reused blocks still receive a new generation and are cleared before admission.
-Storage wrappers forward these methods to retain the optimized path, or use
-their defaults to preserve individual allocation/fault hooks. This does not
-reserve spare payload blocks or change byte-access authority.
+an extra retained Root reference per acquired block. `grow_collection` and the
+virtual Hylix image use the same bulk acquisition path. It preflights the consumed
+free-list prefix, reuse generations and exact fresh extent, reserves retained
+directory/slot capacity, then grows physical memory once if fresh blocks are
+needed. Reused blocks receive a new generation and are cleared before admission.
+No spare payload blocks are acquired. Storage wrappers forward collection growth
+to retain bulk acquisition, or use its default to preserve individual allocation
+and fault hooks. Byte-access authority is unchanged.
 
 Construct one `Arena` around the sole physical stable provider. If Hylix is
 also needed, pass `arena.hylix_memory()` to its existing arena: this virtual
 contiguous image maps to disjoint blocks under the same authority. Never
 independently acquire a second stable domain. Provider/image leases exclude
-duplicate bindings, and the normal Hylix/Nyxus implementations are unchanged.
+duplicate bindings. Image growth acquires only missing whole blocks; an already
+satisfied request returns without borrowing the physical provider. Existing
+virtual-page mappings remain fixed across growth and reopening.
 
 Retained admission includes each selected carrier's required interpretation
 proof: its production implementation, relevant helpers, base engine and logical

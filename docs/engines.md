@@ -47,9 +47,15 @@ Hylix therefore uses the checked KEEP lifecycle. Discarding preserved heap is
 not supported or required by this design. Both engines share one Store tree
 and actor frame, rather than opening separate roots.
 
+The arena validates allocations through protected slab descriptors. Partially
+occupied slabs serve their size class; empty extents can split and coalesce for
+reuse across classes, subject to live allocations and protected metadata
+boundaries. See the [allocator contract](../ver1/crates/cdk-rsx-engine-hylix/README.md).
+
 An actor frame decodes each accessed module record once and reuses its current
 value. Successful finalization publishes dirty records before the arena flushes
 dirty byte spans. Collection row edits publish into the same coherent bytes.
+Provider finalization failure after the callback traps for IC rollback.
 Only bounded clean cache segments may survive committed frames; queries discard
 without flushing and provider teardown releases cache backing before KEEP.
 
@@ -60,9 +66,11 @@ values, and frame/allocation loans prevent delayed publication or live-guard
 retirement. See [conventions](convention.md) and [upgrades](upgrades.md).
 
 Stable access copies bytes into transient workspace and can incur stable and
-heap tracking costs. A cache hit can avoid provider work; a miss still pays for
-copying and buffering. Cache geometry does not itself establish IC charge
-geometry. See [runtime memory](runtime-memory.md) and [profiling](profiling.md).
+heap tracking costs. A cold descriptor can require a metadata-segment read in
+addition to payload access; the last decoded descriptor is cached transiently.
+A cache hit can avoid provider work; a miss still pays for copying and buffering.
+Cache geometry does not itself establish IC charge geometry. See
+[runtime memory](runtime-memory.md) and [profiling](profiling.md).
 
 ## Selection and measurement
 
@@ -87,7 +95,7 @@ ordinary Store root, with explicit interpretation dependencies and KEEP teardown
 
 When Minima and Hylix coexist, Minima owns the sole physical stable capability.
 Its Hylix adapter maps a virtual contiguous byte image onto separate blocks from
-the same authority. Existing Hylix/Nyxus engine paths remain unchanged; two
+the same authority, acquiring missing blocks in one bulk growth operation. Two
 independent stable allocators must never claim the same physical domain.
 The [foundation setup](../ver1/crates/cdk-rsx-engine-minima/README.md#hylix-composition-and-keep)
 shows this provider composition. Keep native provider tests separate from actual
