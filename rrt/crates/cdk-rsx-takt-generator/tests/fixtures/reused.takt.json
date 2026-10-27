@@ -1,0 +1,42 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "fixture.reused_handler",
+    "Version": 1
+  },
+  "Modules": {
+    "M": "./memory/v1",
+    "R": "./Rules",
+    "O": "./Operations"
+  },
+  "Types": {
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Memory": "M.Memory",
+    "Operations": "O.Operations"
+  },
+  "Progress": ["Request", "Result"],
+  "StartAt": "First",
+  "States": {
+    "First": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Result",
+      "Handler": "ops.run",
+      "Capabilities": ["State"],
+      "Next": "Second"
+    },
+    "Second": {
+      "Type": "Local",
+      "Input": "Result",
+      "Output": "Request",
+      "Handler": "ops.run",
+      "Capabilities": ["State"],
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed",
+      "Input": "Request"
+    }
+  }
+}
