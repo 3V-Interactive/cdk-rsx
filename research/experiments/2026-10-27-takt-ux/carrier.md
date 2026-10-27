@@ -108,3 +108,29 @@ owns builds and targets. Run `cargo test -p cdk-rsx-takt-derive` from RRT with t
 pinned compiler; initial trybuild stderr normalization belongs to that owner.
 Runtime reexports and the generated graph paths also need the integration's
 RRT/RRts compile and behavior checks. Locks are updated only by that owner.
+
+## Additional authoring regressions
+
+The derive's `private_owner.rs` pass fixture gives the carrier and its payload
+the same `pub(in crate::owner)` visibility, then selects the associated payload
+from the owning module. This checks that metadata generation does not require
+owners to make their records public.
+
+The generator's handwritten `reused-domain.rs` and graph `reused.takt.json`
+exercise one `ops.run` handler used by two local nodes. The first maps
+`Request -> Result`, the second maps `Result -> Request`, and a final node
+accepts `Request`. The implementation has the first use's concrete signature:
+`run(&self, &Context, &u64) -> Known<ResultType, u32>`.
+
+`reused_carrier.rs` sets the independently owned `ResultType` to `u64` and
+checks both generated calls and the successful terminal carrier. Distinct stage
+names therefore have equal Rust payload types. `reused_carrier_mismatch.rs`
+sets only `ResultType` to `u32`; both graph edges still connect matching tags,
+but the second actual typed call must reject its argument and result. This
+guards against either rejecting equal projection types by their printed names
+or accepting unequal reused handler payloads without a compiler check.
+
+These additions contain source inputs and UI fixtures only. The integration
+owner generates `reused.rs` and its source map through the normal CLI, registers
+the compiler cases and records actual outcomes. This lane did not handwrite
+generated Rust or run Cargo.
