@@ -1,0 +1,34 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {"Id": "fixture.module_dispatch_plan", "Version": 1},
+  "Modules": {
+    "M": "./memory/v1",
+    "R": "./Rules",
+    "O": "./Operations",
+    "I": "./interface"
+  },
+  "Types": {
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Memory": "M.Memory",
+    "Operations": "O.Operations"
+  },
+  "Progress": ["Request", "Result"],
+  "StartAt": "Apply",
+  "States": {
+    "Apply": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Result",
+      "Capabilities": ["Dispatch"],
+      "Dispatch": {
+        "ActionType": "I.Action",
+        "Plan": "R.plan",
+        "Submit": "R.submit",
+        "Error": "R.dispatch_error"
+      },
+      "Next": "Done"
+    },
+    "Done": {"Type": "Succeed", "Input": "Result"}
+  }
+}

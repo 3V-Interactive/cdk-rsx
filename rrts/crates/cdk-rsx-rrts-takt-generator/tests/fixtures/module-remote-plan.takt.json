@@ -1,0 +1,36 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {"Id": "fixture.module_remote_plan", "Version": 1},
+  "Modules": {
+    "M": "./memory/v1",
+    "R": "./Rules",
+    "O": "./Operations",
+    "I": "./interface"
+  },
+  "Types": {
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Memory": "M.Memory",
+    "Operations": "O.Operations"
+  },
+  "Progress": ["Request", "Result"],
+  "StartAt": "Send",
+  "States": {
+    "Send": {
+      "Type": "Remote",
+      "Input": "Request",
+      "Output": "Result",
+      "Contract": "R.contract",
+      "Call": {
+        "Interface": "I.Service",
+        "Method": "read",
+        "RequestType": "I.Arguments",
+        "ReplyType": "I.Response",
+        "Request": "R.request",
+        "Reply": "R.reply"
+      },
+      "Next": "Done"
+    },
+    "Done": {"Type": "Succeed", "Input": "Result"}
+  }
+}
