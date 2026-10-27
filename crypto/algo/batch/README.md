@@ -44,6 +44,15 @@ validation, coefficient entropy or secret-key arithmetic is removed. The
 benchmark's packed Wire route borrows descriptors from fixed 192-byte records;
 that transport choice is separate from this allocation-free library API.
 
+The [fourth round](../../research/benchmarks/2026-10-27-schnorr-radix-r4.md)
+stores fitting bounded schedules as centered byte digits in the existing
+encoding scratch and updates ordinary finite XYZZ chain lanes in place.
+Coefficient accumulation defers carries where its exact integer bounds permit.
+Four fixed-message challenges share the SHA-256 SIMD compressor; ragged groups
+and tails retain their scalar path. `checkpoints::prove_grouped` produces the
+complete proof while retaining its freshly generated columns within the call.
+Public `extend` and `verify` still check externally supplied encodings.
+
 This `no_std`, allocation-free crate provides exact independent BIP340
 verification, weighted aggregate verification and an experimental explicit-R
 ECDSA* control. The aggregate coefficient/API security policy remains under review. Native vector correctness

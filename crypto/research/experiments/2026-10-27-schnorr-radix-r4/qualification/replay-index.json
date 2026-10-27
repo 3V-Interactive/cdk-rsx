@@ -1,0 +1,64 @@
+[
+  {
+    "artifactFiles": "artifacts/139fc30876d0555ec24f728ef0725d30729b7d211f59afa06bb411845e1ce8d4",
+    "name": "control",
+    "path": "replays/control",
+    "retainedRows": [
+      "distinct",
+      "ten-shared",
+      "ten-groups"
+    ],
+    "scope": "Requests referenced from committed R3; exact current replies/native captures retained for listed rows.",
+    "source": "/dev/shm/newstack-schnorr-radix-r4-20261027/replay-control",
+    "wasmSha256": "3cae0da013c4d6638b16731ab1583a390a6709f02a18a7e98be93a8862918103"
+  },
+  {
+    "artifactFiles": "artifacts/7a813dd9b4f5f129ef13198e5c911500d532a11c4579e3925930effb48342d03",
+    "name": "coefficient",
+    "path": "replays/coefficient",
+    "retainedRows": [
+      "distinct",
+      "ten-shared",
+      "ten-groups"
+    ],
+    "scope": "Requests referenced from committed R3; exact current replies/native captures retained for listed rows.",
+    "source": "/dev/shm/newstack-schnorr-radix-r4-20261027/replay-coefficient",
+    "wasmSha256": "14a37605996dc2499839b5fcb8cfae9be59e758c91bde7dca0dcf75f52c8f9d5"
+  },
+  {
+    "artifactFiles": "artifacts/6c84d558264ad4cb0efd25a0448042edca221e27f79cc7bca210b93e7515cfca",
+    "name": "rejected-combined",
+    "path": "replays/rejected-combined",
+    "retainedRows": [
+      "distinct",
+      "ten-shared",
+      "ten-groups"
+    ],
+    "scope": "Requests referenced from committed R3; exact current replies/native captures retained for listed rows.",
+    "source": "/dev/shm/newstack-schnorr-radix-r4-20261027/replay-combined",
+    "wasmSha256": "83d7964a8334cddee62ae5419f89e4e300c0233987f352b7ac7ac897cd533dc3"
+  },
+  {
+    "artifactFiles": "artifacts/d2deb46540172fffe2901f4d7ccebe5ca5487f0de5e752624f269860ed65bb8c",
+    "name": "selected",
+    "path": "replays/selected",
+    "retainedRows": [
+      "distinct",
+      "ten-shared",
+      "ten-groups",
+      "ten-shared-scattered",
+      "seed1-distinct",
+      "seed1-ten-shared",
+      "seed1-ten-groups",
+      "seed2-distinct",
+      "seed2-ten-shared",
+      "seed2-ten-groups",
+      "seed3-distinct",
+      "seed3-ten-shared",
+      "seed3-ten-groups"
+    ],
+    "scope": "Requests referenced from committed R3; exact current replies/native captures retained for listed rows.",
+    "source": "/dev/shm/newstack-schnorr-radix-r4-20261027/replay-selected",
+    "wasmSha256": "a89924270e454e0ce252ef5a7361610b3f9d444ac4d859b647cffc937128b698"
+  }
+]

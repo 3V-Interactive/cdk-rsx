@@ -1,0 +1,8 @@
+{
+  "scope": "Python integer/curve/source fixtures; no Rust execution",
+  "result": "PASS",
+  "coefficient_cases": 5000,
+  "byte_carry_cases": 300,
+  "fixed_coefficient_vectors": 10,
+  "independent_curve_vectors": 6
+}

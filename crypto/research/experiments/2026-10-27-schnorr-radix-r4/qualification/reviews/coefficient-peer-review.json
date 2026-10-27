@@ -1,0 +1,284 @@
+{
+  "reviewer": "radix_r4_msm; independent of coefficient author",
+  "review_scope": "read-only source review and independent Python integer/hash experiments; no build, Rust test, Wasm, IC or protocol-security claim",
+  "authored_commit": "6e6151b52507a9b339a4894cc3d51184a71dc618",
+  "applied_commit": "b570d078d841cae0443e2b326fb338af13efeb04",
+  "base_commit": "bcac71eaf0a8e82dffa3b1db8c4c2882e9fa02a8",
+  "authored_applied_files_identical": true,
+  "source_hashes": {
+    "crypto/algo/batch/src/radix_certificate.rs": {
+      "git_blob": "98618e764c8cfb9acf3f2d5cce2518e1de51011f",
+      "sha256": "de76acd19853206eb96174fdf4146bb5cae96807e4e0f8f0950cd6d732fe8b8c"
+    },
+    "crypto/algo/batch/src/radix_certificate/coefficient_tests.rs": {
+      "git_blob": "7473eb9af51d1adec203fc4cd0953e666674b1f5",
+      "sha256": "28eb2b9d4d4848366ea30fc201ae680e132fd0544901ed0bbed63fa4f6a97506"
+    },
+    "crypto/algo/batch/src/lib.rs": {
+      "git_blob": "eb0fc86dc43e2aac5a38e5708e948d7c8ad8cfce",
+      "sha256": "3cdffaed3459e278cac85d988a316c7967f655895fa43081ec53a32f1bdad994"
+    },
+    "crypto/algo/secp256k1/vendor/k256/src/lib.rs": {
+      "git_blob": "7894ec216cc4f5bd9f6d1427b61597b12684ef92",
+      "sha256": "6f4113b3991c2fe04e2802a3f45ff600963d84c70d7b50d7a5af02bca5a3e396"
+    }
+  },
+  "verdict": "PASS: no correctness bug found in the reviewed change",
+  "findings": [],
+  "proof_checks": {
+    "D_bound": "D_max=(m-1)*(2^b-1)+(2^top-1), m=ceil(256/b), top=256-b*(m-1). D<=D_max<2^32 exactly for supported b8..b28.",
+    "lazy_carry": "For D>=1, product_i<=D*(2^32-1) and carry_i<=D-1 imply product_i+carry_i<=D*2^32-1<2^64. D=0 gives products=carry=0 separately. Final carry<2^32.",
+    "challenge_limbs": "Params admits only t128/t160. challenges() fills only 4/5 little-endian u32 limbs respectively; the fifth limb is zero at t128. Lazy dispatch exactly matches this invariant.",
+    "fallback": "b29..b32 call the previous 5-limb per-column carry kernel, moved without arithmetic changes; carry propagation through sum[5..8], overflow check, coefficient bound check and checked Scalar::from_repr remain intact.",
+    "integer_bound": "Coefficient c=sum d_j*r_j < m*2^(t+b) <=2^(t+b+ceil(log2(m))) <=2^195<n. No modular reduction/truncation replaces the exact relation.",
+    "transcript_validation": "Diff changes coefficient accumulation and adds tests only. Signature validation, challenge generation, relation terms, reconstruction, transcript domains and proof encoding are untouched."
+  },
+  "experiments": {
+    "coefficient_cases": 20260,
+    "lazy_kernel_cases": 17016,
+    "wide_kernel_cases": 20260,
+    "authored_oracle_cases": 1000,
+    "independently_reproduced_vectors": [
+      {
+        "b": 16,
+        "t": 128,
+        "coefficient_hex": "00000000000000000000000000073455f7501b3d1e4a7f6958db8bbf43e5d656"
+      },
+      {
+        "b": 16,
+        "t": 160,
+        "coefficient_hex": "000000000000000000073455f7501b3d1e4a7f6958db8bbf43ec5ddd4d4f3532"
+      },
+      {
+        "b": 20,
+        "t": 128,
+        "coefficient_hex": "00000000000000000000000000535c57df6450bf9fd7348c1f957750d9b73419"
+      },
+      {
+        "b": 20,
+        "t": 160,
+        "coefficient_hex": "000000000000000000535c57df6450bf9fd7348c1f957750da04fa8ff0ec64af"
+      },
+      {
+        "b": 28,
+        "t": 128,
+        "coefficient_hex": "0000000000000000000000003d5acff0eedda13eae915da3a4cce9afb06fc968"
+      },
+      {
+        "b": 28,
+        "t": 160,
+        "coefficient_hex": "00000000000000003d5acff0eedda13eae915da3a4cce9afd88fe7cd75c850ef"
+      },
+      {
+        "b": 29,
+        "t": 128,
+        "coefficient_hex": "0000000000000000000000007df109f1cf5f41e809b90149d7845e749cbe9c3a"
+      },
+      {
+        "b": 29,
+        "t": 160,
+        "coefficient_hex": "00000000000000007df109f1cf5f41e809b90149d7845e74f2672fb9b5974fbd"
+      },
+      {
+        "b": 32,
+        "t": 128,
+        "coefficient_hex": "00000000000000000000000416c7428809cf33ee204fdeb202321e335e14f896"
+      },
+      {
+        "b": 32,
+        "t": 160,
+        "coefficient_hex": "000000000000000416c7428809cf33ee204fdeb202321e361cc5a575f73b542b"
+      }
+    ],
+    "D_bounds": [
+      {
+        "b": 8,
+        "columns": 32,
+        "top_bits": 8,
+        "D_max": 8160,
+        "lazy_safe": true
+      },
+      {
+        "b": 9,
+        "columns": 29,
+        "top_bits": 4,
+        "D_max": 14323,
+        "lazy_safe": true
+      },
+      {
+        "b": 10,
+        "columns": 26,
+        "top_bits": 6,
+        "D_max": 25638,
+        "lazy_safe": true
+      },
+      {
+        "b": 11,
+        "columns": 24,
+        "top_bits": 3,
+        "D_max": 47088,
+        "lazy_safe": true
+      },
+      {
+        "b": 12,
+        "columns": 22,
+        "top_bits": 4,
+        "D_max": 86010,
+        "lazy_safe": true
+      },
+      {
+        "b": 13,
+        "columns": 20,
+        "top_bits": 9,
+        "D_max": 156140,
+        "lazy_safe": true
+      },
+      {
+        "b": 14,
+        "columns": 19,
+        "top_bits": 4,
+        "D_max": 294909,
+        "lazy_safe": true
+      },
+      {
+        "b": 15,
+        "columns": 18,
+        "top_bits": 1,
+        "D_max": 557040,
+        "lazy_safe": true
+      },
+      {
+        "b": 16,
+        "columns": 16,
+        "top_bits": 16,
+        "D_max": 1048560,
+        "lazy_safe": true
+      },
+      {
+        "b": 17,
+        "columns": 16,
+        "top_bits": 1,
+        "D_max": 1966066,
+        "lazy_safe": true
+      },
+      {
+        "b": 18,
+        "columns": 15,
+        "top_bits": 4,
+        "D_max": 3670017,
+        "lazy_safe": true
+      },
+      {
+        "b": 19,
+        "columns": 14,
+        "top_bits": 9,
+        "D_max": 6816242,
+        "lazy_safe": true
+      },
+      {
+        "b": 20,
+        "columns": 13,
+        "top_bits": 16,
+        "D_max": 12648435,
+        "lazy_safe": true
+      },
+      {
+        "b": 21,
+        "columns": 13,
+        "top_bits": 4,
+        "D_max": 25165827,
+        "lazy_safe": true
+      },
+      {
+        "b": 22,
+        "columns": 12,
+        "top_bits": 14,
+        "D_max": 46153716,
+        "lazy_safe": true
+      },
+      {
+        "b": 23,
+        "columns": 12,
+        "top_bits": 3,
+        "D_max": 92274684,
+        "lazy_safe": true
+      },
+      {
+        "b": 24,
+        "columns": 11,
+        "top_bits": 16,
+        "D_max": 167837685,
+        "lazy_safe": true
+      },
+      {
+        "b": 25,
+        "columns": 11,
+        "top_bits": 6,
+        "D_max": 335544373,
+        "lazy_safe": true
+      },
+      {
+        "b": 26,
+        "columns": 10,
+        "top_bits": 22,
+        "D_max": 608174070,
+        "lazy_safe": true
+      },
+      {
+        "b": 27,
+        "columns": 10,
+        "top_bits": 13,
+        "D_max": 1207967734,
+        "lazy_safe": true
+      },
+      {
+        "b": 28,
+        "columns": 10,
+        "top_bits": 4,
+        "D_max": 2415919110,
+        "lazy_safe": true
+      },
+      {
+        "b": 29,
+        "columns": 9,
+        "top_bits": 24,
+        "D_max": 4311744503,
+        "lazy_safe": false
+      },
+      {
+        "b": 30,
+        "columns": 9,
+        "top_bits": 16,
+        "D_max": 8590000119,
+        "lazy_safe": false
+      },
+      {
+        "b": 31,
+        "columns": 9,
+        "top_bits": 8,
+        "D_max": 17179869431,
+        "lazy_safe": false
+      },
+      {
+        "b": 32,
+        "columns": 8,
+        "top_bits": 32,
+        "D_max": 34359738360,
+        "lazy_safe": false
+      }
+    ],
+    "maximum_lazy_product": 10376293564815507450,
+    "maximum_lazy_product_plus_carry": 10376293567231426559,
+    "maximum_wide_product_plus_sum_carry": 18446744073709551615,
+    "u64_max": 18446744073709551615
+  },
+  "test_review": {
+    "all_supported_params": "New native test covers each b8..b32 and t128/t160, including canonical n-1/n-3, zero, one, deterministic challenges and maximal challenges. It compares byte-shift/add, moved-wide and lazy kernels where applicable. Ten fixed hashlib/bigint vectors span b16,20,28,29,32 and both challenge widths.",
+    "oracle_independence": "Authored byte-wise binary shift/add oracle does not use the digit extractor, u32 product diagonals or scalar modular arithmetic; independently reproduced against Python big integers.",
+    "native_execution": "Not run by this reviewer; reserved for root build owner."
+  },
+  "nonblocking_notes": [
+    "The carry comment product<=D*(2^32-1), carry<=D-1 requires the trivial D=0 case separately; implementation returns zero correctly.",
+    "Private accumulate_lazy assumes callers preserve t/LIMBS consistency and b<=28. Current only production dispatcher enforces both and Params fields are private."
+  ]
+}

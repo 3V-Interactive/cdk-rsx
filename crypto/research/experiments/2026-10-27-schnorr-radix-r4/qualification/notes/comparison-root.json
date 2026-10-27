@@ -1,0 +1,152 @@
+{
+  "status": "PASS",
+  "primary": [
+    {
+      "population": "distinct",
+      "base": {
+        "update": {
+          "before": 41551824,
+          "after": 39916161,
+          "improvementPercent": 3.9364409129187705,
+          "pages": "1200000"
+        },
+        "query": {
+          "before": 162574397,
+          "after": 161282455,
+          "improvementPercent": 0.7946774054465644,
+          "pages": "1280000"
+        }
+      },
+      "checkpoints": {
+        "update": {
+          "before": 41122086,
+          "after": 39643555,
+          "improvementPercent": 3.59546692256808,
+          "pages": "1360000"
+        },
+        "query": {
+          "before": 166061062,
+          "after": 164395069,
+          "improvementPercent": 1.0032412053344597,
+          "pages": "1280000"
+        }
+      }
+    },
+    {
+      "population": "ten-shared",
+      "base": {
+        "update": {
+          "before": 41330898,
+          "after": 39942055,
+          "improvementPercent": 3.360302019085093,
+          "pages": "1200000"
+        },
+        "query": {
+          "before": 161502399,
+          "after": 160216661,
+          "improvementPercent": 0.7961107748003182,
+          "pages": "1280000"
+        }
+      },
+      "checkpoints": {
+        "update": {
+          "before": 40901160,
+          "after": 39509449,
+          "improvementPercent": 3.402619876795665,
+          "pages": "1200000"
+        },
+        "query": {
+          "before": 164989064,
+          "after": 163329275,
+          "improvementPercent": 1.0059994036938136,
+          "pages": "1280000"
+        }
+      }
+    },
+    {
+      "population": "ten-groups",
+      "base": {
+        "update": {
+          "before": 32233345,
+          "after": 31011457,
+          "improvementPercent": 3.7907576765613404,
+          "pages": "1200000"
+        },
+        "query": {
+          "before": 137985182,
+          "after": 137133450,
+          "improvementPercent": 0.6172633812230655,
+          "pages": "1280000"
+        }
+      },
+      "checkpoints": {
+        "update": {
+          "before": 31803607,
+          "after": 30578851,
+          "improvementPercent": 3.850997152618574,
+          "pages": "1200000"
+        },
+        "query": {
+          "before": 141471847,
+          "after": 140246064,
+          "improvementPercent": 0.8664501284131765,
+          "pages": "1280000"
+        }
+      }
+    },
+    {
+      "population": "ten-shared-scattered",
+      "base": {
+        "update": {
+          "before": 41154488,
+          "after": 39766620,
+          "improvementPercent": 3.3723369368609313,
+          "pages": "1200000"
+        },
+        "query": {
+          "before": 161984422,
+          "after": 160684861,
+          "improvementPercent": 0.8022752953367296,
+          "pages": "1280000"
+        }
+      },
+      "checkpoints": {
+        "update": {
+          "before": 40724750,
+          "after": 39334014,
+          "improvementPercent": 3.414965101074896,
+          "pages": "1200000"
+        },
+        "query": {
+          "before": 165471087,
+          "after": 163797475,
+          "improvementPercent": 1.0114226178981944,
+          "pages": "1280000"
+        }
+      }
+    }
+  ],
+  "seeds": [
+    {
+      "population": "distinct",
+      "samples": 3,
+      "before": 41014990,
+      "after": 39538066,
+      "improvementPercent": 3.6009371207941343
+    },
+    {
+      "population": "ten-shared",
+      "samples": 3,
+      "before": 40597052,
+      "after": 39210120.333333336,
+      "improvementPercent": 3.4163359119442127
+    },
+    {
+      "population": "ten-groups",
+      "samples": 3,
+      "before": 31800617.666666668,
+      "after": 30576635,
+      "improvementPercent": 3.8489273368725874
+    }
+  ]
+}

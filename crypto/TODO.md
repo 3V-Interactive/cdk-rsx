@@ -224,6 +224,16 @@ validation and implicit-rejection behavior.
       updates, rejected candidates and function-level IC profiles in the
       [third-round report](research/benchmarks/2026-10-27-schnorr-radix-r3.md).
 
+## Radix computation and copying round
+
+- [x] Use exact bounded lazy coefficient carries and fitting byte recoding.
+- [x] Update public XYZZ chain lanes in place; preserve masked and exceptional cases.
+- [x] Batch fixed-message BIP340 challenge compression with unchanged bytes.
+- [x] Reuse generated checkpoint columns within a call and preserve public decoding.
+- [x] Compare fresh statements, producer costs, error paths and other signature
+      controls; keep the losing field prescale as research rather than runtime code.
+      See the [fourth-round report](research/benchmarks/2026-10-27-schnorr-radix-r4.md).
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

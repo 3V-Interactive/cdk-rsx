@@ -1,0 +1,199 @@
+{
+  "status": "AUDITED",
+  "sourceCommit": "dc659a5bf72b7633a29ec646a45cc625107ae298",
+  "scope": "Read-only exact canonical prepared Wasm field-body audit; frozen 6a9a75ad\u2026 operator prices. No build or IC run. Costs are per straight-line physical field call, not whole-call measurement.",
+  "pricingEvidence": "/dev/shm/newstack-schnorr-radix-r3-20261027/selected-profile/session/computation-catalog.json",
+  "baseline": {
+    "path": "/dev/shm/newstack-schnorr-radix-r3-20261027/artifacts/xyzz/crypto-bench.wasm",
+    "wasmSha256": "3cae0da013c4d6638b16731ab1583a390a6709f02a18a7e98be93a8862918103",
+    "importedFunctions": 23,
+    "functions": {
+      "square": {
+        "functionIndex": 2196,
+        "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField46square",
+        "bodySha256": "4c04b6cfe43dce08de16fa257c069c4e8dac4d09762ff721b4d12c3c2b56d40b",
+        "bodyBytes": 2579,
+        "operators": {
+          "i32.const": 75,
+          "i32x4.shl": 9,
+          "i64x2.add": 156,
+          "i64x2.extmul_high_i32x4_u": 55,
+          "i64x2.extmul_low_i32x4_u": 55,
+          "i64x2.mul": 22,
+          "i64x2.shl": 22,
+          "i64x2.shr_u": 44,
+          "i8x16.shuffle": 10,
+          "local.get": 357,
+          "local.tee": 90,
+          "v128.and": 44,
+          "v128.const": 5,
+          "v128.load": 10,
+          "v128.store": 10
+        },
+        "operatorWeightWasm64": 1145,
+        "entryWeight": 1,
+        "totalStaticWeight": 1146,
+        "controlFlowOrCallsOrBulk": false
+      },
+      "mul": {
+        "functionIndex": 2197,
+        "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField43mul",
+        "bodySha256": "7e9650dced2a0a4135b778f5c1a6c2f53f8bd214ff0f16758aee0fa8bcc94910",
+        "bodyBytes": 3300,
+        "operators": {
+          "i32.const": 66,
+          "i32x4.sub": 10,
+          "i64x2.add": 214,
+          "i64x2.extmul_high_i32x4_s": 25,
+          "i64x2.extmul_high_i32x4_u": 50,
+          "i64x2.extmul_low_i32x4_s": 25,
+          "i64x2.extmul_low_i32x4_u": 50,
+          "i64x2.mul": 22,
+          "i64x2.shl": 22,
+          "i64x2.shr_u": 44,
+          "i64x2.sub": 18,
+          "i8x16.shuffle": 10,
+          "local.get": 483,
+          "local.tee": 137,
+          "v128.and": 44,
+          "v128.const": 5,
+          "v128.load": 20,
+          "v128.store": 10
+        },
+        "operatorWeightWasm64": 1437,
+        "entryWeight": 1,
+        "totalStaticWeight": 1438,
+        "controlFlowOrCallsOrBulk": false
+      }
+    }
+  },
+  "combined": {
+    "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/artifacts/combined/crypto-bench.wasm",
+    "wasmSha256": "83d7964a8334cddee62ae5419f89e4e300c0233987f352b7ac7ac897cd533dc3",
+    "importedFunctions": 23,
+    "functions": {
+      "square": {
+        "functionIndex": 2207,
+        "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField46square",
+        "bodySha256": "7b79349557e1911a1e9175aefa9a83d629f0514eea3380c859b56b3730de3bad",
+        "bodyBytes": 2876,
+        "operators": {
+          "i32.const": 84,
+          "i32x4.shl": 18,
+          "i64x2.add": 156,
+          "i64x2.extend_high_i32x4_u": 9,
+          "i64x2.extend_low_i32x4_u": 9,
+          "i64x2.extmul_high_i32x4_u": 55,
+          "i64x2.extmul_low_i32x4_u": 55,
+          "i64x2.mul": 22,
+          "i64x2.shl": 22,
+          "i64x2.shr_u": 44,
+          "i8x16.shuffle": 19,
+          "local.get": 366,
+          "local.tee": 99,
+          "v128.and": 44,
+          "v128.const": 5,
+          "v128.load": 10,
+          "v128.store": 10
+        },
+        "operatorWeightWasm64": 1235,
+        "entryWeight": 1,
+        "totalStaticWeight": 1236,
+        "controlFlowOrCallsOrBulk": false
+      },
+      "mul": {
+        "functionIndex": 2208,
+        "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField43mul",
+        "bodySha256": "2628cc5ddfd1c75b993f94c0bbeb33d87bdae3c01451b1f5916c667fd441ec84",
+        "bodyBytes": 3597,
+        "operators": {
+          "i32.const": 75,
+          "i32x4.shl": 9,
+          "i32x4.sub": 10,
+          "i64x2.add": 214,
+          "i64x2.extend_high_i32x4_u": 9,
+          "i64x2.extend_low_i32x4_u": 9,
+          "i64x2.extmul_high_i32x4_s": 25,
+          "i64x2.extmul_high_i32x4_u": 50,
+          "i64x2.extmul_low_i32x4_s": 25,
+          "i64x2.extmul_low_i32x4_u": 50,
+          "i64x2.mul": 22,
+          "i64x2.shl": 22,
+          "i64x2.shr_u": 44,
+          "i64x2.sub": 18,
+          "i8x16.shuffle": 19,
+          "local.get": 492,
+          "local.tee": 146,
+          "v128.and": 44,
+          "v128.const": 5,
+          "v128.load": 20,
+          "v128.store": 10
+        },
+        "operatorWeightWasm64": 1527,
+        "entryWeight": 1,
+        "totalStaticWeight": 1528,
+        "controlFlowOrCallsOrBulk": false
+      }
+    }
+  },
+  "comparison": {
+    "mul": {
+      "bodyIdentical": false,
+      "operatorsIdentical": false,
+      "baselineWeight": 1438,
+      "candidateWeight": 1528,
+      "perCallSaving": -90,
+      "baselineWideMuls": 22,
+      "candidateWideMuls": 22,
+      "operatorDelta": {
+        "i32.const": 9,
+        "i8x16.shuffle": 9,
+        "local.get": 9,
+        "local.tee": 9,
+        "i32x4.shl": 9,
+        "i64x2.extend_high_i32x4_u": 9,
+        "i64x2.extend_low_i32x4_u": 9
+      }
+    },
+    "square": {
+      "bodyIdentical": false,
+      "operatorsIdentical": false,
+      "baselineWeight": 1146,
+      "candidateWeight": 1236,
+      "perCallSaving": -90,
+      "baselineWideMuls": 22,
+      "candidateWideMuls": 22,
+      "operatorDelta": {
+        "i32.const": 9,
+        "i32x4.shl": 9,
+        "i8x16.shuffle": 9,
+        "local.get": 9,
+        "local.tee": 9,
+        "i64x2.extend_high_i32x4_u": 9,
+        "i64x2.extend_low_i32x4_u": 9
+      }
+    }
+  },
+  "decision": "REVERT_FIELD_SOURCE_CANDIDATE",
+  "manifestPath": "/dev/shm/newstack-schnorr-radix-r4-20261027/artifacts/combined/crypto-bench.manifest.json",
+  "manifestSha256": "6c84d558264ad4cb0efd25a0448042edca221e27f79cc7bca210b93e7515cfca",
+  "baselineChargeValidation": {
+    "f4MulProfileWeight": 1438,
+    "f4SquareProfileWeight": 1146,
+    "calculatedBaselineWeightsMatchFrozenProfile": true
+  },
+  "baselineCountProjection": {
+    "scope": "Projection only at unchanged R3 field-call counts; not a measured combined whole-call difference.",
+    "mulCalls": 14372,
+    "squareCalls": 4564,
+    "extraInstructions": 1704240
+  },
+  "compiledFieldSource": [
+    {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/integration/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/field.rs",
+      "bytes": 20047,
+      "sha256": "fcb0967dcd4e7cfec12f74ebe579ac6c132e2aec92176c756365fb383b145c00"
+    }
+  ],
+  "sourceUnchangedDuringBuild": true
+}

@@ -1,10 +1,10 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
-The [latest query/off-chain certificate round](research/benchmarks/2026-10-27-schnorr-radix-r3.md)
-reduces fresh replicated Schnorr batch work with packed borrowed records,
-SIMD scheduling and cached-coordinate arithmetic. Query preparation, proof
-sizes and experimental security assumptions remain explicit.
+The [latest query/off-chain certificate round](research/benchmarks/2026-10-27-schnorr-radix-r4.md)
+reduces fresh replicated Schnorr batch work with byte recoding, in-place SIMD
+updates and four-way challenge hashing. Its measured comparisons retain query
+preparation, proof sizes, page fees and experimental security assumptions.
 The [SHA-256 SIMD round](research/benchmarks/2026-10-26-sha256-simd.md)
 qualifies independent-message and long-message APIs while preserving the default
 streaming kernel and the selected Schnorr costs.

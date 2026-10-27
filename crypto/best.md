@@ -63,40 +63,43 @@ See the [R13 report](research/benchmarks/2026-10-26-schnorr-independent-r13.md) 
 
 ## Experimental query/off-chain batch certificate
 
-The [third radix round](research/benchmarks/2026-10-27-schnorr-radix-r3.md)
-selects packed borrowed ingress and public SIMD XYZZ MSM, with longest-first
-bounded bucket chains. Every query independently checks 105 records and rejects
-five; every update freshly verifies the selected 100. This remains an
-experimental Fiat–Shamir protocol requiring independent cryptographic review.
+The [fourth radix round](research/benchmarks/2026-10-27-schnorr-radix-r4.md)
+selects packed borrowed ingress, public SIMD XYZZ MSM, centered byte recoding,
+in-place bucket updates and four-way challenge hashing. Every query independently
+checks 105 records and rejects five; every update freshly verifies the selected
+100. This remains an experimental Fiat–Shamir protocol requiring independent
+cryptographic review.
 
-| Complete call / population | Base-proof update | Checkpoint update | Checkpoint-producing query | b / update W / base → complete proof |
-|---|---:|---:|---:|---|
-| 100 distinct keys | 41,551,824 | **41,122,086** | 166,061,062 | 16 / 6 / 1,026 → 1,924B |
-| Ten signatures share one key + 90 other keys | 41,330,898 | **40,901,160** | 164,989,064 | 16 / 7 / 1,026 → 1,924B |
-| Ten keys, ten signatures each | 32,233,345 | **31,803,607** | 141,471,847 | 16 / 6 / 1,026 → 1,924B |
+| Complete call / population | Base-proof update | Checkpoint update | Checkpoint-producing query | Update W |
+|---|---:|---:|---:|---:|
+| 100 distinct keys | 39,916,161 | **39,643,555** | 164,395,069 | 6 |
+| Ten signatures share one key + 90 other keys | 39,942,055 | **39,509,449** | 163,329,275 | 7 |
+| Ten keys, ten signatures each | 31,011,457 | **30,578,851** | 140,246,064 | 6 |
 
-These are three identical executions of each retained population, not an
-average over independently generated statements. The report separately checks
-independent batch seeds, alternative widths/windows and scattered repeated keys.
-Query W6 and t128 are explicit. All original messages/nonces remain distinct;
-only public keys repeat where stated. Proof size excludes the unchanged 64B
-P/R hints per signature. Packed requests retain every field in fixed 192B rows.
+These are three identical executions of each retained statement. The report
+also compares nine additional independently seeded batches, scattered repeats,
+error paths and ordinary signature controls. Parameters remain b16/t128 and
+query W6: **1,026B base / 1,924B complete checkpoint proof**. Proof size excludes
+the unchanged 64B P/R hints per signature. Every original message/nonce remains
+distinct; only public keys repeat where stated. Fixed 192B input rows retain
+every field.
 
-Matched previous-round checkpoint updates cost 46,316,453 / 45,689,908 /
-36,110,723: reductions of **11.21% / 10.48% / 11.93%**. Complete costs include
-Wire, allocations, cleanup and page fees; no charge is subtracted. Independent
-off-chain proofs pass on fresh canisters with zero prior queries at identical
-update costs. The smaller base proof reduces producer work; checkpoints trade
-extra producer computation and bytes for a cheaper replicated update.
+Matched previous-round checkpoint updates cost 41,122,086 / 40,901,160 /
+31,803,607: reductions of **3.60% / 3.40% / 3.85%**. Complete costs include
+Wire, allocations, cleanup and page fees. The distinct checkpoint update incurs
+160,000 more page instructions; that increase is included. Independent off-chain
+proofs pass on fresh canisters with zero prior queries at identical update costs.
+Base proofs reduce producer work; checkpoints trade additional producer work
+and bytes for a cheaper replicated update.
 
 Use `radix_certificate::{prove_grouped, verify_grouped}` for base proofs and
-`checkpoints::{proof_bytes, extend, verify}` for exact Horner witnesses. Enable
-`cdk-rsx-crypto-batch/wasm-msm-xyzz` for the measured cached-coordinate backend;
-the benchmark exposes it as `wasm-schnorr-msm-xyzz`. Byte-aligned proof vectors
-and transcript domains remain fixed; new b=8..32 parameters are explicit, not
-inferred from received bytes. The [second round](research/benchmarks/2026-10-26-schnorr-radix-r2.md)
-and [first round](research/benchmarks/2026-10-26-schnorr-radix.md) retain their exact
-controls and source pins.
+`checkpoints::{proof_bytes, prove_grouped, verify}` for complete Horner witnesses.
+Public `extend` supports an externally supplied base proof with full checks.
+Enable `cdk-rsx-crypto-batch/wasm-msm-xyzz` for the measured coordinate backend;
+the benchmark exposes it as `wasm-schnorr-msm-xyzz`. Ordinary aggregate rows
+above retain their separately qualified Jacobian artifact. The
+[third round](research/benchmarks/2026-10-27-schnorr-radix-r3.md) preserves the
+packed-transport controls and smaller-proof experiments.
 
 ## Key generation, signing and public-key processing
 

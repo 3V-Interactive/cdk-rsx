@@ -1,0 +1,91 @@
+{
+  "status": "PASS_SOURCE_REVIEW",
+  "reviewer": "radix_r4_ic_review",
+  "independent_of_author": true,
+  "candidate_commit": "7996c0340e6135047072af4c8fa215e92840cf4d",
+  "base_commit": "bcac71eaf0a8e82dffa3b1db8c4c2882e9fa02a8",
+  "source": "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/field.rs",
+  "candidate_source_sha256": "fcb0967dcd4e7cfec12f74ebe579ac6c132e2aec92176c756365fb383b145c00",
+  "review_scope": "Read-only field source, lane primitives and authored proof notes; no Cargo, native compilation, Wasm execution or performance claim.",
+  "findings": [],
+  "all_nine_sites": [
+    {
+      "masked_value": "u0",
+      "source_line": 250,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u1",
+      "source_line": 272,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u2",
+      "source_line": 288,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u3",
+      "source_line": 310,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u4",
+      "source_line": 330,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u5",
+      "source_line": 352,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u6",
+      "source_line": 368,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u7",
+      "source_line": 390,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    },
+    {
+      "masked_value": "u8",
+      "source_line": 405,
+      "mask_precedes_narrow": true,
+      "nonnegative_mask_upper": 67108863
+    }
+  ],
+  "proof": {
+    "mask": "u_i = d & (2^26-1), independently in every u64 SIMD lane; therefore 0 <= u_i <= 2^26-1.",
+    "narrow": "Wide::narrow uses i32x4 shuffle indices [0,2,4,6] on the two u64x2 vectors; masked high 32 bits are zero, so no information or lane ordering is lost. Native as-u32 is exact under the same bound.",
+    "prescale": "(2^26-1)*16 = 0x3ffffff0 < 2^30 < 2^32. i32x4 modular multiplication has no wrap here, and native checked_mul cannot overflow.",
+    "widen": "Word multiplication explicitly uses unsigned u32-to-u64 extmul in the low and high halves. The maximum product 0xf43fffc2f0 is below 2^40, hence also below 2^64.",
+    "identity": "(u_i*16)*977 = u_i*(16*977) = u_i*0x3d10 = original u_i*rr0 for every possible masked value.",
+    "carry_and_magnitude": "Only the exact product spelling changes. Convolution, signed differences, c/d update order, shifts, remaining unmasked wide rr0 products and final limbs are identical after reversing the nine substitutions. Thus existing magnitude-eight inputs and every original intermediate/output bound are preserved by equality, with no new input condition."
+  },
+  "independent_checks": {
+    "source_reverse_substitution_matches_parent_without_comments_or_whitespace": true,
+    "all_nine_mask_then_shift_then_prescale_patterns_checked": true,
+    "closed_form_bounds_checked": true,
+    "arbitrary_u64_d_inputs_checked": 10007,
+    "distinct_lane_low_word_model_checked": true
+  },
+  "author_evidence_review": {
+    "notes": "field-factor-note.md correctly distinguishes exact source/integer checks from compiled SIMD or measured performance. The 2409-case residue corpus supplements the local universal mask/factor argument; it is not itself a proof of every kernel input.",
+    "remaining_wide_products_unchanged": true
+  },
+  "required_followup": [
+    "Root-owned native and installed-Wasm qualification remains necessary.",
+    "Audit canonical emitted operators: LLVM may recombine the prescale into i64x2.mul.",
+    "Select on matched complete-call results, including pages and error behavior; do not claim a source-only instruction saving."
+  ]
+}

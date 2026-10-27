@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "measuredRuntimeCommit": "0b3a569461a835d1f4d28416aa6ae12b8e5aa29a",
+  "publicationBaseCommit": "0b3a569461a835d1f4d28416aa6ae12b8e5aa29a",
+  "changedRuntimeFiles": [],
+  "scope": "All tracked Rust, manifests and lockfiles identical to measured runtime; publication Markdown/evidence excluded",
+  "selectedWasmSha256": "a89924270e454e0ce252ef5a7361610b3f9d444ac4d859b647cffc937128b698",
+  "sdkSource": "33f54b62b46a6693ff6e193a752e052eaa124884"
+}

@@ -1,0 +1,12 @@
+{
+  "scope": "independent affine secp256k1 Python point arithmetic",
+  "columns": "O at j%5==0; otherwise (-(j+1) if j%3==0 else j+1)*G",
+  "suffix_sha256": {
+    "8": "f9ec3c14c81ee6a630a3a288c91d2ba8be93a112cf3b03b51f21408769cc4b5f",
+    "16": "45559fb5eda00acf356491a40affcd3408baad33a0cf4b8d7f675ba3800f0bbd",
+    "20": "6fae65a2334fbade645a3cf07e77288045d0f52e6853e6700652c8ac0242deed",
+    "28": "e7ef49095adab1087625554c633abe398853af28e47344a44b761de02ba24b1c",
+    "29": "a59ad306fb360c4c0d97947246b50019cb23033276c887670a36ac8189a4d423",
+    "32": "b1f5eec1acacbbb58a788d45665f3c58577fdff34e773f9ba41d14e1153ff7d2"
+  }
+}
