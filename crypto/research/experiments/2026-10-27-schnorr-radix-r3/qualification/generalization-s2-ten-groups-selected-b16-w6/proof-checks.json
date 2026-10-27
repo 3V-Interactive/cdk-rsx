@@ -1,0 +1,24 @@
+{
+  "proofs": [
+    {
+      "kind": "base",
+      "prefixSha256": "2a47fbd1798a3192e46197589d22d0528b3a836f1b824c5c2aaa81c8cf9ae394",
+      "proofBytes": 1026,
+      "proofSha256": "2a47fbd1798a3192e46197589d22d0528b3a836f1b824c5c2aaa81c8cf9ae394",
+      "sample": 0
+    },
+    {
+      "kind": "checkpoints",
+      "prefixSha256": "2a47fbd1798a3192e46197589d22d0528b3a836f1b824c5c2aaa81c8cf9ae394",
+      "proofBytes": 1924,
+      "proofSha256": "a84b723faa10067d8c8066e5262cb290a7254346b955857d5a28685fcbce19f4",
+      "sample": 0
+    }
+  ],
+  "scope": "Derived actual query proof commitments from the original complete control results. Representative checkpoint raw calls are retained; full historical results remain in the R2 packet/campaign.",
+  "sourceResults": {
+    "bytes": 94010,
+    "path": "/dev/shm/newstack-schnorr-radix-r3-20261027/generalization-s2-ten-groups-selected-b16-w6/results.json",
+    "sha256": "59a2e5f829726ef56a0de8d1b12a90019dafb376c7f9578fc461eea97c1c4aed"
+  }
+}

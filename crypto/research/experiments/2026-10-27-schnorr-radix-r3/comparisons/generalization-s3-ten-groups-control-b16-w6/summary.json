@@ -1,0 +1,379 @@
+{
+  "status": "PASS",
+  "population": {
+    "id": "ten-groups",
+    "accepted": {
+      "records": 100,
+      "uniquePublicKeys": 10,
+      "uniqueMessages": 100,
+      "uniqueSignatures": 100,
+      "uniqueNonces": 100,
+      "uniqueTuples": 100,
+      "keyMultiplicities": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "query": {
+      "records": 105,
+      "uniquePublicKeys": 15,
+      "uniqueMessages": 105,
+      "uniqueSignatures": 105,
+      "uniqueNonces": 105,
+      "uniqueTuples": 105,
+      "keyMultiplicities": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "expectedRejectedIndices": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "messageBytes": 32,
+    "extras": "Five separate signer keys; only their message[0] changes in the actual query"
+  },
+  "transport": "records",
+  "recordEncoding": null,
+  "queryParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 6,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "updateParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 6,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "baseProofBytes": 1026,
+  "checkpointProofBytes": 1924,
+  "proofLayout": {
+    "columns": 16,
+    "checkpointCount": 14,
+    "baseProofBytes": 1026,
+    "checkpointSuffixBytes": 898,
+    "checkpointProofBytes": 1924
+  },
+  "summary": {
+    "base": {
+      "query": {
+        "whole": {
+          "samples": 1,
+          "sum": "149417003",
+          "mean": 149417003,
+          "median": "149417003",
+          "min": "149417003",
+          "max": "149417003"
+        },
+        "body": {
+          "samples": 1,
+          "sum": "137581035",
+          "mean": 137581035,
+          "median": "137581035",
+          "min": "137581035",
+          "max": "137581035"
+        },
+        "pages": {
+          "samples": 1,
+          "sum": "1200000",
+          "mean": 1200000,
+          "median": "1200000",
+          "min": "1200000",
+          "max": "1200000"
+        },
+        "hostMillisDiagnostic": {
+          "samples": 1,
+          "mean": 47.75855199999933,
+          "min": 47.75855199999933,
+          "max": 47.75855199999933
+        },
+        "requestBytes": 20482,
+        "responseBytes": 20687,
+        "workspaceBytes": "160100",
+        "workspaceAffines": 804,
+        "workspaceEncodings": 804,
+        "workspaceBuckets": 128,
+        "filter": {
+          "samples": 1,
+          "sum": "90212575",
+          "mean": 90212575,
+          "median": "90212575",
+          "min": "90212575",
+          "max": "90212575"
+        },
+        "proof": {
+          "samples": 1,
+          "sum": "47364303",
+          "mean": 47364303,
+          "median": "47364303",
+          "min": "47364303",
+          "max": "47364303"
+        },
+        "filterWorkspaceBytes": "44192",
+        "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+      },
+      "update": {
+        "whole": {
+          "samples": 1,
+          "sum": "36485686",
+          "mean": 36485686,
+          "median": "36485686",
+          "min": "36485686",
+          "max": "36485686"
+        },
+        "body": {
+          "samples": 1,
+          "sum": "32334919",
+          "mean": 32334919,
+          "median": "32334919",
+          "min": "32334919",
+          "max": "32334919"
+        },
+        "pages": {
+          "samples": 1,
+          "sum": "1200000",
+          "mean": 1200000,
+          "median": "1200000",
+          "min": "1200000",
+          "max": "1200000"
+        },
+        "hostMillisDiagnostic": {
+          "samples": 1,
+          "mean": 30.741942000000563,
+          "min": 30.741942000000563,
+          "max": 30.741942000000563
+        },
+        "requestBytes": 20533,
+        "responseBytes": 32,
+        "workspaceBytes": "79517",
+        "workspaceAffines": 217,
+        "workspaceEncodings": 217,
+        "workspaceBuckets": 32,
+        "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+      }
+    },
+    "checkpoints": {
+      "query": {
+        "whole": {
+          "samples": 1,
+          "sum": "152903512",
+          "mean": 152903512,
+          "median": "152903512",
+          "min": "152903512",
+          "max": "152903512"
+        },
+        "body": {
+          "samples": 1,
+          "sum": "141021732",
+          "mean": 141021732,
+          "median": "141021732",
+          "min": "141021732",
+          "max": "141021732"
+        },
+        "pages": {
+          "samples": 1,
+          "sum": "1200000",
+          "mean": 1200000,
+          "median": "1200000",
+          "min": "1200000",
+          "max": "1200000"
+        },
+        "hostMillisDiagnostic": {
+          "samples": 1,
+          "mean": 45.85960299999715,
+          "min": 45.85960299999715,
+          "max": 45.85960299999715
+        },
+        "requestBytes": 20482,
+        "responseBytes": 21585,
+        "workspaceBytes": "160100",
+        "workspaceAffines": 804,
+        "workspaceEncodings": 804,
+        "workspaceBuckets": 128,
+        "filter": {
+          "samples": 1,
+          "sum": "90212575",
+          "mean": 90212575,
+          "median": "90212575",
+          "min": "90212575",
+          "max": "90212575"
+        },
+        "proof": {
+          "samples": 1,
+          "sum": "50805000",
+          "mean": 50805000,
+          "median": "50805000",
+          "min": "50805000",
+          "max": "50805000"
+        },
+        "filterWorkspaceBytes": "44192",
+        "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+      },
+      "update": {
+        "whole": {
+          "samples": 1,
+          "sum": "36055909",
+          "mean": 36055909,
+          "median": "36055909",
+          "min": "36055909",
+          "max": "36055909"
+        },
+        "body": {
+          "samples": 1,
+          "sum": "31903325",
+          "mean": 31903325,
+          "median": "31903325",
+          "min": "31903325",
+          "max": "31903325"
+        },
+        "pages": {
+          "samples": 1,
+          "sum": "1200000",
+          "mean": 1200000,
+          "median": "1200000",
+          "min": "1200000",
+          "max": "1200000"
+        },
+        "hostMillisDiagnostic": {
+          "samples": 1,
+          "mean": 30.383741999998165,
+          "min": 30.383741999998165,
+          "max": 30.383741999998165
+        },
+        "requestBytes": 21431,
+        "responseBytes": 32,
+        "workspaceBytes": "79517",
+        "workspaceAffines": 217,
+        "workspaceEncodings": 217,
+        "workspaceBuckets": 32,
+        "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted."
+      }
+    }
+  },
+  "directUpdate": {
+    "whole": {
+      "samples": 1,
+      "sum": "36055909",
+      "mean": 36055909,
+      "median": "36055909",
+      "min": "36055909",
+      "max": "36055909"
+    },
+    "body": {
+      "samples": 1,
+      "sum": "31903325",
+      "mean": 31903325,
+      "median": "31903325",
+      "min": "31903325",
+      "max": "31903325"
+    },
+    "pages": {
+      "samples": 1,
+      "sum": "1200000",
+      "mean": 1200000,
+      "median": "1200000",
+      "min": "1200000",
+      "max": "1200000"
+    },
+    "hostMillisDiagnostic": {
+      "samples": 1,
+      "mean": 33.25214099999721,
+      "min": 33.25214099999721,
+      "max": 33.25214099999721
+    },
+    "requestBytes": 21431,
+    "responseBytes": 32,
+    "workspaceBytes": "79517",
+    "workspaceAffines": 217,
+    "workspaceEncodings": 217,
+    "workspaceBuckets": 32,
+    "scope": "Whole/body/page views overlap. No phase, control or page charge is subtracted.",
+    "noPriorQuery": true,
+    "queryCalls": 0,
+    "queryExecutions": 0,
+    "proofSource": "Independent host population and expected Noble1924-byte proof",
+    "packetEquivalence": {
+      "byteIdentical": true,
+      "requestBytes": 21431,
+      "requestSha256": "b0d1d1dbaf0cb0ebdd936d0604428b4e6325df726b280ca61a8ae34f044d7946",
+      "referenceLabel": "checkpoints-s0-update"
+    },
+    "referenceUpdateInstructions": "36055909",
+    "wholeInstructionDelta": "0",
+    "wholeInstructionRatio": 1
+  },
+  "rejectionChecks": [
+    {
+      "scenario": "valid-wrong-checkpoint",
+      "ok": true,
+      "verified": false,
+      "error": ""
+    },
+    {
+      "scenario": "checkpoint-identity-flag",
+      "ok": false,
+      "verified": false,
+      "error": "ProofPoint(32)"
+    },
+    {
+      "scenario": "unused-identity-bit",
+      "ok": false,
+      "verified": false,
+      "error": "ProofPoint(46)"
+    },
+    {
+      "scenario": "changed-order",
+      "ok": true,
+      "verified": false,
+      "error": ""
+    },
+    {
+      "scenario": "changed-message",
+      "ok": true,
+      "verified": false,
+      "error": ""
+    },
+    {
+      "scenario": "invalid-wellformed-record",
+      "ok": true,
+      "verified": false,
+      "error": ""
+    },
+    {
+      "scenario": "truncated-checkpoint",
+      "ok": false,
+      "verified": false,
+      "error": "ProofLength"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "oracle": {
+    "implementation": "Node OpenSSL SHA256/ChaCha20 and @noble/curves1.9.7 public small-scalar multiplication",
+    "scope": "Exact canonical column bytes, full original ordered statement, unsigned radix digits and identity bitmap. No Rust/Wasm producer or verifier is imported. Host-only cache; no IC state or timing reuse.",
+    "logicalRecords": 100,
+    "originalTerms": 201,
+    "checkedProofs": 2,
+    "transcriptSha256": "c756c96e0b94e1874a99a167023a7fdd20d37f636457421c56f8b11f7eb64174",
+    "coefficientDraws": 99,
+    "preparationMillis": 242.74933299999998,
+    "expected": {
+      "20": {
+        "columns": 13,
+        "proofBytes": 834,
+        "proofSha256": "8372bedc29a666e9b72b2865de4b08c6497d2b287cbc216fe5953aaebd8cffe3",
+        "computationMillis": 475.6517510000001
+      }
+    }
+  },
+  "checkedCompleteProofs": 2,
+  "transport": "packed",
+  "recordEncoding": {
+    "bytesPerRecord": 192,
+    "fields": "publicX[32]||message[32]||signature[64]||publicY[32]||nonceY[32]"
+  },
+  "proofLayout": {
+    "columns": 13,
+    "checkpointCount": 11,
+    "baseProofBytes": 834,
+    "checkpointSuffixBytes": 706,
+    "checkpointProofBytes": 1540
+  },
+  "expectedBaseSha256": "8372bedc29a666e9b72b2865de4b08c6497d2b287cbc216fe5953aaebd8cffe3",
+  "expectedCheckpointSha256": "d4bbce47d365bd792013d8d3be16eb1b5933ba19987753173ac1244e6331e16c",
+  "canonicalWasmSha256": "3cae0da013c4d6638b16731ab1583a390a6709f02a18a7e98be93a8862918103",
+  "serverBinarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+}

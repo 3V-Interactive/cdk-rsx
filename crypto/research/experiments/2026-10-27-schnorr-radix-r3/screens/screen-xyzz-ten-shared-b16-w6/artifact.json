@@ -1,0 +1,78 @@
+{
+  "manifestPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/artifacts/xyzz/crypto-bench.manifest.json",
+  "manifestSha256": "139fc30876d0555ec24f728ef0725d30729b7d211f59afa06bb411845e1ce8d4",
+  "wasmSha256": "3cae0da013c4d6638b16731ab1583a390a6709f02a18a7e98be93a8862918103",
+  "interfaceSha256": "df762d9d258139fabff69640f214b78462a05bc8703f842374212ddf454d19e3",
+  "archivedSourceFiles": 1191,
+  "canonicalBuild": {
+    "manifest_path": "/dev/shm/newstack-schnorr-radix-r3-20261027/integration/crypto/Cargo.toml",
+    "package": "cdk-rsx-crypto-bench",
+    "library": "cdk_rsx_crypto_bench",
+    "features": [
+      "dalek-serial32",
+      "ed25519-simd128",
+      "mlkem-simd128",
+      "mlkem-simd128-q15",
+      "wasm-schnorr-msm-simd",
+      "wasm-schnorr-msm-xyzz",
+      "x25519-simd128"
+    ],
+    "feature_options": [
+      "--features",
+      "dalek-serial32,ed25519-simd128,mlkem-simd128,mlkem-simd128-q15,wasm-schnorr-msm-xyzz,x25519-simd128"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1081344",
+      "-Clink-arg=--global-base=1085440",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "compiler_path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/newstack/crypto/tmp/target/wasm64-unknown-unknown/release/cdk_rsx_crypto_bench.wasm",
+    "raw_wasm_sha256": "2b607801012816eb99a30c3d8023a3b8d583f5e6cf201114ca85bad648d5a583",
+    "wasm_tool_sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "wire_source": "root::wire_interface() from the application's native rlib",
+    "cargo_fingerprint": "content",
+    "runtime": "typed-root",
+    "source_unchanged_during_build": true,
+    "source_files": 1191,
+    "build_seconds": 37.229392625857145,
+    "debug_artifacts": false,
+    "generated_directories": [
+      "/dev/shm/newstack-schnorr-radix-r3-20261027/artifacts/xyzz",
+      "/dev/shm/newstack-schnorr-radix-r3-20261027/integration/crypto/bench/artifacts",
+      "/dev/shm/newstack-schnorr-radix-r3-20261027/integration/crypto/bench/results",
+      "/dev/shm/newstack-schnorr-radix-r3-20261027/integration/crypto/target",
+      "/dev/shm/newstack-schnorr-radix-r3-20261027/integration/crypto/tmp",
+      "/dev/shm/newstack-schnorr-radix-r3-20261027/temp",
+      "/srv/shared/code/newstack/crypto/tmp/target"
+    ]
+  },
+  "factoryCommit": "8659f5d0c6066f0a2cf67965a007aa94df3bc22d",
+  "sourceVerification": "Every canonical output and archived source matched its original hash; no live source reinterpretation.",
+  "debugArtifacts": false
+}

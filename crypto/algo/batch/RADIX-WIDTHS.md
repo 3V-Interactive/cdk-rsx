@@ -1,8 +1,10 @@
-# Non-byte radix width candidate
+# Non-byte radix certificate widths
 
-This source candidate accepts every digit width b=8 through 32 with unchanged
-t=128/160 challenges. It does not select a new benchmark default or claim an IC
-gain. The original BIP340 challenges, full-field batch coefficients, ordered
+The implementation accepts every digit width b=8 through 32 with unchanged
+t=128/160 challenges. Native bounds and independent proof vectors cover all
+widths; installed-Wasm comparisons of b16/b20 belong to the
+[third-round report](../../research/benchmarks/2026-10-27-schnorr-radix-r3.md).
+The original BIP340 challenges, full-field batch coefficients, ordered
 R/P/G statement and Fiat--Shamir domains remain unchanged. The existing seed
 already commits b, t, point count and every canonical proof byte. Original
 b8/b16/b32 proof and seed vectors remain exact controls.
@@ -36,7 +38,7 @@ The main candidates at t128 are:
 | 20 | 13 | 16 | 152 | 22 | 834 / 1540 | 240 | 3 |
 | 24 | 11 | 16 | 156 | 23 | 706 / 1284 | 240 | 3 |
 
-b20 is the first screen: fewer relation bases and proof points retain 22 W7
+b20 was the first screen: fewer relation bases and proof points retain 22 W7
 windows, while 12 checkpoint recurrences exactly fill three SIMD groups.
 t160 adds 32 coefficient bits; b20 then uses 27 W7 windows versus 26 for b16, so
 that configuration needs its own measurement. b12 is a smaller-coefficient
@@ -51,7 +53,7 @@ same after exact digit folding, using ell+ceil(log2(q)) for its last-column
 bound. Other partial quartets pass only their actual two or three column lanes.
 Absent grouped fields stay zero and cannot carry into another column. These
 are execution choices; the proof bytes do not depend on the producer schedule.
-Root must compare complete query costs, including filtering and normalization.
+The qualification compares complete query costs, including filtering and normalization.
 
 Canonical encoding requires ceil(m/8) flag bytes and zero unused high bits.
 The checkpoint suffix separately uses m-2 slots and its own masked flag byte.
@@ -66,4 +68,6 @@ partial grouped quartets, distinct proof oracles and real checkpoint roundtrips.
 New b20 seed/last-column vectors come from independently spelled Python hashlib
 framing. Source-only Python arithmetic checks passed 155,200 digit cases, 42,400
 packed grouped quartets and 1,400 maximal-bound recoder schedules. Root owns all
-Rust compilation, installed-Wasm checks and actual IC cost qualification.
+Rust compilation, installed-Wasm checks and actual IC cost qualification, recorded
+separately in the report. This coverage does not close the protocol's independent
+cryptographic review.

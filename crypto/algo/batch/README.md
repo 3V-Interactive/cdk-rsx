@@ -17,8 +17,11 @@ records and `m=params.columns()`, both need `2*N+1` original terms and
 `2*N+1+m` check terms. Verification and the reference prover need that many MSM
 encodings/affines and `B=2^(window_bits-1)` buckets. The default prover also
 requires at least `4*(2*N+1)` encodings/affines and `4*B` buckets. Scratch is
-borrowed and rebuilt per call. Protocol parameters support b=8/16/32 and
+borrowed and rebuilt per call. Protocol parameters support every integer b=8..32 and
 t=128/160; `params.max_batch()` reports the parameter-dependent record bound.
+There are `ceil(256/b)` columns; the last uses only its remaining live bits.
+The original byte-aligned widths retain their fixed extraction paths. See
+[width bounds](RADIX-WIDTHS.md) for exact coefficients and proof sizes.
 
 The [repeated-key round](../../research/benchmarks/2026-10-26-schnorr-radix-r2.md)
 qualifies `prove_grouped` and `verify_grouped`: all original inputs are freshly
@@ -30,6 +33,16 @@ from 1,026B to 1,924B and trades extra producer work for cheaper replicated
 verification. `checkpoints::proof_bytes(params)` sizes the complete buffer;
 `extend` appends to an existing column proof, and `verify` checks the full packet.
 The [folding notes](RADIX-GROUPING.md) describe exact bounds and producer policy.
+
+The [third round](../../research/benchmarks/2026-10-27-schnorr-radix-r3.md)
+qualifies `wasm-msm-xyzz` for public MSM buckets and accumulators. It implies
+`wasm-msm-simd`; independent signature filtering and checkpoint reconstruction
+keep their Jacobian formulas. The extra cached coordinate exchanges some
+scratch space for fewer field squares. Bounded MSM schedules longer bucket
+chains first and preserves finished inactive lanes until refill. No public
+validation, coefficient entropy or secret-key arithmetic is removed. The
+benchmark's packed Wire route borrows descriptors from fixed 192-byte records;
+that transport choice is separate from this allocation-free library API.
 
 This `no_std`, allocation-free crate provides exact independent BIP340
 verification, weighted aggregate verification and an experimental explicit-R

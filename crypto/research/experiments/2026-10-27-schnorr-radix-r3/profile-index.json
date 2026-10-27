@@ -1,0 +1,29 @@
+[
+  {
+    "artifactFiles": "artifacts/1c560a1ce87ac11d7195409588c492c4519ddc3ff66791ce4cd77ad87a321b83",
+    "name": "baseline-profile",
+    "path": "profiles/baseline-profile",
+    "profile": "profiles/baseline-profile/profiles.json.gz",
+    "scope": "Complete extracted charge/page ledgers and function-name data when present; no DWARF/source-line attribution. Bounded stack capture remains partial as recorded.",
+    "source": "/dev/shm/newstack-schnorr-radix-r3-20261027/baseline-profile",
+    "wasmSha256": "f26ff3234da27ddc1260fca4f0ef92cae4f415d6e47f4a1ef232c33d8e8e0aae"
+  },
+  {
+    "artifactFiles": "artifacts/139fc30876d0555ec24f728ef0725d30729b7d211f59afa06bb411845e1ce8d4",
+    "name": "selected-profile",
+    "path": "profiles/selected-profile",
+    "profile": "profiles/selected-profile/profile.json.gz",
+    "scope": "Complete extracted charge/page ledgers and function-name data when present; no DWARF/source-line attribution. Bounded stack capture remains partial as recorded.",
+    "source": "/dev/shm/newstack-schnorr-radix-r3-20261027/selected-profile",
+    "wasmSha256": "3cae0da013c4d6638b16731ab1583a390a6709f02a18a7e98be93a8862918103"
+  },
+  {
+    "artifactFiles": "artifacts/1c560a1ce87ac11d7195409588c492c4519ddc3ff66791ce4cd77ad87a321b83",
+    "name": "previous-checkpoint-profile",
+    "path": "profiles/previous-checkpoint-profile",
+    "profile": "profiles/previous-checkpoint-profile/profile.json.gz",
+    "scope": "Complete extracted charge/page ledgers and function-name data when present; no DWARF/source-line attribution. Bounded stack capture remains partial as recorded.",
+    "source": "/dev/shm/newstack-schnorr-radix-r3-20261027/previous-checkpoint-profile",
+    "wasmSha256": "f26ff3234da27ddc1260fca4f0ef92cae4f415d6e47f4a1ef232c33d8e8e0aae"
+  }
+]
