@@ -68,7 +68,7 @@ Reactor's physical permits, decode `AppendResponse` with `response.wire()`, then
 call `finish` in a new Store write frame.
 Only a validated acknowledgement releases the accepted local prefix. A missing,
 rejected or invalid acknowledgement leaves the same request and source blocks
-intact. Reclaimed history uses a retained queue; retirement touches the accepted
+intact. Reclaimed history uses a Hylix queue; retirement touches the accepted
 prefix, while block IDs, the permanent tip and parent hashes remain unchanged.
 Use coordinator `get_blocks` and `chain_info` to expose acknowledged ranges.
 

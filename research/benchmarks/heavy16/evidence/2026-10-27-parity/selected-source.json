@@ -1,0 +1,35 @@
+{
+  "commit": "1fd67d8dea1507abb862bc198524fbd31f1a7b64",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "native_rrt_passed": 244,
+  "native_rrts_passed": 233,
+  "notes": "Both complete workspace native/doctest gates passed without ignored tests. No actual-IC or performance claim from these tests.",
+  "final_runtime_commit": "c8e09f9ae235824f90f41e21e4b3c814b71b66b5",
+  "selected": {
+    "rrt": "candidate-rrt",
+    "rrts": "compact-rrts"
+  },
+  "omitted": {
+    "rrt_compact": "0.096% more Heavy16 instructions than inline; keep inline state",
+    "rrts_inline": "higher latency than boxed-bounds variant"
+  },
+  "runtime_scope": "RRT runtime source matches integration1fd67d8d; RRts runtime matches compact3fd63dfb; extra workspace member is a cold-only test fixture; no SDK changes",
+  "native_final": {
+    "rrt": {
+      "passed": 244,
+      "failed": 0,
+      "ignored": 0,
+      "target_results": 55
+    },
+    "rrts": {
+      "passed": 234,
+      "failed": 0,
+      "ignored": 0,
+      "target_results": 34
+    }
+  },
+  "lifecycle": {
+    "reader": "reader-compact",
+    "cold_migration": "cold-selected"
+  }
+}

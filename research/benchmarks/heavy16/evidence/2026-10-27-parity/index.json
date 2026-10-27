@@ -1,0 +1,300 @@
+{
+  "format": "rrt-parity-receipt-index-v1",
+  "scope": "Exact compact copies; full raw traces and artifacts remain local. Not a standalone replay package.",
+  "files": [
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/baseline-rrt/heavy16-audit.json",
+      "copy": "baseline-rrt/heavy16-audit.json",
+      "bytes": 5344,
+      "sha256": "b6e26abf05a192e396ea2206cc358ae7a226c9969717540fdf79c9fdef3941b4"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/baseline-rrt/process-receipt.json",
+      "copy": "baseline-rrt/process-receipt.json",
+      "bytes": 207,
+      "sha256": "a8ada737100cd08e0b7fabfa044b44d48e74e56a09a47320bc58c99368627452"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/baseline-rrt/launch.json",
+      "copy": "baseline-rrt/launch.json",
+      "bytes": 169178,
+      "sha256": "d29ea5379ee27dafaa9c60c87f2d3bb0708fa9c2a8aa7df2ab19aa271ee7fb39"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/artifacts/baseline-rrt/manifest.json",
+      "copy": "baseline-rrt/manifest.json",
+      "bytes": 209216,
+      "sha256": "4695d6abb74205ce3de4a2e0208772b94e985ffe322447f54febd09c53229ce8"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/candidate-rrt/heavy16-audit.json",
+      "copy": "candidate-rrt/heavy16-audit.json",
+      "bytes": 5364,
+      "sha256": "b22e99dd80a0e35342986c08c1bf3a8e2e68d9cafee9ceac9216973d5a2739a1"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/candidate-rrt/process-receipt.json",
+      "copy": "candidate-rrt/process-receipt.json",
+      "bytes": 206,
+      "sha256": "14b66fc2a5cb27dc48456d9b12fb92da103dc7a8b40ee9b011c4f0eb9661600a"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/candidate-rrt/launch.json",
+      "copy": "candidate-rrt/launch.json",
+      "bytes": 182034,
+      "sha256": "9db6ebc0983d44a6628b91594ed3d2c9c42ccb02d963fbeb0331dcee56653b84"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/artifacts/candidate-rrt/manifest.json",
+      "copy": "candidate-rrt/manifest.json",
+      "bytes": 218660,
+      "sha256": "675716deea8e1dcb2eff8c09e590e49023030a62dcc7fda083b0a071b4e70617"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/compact-rrt/heavy16-audit.json",
+      "copy": "compact-rrt/heavy16-audit.json",
+      "bytes": 5361,
+      "sha256": "fa1a3d29d914713c9b59d04e94c1da64a3c39680dfb684338f99bd4de7171ec5"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/compact-rrt/process-receipt.json",
+      "copy": "compact-rrt/process-receipt.json",
+      "bytes": 206,
+      "sha256": "44cdbc52e97785665ac7cd601f2c448418f4e8386b7bd1b85635300f891013aa"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/compact-rrt/launch.json",
+      "copy": "compact-rrt/launch.json",
+      "bytes": 178294,
+      "sha256": "3691886961d881cc665f95ff4aab86743df9b3a3c46fb5cb3008af8da7be1f79"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/artifacts/compact-rrt/manifest.json",
+      "copy": "compact-rrt/manifest.json",
+      "bytes": 215259,
+      "sha256": "e92f0622acef2bae274693b0241d77144702b15c55b132e7a1e6b243def6f10f"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/baseline-rrts/heavy16-audit.json",
+      "copy": "baseline-rrts/heavy16-audit.json",
+      "bytes": 5573,
+      "sha256": "c7b7054d4089c56726ff3f7ba8846a1be74d61d5ea2fe2e2fcda7f7d48965f2e"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/baseline-rrts/process-receipt.json",
+      "copy": "baseline-rrts/process-receipt.json",
+      "bytes": 206,
+      "sha256": "7186396dac3f95c7d298234b8963040dc860ca072cff563c4ec0cb40565ccaf2"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/baseline-rrts/launch.json",
+      "copy": "baseline-rrts/launch.json",
+      "bytes": 159528,
+      "sha256": "03f0cfb473270c2e3bef641e4a980acb2f11942953fd71b10b241aae6209c18f"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/artifacts/baseline-rrts/manifest.json",
+      "copy": "baseline-rrts/manifest.json",
+      "bytes": 195612,
+      "sha256": "76483d8c2f4d3a95a64ba1300a345232b532b1213a2195a273ff04de18a329e8"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/candidate-rrts/heavy16-audit.json",
+      "copy": "candidate-rrts/heavy16-audit.json",
+      "bytes": 5611,
+      "sha256": "bb8f407bbf35ecceda75b147ab31662c1c1aadb33245a7d8287c4190849044cf"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/candidate-rrts/process-receipt.json",
+      "copy": "candidate-rrts/process-receipt.json",
+      "bytes": 206,
+      "sha256": "2b392140b1f5c259dbed79c426e2d5c9cccfdf071487875842385ac47d1232bc"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/candidate-rrts/launch.json",
+      "copy": "candidate-rrts/launch.json",
+      "bytes": 170022,
+      "sha256": "d779df82d301ee2b97b0524c769f3111ffc7b03aadf011e7e5b05eba9d82527c"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/artifacts/candidate-rrts/manifest.json",
+      "copy": "candidate-rrts/manifest.json",
+      "bytes": 201928,
+      "sha256": "389ddcf72dfb45f52858979304a12b1b8df483c4a3431601471a5887e3ff93bc"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/compact-rrts/heavy16-audit.json",
+      "copy": "compact-rrts/heavy16-audit.json",
+      "bytes": 5583,
+      "sha256": "ff37c19a484d1ed76c24b0ae88645aee00cf59161872ad2955c7cd5b55c52be4"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/compact-rrts/process-receipt.json",
+      "copy": "compact-rrts/process-receipt.json",
+      "bytes": 206,
+      "sha256": "cfdec9b09a5cd266459bd1d95908147e56c39c49281b277c4b5f6b1ff9ced418"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/results/compact-rrts/launch.json",
+      "copy": "compact-rrts/launch.json",
+      "bytes": 166612,
+      "sha256": "f9c9263981a9f055311c732a8e1cd8041571833f0ab8be84fc3b58ab764ac43f"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/artifacts/compact-rrts/manifest.json",
+      "copy": "compact-rrts/manifest.json",
+      "bytes": 198859,
+      "sha256": "596ee037af29caceef4109c70f40854a822876f9dc9ec904158656b3fe6f815b"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/native-rrt-gate.log",
+      "copy": "native/native-rrt-gate.log",
+      "bytes": 45672,
+      "sha256": "888a71cb44c38838d7ab6651371e165792a1be2d1e817919dc02c40ef6a2def4"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/native-rrts-gate.log",
+      "copy": "native/native-rrts-gate.log",
+      "bytes": 37822,
+      "sha256": "8d58dcad855f361c6707a8b07f14adc5f18091028061cc2a1177a94c3eadb9bc"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/compact-rrt-native.log",
+      "copy": "native/compact-rrt-native.log",
+      "bytes": 12547,
+      "sha256": "914f2076b9c156bda700e44ce5f18a51bf102d580e52635c6b362c15ba10dca2"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/compact-rrts-native.log",
+      "copy": "native/compact-rrts-native.log",
+      "bytes": 11050,
+      "sha256": "e24dc9e5a0dab869e4923d7937425d24fa857104c32633ba5489f39129eefc4d"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/final-rrt-native.log",
+      "copy": "native/final-rrt-native.log",
+      "bytes": 52831,
+      "sha256": "fd9a9a60e7809bb229fc0a3c314906269f01f2cc553c11c0546ded9d8e799ea3"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/final-rrts-native.log",
+      "copy": "native/final-rrts-native.log",
+      "bytes": 38978,
+      "sha256": "74b29f37b4f868b10645adafed5f6daf72af81ebc2361ef15772a3321d61f051"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/qualification/rrt/tmp/reader-upgrade-final-retry/result.json",
+      "copy": "lifecycle/reader-upgrade-final-retry.json",
+      "bytes": 6691,
+      "sha256": "5aa247fb924ced8f1a78d4eba6a603678fd470ead4c3f1afdb00f289164f83a8"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/qualification/rrt/tmp/cold-migration-final/result.json",
+      "copy": "lifecycle/cold-migration-final.json",
+      "bytes": 7623,
+      "sha256": "57ad1591ba1f5a83a4223992f86ba7fabe2f5562137e2d9b73c5d5b99c2377f8"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/qualification/rrt/tmp/reader-compact/result.json",
+      "copy": "lifecycle/reader-compact.json",
+      "bytes": 6691,
+      "sha256": "2d8396914f820af2f742e9e8ccb8d4aa26a7d74d5efca9edd5043ef3d8911a09"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/qualification/rrt/tmp/cold-unpredeclared/result.json",
+      "copy": "lifecycle/cold-unpredeclared.json",
+      "bytes": 12898,
+      "sha256": "932971ed83351c0cc12b2751dcdc08bc2059d8035bd423dd70322f96e2ea0cfa"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/qualification/rrt/tmp/cold-selected/result.json",
+      "copy": "lifecycle/cold-selected.json",
+      "bytes": 12898,
+      "sha256": "2e870060c5ddebf5b1f656957f9dc24c014a77dd2bace32a623d27080396c046"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/reviews/takt-compact-rrt-numeric-review.json",
+      "copy": "reviews/takt-compact-rrt-numeric-review.json",
+      "bytes": 19803,
+      "sha256": "212881454a2a93cd6738ebe2e29ee02c791e0eaf4fdb15a18d244e61eca4ff3b"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/reviews/takt-final-selection-numeric-review.json",
+      "copy": "reviews/takt-final-selection-numeric-review.json",
+      "bytes": 30992,
+      "sha256": "29c6a3db1cf16ced259fa43efc81aa8403b6c219278304ddadba3cf8df5cc20c"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/reviews/takt-numeric-review.json",
+      "copy": "reviews/takt-numeric-review.json",
+      "bytes": 55514,
+      "sha256": "4273736b14f16ddfba4bd93a81df6e72bd1592ddd5b90037c53564ce3daf2a21"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/reviews/takt-compact-rrt-numeric-review.py",
+      "copy": "reviews/takt-compact-rrt-numeric-review.py",
+      "bytes": 4361,
+      "sha256": "cbe7ee68889cdc2c8611c5ae9f9170c03d91303e6545fb69ebe7985164b8b723"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/reviews/takt-final-selection-numeric-review.py",
+      "copy": "reviews/takt-final-selection-numeric-review.py",
+      "bytes": 7139,
+      "sha256": "887728582cb813d104cacc6fa6ed9dd5fd1c63b0bccd97f4884b96f0f1db9e1d"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/reviews/takt-numeric-review.py",
+      "copy": "reviews/takt-numeric-review.py",
+      "bytes": 18352,
+      "sha256": "f6382672c8bdfdf880988dd39cd58433158a5545cf5d70b58e9b2a6767827111"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/qualification/rrt/tmp/reader-upgrade-final/failure.json",
+      "copy": "failures/reader-byte-array-assertion.json",
+      "bytes": 3844,
+      "sha256": "11d1de588b7e26cb49d345959a58dc719e968e8fbb4364a93c3496a4d7abb972"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/reader-final-lifecycle.log",
+      "copy": "failures/reader-final-lifecycle.log",
+      "bytes": 1032,
+      "sha256": "ad5160f9f1ccaf88109a85b20075fed768388194592ea515fdf0c777a415d6d5"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/reader-upgrade.log",
+      "copy": "failures/reader-upgrade.log",
+      "bytes": 713,
+      "sha256": "e2c29f84817f0e3a64d77e9dafa7d4a65796ec05ccc36dbdb247090306cd8903"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/reader-upgrade-corrected.log",
+      "copy": "failures/reader-upgrade-corrected.log",
+      "bytes": 540,
+      "sha256": "0650263bd066bec8d91d1e1a90757b7dcb603d938ebeaf323a320dfe7b2b4153"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/reader-upgrade-third.log",
+      "copy": "failures/reader-upgrade-third.log",
+      "bytes": 2174,
+      "sha256": "262838f7ad176a281ca7ac761a98105c4cd5b7d73d0084bdd6fc62a3ccc2b868"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/compact-rrt-heavy.log",
+      "copy": "failures/compact-rrt-heavy.log",
+      "bytes": 1020,
+      "sha256": "eeb26c8ded848fff34fb83fcb7f2375949e79e9bd0a80ff616c5cbaea4468e5b"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/logs/compact-rrts-heavy.log",
+      "copy": "failures/compact-rrts-heavy.log",
+      "bytes": 198,
+      "sha256": "765053f19475225e6663fac212edbab16f54682456b8ff38c142e5274570aeae"
+    },
+    {
+      "source": "/dev/shm/newstack-rrt-parity-20261027/selected-source.json",
+      "copy": "selected-source.json",
+      "bytes": 1130,
+      "sha256": "711dc73aec942ddbfd04be39250d288845cfff18535e99ed2b7fd461842db714"
+    }
+  ]
+}
