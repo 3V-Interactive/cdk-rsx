@@ -602,6 +602,8 @@ pub fn verify(
 }
 
 #[cfg(test)]
+mod adversarial_tests;
+#[cfg(test)]
 mod coefficient_tests;
 #[cfg(test)]
 mod tests;
