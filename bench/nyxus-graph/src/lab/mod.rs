@@ -1,10 +1,10 @@
 //! The fixture owns its graph; the root never opens its private Data.
 pub mod memory;
-use crate::api;
-use cdk_rsx_graph_nyxus::{
-    Direction, EdgeChange, EdgeKey, GRAPH_POLICY, GraphEdge, NyxusGraph,
-    algorithms::{Reduction, TraversalScratch},
+use crate::{
+    api,
+    diagnostics::{GraphDiagnostics, Reduction, TraversalScratch},
 };
+use cdk_rsx_graph_nyxus::{Direction, EdgeChange, EdgeKey, GRAPH_POLICY, GraphEdge, NyxusGraph};
 use cdk_rsx_store::{Access, Result, Scope};
 use memory::current as Mem;
 #[cdk_rsx::service(memory=Mem,view=View)]

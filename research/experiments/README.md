@@ -4,7 +4,7 @@ Designs, simulations, profiles and implementation attempts are retained here,
 including rejected, incomplete and superseded work. Titles are historical;
 words such as ‘current’ or ‘selected’ apply to the recorded revision.
 
-Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/README.md) and the
+Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/65ea04622ab5eff96363deb167dad74b20bcdf95/docs/README.md) and the
 [orchestration guide](../../docs/rrt.md) for today's implementation. The
 [benchmark catalog](../benchmarks/README.md) selects recorded results.
 Frozen inputs and receipts keep their original paths and hashes. A local

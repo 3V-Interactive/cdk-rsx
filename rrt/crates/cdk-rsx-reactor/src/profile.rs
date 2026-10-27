@@ -1,6 +1,29 @@
 //! Opt-in instruction attribution. All probes compile away in ordinary builds.
 //! Nested phase counters are subsets of enclosing bodies, not additive totals.
 
+/// Page-touch labels for Reactor's shared orchestration profiling.
+/// IDs and artifact names are coordinated with the SDK and application labels.
+pub mod labels {
+    cdk_rsx::page_profile::declare_scope!(pub const RECEIVE = 7, "reactor.receive");
+    cdk_rsx::page_profile::declare_scope!(pub const PROCESS = 8, "reactor.process");
+    cdk_rsx::page_profile::declare_scope!(pub const FANOUT = 9, "reactor.fanout");
+    cdk_rsx::page_profile::declare_scope!(pub const PREPARE = 10, "reactor.prepare");
+    cdk_rsx::page_profile::declare_scope!(pub const FINISH = 11, "reactor.finish");
+    cdk_rsx::page_profile::declare_scope!(pub const WORKFLOW_STEP = 12, "takt.step");
+    cdk_rsx::page_profile::declare_scope!(pub const WORKFLOW_COMPLETION = 13, "takt.completion");
+    cdk_rsx::page_profile::declare_scope!(pub const WORKFLOW_NATIVE_REPLY = 14, "takt.native_reply");
+    cdk_rsx::page_profile::declare_scope!(pub const WORKFLOW_READINESS = 15, "takt.readiness");
+    cdk_rsx::page_profile::declare_scope!(pub const ROUTER = 16, "reactor.router");
+    cdk_rsx::page_profile::declare_scope!(pub const PREFIX_STORAGE = 17, "reactor.prefix_storage");
+    cdk_rsx::page_profile::declare_scope!(pub const FRAME_READ = 18, "reactor.frame_read");
+    cdk_rsx::page_profile::declare_scope!(pub const ACK_REMOVAL = 19, "reactor.ack_removal");
+    cdk_rsx::page_profile::declare_scope!(pub const WORKFLOW_COMMAND = 20, "takt.command");
+    cdk_rsx::page_profile::declare_scope!(pub const SCHEDULER_RECONCILE = 21, "reactor.reconcile");
+    cdk_rsx::page_profile::declare_scope!(pub const CONTROLLER_TURN = 22, "reactor.turn");
+    cdk_rsx::page_profile::declare_scope!(pub const PEER_ENCODE = 23, "reactor.peer_encode");
+    cdk_rsx::page_profile::declare_scope!(pub const PEER_DECODE = 24, "reactor.peer_decode");
+}
+
 #[derive(Clone, Copy, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 #[repr(usize)]
 pub enum Operation {
@@ -135,15 +158,15 @@ impl Scope {
 pub fn scoped<T>(operation: Operation, f: impl FnOnce(&mut Scope) -> T) -> T {
     cdk_rsx::page_profile::scope_block!(
         match operation {
-            Operation::Receive => cdk_rsx::page_profile::labels::RECEIVE,
-            Operation::Process => cdk_rsx::page_profile::labels::PROCESS,
-            Operation::Fanout => cdk_rsx::page_profile::labels::FANOUT,
-            Operation::Prepare => cdk_rsx::page_profile::labels::PREPARE,
-            Operation::Finish => cdk_rsx::page_profile::labels::FINISH,
-            Operation::WorkflowStep => cdk_rsx::page_profile::labels::WORKFLOW_STEP,
-            Operation::WorkflowCompletion => cdk_rsx::page_profile::labels::WORKFLOW_COMPLETION,
-            Operation::WorkflowNativeReply => cdk_rsx::page_profile::labels::WORKFLOW_NATIVE_REPLY,
-            Operation::WorkflowReadiness => cdk_rsx::page_profile::labels::WORKFLOW_READINESS,
+            Operation::Receive => labels::RECEIVE,
+            Operation::Process => labels::PROCESS,
+            Operation::Fanout => labels::FANOUT,
+            Operation::Prepare => labels::PREPARE,
+            Operation::Finish => labels::FINISH,
+            Operation::WorkflowStep => labels::WORKFLOW_STEP,
+            Operation::WorkflowCompletion => labels::WORKFLOW_COMPLETION,
+            Operation::WorkflowNativeReply => labels::WORKFLOW_NATIVE_REPLY,
+            Operation::WorkflowReadiness => labels::WORKFLOW_READINESS,
         },
         {
             #[cfg(feature = "instruction-profile")]
@@ -171,15 +194,15 @@ pub fn scoped<T>(operation: Operation, f: impl FnOnce(&mut Scope) -> T) -> T {
 pub fn measure<T>(phase: Phase, f: impl FnOnce() -> T) -> T {
     cdk_rsx::page_profile::scope_block!(
         match phase {
-            Phase::Router => cdk_rsx::page_profile::labels::ROUTER,
-            Phase::PrefixStorage => cdk_rsx::page_profile::labels::PREFIX_STORAGE,
-            Phase::FrameRead => cdk_rsx::page_profile::labels::FRAME_READ,
-            Phase::AcknowledgementRemoval => cdk_rsx::page_profile::labels::ACK_REMOVAL,
-            Phase::WorkflowCommand => cdk_rsx::page_profile::labels::WORKFLOW_COMMAND,
-            Phase::SchedulerReconcile => cdk_rsx::page_profile::labels::SCHEDULER_RECONCILE,
-            Phase::ControllerTurn => cdk_rsx::page_profile::labels::CONTROLLER_TURN,
-            Phase::WireEncode => cdk_rsx::page_profile::labels::PEER_ENCODE,
-            Phase::WireDecode => cdk_rsx::page_profile::labels::PEER_DECODE,
+            Phase::Router => labels::ROUTER,
+            Phase::PrefixStorage => labels::PREFIX_STORAGE,
+            Phase::FrameRead => labels::FRAME_READ,
+            Phase::AcknowledgementRemoval => labels::ACK_REMOVAL,
+            Phase::WorkflowCommand => labels::WORKFLOW_COMMAND,
+            Phase::SchedulerReconcile => labels::SCHEDULER_RECONCILE,
+            Phase::ControllerTurn => labels::CONTROLLER_TURN,
+            Phase::WireEncode => labels::PEER_ENCODE,
+            Phase::WireDecode => labels::PEER_DECODE,
         },
         {
             #[cfg(feature = "instruction-profile")]

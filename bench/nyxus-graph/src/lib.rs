@@ -1,5 +1,6 @@
 //! Complete useful work over a private, root-owned native Nyxus graph.
 pub mod api;
+mod diagnostics;
 mod lab;
 pub mod root;
 const LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
