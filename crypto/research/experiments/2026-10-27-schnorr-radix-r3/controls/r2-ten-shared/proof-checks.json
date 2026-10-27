@@ -1,0 +1,52 @@
+{
+  "proofs": [
+    {
+      "kind": "base",
+      "prefixSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "proofBytes": 1026,
+      "proofSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "sample": 0
+    },
+    {
+      "kind": "checkpoints",
+      "prefixSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "proofBytes": 1924,
+      "proofSha256": "dd7a722c6450f2f94271cbf08d6014c4b6669fdc7c46e67c3429effa74ca0a5d",
+      "sample": 0
+    },
+    {
+      "kind": "checkpoints",
+      "prefixSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "proofBytes": 1924,
+      "proofSha256": "dd7a722c6450f2f94271cbf08d6014c4b6669fdc7c46e67c3429effa74ca0a5d",
+      "sample": 1
+    },
+    {
+      "kind": "base",
+      "prefixSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "proofBytes": 1026,
+      "proofSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "sample": 1
+    },
+    {
+      "kind": "base",
+      "prefixSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "proofBytes": 1026,
+      "proofSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "sample": 2
+    },
+    {
+      "kind": "checkpoints",
+      "prefixSha256": "c85ca22ef4cf1d6681f4b69905a9d59d7d4f6065ed4955ef7a6e97c60c13c924",
+      "proofBytes": 1924,
+      "proofSha256": "dd7a722c6450f2f94271cbf08d6014c4b6669fdc7c46e67c3429effa74ca0a5d",
+      "sample": 2
+    }
+  ],
+  "scope": "Derived actual query proof commitments from the original complete control results. Representative checkpoint raw calls are retained; full historical results remain in the R2 packet/campaign.",
+  "sourceResults": {
+    "bytes": 527471,
+    "path": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/results.json",
+    "sha256": "56a6feb30b613c854daa171651235767a9d2483f78ddd678193d6def3e67fbcd"
+  }
+}

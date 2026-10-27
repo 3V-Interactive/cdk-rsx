@@ -7,6 +7,12 @@ Four reviewers examined the algorithms, mathematics, papers and IC trust
 boundary. This remains a derived experimental protocol, not a published or
 audited signature protocol.
 
+The [latest qualification](benchmarks/2026-10-27-schnorr-radix-r3.md)
+adds packed borrowed ingress, public XYZZ MSM and bounded scheduling changes.
+Every integer digit width from 8 to 32 is supported, including a partial top
+column. Existing b8/b16/b32 proofs remain exact. Its complete-call comparisons
+separate transport, coordinate, scheduling and proof-parameter choices.
+
 The [second-round qualification](benchmarks/2026-10-26-schnorr-radix-r2.md)
 adds within-call repeated-key reuse and an optional exact checkpoint suffix.
 The 1,026B column proof remains identical; the 1,924B option includes 14 affine
@@ -105,8 +111,10 @@ For t=128, engineering parameters are:
 | 32 | 8 | 513 | 163 | 209 | 224 doublings + 7 additions |
 | 64 | 4 | 257 | 194 | 205 | 192 doublings + 3 additions |
 
-The implementation and IC matrix cover b=8/16/32 at t=128/160 and W2 through W8;
-b=4/64 remain theoretical comparison rows. Raw bytes mean 64 bytes per finite
+The original IC matrix covers b=8/16/32 at t=128/160 and W2 through W8.
+The current implementation supports every b=8..32 with native bound/vector
+coverage; the latest IC comparison separately screens b16/b20. b=4/64 remain
+theoretical comparison rows. Raw bytes mean 64 bytes per finite
 point slot plus an identity bitmap; protocol framing is additional. Identity
 slots must be canonical and zero-filled. Finite points undergo canonical x/y
 and curve checks, with either Y parity allowed. Supplying full
@@ -172,8 +180,10 @@ separately reusable sG/eP results or a corresponding R table.
 ### Retained SIMD128 implementation
 
 The main certificate check retains the existing Wasm SIMD128 four-lane radix-26
-field arithmetic, Jacobian mixed-add kernels, bucket-local chains and transposed
-accumulators. The checked bounded-scalar schedule replaces the full-width
+field arithmetic, bucket-local chains and transposed accumulators. The selected
+experimental `wasm-msm-xyzz` backend caches projective denominators for public
+MSMs; independent filtering and checkpoint arithmetic retain Jacobian kernels.
+The checked bounded-scalar schedule replaces the full-width
 schedule for this relation and avoids the original 201 GLV splits and
 endomorphism images. The completed W2 through W8 sweep measures the changed
 term count and bucket tradeoffs directly.

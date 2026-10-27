@@ -1,0 +1,194 @@
+{
+  "argv": [
+    "--artifact",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/artifacts/xyzz",
+    "--out",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/generalization-s1-ten-groups-selected-b16-w6",
+    "--pocket-ic",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/frozen/pocket-ic",
+    "--population",
+    "ten-groups",
+    "--corpus",
+    "/dev/shm/newstack-schnorr-radix-r3-20261027/generalization-corpora/seed1-ten-groups.json",
+    "--transport",
+    "packed",
+    "--samples",
+    "1",
+    "--digit-bits",
+    "16",
+    "--query-window",
+    "6",
+    "--update-window",
+    "6"
+  ],
+  "node": "v24.11.1",
+  "openssl": "3.4.3",
+  "population": {
+    "id": "ten-groups",
+    "accepted": {
+      "records": 100,
+      "uniquePublicKeys": 10,
+      "uniqueMessages": 100,
+      "uniqueSignatures": 100,
+      "uniqueNonces": 100,
+      "uniqueTuples": 100,
+      "keyMultiplicities": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "query": {
+      "records": 105,
+      "uniquePublicKeys": 15,
+      "uniqueMessages": 105,
+      "uniqueSignatures": 105,
+      "uniqueNonces": 105,
+      "uniqueTuples": 105,
+      "keyMultiplicities": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "expectedRejectedIndices": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "messageBytes": 32,
+    "extras": "Five separate signer keys; only their message[0] changes in the actual query"
+  },
+  "transport": "packed",
+  "recordEncoding": {
+    "bytesPerRecord": 192,
+    "fields": "publicX[32]||message[32]||signature[64]||publicY[32]||nonceY[32]"
+  },
+  "queryParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 6,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "updateParams": {
+    "digitBits": 16,
+    "challengeBits": 128,
+    "windowBits": 6,
+    "columns": 16,
+    "proofBytes": 1026,
+    "coefficientBits": 148
+  },
+  "proofLayout": {
+    "columns": 16,
+    "checkpointCount": 14,
+    "baseProofBytes": 1026,
+    "checkpointSuffixBytes": 898,
+    "checkpointProofBytes": 1924
+  },
+  "sources": {
+    "radix-checkpoints.mjs": {
+      "bytes": 21084,
+      "sha256": "e999ad56efd74bb38d6fbb952b1e74a47b4d5c66cc1241c1ccceb3d2ebe56cc6"
+    },
+    "radix.mjs": {
+      "bytes": 33928,
+      "sha256": "a1587fc676d1e44b47fa45cc33c3f6a21403dd9b61f46a2ffda963ad7f744db0"
+    },
+    "radix-vectors.mjs": {
+      "bytes": 11318,
+      "sha256": "721f505f4bb0c89cc89fa4cac3917861d3ed27a0362482137b738619e80f48d1"
+    },
+    "schnorr-wire-vectors.mjs": {
+      "bytes": 9042,
+      "sha256": "8135919f6b615beb30b96bd23b071f28fa89d5a39a20d070b052147bd74890a3"
+    },
+    "radix-proof-oracle.mjs": {
+      "bytes": 9183,
+      "sha256": "93f854ac558630371d0e4580b630dd561e2c1f5760a2876b0afe72835c875116"
+    },
+    "radix-packed.mjs": {
+      "bytes": 2497,
+      "sha256": "1bf4db7ed426d8988f1ff880ec9742b19af4ad2657a24579b6487f1c716ada34"
+    },
+    "radix-query-profile.mjs": {
+      "bytes": 2582,
+      "sha256": "c57db53133f8e4b5450657efd097d0cc9776f1e44f2e0bbbb4e30786e42a6711"
+    },
+    "profile.mjs": {
+      "bytes": 4762,
+      "sha256": "bf840ecfed6c508463431a391367807a496b5a1a854ce29ccc298e4ab9d84a9e"
+    },
+    "artifacts.mjs": {
+      "bytes": 7128,
+      "sha256": "ed700a7c584f95d2f06ae45c4332afcde5252be782929566d7bc6449620b9f7f"
+    },
+    "../../bench/minima-graph/measurement.mjs": {
+      "bytes": 7835,
+      "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+    },
+    "../../bench/minima/measurement.mjs": {
+      "bytes": 17463,
+      "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+    },
+    "../../cdk-rsx/ver1/tools/wire-client.mjs": {
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    },
+    "../../tests/pocketic/node_modules/@noble/curves/package.json": {
+      "bytes": 7683,
+      "sha256": "cbffd40393726bf2d7ced0f769edd56b1b8a6a092cc2f0641fd3b8e8e78cf605"
+    },
+    "../../tests/pocketic/node_modules/@noble/curves/secp256k1.js": {
+      "bytes": 13247,
+      "sha256": "db1bc543816e481a1d20dd70bdd69d2677415b4917c2f1b66bfb55eea1144c42"
+    },
+    "../../tests/pocketic/node_modules/@noble/curves/abstract/weierstrass.js": {
+      "bytes": 60245,
+      "sha256": "149fd490c6871c20a538103ce711b9fc706dc217d889aeafb438572729b0f0dc"
+    }
+  },
+  "oracle": {
+    "implementation": "Node OpenSSL SHA256/ChaCha20 and @noble/curves1.9.7 public small-scalar multiplication",
+    "scope": "Exact canonical column bytes, full original ordered statement, unsigned radix digits and identity bitmap. No Rust/Wasm producer or verifier is imported. Host-only cache; no IC state or timing reuse.",
+    "logicalRecords": 100,
+    "originalTerms": 201,
+    "checkedProofs": 0,
+    "transcriptSha256": "c756c96e0b94e1874a99a167023a7fdd20d37f636457421c56f8b11f7eb64174",
+    "coefficientDraws": 99,
+    "preparationMillis": 237.9563159999999,
+    "expected": {
+      "16": {
+        "columns": 16,
+        "proofBytes": 1026,
+        "proofSha256": "e5ed6c59172c4cabe0fca3c03cd096b7506d0d36766e7e3f0b144d4bab06bc9e",
+        "computationMillis": 501.3423560000001
+      }
+    }
+  },
+  "expectedBaseSha256": "e5ed6c59172c4cabe0fca3c03cd096b7506d0d36766e7e3f0b144d4bab06bc9e",
+  "expectedCheckpointSha256": "59c56153a873bdec87ece06d9c904449068f63bd0f5a572153f70fc6b5340dcd",
+  "scope": "All oracle work happens before IC timing; every query receives105 full records and every update100 full records. No canister preparation or proof/verdict cache."
+}

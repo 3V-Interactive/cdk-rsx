@@ -1,0 +1,592 @@
+{
+  "canonicalWasmSha256": "f26ff3234da27ddc1260fca4f0ef92cae4f415d6e47f4a1ef232c33d8e8e0aae",
+  "serverBinarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "functions": [
+    {
+      "functionIndex": 2183,
+      "instructions": "20609416",
+      "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField43mul"
+    },
+    {
+      "functionIndex": 2182,
+      "instructions": "7411182",
+      "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField46square"
+    },
+    {
+      "functionIndex": 1860,
+      "instructions": "3474179",
+      "name": "_RINvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch8simd_msm17accumulate_chainsKb1_Kj80_Kj7d2_EB4_"
+    },
+    {
+      "functionIndex": 2350,
+      "instructions": "2246885",
+      "name": "_RNvNtCs2YqBimc9rfn_4sha26sha25611compress256"
+    },
+    {
+      "functionIndex": 1864,
+      "instructions": "1845715",
+      "name": "_RINvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch8simd_msm26weighted_msm_bucket_chainsKb1_EB4_"
+    },
+    {
+      "functionIndex": 118,
+      "instructions": "1279200",
+      "name": "_RINvYINtNtNtCs3EtfGMFEl5r_7ic_wire6native6decode6AccessINtNtNtCseSzc4w5Bklf_8postcard2de12deserializer9SeqAccessNtNtBW_7flavors5SliceEENtNtCs14QT4WUrj0u_10serde_core2de9SeqAccess12next_elementhECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 1862,
+      "instructions": "941906",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch8simd_msm13prepare_terms"
+    },
+    {
+      "functionIndex": 1900,
+      "instructions": "749730",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate19bounded_coefficient"
+    },
+    {
+      "functionIndex": 126,
+      "instructions": "720600",
+      "name": "_RINvYINtNtNtCs3EtfGMFEl5r_7ic_wire6native6decode6AccessINtNtNtCseSzc4w5Bklf_8postcard2de12deserializer9SeqAccessNtNtBW_7flavors5SliceEENtNtCs14QT4WUrj0u_10serde_core2de9SeqAccess12next_elementINtNtCs2diQjrjJmtQ_5alloc3vec3VechEECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 117,
+      "instructions": "522400",
+      "name": "_RINvXs2X_NtNtCs14QT4WUrj0u_10serde_core2de5implsAhj20_NtB9_11Deserialize11deserializeINtNtNtCs3EtfGMFEl5r_7ic_wire6native6decode7BoundedQINtNtNtCseSzc4w5Bklf_8postcard2de12deserializer12DeserializerNtNtB2g_7flavors5SliceEEECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 2253,
+      "instructions": "415536",
+      "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField44zero"
+    },
+    {
+      "functionIndex": 2496,
+      "instructions": "378378",
+      "name": "__multi3"
+    },
+    {
+      "functionIndex": 2264,
+      "instructions": "321019",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint418add_affine_z1_refs"
+    },
+    {
+      "functionIndex": 2252,
+      "instructions": "230632",
+      "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45fieldNtB2_12PublicField43one"
+    },
+    {
+      "functionIndex": 2205,
+      "instructions": "215600",
+      "name": "_RNvMNtNtCsc8v3Jk7ydkR_4k25610arithmetic5fieldNtB2_12FieldElement6square"
+    },
+    {
+      "functionIndex": 2195,
+      "instructions": "207640",
+      "name": "_RNvMNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic5field11field_10x26NtB2_17FieldElement10x263mul"
+    },
+    {
+      "functionIndex": 2266,
+      "instructions": "205985",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint415scatter_indexed"
+    },
+    {
+      "functionIndex": 2053,
+      "instructions": "188493",
+      "name": "_RINvMNtCsfFoioecA6yG_16cdk_rsx_platform9transientINtB3_13AllocatorHeapKj2_Kj1_E8allocateNtNtB5_4wasm12RuntimePagesEB5_"
+    },
+    {
+      "functionIndex": 1863,
+      "instructions": "168144",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch8simd_msm23weighted_bucket_streams"
+    },
+    {
+      "functionIndex": 1877,
+      "instructions": "159924",
+      "name": "_RNvMCsc6VfYdnShl4_20cdk_rsx_crypto_batchNtB2_12Coefficients4next"
+    },
+    {
+      "functionIndex": 2047,
+      "instructions": "156317",
+      "name": "_RINvMNtCsfFoioecA6yG_16cdk_rsx_platform9transientINtB3_13AllocatorHeapKj2_Kj1_E7releaseNtNtB5_4wasm12RuntimePagesEB5_"
+    },
+    {
+      "functionIndex": 47,
+      "instructions": "148661",
+      "name": "_RINvNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench5radix14with_workspaceINtNtCsbj3OgJ0fL7e_4core6result6ResultbNtNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate5ErrorENCNvB2_11verify_impls_0EB4_"
+    },
+    {
+      "functionIndex": 2294,
+      "instructions": "148400",
+      "name": "_RNvNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared13schnorr_hints31public_schnorr_lift_even_with_y"
+    },
+    {
+      "functionIndex": 2202,
+      "instructions": "141680",
+      "name": "_RNvMNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic5field11field_10x26NtB2_17FieldElement10x2620from_bytes_unchecked"
+    },
+    {
+      "functionIndex": 2221,
+      "instructions": "135800",
+      "name": "_RNvMNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalar4wideNtB2_10WideScalar11reduce_impl"
+    },
+    {
+      "functionIndex": 2177,
+      "instructions": "135198",
+      "name": "_RNvMNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic5field11field_10x26NtB2_17FieldElement10x269normalize"
+    },
+    {
+      "functionIndex": 2265,
+      "instructions": "127854",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint414gather_indexed"
+    },
+    {
+      "functionIndex": 2225,
+      "instructions": "125095",
+      "name": "_RNvMNtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB2_6Scalar8to_bytes"
+    },
+    {
+      "functionIndex": 2220,
+      "instructions": "116200",
+      "name": "_RNvMNtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB2_6Scalar3mul"
+    },
+    {
+      "functionIndex": 1917,
+      "instructions": "114765",
+      "name": "_RNvNtNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate11checkpoints6verify"
+    },
+    {
+      "functionIndex": 2304,
+      "instructions": "113568",
+      "name": "_RNvXs1_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB5_6ScalarNtCs7B4UEq4G6nK_2ff10PrimeField9from_repr"
+    },
+    {
+      "functionIndex": 2070,
+      "instructions": "112013",
+      "name": "_RNvXs5_NtCsfFoioecA6yG_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCsbj3OgJ0fL7e_4core5alloc6global11GlobalAlloc7realloc"
+    },
+    {
+      "functionIndex": 1901,
+      "instructions": "107743",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate20relation_is_identity"
+    },
+    {
+      "functionIndex": 2267,
+      "instructions": "102580",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint418affine_refs_masked"
+    },
+    {
+      "functionIndex": 1847,
+      "instructions": "91344",
+      "name": "_RINvCsc6VfYdnShl4_20cdk_rsx_crypto_batch21hash_transcript_itemsINtNtNtNtCsbj3OgJ0fL7e_4core4iter8adapters3map3MapINtNtNtB18_5slice4iter4IterNtNtB2_13schnorr_hints10HintedItemENCNvNtB2_17radix_certificate7prepares0_0EEB2_"
+    },
+    {
+      "functionIndex": 124,
+      "instructions": "84977",
+      "name": "_RINvYINtNtNtCs3EtfGMFEl5r_7ic_wire6native6decode6AccessINtNtNtCseSzc4w5Bklf_8postcard2de12deserializer9SeqAccessNtNtBW_7flavors5SliceEENtNtCs14QT4WUrj0u_10serde_core2de9SeqAccess12next_elementINtNtCs2diQjrjJmtQ_5alloc3vec3VecNtNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench3api16FreshSchnorrItemEEB3F_"
+    },
+    {
+      "functionIndex": 1870,
+      "instructions": "78600",
+      "name": "_RNvCsc6VfYdnShl4_20cdk_rsx_crypto_batch19store_prepared_item"
+    },
+    {
+      "functionIndex": 1880,
+      "instructions": "71667",
+      "name": "_RNvMNtNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate8groupingNtB2_6Groups5build"
+    },
+    {
+      "functionIndex": 2288,
+      "instructions": "70504",
+      "name": "_RNvMs_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB4_15PublicSimdPoint11from_affine"
+    },
+    {
+      "functionIndex": 2050,
+      "instructions": "57864",
+      "name": "_RNvNtCsfFoioecA6yG_16cdk_rsx_platform9transient5slots"
+    },
+    {
+      "functionIndex": 1902,
+      "instructions": "54371",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch8simd_msm39weighted_msm_bounded_with_stats_vartime"
+    },
+    {
+      "functionIndex": 2367,
+      "instructions": "43176",
+      "name": "_RINvCsajWX0sukBP5_6subtle9black_boxhECs7a3c3UaIvgM_13crypto_bigint"
+    },
+    {
+      "functionIndex": 2051,
+      "instructions": "41245",
+      "name": "_RNvNtCsfFoioecA6yG_16cdk_rsx_platform9transient10clear_free"
+    },
+    {
+      "functionIndex": 1904,
+      "instructions": "30523",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate7prepare"
+    },
+    {
+      "functionIndex": 1876,
+      "instructions": "27660",
+      "name": "_RNvMNtCshEWR3KRvZdi_14elliptic_curve10public_keyINtB2_9PublicKeyNtCsc8v3Jk7ydkR_4k2569Secp256k1E15from_sec1_bytesCsc6VfYdnShl4_20cdk_rsx_crypto_batch"
+    },
+    {
+      "functionIndex": 2269,
+      "instructions": "26202",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint421add_affine_z1_indexed"
+    },
+    {
+      "functionIndex": 1887,
+      "instructions": "25800",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch13schnorr_hints6points"
+    },
+    {
+      "functionIndex": 2317,
+      "instructions": "23310",
+      "name": "_RNvXse_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6affineNtB5_11AffinePointINtNtCshEWR3KRvZdi_14elliptic_curve4sec116FromEncodedPointNtB9_9Secp256k1E18from_encoded_point"
+    },
+    {
+      "functionIndex": 2417,
+      "instructions": "22800",
+      "name": "_RNvMs7_NtCs2diQjrjJmtQ_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_"
+    },
+    {
+      "functionIndex": 2219,
+      "instructions": "21100",
+      "name": "_RNvMNtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB2_6Scalar3add"
+    },
+    {
+      "functionIndex": 1895,
+      "instructions": "19525",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate10challenges"
+    },
+    {
+      "functionIndex": 2342,
+      "instructions": "19400",
+      "name": "_RNvXsk_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB5_6ScalarNtNtNtCsbj3OgJ0fL7e_4core3ops5arith3Neg3neg"
+    },
+    {
+      "functionIndex": 2414,
+      "instructions": "18600",
+      "name": "_RNvMs8_NtCs2diQjrjJmtQ_5alloc7raw_vecNtB5_11RawVecInner11finish_growB7_"
+    },
+    {
+      "functionIndex": 2262,
+      "instructions": "17207",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint410add_affine"
+    },
+    {
+      "functionIndex": 1869,
+      "instructions": "16300",
+      "name": "_RNvCsc6VfYdnShl4_20cdk_rsx_crypto_batch21challenge_with_prefix"
+    },
+    {
+      "functionIndex": 2326,
+      "instructions": "14400",
+      "name": "_RNvXsC_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB5_6ScalarINtNtCshEWR3KRvZdi_14elliptic_curve3ops6ReduceINtNtCs7a3c3UaIvgM_13crypto_bigint4uint4UintKj4_EE6reduce"
+    },
+    {
+      "functionIndex": 2052,
+      "instructions": "13330",
+      "name": "_RNvMNtCsfFoioecA6yG_16cdk_rsx_platform9transientINtB2_13AllocatorHeapKj2_Kj1_E10rebin_pageB4_"
+    },
+    {
+      "functionIndex": 193,
+      "instructions": "12543",
+      "name": "_RNvNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench5radix11verify_impl"
+    },
+    {
+      "functionIndex": 2270,
+      "instructions": "11976",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint46negate"
+    },
+    {
+      "functionIndex": 2248,
+      "instructions": "9396",
+      "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB2_16PublicSimdAffine11from_affine"
+    },
+    {
+      "functionIndex": 2268,
+      "instructions": "7559",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint49sum_lanes"
+    },
+    {
+      "functionIndex": 2263,
+      "instructions": "6984",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint411from_points"
+    },
+    {
+      "functionIndex": 2068,
+      "instructions": "5559",
+      "name": "_RNvXs5_NtCsfFoioecA6yG_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCsbj3OgJ0fL7e_4core5alloc6global11GlobalAlloc5alloc"
+    },
+    {
+      "functionIndex": 1848,
+      "instructions": "5456",
+      "name": "_RNvCsc6VfYdnShl4_20cdk_rsx_crypto_batch6tagged"
+    },
+    {
+      "functionIndex": 2369,
+      "instructions": "5150",
+      "name": "_RNvXs_NtCs7a3c3UaIvgM_13crypto_bigint9ct_choiceNtCsajWX0sukBP5_6subtle6ChoiceINtNtCsbj3OgJ0fL7e_4core7convert4FromNtB4_8CtChoiceE4from"
+    },
+    {
+      "functionIndex": 2271,
+      "instructions": "4965",
+      "name": "_RNvMs0_NtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd410msm_pointsNtB5_16PublicSimdPoint49to_points"
+    },
+    {
+      "functionIndex": 125,
+      "instructions": "4211",
+      "name": "_RNvMs0_NtNtCseSzc4w5Bklf_8postcard2de12deserializerINtB5_12DeserializerNtNtB7_7flavors5SliceE19try_take_varint_u64Cs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 247,
+      "instructions": "3617",
+      "name": "canister_update fresh_schnorr_radix_fast_verify"
+    },
+    {
+      "functionIndex": 1845,
+      "instructions": "3451",
+      "name": "_RNvXs_NtCs3EtfGMFEl5r_7ic_wire6nativeQNtB4_12InlineOutputNtNtNtCseSzc4w5Bklf_8postcard3ser7flavors6Flavor10try_extend"
+    },
+    {
+      "functionIndex": 1798,
+      "instructions": "3355",
+      "name": "_RNvCsliXqPUoegt5_7___rustc14___rust_realloc"
+    },
+    {
+      "functionIndex": 2325,
+      "instructions": "3300",
+      "name": "_RNvXsA_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB5_6ScalarNtNtNtCsbj3OgJ0fL7e_4core3ops5arith9MulAssign10mul_assign"
+    },
+    {
+      "functionIndex": 1898,
+      "instructions": "3058",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate14decode_columns"
+    },
+    {
+      "functionIndex": 2334,
+      "instructions": "2896",
+      "name": "_RNvXsa_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6affineNtB5_11AffinePointNtNtNtCsbj3OgJ0fL7e_4core3ops5arith3Neg3neg"
+    },
+    {
+      "functionIndex": 2224,
+      "instructions": "2475",
+      "name": "_RNvMNtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB2_6Scalar7is_zero"
+    },
+    {
+      "functionIndex": 2197,
+      "instructions": "2370",
+      "name": "_RNvXs2_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6affineNtB5_11AffinePointNtCsajWX0sukBP5_6subtle23ConditionallySelectable18conditional_select"
+    },
+    {
+      "functionIndex": 1896,
+      "instructions": "2273",
+      "name": "_RNvNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate10proof_seed"
+    },
+    {
+      "functionIndex": 131,
+      "instructions": "2231",
+      "name": "_RINvYINtNtNtCs3EtfGMFEl5r_7ic_wire6native6decode6AccessINtNtNtCseSzc4w5Bklf_8postcard2de12deserializer9SeqAccessNtNtBW_7flavors5SliceEENtNtCs14QT4WUrj0u_10serde_core2de9SeqAccess12next_elementNtNtCs1nT7IrCCnry_11serde_bytes7bytebuf7ByteBufECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 2056,
+      "instructions": "1744",
+      "name": "_RNvNtCsfFoioecA6yG_16cdk_rsx_platform4wasm11ensure_pool"
+    },
+    {
+      "functionIndex": 2069,
+      "instructions": "1526",
+      "name": "_RNvXs5_NtCsfFoioecA6yG_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCsbj3OgJ0fL7e_4core5alloc6global11GlobalAlloc7dealloc"
+    },
+    {
+      "functionIndex": 37,
+      "instructions": "1186",
+      "name": "_RINvXs4_NtNtCs3EtfGMFEl5r_7ic_wire6native6encodeINtB6_8CompoundQINtNtNtCseSzc4w5Bklf_8postcard3ser10serializer10SerializerQNtB8_12InlineOutputEENtNtCs14QT4WUrj0u_10serde_core3ser15SerializeStruct15serialize_fieldtECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 2048,
+      "instructions": "1180",
+      "name": "_RNvMs_NtNtCsfFoioecA6yG_16cdk_rsx_platform6memory9page_poolINtB4_4PoolNtNtB8_4wasm11WasmBackingE7releaseB8_"
+    },
+    {
+      "functionIndex": 1918,
+      "instructions": "1179",
+      "name": "_RNvNtNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate8grouping16relation_grouped"
+    },
+    {
+      "functionIndex": 1797,
+      "instructions": "1090",
+      "name": "_RNvCsliXqPUoegt5_7___rustc14___rust_dealloc"
+    },
+    {
+      "functionIndex": 2054,
+      "instructions": "1070",
+      "name": "_RNvMs_NtNtCsfFoioecA6yG_16cdk_rsx_platform6memory9page_poolINtB4_4PoolNtNtB8_4wasm11WasmBackingE5claimB8_"
+    },
+    {
+      "functionIndex": 1796,
+      "instructions": "972",
+      "name": "_RNvCsliXqPUoegt5_7___rustc12___rust_alloc"
+    },
+    {
+      "functionIndex": 2348,
+      "instructions": "900",
+      "name": "_RNvXsx_NtNtCsc8v3Jk7ydkR_4k25610arithmetic6scalarNtB5_6ScalarNtNtNtCsbj3OgJ0fL7e_4core3ops5arith3Mul3mul"
+    },
+    {
+      "functionIndex": 2060,
+      "instructions": "880",
+      "name": "_RNvMs_NtNtCsfFoioecA6yG_16cdk_rsx_platform6memory9page_poolINtB4_4PoolNtNtB8_4wasm11WasmBackingE4markB8_"
+    },
+    {
+      "functionIndex": 1868,
+      "instructions": "846",
+      "name": "_RNvCsc6VfYdnShl4_20cdk_rsx_crypto_batch16challenge_prefix"
+    },
+    {
+      "functionIndex": 46,
+      "instructions": "815",
+      "name": "_RINvNtCs3EtfGMFEl5r_7ic_wire6native12with_encodedNtNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench3api17RadixVerifyReportuNCINvNtCsfB7Rj4B8pSa_7cdk_rsx4wasm17reply_with_limitsBL_E0EBP_"
+    },
+    {
+      "functionIndex": 2498,
+      "instructions": "782",
+      "name": "memcmp"
+    },
+    {
+      "functionIndex": 2254,
+      "instructions": "630",
+      "name": "_RNvMNtNtNtNtCsc8v3Jk7ydkR_4k25610arithmetic8prepared5simd45lanesNtB2_4Word5array"
+    },
+    {
+      "functionIndex": 2058,
+      "instructions": "525",
+      "name": "_RNvMs_NtNtCsfFoioecA6yG_16cdk_rsx_platform6memory9page_poolINtB4_4PoolNtNtB8_4wasm11WasmBackingE10containingB8_"
+    },
+    {
+      "functionIndex": 74,
+      "instructions": "518",
+      "name": "_RNCINvNtCsfB7Rj4B8pSa_7cdk_rsx4wasm20argument_with_limitsTINtNtCs2diQjrjJmtQ_5alloc3vec3VecNtNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench3api16FreshSchnorrItemENtNtCs1nT7IrCCnry_11serde_bytes7bytebuf7ByteBufhthEEs_0B1v_"
+    },
+    {
+      "functionIndex": 115,
+      "instructions": "514",
+      "name": "_RNvMs8_NtCs2diQjrjJmtQ_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 127,
+      "instructions": "354",
+      "name": "_RNvMs7_NtCs2diQjrjJmtQ_5alloc7raw_vecINtB5_6RawVecNtNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench3api16FreshSchnorrItemE8grow_oneBQ_"
+    },
+    {
+      "functionIndex": 1851,
+      "instructions": "325",
+      "name": "_RINvNtCsbj3OgJ0fL7e_4core3ptr9drop_glueNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch12CoefficientsEBD_"
+    },
+    {
+      "functionIndex": 2011,
+      "instructions": "295",
+      "name": "_RNvMs1_NtCs153dfsdPP9U_16cdk_rsx_executor15method_registryNtB5_14MethodRegistry6insert"
+    },
+    {
+      "functionIndex": 2026,
+      "instructions": "264",
+      "name": "_RNvNtCs153dfsdPP9U_16cdk_rsx_executor9machinery35cancel_all_tasks_attached_to_method"
+    },
+    {
+      "functionIndex": 260,
+      "instructions": "218",
+      "name": "_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2"
+    },
+    {
+      "functionIndex": 34,
+      "instructions": "205",
+      "name": "_RINvXsJ_NtNtCs14QT4WUrj0u_10serde_core3ser5implsyNtB8_9Serialize9serializeINtNtNtCs3EtfGMFEl5r_7ic_wire6native6encode7CheckedQINtNtNtCseSzc4w5Bklf_8postcard3ser10serializer10SerializerQNtB1f_12InlineOutputEEECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 2028,
+      "instructions": "197",
+      "name": "_RNvNtCs153dfsdPP9U_16cdk_rsx_executor9machinery8poll_all"
+    },
+    {
+      "functionIndex": 1846,
+      "instructions": "145",
+      "name": "_RNvXs_NtCs3EtfGMFEl5r_7ic_wire6nativeQNtB4_12InlineOutputNtNtNtCseSzc4w5Bklf_8postcard3ser7flavors6Flavor8try_push"
+    },
+    {
+      "functionIndex": 33,
+      "instructions": "125",
+      "name": "_RINvXs4_NtNtCs3EtfGMFEl5r_7ic_wire6native6encodeINtB6_8CompoundQINtNtNtCseSzc4w5Bklf_8postcard3ser10serializer10SerializerQNtB8_12InlineOutputEENtNtCs14QT4WUrj0u_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs2diQjrjJmtQ_5alloc6string6StringECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 43,
+      "instructions": "116",
+      "name": "_RINvXs4_NtNtCs3EtfGMFEl5r_7ic_wire6native6encodeINtB6_8CompoundQINtNtNtCseSzc4w5Bklf_8postcard3ser10serializer10SerializerQNtB8_12InlineOutputEENtNtCs14QT4WUrj0u_10serde_core3ser15SerializeStruct15serialize_fieldmECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 44,
+      "instructions": "110",
+      "name": "_RINvXs4_NtNtCs3EtfGMFEl5r_7ic_wire6native6encodeINtB6_8CompoundQINtNtNtCseSzc4w5Bklf_8postcard3ser10serializer10SerializerQNtB8_12InlineOutputEENtNtCs14QT4WUrj0u_10serde_core3ser15SerializeStruct15serialize_fieldyECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 73,
+      "instructions": "103",
+      "name": "_RINvNtCsfB7Rj4B8pSa_7cdk_rsx4wasm20argument_with_limitsTINtNtCs2diQjrjJmtQ_5alloc3vec3VecNtNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench3api16FreshSchnorrItemENtNtCs1nT7IrCCnry_11serde_bytes7bytebuf7ByteBufhthEEB1t_"
+    },
+    {
+      "functionIndex": 187,
+      "instructions": "87",
+      "name": "_RNvNtCs6HXaHmOvqLh_20cdk_rsx_crypto_bench5radix10parameters"
+    },
+    {
+      "functionIndex": 2013,
+      "instructions": "74",
+      "name": "_RNvMs1_NtCs153dfsdPP9U_16cdk_rsx_executor9machineryNtB5_12MethodHandle10for_method"
+    },
+    {
+      "functionIndex": 2032,
+      "instructions": "69",
+      "name": "_RNvXs2_NtCs153dfsdPP9U_16cdk_rsx_executor9machineryNtB5_12MethodHandleNtNtNtCsbj3OgJ0fL7e_4core3ops4drop4Drop4drop"
+    },
+    {
+      "functionIndex": 36,
+      "instructions": "62",
+      "name": "_RINvXs4_NtNtCs3EtfGMFEl5r_7ic_wire6native6encodeINtB6_8CompoundQINtNtNtCseSzc4w5Bklf_8postcard3ser10serializer10SerializerQNtB8_12InlineOutputEENtNtCs14QT4WUrj0u_10serde_core3ser15SerializeStruct15serialize_fieldhECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 42,
+      "instructions": "62",
+      "name": "_RINvXs4_NtNtCs3EtfGMFEl5r_7ic_wire6native6encodeINtB6_8CompoundQINtNtNtCseSzc4w5Bklf_8postcard3ser10serializer10SerializerQNtB8_12InlineOutputEENtNtCs14QT4WUrj0u_10serde_core3ser15SerializeStruct15serialize_fieldbECs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 1800,
+      "instructions": "58",
+      "name": "_RNvNtCsfB7Rj4B8pSa_7cdk_rsx4wasm14argument_bytes"
+    },
+    {
+      "functionIndex": 1915,
+      "instructions": "47",
+      "name": "_RNvNtNtCsc6VfYdnShl4_20cdk_rsx_crypto_batch17radix_certificate11checkpoints11proof_bytes"
+    },
+    {
+      "functionIndex": 2023,
+      "instructions": "25",
+      "name": "_RNvNtCs153dfsdPP9U_16cdk_rsx_executor9machinery16setup_panic_hook"
+    },
+    {
+      "functionIndex": 170,
+      "instructions": "23",
+      "name": "_RNvMs1_NtCs153dfsdPP9U_16cdk_rsx_executor9lifecycleINtB5_11ReclaimableNtNtB7_15method_registry14MethodRegistryE6borrowCs6HXaHmOvqLh_20cdk_rsx_crypto_bench"
+    },
+    {
+      "functionIndex": 1882,
+      "instructions": "19",
+      "name": "_RNvMs_NtCsc6VfYdnShl4_20cdk_rsx_crypto_batch3msmNtB4_6Window3new"
+    },
+    {
+      "functionIndex": 2030,
+      "instructions": "14",
+      "name": "_RNvXs0_NtCs153dfsdPP9U_16cdk_rsx_executor9machineryNtB5_19QueryExecutionGuardNtNtNtCsbj3OgJ0fL7e_4core3ops4drop4Drop4drop"
+    }
+  ],
+  "scope": "Static prepaid-block and dynamic charges only; API/page charges remain separate. Function-name attribution, no DWARF/source-line claim."
+}

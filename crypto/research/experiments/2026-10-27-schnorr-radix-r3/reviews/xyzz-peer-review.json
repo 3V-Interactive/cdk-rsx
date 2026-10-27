@@ -1,0 +1,126 @@
+{
+  "format": "schnorr-radix-r3-xyzz-peer-review-v1",
+  "date_utc": "2026-10-27",
+  "reviewer": "radix_simd_impl",
+  "review_mode": "read-only source and test inspection; no builds or implementation edits",
+  "workspace": "/dev/shm/newstack-schnorr-radix-r3-20261027/integration",
+  "source_head": "770e64f315034a542cd16e361258c5b36f6335fe",
+  "source_sha256": {
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/xyzz.rs": "f1b123fd53dae2a0c41385d73d2d5a3d7d1ea4825e6603350a1dda9064840643",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/xyzz/tests.rs": "cad34099748125ddf8c865818a17f432a665706a65d18c4eff081ef2b9962271",
+    "crypto/algo/secp256k1/src/tests/xyzz_tests.rs": "1e802d36f77d3c54050fd84c2309c7342a87d987c6396ba8227d9af0959ea8a5",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/xyzz/README.md": "da07d59c8a25077af465d096f492ea343ef760f007ed196a0c38be39988a11b6",
+    "crypto/algo/batch/src/simd_msm.rs": "5031206c3c6a568495d4aab2b88be21fc096521efe461dc01faa45a2b2e4054d",
+    "crypto/algo/batch/src/radix_certificate/checkpoints.rs": "eb6d818ee48e732c2c15e628e288d5c8b9db192d2230b75368c26277b132c999",
+    "crypto/algo/batch/Cargo.toml": "4ebfc47a90d3fcd00a84c70f6a4deec6d9e90cfc86686464a6151d6abf2b0751",
+    "crypto/bench/canister/Cargo.toml": "48175d77ca3c64bdabd31a7eaedf61751c405a467bb9354cd59bc92deee83ebc",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "98edf7ed535a18849312d7a39420ae59cb711492db290c6a7edede6244c7e3bd",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/field.rs": "0fd190766276401a5336221d54631897614a5ed868c92f0fe5efd04da1ad64f6"
+  },
+  "source_change_during_review": {
+    "path": "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/xyzz.rs",
+    "initial_sha256": "e9aad0c1af0d37ea687310b014a3888f45d7b399a40b53fd5257e6750f383605",
+    "final_sha256": "f1b123fd53dae2a0c41385d73d2d5a3d7d1ea4825e6603350a1dda9064840643",
+    "change": "Parent added only #[path = \"xyzz/tests.rs\"] to bind vendor-private tests explicitly.",
+    "arithmetic_unchanged": true,
+    "final_without_test_path_sha256": "e9aad0c1af0d37ea687310b014a3888f45d7b399a40b53fd5257e6750f383605"
+  },
+  "conclusion": "No correctness blocker found in the reviewed XYZZ source, aliases, checkpoint boundary, or interaction with retained inactive lanes and longest-first scheduling.",
+  "blockers": [],
+  "checks": [
+    {
+      "area": "Representation and finite denominators",
+      "result": "pass",
+      "evidence": "xyzz.rs:14-50,330-420,530-634",
+      "reason": "Finite affine entry has ZZ=ZZZ=1. General/mixed addition updates ZZ by H^2 and ZZZ by H^3 (and the source denominators); doubling uses 4Y^2 and 8Y^3. These preserve ZZ^3=ZZZ^2. Exceptional zero H cases select double or identity before exposing results; finite nonexceptional denominators remain nonzero."
+    },
+    {
+      "area": "Doubling and fused tripling",
+      "result": "pass",
+      "evidence": "xyzz.rs:330-420",
+      "reason": "The A/B/C/D/E/F numerator core retains the Jacobian scaling. Original P at the doubled denominator has numerators (D,8C); the common-denominator addition uses H=doubled.X-D and R=doubled.Y-8C, then updates the caches by H^2/H^3. A finite H=0 would imply 2P=+/-P and order one or three, excluded by validated secp256k1 points."
+    },
+    {
+      "area": "Lazy magnitude bounds",
+      "result": "pass",
+      "evidence": "xyzz.rs:330-420,530-634; field.rs:11-13",
+      "reason": "Persistent X<=6,Y<=3,ZZ<=1,ZZZ<=1. General U/S products reduce to one, H/R<=3. Mixed H<=8 and R<=6 including negated unit affine Y. X output<=6 and Y output<=3; the largest V-X operand is eight. Doubling reduces D and output Y, with 4B<=4 and 8YB<=8 in denominator products. Tripling reduces 8C before its difference, giving H<=6,R<=3. All multiplication/square operands remain <=8."
+    },
+    {
+      "area": "Signs, parity, identity and horizontal chords",
+      "result": "pass",
+      "evidence": "xyzz.rs:34-50,316-328,530-634; xyzz/tests.rs:30-60",
+      "reason": "Negation changes only Y and preserves both caches. Mixed negative masks negate incoming affine Y; no x-only parity assumption enters this backend. Equal/opposite selection requires H=0 on finite lanes, so non-equal horizontal chords with R=0 remain ordinary additions. Identity selections restore complete coordinate/cache tuples."
+    },
+    {
+      "area": "Checked unit-denominator leaf",
+      "result": "pass",
+      "evidence": "xyzz.rs:514-526",
+      "reason": "The fast leaf checks both raw caches equal exactly one in every finite participating lane. Unselected inputs and identity accumulators are excluded from that condition. Any finite mismatch falls back for the whole vector, including noncanonical p+1 representatives."
+    },
+    {
+      "area": "Normalization",
+      "result": "pass",
+      "evidence": "xyzz.rs:95-139",
+      "reason": "Prefix/reverse inversion omits identities and inverts the product of nonzero finite ZZZ values. X uses (ZZ/ZZZ)^2=1/ZZ and Y uses 1/ZZZ. Identity and empty arrays retain identity outputs; no extra point decoder or unchecked public constructor is introduced."
+    },
+    {
+      "area": "Indexed reads and scatter",
+      "result": "pass",
+      "evidence": "xyzz.rs:193-300; xyzz/tests.rs:100-185",
+      "reason": "Inactive indices are not dereferenced. Partial scatter validates every active destination and duplicate before writes; full scatter uses checked get_disjoint_mut. All four coordinate/cache fields and the infinity flag share the same lane mapping."
+    },
+    {
+      "area": "No-clear interaction",
+      "result": "pass",
+      "evidence": "simd_msm.rs:390-455; xyzz.rs:464-489,530-583",
+      "reason": "Retained inactive values remain valid bounded XYZZ tuples. Masked mixed addition substitutes affine identity in inactive lanes, then restores the entire old tuple through qinf selection (or returns it directly). Finish is a subset of active, so inactive data is not scattered. Every refill replaces all coordinates/caches and the flag before activation. Global fast-path choice may change work, not active-lane results."
+    },
+    {
+      "area": "Longest-first interaction",
+      "result": "pass",
+      "evidence": "simd_msm.rs:312-455",
+      "reason": "Ordering reads only private head/link descriptors and changes which independent bucket occupies a lane; within-bucket update order and exact destination are unchanged. Cached denominators travel with their bucket during gather/scatter. Packed-key capacities are statically bounded; no scalar or point is dropped."
+    },
+    {
+      "area": "Feature and checkpoint isolation",
+      "result": "pass",
+      "evidence": "simd_msm.rs:8-12; radix_certificate/checkpoints.rs:7; batch/Cargo.toml:12",
+      "reason": "The optional wasm-msm-xyzz feature aliases MSM scratch points and accumulators. Checkpoint construction/reconstruction explicitly imports the original Jacobian point types from k256, as does the independent verifier. The shared affine boundary, scalar schedules, coefficients and wire proof contracts stay separate from the backend choice."
+    }
+  ],
+  "test_source_coverage": {
+    "vendor_tests": [
+      "xyzz_all_identity_masks_equal_opposite_and_mixed_fallback_match_group",
+      "xyzz_long_lazy_chains_and_maximal_coordinate_representatives_match_group",
+      "xyzz_indexed_reads_and_scatter_preserve_masks_tails_and_untouched_buckets",
+      "xyzz_batch_normalization_and_horizontal_sum_preserve_identity_and_denominators"
+    ],
+    "wrapper_test": "xyzz_experimental_public_msm_preserves_masks_signs_and_lazy_chains",
+    "batch_interaction_tests": "The feature-selected batch gate includes no-clear/LPT lifecycle fixtures and bounded scalar/window differential tests.",
+    "reviewer_executed_tests": false,
+    "parent_reported": "78 batch + 36 canister + 64 secp package tests passed after digit-width integration; four explicit vendor tests were pending/running when review was requested."
+  },
+  "nonblocking_advisories": [
+    {
+      "id": "cache-invariant-assertions",
+      "area": "test hardening",
+      "note": "Existing independent group differential tests provide substantial coverage. A direct private assertion of finite ZZ/ZZZ nonzero and ZZ^3=ZZZ^2 after each operation would localize future cache regressions; this is not needed to establish the current algebra above."
+    },
+    {
+      "id": "scatter-rejection-tests",
+      "area": "test hardening",
+      "note": "The new scatter source validates duplicates and bounds before writes, but its new-type tests exercise valid masks/tails rather than duplicate/out-of-range rejection. Mirroring the existing Jacobian no-partial-write rejection test would protect future edits."
+    },
+    {
+      "id": "measure-cached-storage-and-scheduling",
+      "area": "performance qualification",
+      "note": "No IC win follows from this review. XYZZ removes square operations but adds denominator multiplications to doubling and enlarges point/bucket copying. Longest-first may lose to counting/sorting despite fewer idle lanes. Compare complete calls/pages and matched populations; retain no-clear and LPT as separately measured changes."
+    }
+  ],
+  "limitations": [
+    "No Cargo, native test, PocketIC, or shared-cache command was run by this reviewer.",
+    "Source review is not an independent cryptographic security audit.",
+    "No performance claim is made."
+  ]
+}

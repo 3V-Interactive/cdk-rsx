@@ -1,9 +1,10 @@
 # Experimental public MSM XYZZ coordinates
 
-This source candidate has no measured performance claim. Root owns native and
-installed-Wasm qualification. `cdk-rsx-crypto-batch/wasm-msm-xyzz` explicitly
-selects it for MSM bucket storage and accumulators; the default remains the
-qualified Jacobian backend. Both the independent Schnorr ladder and checkpoint
+The [radix qualification](../../../../../../../../../research/benchmarks/2026-10-27-schnorr-radix-r3.md)
+compares complete native/Wasm workloads against Jacobian controls.
+`cdk-rsx-crypto-batch/wasm-msm-xyzz` explicitly selects these coordinates for MSM
+bucket storage and accumulators; without that feature the MSM uses Jacobian.
+Both the independent Schnorr ladder and checkpoint
 construction/reconstruction keep their existing Jacobian types. Signatures,
 scalars, hints, coefficient bounds, transcript hashes and proof bytes are fixed.
 
@@ -26,7 +27,7 @@ variable-time public-verification operations only.
 Counts describe normal finite lanes and omit packing, masks, small multiples,
 weak normalization and memory costs. They do not predict whole-call savings.
 The fourth cached field coordinate also enlarges buckets and SIMD temporaries;
-all added page and copying costs belong in root's comparison.
+all added page and copying costs belong in the complete-call comparison.
 
 The new doubling is derived from the established A/B/C/D/E/F core: `B=Y^2`,
 `C=B^2`, `D=4XB`, `E=3X^2`, `X2=E^2-2D`, `Y2=E(D-X2)-8C`, followed by

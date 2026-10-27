@@ -210,6 +210,20 @@ validation and implicit-rejection behavior.
 - [x] Preserve matched before/after, rejected candidates and window selection in
       the [second-round report](research/benchmarks/2026-10-26-schnorr-radix-r2.md).
 
+## Radix packed transport and coordinate round
+
+- [x] Borrow fixed complete records from one bounded Wire byte buffer, preserving
+      independent query filtering and fresh update validation.
+- [x] Qualify inactive-lane reuse, longest-first bounded MSM scheduling and
+      public XYZZ coordinates against matched controls.
+- [x] Support partial top columns at b=8..32 without changing existing vectors,
+      challenge widths, transcript domains or checked coefficient bounds.
+- [x] Compare fixed configurations across nine independently seeded corpora;
+      retain b16 after the smaller b20 proof lost its average update advantage.
+- [x] Preserve native/vendor/host gates, independent proofs, fresh-canister
+      updates, rejected candidates and function-level IC profiles in the
+      [third-round report](research/benchmarks/2026-10-27-schnorr-radix-r3.md).
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

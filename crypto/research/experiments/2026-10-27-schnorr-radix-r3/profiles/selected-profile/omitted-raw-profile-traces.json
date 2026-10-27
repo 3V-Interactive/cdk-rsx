@@ -1,0 +1,13 @@
+{
+  "files": [
+    {
+      "gzipSha256": "78722ec2df1d10dbfd6a58a9c305f247954dba6eea34235994272d38ee4bebbd",
+      "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/selected-profile/traces/captured/trace.json.gz",
+      "rawBytes": 387066938,
+      "rawSha256": "406386ca59d2c62c9d149f40215e97bc886b42b705362b751d50ecc1b002b78e",
+      "retainedReceipt": "profiles/selected-profile/traces/captured/receipt.json",
+      "storedBytes": 33489100
+    }
+  ],
+  "scope": "Large raw native profile/origin-map captures are omitted. Exact original compressed/raw hashes are retained; extracted complete ledgers and bounded stack flags remain unchanged."
+}

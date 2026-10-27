@@ -1,0 +1,74 @@
+[
+  {
+    "bytes": 20169,
+    "member": "base-s2-query.request.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/base-s2-query.request.wire",
+    "sha256": "0c5518163f5492c5b1768d67a523658141c38ad001ea9a29c32858a6b2e2ad76"
+  },
+  {
+    "bytes": 20389,
+    "member": "base-s2-query.response.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/base-s2-query.response.wire",
+    "sha256": "151bf2e6e99e2533ad2ff2c305130b8bbb646b7fa5eead494afd23ae54fcc9d8"
+  },
+  {
+    "bytes": 20235,
+    "member": "base-s2-update.request.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/base-s2-update.request.wire",
+    "sha256": "1985791281527a237f41dc4acb6d81b21d5fcbd7e89493cab879f09c285dd94e"
+  },
+  {
+    "bytes": 32,
+    "member": "base-s2-update.response.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/base-s2-update.response.wire",
+    "sha256": "3e8ac3326c1b38b8b1f441115d7d085aac851c19bd5a52561c535f383dd16a19"
+  },
+  {
+    "bytes": 20169,
+    "member": "checkpoints-s2-query.request.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/checkpoints-s2-query.request.wire",
+    "sha256": "39ea1924171454986ad890d063ae3219f2830895c7ac2e1911d90ab208de35a2"
+  },
+  {
+    "bytes": 21287,
+    "member": "checkpoints-s2-query.response.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/checkpoints-s2-query.response.wire",
+    "sha256": "83b54e27dce5a6e24b4a2f42bc8a19160ac9f5c2bed65d94bb7c8f4e9cc0f22f"
+  },
+  {
+    "bytes": 21133,
+    "member": "checkpoints-s2-update.request.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/checkpoints-s2-update.request.wire",
+    "sha256": "4fb56fd89102b54fed0befbbefaaaf94be4c5d544e53d1d480a197d1c6140385"
+  },
+  {
+    "bytes": 32,
+    "member": "checkpoints-s2-update.response.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/checkpoints-s2-update.response.wire",
+    "sha256": "ef519813ebad6de79416af5446e3af0d852e84da2997cde1f45ee9135bf0ec52"
+  },
+  {
+    "bytes": 21133,
+    "member": "offchain-checkpoint-update.request.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/offchain-checkpoint-update.request.wire",
+    "sha256": "4fb56fd89102b54fed0befbbefaaaf94be4c5d544e53d1d480a197d1c6140385"
+  },
+  {
+    "bytes": 32,
+    "member": "offchain-checkpoint-update.response.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/offchain-checkpoint-update.response.wire",
+    "sha256": "ef519813ebad6de79416af5446e3af0d852e84da2997cde1f45ee9135bf0ec52"
+  },
+  {
+    "bytes": 21133,
+    "member": "reject-valid-wrong-checkpoint.request.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/reject-valid-wrong-checkpoint.request.wire",
+    "sha256": "43cc56942a5e76df0d7b45bac5bea8dc08e747420385c6ebdd244c4d517398ef"
+  },
+  {
+    "bytes": 32,
+    "member": "reject-valid-wrong-checkpoint.response.wire",
+    "originalPath": "/dev/shm/newstack-schnorr-radix-r3-20261027/final-ten-shared-scattered/wire/reject-valid-wrong-checkpoint.response.wire",
+    "sha256": "aba08284d53ebb80fcc82ec9fb6a2553e8e3e2035304bbb7ea1c48d685b4d676"
+  }
+]

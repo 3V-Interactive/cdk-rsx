@@ -1,0 +1,50 @@
+{
+  "label": "unmeasured-primer-noop",
+  "method": "noop",
+  "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+  "sender": "2vxsx-fae",
+  "reply": null,
+  "instructions": "163190",
+  "heapPageInstructions": "160000",
+  "hostMillis": 54.063397999998415,
+  "cycleDebit": "6776380",
+  "executionAccounting": {
+    "physicalAttempts": 1,
+    "committedMessageInstructions": "163190",
+    "committedAttemptRoundInstructions": "163190",
+    "allAttemptRoundInstructions": "163190",
+    "discardedAttemptRoundInstructions": "0",
+    "allAttemptPageInstructions": "160000",
+    "allAttemptMemoryDetailsAvailable": true,
+    "discardedAttempts": []
+  },
+  "attempt": {
+    "attempt_id": "1",
+    "status": "completed",
+    "slice_count": "1",
+    "total_round_instructions": "163190",
+    "slices": [
+      {
+        "slice_index": "0",
+        "event": "finished",
+        "instructions": "163190",
+        "instruction_kind": "round_instructions"
+      }
+    ],
+    "slice_details_truncated": false,
+    "memory_details_available": true,
+    "instructions_available": true
+  },
+  "disposition": {
+    "logical_execution_id": "1",
+    "state": "committed",
+    "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+  },
+  "tracePath": "/dev/shm/newstack-schnorr-radix-r2-20261026/final-ten-shared/traces/unmeasured-primer-noop/trace.json.gz",
+  "requestBytes": 0,
+  "requestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "responseBytes": 0,
+  "responseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "measured": false,
+  "excludedFromSampleStatistics": true
+}
