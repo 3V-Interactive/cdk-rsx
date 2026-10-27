@@ -112,6 +112,65 @@ fn prepare_terms(terms: &[Term], scratch: &mut Workspace<'_>, config: Config, bi
     }
 }
 
+/// Store one centered digit per byte when a bounded schedule fits the existing
+/// encoding slot. The two leading zero bits supplied by the bounded API consume
+/// every carry. Each signed digit is in [-128,127], including W8's -128 edge.
+fn recode_byte_digits(bytes: &[u8; 32], output: &mut EncodedScalar, width: usize, groups: usize) {
+    let mask = (1usize << width) - 1;
+    let mut carry = 0;
+    for (group, digit) in output[..groups].iter_mut().enumerate() {
+        let offset = group * width;
+        let source = offset / 8;
+        let mut raw = if source < 32 {
+            usize::from(bytes[31 - source])
+        } else {
+            0
+        };
+        if source + 1 < 32 {
+            raw |= usize::from(bytes[30 - source]) << 8;
+        }
+        let value = ((raw >> (offset % 8)) & mask) + carry;
+        carry = usize::from(value >= 1 << (width - 1));
+        *digit = (value as i16 - (carry << width) as i16) as u8;
+    }
+    debug_assert_eq!(carry, 0);
+}
+
+fn prepare_byte_digits(terms: &[Term], scratch: &mut Workspace<'_>, width: usize, groups: usize) {
+    for (i, term) in terms.iter().enumerate() {
+        scratch.affine[i] = PublicSimdAffine::from_affine(&term.point);
+        recode_byte_digits(
+            &term.scalar.to_bytes().into(),
+            &mut scratch.encodings[i],
+            width,
+            groups,
+        );
+    }
+}
+
+#[inline(always)]
+fn signed_digit<const BYTE_DIGITS: bool>(
+    bytes: &EncodedScalar,
+    group: usize,
+    width: usize,
+) -> (usize, bool) {
+    if BYTE_DIGITS {
+        let digit = bytes[group] as i8;
+        (usize::from(digit.unsigned_abs()), digit < 0)
+    } else {
+        let digit = msm::digit(bytes, group * width, width);
+        let negative = digit & (1 << (width - 1)) != 0;
+        (
+            if negative {
+                (1 << width) - digit
+            } else {
+                digit
+            },
+            negative,
+        )
+    }
+}
+
 fn flush(
     scratch: &mut Workspace<'_>,
     indices: &[usize; 4],
@@ -244,9 +303,9 @@ pub fn weighted_msm_with_stats_vartime(
     // coordinate classification or policy branch inside its loops.
     let bits = if config.glv { 129 } else { 257 };
     if config.encodings(terms.len()) <= 8 * config.buckets() {
-        weighted_msm_bucket_chains::<true, false>(terms, scratch, config, bits)
+        weighted_msm_bucket_chains::<true, false, false>(terms, scratch, config, bits)
     } else {
-        weighted_msm_bucket_chains::<false, false>(terms, scratch, config, bits)
+        weighted_msm_bucket_chains::<false, false, false>(terms, scratch, config, bits)
     }
 }
 
@@ -297,10 +356,24 @@ pub fn weighted_msm_bounded_with_stats_vartime(
     // unconsumed carry. Rounding this width to windows adds a group only when
     // (scalar_bits+1) is exactly divisible by the window width.
     let bits = scalar_bits + 2;
-    if terms.len() <= 8 * config.buckets() {
-        weighted_msm_bucket_chains::<true, true>(terms, scratch, config, bits)
-    } else {
-        weighted_msm_bucket_chains::<false, true>(terms, scratch, config, bits)
+    // The certificate's bounded W6/W7 schedules fit one signed digit per byte.
+    // Select the encoding once; neither bucket scan carries a format branch.
+    // Narrow windows retain the packed representation when more digits need to
+    // fit, and standard/full-width GLV calls always retain their original path.
+    let byte_digits = bits.div_ceil(usize::from(window.bits())) <= msm::ENCODING_BYTES;
+    match (terms.len() <= 8 * config.buckets(), byte_digits) {
+        (true, true) => {
+            weighted_msm_bucket_chains::<true, true, true>(terms, scratch, config, bits)
+        }
+        (false, true) => {
+            weighted_msm_bucket_chains::<false, true, true>(terms, scratch, config, bits)
+        }
+        (true, false) => {
+            weighted_msm_bucket_chains::<true, true, false>(terms, scratch, config, bits)
+        }
+        (false, false) => {
+            weighted_msm_bucket_chains::<false, true, false>(terms, scratch, config, bits)
+        }
     }
 }
 
@@ -457,7 +530,11 @@ fn accumulate_chains<
     }
 }
 
-fn weighted_msm_bucket_chains<const AFFINITY: bool, const LONGEST: bool>(
+fn weighted_msm_bucket_chains<
+    const AFFINITY: bool,
+    const LONGEST: bool,
+    const BYTE_DIGITS: bool,
+>(
     terms: &[Term],
     scratch: &mut Workspace<'_>,
     config: Config,
@@ -466,24 +543,22 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool, const LONGEST: bool>(
     if !scratch.supports(terms.len(), config) {
         return Err(msm::Error::Capacity);
     }
-    prepare_terms(terms, scratch, config, bits);
     let used = config.encodings(terms.len());
     let width = usize::from(config.window.bits());
     let groups = bits.div_ceil(width);
+    if BYTE_DIGITS {
+        debug_assert!(!config.glv);
+        prepare_byte_digits(terms, scratch, width, groups);
+    } else {
+        prepare_terms(terms, scratch, config, bits);
+    }
     // The declared bound can widen after equal bases are folded even when
     // almost all actual top digits remain tiny. Size the four-way sharding
     // from the exact recoded magnitudes, including signs and final carry,
     // rather than from the unused capacity of the top window.
     let top_maximum = scratch.encodings[..used]
         .iter()
-        .map(|bytes| {
-            let digit = msm::digit(bytes, (groups - 1) * width, width);
-            if digit & (1 << (width - 1)) != 0 {
-                (1 << width) - digit
-            } else {
-                digit
-            }
-        })
+        .map(|bytes| signed_digit::<BYTE_DIGITS>(bytes, groups - 1, width).0)
         .max()
         .unwrap_or(0);
     let top_fits_shards = 4 * top_maximum <= config.buckets();
@@ -508,13 +583,7 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool, const LONGEST: bool>(
         let mut highest = 0;
         for i in 0..used {
             let bytes = &scratch.encodings[i];
-            let encoded = msm::digit(bytes, group * width, width);
-            let digit_negative = encoded & (1 << (width - 1)) != 0;
-            let magnitude = if digit_negative {
-                (1 << width) - encoded
-            } else {
-                encoded
-            };
+            let (magnitude, digit_negative) = signed_digit::<BYTE_DIGITS>(bytes, group, width);
             if magnitude == 0 {
                 continue;
             }
@@ -946,6 +1015,10 @@ pub fn verify_hinted_batch(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[path = "simd_msm/byte_digits_tests.rs"]
+mod byte_digits_tests;
 
 #[cfg(test)]
 mod bounded_tests {
