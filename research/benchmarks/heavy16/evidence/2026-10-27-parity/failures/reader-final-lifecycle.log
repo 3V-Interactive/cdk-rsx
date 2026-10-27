@@ -1,0 +1,36 @@
+reader one acknowledges and retains the future frame without decoding or polling it
+an exact physical retry returns the stored sequence prefix without duplicate admission
+a trap after reader promotion rolls back retained writes and restores the old controller
+same-reader KEEP retains the unsupported original frame and sequence without scheduling it
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ Uint8Array(8) [
+- [
+    0,
+    255,
+    128,
+    1,
+    0,
+
+    at file:///dev/shm/newstack-rrt-parity-20261027/qualification/rrt/tools/reader-upgrade-lifecycle.mjs:92:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: Uint8Array(8) [
+    0, 255, 128,   1,
+    0,  13,  10, 254
+  ],
+  expected: [
+    0, 255, 128,   1,
+    0,  13,  10, 254
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.11.1
