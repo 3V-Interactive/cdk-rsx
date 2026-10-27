@@ -170,7 +170,7 @@ pub struct FreshSchnorrReport {
 
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
 #[serde(crate = "cdk_rsx::serde")]
-pub struct RadixQueryReport {
+pub struct RadixQueryReport<Accepted = Vec<FreshSchnorrItem>> {
     pub ok: bool,
     pub error: String,
     /// Runs the identical independent filter while omitting proof generation.
@@ -185,7 +185,7 @@ pub struct RadixQueryReport {
     pub logical_operations: u16,
     pub individual_checks: u16,
     pub aggregate_attempts: u16,
-    pub accepted: Vec<FreshSchnorrItem>,
+    pub accepted: Accepted,
     pub rejected_indices: Vec<u16>,
     /// One entry per incoming record: 0 equation verdict, 1 hint, 2 input.
     pub item_errors: Vec<u8>,
@@ -205,6 +205,8 @@ pub struct RadixQueryReport {
     pub proof_instructions: u64,
     pub body_instructions: u64,
 }
+
+pub type PackedRadixQueryReport = RadixQueryReport<cdk_rsx::wire::bytes::ByteBuf>;
 
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
 #[serde(crate = "cdk_rsx::serde")]

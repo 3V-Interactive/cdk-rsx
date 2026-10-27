@@ -238,6 +238,53 @@ fn fresh_schnorr_radix_fast_verify(
     radix::fast_verify(&items, &proof, digit_bits, challenge_bits, window_bits)
 }
 
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+const PACKED_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 262144,
+    nodes: 512,
+    depth: 8,
+};
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+const PACKED_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 262144,
+    nodes: 4096,
+    depth: 16,
+};
+
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+#[cdk_rsx::query(request_limits=PACKED_REQUEST,response_limits=PACKED_RESPONSE)]
+fn fresh_schnorr_radix_packed_query(
+    records: cdk_rsx::wire::bytes::ByteBuf,
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+    filter_only: bool,
+    prover_mode: u8,
+) -> api::PackedRadixQueryReport {
+    radix::packed::query(
+        &records,
+        digit_bits,
+        challenge_bits,
+        window_bits,
+        filter_only,
+        prover_mode,
+    )
+}
+
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+#[cdk_rsx::update(request_limits=PACKED_REQUEST,response_limits=PACKED_RESPONSE)]
+fn fresh_schnorr_radix_packed_verify(
+    records: cdk_rsx::wire::bytes::ByteBuf,
+    proof: cdk_rsx::wire::bytes::ByteBuf,
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+) -> api::RadixVerifyReport {
+    radix::packed::verify(&records, &proof, digit_bits, challenge_bits, window_bits)
+}
+
 /// Public synthetic laboratory seeds only. Never expose this benchmark as an
 /// application signing service. No input or derived key is retained.
 #[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::LIMITS)]
