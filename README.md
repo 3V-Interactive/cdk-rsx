@@ -19,8 +19,9 @@ source identities; moving source does not qualify a fresh artifact.
 
 Start with the [orchestration guide](docs/rrt.md), [test guide](docs/testing.md),
 [benchmark index](bench/README.md) or [research catalog](research/README.md).
-Workflow JSON remains the source of generated Rust. Delivery, replay, recovery
-and accounting contracts remain part of the workload.
+Use [Takt authoring](docs/takt-authoring.md) to define and compile workflows.
+JSON owns the graph; handwritten versioned memory owns its types. Delivery,
+replay, recovery and accounting contracts remain part of the workload.
 
 ## Clone and update the SDK
 

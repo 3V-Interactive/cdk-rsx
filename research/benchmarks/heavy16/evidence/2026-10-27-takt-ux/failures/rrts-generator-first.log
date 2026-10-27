@@ -1,0 +1,687 @@
+warning: unused workspace dependency `cdk-rsx-sys`
+  --> Cargo.toml:22:1
+   |
+22 | cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `cdk-rsx-sys`
+warning: workspace (manifest) generated 1 warning
+     Locking 1 package to highest Rust 1.99 compatible version
+      Adding cdk-rsx-takt-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrt/crates/cdk-rsx-takt-derive)
+   Compiling cdk-rsx-takt-derive v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrt/crates/cdk-rsx-takt-derive)
+   Compiling cdk-rsx-rrts-takt-generator v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-takt-generator)
+   Compiling cdk-rsx-rrts-common v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-common)
+   Compiling cdk-rsx-rrts-reactor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-reactor)
+   Compiling cdk-rsx-rrts-takt v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-takt)
+warning: method `share` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/cell.rs:10:19
+   |
+ 8 | impl<T: HylixValue> Cell<T> {
+   | --------------------------- method in this implementation
+ 9 |     pub(crate) fn new(value:T)->Self { Self { value:cdk_rsx_collections::hylix::SharedCell::new(value) } }
+10 |     pub(crate) fn share(&self)->Self { Self { value:self.value.share() } }
+   |                   ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `range` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/node_table.rs:84:19
+   |
+10 | impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
+   | ------------------------------------------------------------ method in this implementation
+...
+84 |     pub(crate) fn range(&self, range: impl RangeBounds<u32>) -> impl Iterator<Item = Read<'_, Node<D, E>>> {
+   |                   ^^^^^
+
+warning: `cdk-rsx-rrts-takt` (lib) generated 2 warnings
+warning: function `dataBytes` should have a snake case name
+  --> crates/cdk-rsx-rrts-takt-generator/tests/remote.rs:59:12
+   |
+59 |     pub fn dataBytes(value: &memory::Progress) -> usize {
+   |            ^^^^^^^^^ help: convert the identifier to snake case: `data_bytes`
+   |
+   = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `errorBytes` should have a snake case name
+  --> crates/cdk-rsx-rrts-takt-generator/tests/remote.rs:62:12
+   |
+62 |     pub fn errorBytes(value: &memory::Error) -> usize {
+   |            ^^^^^^^^^^ help: convert the identifier to snake case: `error_bytes`
+
+warning: constant `policy` should have an upper case name
+  --> crates/cdk-rsx-rrts-takt-generator/tests/remote.rs:65:15
+   |
+65 |     pub const policy: flow::Policy<memory::Error> = flow::Policy {
+   |               ^^^^^^
+   |
+   = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+help: convert the identifier to upper case
+   |
+65 -     pub const policy: flow::Policy<memory::Error> = flow::Policy {
+65 +     pub const POLICY: flow::Policy<memory::Error> = flow::Policy {
+   |
+
+warning: `cdk-rsx-rrts-takt-generator` (test "remote") generated 3 warnings (run `cargo fix --test "remote" -p cdk-rsx-rrts-takt-generator` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 21.06s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/b1dc2d7aaa7df0f4/out/cdk_rsx_takt_generator-b1dc2d7aaa7df0f4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/61196e72d392094f/out/takt_gen-61196e72d392094f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/authoring.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/5f49c634a6713337/out/authoring-5f49c634a6713337)
+
+running 7 tests
+test declared_operations_name_resolves_without_instantiating_its_generic_family ... ok
+test carrier_types_come_from_the_selected_enum_and_keep_array_locations ... ok
+test unused_scoped_defaults_and_coordination_still_declare_typed_dependencies ... ok
+test scoped_handler_reuse_leaves_projection_equality_to_rustc ... ok
+test taskless_and_overridden_defaults_keep_typechecked_references ... ok
+test prebuilt_operations_require_explicit_consistent_stages ... ok
+test recipes_check_declared_request_action_and_reply_types_at_their_use ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/compiler.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/279f79448182ebf7/out/compiler-279f79448182ebf7)
+
+running 1 test
+warning: patch `ic-certification v3.2.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrt/vendor/ic-certification)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling cdk-rsx-rrts-takt-generator v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-takt-generator)
+   Compiling cdk-rsx-rrts-common v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-common)
+   Compiling cdk-rsx-rrts-reactor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-reactor)
+   Compiling cdk-rsx-rrts-takt v0.1.0 (/dev/shm/newstack-takt-ux-20261027/apps/rrts/crates/cdk-rsx-rrts-takt)
+   Compiling cdk-rsx-rrts-takt-generator-tests v0.0.0 (/dev/shm/newstack-rrt-parity-20261027/target/tests/trybuild/cdk-rsx-rrts-takt-generator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.34s
+
+
+test tests/ui/valid.rs [should pass] ... ok
+test tests/ui/module_remote_plan.rs [should pass] ... ok
+test tests/ui/module_dispatch_plan.rs [should pass] ... ok
+test tests/ui/module_remote_plan_mismatch.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `wip/module_remote_plan_mismatch.stderr`.
+Move this file to `tests/ui/module_remote_plan_mismatch.stderr` to accept it as correct.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/module-remote-plan.rs
+  |
+  | ...let plan:flow::RemotePlan<I::Arguments,<Progress as M::__takt_Progress::Result>::Payload,Error>=R::request(value);match plan {flo...
+  |             -------------------------------------------------------------------------------------- ^^^^^^^^^^^^^^^^^ expected `RemotePlan<u64, u64, u32>`, found `RemotePlan<u32, u64, u32>`
+  |             |
+  |             expected due to this
+  |
+  = note: expected enum `RemotePlan<u64, u64, u32>`
+             found enum `RemotePlan<u32, u64, u32>`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/module_dispatch_plan_mismatch.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `wip/module_dispatch_plan_mismatch.stderr`.
+Move this file to `tests/ui/module_dispatch_plan_mismatch.stderr` to accept it as correct.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/module-dispatch-plan.rs
+  |
+  | ...t plan:flow::DispatchPlan<I::Action,<Progress as M::__takt_Progress::Result>::Payload,Error>=R::plan(context, value);match plan {...
+  |           ------------------------------------------------------------------------------------- ^^^^^^^^^^^^^^^^^^^^^^^ expected `DispatchPlan<u64, u64, u32>`, found `DispatchPlan<u32, u64, u32>`
+  |           |
+  |           expected due to this
+  |
+  = note: expected enum `DispatchPlan<u64, u64, u32>`
+             found enum `DispatchPlan<u32, u64, u32>`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/reused_remote_carrier.rs [should pass] ... ok
+test tests/ui/reused_remote_carrier_mismatch.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `wip/reused_remote_carrier_mismatch.stderr`.
+Move this file to `tests/ui/reused_remote_carrier_mismatch.stderr` to accept it as correct.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/reused-remote.rs
+   |
+   | ...t,|output|{let output:<Progress as M::__takt_Progress::Result>::Payload=output;let output:<Progress as M::__takt_Progress::Reques...
+   |                          ------------------------------------------------- ^^^^^^ expected `u32`, found `u64`
+   |                          |
+   |                          expected due to this
+   |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+   |
+86 | let future=self.operations.send(context, value);Some(Box::pin(async move{reply(flow::map_reply(future.await,|output|{let output:<Progress as M::__takt_Progress::Result>::Payload=output.try_into().unwrap();let output:<Progress as M::__takt_Progress::Request>::Payload=output;Progress::Request(output)}));}))},
+   |                                                                                                                                                                                         ++++++++++++++++++++
+
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/reused-remote.rs
+   |
+   | ...oad=output;let output:<Progress as M::__takt_Progress::Request>::Payload=output;Progress::Request(output)}));}))},
+   |                          -------------------------------------------------- ^^^^^^ expected `u64`, found `u32`
+   |                          |
+   |                          expected due to this
+   |
+help: you can convert a `u32` to a `u64`
+   |
+86 | let future=self.operations.send(context, value);Some(Box::pin(async move{reply(flow::map_reply(future.await,|output|{let output:<Progress as M::__takt_Progress::Result>::Payload=output;let output:<Progress as M::__takt_Progress::Request>::Payload=output.into();Progress::Request(output)}));}))},
+   |                                                                                                                                                                                                                                                              +++++++
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/reused_carrier.rs [should pass] ... ok
+test tests/ui/reused_carrier_mismatch.rs [should fail to compile] ... wip
+
+NOTE: writing the following output to `wip/reused_carrier_mismatch.stderr`.
+Move this file to `tests/ui/reused_carrier_mismatch.stderr` to accept it as correct.
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/reused.rs
+   |
+   | let output: flow::Known<<Progress as M::__takt_Progress::Request>::Payload, Error> = self.operations.run(context, value);
+   |                                                                                                      ---          ^^^^^ expected `&u64`, found `&u32`
+   |                                                                                                      |
+   |                                                                                                      arguments to this method are incorrect
+   |
+   = note: expected reference `&u64`
+              found reference `&u32`
+note: method defined here
+  --> tests/ui/../fixtures/reused.rs
+   |
+   | fn run(&self, context: &flow::Context, value: &<Progress as M::__takt_Progress::Request>::Payload) -> flow::Known<<Progress as M::__...
+   |    ^^^                                 -----
+note: the `run` call is resolved to the method in `generated::Bindings`, shadowing the methods of the same name on `cdk_rsx_takt::LocalOperation`
+  --> tests/ui/../fixtures/reused.rs
+   |
+   | let output: flow::Known<<Progress as M::__takt_Progress::Request>::Payload, Error> = self.operations.run(context, value);
+   |                                                                                                      ^^^ refers to `generated::Bindings::run`
+help: you might have meant to call the other method; you can use the fully-qualified path to call it explicitly
+   |
+54 - let output: flow::Known<<Progress as M::__takt_Progress::Request>::Payload, Error> = self.operations.run(context, value);
+54 + let output: flow::Known<<Progress as M::__takt_Progress::Request>::Payload, Error> = <_ as cdk_rsx_takt::LocalOperation<_, _>>::run(&self.operations, context, value);
+   |
+
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/reused.rs
+  |
+  | let output: flow::Known<<Progress as M::__takt_Progress::Request>::Payload, Error> = self.operations.run(context, value);
+  |             ----------------------------------------------------------------------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Known<u64, u32>`, found `Known<u32, u32>`
+  |             |
+  |             expected due to this
+  |
+  = note: expected enum `Known<u64, u32>`
+             found enum `Known<u32, u32>`
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+test tests/ui/carrier_extra.rs [should fail to compile] ... mismatch
+
+EXPECTED:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0004]: non-exhaustive patterns: `&memory::Progress::Unlisted(_)` not covered
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | #[allow(dead_code)] fn check_carrier(value: &Progress) { match value {
+   |                                                                ^^^^^ pattern `&memory::Progress::Unlisted(_)` not covered
+   |
+  ::: tests/ui/../fixtures/domain.rs
+   |
+   | macro_rules! fixture_memory {
+   |
+note: `memory::Progress` defined here
+  --> tests/ui/../fixtures/domain.rs
+   |
+   |  pub enum Progress{Start(Start)=0,Intermediate(Intermediate)=1,First(First)=2,Second(Second)=3,Result(Result)=4,Failure(Failure)=5,$...
+   |           ^^^^^^^^
+   |
+  ::: tests/ui/carrier_extra.rs:4:22
+   |
+ 4 | fixture_memory!(u64; Unlisted(u64),);
+   | ------------------------------------
+   | |                    |
+   | |                    not covered
+   | in this macro invocation
+   = note: the matched value is of type `&memory::Progress`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+36 ~ Progress::Failure(payload) => { let _: &M::Failure = payload; },
+37 ~ &memory::Progress::Unlisted(_) => todo!(),
+   |
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+ACTUAL OUTPUT:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0004]: non-exhaustive patterns: `&memory::Progress::Unlisted(_)` not covered
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | #[allow(dead_code)] fn check_carrier(value: &Progress) { match value {
+   |                                                                ^^^^^ pattern `&memory::Progress::Unlisted(_)` not covered
+   |
+  ::: tests/ui/../fixtures/domain.rs
+   |
+   | macro_rules! fixture_memory {
+   |
+note: `memory::Progress` defined here
+  --> tests/ui/../fixtures/domain.rs
+   |
+   | pub enum Progress{Start(Start)=0,Intermediate(Intermediate)=1,First(First)=2,Second(Second)=3,Result(Result)=4,Failure(Failure)=5,$(...
+   |          ^^^^^^^^
+   |
+  ::: tests/ui/carrier_extra.rs:4:22
+   |
+ 4 | fixture_memory!(u64; Unlisted(u64),);
+   | ------------------------------------
+   | |                    |
+   | |                    not covered
+   | in this macro invocation
+   = note: the matched value is of type `&memory::Progress`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+37 ~ Progress::Failure(payload) => { let _: &<Progress as M::__takt_Progress::Failure>::Payload = payload; },
+38 ~ &memory::Progress::Unlisted(_) => todo!(),
+   |
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+note: If the actual output is the correct output you can bless it by rerunning
+      your test with the environment variable TRYBUILD=overwrite
+
+test tests/ui/memory_contract.rs [should fail to compile] ... ok
+test tests/ui/incompatible_edge.rs [should fail to compile] ... mismatch
+
+EXPECTED:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | if let Some(output) = R::ready(value) { let output: M::First = output; return flow::Step::Next { node: 3, data: Progress::First(outp...
+   |                                                     --------   ^^^^^^ expected `u32`, found `u64`
+   |                                                     |
+   |                                                     expected due to this
+   |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+   |
+84 | if let Some(output) = R::ready(value) { let output: M::First = output.try_into().unwrap(); return flow::Step::Next { node: 3, data: Progress::First(output) }; }
+   |                                                                      ++++++++++++++++++++
+
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/controls.rs
+  |
+  | let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow:...
+  |                   -------- ^^^^^ expected `&u64`, found `&u32`
+  |                   |
+  |                   arguments to this function are incorrect
+  |
+  = note: expected reference `&u64`
+             found reference `&u32`
+note: function defined here
+ --> tests/ui/../fixtures/domain.rs
+  |
+  |     pub fn delay(_: &u64) -> Delay {
+  |            ^^^^^ -------
+
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | ...Delay::Until(at) => at }; let output: M::Second = value.clone(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(...
+   |                                          ---------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
+   |                                          |
+   |                                          expected due to this
+   |
+help: you can convert a `u32` to a `u64`
+   |
+90 | let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow::Delay::Until(at) => at }; let output: M::Second = value.clone().into(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(output) }
+   |                                                                                                                                                                                                     +++++++
+
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | let output: M::First = value.clone(); branches.push((5, Progress::First(output)));
+   |             --------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
+   |             |
+   |             expected due to this
+   |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+   |
+95 | let output: M::First = value.clone().try_into().unwrap(); branches.push((5, Progress::First(output)));
+   |                                     ++++++++++++++++++++
+
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/controls.rs
+  |
+  | let output: M::Second = R::branch_one(value);
+  |                         ------------- ^^^^^ expected `&u64`, found `&u32`
+  |                         |
+  |                         arguments to this function are incorrect
+  |
+  = note: expected reference `&u64`
+             found reference `&u32`
+note: function defined here
+ --> tests/ui/../fixtures/domain.rs
+  |
+  |     pub fn branch_one(value: &u64) -> u64 {
+  |            ^^^^^^^^^^ -----------
+
+error[E0308]: mismatched types
+   --> tests/ui/../fixtures/controls.rs
+    |
+    | let output: M::First = value.clone(); flow::Step::Succeed(Progress::First(output))
+    |             --------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
+    |             |
+    |             expected due to this
+    |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+    |
+106 | let output: M::First = value.clone().try_into().unwrap(); flow::Step::Succeed(Progress::First(output))
+    |                                     ++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> tests/ui/../fixtures/controls.rs
+    |
+    | let output: M::First = R::branch_two(value);
+    |             --------   ^^^^^^^^^^^^^^^^^^^^ expected `u32`, found `u64`
+    |             |
+    |             expected due to this
+    |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+    |
+110 | let output: M::First = R::branch_two(value).try_into().unwrap();
+    |                                            ++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> tests/ui/../fixtures/controls.rs
+    |
+    | let output: M::Second = value.clone(); flow::Step::Succeed(Progress::Second(output))
+    |             ---------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
+    |             |
+    |             expected due to this
+    |
+help: you can convert a `u32` to a `u64`
+    |
+115 | let output: M::Second = value.clone().into(); flow::Step::Succeed(Progress::Second(output))
+    |                                      +++++++
+
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/controls.rs
+  |
+  | ...carrier")}; let value=&merged; merged=R::merge(value, result);
+  |                                          --------        ^^^^^^ expected `&u64`, found `&u32`
+  |                                          |
+  |                                          arguments to this function are incorrect
+  |
+  = note: expected reference `&u64`
+             found reference `&u32`
+note: function defined here
+ --> tests/ui/../fixtures/domain.rs
+  |
+  |     pub fn merge(value: &u64, result: &u64) -> u64 {
+  |            ^^^^^              ------------
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+ACTUAL OUTPUT:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | ...(value) { let output: <Progress as M::__takt_Progress::First>::Payload = output; return flow::Step::Next { node: 3, data: Progres...
+   |                          ------------------------------------------------   ^^^^^^ expected `u32`, found `u64`
+   |                          |
+   |                          expected due to this
+   |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+   |
+85 | if let Some(output) = R::ready(value) { let output: <Progress as M::__takt_Progress::First>::Payload = output.try_into().unwrap(); return flow::Step::Next { node: 3, data: Progress::First(output) }; }
+   |                                                                                                              ++++++++++++++++++++
+
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/controls.rs
+  |
+  | let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow:...
+  |                   -------- ^^^^^ expected `&u64`, found `&u32`
+  |                   |
+  |                   arguments to this function are incorrect
+  |
+  = note: expected reference `&u64`
+             found reference `&u32`
+note: function defined here
+ --> tests/ui/../fixtures/domain.rs
+  |
+  |     pub fn delay(_: &u64) -> Delay {
+  |            ^^^^^ -------
+
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | ...at }; let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone(); flow::Step::Wait { until, next: Some(4), dat...
+   |                      -------------------------------------------------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
+   |                      |
+   |                      expected due to this
+   |
+help: you can convert a `u32` to a `u64`
+   |
+91 | let until = match R::delay(value) { flow::Delay::Millis(delay) => context.now.saturating_add(delay.saturating_mul(1_000_000)), flow::Delay::Until(at) => at }; let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone().into(); flow::Step::Wait { until, next: Some(4), data: Progress::Second(output) }
+   |                                                                                                                                                                                                                                             +++++++
+
+error[E0308]: mismatched types
+  --> tests/ui/../fixtures/controls.rs
+   |
+   | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone(); branches.push((5, Progress::First(output)));
+   |             ------------------------------------------------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
+   |             |
+   |             expected due to this
+   |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+   |
+96 | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone().try_into().unwrap(); branches.push((5, Progress::First(output)));
+   |                                                                             ++++++++++++++++++++
+
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/controls.rs
+  |
+  | let output: <Progress as M::__takt_Progress::Second>::Payload = R::branch_one(value);
+  |                                                                 ------------- ^^^^^ expected `&u64`, found `&u32`
+  |                                                                 |
+  |                                                                 arguments to this function are incorrect
+  |
+  = note: expected reference `&u64`
+             found reference `&u32`
+note: function defined here
+ --> tests/ui/../fixtures/domain.rs
+  |
+  |     pub fn branch_one(value: &u64) -> u64 {
+  |            ^^^^^^^^^^ -----------
+
+error[E0308]: mismatched types
+   --> tests/ui/../fixtures/controls.rs
+    |
+    | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone(); flow::Step::Succeed(Progress::First(output))
+    |             ------------------------------------------------   ^^^^^^^^^^^^^ expected `u32`, found `u64`
+    |             |
+    |             expected due to this
+    |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+    |
+107 | let output: <Progress as M::__takt_Progress::First>::Payload = value.clone().try_into().unwrap(); flow::Step::Succeed(Progress::First(output))
+    |                                                                             ++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> tests/ui/../fixtures/controls.rs
+    |
+    | let output: <Progress as M::__takt_Progress::First>::Payload = R::branch_two(value);
+    |             ------------------------------------------------   ^^^^^^^^^^^^^^^^^^^^ expected `u32`, found `u64`
+    |             |
+    |             expected due to this
+    |
+help: you can convert a `u64` to a `u32` and panic if the converted value doesn't fit
+    |
+111 | let output: <Progress as M::__takt_Progress::First>::Payload = R::branch_two(value).try_into().unwrap();
+    |                                                                                    ++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> tests/ui/../fixtures/controls.rs
+    |
+    | let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone(); flow::Step::Succeed(Progress::Second(output))
+    |             -------------------------------------------------   ^^^^^^^^^^^^^ expected `u64`, found `u32`
+    |             |
+    |             expected due to this
+    |
+help: you can convert a `u32` to a `u64`
+    |
+116 | let output: <Progress as M::__takt_Progress::Second>::Payload = value.clone().into(); flow::Step::Succeed(Progress::Second(output))
+    |                                                                              +++++++
+
+error[E0308]: mismatched types
+ --> tests/ui/../fixtures/controls.rs
+  |
+  | ...carrier")}; let value=&merged; merged=R::merge(value, result);
+  |                                          --------        ^^^^^^ expected `&u64`, found `&u32`
+  |                                          |
+  |                                          arguments to this function are incorrect
+  |
+  = note: expected reference `&u64`
+             found reference `&u32`
+note: function defined here
+ --> tests/ui/../fixtures/domain.rs
+  |
+  |     pub fn merge(value: &u64, result: &u64) -> u64 {
+  |            ^^^^^              ------------
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+note: If the actual output is the correct output you can bless it by rerunning
+      your test with the environment variable TRYBUILD=overwrite
+
+test tests/ui/handler_scope_escape.rs [should fail to compile] ... mismatch
+
+EXPECTED:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error: lifetime may not live long enough
+  --> tests/ui/handler_scope_escape.rs:11:9
+   |
+ 7 |         &self,
+   |         ----- has type `&Operations<'1>`
+...
+11 |         async move { cdk_rsx_takt::Reply::Ok(value + *self.0) }
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'static`
+
+error: lifetime may not live long enough
+  --> tests/ui/handler_scope_escape.rs:11:9
+   |
+ 7 |         &self,
+   |         - let's call the lifetime of this reference `'2`
+...
+11 |         async move { cdk_rsx_takt::Reply::Ok(value + *self.0) }
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'2` must outlive `'static`
+   |
+help: consider changing `impl Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + 'static`'s explicit `'static` bound to the lifetime of argument `self`
+   |
+10 -     ) -> impl std::future::Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + 'static {
+10 +     ) -> impl std::future::Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + '_ {
+   |
+help: alternatively, add an explicit `'static` bound to this reference
+   |
+ 7 -         &self,
+ 7 +         &'static Operations<'_>,
+   |
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+ACTUAL OUTPUT:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error: lifetime may not live long enough
+  --> tests/ui/handler_scope_escape.rs:11:9
+   |
+ 7 |         &self,
+   |         ----- has type `&Operations<'1>`
+...
+11 |         async move { cdk_rsx_takt::Reply::Resolved(cdk_rsx_takt::Known::Ok(value + *self.0)) }
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'static`
+
+error: lifetime may not live long enough
+  --> tests/ui/handler_scope_escape.rs:11:9
+   |
+ 7 |         &self,
+   |         - let's call the lifetime of this reference `'2`
+...
+11 |         async move { cdk_rsx_takt::Reply::Resolved(cdk_rsx_takt::Known::Ok(value + *self.0)) }
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'2` must outlive `'static`
+   |
+help: consider changing `impl Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + 'static`'s explicit `'static` bound to the lifetime of argument `self`
+   |
+10 -     ) -> impl std::future::Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + 'static {
+10 +     ) -> impl std::future::Future<Output = cdk_rsx_takt::Reply<u64, memory::Error>> + '_ {
+   |
+help: alternatively, add an explicit `'static` bound to this reference
+   |
+ 7 -         &self,
+ 7 +         &'static Operations<'_>,
+   |
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+note: If the actual output is the correct output you can bless it by rerunning
+      your test with the environment variable TRYBUILD=overwrite
+
+test tests/ui/participant_safety.rs [should fail to compile] ... mismatch
+
+EXPECTED:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0080]: evaluation panicked: operation and participant safety differ
+ --> tests/ui/../fixtures/contract.rs
+  |
+  | ...Y; assert!(matches!((actual,R::contract.safety),(flow::Safety::ReadOnly,flow::Safety::ReadOnly)|(flow::Safety::Idempotent,flow::Safety::Idempotent)|(flow::Safety::Reconcile,flow::Safety::Reconcile)),"operation and participant safety differ"); }
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `<generated::Workflow<operations::Operations> as cdk_rsx_takt::Definition>::step::{constant#0}` failed here
+
+note: erroneous constant encountered
+ --> tests/ui/../fixtures/contract.rs
+  |
+  | const { let actual=<Ops::OperationSend<'_> as..."operation and participant safety differ"); }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn <generated::Workflow<Operations> as cdk_rsx_takt::Definition>::step`
+  --> tests/ui/participant_safety.rs:99:13
+   |
+99 |     let _ = definition.step(0, &memory::Progress::Request(0), &context);
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+ACTUAL OUTPUT:
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+error[E0080]: evaluation panicked: operation and participant safety differ
+ --> tests/ui/../fixtures/contract.rs
+  |
+  | ...Y; assert!(matches!((actual,R::contract.safety),(flow::Safety::ReadOnly,flow::Safety::ReadOnly)|(flow::Safety::Idempotent,flow::Safety::Idempotent)|(flow::Safety::Reconcile,flow::Safety::Reconcile)),"operation and participant safety differ"); }
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `<generated::Workflow<operations::Operations> as cdk_rsx_takt::Definition>::step::{constant#0}` failed here
+
+note: erroneous constant encountered
+ --> tests/ui/../fixtures/contract.rs
+  |
+  | const { let actual=<Ops::OperationSend<'_> as..."operation and participant safety differ"); }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn <generated::Workflow<Operations> as cdk_rsx_takt::Definition>::step`
+   --> tests/ui/participant_safety.rs:100:13
+    |
+100 |     let _ = definition.step(0, &memory::Progress::Request(0), &context);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+note: If the actual output is the correct output you can bless it by rerunning
+      your test with the environment variable TRYBUILD=overwrite
+
+
+
+test rustc_checks_real_owned_carriers_and_generated_connections ... FAILED
+
+failures:
+
+---- rustc_checks_real_owned_carriers_and_generated_connections stdout ----
+
+thread 'rustc_checks_real_owned_carriers_and_generated_connections' (4042191) panicked at /srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.122/src/run.rs:103:13:
+4 of 14 tests failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rustc_checks_real_owned_carriers_and_generated_connections
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.36s
+
+error: test failed, to rerun pass `-p cdk-rsx-rrts-takt-generator --test compiler`

@@ -1,0 +1,16 @@
+{
+  "rrt": {
+    "passed_tests": 275,
+    "failed": 0,
+    "ignored": 0,
+    "groups": 62,
+    "compiler_fixtures": 24
+  },
+  "rrts": {
+    "passed_tests": 264,
+    "failed": 0,
+    "ignored": 0,
+    "groups": 38,
+    "compiler_fixtures": 14
+  }
+}

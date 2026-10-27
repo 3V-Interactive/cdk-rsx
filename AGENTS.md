@@ -1,7 +1,8 @@
 # Working in cdk-rsx-harness
 
-Read [README.md](README.md), the [orchestration guide](docs/rrt.md) and each
-workspace's instructions before editing it. The SDK product is an independent Git repository
+Read [README.md](README.md), the [orchestration guide](docs/rrt.md), the
+[Takt authoring guide](docs/takt-authoring.md) and each workspace's instructions
+before editing it. The SDK product is an independent Git repository
 at `cdk-rsx/`; use its [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/convention.md),
 [Wire contract](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/wire.md) and
 [upgrade rules](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/upgrades.md) when authoring persistent modules.
