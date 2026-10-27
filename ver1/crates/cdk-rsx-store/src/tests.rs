@@ -354,6 +354,7 @@ fn conversion_preserves_child_index_and_stable_identity_but_revokes_old_binding(
     let store = Store::default();
     let actor = install(&store);
     let old = actor.root();
+    assert_eq!(store.root(), old.identity());
     let child = actor
         .read(|cx, root| {
             Ok(root
@@ -379,6 +380,9 @@ fn conversion_preserves_child_index_and_stable_identity_but_revokes_old_binding(
         )
         .unwrap();
     assert_eq!(old.identity(), actor.root().identity());
+    assert_eq!(store.root(), old.identity());
+    assert_eq!(store.root_contract(), Ok(Root2::CONTRACT));
+    assert_eq!(store.open(&R2).unwrap().root().identity(), old.identity());
     actor
         .read(|cx, root| {
             assert_eq!(*root.read(cx, &R2)?, 100);
@@ -404,6 +408,9 @@ fn conversion_preserves_child_index_and_stable_identity_but_revokes_old_binding(
             |up, old, new| new.entries.adopt_from(up.scope(), &old.entries),
         )
         .unwrap();
+    assert_eq!(store.root(), old.identity());
+    assert_eq!(store.root_contract(), Ok(Root3::CONTRACT));
+    assert_eq!(store.open(&R3).unwrap().root().identity(), old.identity());
     let simulated_reused_address = ModuleRef::<Root2> {
         pointer: actor.root().pointer,
         ..old2
