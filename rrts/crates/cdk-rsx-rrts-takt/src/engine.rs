@@ -26,8 +26,11 @@ pub struct Engine<D: PayloadContract, E: PayloadContract> {
     settings: Settings,
     state: Memory<Mem::Workflow<D, E>>,
     runtime: Rc<Runtime>,
-    payload_sizing: std::cell::OnceCell<PayloadSizing<D, E>>,
+    payload_sizing: std::cell::OnceCell<Box<PayloadSizing<D, E>>>,
 }
+#[cfg(test)]
+#[path = "engine_layout_tests.rs"]
+mod layout_tests;
 /// Query/update operations on one already-open actor frame.
 pub struct EngineView<'a, A: Access, D: PayloadContract, E: PayloadContract> {
     engine: &'a Engine<D, E>,
@@ -87,10 +90,10 @@ impl<D: PayloadContract + PayloadSize + Clone, E: PayloadContract + PayloadSize 
     pub fn bind_definition<F: Definition<Data = D, Error = E>>(&self) -> Result<Option<[u8; 32]>> {
         // The ordinary PayloadSize path compiles this entire branch away.
         if F::DATA_BYTES.is_some() || F::ERROR_BYTES.is_some() {
-            self.payload_sizing.get_or_init(|| PayloadSizing {
+            self.payload_sizing.get_or_init(|| Box::new(PayloadSizing {
                 data: F::DATA_BYTES,
                 error: F::ERROR_BYTES,
-            });
+            }));
         }
         Ok(F::SIGNATURE)
     }
