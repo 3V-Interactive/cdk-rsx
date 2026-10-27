@@ -21,10 +21,11 @@ excluded. IC certification trees retain protocol-mandated SHA-256 through the
 optimized `cdk-rsx-crypto-hash` backend. These are fresh prototype contracts,
 with no previous-hash reader or replay-key conversion.
 
-This version supports local histories, bounded replay-index cleanup and adaptive
-certification. The independent `reader` owner provides bounded source/chain replay; it has no automatic archive fleet. Old archive
-policies, no-op reconciliation APIs and their former canisters are removed.
-Public chain descriptors truthfully report local ranges and no remote fleet.
+Recorded chains have bounded local histories, replay-index cleanup and adaptive
+certification. Optional `reader` and `archive` owners add source-bound replay
+and acknowledged archive transfer without participating in dispatch. Local-only
+hosts attach neither owner. Local queries report their local ranges; hosts with
+archives compose the coordinator's query methods to expose remote callbacks.
 The IC publisher can compose one complete application subtree with its Rechain
 branch, keeping both witnesses under one certified root. See the canonical
 [composition contract](../../../docs/rrt.md#composed-certification).
@@ -44,3 +45,41 @@ supersedes older continuations before their callbacks can run. Hosts supply
 polling/backoff and physical-call drain on upgrade; this primitive does not
 create a private scheduler, timer or detached future. Native tests are separate
 from actual IC lifecycle qualification.
+
+Unserved archive routes persist in Reader memory, bounded to twice the poll's
+request limit plus one. Polls prioritize the earliest, deepest continuation, so
+small request budgets still traverse nested archives. Reply assembly keeps the
+earliest IDs within its byte budget and refetches a deferred suffix after
+progress; several individually valid large replies cannot stall the cursor.
+
+`archive::Store` binds an archive to its source and frozen count/payload-byte
+capacity. Its normal append method authenticates the caller, validates the
+complete request before mutation, and accepts a capacity-bounded leading prefix.
+Retries compare exact permanent payload and parent bytes. Physical allocation
+belongs to Store; these capacities do not claim a physical page quota.
+
+`archive::Coordinator` is a separate optional memory attachment. Authorized host
+code explicitly provisions empty archives and registers their frozen capacities.
+`prepare_retention` freezes a count-based settle target; `prepare_prefix` supports
+an explicit maintenance target. `pending`/`prepare` return the exact persisted
+normal-method Wire tuple, including after reopen. Execute those bytes with the
+shared Reactor's physical permits, then call `finish` in a new Store write frame.
+Only a validated acknowledgement releases the accepted local prefix. A missing,
+rejected or invalid acknowledgement leaves the same request and source blocks
+intact. Reclaimed history uses a retained queue; retirement touches the accepted
+prefix, while block IDs, the permanent tip and parent hashes remain unchanged.
+Use coordinator `get_blocks` and `chain_info` to expose acknowledged ranges.
+
+The primitive does not create, fund, monitor or upgrade archive canisters, or
+install maintenance timers. Hosts must drain physical calls on upgrade. Count
+retention is explicit maintenance; automatic age/byte triggers, backoff and fleet
+lifecycle remain outside this implementation. The
+[parity experiment](../../../research/experiments/2026-10-27-rrt-parity/rechain/README.md)
+records these limits and the qualification status.
+
+For a startup configuration transition, call `memory::configure` before binding
+the actor's one Runtime. It preserves blocks and counters, permits new chains and
+limits at least as large as retained usage, and rejects removing a chain or
+changing recording after its first transaction. A previously bound live Runtime
+must not be reused after this startup operation. This is configuration of the
+fresh development memory contract, without a historical-format converter.
