@@ -98,6 +98,8 @@ fn segment_fills_are_initialized_and_repeat_reads_lend_the_cached_bytes() {
         (4080, 1),
         (7, 993),
     ] {
+        // Exercise the full descriptor/header miss path after cache loss.
+        arena.frame_discard();
         trace.reset();
         cdk_rsx_engine_hylix::using_read(&arena, || {
             let mut calls = 0;
@@ -269,7 +271,7 @@ fn visitor_unwind_releases_segment_pin_and_provider_read_borrow() {
 
 #[cfg(feature = "working-set-profile")]
 #[test]
-fn same_segment_header_and_payload_need_one_cache_lookup_per_visitor() {
+fn cached_header_visitors_need_one_payload_cache_lookup() {
     let (mut arena, _) = fresh();
     let block = arena.allocate(64).unwrap();
     arena.write(block, 0, &[7; 64]).unwrap();
@@ -381,13 +383,9 @@ fn exact_bounds_empty_reads_and_stale_reuse_still_validate_before_visiting() {
             Ok(())
         })
         .unwrap();
-    assert_eq!(
-        &*trace.reads.borrow(),
-        &[Read {
-            at: block.offset() - 16,
-            len: 16,
-            zeroed: true
-        }]
+    assert!(
+        trace.reads.borrow().is_empty(),
+        "a validated cached header serves an empty read without backing IO"
     );
     arena.deallocate(block).unwrap();
     let replacement = arena.allocate(11).unwrap();
