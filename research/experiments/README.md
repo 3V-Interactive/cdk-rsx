@@ -31,6 +31,7 @@ directory with a README stating method, source identity, result and limits.
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
+| [2026-10-27-rrt-port-audit](2026-10-27-rrt-port-audit/README.md) | RRT port completeness and logic audit |
 | [2026-10-26-takt-reactor-blake3](2026-10-26-takt-reactor-blake3/README.md) | Takt, Reactor and independent host hash transition — 26 October 2026 |
 | [2026-10-26-rechain-hash-transition](2026-10-26-rechain-hash-transition/README.md) | Rechain BLAKE3 transition: private native correctness evidence |
 | [2026-10-25-factory-harness-cleanup](2026-10-25-factory-harness-cleanup/README.md) | Retired HRRT admission diagnostic |
