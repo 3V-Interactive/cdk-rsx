@@ -1295,6 +1295,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rrt-reader-upgrade-probe-canister"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx",
+ "cdk-rsx-collections",
+ "cdk-rsx-common",
+ "cdk-rsx-engine-nyxus",
+ "cdk-rsx-memory-abi",
+ "cdk-rsx-platform",
+ "cdk-rsx-reactor",
+ "cdk-rsx-store",
+ "serde",
+]
+
+[[package]]
 name = "rrt-rechain-basic-canister"
 version = "0.1.0"
 dependencies = [
