@@ -227,6 +227,7 @@ fn query_profile_has_no_executable_operation_dependency() {
     let snapshot = flow::Snapshot {
         id: 7,
         version: 1,
+        signature: <generated::Workflow<operations::Operations> as Definition>::SIGNATURE,
         input: memory::Progress::Request(7),
         status: flow::Status::Succeeded(memory::Progress::Result(9)),
         created_at: 0,

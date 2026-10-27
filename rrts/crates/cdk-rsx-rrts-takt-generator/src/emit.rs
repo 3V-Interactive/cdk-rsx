@@ -51,6 +51,14 @@ struct Emitter<'a> {
 impl<'a> Emitter<'a> {
     fn new(doc: &'a Value, bindings: &'a RustBindings) -> Result<Self, Error> {
         let mut errors = Vec::new();
+        for field in ["DataBytes", "ErrorBytes"] {
+            if doc["Storage"][field].as_str().is_some_and(|symbol| symbol.starts_with("ops.")) {
+                errors.push(Diagnostic {
+                    path: format!("/Storage/{field}"),
+                    message: "Rust payload bounds must name pure module functions, independent of scoped Operations".into(),
+                });
+            }
+        }
         for alias in doc["Modules"].as_object().unwrap().keys() {
             match bindings.modules.get(alias) {
                 Some(path) if rust_path(path) => (),
@@ -390,6 +398,7 @@ impl<'a> Emitter<'a> {
             self.add(format!("pub fn {method}()->flow::Port<Progress,{ty}> {{ flow::Port {{put:Progress::{variant},get:|value|{get}}} }}"),&format!("/Progress/{tag}"));
         }
         self.add("}", "/Progress");
+        self.node_references();
         for (operation, ports) in self.operation_ports.clone() {
             let method = ident(&operation[4..]);
             let associated = associated(&operation[4..]);
@@ -483,6 +492,38 @@ impl<'a> Emitter<'a> {
             code: self.lines.join("\n") + "\n",
             source_map: self.map,
         })
+    }
+
+    fn node_references(&mut self) {
+        self.add("/// Typed migration references from this exact compiled graph.\n#[allow(non_snake_case)] pub mod nodes { use super::*;", "/States");
+        for (id, (name, node)) in self.nodes.clone().into_iter().enumerate() {
+            let input = self.input(name);
+            let input_ty = self.ty(input);
+            let port = ident(&format!("{}{}", input[..1].to_ascii_lowercase(), &input[1..]));
+            let shape = match node["Type"].as_str().unwrap() {
+                "Local" | "ScheduleWorkflow" => "flow::migration::Shape::Local".to_owned(),
+                "Remote" => "flow::migration::Shape::Remote".to_owned(),
+                "AwaitEvent" => "flow::migration::Shape::Await".to_owned(),
+                "Wait" => format!("flow::migration::Shape::Wait{{next:{}}}", self.next(node)),
+                "Parallel" => {
+                    let branches = array(node.get("Branches"))
+                        .map(|branch| self.ids[branch["StartAt"].as_str().unwrap()].to_string())
+                        .collect::<Vec<_>>().join(",");
+                    let scopes = array(node.get("Branches")).map(|branch| {
+                        let mut ids = crate::validate::walk(
+                            branch["StartAt"].as_str().unwrap(),
+                            self.doc["States"].as_object().unwrap(), true,
+                        ).into_iter().map(|name| self.ids[name]).collect::<Vec<_>>();
+                        ids.sort_unstable();
+                        format!("&[{}]", ids.into_iter().map(|id| id.to_string()).collect::<Vec<_>>().join(","))
+                    }).collect::<Vec<_>>().join(",");
+                    format!("flow::migration::Shape::Parallel{{branches:&[{branches}],scopes:&[{scopes}],next:{}}}", self.next(node))
+                }
+                _ => "flow::migration::Shape::Plain".to_owned(),
+            };
+            self.add(format!("pub fn {}<Ops:Bindings>()->flow::migration::Node<Workflow<Ops>,{input_ty}> {{ unsafe {{ flow::migration::Node::from_compiled({id},ports::{port}(),{shape}) }} }}", node_ident(name, id)), &format!("/States/{}", pointer(name)));
+        }
+        self.add("}", "/States");
     }
 
     fn step(&mut self, id: usize, name: &str, node: &Value) -> Result<(), Error> {
@@ -1258,13 +1299,28 @@ fn ident(value: &str) -> String {
         "as", "async", "await", "break", "const", "continue", "dyn", "else", "enum", "extern",
         "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut",
         "pub", "ref", "return", "static", "struct", "trait", "true", "type", "unsafe", "use",
-        "where", "while", "yield", "try", "gen",
+        "where", "while", "yield", "try", "gen", "abstract", "become", "box", "do", "final",
+        "macro", "override", "priv", "typeof", "unsized", "virtual",
     ]
     .contains(&value)
     {
         format!("r#{value}")
     } else {
         value.to_owned()
+    }
+}
+fn node_ident(value: &str, id: usize) -> String {
+    // Reserve numeric fallbacks so arbitrary source names cannot collide with
+    // Unicode, spaces, keywords that Rust cannot escape, or another fallback.
+    let mut chars = value.chars();
+    let ordinary = chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_');
+    let fallback = value.strip_prefix('n')
+        .is_some_and(|tail| !tail.is_empty() && tail.bytes().all(|byte| byte.is_ascii_digit()));
+    if ordinary && !fallback && !["_", "Self", "self", "super", "crate"].contains(&value) {
+        ident(value)
+    } else {
+        format!("n{id}")
     }
 }
 fn symbol(value: &str) -> String {

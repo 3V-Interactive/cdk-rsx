@@ -7,6 +7,12 @@ mod generated {
 }
 use cdk_rsx_takt::inspector::{EdgeKind, ExecutionMode, Kind, Profile};
 #[test]
+fn query_profile_has_the_compiled_definition_signature() {
+    use cdk_rsx_takt::Definition;
+    assert_eq!(<generated::Profile as Profile<memory::Progress, memory::Error>>::SIGNATURE,
+        <generated::Workflow<operations::Operations> as Definition>::SIGNATURE);
+}
+#[test]
 fn graph_export_preserves_source_control_and_branch_metadata() {
     let graph = generated::profile().graph().unwrap();
     assert_eq!(graph.states.len(), 12);

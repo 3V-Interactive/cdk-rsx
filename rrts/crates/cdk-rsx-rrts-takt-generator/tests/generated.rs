@@ -168,3 +168,31 @@ fn generated_local_checks_deadline_before_first_handler_and_retry() -> cdk_rsx_c
     }
     Ok(())
 }
+
+#[test]
+fn typed_node_references_preserve_compiled_stages_and_parallel_scopes() {
+    use cdk_rsx_takt::migration::{Node, Shape};
+    type Workflow = generated::Workflow<operations::Operations>;
+    let start: Node<Workflow, memory::Start> = generated::nodes::Prepare();
+    assert_eq!(start.id(), 0);
+    assert_eq!(start.shape(), Shape::Plain);
+    assert_eq!(generated::nodes::Apply::<operations::Operations>().shape(), Shape::Local);
+    assert_eq!(generated::nodes::Delay::<operations::Operations>().shape(), Shape::Wait { next: Some(4) });
+    assert_eq!(generated::nodes::Fork::<operations::Operations>().shape(), Shape::Parallel {
+        branches: &[5, 7], scopes: &[&[5, 6], &[7, 8]], next: Some(9),
+    });
+    assert_eq!(generated::nodes::Event::<operations::Operations>().shape(), Shape::Await);
+}
+
+#[test]
+fn generated_branch_scopes_include_nested_parallel_work() {
+    use serde_json::json;
+    let mut document: serde_json::Value = serde_json::from_str(include_str!("fixtures/controls.takt.json")).unwrap();
+    document["States"]["BranchOne"] = json!({"Type":"Parallel","Input":"First","Branches":[{"StartAt":"NestedStart","Result":"Second","Merge":"R.merge"}],"Next":"ReturnOne"});
+    document["States"]["NestedStart"] = json!({"Type":"Transform","Input":"First","Output":"Second","Handler":"R.branch_one","Next":"NestedDone"});
+    document["States"]["NestedDone"] = json!({"Type":"Succeed","Input":"Second"});
+    let bindings = serde_json::from_str(include_str!("fixtures/bindings.json")).unwrap();
+    let output = cdk_rsx_takt_generator::generate(&document.to_string(), &bindings).unwrap();
+    assert!(output.code.contains("Shape::Parallel{branches:&[5,7],scopes:&[&[5,6,12,13],&[7,8]],next:Some(9)}"));
+    assert!(output.code.contains("Shape::Parallel{branches:&[12],scopes:&[&[12,13]],next:Some(6)}"));
+}

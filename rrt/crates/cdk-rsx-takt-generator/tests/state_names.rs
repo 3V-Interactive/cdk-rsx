@@ -8,6 +8,19 @@ mod generated {
 
 #[test]
 fn arbitrary_state_names_compile_without_identifier_collisions() {
+    type Ops = operations::Operations;
+    assert_eq!(generated::nodes::n0::<Ops>().id(), 0); // Unicode fallback
+    assert_eq!(generated::nodes::Foo::<Ops>().id(), 1);
+    assert_eq!(generated::nodes::foo::<Ops>().id(), 2);
+    assert_eq!(generated::nodes::n3::<Ops>().id(), 3); // self
+    assert_eq!(generated::nodes::n4::<Ops>().id(), 4); // reserved n0
+    assert_eq!(generated::nodes::n5::<Ops>().id(), 5); // spaces
+    assert_eq!(generated::nodes::r#type::<Ops>().id(), 6);
+    assert_eq!(generated::nodes::lower::<Ops>().id(), 7);
+    assert_eq!(generated::nodes::n8::<Ops>().id(), 8);
+    assert_eq!(generated::nodes::r#async::<Ops>().id(), 9);
+    assert_eq!(generated::nodes::n10::<Ops>().id(), 10); // crate
+    assert_eq!(generated::nodes::n11::<Ops>().id(), 11); // leading digit
     assert_eq!(generated::NODES[0].id, 0); // Unicode
     assert_eq!(generated::NODES[1].id, 1); // Foo and foo would collide
     assert_eq!(generated::NODES[2].id, 2);
