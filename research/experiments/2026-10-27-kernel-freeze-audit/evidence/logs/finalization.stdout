@@ -1,0 +1,5 @@
+existed_before=false
+returned=Err(Hylix)
+discarded_on_failure=1
+attachment_after=Ok(true)
+stable_value_after=Err(Hylix)

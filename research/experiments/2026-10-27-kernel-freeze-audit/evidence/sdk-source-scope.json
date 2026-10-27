@@ -1,0 +1,10 @@
+{
+  "audited_runtime_commit": "931f8c8087fa15cfeab56eb2f3979f7010e3f06d",
+  "documentation_commit": "6b78ed3680314abff2bc7556d9c84885b22376a8",
+  "changed_paths": [
+    "docs/kernel.md",
+    "docs/status.md",
+    "docs/upgrades.md"
+  ],
+  "runtime_changes": false
+}
