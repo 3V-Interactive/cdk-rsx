@@ -667,6 +667,7 @@ fn newer_reader_stays_stored_unpolled_and_survives_service_rebinding() -> Result
             r.assert_reader_upgrade_ready()?;
             r.open(peer, CompletionKind::Event)?;
             assert!(r.assert_reader_upgrade_ready().is_err());
+            assert!(r.assert_drained().is_err());
             Ok(())
         })
     }
