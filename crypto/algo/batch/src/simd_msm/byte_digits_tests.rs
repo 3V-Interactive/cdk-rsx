@@ -41,7 +41,7 @@ fn reconstruct(digits: &[u8], width: usize) -> [u8; 34] {
 #[test]
 fn byte_digits_reconstruct_exact_integers_at_every_fitting_alignment() {
     let mut saw_negative_128 = false;
-    for bits in 0..=256 {
+    for bits in 0usize..=256 {
         for width in 2usize..=8 {
             let groups = (bits + 2).div_ceil(width);
             if groups > msm::ENCODING_BYTES {
