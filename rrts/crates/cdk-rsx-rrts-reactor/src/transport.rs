@@ -675,6 +675,19 @@ impl<A: Access> ReactorView<'_, A> {
         Ok(())
     }
 
+    /// Cold lifecycle gate including completed-but-unclaimed addresses and
+    /// publication records, in addition to runtime watches and in-flight calls.
+    pub fn assert_drained(&self) -> Result<()> {
+        self.runtime.assert_drained()?;
+        let state = self.state.borrow();
+        if !state.completions.is_empty()
+            || state.active_calls != 0
+            || !state.publications.is_empty()
+        {
+            return Err(Error::InvalidInput("Reactor has pending addressed state"));
+        }
+        Ok(())
+    }
     pub fn runtime_handle(&self) -> ServiceRc<Runtime> {
         self.service.runtime.clone()
     }
