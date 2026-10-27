@@ -5,8 +5,11 @@
 //! Native execution is a checked four-lane model, not a Wasm performance result.
 
 use crate::{AffinePoint, Coefficients, Error, Item, Scalar, msm, schnorr_hints};
-use k256::PublicSimdPoint4;
-pub use k256::{PublicField4, PublicSimdAffine, PublicSimdPoint};
+pub use k256::{PublicField4, PublicSimdAffine};
+#[cfg(not(feature = "wasm-msm-xyzz"))]
+pub use k256::{PublicSimdPoint, PublicSimdPoint4};
+#[cfg(feature = "wasm-msm-xyzz")]
+pub use k256::{PublicXyzzPoint as PublicSimdPoint, PublicXyzzPoint4 as PublicSimdPoint4};
 use msm::{EncodedScalar, Term, Window};
 
 /// Explicit experimental MSM configuration, separate from scalar defaults.

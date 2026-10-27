@@ -4,7 +4,7 @@
 //! probabilistic substitute for the original reconstruction.
 
 use super::*;
-use k256::{PublicSimdAffine, PublicSimdPoint4};
+use k256::{PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
 
 pub const fn proof_bytes(params: Params) -> usize {
     let count = params.columns() - 2;
