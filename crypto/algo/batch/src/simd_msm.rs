@@ -1026,6 +1026,10 @@ mod tests;
 mod byte_digits_tests;
 
 #[cfg(test)]
+#[path = "simd_msm/adversarial_tests.rs"]
+mod adversarial_tests;
+
+#[cfg(test)]
 mod bounded_tests {
     use super::*;
     use k256::elliptic_curve::{
