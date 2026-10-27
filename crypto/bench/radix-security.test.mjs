@@ -6,6 +6,7 @@ import test from 'node:test';
 import {secp256k1, schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
 import {encodeWireArgs} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+import {sha} from './artifacts.mjs';
 import {FIELD, ORDER} from './schnorr-wire-vectors.mjs';
 import {parameters, recordIdentity, workspaceShape} from './radix-vectors.mjs';
 import {statementTerms, reconstructColumns, createProofOracle} from './radix-proof-oracle.mjs';
@@ -37,6 +38,37 @@ const plan = buildSecurityPlan();
 const full = plan.valid.find(row => row.id === 'valid-n100-b16-t128');
 const byId = id => {const row = plan.rejects.find(value => value.id === id); assert.ok(row, id); return row;};
 
+// Projection of the actual pinned-6a9 failure retained at
+// live-r4/wire/wire-truncate-envelope/terminal.response.json and
+// live-r4/traces/wire-truncate-envelope/{trace.json.gz,receipt.json}.
+// The exact terminal JSON hashes to 407d68a1f64748eb9595bdce08120745f373b41677c8157224e0a815c09335da;
+// full raw trace SHA256 is dad2533eac330b4d5b9b7e6d77eff7e651bd645d89c2f91df61ede7317ec2daf.
+// Keep the server's current enum strings and actual error/rollback trace fields.
+const sdkArgumentTrapFixture = {
+  terminal: {Err: {reject_code: 'CanisterError', reject_message: [
+    "Error from Canister x556p-cd777-77777-aaada-cai: Canister called `ic0.trap` with message: 'invalid or excessive Wire arguments'",
+    'Canister Backtrace:', 'cdk_rsx::api::trap::<&str>', 'canister_update fresh_schnorr_radix_packed_verify', '.',
+    'Consider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly',
+  ].join('\n'), error_code: 'CanisterCalledTrap', certified: true}},
+  measurement: {summary: {formatVersion: 2,
+    serverBinaryHash: '6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6',
+    truncated: false, droppedExecutions: '0', droppedInstructions: '0', droppedInstructionsIncomplete: false,
+    instructionTotalsComplete: true, memoryDetailsComplete: true, expectedCalls: 1, observedExecutions: 1,
+    missingExecutionRows: 0, cacheOrNoWasmExecution: false, runtimeCostsTruncated: false, subnetRuntimeCostsTruncated: false,
+    runtimeCostTotalsIncomplete: false, subnetRuntimeCostTotalsIncomplete: false},
+  trace: {executions: [{sequence_number: '97', api_type: 'update', function: 'canister_update fresh_schnorr_radix_packed_verify',
+    module_hash: SELECTED_R4_WASM, module_hash_kind: 'installed_uncompressed_sha256', detail_truncated: false,
+    outcome: 'error', instructions: '931679', page_access_instructions: '880000',
+    message: ["Canister called `ic0.trap` with message: 'invalid or excessive Wire arguments'", 'Canister Backtrace:',
+      'cdk_rsx::api::trap::<&str>', 'canister_update fresh_schnorr_radix_packed_verify', ''].join('\n'),
+    attempt: {attempt_id: '98', status: 'completed', slice_count: '1', total_round_instructions: '931679',
+      slices: [{slice_index: '0', event: 'finished', instructions: '931679', instruction_kind: 'round_instructions'}],
+      slice_details_truncated: false, memory_details_available: true, instructions_available: true},
+    disposition: {logical_execution_id: '98', state: 'discarded',
+      reason: 'Wasm changes were discarded by a trap, failed state application, or replicated-query semantics'},
+  }]}},
+};
+
 test('bounded repeatable actual-update plan covers scheduling tails and selected parameter widths', () => {
   assert.equal(plan.seed, SECURITY_SEED);
   assert.match(SELECTED_R4_WASM, /^[0-9a-f]{64}$/); assert.match(PINNED_SDK, /^[0-9a-f]{40}$/);
@@ -47,6 +79,7 @@ test('bounded repeatable actual-update plan covers scheduling tails and selected
   assert.deepEqual([...new Set(plan.valid.map(row => row.challengeBits))].sort(), [128, 160]);
   assert.ok([...plan.valid, ...plan.rejects].every(row => !CHECKPOINT_TRANSPORTS[row.transport].update.includes('query')));
   assert.deepEqual(plan.rejects.filter(row => row.allowSdkTrap).map(row => row.id), ['wire-truncate-envelope', 'wire-extra-envelope-byte']);
+  assert.ok(plan.recoveryAfter.includes('wire-truncate-envelope') && plan.recoveryAfter.includes('wire-extra-envelope-byte'));
   for (const row of plan.valid) {
     const oracle = createProofOracle(row.records), layout = checkpointLayout(row.digitBits);
     assert.ok(row.records.every(item => schnorr.verify(item.signature, item.message, item.public_x)));
@@ -218,12 +251,44 @@ test('rejection assertions fail closed on acceptance, malformed replies, missing
   assert.throws(() => validateSecurityReply({...reply, individual_checks: 100}, full));
   assert.throws(() => validateSecurityReply({...reply, prior_call_preparation: true}, full));
   assert.throws(() => validateSecurityReply({}, byId('binding-message')));
-  const trace = {summary: {instructionTotalsComplete: true}, trace: {executions: [{outcome: 'trap'}]}};
-  assert.equal(isExpectedSdkTrap({Err: {reject_code: 5}}, trace), true);
-  assert.equal(isExpectedSdkTrap({Err: {reject_code: 4}}, trace), false);
-  assert.equal(isExpectedSdkTrap({Ok: ''}, trace), false);
-  assert.equal(isExpectedSdkTrap({Err: {reject_code: 5}}, {...trace, summary: {instructionTotalsComplete: false}}), false);
-  assert.equal(isExpectedSdkTrap({Err: {reject_code: 5}}, {...trace, trace: {executions: [{outcome: 'success'}]}}), false);
+});
+
+test('actual pinned-server SDK argument trap requires exact certified rejection, discarded completed execution and complete ledgers', () => {
+  const fixture = sdkArgumentTrapFixture;
+  assert.equal(sha(Buffer.from(JSON.stringify(fixture.terminal))), '407d68a1f64748eb9595bdce08120745f373b41677c8157224e0a815c09335da');
+  assert.equal(isExpectedSdkTrap(fixture.terminal, fixture.measurement), true);
+  for (const mutate of [
+    copy => {copy.terminal.Err.reject_code = 'SysFatal';},
+    copy => {copy.terminal.Err.error_code = 'CanisterInstructionLimitExceeded';},
+    copy => {copy.terminal.Err.certified = false;},
+    copy => {copy.terminal.Err.reject_message = copy.terminal.Err.reject_message.replace('invalid or excessive Wire arguments', 'crypto verifier panicked');},
+    copy => {copy.terminal.Err.reject_message = "unrelated failure mentioning 'invalid or excessive Wire arguments'";},
+    copy => {copy.terminal.Ok = '';},
+    copy => {copy.measurement.trace.executions = [];},
+    copy => {copy.measurement.trace.executions.push(structuredClone(copy.measurement.trace.executions[0]));},
+    copy => {copy.measurement.trace.executions[0].api_type = 'query';},
+    copy => {copy.measurement.trace.executions[0].outcome = 'success';},
+    copy => {copy.measurement.trace.executions[0].function = 'canister_update unrelated';},
+    copy => {copy.measurement.trace.executions[0].attempt.status = 'aborted';},
+    copy => {copy.measurement.trace.executions[0].disposition.state = 'committed';},
+    copy => {copy.measurement.trace.executions[0].attempt.instructions_available = false;},
+    copy => {copy.measurement.trace.executions[0].attempt.memory_details_available = false;},
+    copy => {copy.measurement.trace.executions[0].attempt.slice_details_truncated = true;},
+    copy => {copy.measurement.trace.executions[0].detail_truncated = true;},
+    copy => {copy.measurement.trace.executions[0].message = copy.measurement.trace.executions[0].message.replace('invalid or excessive Wire arguments', 'allocation failed');},
+    ...['instructionTotalsComplete', 'memoryDetailsComplete'].map(key => copy => {copy.measurement.summary[key] = false;}),
+    ...['truncated', 'runtimeCostsTruncated', 'subnetRuntimeCostsTruncated', 'runtimeCostTotalsIncomplete',
+      'subnetRuntimeCostTotalsIncomplete', 'droppedInstructionsIncomplete', 'cacheOrNoWasmExecution']
+      .map(key => copy => {copy.measurement.summary[key] = true;}),
+    ...['droppedExecutions', 'droppedInstructions'].map(key => copy => {copy.measurement.summary[key] = '1';}),
+    copy => {copy.measurement.summary.missingExecutionRows = 1;},
+  ]) {
+    const copy = structuredClone(fixture); mutate(copy);
+    assert.equal(isExpectedSdkTrap(copy.terminal, copy.measurement), false, String(mutate));
+  }
+  assert.equal(isExpectedSdkTrap(null, fixture.measurement), false);
+  assert.equal(isExpectedSdkTrap(fixture.terminal, null), false);
+  assert.equal(isExpectedSdkTrap({Err: {reject_code: 'CanisterError', error_code: 'CanisterCalledTrap'}}, fixture.measurement), false);
 });
 
 test('raw terminal Wire replies and canister rejects survive pic-js decoding; hooks restore on any outcome', async () => {
@@ -232,7 +297,7 @@ test('raw terminal Wire replies and canister rejects survive pic-js decoding; ho
     for (const rejected of [false, true]) {
       const path = join(directory, rejected ? 'reject' : 'reply');
       await mkdir(path);
-      const terminal = rejected ? {Err: {reject_code: 5, reject_message: 'explicit SDK wire trap', error_code: 'IC0503'}} : {Ok: Buffer.from([7, 8]).toString('base64')};
+      const terminal = rejected ? structuredClone(sdkArgumentTrapFixture.terminal) : {Ok: Buffer.from([7, 8]).toString('base64')};
       const raw = JSON.stringify(terminal), post = async () => {throw new Error('unexpected endpoint');};
       const replies = [JSON.stringify({Ok: {message_id: 'saved-id'}}), 'null', raw];
       const client = {post}, session = {http: {postRaw: async () => replies.shift()}, pic: {client,
