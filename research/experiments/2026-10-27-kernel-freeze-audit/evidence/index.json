@@ -1,0 +1,80 @@
+{
+  "format": "kernel-freeze-audit-evidence-v1",
+  "scope": "Native/source audit only. Exact runtime source remains SDK931f8c8. Absolute probe dependency paths are original provenance, not a portable standalone SDK package. Compressed logs decode to exact original bytes.",
+  "files": [
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/scope.json",
+      "path": "scope.json",
+      "bytes": 688,
+      "sha256": "f4cf89e1a2fec4d333cb7ed0740092c1e6d147222d99753cba55a4820f9e7d5a"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/logs/native-summary.json",
+      "path": "logs/native-summary.json",
+      "bytes": 92,
+      "sha256": "592e18b9423f0aaf7c7d6bd16208c3cb8bac55383160e2b171f4c88884d23ee2"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/logs/toolchain.txt",
+      "path": "logs/toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/logs/hylix-capacity.stdout",
+      "path": "logs/hylix-capacity.stdout",
+      "bytes": 373,
+      "sha256": "a117ed29a70f0e404f70c44ed298d84c7a7ed9af551728253ca8f35ddedb7680"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/logs/hylix-capacity.stderr",
+      "path": "logs/hylix-capacity.stderr",
+      "bytes": 1039,
+      "sha256": "93fb9a65a5ea487042857cb08dbb9d78da30b5fd7430903e8fcdfaa612587130"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/logs/finalization.stdout",
+      "path": "logs/finalization.stdout",
+      "bytes": 120,
+      "sha256": "541d0142f7e26405bac3d06d281461d18e41d8e26d6780644b9bce96f91858e0"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/logs/finalization.stderr",
+      "path": "logs/finalization.stderr",
+      "bytes": 311,
+      "sha256": "5c64f2133d027714262e581091c7d233260de34cdfbdbb2eec5b325c9cb24655"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/logs/native-kernel.log",
+      "path": "logs/native-kernel.log.gz",
+      "bytes": 6964,
+      "sha256": "3f5501ebf739118266c805d00f4bce6b5c15fc3348f6088690f950f7ceb023b2",
+      "uncompressed_bytes": 29388,
+      "uncompressed_sha256": "27dd61283421f29993db87717d41fadd38ba0d72944cfe2c465e6aea428b9db4"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/probes/native-audit/Cargo.lock",
+      "path": "probes/native-audit/Cargo.lock",
+      "bytes": 7867,
+      "sha256": "39855040aa7dfcb0b803b10c5abcdc6c5e0aaea9c8f1a7dd51de5658a89c3459"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/probes/native-audit/Cargo.toml",
+      "path": "probes/native-audit/Cargo.toml",
+      "bytes": 516,
+      "sha256": "4d0e556f47b6b5b0eaa3294744f73894c6fc3995a0e78c8473b4691cb7ff9c26"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/probes/native-audit/src/bin/finalization.rs",
+      "path": "probes/native-audit/src/bin/finalization.rs",
+      "bytes": 5670,
+      "sha256": "86f4f62493fbb10a88f4e5fc25f7ab3bf7819b45fc880e0d69aced07fd29f88b"
+    },
+    {
+      "source": "/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/probes/native-audit/src/bin/hylix-capacity.rs",
+      "path": "probes/native-audit/src/bin/hylix-capacity.rs",
+      "bytes": 2784,
+      "sha256": "7e0c2478d4825a3325b25ae74d56df15870d483dc6be20a443bc156d006ac8aa"
+    }
+  ]
+}

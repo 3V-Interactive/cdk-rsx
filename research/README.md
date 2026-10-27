@@ -1,7 +1,7 @@
 # Research and evidence
 
 For the implemented system, start with the
-[SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/README.md) and Newstack's
+[SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/6b78ed3680314abff2bc7556d9c84885b22376a8/docs/README.md) and Newstack's
 [orchestration guide](../docs/rrt.md).
 Research records what we investigated; an experiment's API or conclusion may have
 been superseded.

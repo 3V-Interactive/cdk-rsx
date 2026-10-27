@@ -1,0 +1,14 @@
+{
+  "scope": "Read-only freeze-readiness audit of allocator and Store persistent kernel; not a production freeze or migration implementation",
+  "sdk_commit": "931f8c8087fa15cfeab56eb2f3979f7010e3f06d",
+  "harness_commit": "ff2d9adeeaa2f959d32f5d8ba6079a3f8f7765f3",
+  "source": "Current implementation plus existing exact931f8c8 native/IC/Heavy16 qualification. Fresh probes are labelled separately.",
+  "lanes": [
+    "Native/page allocators",
+    "Store identity/ownership/conversion",
+    "Hylix/Minima stable allocators",
+    "Admission/IC/freeze closure"
+  ],
+  "baseline_receipts": "research/benchmarks/heavy16/evidence/2026-10-27-sdk-composition",
+  "target_owner": "root only"
+}

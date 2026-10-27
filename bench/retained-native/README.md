@@ -8,5 +8,5 @@ produced these results were removed. This is not a current collection workspace.
 [original workload](../../research/archive/docs/bench/retained-native/README.md)
 and [access-pattern experiments](../../research/experiments/2026-10-18-retained-map-access/)
 retain the original measurement scope. Use the
-[current collection guide](https://github.com/Neutrinomic/cdk-rsx/blob/931f8c8087fa15cfeab56eb2f3979f7010e3f06d/docs/collections.md) for supported APIs and the
+[current collection guide](https://github.com/Neutrinomic/cdk-rsx/blob/6b78ed3680314abff2bc7556d9c84885b22376a8/docs/collections.md) for supported APIs and the
 [benchmark catalog](../../research/benchmarks/README.md) for selected results.

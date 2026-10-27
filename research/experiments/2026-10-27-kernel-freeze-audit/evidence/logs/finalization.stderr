@@ -1,0 +1,3 @@
+   Compiling kernel-freeze-audit-probes v0.0.0 (/srv/shared/code/newstack/playground/kernel-freeze-audit-20261027/probes/native-audit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s
+     Running `/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/finalization`
