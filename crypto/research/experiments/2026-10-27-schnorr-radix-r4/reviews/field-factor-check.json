@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "field_sha256": "fcb0967dcd4e7cfec12f74ebe579ac6c132e2aec92176c756365fb383b145c00",
+  "scope": "Exact Rust schedules in checked integer model; no compilation/Wasm/performance claim",
+  "independent_lane_pairs": 2409,
+  "multiplication_residues": 2409,
+  "square_residues": 2409,
+  "input_envelope": "first nine limbs <2^30, top limb <2^26",
+  "masked_u_upper": "0x3ffffff",
+  "prescaled_word_upper": "0x3ffffff0",
+  "widened_product_upper": "0xf43fffc2f0",
+  "factor_and_mask_faults_rejected": true,
+  "all_other_semantics_match_base": "bcac71ea"
+}
