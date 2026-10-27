@@ -37,6 +37,12 @@ impl Harness {
     fn cursor(&self) -> Cursor {
         self.actor.read(|cx, _| Ok(self.reader.view(cx).cursor().unwrap())).unwrap()
     }
+    fn with_limits(start: Start, limits: Limits) -> Self {
+        let mut harness = Self::new(start);
+        harness.reader = harness.actor.read(|cx, root| Ok(Reader::bind(cx,
+            root.children(cx, &KEY)?.reader.reference(cx)?.unwrap(), source(), 7, limits).unwrap())).unwrap();
+        harness
+    }
 }
 fn bind(actor: &cdk_rsx_store::Actor<Root>) -> Rc<Reader> {
     actor.read(|cx, root| Ok(Reader::bind(cx,
@@ -217,6 +223,80 @@ fn unavailable_later_archive_does_not_block_an_earlier_verified_prefix() {
         assert_eq!(actions, [0, 1]);
         ReadResult::Ok(2)
     }).unwrap().next, 2);
+}
+
+#[test]
+fn bounded_polls_resume_nested_prefix_routes_before_crowded_later_siblings() {
+    for max_requests in [1, 2, 16] {
+        let h = Harness::with_limits(Start::At(0), Limits { max_requests, ..Default::default() });
+        let expected = blocks(20);
+        let deep = Principal::from_slice(&[99]);
+        let mut applied = 0;
+        for _ in 0..100 {
+            let mut poll = h.begin();
+            while let Some(request) = poll.next_request() {
+                let start = request.range().start;
+                let end = start.saturating_add(request.range().length).min(20);
+                let (found, redirects) = if request.callback().principal == source() {
+                    (vec![], (start..end).map(|id| redirect(Principal::from_slice(&[10 + id as u8]), id, 1)).collect())
+                } else if request.callback().principal == Principal::from_slice(&[10]) {
+                    (vec![], vec![redirect(deep, 0, 1)])
+                } else {
+                    (expected[start as usize..end as usize].to_vec(), vec![])
+                };
+                poll.accept(request, Ok(wire::GetBlocksResult { chain: 7, log_length: 20u8.into(),
+                    blocks: found, archived_blocks: redirects })).unwrap();
+            }
+            h.apply::<()>(poll, |actions, first| {
+                assert_eq!(first, applied);
+                for (offset, action) in actions.iter().enumerate() { assert_eq!(*action, first + offset as u64); }
+                applied += actions.len() as u64;
+                ReadResult::Ok(actions.len() as u32)
+            }).unwrap();
+            h.actor.read(|cx, _| {
+                let view = h.reader.state.view(cx);
+                assert!(view.read()?.redirects.len() <= max_requests as usize * 2 + 1);
+                Ok(())
+            }).unwrap();
+            if applied == 20 { break; }
+        }
+        assert_eq!(applied, 20, "bounded polling must advance through the earliest nested route");
+        assert_eq!(h.cursor().hash, Some(expected[19].block.hash()));
+    }
+}
+
+#[test]
+fn individually_valid_large_replies_defer_later_blocks_instead_of_stalling_replay() {
+    let h = Harness::new(Start::At(0));
+    let first = Block { payload: block::encode(&vec![7u8; 800_000]).unwrap(), phash: None };
+    let second = Block { payload: block::encode(&vec![8u8; 800_000]).unwrap(), phash: Some(first.hash()) };
+    for expected in 0..2 {
+        let mut poll = h.begin();
+        while let Some(request) = poll.next_request() {
+            let response = if request.callback().principal == source() {
+                Ok(wire::GetBlocksResult { chain: 7, log_length: 2u8.into(),
+                    blocks: vec![wire::ServiceBlock { id: 1u8.into(), block: second.clone() }],
+                    archived_blocks: if request.range().start == 0 { vec![redirect(archive(), 0, 1)] } else { vec![] } })
+            } else {
+                Ok(wire::GetBlocksResult { chain: 7, log_length: 2u8.into(),
+                    blocks: vec![wire::ServiceBlock { id: 0u8.into(), block: first.clone() }], archived_blocks: vec![] })
+            };
+            poll.accept(request, response).unwrap();
+            assert!(poll.bytes <= 1_450_000);
+        }
+        h.actor.with(|cx, _| {
+            let applied = h.reader.view(cx).apply::<Vec<u8>, ()>(poll, |actions, first| {
+                assert_eq!(first, expected);
+                assert_eq!(actions.len(), 1);
+                assert_eq!(actions[0].len(), 800_000);
+                assert!(actions[0].iter().all(|byte| *byte == 7 + expected as u8));
+                ReadResult::Ok(1)
+            }).unwrap().unwrap();
+            assert_eq!(applied.next, expected + 1);
+            Ok(())
+        }).unwrap();
+    }
+    assert_eq!(h.cursor().hash, Some(second.hash()));
 }
 
 #[test]

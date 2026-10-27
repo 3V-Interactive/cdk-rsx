@@ -9,7 +9,7 @@ use crate::{block::{self, Block}, wire};
 use cdk_rsx::Principal;
 use cdk_rsx_common::{Error as StorageError, Result};
 use cdk_rsx_store::{Access, ModuleRef, Scope, hylix::binding::{Memory as Binding, MemoryView}};
-use std::{collections::{BTreeMap, VecDeque}, rc::Rc};
+use std::{collections::{BTreeMap, BTreeSet}, rc::Rc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start { At(u64), Last }
@@ -72,6 +72,9 @@ impl Reader {
             if saved.source != source || saved.chain != chain {
                 return Err(StorageError::InvalidInput("Reader belongs to a different source or chain"));
             }
+            if saved.redirects.iter().any(|route| route.depth > limits.max_redirect_depth) {
+                return Err(StorageError::InvalidInput("Reader redirect depth exceeds installed limit"));
+            }
         }
         Ok(Rc::new(Self { state, source, limits, identity: Rc::new(()) }))
     }
@@ -104,11 +107,11 @@ impl Request {
     }
 }
 /// Transient bounded response assembly. A discarded poll never changes the
-/// replay cursor. Rebinding/restarting simply rediscovers archive redirects.
+/// replay cursor. Unserved archive routes survive a bounded poll and restart.
 pub struct Poll {
     owner: Rc<()>, requests: Rc<()>, original: Cursor, generation: u64, limits: Limits,
-    first: u64, end: u64, queue: VecDeque<Request>, in_flight: BTreeMap<u32, Request>,
-    seen: Vec<Request>, issued: u32, blocks: BTreeMap<u64, Block>, bytes: u64,
+    first: u64, end: u64, routes: Vec<Request>, in_flight: BTreeMap<u32, Request>,
+    issued_tokens: BTreeSet<u32>, next_token: u32, issued: u32, blocks: BTreeMap<u64, Block>, bytes: u64,
     failure: Option<Error>, initialized: bool,
 }
 impl Poll {
@@ -117,23 +120,28 @@ impl Poll {
         if callback.method.is_empty() || callback.method.len() > 128 { return Err(Error::InvalidCallback); }
         if depth > self.limits.max_redirect_depth { return Err(Error::RedirectDepth); }
         if !probe && length == 0 { return Ok(()); }
-        if self.seen.iter().any(|r| r.callback.principal == callback.principal
-            && r.callback.method == callback.method && r.range.start == start && r.range.length == length) {
-            return Ok(());
+        if let Some(index) = self.routes.iter().position(|r| r.range.start == start
+            && r.range.length == length && r.probe == probe) {
+            if self.routes[index].depth >= depth { return Ok(()); }
+            self.routes.remove(index);
         }
-        // Unrequested suffixes are rediscovered from the source on the next
-        // poll. Bound plan storage as well as physical requests.
-        if self.seen.len() >= self.limits.max_requests as usize { return Ok(()); }
-        let request = Request { poll: self.requests.clone(), token: self.seen.len() as u32, callback,
+        let token = self.next_token;
+        self.next_token += 1;
+        let request = Request { poll: self.requests.clone(), token, callback,
             range: crate::TransactionRange { start, length }, chain: self.original.chain, depth, probe };
-        self.seen.push(request.clone());
-        self.queue.push_back(request);
+        self.routes.push(request);
+        // Prefer deeper routes for the earliest prefix, even when later
+        // siblings filled the old plan. Deferred suffixes are rediscovered from
+        // the source after these continuations have advanced the cursor.
+        self.routes.sort_by_key(|r| (r.range.start, std::cmp::Reverse(r.depth), r.range.length));
+        self.routes.truncate(self.limits.max_requests as usize * 2 + 1);
         Ok(())
     }
     pub fn next_request(&mut self) -> Option<Request> {
         if self.failure.is_some() || self.issued == self.limits.max_requests { return None; }
-        let request = self.queue.pop_front()?;
+        let request = self.routes.iter().find(|r| !self.issued_tokens.contains(&r.token))?.clone();
         self.issued += 1;
+        self.issued_tokens.insert(request.token);
         self.in_flight.insert(request.token, request.clone());
         Some(request)
     }
@@ -173,16 +181,26 @@ impl Poll {
         }
         if result.blocks.len() > 1000 || result.archived_blocks.len() > 1000 { return Err(Error::ResponseTooLarge); }
         let end = request.range.start.saturating_add(request.range.length);
+        let mut response_bytes = 512u64;
         for item in result.blocks {
             let id = item.id.try_to_u64().ok_or(Error::InvalidRange)?;
             if id < request.range.start || id >= end || id >= log_length { return Err(Error::InvalidRange); }
             if item.block.payload.len() > 1_000_000 { return Err(Error::ResponseTooLarge); }
+            response_bytes += item.block.payload.len() as u64 + 40
+                + crate::leb_size(item.block.payload.len() as u64) + crate::leb_size(id);
+            if response_bytes > 1_450_000 { return Err(Error::ResponseTooLarge); }
             if let Some(previous) = self.blocks.get(&id) {
                 if previous != &item.block { return Err(Error::ConflictingBlock(id)); }
             } else {
                 self.bytes += item.block.payload.len() as u64 + 64;
-                if self.bytes > 1_450_000 { return Err(Error::ResponseTooLarge); }
                 self.blocks.insert(id, item.block);
+                // Individually valid replies can exceed the assembly budget
+                // together. Keep the earliest prefix and defer later IDs;
+                // they are fetched again after the cursor advances.
+                while self.bytes > 1_450_000 {
+                    let (_, block) = self.blocks.pop_last().expect("nonempty oversized Reader assembly");
+                    self.bytes -= block.payload.len() as u64 + 64;
+                }
             }
         }
         let mut redirects = Vec::new();
@@ -217,12 +235,26 @@ impl View<'_, Scope<'_>> {
         let mut poll = Poll { owner: self.owner.identity.clone(), requests: Rc::new(()), original, generation,
             limits: self.owner.limits, first: original.next,
             end: original.next.saturating_add(self.owner.limits.max_blocks as u64),
-            queue: VecDeque::new(), in_flight: BTreeMap::new(), seen: Vec::new(),
+            routes: Vec::new(), in_flight: BTreeMap::new(), issued_tokens: BTreeSet::new(), next_token: 0,
             issued: 0, blocks: BTreeMap::new(), bytes: 0, failure: None,
             initialized: original.initialized };
-        poll.enqueue(wire::GetBlocksFn::new(self.owner.source, "get_blocks".into()),
-            original.next, if original.initialized { poll.end - original.next } else { 0 },
-            0, !original.initialized).expect("Reader binding and limits validated");
+        {
+            let saved = self.state.read()?;
+            for route in saved.redirects.iter() {
+                let first = route.start.max(poll.first);
+                let end = route.start.saturating_add(route.length).min(poll.end);
+                if end > first {
+                    poll.enqueue(wire::GetBlocksFn::new(route.principal, route.method.as_str().into()),
+                        first, end - first, route.depth, false)
+                        .map_err(|_| StorageError::Corrupt("invalid saved Reader redirect"))?;
+                }
+            }
+        }
+        if poll.routes.is_empty() {
+            poll.enqueue(wire::GetBlocksFn::new(self.owner.source, "get_blocks".into()),
+                original.next, if original.initialized { poll.end - original.next } else { 0 },
+                0, !original.initialized).expect("Reader binding and limits validated");
+        }
         Ok(poll)
     }
     pub fn apply<T: serde::de::DeserializeOwned, E>(&self, poll: Poll,
@@ -230,7 +262,9 @@ impl View<'_, Scope<'_>> {
         if !Rc::ptr_eq(&poll.owner, &self.owner.identity) { return Ok(Err(Error::StalePoll)); }
         if !poll.in_flight.is_empty() { return Ok(Err(Error::OutstandingRequests)); }
         if let Some(error) = poll.failure { return Ok(Err(error)); }
-        if !poll.queue.is_empty() && poll.issued < poll.limits.max_requests { return Ok(Err(Error::OutstandingRequests)); }
+        if poll.routes.iter().any(|r| !poll.issued_tokens.contains(&r.token)) && poll.issued < poll.limits.max_requests {
+            return Ok(Err(Error::OutstandingRequests));
+        }
         if !poll.initialized { return Ok(Err(Error::OutstandingRequests)); }
         {
             let saved = self.state.read()?;
@@ -275,6 +309,14 @@ impl View<'_, Scope<'_>> {
                 saved.has_hash = true;
                 saved.hash = verified[accepted as usize - 1].2;
             }
+            memory::replace_redirects(&mut saved.redirects, poll.routes.into_iter().filter_map(|route| {
+                let start = route.range.start.max(next);
+                let end = route.range.start.saturating_add(route.range.length).min(poll.end);
+                (route.depth > 0 && end > start).then(|| memory::current::Redirect {
+                    principal: route.callback.principal, method: route.callback.method.as_str().into(),
+                    start, length: end - start, depth: route.depth,
+                })
+            }));
             // Consuming the generation also rejects a cloned/cross-message
             // continuation even when the application deferred the whole batch.
             saved.generation = saved.generation.checked_add(1).ok_or(StorageError::Overflow)?;
