@@ -54,5 +54,5 @@ pub struct Data {
     pub(in crate::archive::coordinator) targets: Map<u8, u64>,
     pub(in crate::archive::coordinator) pending: PendingSlot,
 }
-#[cdk_rsx_store::memory(owner = crate::archive::coordinator::memory, sources = [include_str!("../../mod.rs")], dependencies = [cdk_rsx::wire::WIRE_POLICY])]
+#[cdk_rsx_store::memory(owner = crate::archive::coordinator::memory, sources = [include_str!("../../mod.rs"), include_str!("../../../block.rs")], dependencies = [cdk_rsx::wire::WIRE_POLICY])]
 pub struct Memory;
