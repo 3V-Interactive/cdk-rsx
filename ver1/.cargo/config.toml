@@ -7,6 +7,7 @@ target = "wasm64-unknown-unknown"
 # compiler's standard library, including the temporary Candid descriptor driver.
 [target.wasm64-unknown-unknown]
 rustflags = [
+    "-Zcrate-attr=feature(used_with_arg)",
     "-Zcrate-attr=feature(must_not_suspend)", "-Dmust-not-suspend",
     "-Cpanic=abort", "-Ctarget-feature=+simd128",
     "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1081344",
@@ -18,6 +19,7 @@ rustflags = [
 
 [target.wasm32-unknown-unknown]
 rustflags = [
+    "-Zcrate-attr=feature(used_with_arg)",
     "-Zcrate-attr=feature(must_not_suspend)", "-Dmust-not-suspend",
     "-Cpanic=abort", "-Ctarget-feature=+simd128",
     "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1081344",

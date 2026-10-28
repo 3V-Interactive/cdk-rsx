@@ -383,6 +383,8 @@ dependencies = [
  "cdk-rsx-memory-abi-derive",
  "cdk-rsx-platform",
  "cdk-rsx-store",
+ "serde",
+ "serde_json",
  "sha2",
 ]
 
@@ -413,6 +415,8 @@ version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
+ "serde",
+ "serde_json",
  "sha2",
  "syn 2.0.119",
 ]
@@ -461,6 +465,7 @@ dependencies = [
  "anyhow",
  "cdk-rsx-platform",
  "cdk-rsx-wire",
+ "serde",
  "serde_json",
  "sha2",
  "wasm-encoder",

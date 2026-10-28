@@ -7,6 +7,11 @@ touched. It is a source map, without per-call cost claims. Use
 installed artifact; [runtime memory](runtime-memory.md) defines allocation and
 control placement.
 
+[Persistence qualification](compatibility.md) resolves SDK implementation
+identities during the build. Its compiler-emitted inventory stays in Wasm custom
+sections, outside initialized heap data; ordinary calls neither read a registry
+nor hash source files. Upgrade admission keeps its compiled contract comparison.
+
 ## One synchronous call, from entry to reply
 
 1. The [endpoint macro](../ver1/crates/cdk-rsx-macros/src/export.rs) enters an

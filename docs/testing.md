@@ -32,6 +32,12 @@ and client code; this checkout does not provide a universal canister runner.
 See [upgrades](upgrades.md#qualification) for the required ownership and lifecycle
 boundaries.
 
+For an SDK implementation or compiler change that preserves the persisted
+invariant, use the [compatibility coordinator](compatibility.md). Its suites
+pin scripts and inputs, require native and actual IC evidence, and publish no
+active alias after failed tests. Old-to-new-to-old tests include writes by the
+new implementation; a same-artifact KEEP run is not a substitute.
+
 ## Documentation checks
 
 Run `python3 tools/check-docs.py` from the repository root after documentation

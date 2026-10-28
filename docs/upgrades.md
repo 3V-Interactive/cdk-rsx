@@ -64,10 +64,12 @@ separate compiler/physical qualification are complementary. The emitted policy
 metadata is used only during catalog admission; ordinary physical bindings do
 not traverse or hash it.
 
-This normalization is not universal. The compiler/ABI source class hashes its
-selected files and standard-library sources as raw bytes, and owner `sources`
-also capture raw text. Comments or test edits in those inputs can therefore
-change the complete catalog even when a normalized source recipe stays equal.
+The compiler/ABI fingerprint hashes selected files and standard-library sources
+as raw bytes; owner `sources` also capture raw text. Those inputs can change even
+when layouts stay equal. [Persistence qualification](compatibility.md) can give
+an exact reviewed SDK/compiler fingerprint an existing interpretation identity.
+It cannot alias owner declarations or measured layouts. Unknown fingerprints
+remain distinct; ordinary application code does not acquire a blanket waiver.
 
 The [graph guide](graphs.md#admission-and-current-scope) explains graph and saved
 cursor dependencies. They pin interpretation within the root's complete physical
@@ -96,8 +98,8 @@ Source and target must use the same
 [memory profile](runtime-memory.md#target-memory-profiles). Memory32 and
 memory64 have different native pointers, private collection layouts and saved
 platform geometry. KEEP does not convert between them. Keeping a platform
-format number also does not waive exact compiler, physical or policy admission
-after SDK source changes.
+format number also does not waive physical or interpretation admission after
+SDK source changes.
 
 ## Kernel and allocator freeze boundary
 
@@ -107,14 +109,16 @@ conversion path. Declaring a previous application memory version recompiles
 its catalog with the current kernel policies; it does not restore the former
 SDK implementation contract.
 
-An eventual production freeze must pin the qualified implementation closure,
-not only its public structs or format marker: allocator/provider and Store
-helpers, relevant macros, compiler/standard library, used carrier contracts and
-semantic configuration. The reviewed builder, startup transformation, teardown
-and prepared artifact need their own provenance too; catalog equality is not a
-hash of the whole executable. Keep those inputs reproducible while postponing
-kernel migration. This does not freeze application business code or prevent
-explicit owner-local memory upgrades under that same kernel class.
+An eventual production freeze must define the complete persisted invariant,
+including allocator/provider and Store rules, relevant macro and compiler/std
+representation assumptions, used carrier contracts and semantic configuration.
+Compatible implementation changes can share that identity only through the
+[qualification tool](compatibility.md). Exact implementation, dependency,
+builder, startup and artifact identities remain reproducible provenance;
+catalog equality is not a hash of the whole executable or proof of all SDK
+behavior. A different invariant needs explicit migration, which is not supplied
+for the kernel/allocators. Application business code and owner-local memory
+upgrades remain separate from this boundary.
 
 ## Convert within each owner
 

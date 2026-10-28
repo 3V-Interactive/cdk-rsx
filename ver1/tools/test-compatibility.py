@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Host-only integrity/context tests; no compiler, Cargo or server invocation."""
+import hashlib
+import importlib.util
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from compatibility import (ALIASES_FORMAT, INVENTORY_FORMAT, build_context, canonical_bytes,
+                           eligible_scope, load_document, load_registry, merge_aliases,
+                           sha256_file, tooling_fingerprint, validate_aliases, validate_inventory)
+
+
+CONTEXT = "c" * 64
+SCOPE = "recipe/cdk-rsx-source-policy"
+SPEC = importlib.util.spec_from_file_location("canonical_builder", Path(__file__).with_name("build-app.py"))
+builder = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(builder)
+
+
+def aliases(*pairs):
+    return {"format": ALIASES_FORMAT, "entries": [
+        {"context": CONTEXT, "scope": SCOPE, "raw": raw * 64, "identity": identity * 64}
+        for raw, identity in pairs]}
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(canonical_bytes(value))
+    return {"path": path.name, "sha256": sha256_file(path), "bytes": path.stat().st_size}
+
+
+class Integrity(unittest.TestCase):
+    def test_exact_aliases_deduplicate_anchors_and_reject_chains(self):
+        self.assertEqual(merge_aliases(aliases(("a", "a")), aliases(("b", "a"), ("a", "a"))),
+                         aliases(("a", "a"), ("b", "a")))
+        for document in (aliases(("a", "b"), ("a", "c")),
+                         aliases(("a", "b"), ("b", "c")),
+                         aliases(("a", "b"), ("b", "a"))):
+            with self.assertRaises(ValueError):
+                validate_aliases(document)
+        self.assertFalse(eligible_scope("owner/memory/v1"))
+        self.assertFalse(eligible_scope("sdk/ver1/crates/../owner/src/lib.rs:source"))
+        self.assertTrue(eligible_scope("sdk/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs:arena.rs,../helper.rs"))
+
+    def test_actual_inventory_must_match_exact_context_and_payload(self):
+        document = {"format": INVENTORY_FORMAT, "entries": aliases(("a", "b"))["entries"]}
+        self.assertEqual(validate_inventory(document, aliases(("a", "b")), context=CONTEXT), document)
+        with self.assertRaises(ValueError):
+            validate_inventory(document, aliases(), context=CONTEXT)
+        with self.assertRaises(ValueError):
+            validate_inventory(document, aliases(("a", "b")), context="d" * 64)
+        with self.assertRaises(ValueError):
+            validate_inventory(document, aliases(("a", "b")), context=CONTEXT, target="wasm64-unknown-unknown")
+
+    def test_portable_registry_binds_compact_approval_not_external_binaries(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            payload = aliases(("a", "b"))
+            alias_record = write(root / "aliases.json", payload)
+            report = write(root / "report.json", {"format": "cdk-rsx-compat-qualification-v1",
+                "status": "passed", "aliases": alias_record, "changes": payload["entries"],
+                "candidate": {"configuration": {"target": "wasm64-unknown-unknown"}},
+                "artifacts": {"baseline": {"sha256": "a" * 64}, "candidate": {"sha256": "b" * 64}}})
+            review = write(root / "review.json", {"format": "cdk-rsx-compat-review-v1",
+                "reviewer": "reviewed at approval", "common_class_invariant": True,
+                "scopes": [dict(payload["entries"][0], unchanged_read_interpretation="unchanged reads",
+                                unchanged_write_interpretation="unchanged writes")]})
+            approval = write(root / "approval.json", {"format": "cdk-rsx-compat-approval-v1",
+                "status": "approved", "aliases_sha256": alias_record["sha256"],
+                "qualification": report, "review": review,
+                "artifacts": {"baseline_sha256": "a" * 64, "candidate_sha256": "b" * 64,
+                              "target": "wasm64-unknown-unknown"},
+                "evidence": [{"path": "/removed/original/large-binary", "sha256": "e" * 64}]})
+            path = root / "approved.json"
+            write(path, {"format": "cdk-rsx-compat-registry-v1", "qualifications": [{
+                "aliases": "aliases.json", "sha256": alias_record["sha256"],
+                "approval": "approval.json", "approval_sha256": approval["sha256"]}]})
+            actual, inputs = load_registry(path)
+            self.assertEqual(actual, payload)
+            self.assertEqual(len(inputs), 5)
+            (root / "report.json").write_text('{}')
+            with self.assertRaises(ValueError):
+                load_registry(path)
+
+    def test_duplicate_json_fields_cannot_choose_an_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "bad.json"
+            path.write_text('{"format":"first","format":"last"}')
+            with self.assertRaises(ValueError):
+                load_document(path)
+
+    def test_context_uses_resolved_features_without_checkout_paths(self):
+        def metadata(at):
+            return {"packages": [{"id": at, "name": "owner", "version": "1.0.0"}],
+                    "resolve": {"nodes": [{"id": at, "features": ["selected"]}]}}
+        first = build_context(metadata("/one"), "wasm64-unknown-unknown",
+                              ["--remap-path-prefix=/one=/logical"], "compiler facts", "a" * 64)
+        second = build_context(metadata("/two"), "wasm64-unknown-unknown",
+                               ["--remap-path-prefix=/two=/logical"], "compiler facts", "a" * 64)
+        self.assertEqual(first, second)
+        self.assertNotEqual(first[0], build_context(metadata("/one"), "wasm32-unknown-unknown",
+                                                   [], "compiler facts", "a" * 64)[0])
+
+    def test_tooling_changes_for_producers_not_alias_data_or_app_business(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            sdk = Path(temporary)
+            for relative in ("tools/build-app.py", "tools/compatibility.py", "tools/env.sh",
+                             "compatibility/resolve.rs", "crates/macro/Cargo.toml", "crates/macro/src/lib.rs"):
+                path = sdk / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("production input")
+            (sdk / "Cargo.lock").write_text("version = 4\n")
+            document = {"workspace_root": str(sdk), "packages": [{
+                "id": "macro", "name": "local-macro", "version": "1.0.0", "source": None,
+                "manifest_path": str(sdk / "crates/macro/Cargo.toml"), "targets": [{"kind": ["proc-macro"]}]}],
+                "resolve": {"nodes": [{"id": "macro", "features": [], "dependencies": []}]}}
+            before = tooling_fingerprint([document], sdk)[0]
+            (sdk / "compatibility/approved.json").write_text("changed approval data")
+            (sdk / "app.rs").write_text("changed application business code")
+            self.assertEqual(before, tooling_fingerprint([document], sdk)[0])
+            document["resolve"]["nodes"][0]["features"] = ["changed-producer-feature"]
+            self.assertNotEqual(before, tooling_fingerprint([document], sdk)[0])
+            document["resolve"]["nodes"][0]["features"] = []
+            (sdk / "crates/macro/src/lib.rs").write_text("changed production input")
+            self.assertNotEqual(before, tooling_fingerprint([document], sdk)[0])
+
+
+class AliasCache(unittest.TestCase):
+    def test_identical_payload_keeps_path_and_mtime_without_republication(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            payload = canonical_bytes(aliases())
+            first = builder.materialize_compatibility_aliases(target, payload)
+            self.assertEqual(first.name, hashlib.sha256(payload).hexdigest() + ".json")
+            os.utime(first, (1_600_000_000, 1_600_000_000))
+            before = first.stat().st_mtime_ns
+            with patch.object(builder.os, "link", side_effect=AssertionError("cache hit republished")):
+                second = builder.materialize_compatibility_aliases(target, payload)
+            self.assertEqual(first, second)
+            self.assertEqual(second.stat().st_mtime_ns, before)
+            self.assertEqual(second.read_bytes(), payload)
+
+    def test_payload_bytes_choose_identity_independent_of_original_filename(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            one = root / "first-proposal.json"
+            two = root / "renamed-proposal.json"
+            one.write_bytes(canonical_bytes(aliases(("a", "b"))))
+            two.write_bytes(one.read_bytes())
+            first = builder.materialize_compatibility_aliases(root / "target", one.read_bytes())
+            self.assertEqual(first, builder.materialize_compatibility_aliases(root / "target", two.read_bytes()))
+            changed = builder.materialize_compatibility_aliases(root / "target", canonical_bytes(aliases()))
+            self.assertNotEqual(first, changed)
+            self.assertEqual(first.read_bytes(), one.read_bytes())
+
+    def test_corrupted_or_symlink_entry_fails_without_replacement(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            payload = canonical_bytes(aliases())
+            path = builder.materialize_compatibility_aliases(root, payload)
+            path.write_bytes(b"wrong bytes")
+            with self.assertRaises(ValueError):
+                builder.materialize_compatibility_aliases(root, payload)
+            self.assertEqual(path.read_bytes(), b"wrong bytes")
+            path.unlink()
+            elsewhere = root / "elsewhere"
+            elsewhere.write_bytes(payload)
+            path.symlink_to(elsewhere)
+            with self.assertRaises(ValueError):
+                builder.materialize_compatibility_aliases(root, payload)
+            self.assertTrue(path.is_symlink())
+
+    def test_failure_before_link_publishes_nothing_and_cleans_only_own_staging(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch.object(builder.os, "link", side_effect=OSError("injected link failure")):
+                with self.assertRaises(OSError):
+                    builder.materialize_compatibility_aliases(root, canonical_bytes(aliases()))
+            self.assertEqual(list((root / ".cdk-rsx-compat-aliases").iterdir()), [])
+
+    def test_atomic_link_collision_requires_the_same_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            payload = canonical_bytes(aliases())
+            def same_publication(source, destination):
+                Path(destination).write_bytes(payload)
+                raise FileExistsError(destination)
+            with patch.object(builder.os, "link", side_effect=same_publication):
+                actual = builder.materialize_compatibility_aliases(root, payload)
+            self.assertEqual(actual.read_bytes(), payload)
+
+    def test_materialized_output_is_excluded_but_original_payload_stays_tracked(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package = root / "package"
+            package.mkdir()
+            (package / "Cargo.toml").write_text("package input")
+            original = root / "proposal.json"
+            original.write_bytes(canonical_bytes(aliases()))
+            materialized = builder.materialize_compatibility_aliases(package / "target", original.read_bytes())
+            metadata = {"packages": [{"manifest_path": str(package / "Cargo.toml"), "source": None}],
+                        "workspace_root": str(root)}
+            with patch.object(builder, "SDK", root / "sdk"):
+                records = builder.source_snapshot([metadata], output=root / "out", target=package / "target",
+                    cargo_home=root / "cargo", extra_files=[original])
+            paths = {record["path"] for record in records}
+            self.assertIn(str(original), paths)
+            self.assertNotIn(str(materialized), paths)
+
+
+if __name__ == "__main__":
+    unittest.main()

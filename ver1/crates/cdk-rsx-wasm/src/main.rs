@@ -78,6 +78,9 @@ fn main() -> Result<()> {
         Some("inspect") if args.len() == 2 => {
             println!("{}", cdk_rsx_wasm::inspect(&fs::read(&args[1])?)?)
         }
+        Some("compatibility") if args.len() == 2 => {
+            println!("{}", cdk_rsx_wasm::compatibility(&fs::read(&args[1])?)?)
+        }
         Some("origin-map") if args.len() == 4 => {
             let map =
                 cdk_rsx_wasm::origin::sdk_origin_map(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
@@ -87,7 +90,7 @@ fn main() -> Result<()> {
             cdk_rsx_wasm::origin::verify_debug_strip(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
         }
         _ => bail!(
-            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm> | origin-map <raw-debug.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
+            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm> | compatibility <wasm> | origin-map <raw-debug.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
         ),
     }
     Ok(())

@@ -11,6 +11,7 @@ cdk-rsx-platform = { path = "../cdk-rsx-platform" }
 cdk-rsx-wire = { path = "../cdk-rsx-wire" }
 anyhow = "1"
 serde_json = "1"
+serde = { version = "1", features = ["derive"] }
 sha2 = "0.10"
 wasmparser = "=0.262.0"
 wasm-encoder = { version = "=0.262.0", features = ["wasmparser"] }
