@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "checks": [
+    "stable Map splits, Queue pops, shared ownership replacement, movement and final removal",
+    "recursive clear and repopulation reuse stable allocations; repeated queries change no stable bytes",
+    "forgotten stable Cell edit traps its frame; rollback permits fresh reads and edits",
+    "forgotten Map replacement traps and restores shared ownership; fresh Map/Queue edits publish safely",
+    "update trap restores stable bytes and native child ownership after retirement",
+    "exact-artifact KEEP rebuilds transient bindings without stable writes",
+    "compiled codec catalog and stable arena contract reject incompatible upgrades",
+    "late upgrade trap restores old code, stable conversion bytes and native ownership",
+    "owner-local conversion keeps exact Map/Queue carriers, sharing counts and contents without allocation growth",
+    "owner-local v1-to-v2 conversion and subsequent exact v2 KEEP preserve nested stable state"
+  ],
+  "failures": [
+    {
+      "name": "forgotten Cell edit",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'Store invariant: Hylix', /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs:367:5'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncdk_rsx_store::fatal\n<cdk_rsx_store::scope::Context>::finish\n<cdk_rsx_store::backend::Store>::with::<(), <cdk_rsx_store::Actor<hylix_probe_canister::root::memory::v1::Memory>>::with<(), <hylix_probe_canister::root::App>::with<(), hylix_probe_canister::records_forget_cell_guard::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}\ncanister_update records_forget_cell_guard\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "forgotten Map edit",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'Store invariant: Hylix', /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs:367:5'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncdk_rsx_store::fatal\n<cdk_rsx_store::scope::Context>::finish\n<cdk_rsx_store::backend::Store>::with::<(), <cdk_rsx_store::Actor<hylix_probe_canister::root::memory::v1::Memory>>::with<(), <hylix_probe_canister::root::App>::with<(), hylix_probe_canister::records_forget_map_guard::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}\ncanister_update records_forget_map_guard\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "update rollback",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional stable and attachment rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nhylix_probe_canister::qualification::trap_update\ncanister_update trap_after_change\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "bad-codec",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister trapped: unreachable.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped. Reject code: CanisterError. Error code: CanisterTrapped. Certified: true"
+    },
+    {
+      "name": "bad-contract",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'root rebind: Hylix'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_post_upgrade\nunknown function at index 738\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "conversion rollback",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional stable conversion rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nhylix_probe_canister::qualification::trap_restore\ncanister_post_upgrade\nunknown function at index 818\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    }
+  ],
+  "stable": {
+    "physical_bytes": 65536,
+    "populated_sha256": "9256a3621af3557384b1ae0c3e4b62e195b141afdf4753377fd73c290b13ed37",
+    "final_sha256": "d93fa84997b198ac968d75318add26d83ecd392320e17a9720e663eda061bedb",
+    "high_water_before_reuse": "49152",
+    "high_water_after_conversion": "49152",
+    "conversion_changed_bytes": 9,
+    "collection_carrier_bytes": 80,
+    "shared_values": 96,
+    "v1_fixed_record_bytes": 104,
+    "v2_fixed_record_bytes": 120
+  },
+  "boundary": "Stable domain records; native retained directory, module cells and attachment descriptors require KEEP",
+  "server": {
+    "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "ownedInstance": "/instances/0",
+  "artifacts": {
+    "v1": {
+      "commit": "12f43be5dc67ed883e1af483898e496be95a5ae5",
+      "wasm_sha256": "c7005b50095bd51d94b898af8709d83c49f9e0259b04be35de762edf059ca325",
+      "files_checked": 495
+    },
+    "v2": {
+      "commit": "12f43be5dc67ed883e1af483898e496be95a5ae5",
+      "wasm_sha256": "094b1a89635f741817aaf36579d4268feac9a7c66809dd5a95dd9f4f2fdd3a33",
+      "files_checked": 495
+    },
+    "trap": {
+      "commit": "12f43be5dc67ed883e1af483898e496be95a5ae5",
+      "wasm_sha256": "304d68643523d3a0148f86cb19c9e4f724698932fc44ea5817bde4aa1af02afb",
+      "files_checked": 495
+    },
+    "bad-contract": {
+      "commit": "12f43be5dc67ed883e1af483898e496be95a5ae5",
+      "wasm_sha256": "7ce71f6815947692d3f7ed31a3e2972f4495555b7a5f64dc2d7a0082f6e6fdb9",
+      "files_checked": 495
+    },
+    "bad-codec": {
+      "commit": "12f43be5dc67ed883e1af483898e496be95a5ae5",
+      "wasm_sha256": "b620a006ac0467c45e953b1476511880c1f56ab317a7932eb5ef21896601f31b",
+      "files_checked": 495
+    }
+  },
+  "runner_sha256": "6d75232b22b541003e4f08f99c8a8faedfabf98bd0bb1d34e9b1864d4411cd0b"
+}

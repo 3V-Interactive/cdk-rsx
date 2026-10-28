@@ -1,0 +1,49 @@
+{
+  "manifest_path": "/srv/shared/code/newstack/tests/Cargo.toml",
+  "package": "shop-canister",
+  "library": "shop_canister",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1081344",
+    "-Clink-arg=--global-base=1085440",
+    "-Clink-arg=--initial-memory=16842752",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "compiler_path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+  "host": "x86_64-unknown-linux-gnu",
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/shop_canister.wasm",
+  "raw_wasm_sha256": "8879d820c7ea6c07288aa7829de41896ecc348432038493c728ce287f1d69aeb",
+  "wasm_tool_sha256": "423b312486df04cde8db1f306bf8ce5ed3da77101bd68382c0f6b63ef5f1d68d",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "wire_source": "generated __cdk_rsx_wire_interface symbol from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "runtime": "typed-root",
+  "source_unchanged_during_build": true,
+  "source_files": 481,
+  "build_seconds": 4.802375739207491,
+  "debug_artifacts": false,
+  "generated_directories": []
+}

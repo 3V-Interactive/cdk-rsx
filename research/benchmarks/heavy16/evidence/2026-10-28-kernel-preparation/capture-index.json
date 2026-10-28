@@ -1,0 +1,1406 @@
+{
+  "files": [
+    {
+      "bytes": 232015,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/manifest.json",
+      "sha256": "e73c368c2d076ae8ee9b80d42557096f750d0320da639a0ac55a5a4e69ca79ef",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/manifest.json"
+    },
+    {
+      "bytes": 1383,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.SHA256SUMS",
+      "sha256": "4f26f758331505ecd317896c97f077331bf1eeac74b219286a683e016459d688",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.SHA256SUMS"
+    },
+    {
+      "bytes": 1801,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.build.json",
+      "sha256": "2efe840e6bd496f69d3f265ae40f6559b2d9c1e3e931ecc06c01c009de480c36",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.build.json"
+    },
+    {
+      "bytes": 207,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.inspect.json",
+      "sha256": "630c40ff4a5faac5e8e97fc9d0ef19312c397cd728516b992b1993de1c5c5192",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.inspect.json"
+    },
+    {
+      "bytes": 229222,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.manifest.json",
+      "sha256": "54a79f925bf3a0c4731004c177af12e29d585143cadc416bf067093a4bc9693d",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.manifest.json"
+    },
+    {
+      "bytes": 1332,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.memory.json",
+      "sha256": "6507c14a68c6938ce182179dbf0fa29d811d3deb181c3069ceaf7f3e88b3205d",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.memory.json"
+    },
+    {
+      "bytes": 3037522,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.source-archive.json.gz",
+      "sha256": "14d42be4ba89e123de5f6faea1efc6848d7afbb7144a139839fecc0274e74f21",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.source-archive.json.gz"
+    },
+    {
+      "bytes": 214053,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.source-before.json",
+      "sha256": "10fa8e3f7f2e2e83131117384329264951ce02336f911bfec53601d0767caf33",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.toolchain.txt"
+    },
+    {
+      "bytes": 106082,
+      "label": "final R3 rrt artifact",
+      "path": "artifacts/final-r3/rrt/reactor_cell.wire.json",
+      "sha256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/reactor_cell.wire.json"
+    },
+    {
+      "bytes": 212051,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/manifest.json",
+      "sha256": "821cc1e32e7aea64a780586d83bb078034a814b4fbf6d7a8762a42a4f93d17b9",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/manifest.json"
+    },
+    {
+      "bytes": 1383,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.SHA256SUMS",
+      "sha256": "5eded150c2798f3b3011656da44f3366807735279c535cdcb60078eed0973da8",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.SHA256SUMS"
+    },
+    {
+      "bytes": 1804,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.build.json",
+      "sha256": "fe7d4eae38fc0dfa1724a526f3ea7fcccc050f068629318bff5539f192cf0474",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.build.json"
+    },
+    {
+      "bytes": 208,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.inspect.json",
+      "sha256": "c80f7c06e0de3a27405c11b67dd3d8a8452e46f42b78a5bde3132a5614129179",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.inspect.json"
+    },
+    {
+      "bytes": 209247,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.manifest.json",
+      "sha256": "3ead437ee04470ca7591e823b5d1d247402ea05fdd956fd3ebaecb0c0ef32d13",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.manifest.json"
+    },
+    {
+      "bytes": 1332,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.memory.json",
+      "sha256": "425d5502689e5cd99f528c61855ff1ef281bd2988a18e4004673b5bd8ba610f7",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.memory.json"
+    },
+    {
+      "bytes": 2946818,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.source-archive.json.gz",
+      "sha256": "c115d7792cd2dcac27e04ba6174db046d3a772f6a82d27e9e5b1eb3cea77e3b2",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.source-archive.json.gz"
+    },
+    {
+      "bytes": 195029,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.source-before.json",
+      "sha256": "ae2736c18a91c54defc50e63ebbdea8560f2fa66d91ec7eb6fe339a72bdf4d64",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.toolchain.txt"
+    },
+    {
+      "bytes": 106082,
+      "label": "final R3 rrts artifact",
+      "path": "artifacts/final-r3/rrts/reactor_cell.wire.json",
+      "sha256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.wire.json"
+    },
+    {
+      "bytes": 54180,
+      "label": "final native check",
+      "path": "checks/native/current-rrt-native.log",
+      "sha256": "0a9dd2ed60124038a6121ee72af46959790df14ec27c67a007cf4d9e34c75ced",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/current-rrt-native.log"
+    },
+    {
+      "bytes": 42173,
+      "label": "final native check",
+      "path": "checks/native/current-rrts-native.log",
+      "sha256": "5986685cf99347034030881b57f1ae52730b810582b6cf15ef1f16a8646caec1",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/current-rrts-native.log"
+    },
+    {
+      "bytes": 11262,
+      "label": "final native check",
+      "path": "checks/native/hylix-header-native.log",
+      "sha256": "e453877758295559c0504d2a64db3e2642d9ac0f32c2584a2553591a4a30bec2",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-header-native.log"
+    },
+    {
+      "bytes": 124597,
+      "label": "final native check",
+      "path": "checks/native/sdk-header-final-native.log",
+      "sha256": "6bc98f12f2f443daea544b4a073fe1a16eb7dba91f679c7017343e86d820393d",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/sdk-header-final-native.log"
+    },
+    {
+      "bytes": 8666,
+      "label": "final native check",
+      "path": "checks/native/tests-header-native.log",
+      "sha256": "f9cc0e1feb89043e357ac3e643ec9a008bb09e4626711986a86123455680d294",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/tests-header-native.log"
+    },
+    {
+      "bytes": 9406,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-composition-normal.log",
+      "sha256": "673a4db9a6ecc240cf5c2d3f5e1ae6b4e353d20692a46b367badbf52fa98beec",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-composition-normal.log"
+    },
+    {
+      "bytes": 8647,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-composition-reject.log",
+      "sha256": "70d10f2a59d0e58fad653b070c47ff86e6a0202930f7dbc97a55e6c1d22c86b4",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-composition-reject.log"
+    },
+    {
+      "bytes": 8608,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-composition-trap.log",
+      "sha256": "25e017ab39414e96d67e9735a7aafe610b9024d9958ef49273f6d9b9044212b9",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-composition-trap.log"
+    },
+    {
+      "bytes": 9130,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-hylix-bad-codec.log",
+      "sha256": "d9b9db1512e23874c866fbba65c8f39b4ee7e4cd9d6a46fb3817bc612c7fba40",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-hylix-bad-codec.log"
+    },
+    {
+      "bytes": 9202,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-hylix-bad-contract.log",
+      "sha256": "2fd686c84fa06ef4ad1dfbb78e5923dced31a1b9580de381bc343742738d612e",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-hylix-bad-contract.log"
+    },
+    {
+      "bytes": 7611,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-hylix-trap.log",
+      "sha256": "7a863c633d4671fe7c7a91de0514a1bdc35503215d2ce7d86b141d055613bcb0",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-hylix-trap.log"
+    },
+    {
+      "bytes": 8962,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-hylix-v1.log",
+      "sha256": "c4c1cbe9a94c5f619850abfec1e167721ade343d11205d644dccf794264f14db",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-hylix-v1.log"
+    },
+    {
+      "bytes": 7097,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-hylix-v2.log",
+      "sha256": "07df5ded4413fd386b69970ee3abab6b790391efb9ca85549f308b4a2255ba47",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-hylix-v2.log"
+    },
+    {
+      "bytes": 6931,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/build-shop.log",
+      "sha256": "b9917ddbeed2649176023b706e3479328d79876365d3858124824960b31bdebd",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/build-shop.log"
+    },
+    {
+      "bytes": 810,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/composition-lifecycle.log",
+      "sha256": "77aaa96cabba899845132853c782e29f7d6973fda3b41b560c1a1b35d032e942",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/composition-lifecycle.log"
+    },
+    {
+      "bytes": 124,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/fixture-build-driver.log",
+      "sha256": "c9283e5b6199ac3acc1717e33895619685beda3eace88a8a7a00d80e547ac78d",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/fixture-build-driver.log"
+    },
+    {
+      "bytes": 877,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/hylix-lifecycle.log",
+      "sha256": "c0b7e6adfaae079d49badafeb7d96d264363be3fb28c4487e03c950f77355469",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/hylix-lifecycle.log"
+    },
+    {
+      "bytes": 321,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/lifecycle-rrt.log",
+      "sha256": "9c4b0aebd036d468245212e8fcc9d5ef45430db5505149e63b63459a70e6b9ff",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/lifecycle-rrt.log"
+    },
+    {
+      "bytes": 321,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/lifecycle-rrts.log",
+      "sha256": "9c4b0aebd036d468245212e8fcc9d5ef45430db5505149e63b63459a70e6b9ff",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/lifecycle-rrts.log"
+    },
+    {
+      "bytes": 17695,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/rrt-build.log",
+      "sha256": "ee7174859844903be7bcaa0471e9da355e57e1441fe93c38aefcd989d2df09da",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/rrt-build.log"
+    },
+    {
+      "bytes": 20017,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/rrts-build.log",
+      "sha256": "eae407cb0282168ed081e9f7681a95ab6124f1777ce61730fd26b0b0dbe9627a",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/rrts-build.log"
+    },
+    {
+      "bytes": 74,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/rrts-heavy-driver.log",
+      "sha256": "b73b5ff6ab15e7e37b83f65165fc8864658743360d45f8f223684b4f534d1499",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/rrts-heavy-driver.log"
+    },
+    {
+      "bytes": 494,
+      "label": "final cohort build/run log",
+      "path": "checks/r3/store-directory-lifecycle.log",
+      "sha256": "5bfb8cca25c2f0ef41018f9af1f9cbda8e74d7d65c66dffb4f5618b4d7dab31f",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/logs/store-directory-lifecycle.log"
+    },
+    {
+      "bytes": 9638,
+      "label": "root-authored final comparison",
+      "path": "comparison.json",
+      "sha256": "55e6567971523ac8b832ec86f338c22c0d446d19c58c1e0521c40bb39176f114",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/comparison.json"
+    },
+    {
+      "bytes": 7966,
+      "label": "original initial-r1 comparison; not final performance",
+      "path": "diagnostics/initial-r1/comparison.json",
+      "sha256": "753adc8f497770aea6115b78e996166e6406545a879ab3d0f1dd665782aeef8a",
+      "source_path": "/dev/shm/newstack-kernel-prep-20261027/comparison.json"
+    },
+    {
+      "bytes": 5350,
+      "label": "original initial-r1 rrt audit, not final performance",
+      "path": "diagnostics/initial-r1/rrt/heavy16-audit.json",
+      "sha256": "5c138cf57921c0d6535de253c7a9b49c2b745291c8676615e103ccf6465dab19",
+      "source_path": "/dev/shm/newstack-kernel-prep-20261027/results/rrt/heavy16-audit.json"
+    },
+    {
+      "bytes": 231956,
+      "label": "original initial-r1 rrt source identity",
+      "path": "diagnostics/initial-r1/rrt/manifest.json",
+      "sha256": "2440094e358c16a1786a9a15ef010aad787f11a76c4924a0e067b582cda75f0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-20261027/artifacts/rrt/manifest.json"
+    },
+    {
+      "bytes": 5604,
+      "label": "original initial-r1 rrts audit, not final performance",
+      "path": "diagnostics/initial-r1/rrts/heavy16-audit.json",
+      "sha256": "a5aa23edc10aa16d657207c71e99405f2ada0c7ec3b661620ba64ab97785fd64",
+      "source_path": "/dev/shm/newstack-kernel-prep-20261027/results/rrts/heavy16-audit.json"
+    },
+    {
+      "bytes": 211988,
+      "label": "original initial-r1 rrts source identity",
+      "path": "diagnostics/initial-r1/rrts/manifest.json",
+      "sha256": "8d3a98997a8c4b93fcf06c129cb5a9d71a12ef94aaf72bc2aa3ae6c791434815",
+      "source_path": "/dev/shm/newstack-kernel-prep-20261027/artifacts/rrts/manifest.json"
+    },
+    {
+      "bytes": 2518,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/finalization-boundary.log",
+      "sha256": "29c5776dddb674d22eacecb0b95aeefcdc1213f24d09037a3c8fd20b20758f05",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/finalization-boundary.log"
+    },
+    {
+      "bytes": 10803,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-borrowed-native.log",
+      "sha256": "417fb711c88701f6cae8af264c02faa0a08e3ddb833671e560bc892bf7a8742e",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-borrowed-native.log"
+    },
+    {
+      "bytes": 0,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-format.log"
+    },
+    {
+      "bytes": 3914,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-native-first.log",
+      "sha256": "28344f29865f4de46aee9035840a2a3cfd2d2ece35ee7db79557562813802df2",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-native-first.log"
+    },
+    {
+      "bytes": 10281,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-native-profile-first.log",
+      "sha256": "24df337103c56287bf537c7230a7af7fd8fc40b560e0f9a9fc5ca6b3b3c7138d",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-native-profile-first.log"
+    },
+    {
+      "bytes": 10149,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-native-profile.log",
+      "sha256": "5d1d1d4e4df81d77bdfb6abc89181e4d5c65bc4b881bc3bec55f6e4027548e8f",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-native-profile.log"
+    },
+    {
+      "bytes": 10035,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-native-second.log",
+      "sha256": "d047d10e5c09f861a4dd58a4bde0307945ab3db22f22c26b74ca5155ceb7856b",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-native-second.log"
+    },
+    {
+      "bytes": 10071,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-native.log",
+      "sha256": "7ad3f49ecda3df8d13d55032ec93e5f42b39c25e725a20f66b9621aa762f7c1c",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-native.log"
+    },
+    {
+      "bytes": 10279,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-readthrough-native.log",
+      "sha256": "5b9a84c63315a730e79955e8e768fe73299d3c71ea977427ed90feac7e3fc069",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-readthrough-native.log"
+    },
+    {
+      "bytes": 10697,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/hylix-writeback-native.log",
+      "sha256": "6ad47ab76ae56abcf5220dcfd36e4caf068bd162c1700db0382384bfdb883544",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/hylix-writeback-native.log"
+    },
+    {
+      "bytes": 52158,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/minima-native.log",
+      "sha256": "136268400b908aaa8901dcab145c06c72cbec67e641de61f3f3f25dd433093aa",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/minima-native.log"
+    },
+    {
+      "bytes": 1546,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/pocketic-host-tests.log",
+      "sha256": "bbe89bdd850d98e1af3d0c901822eecb4f16b3e9cc699bb5460ec0f05e402a5b",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/pocketic-host-tests.log"
+    },
+    {
+      "bytes": 54411,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/preheader-current-rrt-native.log",
+      "sha256": "a80f963592bc60af8a877003748f8089dd1f393e9632424d830d57503236fe4a",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/preheader-current-rrt-native.log"
+    },
+    {
+      "bytes": 42266,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/preheader-current-rrts-native.log",
+      "sha256": "b3efb5d1d6c7944e3ffaaad2cf8100a4fc0b0c526515cb83865d136ffbcce0a7",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/preheader-current-rrts-native.log"
+    },
+    {
+      "bytes": 55038,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/rrt-native.log",
+      "sha256": "266d8e8695c40e16d3a0fc214855ac36f9e30cbf718faec52b7a992a69eac06f",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/rrt-native.log"
+    },
+    {
+      "bytes": 42173,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/rrts-native.log",
+      "sha256": "f1f1dab24913b0c67e9e975cdfa7544f99d229861163bf394bfa3e25eb66ff17",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/rrts-native.log"
+    },
+    {
+      "bytes": 8059,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/rrts-without-wrappers.log",
+      "sha256": "514021068b4e27855e096212559405cc647dd2a48ddf519ebfa97716c9eb73e8",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/rrts-without-wrappers.log"
+    },
+    {
+      "bytes": 124125,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/sdk-borrowed-final-native.log",
+      "sha256": "2a06ed511daa3b96818a35addb8eb857cd6c92e07dc5df2b57e6c6ec5ccdb341",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/sdk-borrowed-final-native.log"
+    },
+    {
+      "bytes": 0,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/sdk-final-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/sdk-final-fmt.log"
+    },
+    {
+      "bytes": 124019,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/sdk-final-native.log",
+      "sha256": "1c9c2b7f14fd7565a9bf154b1b1297713223243c1f542fa318d9ff76bb47fa3a",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/sdk-final-native.log"
+    },
+    {
+      "bytes": 123659,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/sdk-native.log",
+      "sha256": "f077f6699cc9bd1ba4bb15458d959d4888a5f93f3bfc90d6f435dd6bf6dcf177",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/sdk-native.log"
+    },
+    {
+      "bytes": 7713,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/store-compact-native.log",
+      "sha256": "b9c41dfb1e7b378d5c01aa64c36b8411946b39f274204cc4d16df245bd76e5a8",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/store-compact-native.log"
+    },
+    {
+      "bytes": 7988,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/store-native.log",
+      "sha256": "3499f34c26ced277a292223b7ceb22e38f0cc2c626f9cbd577c8b5162ed570ea",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/store-native.log"
+    },
+    {
+      "bytes": 8666,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/tests-borrowed-native.log",
+      "sha256": "6e3505fecbf1a1c6b8bf99312609b88b6ca540bedaabbf4ec768f7c861d35699",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/tests-borrowed-native.log"
+    },
+    {
+      "bytes": 0,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/tests-fmt-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/tests-fmt-final.log"
+    },
+    {
+      "bytes": 0,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/tests-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/tests-fmt.log"
+    },
+    {
+      "bytes": 7442,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/tests-native-final.log",
+      "sha256": "e567272ead4a421ef9174bd38e50786b7881aff300a85259d95896bd18bf4ac1",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/tests-native-final.log"
+    },
+    {
+      "bytes": 6045,
+      "label": "earlier native/check diagnostic",
+      "path": "diagnostics/native/tests-native.log",
+      "sha256": "742741eaa97dffac5fa39e5cbd0a186e8f930456392d17c54bf7d28d8ae0987e",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/logs/tests-native.log"
+    },
+    {
+      "bytes": 7809,
+      "label": "publisher provenance",
+      "path": "diagnostics/prior-cohort-references.json",
+      "sha256": "df06f71ffda694f1b4f107282c09ee75ddb23207e9a67565435d130fd6f91a6c"
+    },
+    {
+      "bytes": 7933,
+      "label": "original rejected-r2-rrts comparison; not final performance",
+      "path": "diagnostics/rejected-r2-rrts/comparison.json",
+      "sha256": "e0547ee89d79359e71eae2c20dc851fbb936c62782a3c475d59337efe6971798",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/comparison.json"
+    },
+    {
+      "bytes": 5615,
+      "label": "original rejected-r2-rrts rrts audit, not final performance",
+      "path": "diagnostics/rejected-r2-rrts/rrts/heavy16-audit.json",
+      "sha256": "5c1c24b9ee276624f486e65e6122e687f33da49ab2177b228a9cae325cdb22a5",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrts/heavy16-audit.json"
+    },
+    {
+      "bytes": 212051,
+      "label": "original rejected-r2-rrts rrts source identity",
+      "path": "diagnostics/rejected-r2-rrts/rrts/manifest.json",
+      "sha256": "98de5b3b09f6862372741a6af647c0a3af0df2bac60f2edfbe5d0ab0df22d150",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrts/manifest.json"
+    },
+    {
+      "bytes": 1368,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.SHA256SUMS",
+      "sha256": "ef495baf10f6b16fbd395a8c5081c88586b7d92ca8c8d5ca02493c22fdd69b62",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.SHA256SUMS"
+    },
+    {
+      "bytes": 1803,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.build.json",
+      "sha256": "c50bd0271c663068d48ae37729bf92969ba8831a217d2cbf12c157de5b2c17ba",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.build.json"
+    },
+    {
+      "bytes": 153,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.inspect.json",
+      "sha256": "de5152668f5ef41a63fdafb0cc6bcc95af07b773a4d575a04b90426cfc4945dc",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.inspect.json"
+    },
+    {
+      "bytes": 108923,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.manifest.json",
+      "sha256": "447f276c187ed44cb2c94cba03501d56a81e893c668490801d0c9f5aaa8b6a3a",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.memory.json",
+      "sha256": "980185dbed91a29d350f58423e015a1727a426bbd714364ab5d43ea36e30fbfd",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.toolchain.txt"
+    },
+    {
+      "bytes": 5078,
+      "label": "final R3 composition-normal artifact",
+      "path": "fixtures/artifacts/composition-normal/composition.wire.json",
+      "sha256": "629f30151d321f3b6fc059dbfafb477d35f3b39896f214531360ec12b522c85b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-normal/composition.wire.json"
+    },
+    {
+      "bytes": 1368,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.SHA256SUMS",
+      "sha256": "38bb292b5641ffccef697a1a675b7a56593060e4c810bb9d0677585bd6078b83",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.SHA256SUMS"
+    },
+    {
+      "bytes": 1871,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.build.json",
+      "sha256": "489e8b156ed025cbe286f283352405fc45ecd868177f27c33f6bf9c3659e2c97",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.build.json"
+    },
+    {
+      "bytes": 153,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.inspect.json",
+      "sha256": "de5152668f5ef41a63fdafb0cc6bcc95af07b773a4d575a04b90426cfc4945dc",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.inspect.json"
+    },
+    {
+      "bytes": 109026,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.manifest.json",
+      "sha256": "a29cfb473fb392d09b05be43daaf58f47e4b11abcd071022d0ce1e8f553501da",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.memory.json",
+      "sha256": "980185dbed91a29d350f58423e015a1727a426bbd714364ab5d43ea36e30fbfd",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.toolchain.txt"
+    },
+    {
+      "bytes": 5078,
+      "label": "final R3 composition-reject artifact",
+      "path": "fixtures/artifacts/composition-reject/composition.wire.json",
+      "sha256": "629f30151d321f3b6fc059dbfafb477d35f3b39896f214531360ec12b522c85b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-reject/composition.wire.json"
+    },
+    {
+      "bytes": 1368,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.SHA256SUMS",
+      "sha256": "bd9ac0d8bbf6f6bfa0fa55d396e8bcaf04aafe46e11327facd88cd215b6df421",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.SHA256SUMS"
+    },
+    {
+      "bytes": 1865,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.build.json",
+      "sha256": "3e5bf90fbf3bbc3f9580e3a6011a82c7385c991d9d647e80365e9f2b3268acfc",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.build.json"
+    },
+    {
+      "bytes": 153,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.inspect.json",
+      "sha256": "4f165b09b4ca4271a14d3c256b51abac64ad9017a8246972941d84178693cff3",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.inspect.json"
+    },
+    {
+      "bytes": 108989,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.manifest.json",
+      "sha256": "e7bda36406ba11f68d9b7df04deda9d6b3a172f39b8f3130bf0300f0c7876d39",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.memory.json",
+      "sha256": "35427e74bbfcab954621d73c4aaad4995e2355503a36d7ebc560c4437b733134",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.toolchain.txt"
+    },
+    {
+      "bytes": 5078,
+      "label": "final R3 composition-trap artifact",
+      "path": "fixtures/artifacts/composition-trap/composition.wire.json",
+      "sha256": "629f30151d321f3b6fc059dbfafb477d35f3b39896f214531360ec12b522c85b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/composition-trap/composition.wire.json"
+    },
+    {
+      "bytes": 1278,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.SHA256SUMS",
+      "sha256": "de230dd91dbb53387c7859794b9fe1214a4f25a5fc3165fc30a4c0b050ffc3dc",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.SHA256SUMS"
+    },
+    {
+      "bytes": 1819,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.build.json",
+      "sha256": "e949007e4df8356968bca510bc2240b421efd66ac15c5dd85b1f1963660fa51a",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.build.json"
+    },
+    {
+      "bytes": 154,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.inspect.json",
+      "sha256": "27f99ad897c180793fd9a5f3c8b092bf02d67de4eed63c57d462ddbeef701812",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.inspect.json"
+    },
+    {
+      "bytes": 108830,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.manifest.json",
+      "sha256": "f7c8e30a7f502e88579d4f0c57672f11525ff741ed8b710cb2d7ce8a02e31bf4",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.memory.json",
+      "sha256": "560c154d7818f3171907dd802efa3691f51e2cb8cc38eead4bb340a3770f08e2",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.toolchain.txt"
+    },
+    {
+      "bytes": 14507,
+      "label": "final R3 hylix-bad-codec artifact",
+      "path": "fixtures/artifacts/hylix-bad-codec/hylix.wire.json",
+      "sha256": "186f9d1446fd89ed0a652db844849170fa02f34675b27be2c7ed4e7734ad9c0b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-codec/hylix.wire.json"
+    },
+    {
+      "bytes": 1278,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.SHA256SUMS",
+      "sha256": "f9337c971ffe978b1320fa1cf1a13f2d61d9eee505b1d2c683a7fff8e092bbdd",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.SHA256SUMS"
+    },
+    {
+      "bytes": 1838,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.build.json",
+      "sha256": "8d8c94c3a0c0fa781c48d57a645010403b5a0448a9b34165c7206713047d348b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.build.json"
+    },
+    {
+      "bytes": 154,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.inspect.json",
+      "sha256": "604f75e6d51c5ef998abdc8899cd6ebcf978351289ee303793e521b12573c289",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.inspect.json"
+    },
+    {
+      "bytes": 108901,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.manifest.json",
+      "sha256": "8e4a6e9f6897d749c21fb763d0ee8dc4136a0a7f42466e8fada8cb95b9877363",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.memory.json",
+      "sha256": "560c154d7818f3171907dd802efa3691f51e2cb8cc38eead4bb340a3770f08e2",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.toolchain.txt"
+    },
+    {
+      "bytes": 14507,
+      "label": "final R3 hylix-bad-contract artifact",
+      "path": "fixtures/artifacts/hylix-bad-contract/hylix.wire.json",
+      "sha256": "186f9d1446fd89ed0a652db844849170fa02f34675b27be2c7ed4e7734ad9c0b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-bad-contract/hylix.wire.json"
+    },
+    {
+      "bytes": 1278,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.SHA256SUMS",
+      "sha256": "1b5374cca21ce5ed43de1a93fadce0983ba23a6916d76bb7219c983b984a71fd",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.SHA256SUMS"
+    },
+    {
+      "bytes": 1836,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.build.json",
+      "sha256": "ea2319dda62925dbf773e34528e5a682c1e29566bc9eea6d86ce66e6079ad301",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.build.json"
+    },
+    {
+      "bytes": 154,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.inspect.json",
+      "sha256": "7de5082a868ac92abef0dd701ac4eadaaf9950bbcd0f2ff14a01a961a32d1392",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.inspect.json"
+    },
+    {
+      "bytes": 108793,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.manifest.json",
+      "sha256": "7441c29be5ba98752df3555af5bff86b472fb9b8c7ea896a176757dc1524bd7b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.memory.json",
+      "sha256": "14c04e9d1ea4f0b7ec57d5e1d3a3c6efc8c6bc9d5eeb47b5ec848c9751644948",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.toolchain.txt"
+    },
+    {
+      "bytes": 14507,
+      "label": "final R3 hylix-trap artifact",
+      "path": "fixtures/artifacts/hylix-trap/hylix.wire.json",
+      "sha256": "186f9d1446fd89ed0a652db844849170fa02f34675b27be2c7ed4e7734ad9c0b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-trap/hylix.wire.json"
+    },
+    {
+      "bytes": 1278,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.SHA256SUMS",
+      "sha256": "71f6c90ac9bf0d9e7bcdcd46367ac1e07d6eac99d48821a0f9d233e7aced458a",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.SHA256SUMS"
+    },
+    {
+      "bytes": 1764,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.build.json",
+      "sha256": "e318aded3dacf6562415ad0db79a95328f0a5c86161a61b90a8edc37e8967ee6",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.build.json"
+    },
+    {
+      "bytes": 154,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.inspect.json",
+      "sha256": "98db4a75344895632bfe2fa2804991482fccc80c623870e0fc9d440a858260cc",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.inspect.json"
+    },
+    {
+      "bytes": 108649,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.manifest.json",
+      "sha256": "56899c4957aabb63b856fad644bdeeebe48c01d1ce36d2a9f65ff7564c17b640",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.memory.json",
+      "sha256": "560c154d7818f3171907dd802efa3691f51e2cb8cc38eead4bb340a3770f08e2",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.toolchain.txt"
+    },
+    {
+      "bytes": 14507,
+      "label": "final R3 hylix-v1 artifact",
+      "path": "fixtures/artifacts/hylix-v1/hylix.wire.json",
+      "sha256": "186f9d1446fd89ed0a652db844849170fa02f34675b27be2c7ed4e7734ad9c0b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v1/hylix.wire.json"
+    },
+    {
+      "bytes": 1278,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.SHA256SUMS",
+      "sha256": "b432142f4c5d598612ae178acb58ee685c399ac08a5d283e3d8af2b105cd18e0",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.SHA256SUMS"
+    },
+    {
+      "bytes": 1806,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.build.json",
+      "sha256": "7568e908372b6a72aea796ab78304d32ef2f6648421ef5e32c688a171f4321c3",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.build.json"
+    },
+    {
+      "bytes": 154,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.inspect.json",
+      "sha256": "c650c5382a92bb4b4332871f711561898cdde1b1ae327d4a0916da8d8cecd727",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.inspect.json"
+    },
+    {
+      "bytes": 108713,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.manifest.json",
+      "sha256": "dc7f2b3482ed71e64ad6b4047b30af3e052a657b2460aa495ed521406ecfc9d7",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.memory.json",
+      "sha256": "e3ad5f351d19eb31012064c48ca5c112610f68c77b65bdfb1098f2dbcf98ecba",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.toolchain.txt"
+    },
+    {
+      "bytes": 14507,
+      "label": "final R3 hylix-v2 artifact",
+      "path": "fixtures/artifacts/hylix-v2/hylix.wire.json",
+      "sha256": "186f9d1446fd89ed0a652db844849170fa02f34675b27be2c7ed4e7734ad9c0b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.wire.json"
+    },
+    {
+      "bytes": 1263,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.SHA256SUMS",
+      "sha256": "7183bd5585ecff4587a2551c444daa212cf4ea12faa6ba0aceff69cbba64f5d7",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.SHA256SUMS"
+    },
+    {
+      "bytes": 1743,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.build.json",
+      "sha256": "e21075081cc40ec89513fb0c785c1787d94d305373df38addfe640e0e97e5a29",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.build.json"
+    },
+    {
+      "bytes": 152,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.inspect.json",
+      "sha256": "e9c5e653818054a89543aba2cabad39a2a4da961e72baad10c50e15b1ff808f1",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.inspect.json"
+    },
+    {
+      "bytes": 108549,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.manifest.json",
+      "sha256": "1fa2a87221ae6bfeba194d5c95e3cbe375cec2769c6accac95786f9ac7d9534d",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.manifest.json"
+    },
+    {
+      "bytes": 1268,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.memory.json",
+      "sha256": "fe04ea607155316e07dff365b5ca0d3a1e273b6f3c8f579140ea4e22652fd342",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.memory.json"
+    },
+    {
+      "bytes": 1701903,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.source-archive.json.gz",
+      "sha256": "88722d450919d3cb82b4d1d4f9dba652003c45e4b89a698b93b42ebdb4be3d0c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.source-archive.json.gz"
+    },
+    {
+      "bytes": 98321,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.source-before.json",
+      "sha256": "a64031b586abebebdb7ef4f1f6a5fedf7649b8fe574188f131055e0aab842187",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.toolchain.txt"
+    },
+    {
+      "bytes": 5149,
+      "label": "final R3 shop artifact",
+      "path": "fixtures/artifacts/shop/shop.wire.json",
+      "sha256": "d388e024a947e84330edca804537fdc496937a0966b5ccac8b784f0b7069c687",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/shop/shop.wire.json"
+    },
+    {
+      "bytes": 5914,
+      "label": "final R3 composition lifecycle",
+      "path": "lifecycle/fixtures/composition/result.json",
+      "sha256": "fbf779eb82f364280f9117b22b624e9b96e34901260595c0b15da9753c7ab1e7",
+      "source_path": "/srv/shared/code/newstack/tests/tmp/kernel-prep-r3-20261027/composition/result.json"
+    },
+    {
+      "bytes": 7848,
+      "label": "final R3 hylix lifecycle",
+      "path": "lifecycle/fixtures/hylix/result.json",
+      "sha256": "46df488e96ec4b90aeb136c6efd9a0ddcbb1b9df43d3777c029f348d20674dd3",
+      "source_path": "/srv/shared/code/newstack/tests/tmp/kernel-prep-r3-20261027/hylix/result.json"
+    },
+    {
+      "bytes": 7443,
+      "label": "final R3 store lifecycle",
+      "path": "lifecycle/fixtures/store/result.json",
+      "sha256": "da277317b50233769225c53e5bd0b725945cf1ed8ac347b03feae41319fc4e46",
+      "source_path": "/srv/shared/code/newstack/tests/tmp/kernel-prep-r3-20261027/store/result.json"
+    },
+    {
+      "bytes": 7322,
+      "label": "final R3 rrt lifecycle",
+      "path": "lifecycle/whole-app/rrt/result.json",
+      "sha256": "4b24316b130be0163e08bdd282284a1332fcd305f42942fc5e5c12eb38dcc45d",
+      "source_path": "/dev/shm/newstack-takt-ux-20261027/integration/rrt/tmp/kernel-prep-r3-20261027/lifecycle-rrt/result.json"
+    },
+    {
+      "bytes": 7322,
+      "label": "final R3 rrts lifecycle",
+      "path": "lifecycle/whole-app/rrts/result.json",
+      "sha256": "b1b7cc515d0b12915ae8c79e23727bc1e177f6ef34736b1c29a401ef62b25402",
+      "source_path": "/dev/shm/newstack-takt-ux-20261027/integration/rrt/tmp/kernel-prep-r3-20261027/lifecycle-rrts/result.json"
+    },
+    {
+      "bytes": 1329176,
+      "label": "publisher provenance",
+      "path": "local-references.json",
+      "sha256": "e5aa1a133bdedbb0964500281daa2be068ce0255199fa82a1c2d6a481de870eb"
+    },
+    {
+      "bytes": 232017,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/manifest.json",
+      "sha256": "dcd92ea2f59e6a8b3ad2f91d3fd7b0d29a5bf5ef6443560ae2794d8f4c25341f",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/manifest.json"
+    },
+    {
+      "bytes": 1383,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.SHA256SUMS",
+      "sha256": "ae9faa345b11a4c0129288c167edd6c235b9bb80ba8932f10ed61aa46bb0309b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.SHA256SUMS"
+    },
+    {
+      "bytes": 1802,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.build.json",
+      "sha256": "d95b40c54cd465506fe6bcb89b892e324add7bed00ae14272018473ffc60d981",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.build.json"
+    },
+    {
+      "bytes": 207,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.inspect.json",
+      "sha256": "630c40ff4a5faac5e8e97fc9d0ef19312c397cd728516b992b1993de1c5c5192",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.inspect.json"
+    },
+    {
+      "bytes": 229224,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.manifest.json",
+      "sha256": "8ae36917de832e358fbf79d66515a240e0e2414203b392d375388fa427a15dda",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.manifest.json"
+    },
+    {
+      "bytes": 1332,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.memory.json",
+      "sha256": "6507c14a68c6938ce182179dbf0fa29d811d3deb181c3069ceaf7f3e88b3205d",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.memory.json"
+    },
+    {
+      "bytes": 3033004,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.source-archive.json.gz",
+      "sha256": "417a4c68164409c191e71d6cda2c617f4fbf99e22bdc87eb09fa6d210b25386b",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.source-archive.json.gz"
+    },
+    {
+      "bytes": 214053,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.source-before.json",
+      "sha256": "6851a726795d2754b6083d49a4ea7a732041b10c2406597630a740c54e64e5f9",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.source-before.json"
+    },
+    {
+      "bytes": 214,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.toolchain.txt"
+    },
+    {
+      "bytes": 106082,
+      "label": "measured R2 RRT source, not a new R3 measurement",
+      "path": "performance/measured-rrt-r2/artifacts/reactor_cell.wire.json",
+      "sha256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/reactor_cell.wire.json"
+    },
+    {
+      "bytes": 5350,
+      "label": "measured R2 RRT",
+      "path": "performance/measured-rrt-r2/heavy16-audit.json",
+      "sha256": "224b53349f8e2c8d2e672e9d098cdd0126cf508820bda992f1368c4f0f572a56",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/heavy16-audit.json"
+    },
+    {
+      "bytes": 191239,
+      "label": "measured R2 RRT",
+      "path": "performance/measured-rrt-r2/launch.json",
+      "sha256": "090c9b12463ed42dcd82ac96bda1dfc48134011637564f1118c08314db4e9f6c",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/launch.json"
+    },
+    {
+      "bytes": 206,
+      "label": "measured R2 RRT",
+      "path": "performance/measured-rrt-r2/process-receipt.json",
+      "sha256": "7c1e5bf7f10928cfb935cc0ee9da9d8de76d8f012155370401a26845c76610f1",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/process-receipt.json"
+    },
+    {
+      "bytes": 5762512,
+      "label": "measured R2 RRT",
+      "path": "performance/measured-rrt-r2/result.json",
+      "sha256": "9913fa279cbfd4998f67e4a8a7ae0a1ca2d70b3bb7484ce17f121b9d732e13f0",
+      "source_path": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-f1851290-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json"
+    },
+    {
+      "bytes": 5599,
+      "label": "measured final R3 RRts",
+      "path": "performance/measured-rrts-r3/heavy16-audit.json",
+      "sha256": "fa89d380096718c5b2b065a37cc7e254f317a873b910e70649845ce153f512ef",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/results/rrts/heavy16-audit.json"
+    },
+    {
+      "bytes": 176929,
+      "label": "measured final R3 RRts",
+      "path": "performance/measured-rrts-r3/launch.json",
+      "sha256": "74f502d86bf6e41fda61ac3d27ad9ac42b9654e7cf5f79cee21b6330f060a83f",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/results/rrts/launch.json"
+    },
+    {
+      "bytes": 206,
+      "label": "measured final R3 RRts",
+      "path": "performance/measured-rrts-r3/process-receipt.json",
+      "sha256": "98bc0c73124039c106cd0ba3a2d5e6c973a5cac3500180713931735431e928ce",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/results/rrts/process-receipt.json"
+    },
+    {
+      "bytes": 6543433,
+      "label": "measured final R3 RRts",
+      "path": "performance/measured-rrts-r3/result.json",
+      "sha256": "6a90d925b9c112dee96adbb61e714d6ad398da760140c214c2dd0af1fd632da2",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/results/rrts/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-0c405c98-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json"
+    },
+    {
+      "bytes": 962,
+      "label": "publisher provenance",
+      "path": "performance/rrt-byte-equivalence.json",
+      "sha256": "fabe721237a9dd7e0be0c0e518c8d97e20a2a51f30e413854d4df3e822d0f9b7"
+    },
+    {
+      "bytes": 842,
+      "label": "original RRT reuse selection",
+      "path": "performance/rrt-reuse-reference.json",
+      "sha256": "cd42d1a08f486095a824e57384eea9158f2159616c7ca0c6552b91cb2a5843eb",
+      "source_path": "/dev/shm/newstack-kernel-prep-r3-20261027/rrt-performance-reference.json"
+    },
+    {
+      "bytes": 80981,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/final-evidence.json",
+      "sha256": "f5921da2502ed21dfba91a304e66c5aac604a46ddfe128bd231ad4ad87c30316",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/final-evidence.json"
+    },
+    {
+      "bytes": 15713,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/final-evidence.md",
+      "sha256": "0f2a74d12b6036ac0fd31d57e8a110e258794b2196ee30408951d487c755006e",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/final-evidence.md"
+    },
+    {
+      "bytes": 12637,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/final-source.md",
+      "sha256": "1f0793729bc4749c3b27cecc462e0b05acc7254554c6a2e7daebcac26940c622",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/final-source.md"
+    },
+    {
+      "bytes": 9316,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/hylix-cache-experiment.md",
+      "sha256": "e495f585da88ca29714068e2783edc86de3621f57d145fe782149d8d98c309e6",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/hylix-cache-experiment.md"
+    },
+    {
+      "bytes": 9415,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/hylix-header-cache.md",
+      "sha256": "03ed74f4bd257ca98e8a6536468bfa87264b2cf02580e917ec45da9f79ba597c",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/hylix-header-cache.md"
+    },
+    {
+      "bytes": 12644,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/hylix-implementation.md",
+      "sha256": "99f184a1f20554c30904361b68958a6e442670aaed5f0348745be0f1e3aaf676",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/hylix-implementation.md"
+    },
+    {
+      "bytes": 98249,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/initial-performance.json",
+      "sha256": "c9a64910afe1af3b7e9e05ec5355f67c9d62d7b1317c62e2e2a4adf14913df79",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/initial-performance.json"
+    },
+    {
+      "bytes": 8531,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/initial-performance.md",
+      "sha256": "08cf341be321348e196a613f71f6b7438fc98642f2c7c20795e4439d7b72e66e",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/initial-performance.md"
+    },
+    {
+      "bytes": 19718,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/optimized-source.md",
+      "sha256": "1b06679c855a58a153747417a73d21d56805247167338b7c0600709886ce809a",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/optimized-source.md"
+    },
+    {
+      "bytes": 7486,
+      "label": "root-selected source/numeric review",
+      "path": "reviews/store-implementation.md",
+      "sha256": "078c58b65303d3a800c7236b2dd87b96c459b26264045b7c84a9a57d0a8fe906",
+      "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/reviews/store-implementation.md"
+    }
+  ],
+  "format": "kernel-preparation-evidence-v1",
+  "publisher": {
+    "bytes": 15086,
+    "sha256": "eaa31d1fad89777e0954fd25f400bb5b5387847abac7856b30c99c06b08fa021",
+    "source_path": "/srv/shared/code/newstack/playground/kernel-prep-20261027/publish-final.py"
+  },
+  "scope": "Exact compact original bytes, not a standalone replay bundle. RRT performance is measured R2 reused by prepared Wasm/Wire equality; RRts performance is measured R3. Every original source commit/path remains in its original manifest/audit/launch. No per-function result or performance comparison is computed by this publisher.",
+  "selected_reviews": [
+    "final-evidence.json",
+    "final-evidence.md",
+    "final-source.md",
+    "hylix-cache-experiment.md",
+    "hylix-header-cache.md",
+    "hylix-implementation.md",
+    "initial-performance.json",
+    "initial-performance.md",
+    "optimized-source.md",
+    "store-implementation.md"
+  ]
+}

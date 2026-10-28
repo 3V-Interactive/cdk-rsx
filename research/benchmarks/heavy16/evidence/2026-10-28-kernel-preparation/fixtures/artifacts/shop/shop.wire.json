@@ -1,0 +1,253 @@
+{
+  "constructor": {
+    "request": {
+      "k": "unit"
+    },
+    "requestAllocation": 67108864,
+    "requestBytes": 2097152,
+    "requestDepth": 64,
+    "requestNodes": 9437184
+  },
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "query",
+      "name": "branches",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "item": {
+          "bits": 64,
+          "k": "u"
+        },
+        "k": "list"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "checkout",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "item": {
+          "bits": 64,
+          "k": "u"
+        },
+        "k": "option"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "close_branch",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "item",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "item": {
+          "k": "ref",
+          "name": "Type0"
+        },
+        "k": "option"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "open_branch",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "put",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "set_tax",
+      "request": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "tax",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "bits": 32,
+        "k": "u"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    }
+  ],
+  "types": {
+    "Type0": {
+      "fields": [
+        {
+          "name": "price",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "stock",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    }
+  }
+}
