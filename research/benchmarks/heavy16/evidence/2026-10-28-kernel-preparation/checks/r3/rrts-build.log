@@ -1,0 +1,364 @@
++ rustup which --toolchain nightly-2026-10-15 rustc
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc -Vv
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /dev/shm/newstack-takt-ux-20261027/integration/rrts/bench/fourcans/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --offline --locked --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.09s
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /dev/shm/newstack-takt-ux-20261027/integration/rrts/bench/fourcans/Cargo.toml --package rrts-fourcans-canister --lib --release --offline --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics
+warning: unused workspace dependency `cdk-rsx-sys`
+  --> Cargo.toml:22:1
+   |
+22 | cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `cdk-rsx-sys`
+warning: workspace (manifest) generated 1 warning
+   Compiling cdk-rsx-rrts-common v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-common)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /dev/shm/newstack-takt-ux-20261027/integration/rrt/vendor/ic-certification/src/hash_tree/mod.rs:445:21
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<Storage> {
+    |                     ^^^^^                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<'_, Storage> {
+    |                                                               +++
+
+warning: `ic-certification` (lib) generated 1 warning (run `cargo fix --lib -p ic-certification` to apply 1 suggestion)
+   Compiling cdk-rsx-rrts-takt-generator v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-takt-generator)
+   Compiling rrts-fourcans-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/bench/fourcans)
+   Compiling cdk-rsx-rrts-reactor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-reactor)
+   Compiling cdk-rsx-rrts-rechain v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-rechain)
+   Compiling cdk-rsx-rrts-takt v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-takt)
+warning: unused import: `cdk_rsx::Principal`
+ --> crates/cdk-rsx-rrts-rechain/src/ic.rs:6:5
+  |
+6 | use cdk_rsx::Principal;
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `share` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/cell.rs:10:19
+   |
+ 8 | impl<T: HylixValue> Cell<T> {
+   | --------------------------- method in this implementation
+ 9 |     pub(crate) fn new(value:T)->Self { Self { value:cdk_rsx_collections::hylix::SharedCell::new(value) } }
+10 |     pub(crate) fn share(&self)->Self { Self { value:self.value.share() } }
+   |                   ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `range` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/node_table.rs:84:19
+   |
+10 | impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
+   | ------------------------------------------------------------ method in this implementation
+...
+84 |     pub(crate) fn range(&self, range: impl RangeBounds<u32>) -> impl Iterator<Item = Read<'_, Node<D, E>>> {
+   |                   ^^^^^
+
+warning: `cdk-rsx-rrts-rechain` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-rrts-rechain` to apply 1 suggestion)
+warning: `cdk-rsx-rrts-takt` (lib) generated 2 warnings
+warning: unused import: `cdk_rsx_common::hylix::ReadOptionExt as _`
+ --> bench/fourcans/src/admissions.rs:3:5
+  |
+3 | use cdk_rsx_common::hylix::ReadOptionExt as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `route` is never used
+  --> bench/fourcans/src/lib.rs:32:4
+   |
+32 | fn route(
+   |    ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `reactor_self` is never used
+   --> bench/fourcans/src/lib.rs:328:4
+    |
+328 | fn reactor_self() -> std::result::Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: struct `Snapshot` is never constructed
+ --> bench/fourcans/src/metrics.rs:6:12
+  |
+6 | pub struct Snapshot {
+  |            ^^^^^^^^
+
+warning: associated function `from_snapshot` is never used
+   --> bench/fourcans/src/metrics.rs:115:12
+    |
+114 | impl Stats {
+    | ---------- associated function in this implementation
+115 |     pub fn from_snapshot(snapshot: Snapshot) -> Self {
+    |            ^^^^^^^^^^^^^
+
+warning: `rrts-fourcans-canister` (lib) generated 5 warnings (run `cargo fix --lib -p rrts-fourcans-canister` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 04s
++ link generated native Wire descriptor driver
++ /dev/shm/newstack-kernel-prep-r3-20261027/temp/cdk-rsx-wire-z60saq91/wire-interface
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /dev/shm/newstack-takt-ux-20261027/integration/rrts/bench/fourcans/Cargo.toml --package rrts-fourcans-canister --lib --release --offline --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics
+warning: unused workspace dependency `cdk-rsx-sys`
+  --> Cargo.toml:22:1
+   |
+22 | cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `cdk-rsx-sys`
+warning: workspace (manifest) generated 1 warning
+warning: unused import: `Reclaimable`
+ --> /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs:1:24
+  |
+1 | use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
+  |                        ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `MethodRegistry`
+ --> /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs:2:40
+  |
+2 | use crate::method_registry::{MethodId, MethodRegistry};
+  |                                        ^^^^^^^^^^^^^^
+
+warning: unused import: `SlotMap`
+  --> /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs:12:15
+   |
+12 | use slotmap::{SlotMap, new_key_type};
+   |               ^^^^^^^
+
+warning: `cdk-rsx-executor` (lib) generated 3 warnings (run `cargo fix --lib -p cdk-rsx-executor` to apply 3 suggestions)
+warning: field `store` is never read
+   --> /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs:496:5
+    |
+495 | pub(crate) struct ConversionGuard<'a> {
+    |                   --------------- field in this struct
+496 |     store: &'a Store,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `set` and `replace` are never used
+  --> /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs:42:8
+   |
+37 | impl DisposingKey {
+   | ----------------- methods in this implementation
+...
+42 |     fn set(&self, value: bool) {
+   |        ^^^
+...
+46 |     fn replace(&self, value: bool) -> bool {
+   |        ^^^^^^^
+
+warning: struct `Disposing` is never constructed
+  --> /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs:51:19
+   |
+51 | pub(crate) struct Disposing(bool);
+   |                   ^^^^^^^^^
+
+warning: associated function `enter` is never used
+  --> /dev/shm/newstack-takt-ux-20261027/integration/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs:53:19
+   |
+52 | impl Disposing {
+   | -------------- associated function in this implementation
+53 |     pub(crate) fn enter() -> Self {
+   |                   ^^^^^
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /dev/shm/newstack-takt-ux-20261027/integration/rrt/vendor/ic-certification/src/hash_tree/mod.rs:445:21
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<Storage> {
+    |                     ^^^^^                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<'_, Storage> {
+    |                                                               +++
+
+warning: `cdk-rsx-store` (lib) generated 4 warnings
+warning: `ic-certification` (lib) generated 1 warning (run `cargo fix --lib -p ic-certification` to apply 1 suggestion)
+   Compiling cdk-rsx-rrts-common v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-common)
+   Compiling rrts-fourcans-canister v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/bench/fourcans)
+   Compiling cdk-rsx-rrts-reactor v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-reactor)
+   Compiling cdk-rsx-rrts-takt v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-takt)
+   Compiling cdk-rsx-rrts-rechain v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/crates/cdk-rsx-rrts-rechain)
+warning: unused import: `cdk_rsx::Principal`
+ --> crates/cdk-rsx-rrts-rechain/src/ic.rs:6:5
+  |
+6 | use cdk_rsx::Principal;
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `share` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/cell.rs:10:19
+   |
+ 8 | impl<T: HylixValue> Cell<T> {
+   | --------------------------- method in this implementation
+ 9 |     pub(crate) fn new(value:T)->Self { Self { value:cdk_rsx_collections::hylix::SharedCell::new(value) } }
+10 |     pub(crate) fn share(&self)->Self { Self { value:self.value.share() } }
+   |                   ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `range` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/node_table.rs:84:19
+   |
+10 | impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
+   | ------------------------------------------------------------ method in this implementation
+...
+84 |     pub(crate) fn range(&self, range: impl RangeBounds<u32>) -> impl Iterator<Item = Read<'_, Node<D, E>>> {
+   |                   ^^^^^
+
+warning: `cdk-rsx-rrts-rechain` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-rrts-rechain` to apply 1 suggestion)
+warning: `cdk-rsx-rrts-takt` (lib) generated 2 warnings
+warning: unused import: `cdk_rsx_common::hylix::ReadOptionExt as _`
+ --> bench/fourcans/src/admissions.rs:3:5
+  |
+3 | use cdk_rsx_common::hylix::ReadOptionExt as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rrts-fourcans-canister` (lib) generated 1 warning (run `cargo fix --lib -p rrts-fourcans-canister` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 03s
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm-tool prepare /dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm --wire-interface /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wire.json
+validated and prepared /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm (3643443 bytes)
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm-tool inspect /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm-tool check-wire /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wire.json
+PASS: typed Wire metadata matches /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wasm-tool wire-bindings /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wire.json /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/.cdk-rsx-build-rad74u3m/reactor_cell.wire.ts
+Prepared /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.wasm
+Wire   /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.wire.json
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /dev/shm/newstack-takt-ux-20261027/integration/rrts/Cargo.toml --package rrts-fourcans-wire-verify --release --target x86_64-unknown-linux-gnu --locked --offline --message-format=json-render-diagnostics
+warning: unused workspace dependency `cdk-rsx-sys`
+  --> Cargo.toml:22:1
+   |
+22 | cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `cdk-rsx-sys`
+warning: workspace (manifest) generated 1 warning
+warning: method `share` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/cell.rs:10:19
+   |
+ 8 | impl<T: HylixValue> Cell<T> {
+   | --------------------------- method in this implementation
+ 9 |     pub(crate) fn new(value:T)->Self { Self { value:cdk_rsx_collections::hylix::SharedCell::new(value) } }
+10 |     pub(crate) fn share(&self)->Self { Self { value:self.value.share() } }
+   |                   ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `range` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/node_table.rs:84:19
+   |
+10 | impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
+   | ------------------------------------------------------------ method in this implementation
+...
+84 |     pub(crate) fn range(&self, range: impl RangeBounds<u32>) -> impl Iterator<Item = Read<'_, Node<D, E>>> {
+   |                   ^^^^^
+
+warning: `cdk-rsx-rrts-takt` (lib) generated 2 warnings
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /dev/shm/newstack-takt-ux-20261027/integration/rrt/vendor/ic-certification/src/hash_tree/mod.rs:445:21
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<Storage> {
+    |                     ^^^^^                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<'_, Storage> {
+    |                                                               +++
+
+warning: `ic-certification` (lib) generated 1 warning (run `cargo fix --lib -p ic-certification` to apply 1 suggestion)
+warning: unused import: `cdk_rsx::Principal`
+ --> crates/cdk-rsx-rrts-rechain/src/ic.rs:6:5
+  |
+6 | use cdk_rsx::Principal;
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-rrts-rechain` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-rrts-rechain` to apply 1 suggestion)
+warning: unused import: `cdk_rsx_common::hylix::ReadOptionExt as _`
+ --> bench/fourcans/src/admissions.rs:3:5
+  |
+3 | use cdk_rsx_common::hylix::ReadOptionExt as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `route` is never used
+  --> bench/fourcans/src/lib.rs:32:4
+   |
+32 | fn route(
+   |    ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `reactor_self` is never used
+   --> bench/fourcans/src/lib.rs:328:4
+    |
+328 | fn reactor_self() -> std::result::Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: struct `Snapshot` is never constructed
+ --> bench/fourcans/src/metrics.rs:6:12
+  |
+6 | pub struct Snapshot {
+  |            ^^^^^^^^
+
+warning: associated function `from_snapshot` is never used
+   --> bench/fourcans/src/metrics.rs:115:12
+    |
+114 | impl Stats {
+    | ---------- associated function in this implementation
+115 |     pub fn from_snapshot(snapshot: Snapshot) -> Self {
+    |            ^^^^^^^^^^^^^
+
+warning: `rrts-fourcans-canister` (lib) generated 5 warnings (run `cargo fix --lib -p rrts-fourcans-canister` to apply 1 suggestion)
+   Compiling rrts-fourcans-wire-verify v0.1.0 (/dev/shm/newstack-takt-ux-20261027/integration/rrts/tests/fourcans-wire-verify)
+    Finished `release` profile [optimized] target(s) in 3.74s
+/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/reactor_cell.wasm

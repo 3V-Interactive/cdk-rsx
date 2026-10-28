@@ -1,0 +1,96 @@
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-graph v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-graph)
+   Compiling cdk-rsx-engine-minima v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-minima)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-management v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-management)
+   Compiling cdk-rsx-collections-minima v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-collections-minima)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store)
+   Compiling memory-abi-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/memory-abi-probe)
+   Compiling shop-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/shop)
+   Compiling async-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/async-probe)
+   Compiling candid-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/candid-probe)
+   Compiling root-authoring-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/root-authoring-probe)
+   Compiling quickstart-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/quickstart)
+   Compiling memory-limit-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/memory-limit-probe)
+   Compiling hylix-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/hylix-probe)
+warning: unused import: `RowFields`
+ --> canisters/hylix-probe/src/records/memory/v2.rs:1:45
+  |
+1 | pub(in crate::records) use super::v1::{Row, RowFields};
+  |                                             ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hylix-probe-canister` (lib) generated 1 warning (run `cargo fix --lib -p hylix-probe-canister` to apply 1 suggestion)
+warning: `hylix-probe-canister` (lib test) generated 1 warning (1 duplicate)
+warning: value assigned to `node` is never read
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pma.rs:942:24
+    |
+942 |         let mut node = found.node;
+    |                        ^^^^^^^^^^ this value is reassigned later and never used
+...
+964 |             node = u64_at(bytes, 8);
+    |             ----------------------- `node` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-collections-minima` (lib) generated 1 warning
+   Compiling engine-composition-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/engine-composition-probe)
+error[E0080]: evaluation panicked: native enum requires an explicit tagged representation
+   --> canisters/engine-composition-probe/src/payloads/memory/v1.rs:12:1
+    |
+ 12 | / #[cdk_rsx_store::memory(owner = crate::payloads, dependencies = [
+ 13 | |     FixedVec::<u64>::CONTRACT,
+ 14 | |     SlotArena::<u64>::CONTRACT,
+ 15 | |     if cfg!(feature = "reject-contract") { [0xe1; 32] } else { [0xe0; 32] },
+ 16 | | ])]
+    | |___^ evaluation of `payloads::memory::v1::Memory::__CDK_RSX_ABI` failed inside this call
+    |
+note: inside `cdk_rsx_store::__private::physical::<PhysicalCell<payloads::memory::v1::Data, ()>>`
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/lib.rs:474:5
+    |
+474 |     physical_type(TypeId::of::<T>())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: inside `cdk_rsx_memory_abi::physical_type`
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/panic.rs:61:9
+    |
+ 61 |           $crate::panicking::panic_fmt($crate::const_format_args!($($t)+));
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+    |
+   ::: /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/lib.rs:526:25
+    |
+526 | /                         assert!(
+527 | |                             null_option(id),
+528 | |                             "native enum requires an explicit tagged representation"
+529 | |                         );
+    | |_________________________- in this macro invocation
+
+note: erroneous constant encountered
+  --> canisters/engine-composition-probe/src/payloads/memory/v1.rs:12:1
+   |
+12 | / #[cdk_rsx_store::memory(owner = crate::payloads, dependencies = [
+13 | |     FixedVec::<u64>::CONTRACT,
+14 | |     SlotArena::<u64>::CONTRACT,
+15 | |     if cfg!(feature = "reject-contract") { [0xe1; 32] } else { [0xe0; 32] },
+16 | | ])]
+   | |___^
+   |
+   = note: this note originates in the attribute macro `cdk_rsx_store::memory` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0080`.
+error: could not compile `engine-composition-probe-canister` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `engine-composition-probe-canister` (lib test) due to 1 previous error
+warning: unused dependency `cdk-rsx-management`
+  --> canisters/candid-probe/Cargo.toml:22:1
+   |
+22 | cdk-rsx-management = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-management" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `cdk-rsx-management`
+warning: `candid-probe-canister` (manifest) generated 1 warning
