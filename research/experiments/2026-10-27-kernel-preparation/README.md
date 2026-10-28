@@ -1,26 +1,39 @@
 # Kernel preparation and lifecycle qualification
 
-27 October 2026. This implements the selected work from the
-[allocator and Store audit](../2026-10-27-kernel-freeze-audit/README.md), then
-qualifies the changed boundaries with native tests and populated canisters.
-Matched Heavy16 performance qualification is still pending at this checkpoint.
+Started 27 October 2026; updated 28 October 2026 UTC. This records work from the
+[allocator and Store audit](../2026-10-27-kernel-freeze-audit/README.md) and
+qualification through native tests and populated canisters, separated by source.
+The first two Hylix performance candidates were rejected. Final D Hylix Heavy16
+qualification and its new actual-canister gates remain **PENDING**.
 
 ## Source boundary
 
-The integrated SDK runtime is `d922af8d8aad1ff5804c817b76c5a7361ab92fdf`;
-`08da23dd83e3993835de2a9ec5d0d539277852a4` adds current SDK documentation only.
-The parent runtime change is wrapper removal at
+The current D SDK source is `b0fb29b2b99a7ea7b86408a11d6d219c7a5d45da`,
+including header-cache implementation `712f14a` and its documentation. Its
+predecessors remain distinct evidence:
+
+| Candidate | SDK source and delta |
+| --- | --- |
+| Initial | Runtime `d922af8`; documentation successor `08da23d` |
+| B | `cefe6a3`: compact Store `a15bb97`, bounded descriptor cache/scalar helpers `316c0e5`, descriptor writeback `88b5a07` |
+| C | `db1e505`: borrowed scalar admission `4773cc8` plus documentation |
+| D | `b0fb29b`: full-Block validated-header cache `712f14a` plus documentation |
+
+The measured parent runtime change remains wrapper removal at
 `f90b228eba1a33effbd6b37a6f408f963c849d5f`.
 The separate lifecycle fixtures are composition `6db5a9a5`, Shop directory gate
 `d67d551e`, explicit saved-slot presence correction `c6678838`, and dependency
-lock `84f19dd4`. Unrelated crypto work was preserved and is outside this result.
+lock `84f19dd4`. Parent lock refresh `12f43be5` and unrelated crypto commit
+`c6838fd3` are preserved; they are not silently substituted into the frozen
+performance inputs.
 
 The root build owner used the pinned compiler, canonical prepared artifacts,
 fresh receipts and one owner per build/cache. Actual canister gates used the
 frozen PocketIC binary with SHA-256
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
-The Heavy16 inputs remain separately pinned to parent `f90b228e` and SDK
-`d922af8`; fixture qualification uses the SDK documentation successor `08da23d`.
+Each cohort retains its own SDK source, prepared bytes and receipts. Matching a
+format marker does not authorize KEEP between these changed implementation
+contracts.
 
 ## Implemented changes
 
@@ -32,7 +45,10 @@ The Heavy16 inputs remain separately pinned to parent `f90b228e` and SDK
   replace the live-prefix search. Selecting a vacancy is constant work;
   appending retains Vec growth costs. Global generation exhaustion precedes
   mutation, and stale bindings, conversion epochs and attachment ownership keep
-  their checks. Directory high-water capacity is retained.
+  their checks. The compact root omits its redundant namespace after the existing
+  publication proof, preserving full u64 slot/generation fields and restoring the
+  64-byte directory budget and original hot-field offsets. High-water capacity
+  is retained.
 - **Minima growth:** the Hylix virtual image and collections share bulk page
   acquisition. It preflights consumed free generations and the fresh extent,
   reserves retained destinations, then grows once for the missing fresh blocks.
@@ -55,26 +71,56 @@ every class peak. Live slabs and protected metadata still fragment space, and a
 request needs a suitable contiguous extent. Resize within capacity keeps its
 span; neither physical stable memory nor Minima's virtual-page map shrinks.
 Protected metadata consumes space and can add a cold segment read; the transient
-last-descriptor cache avoids repeated loads and decoding for that descriptor.
-The byte cache also holds metadata. These costs require matched workload
-measurement; this record claims no instruction, latency or memory improvement.
+descriptor cache now has 16 entries. The byte cache also holds metadata. Smaller
+stable capacity alone does not qualify instruction or latency regressions.
 
-## Completed qualification
+## D: bounded reuse of validated headers
+
+D adds a fixed 16-entry full-Block-to-Header cache beside the descriptor cache.
+The two entry arrays have a compile-time combined bound of 2,048 bytes. Exact
+equality checks both offset and complete generation; a colliding index or equal
+generation at another offset grants no validity. No map, registry or persistent
+owner is added.
+
+An uncached read still checks protected descriptor authority, counter lifetime,
+class/extent/slot geometry, complete live object header and requested bounds.
+Private allocation/header writes install their known-valid result only after a
+successful coherent write. A hit returns a copied Header and checks the requested
+range. Cache loans end before provider work or application callbacks, including
+nested fused visitors. Exclusive Memory ownership and bounded disjoint payload
+access prevent another supported path from changing a live object's header.
+
+Freeing bypasses the header cache, retains canonical allocation admission and
+invalidates the exact Block before changing its header, slab or extent. Thus
+every old token is invalidated before an empty slab can coalesce or change class.
+Same-identity resize updates the cached length after its header write; zero/growing resize
+reaches the normal free boundary. Query exit and writable unwind discard header
+and descriptor entries. Committed frames may retain current validated entries;
+reopening starts empty. Discard remains cache cleanup, not a rollback journal.
+
+The independent source review in
+`playground/kernel-prep-20261027/reviews/optimized-source.md` found no source
+correctness blocker in coded D (`545a561d`, integrated as `712f14a`). Its proof
+and focused tests cover exact invalidation, stale-header imitation after
+coalescing, resize bounds, collisions, callback loans and discard. This is source
+review and native evidence, not final performance or actual-target selection.
+
+## Qualification cohorts
 
 | Cohort | Result |
 | --- | --- |
-| Full SDK native workspace | 1,001 passed; 10 ignored |
-| RRT native workspace | 275 passed |
-| RRts native workspace | 264 passed |
-| Fixture native workspace | 15 passed |
-| Actual composed Minima + Hylix lifecycle | PASS, 8 checks |
-| Actual Hylix lifecycle | PASS, 10 checks |
-| Actual Store directory/Shop lifecycle | PASS, 5 checks |
-| Actual Fourcans lifecycle | RRT and RRts PASS, 5 checks each |
+| Initial full SDK native | 1,001 passed; 10 ignored |
+| Initial RRT / RRts native | 275 / 264 passed |
+| Initial fixture native | 15 passed |
+| D full SDK native | 1,013 passed; 10 ignored |
+| D focused Hylix profile cohort | 86 passed |
+| Initial actual gates, SDK `d922af8`/`08da23d` | PASS, 33 checks: composition 8, Hylix 10, Shop 5, RRT/RRts Fourcans 5 each |
+| C actual gates, SDK `db1e505` | PASS, 23 checks: composition 8, Hylix 10, Shop 5 |
+| D new actual gates | **PENDING**, intended 33-check cohort; earlier passes do not qualify D |
 
-The composed gate covers shared authority/mappings, populated KEEP, exact stable
-image/query purity, reuse, stale slot rejection, update rollback and late restore
-rollback. Hylix also covers nested ownership, codec/contract rejection and
+The completed earlier composed gates cover shared authority/mappings, populated
+KEEP, exact stable image/query purity, reuse, stale slot rejection, update
+rollback and late restore rollback. Hylix also covers nested ownership, codec/contract rejection and
 owner-local conversion. The Shop gate checks committed module retirement,
 survivors and refill through public business keys across repeated KEEP; it does
 not observe opaque directory indices and marks intentional update-trap rollback
@@ -84,6 +130,36 @@ preserved history/replay state, fresh work and pending-work upgrade rejection.
 The sparse native tests near 500 GiB exercise full-width address arithmetic,
 reuse and reopen against a sparse provider model. Actual IC tests use bounded
 populated workloads; they do not allocate or qualify 500 GiB on the IC.
+
+## Performance attempts and current pending run
+
+The matched comparisons retain identical completed logical work and the same
+frozen server. The recorded RRts outcomes were:
+
+| Candidate | Instructions versus control | Decision |
+| --- | --- | --- |
+| Initial `d922af8` | 500,999,899,017 versus 369,549,382,483; **+35.57%** | Rejected |
+| B `cefe6a3` | 450,752,946,365 versus 369,549,382,483; **+21.97%** | Rejected |
+| D `b0fb29b` | Capture running; audit pending | **PENDING** |
+
+The first comparisons are in
+`/dev/shm/newstack-kernel-prep-20261027/comparison.json`; B is in
+`/dev/shm/newstack-kernel-prep-r2-20261027/comparison.json`. They retain their
+original source/artifact identities. C's 23 lifecycle checks and bounded
+diagnostic profiles are not additional full performance results.
+
+B's complete Nyxus RRT run used 91,443,118,419 instructions versus control
+91,443,115,478: an additional 2,941. Page charges, latency and grown memory match
+control exactly. Final D's prepared Nyxus artifact is byte-identical to B, with
+SHA-256 `f18512904eb1128a03337827c5042a2b73002561b42fa7f74808f75533107cde`.
+That byte equality permits reuse of B's measurement for this exact RRT artifact;
+it is not Hylix evidence.
+
+The new D RRts capture is running under
+`/dev/shm/newstack-kernel-prep-r3-20261027/results`. Final Hylix instruction,
+latency, completed-work and memory audits, the new 33-check D lifecycle cohort, and the
+benchmark report remain **PENDING**. No D Hylix win or release qualification is
+claimed here.
 
 ## Failed attempts retained
 
@@ -99,11 +175,12 @@ populated workloads; they do not allocate or qualify 500 GiB on the IC.
 
 Working notes and first/final native logs remain under
 `playground/kernel-prep-20261027/`. Canonical build and Fourcans launch logs are
-under `/dev/shm/newstack-kernel-prep-20261027/`; the composed, Hylix and Shop
-`result.json` receipts are under `tests/tmp/kernel-prep-20261027/`.
+under the initial, `-r2-` and `-r3-` campaign directories in `/dev/shm/`. Initial
+and C composed/Hylix/Shop `result.json` receipts remain separately under
+`tests/tmp/kernel-prep-20261027/` and `tests/tmp/kernel-prep-r2-20261027/`.
 Earlier audit evidence and its failure probes remain unchanged.
 
-Heavy16 qualification and its benchmark report remain pending. Production
+Final D Hylix qualification and its benchmark report remain pending. Production
 freeze, general allocator/Store-directory/native-image migration and
 cross-compiler conversion are not implemented. This replaces development
 formats without legacy readers; same-candidate KEEP does not establish an
