@@ -1,0 +1,163 @@
+warning: value assigned to `node` is never read
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-collections-minima/src/graph/pma.rs:942:24
+    |
+942 |         let mut node = found.node;
+    |                        ^^^^^^^^^^ this value is reassigned later and never used
+...
+964 |             node = u64_at(bytes, 8);
+    |             ----------------------- `node` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-collections-minima` (lib) generated 1 warning
+warning: unused import: `RowFields`
+ --> canisters/hylix-probe/src/records/memory/v2.rs:1:45
+  |
+1 | pub(in crate::records) use super::v1::{Row, RowFields};
+  |                                             ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling engine-composition-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/engine-composition-probe)
+warning: `hylix-probe-canister` (lib) generated 1 warning (run `cargo fix --lib -p hylix-probe-canister` to apply 1 suggestion)
+warning: `hylix-probe-canister` (lib test) generated 1 warning (1 duplicate)
+warning: unused dependency `cdk-rsx-management`
+  --> canisters/candid-probe/Cargo.toml:22:1
+   |
+22 | cdk-rsx-management = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-management" }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `cdk-rsx-management`
+warning: `candid-probe-canister` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.05s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/async-probe-canister/8a23cb878bc8b9b5/out/async_probe_canister-8a23cb878bc8b9b5)
+
+running 1 test
+test tests::fresh_frames_record_success_rejection_and_service_rebind ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/candid-probe-canister/60c16ef0f76cd6d9/out/candid_probe_canister-60c16ef0f76cd6d9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/engine-composition-probe-canister/e2c1ca779e99ee18/out/engine_composition_probe_canister-e2c1ca779e99ee18)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/hylix-probe-canister/e1b664f4ff19d95b/out/hylix_probe_canister-e1b664f4ff19d95b)
+
+running 2 tests
+test records::qualification::tests::projected_work_and_current_owner_retirement_are_observable_after_frame_end ... ok
+test records::tests::wrapped_operations_and_compaction_preserve_payloads_and_shared_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/memory-abi-probe-canister/c854038db3c73a1a/out/memory_abi_probe_canister-c854038db3c73a1a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/memory-limit-probe-canister/2732f1e7bb1a0bd4/out/memory_limit_probe_canister-2732f1e7bb1a0bd4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/quickstart-canister/933a070d9fc6166e/out/quickstart_canister-933a070d9fc6166e)
+
+running 1 test
+test tests::scores_survive_service_rebind_and_root_open ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/root-authoring-probe-canister/57c48e0f1d33919b/out/root_authoring_probe_canister-57c48e0f1d33919b)
+
+running 2 tests
+test root::tests::startup_requires_admission_and_successful_callback_must_install_app ... ok
+test root::tests::generated_catalog_uses_actor_alias_and_explicit_sources ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/shop-canister/6e3f6b8c6e0ae0bc/out/shop_canister-6e3f6b8c6e0ae0bc)
+
+running 3 tests
+test checkout::tests::generated_dependency_views_borrow_shared_services_without_cloning_rc ... ok
+test tests::nested_modules_rebind_and_checkout_uses_one_scope ... ok
+test tests::admission_and_overflow_reject_before_changing_stock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests async_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests candid_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests engine_composition_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hylix_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests memory_abi_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests memory_limit_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests quickstart_canister
+
+running 1 test
+test canisters/quickstart/src/scores/mod.rs - scores (line 2) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test canisters/quickstart/src/scores/mod.rs - scores (line 13) - compile fail ... ok
+test canisters/quickstart/src/scores/mod.rs - scores (line 21) - compile fail ... ok
+test canisters/quickstart/src/scores/mod.rs - scores (line 26) - compile fail ... ok
+test canisters/quickstart/src/scores/mod.rs - scores (line 7) - compile fail ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 0.31s; merged doctests compilation took 0.25s
+   Doc-tests root_authoring_probe_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shop_canister
+
+running 1 test
+test canisters/shop/src/checkout.rs - checkout (line 3) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+all doctests ran in 0.25s; merged doctests compilation took 0.24s

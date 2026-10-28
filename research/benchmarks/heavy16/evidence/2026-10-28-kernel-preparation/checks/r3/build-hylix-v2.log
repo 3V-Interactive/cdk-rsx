@@ -1,0 +1,102 @@
++ rustup which --toolchain nightly-2026-10-15 rustc
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc -Vv
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/tests/Cargo.toml --features v2 --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --offline --locked --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.10s
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/tests/Cargo.toml --package hylix-probe-canister --lib --release --features v2 --offline --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics
+   Compiling hylix-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/hylix-probe)
+    Finished `release` profile [optimized] target(s) in 2.95s
++ link generated native Wire descriptor driver
++ /dev/shm/newstack-kernel-prep-r3-20261027/temp/cdk-rsx-wire-77yk_k76/wire-interface
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/tests/Cargo.toml --package hylix-probe-canister --lib --release --features v2 --offline --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics
+warning: unused import: `Reclaimable`
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs:1:24
+  |
+1 | use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
+  |                        ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `MethodRegistry`
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs:2:40
+  |
+2 | use crate::method_registry::{MethodId, MethodRegistry};
+  |                                        ^^^^^^^^^^^^^^
+
+warning: unused import: `SlotMap`
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs:12:15
+   |
+12 | use slotmap::{SlotMap, new_key_type};
+   |               ^^^^^^^
+
+warning: `cdk-rsx-executor` (lib) generated 3 warnings (run `cargo fix --lib -p cdk-rsx-executor` to apply 3 suggestions)
+warning: field `store` is never read
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs:496:5
+    |
+495 | pub(crate) struct ConversionGuard<'a> {
+    |                   --------------- field in this struct
+496 |     store: &'a Store,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `set` and `replace` are never used
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs:42:8
+   |
+37 | impl DisposingKey {
+   | ----------------- methods in this implementation
+...
+42 |     fn set(&self, value: bool) {
+   |        ^^^
+...
+46 |     fn replace(&self, value: bool) -> bool {
+   |        ^^^^^^^
+
+warning: struct `Disposing` is never constructed
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs:51:19
+   |
+51 | pub(crate) struct Disposing(bool);
+   |                   ^^^^^^^^^
+
+warning: associated function `enter` is never used
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs:53:19
+   |
+52 | impl Disposing {
+   | -------------- associated function in this implementation
+53 |     pub(crate) fn enter() -> Self {
+   |                   ^^^^^
+
+warning: `cdk-rsx-store` (lib) generated 4 warnings
+   Compiling hylix-probe-canister v0.1.0 (/srv/shared/code/newstack/tests/canisters/hylix-probe)
+    Finished `release` profile [optimized] target(s) in 4.38s
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm-tool prepare /dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/hylix_probe_canister.wasm /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm --wire-interface /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wire.json
+validated and prepared /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm (572574 bytes)
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm-tool inspect /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm-tool check-wire /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wire.json
+PASS: typed Wire metadata matches /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm
++ /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wasm-tool wire-bindings /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wire.json /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/.cdk-rsx-build-dezpmr57/hylix.wire.ts
+Prepared /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.wasm
+Wire   /dev/shm/newstack-kernel-prep-r3-20261027/artifacts/hylix-v2/hylix.wire.json
