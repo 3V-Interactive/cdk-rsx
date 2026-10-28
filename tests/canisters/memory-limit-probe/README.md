@@ -31,7 +31,7 @@ Positive transient runs still use ordinary `std::alloc` and retain their owning
 handles across calls until explicit retirement or registered KEEP teardown.
 
 Use one leased Cargo target and the pinned environment, following
-[building](https://github.com/Neutrinomic/cdk-rsx/blob/b0fb29b2b99a7ea7b86408a11d6d219c7a5d45da/docs/building.md) and [testing](https://github.com/Neutrinomic/cdk-rsx/blob/b0fb29b2b99a7ea7b86408a11d6d219c7a5d45da/docs/testing.md):
+[building](https://github.com/Neutrinomic/cdk-rsx/blob/84bfeb47f509230d073338d75b64bf7e91497359/docs/building.md) and [testing](https://github.com/Neutrinomic/cdk-rsx/blob/84bfeb47f509230d073338d75b64bf7e91497359/docs/testing.md):
 
 ```sh
 source tools/env.sh

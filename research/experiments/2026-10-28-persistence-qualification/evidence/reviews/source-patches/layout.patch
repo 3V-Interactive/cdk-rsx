@@ -1,0 +1,31 @@
+--- a/tests/canisters/engine-composition-probe/src/payloads/memory/v1.rs
++++ b/tests/canisters/engine-composition-probe/src/payloads/memory/v1.rs
+@@ -9,7 +9,7 @@
+     pub(in crate::payloads) previous: SlotId,
+     pub(in crate::payloads) initialized: bool,
+     pub(in crate::payloads) has_previous: bool,
+-    pub(in crate::payloads) revision: u64,
++    pub(in crate::payloads) revision: u128,
+ }
+ #[cdk_rsx_store::memory(owner = crate::payloads, dependencies = [
+     FixedVec::<u64>::CONTRACT,
+--- a/tests/canisters/engine-composition-probe/src/payloads/mod.rs
++++ b/tests/canisters/engine-composition-probe/src/payloads/mod.rs
+@@ -62,7 +62,7 @@
+             },
+             previous_valid,
+             slot_value,
+-            revision: data.revision,
++            revision: data.revision as u64,
+             payload_blocks: (data.values.block_count() + data.slots.block_count()) as u64,
+             allocated_blocks: data.arena.allocated_blocks(),
+             physical_bytes: arena.with_memory(Memory::len),
+@@ -121,7 +121,7 @@
+         data.previous = current;
+         data.has_previous = true;
+         data.current = next;
+-        data.revision = salt;
++        data.revision = salt.into();
+         Ok(())
+     }
+ }

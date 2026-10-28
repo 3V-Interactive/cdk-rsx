@@ -1,0 +1,608 @@
+{
+  "commit": "babd5999c0cffce868fbbd2541b264351cf6fa9d",
+  "features": [],
+  "files": [
+    {
+      "bytes": 22290,
+      "path": "Cargo.lock",
+      "sha256": "73f3bb49a888427ed665c0c9d5ad68d98dfbf5f612b5ae3616a44f6c9455fbe3"
+    },
+    {
+      "bytes": 510,
+      "path": "Cargo.toml",
+      "sha256": "6ecf09e0ecd591a68cd9dc9d58cd7c4e9c2630d03a003763fdb5f40a27d9e670"
+    },
+    {
+      "bytes": 600,
+      "path": "canisters/async-probe/Cargo.toml",
+      "sha256": "74b161f4fd913af3923c5830a4282fe6946079cb1776334a8893d2bed7201281"
+    },
+    {
+      "bytes": 1026,
+      "path": "canisters/async-probe/README.md",
+      "sha256": "8366d0057592897a5490ca123f553ae9fe6a35271884a4c2c74848b3755e178e"
+    },
+    {
+      "bytes": 300,
+      "path": "canisters/async-probe/src/api.rs",
+      "sha256": "c363fb3f56193c8214f7abf5298df3765658f4949e5c6c7c34769f12f880e4da"
+    },
+    {
+      "bytes": 346,
+      "path": "canisters/async-probe/src/counters/memory/mod.rs",
+      "sha256": "dc62950e5bab9cf5080b12d455755977ac42c0aa784e541581e62e07067fa92f"
+    },
+    {
+      "bytes": 405,
+      "path": "canisters/async-probe/src/counters/memory/v1.rs",
+      "sha256": "6ebb26059f101596dcf40f452432c2471f932739e76849a52b2aa20253b98f5b"
+    },
+    {
+      "bytes": 981,
+      "path": "canisters/async-probe/src/counters/mod.rs",
+      "sha256": "27e6df034dc0333be72693fb8ec2f385db2d6a0dcf2cc3deef729ba335fbba1a"
+    },
+    {
+      "bytes": 1185,
+      "path": "canisters/async-probe/src/lib.rs",
+      "sha256": "214805adc6a9b3a3b1ff773cf89c03ea79aba85637d7379996189fe6b3d2f679"
+    },
+    {
+      "bytes": 35,
+      "path": "canisters/async-probe/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "bytes": 337,
+      "path": "canisters/async-probe/src/root/memory/v1.rs",
+      "sha256": "6f25d42852d97532665138355ac3b6ff1705d117980022102ac4a30012ab16dc"
+    },
+    {
+      "bytes": 1942,
+      "path": "canisters/async-probe/src/root/mod.rs",
+      "sha256": "a2c4007cf8c82d0989a1bb3916ab4046450e3fd4cbb83cf1f61e1c0561a2ad0a"
+    },
+    {
+      "bytes": 789,
+      "path": "canisters/async-probe/src/tests.rs",
+      "sha256": "d7874af044b0703608f332aab909f68199c73145bc4b72222fae09ccffc76b43"
+    },
+    {
+      "bytes": 929,
+      "path": "canisters/candid-probe/Cargo.toml",
+      "sha256": "6899124c1b71e81cec208129a419878d7e816f70052e3241c9ff3746fe444544"
+    },
+    {
+      "bytes": 1782,
+      "path": "canisters/candid-probe/README.md",
+      "sha256": "059b19f00be329b190807332728fdb7423fed267fa4887d1d67eb0e401e0dcad"
+    },
+    {
+      "bytes": 2327,
+      "path": "canisters/candid-probe/src/codec.rs",
+      "sha256": "1bcd9cba2264a93342a33828346eb51f2f9989128eff117b057cfb5f18e2af5a"
+    },
+    {
+      "bytes": 2226,
+      "path": "canisters/candid-probe/src/lib.rs",
+      "sha256": "b3274685ca9eecab1623d5ad3d3a6d3a2429c66f094e68547a4b68a9ba756ef5"
+    },
+    {
+      "bytes": 35,
+      "path": "canisters/candid-probe/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "bytes": 268,
+      "path": "canisters/candid-probe/src/root/memory/v1.rs",
+      "sha256": "b4d669891535e23a1b367f763b418edf319c0a80ad69eee51fd0b90425b9ba50"
+    },
+    {
+      "bytes": 1956,
+      "path": "canisters/candid-probe/src/root/mod.rs",
+      "sha256": "08f5d4b25ea2db936429a31016318b8582acb495b1c6a802aacd17702064483c"
+    },
+    {
+      "bytes": 289,
+      "path": "canisters/candid-probe/src/sentinels/memory/mod.rs",
+      "sha256": "011269edde1fe03b63beb456f35bcd457fbd4388b93c8024406aff7fa184fad1"
+    },
+    {
+      "bytes": 224,
+      "path": "canisters/candid-probe/src/sentinels/memory/v1.rs",
+      "sha256": "b3fe154e7ea5015d52811fb5a9f4e4bbf4d8135bb3633902023b6b52b309b547"
+    },
+    {
+      "bytes": 476,
+      "path": "canisters/candid-probe/src/sentinels/mod.rs",
+      "sha256": "14c062444af300bb3248e640c4ceb53ce1aeef0a7599f9a9660a53f678428e2f"
+    },
+    {
+      "bytes": 932,
+      "path": "canisters/engine-composition-probe/Cargo.toml",
+      "sha256": "c5bd1c945214e3b02da6a84231fdbb17f662149560f6e4da9fbcaca98fc39f90"
+    },
+    {
+      "bytes": 3207,
+      "path": "canisters/engine-composition-probe/README.md",
+      "sha256": "d24691d9b19d94d04cbbdccbf3521bf9d653c3407a6bb3f6f78e7c6a3c980afa"
+    },
+    {
+      "bytes": 910,
+      "path": "canisters/engine-composition-probe/src/api.rs",
+      "sha256": "be7a7e57508ff161958046dca803615449abcba8a15aa76f96ff0ce24428e25d"
+    },
+    {
+      "bytes": 1121,
+      "path": "canisters/engine-composition-probe/src/lib.rs",
+      "sha256": "0eb58d7e4596b585fda909a1419176d6d592a4afdd816522ca02a9390d493f86"
+    },
+    {
+      "bytes": 978,
+      "path": "canisters/engine-composition-probe/src/payloads/memory/mod.rs",
+      "sha256": "da2f549bbfc84963c4c11bf1a42652fb15fc394bdffbf8d76eed7822d6c3c901"
+    },
+    {
+      "bytes": 761,
+      "path": "canisters/engine-composition-probe/src/payloads/memory/v1.rs",
+      "sha256": "57e9d2cddccf0a0983da2ffb85860b6ebb1cac6ba1e36bc3fc029586c3d92f0a"
+    },
+    {
+      "bytes": 4668,
+      "path": "canisters/engine-composition-probe/src/payloads/mod.rs",
+      "sha256": "46b2f55fbfdb7262f75b92908d441b74e7ae1950358697e1ffa5a6672764c697"
+    },
+    {
+      "bytes": 431,
+      "path": "canisters/engine-composition-probe/src/records/memory/mod.rs",
+      "sha256": "c03b6775f599fb2ec5cac262b2de6d6d88132c22b202516232f0e191c23cfc2d"
+    },
+    {
+      "bytes": 356,
+      "path": "canisters/engine-composition-probe/src/records/memory/v1.rs",
+      "sha256": "6729cb4cc2ee475453e5fdf2f33ca41b1e82b5df36df05db6df4138bc1efbb32"
+    },
+    {
+      "bytes": 1997,
+      "path": "canisters/engine-composition-probe/src/records/mod.rs",
+      "sha256": "6bf77ef1bbd95d20e1b743af8cdaa7c56ccbfbead71057900a104bdb76d0ff5c"
+    },
+    {
+      "bytes": 35,
+      "path": "canisters/engine-composition-probe/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "bytes": 365,
+      "path": "canisters/engine-composition-probe/src/root/memory/v1.rs",
+      "sha256": "269c4886650278d3bf15ef48ce7642e9113fd7edeb2cd395f55bfbd2f591967e"
+    },
+    {
+      "bytes": 4445,
+      "path": "canisters/engine-composition-probe/src/root/mod.rs",
+      "sha256": "43a06fac450a50ca0e9f53ac335f4c67c34f7d9ea9a30358ac07c492fa11ac51"
+    },
+    {
+      "bytes": 915,
+      "path": "canisters/hylix-probe/Cargo.toml",
+      "sha256": "7ee3631df850b6bb5a8c3e7b401eec545944fb825ddbbb5d6b8f808d3d577846"
+    },
+    {
+      "bytes": 3179,
+      "path": "canisters/hylix-probe/README.md",
+      "sha256": "8eca33f93302e6a669f4c620708a35f0673e6fb810991768ce3f233b3bc581fc"
+    },
+    {
+      "bytes": 1060,
+      "path": "canisters/hylix-probe/src/api.rs",
+      "sha256": "5de9ca28c59711b3f911da739f3209c5961b368cd10d7b390c78b7542b7ff307"
+    },
+    {
+      "bytes": 751,
+      "path": "canisters/hylix-probe/src/counter/memory/mod.rs",
+      "sha256": "1af1fea805a1096c9e8fcb3ade0fe3e9e7ef894cb80489c9554e7d08b169f694"
+    },
+    {
+      "bytes": 539,
+      "path": "canisters/hylix-probe/src/counter/memory/v1.rs",
+      "sha256": "d457fa185e8c70fa2f0a5d0c1f8b1daf4c04892551e2b708c6281acfe6302308"
+    },
+    {
+      "bytes": 1222,
+      "path": "canisters/hylix-probe/src/counter/memory/v2.rs",
+      "sha256": "c5e13975e5c722c312fc86f2f562672fd5b62134270de5d7acd0e346302cfbec"
+    },
+    {
+      "bytes": 2009,
+      "path": "canisters/hylix-probe/src/counter/mod.rs",
+      "sha256": "7de11813c08ffe31f2722b0d8c75f688fdce89b4722620cfa92cff55bbf6c282"
+    },
+    {
+      "bytes": 1131,
+      "path": "canisters/hylix-probe/src/counter/qualification.rs",
+      "sha256": "9de1f61393867f90454323aba555dc28fa79182f127c33ac38db419084bb7ad4"
+    },
+    {
+      "bytes": 256,
+      "path": "canisters/hylix-probe/src/leaf/memory/mod.rs",
+      "sha256": "f831e696bf6b7f7807f9790062619980a2a80d9c3fae52a04fcd2c394845a29a"
+    },
+    {
+      "bytes": 1049,
+      "path": "canisters/hylix-probe/src/leaf/memory/v1.rs",
+      "sha256": "aeb81642dd16f2f8c1546d41835c14dd94751412cd69f80235bfb8eaf4381fcc"
+    },
+    {
+      "bytes": 926,
+      "path": "canisters/hylix-probe/src/leaf/mod.rs",
+      "sha256": "4434f5373c70747485e7f4a5802a5cb0c2504a87d6a4986518880b0e4eab509e"
+    },
+    {
+      "bytes": 2575,
+      "path": "canisters/hylix-probe/src/lib.rs",
+      "sha256": "b64dfd84408aa94fc22812594ca33b59a22edcd86b25e1eab857da2665a0bb3f"
+    },
+    {
+      "bytes": 1949,
+      "path": "canisters/hylix-probe/src/qualification.rs",
+      "sha256": "025d80211cd259997ab9f5d16e05eab865ef8f642d60fc6024f6f6642f67af97"
+    },
+    {
+      "bytes": 641,
+      "path": "canisters/hylix-probe/src/records/memory/mod.rs",
+      "sha256": "01c67fc9664ba435ef4fc5c5325318c1bb4821120f7e095ebb56a8ccd6de5ccd"
+    },
+    {
+      "bytes": 649,
+      "path": "canisters/hylix-probe/src/records/memory/v1.rs",
+      "sha256": "70f465b3218ddb473e816dab76b0a8547e720202a72c17d97083a830f33abc81"
+    },
+    {
+      "bytes": 1150,
+      "path": "canisters/hylix-probe/src/records/memory/v2.rs",
+      "sha256": "59ceb2f31b08ce0d221c1ad2b1b984c46b63e1e480fbbda5449fa538935bd9d0"
+    },
+    {
+      "bytes": 10800,
+      "path": "canisters/hylix-probe/src/records/mod.rs",
+      "sha256": "2b1525d02a05383b501e669ebf3ee9755b019b32af59bfabe2e6db86ba030fd2"
+    },
+    {
+      "bytes": 3179,
+      "path": "canisters/hylix-probe/src/records/qualification.rs",
+      "sha256": "6334f261795864cd7fc19c992893de1a4c823493b3478d25b014c226df9d8617"
+    },
+    {
+      "bytes": 1339,
+      "path": "canisters/hylix-probe/src/root/admission.rs",
+      "sha256": "8f87d211fa823cf05205afbd0682fb19e680ba7768d8a74a02afed04fc6feed5"
+    },
+    {
+      "bytes": 121,
+      "path": "canisters/hylix-probe/src/root/memory/mod.rs",
+      "sha256": "66c55147a33c3734e74b40338832d5f474a51e38f6206b25e0e68f9119e11d8a"
+    },
+    {
+      "bytes": 347,
+      "path": "canisters/hylix-probe/src/root/memory/v1.rs",
+      "sha256": "3e448c78b9a4a6d9c4897f68f2de48432af90ded5f180f859d7a5728cc551306"
+    },
+    {
+      "bytes": 1136,
+      "path": "canisters/hylix-probe/src/root/memory/v2.rs",
+      "sha256": "fab9d1bf7172d4702807d091464ce45d35bd5945361a853a3adf52612251c8cf"
+    },
+    {
+      "bytes": 6496,
+      "path": "canisters/hylix-probe/src/root/mod.rs",
+      "sha256": "76c90028f7c423ba6db283dfce39e31a7c0314f6edc461a883a44544ff0d66ac"
+    },
+    {
+      "bytes": 353,
+      "path": "canisters/memory-abi-probe/Cargo.toml",
+      "sha256": "bd11170f2b4f4359ed1ca109df02a799a2806b47c3db994de170e890a8cf6916"
+    },
+    {
+      "bytes": 1627,
+      "path": "canisters/memory-abi-probe/README.md",
+      "sha256": "c49ba4e354faea2f2fb406b7f05486c56e8ed2cd911ff3eb5859001e62999c02"
+    },
+    {
+      "bytes": 3799,
+      "path": "canisters/memory-abi-probe/src/lib.rs",
+      "sha256": "ecd3f2577e9dddb1e838f725182214f79d5420a3b4ed6cae1e2632b4cc50dd99"
+    },
+    {
+      "bytes": 603,
+      "path": "canisters/memory-limit-probe/Cargo.toml",
+      "sha256": "b24c801d35f8a2761b5684f519bad4762e33b4241c5a26bf1fdfacf803cf519f"
+    },
+    {
+      "bytes": 3835,
+      "path": "canisters/memory-limit-probe/README.md",
+      "sha256": "7ae8f73306fb1c4316d1a1f4fd99e4dcd4883e4d85567926dc4553af44ade286"
+    },
+    {
+      "bytes": 1431,
+      "path": "canisters/memory-limit-probe/src/lib.rs",
+      "sha256": "87c412bbd59dbd8f275b83c1c3b5f36fe40890bee4b759875826cd71f2b8239f"
+    },
+    {
+      "bytes": 335,
+      "path": "canisters/memory-limit-probe/src/probe/memory/mod.rs",
+      "sha256": "b8df67e78043ade6d2b41fe08e4fa9502b006ed39903351f3efed2a9b934e34e"
+    },
+    {
+      "bytes": 488,
+      "path": "canisters/memory-limit-probe/src/probe/memory/v1.rs",
+      "sha256": "6da7bcf17a5b7c3e68915fdd9c39b9fd0ba0bfe7fd2b30f770b5ed87b24988f7"
+    },
+    {
+      "bytes": 12954,
+      "path": "canisters/memory-limit-probe/src/probe/mod.rs",
+      "sha256": "8d22d5bc3a27c83bd70ec8853de46a29bdbe5befea5d392cf963e04281e7981b"
+    },
+    {
+      "bytes": 35,
+      "path": "canisters/memory-limit-probe/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "bytes": 260,
+      "path": "canisters/memory-limit-probe/src/root/memory/v1.rs",
+      "sha256": "f57c2011ea48ebed534962ae9c14f083fcfa31eb49fc876c9724aef3974486ec"
+    },
+    {
+      "bytes": 1622,
+      "path": "canisters/memory-limit-probe/src/root/mod.rs",
+      "sha256": "011c72bb989e55d615ac487390500b40d60b05ac4f93b34a319223dcb8762d43"
+    },
+    {
+      "bytes": 599,
+      "path": "canisters/quickstart/Cargo.toml",
+      "sha256": "45c43dff52625fb66f62fb7fe03e22bf83125fb0f1abd51b1cb83fd26eca1f43"
+    },
+    {
+      "bytes": 955,
+      "path": "canisters/quickstart/README.md",
+      "sha256": "d9952c0fd979562d39cbb4bfe227aaef6dcd69175edd3b1a5077b8932bc2405b"
+    },
+    {
+      "bytes": 650,
+      "path": "canisters/quickstart/src/lib.rs",
+      "sha256": "642e65166c7abe30075eae99118b1d5f8ca5766c98d2c277ffd9650ab6852e77"
+    },
+    {
+      "bytes": 35,
+      "path": "canisters/quickstart/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "bytes": 331,
+      "path": "canisters/quickstart/src/root/memory/v1.rs",
+      "sha256": "8de6e57bd26f9ff59c08089484245f700fb61f06455686b329d440a496e8da32"
+    },
+    {
+      "bytes": 1824,
+      "path": "canisters/quickstart/src/root/mod.rs",
+      "sha256": "625a5fb18d6c740f1d17483c27f4c7e4ff418273fe36c964d5543bfff0efcf13"
+    },
+    {
+      "bytes": 309,
+      "path": "canisters/quickstart/src/scores/memory/mod.rs",
+      "sha256": "d205e82570c1b13770db8bb53912ecc2327ebf9b40f7108165ef918b3a3b15eb"
+    },
+    {
+      "bytes": 292,
+      "path": "canisters/quickstart/src/scores/memory/v1.rs",
+      "sha256": "7d1c45e5d17dfa87524e9d27459b15c85148bd0b86afc52da5bc848243d770ce"
+    },
+    {
+      "bytes": 1821,
+      "path": "canisters/quickstart/src/scores/mod.rs",
+      "sha256": "2b427bc125c37bad6a7839598f14e6ef85dd3e2fdbce0ff95845aad20f51a435"
+    },
+    {
+      "bytes": 704,
+      "path": "canisters/quickstart/src/tests.rs",
+      "sha256": "bbdf4c90ca5131fb06219d9c9e31a506feb6cc2f23e29aa13d0bfdc500642144"
+    },
+    {
+      "bytes": 693,
+      "path": "canisters/root-authoring-probe/Cargo.toml",
+      "sha256": "eef7518272bef5a648ddd85a29862446afa818a82c00f910636433b15f7f5e84"
+    },
+    {
+      "bytes": 1781,
+      "path": "canisters/root-authoring-probe/README.md",
+      "sha256": "a8c8ed0275662c124f4b332f4fbe916a0e247cfbb0442112a714ee4219664b6e"
+    },
+    {
+      "bytes": 678,
+      "path": "canisters/root-authoring-probe/src/lib.rs",
+      "sha256": "3793da95435c4c46131e98e8c9c6433967b95dff1465955a11b4ae5cc74f3ec3"
+    },
+    {
+      "bytes": 674,
+      "path": "canisters/root-authoring-probe/src/root/memory/mod.rs",
+      "sha256": "a73585ef6f0929133a3697d96ae619d484079aabfb2612043a8005b66e845fb9"
+    },
+    {
+      "bytes": 271,
+      "path": "canisters/root-authoring-probe/src/root/memory/v1.rs",
+      "sha256": "ff71aa41df08f26dcb700ffe568de5d9c29d8dfca6facf53988b9e4085ef4e6d"
+    },
+    {
+      "bytes": 434,
+      "path": "canisters/root-authoring-probe/src/root/memory/v2.rs",
+      "sha256": "0035792c53802c513f73e3c3a2a898e0784f5101c020d6564472685bcdb12629"
+    },
+    {
+      "bytes": 6736,
+      "path": "canisters/root-authoring-probe/src/root/mod.rs",
+      "sha256": "6295a6631fbf19c52fa33648e153e5dff6970d8ae368d6b097dab01e43a25246"
+    },
+    {
+      "bytes": 3813,
+      "path": "canisters/root-authoring-probe/src/runtime.rs",
+      "sha256": "404e0b59257bedf117455163b4f2e00e4dd406d26bab05bcc9f17e6a961e4456"
+    },
+    {
+      "bytes": 277,
+      "path": "canisters/root-authoring-probe/src/scores/memory/mod.rs",
+      "sha256": "881550a1ab7adf06d6d1d9e326deb1fa48291bc345a3c12b08c22f058d12c71d"
+    },
+    {
+      "bytes": 207,
+      "path": "canisters/root-authoring-probe/src/scores/memory/v1.rs",
+      "sha256": "de256382fdd47ec351ffad4392075a17480920bbdafb1b5fe0fa8a237cd2799e"
+    },
+    {
+      "bytes": 469,
+      "path": "canisters/root-authoring-probe/src/scores/mod.rs",
+      "sha256": "0f30f21dfe780d3ce7fbcd2d2a641f15311cffcf7d26f72d8e0bf33c2fc7bef6"
+    },
+    {
+      "bytes": 593,
+      "path": "canisters/shop/Cargo.toml",
+      "sha256": "429d2ac41121ecaca18857d30e05b04f0bca6ca1a9620684a636cb723be085c5"
+    },
+    {
+      "bytes": 1068,
+      "path": "canisters/shop/README.md",
+      "sha256": "3945d2f41f7d266b476c016755979e188aa0cab173dfd76bc9fdac85af843eb7"
+    },
+    {
+      "bytes": 250,
+      "path": "canisters/shop/src/api.rs",
+      "sha256": "2f066758711295010c13ff7ad0574f6dd261cba4d17e4402d8f16d07875569bc"
+    },
+    {
+      "bytes": 203,
+      "path": "canisters/shop/src/branches/memory/mod.rs",
+      "sha256": "2667cc5636eedb235ccef7e69a701d68e3b3fb391e7b1a73a296499ae2eb4b32"
+    },
+    {
+      "bytes": 324,
+      "path": "canisters/shop/src/branches/memory/v1.rs",
+      "sha256": "a64c9920d579e0c3578c27b02523730e8b5b0cbbc6576a1351ae18b3e2eb0e86"
+    },
+    {
+      "bytes": 2290,
+      "path": "canisters/shop/src/branches/mod.rs",
+      "sha256": "1bf93adfd6cac84b30047906c9d304fb9a3917e02a64866e132866e9b377d2c7"
+    },
+    {
+      "bytes": 1951,
+      "path": "canisters/shop/src/checkout.rs",
+      "sha256": "3a93eb04353603b60c1605627eb7d20c74e479062501d3b95d168b8811dfb9dc"
+    },
+    {
+      "bytes": 308,
+      "path": "canisters/shop/src/inventory/memory/mod.rs",
+      "sha256": "3e85c2cde75ff2355492f67a5bb0552fa16f905f2ffe7fb3ff65e2ca007db957"
+    },
+    {
+      "bytes": 419,
+      "path": "canisters/shop/src/inventory/memory/v1.rs",
+      "sha256": "d7e9486c9ae003a85d929fb874e248b938ba0542b726e05ccca6339f5f836756"
+    },
+    {
+      "bytes": 1551,
+      "path": "canisters/shop/src/inventory/mod.rs",
+      "sha256": "a1bcdcfb0ea86700289202844d434635eed0d2d521bf84b6ab01c7b5af4ac613"
+    },
+    {
+      "bytes": 1335,
+      "path": "canisters/shop/src/lib.rs",
+      "sha256": "8cdfe39dc15ed6b56867aace174fad52391cc5e87fdb39b14c077a1c72095187"
+    },
+    {
+      "bytes": 35,
+      "path": "canisters/shop/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "bytes": 410,
+      "path": "canisters/shop/src/root/memory/v1.rs",
+      "sha256": "8798af0f79a65604baca156e93cc567b73c7e85951c98d3b862fe04c9db51155"
+    },
+    {
+      "bytes": 2706,
+      "path": "canisters/shop/src/root/mod.rs",
+      "sha256": "b85c553e5319ef60138696d4279efa2051340b37e1b6445c0a2a458307fec1c7"
+    },
+    {
+      "bytes": 225,
+      "path": "canisters/shop/src/settings/memory/mod.rs",
+      "sha256": "8b029e4c734e671578803920abe64f41622e58b7ae29f6a34e6aa367b7a51dea"
+    },
+    {
+      "bytes": 270,
+      "path": "canisters/shop/src/settings/memory/v1.rs",
+      "sha256": "4a9e88a6beda6257edd0ef200d1006a94baae9caeafb01e8bb54ad6a12339994"
+    },
+    {
+      "bytes": 508,
+      "path": "canisters/shop/src/settings/mod.rs",
+      "sha256": "60c82735451111494680a229d7c4e41d4a1e412ee799fbe0f49d5228c93d1fc3"
+    },
+    {
+      "bytes": 1891,
+      "path": "canisters/shop/src/tests.rs",
+      "sha256": "7275d147546ef8e8811367061068ab46b38bf67bce573e45a1b0696ea9afdb6c"
+    },
+    {
+      "bytes": 1560,
+      "path": "canisters/stable-meter-probe/README.md",
+      "sha256": "47852049846443cebbf63be4d03ef2b04e2d82d2e974d4a2e670481c862e4631"
+    },
+    {
+      "bytes": 4179,
+      "path": "canisters/stable-meter-probe/probe.wat",
+      "sha256": "b6514a6d340159dd3dcf9ca0357ab839ec6a055462d6fe7f660f1be674c48725"
+    },
+    {
+      "bytes": 8195,
+      "path": "canisters/stable-meter-probe/run.mjs",
+      "sha256": "174da3d98b4d2bd2050b00d54ac9eda134c578e8afc5eea3dd803597d4b66247"
+    }
+  ],
+  "format": "newstack-compat-approved-sources-v1",
+  "ic_result": {
+    "path": "/dev/shm/newstack-compat-qualification-20261028/run/ic-0.json",
+    "sha256": "ef0259d129e1ca435bb6c8a6a5a00b44c5ad0481c6520d39881b8de7798bfd48"
+  },
+  "qualification": {
+    "path": "/dev/shm/newstack-compat-qualification-20261028/run/qualification.json",
+    "sha256": "aabadd5834c0a074f3e51cdb68b2693dae103d2d9c5014cdb279412b11d4f911"
+  },
+  "review": {
+    "bytes": 3666,
+    "path": "/dev/shm/newstack-compat-qualification-20261028/review.json",
+    "sha256": "69a3793024753d7f8eb93ed99963004690a70741b829de103149edd7728be692"
+  },
+  "sdk": "/dev/shm/newstack-compat-qualification-20261028/approved/cdk-rsx",
+  "tests": "/dev/shm/newstack-compat-qualification-20261028/approved/tests",
+  "tests_tree_sha256": "9ba94d0297f70bba484e59a395155a5b0c623ed3e294df73ec159272e464bacd",
+  "tooling_change": {
+    "crates/cdk-rsx-engine-nyxus/src/allocator.rs": {
+      "baseline": {
+        "bytes": 17066,
+        "name": "crates/cdk-rsx-engine-nyxus/src/allocator.rs",
+        "sha256": "a20ca4bc19810bffec800b48373376fbf4f3292203a3d9b3a6ffdb085544242f"
+      },
+      "candidate": {
+        "bytes": 17079,
+        "name": "crates/cdk-rsx-engine-nyxus/src/allocator.rs",
+        "sha256": "884c4a090b10535c53ee86a71bade9595103bd4410475ec2fb433421e7101e28"
+      }
+    }
+  },
+  "tooling_fingerprints": {
+    "baseline": "62d692934701e92a42632c4ad19e11db2bee974ae59023aeb0fa803908cd4b24",
+    "candidate": "3d8db732dcbd4a355f6ce1202d964151efc68dd026ee68399c4cadd46376283b"
+  },
+  "tree": "378d65ae0b836d11b65367bdf1e432cfdfceff02",
+  "unchanged_original_source_manifest_sha256": "f8c0b1429c0a3850f6700e095444c84b1fc80f14a475e49665bb3fac51d7ce6b"
+}

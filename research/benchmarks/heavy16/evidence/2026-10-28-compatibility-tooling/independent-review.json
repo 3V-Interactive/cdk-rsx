@@ -1,0 +1,854 @@
+{
+  "status": "PASS_MATCHED_HEAVY16_GUARD_NO_INSTRUCTION_LATENCY_CAPACITY_REGRESSION",
+  "reviewed_at_utc": "2026-10-28T23:27:29.513283+00:00",
+  "scope": "Read-only numeric/source/settings/artifact audit. No build/server/test; existing auditor full raw receipts relied upon, no new raw replay.",
+  "comparison": {
+    "path": "/dev/shm/newstack-compat-qualification-20261028/perf/comparison.json",
+    "bytes": 2999,
+    "sha256": "6f60a8a8234d2ee61f6d4f256322e2485907b6d08b698ca2f3aaa1ec83326338"
+  },
+  "retained_control_comparison": {
+    "path": "/dev/shm/newstack-kernel-prep-r3-20261027/comparison.json",
+    "bytes": 9638,
+    "sha256": "55e6567971523ac8b832ec86f338c22c0d446d19c58c1e0521c40bb39176f114"
+  },
+  "cohorts": {
+    "rrt": {
+      "status": "PASS",
+      "audit": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrt/heavy16-audit.json",
+        "bytes": 5308,
+        "sha256": "d83ec2b2e4bf096104be6eaef36f7e40b7df24cc3818ffe488ad1889206fcafe"
+      },
+      "result": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrt/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-870bd05c-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+        "bytes": 6095778,
+        "sha256": "d9969be10b6621318938618ab2f9bef7e7477e71f9fc0ee9df59d016f6a4afb9"
+      },
+      "manifest": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrt/manifest.json",
+        "bytes": 505439,
+        "sha256": "45798255973119c45f89a93a5bf5d1fbe2bdaae42d26e7f9d89fbf1656e62cad"
+      },
+      "source_archive": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrt/reactor_cell.source-archive.json.gz",
+        "bytes": 3077337,
+        "sha256": "9425833d9dc6b172ab9ed7d90e934d1baabf45878b80d99c3e6313547ce1d1f4"
+      },
+      "canonical_manifest": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrt/reactor_cell.manifest.json",
+        "bytes": 502686,
+        "sha256": "ee1d3e013514b66993b803fb88c76fdd47655f9adbd2571182266bb0f120f659"
+      },
+      "launch": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrt/launch.json",
+        "bytes": 167955,
+        "sha256": "3b2b38a3d2c3e572c524d92379585b3e2b535ea17dccb36472004111b368dba3"
+      },
+      "process_receipt": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrt/process-receipt.json",
+        "bytes": 207,
+        "sha256": "56800d15d821f13a2aafd98094d71123ed48fbd7ae6014c52c25e449c17f9ec9"
+      },
+      "prepared_wasm": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrt/reactor_cell.wasm",
+        "bytes": 3437228,
+        "sha256": "870bd05c00d98bb29c09634be687e2d2a381c9d6ea7c7882a2f3ba9a580ab4c3"
+      },
+      "control_audit": {
+        "path": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/heavy16-audit.json",
+        "bytes": 5350,
+        "sha256": "224b53349f8e2c8d2e672e9d098cdd0126cf508820bda992f1368c4f0f572a56"
+      },
+      "control_manifest": {
+        "path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/manifest.json",
+        "bytes": 232015,
+        "sha256": "e73c368c2d076ae8ee9b80d42557096f750d0320da639a0ac55a5a4e69ca79ef"
+      },
+      "control_prepared_wasm_sha256": "f18512904eb1128a03337827c5042a2b73002561b42fa7f74808f75533107cde",
+      "SDK_source": "84bfeb47f509230d073338d75b64bf7e91497359",
+      "harness_source": "d840e6bb69e055d9daef0d9da8d7d5dd310bfd7e",
+      "source_root": "/srv/shared/code/newstack",
+      "source_records": 967,
+      "all_current_source_and_output_bytes_rehashed": true,
+      "source_closure_sha256": "fe197db6207fd345e6db41d94833e33a61919fdc977cdce20a07d22e960367af",
+      "ordinary_build_empty_aliases_and_product_registry": true,
+      "policy_inventory_records": 15,
+      "no_synthetic_identity_cast": true,
+      "configuration_exact_to_control": {
+        "mode": "sustained",
+        "workloadName": "heavy",
+        "selectedKinds": [
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Relay",
+          "Scheduled",
+          "Child"
+        ],
+        "canisters": 16,
+        "mixSize": 240,
+        "roundMillis": 600,
+        "crossSubnet": false,
+        "budget": "500000000",
+        "concurrency": 4096,
+        "batchBytes": 1900000,
+        "callbacks": 40,
+        "loads": [
+          1,
+          8,
+          32
+        ],
+        "rates": [
+          1000
+        ],
+        "arrivalRounds": 30,
+        "maxRounds": 1000,
+        "batchSizes": [
+          1024
+        ],
+        "tailMaxRounds": 100,
+        "tailRegionStats": false,
+        "pageProfiling": false,
+        "nativeMemoryTracing": true,
+        "nativeTraceWindow": null,
+        "nativeTraceScope": "complete",
+        "replicaProfiling": true,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null,
+        "dts": true,
+        "benchmarkingInstructionLimits": false
+      },
+      "runtime_harness_sources_exact_to_control": [
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/benchmark.mjs",
+          "sha256": "6d07460c37f3e442a0e2e4f35cef94dd2bccc0adcd1eb4cf9100c8285394f58d"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/support.mjs",
+          "sha256": "9aefe415835341ef5e61acd4b08557b91d7cd6c9020378edf4227139a678f6bb"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/session.mjs",
+          "sha256": "ad1d9802c033c73154c575014ce71a4becdec1e09662c4934f354b23778e3418"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/load.mjs",
+          "sha256": "67d3708380909fb9581d0c148a5c703c42034cd506c0a791dd9ff48c538b3cb2"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/report.mjs",
+          "sha256": "593f0f8819932f2b15c20212f9e863cfddfc5d38c6a8c07c28b646feb3f457f0"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/profile.mjs",
+          "sha256": "daf2ee05b05b2222d22014777fb79c95fd5892f87c02c8059e930a466c2a0d4e"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/runtime-metrics.mjs",
+          "sha256": "b08645be6485c3f79b5d1641dcd838a0de2199387521c4870e8f948316686357"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/maintenance-tail.mjs",
+          "sha256": "1439a66c70bc10dc178852d9ffc239749efbb2b690f4fc51b1c7bdd783815e8e"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/page-profile.mjs",
+          "sha256": "2d103c94312bffdc2ed587dcfabae44e5ca5c0df753d854a1a4058d8021f4456"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/native-memory-trace.mjs",
+          "sha256": "1277b31021170740316182325823249eacd81b0b0fcbedc7948791713c6290f1"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/verify-build.mjs",
+          "sha256": "3fbeee08997f450b2968709d42ebab7e87ad9d69dbe97e650aa4ab99c68f04dc"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/package.json",
+          "sha256": "7390a6e8bea7b9dadc6c86d87eb4b10e9dbb567a046a8b401a69a7fbb2a5860d"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/package-lock.json",
+          "sha256": "4d7440366b79227705db3486337af2c851edfcfd3b0306bfcac2e1654bd2c074"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/support/run-io.mjs",
+          "sha256": "15f6553ec0297273cc54c1924ddcce52f750ab5cd9a069a99c95fb04facaa32c"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/support/harness.mjs",
+          "sha256": "bdbf35f582e6b463497f5f5524510d4f739bc04ea0cc93b47120090a96460b84"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/support/rechain-client.mjs",
+          "sha256": "9da29ec99fddaa7425b846d0b5de43de5ddf7272cee19d65270c10e14ccad517"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/resources.mjs",
+          "sha256": "665095bee7302ecf6e3a77999e1a43267ec62e96985a0111cf5e4d31ead15d03"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/session.mjs",
+          "sha256": "40ddc2dd27cceada99487e572479c17f287faeeaed11d53d76943e3990b311ae"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/strict-tick.mjs",
+          "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/instruction-profile.mjs",
+          "sha256": "dca15c3aad25e71b62e9ce63b8e7cd67220230adb9762647303e0055d873c3a6"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/wire-support.mjs",
+          "sha256": "dbde9d0a44eac42709bffb525d4662225e307c2b8183514354bf485d530c1fa3"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/wire-client.mjs",
+          "sha256": "d5d80fcccb16369785fd2376841c534ced74e30e700a6d1facc8d80c1b415790"
+        },
+        {
+          "path": "/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+          "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+        }
+      ],
+      "host_dependency_contents_equal_after_path_deduplication": true,
+      "host_dependency_records_new": [
+        {
+          "package": "rrt/bench/fourcans-rsx",
+          "name": "@dfinity/pic",
+          "version": "0.16.1",
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@dfinity/pic/package.json",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        },
+        {
+          "package": "rrt/bench/fourcans-rsx",
+          "name": "@icp-sdk/core",
+          "version": "6.1.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@icp-sdk/core/package.json",
+          "sha256": "fa36afe5d7a03656a57761096faa7a13e8b6479be018f7e57527230ef7854245"
+        },
+        {
+          "package": "rrt/bench/fourcans-rsx",
+          "name": "@noble/hashes",
+          "version": "1.8.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@noble/hashes/package.json",
+          "sha256": "7c4657c5e616c22cefa2691cc30670824a639dc71d97bf83925be2d239dc60e3"
+        },
+        {
+          "package": "rrt/bench/chat-rsx",
+          "name": "@dfinity/pic",
+          "version": "0.16.1",
+          "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        },
+        {
+          "package": "rrt/bench/chat-rsx",
+          "name": "@icp-sdk/core",
+          "version": "6.1.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules/@icp-sdk/core/package.json",
+          "sha256": "fa36afe5d7a03656a57761096faa7a13e8b6479be018f7e57527230ef7854245"
+        },
+        {
+          "package": "rrt/bench/chat-rsx",
+          "name": "dcid",
+          "version": "0.1.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/package.json",
+          "sha256": "f07e303423ae6ba99f36913620470b2ef3fe649a223e22975e0b1564db87d6d5",
+          "local_source": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid",
+          "inputs": [
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/LICENSE",
+              "sha256": "fe550039462452f9ccbac2677ba39fb7406d3d758c0815d1c68a0573ae1524a6"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.d.ts",
+              "sha256": "c31ccb2d38427888e41952b301d734601998c791ea6e4b402d235e8c2ebd38f9"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.d.ts.map",
+              "sha256": "7a35b18161afaa546267df225d48e9093ce69dd003ec1c35a4c22848c8245fc0"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.js",
+              "sha256": "d371e3f47309435fc1caf35f0a670e94b3c82841ba211e36858e702d5a9c2305"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.js.map",
+              "sha256": "4f650567d5e270ccf4241c7e1d974b994487e3113c16eb843dcee87763f73933"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.d.ts",
+              "sha256": "737ffdb137071a4fdb8165373e097a8d46513c2424fd08733ebe8870ed9b31dc"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.d.ts.map",
+              "sha256": "aa8b11b185d35f54f5887eb0f1650f9005c3a287815aa9d50a77774847d53874"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.js",
+              "sha256": "3fadc9d8f1d73d30b7a315129971800c0e7eede79ace3c6d1c76e07b416c49bd"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.js.map",
+              "sha256": "ebfc51bb65d75e8ab16f653c2b7b228407d99bf470a9e3d5bbcf39633d542ca1"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/package.json",
+              "sha256": "f07e303423ae6ba99f36913620470b2ef3fe649a223e22975e0b1564db87d6d5"
+            }
+          ]
+        },
+        {
+          "package": "tests/pocketic",
+          "name": "@dfinity/pic",
+          "version": "0.16.1",
+          "path": "/srv/shared/code/newstack/tests/pocketic/node_modules/@dfinity/pic/package.json",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        },
+        {
+          "package": "tests/pocketic",
+          "name": "@icp-sdk/core",
+          "version": "6.1.0",
+          "path": "/srv/shared/code/newstack/tests/pocketic/node_modules/@icp-sdk/core/package.json",
+          "sha256": "fa36afe5d7a03656a57761096faa7a13e8b6479be018f7e57527230ef7854245"
+        }
+      ],
+      "build_flags_added": [
+        "-Zcrate-attr=feature(used_with_arg)"
+      ],
+      "nonSDK_common_source_changes": [
+        "crypto/algo/hash/Cargo.toml",
+        "crypto/algo/hash/README.md",
+        "crypto/algo/hash/src/lib.rs",
+        "rrt/Cargo.lock",
+        "rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.lock"
+      ],
+      "new_only_inputs": [
+        "cdk-rsx/ver1/compatibility/approved.json",
+        "cdk-rsx/ver1/compatibility/resolve.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/src/compatibility_inventory.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/compatibility.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/test_qualify_compat.py",
+        "cdk-rsx/ver1/tools/compatibility.py",
+        "crypto/algo/hash/provenance/ethereum-keccak.json",
+        "crypto/algo/hash/src/keccak.rs",
+        "crypto/algo/hash/vendor/blake3/Cargo.lock"
+      ],
+      "old_only_inputs": [],
+      "all_changed_common_source_inputs": [
+        "cdk-rsx/ver1/.cargo/config.toml",
+        "cdk-rsx/ver1/Cargo.lock",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/src/main.rs",
+        "cdk-rsx/ver1/tools/build-app.py",
+        "crypto/algo/hash/Cargo.toml",
+        "crypto/algo/hash/README.md",
+        "crypto/algo/hash/src/lib.rs",
+        "rrt/Cargo.lock",
+        "rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.lock"
+      ],
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "metrics_control": {
+        "instructions": 91443118419,
+        "heap_page_instructions": 47635120000,
+        "duration_ms": 29400,
+        "root_p95_ms": 12600,
+        "workflow_p95_ms": 11400,
+        "physical_calls": 2434,
+        "cycles": 364593148838,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "metrics_new": {
+        "instructions": 91443118419,
+        "heap_page_instructions": 47635120000,
+        "duration_ms": 29400,
+        "root_p95_ms": 12600,
+        "workflow_p95_ms": 11400,
+        "physical_calls": 2434,
+        "cycles": 364593148838,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "cycle_delta": 0,
+      "cycle_percent": 0.0,
+      "full_latency_objects_equal": true,
+      "complete_replicated_and_discarded_trace_buckets_equal": true,
+      "all16canisters_drained": true,
+      "normal_tail_certified_through_each": 1724,
+      "index_receipts": [
+        {
+          "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrt/memory-trace/1000load-1024batch/primary/index.json",
+          "bytes": 1569058,
+          "sha256": "c01a4fa7cc8a2852e0a25bce6146e4f7d91d94d2846e6a62d0ac87c3723c8138"
+        },
+        {
+          "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrt/memory-trace/1000load-1024batch/completed/index.json",
+          "bytes": 2631677,
+          "sha256": "feb2c485505c376da7161d80c33ffb4ab56275727cc788778f5740398b517a82"
+        }
+      ],
+      "index_shard_references_summed": 2432,
+      "root_auditor_all_raw_rows": 44272,
+      "independent_raw_shards_rehashed": 0,
+      "raw_scope": "No raw shard decompression/rehash in this quick pass; retained exact-source auditor completed full raw verification."
+    },
+    "rrts": {
+      "status": "PASS",
+      "audit": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrts/heavy16-audit.json",
+        "bytes": 5557,
+        "sha256": "f913e528a06c6b78b45fd2f0d10fe72aaae29ad9a94e868cb01f2e8684918dd3"
+      },
+      "result": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrts/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-f462e8d7-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+        "bytes": 6881658,
+        "sha256": "e04886b957bf379f6a42fe242a2eeb17b69bb89516c488e2bdda8f2d5684a42e"
+      },
+      "manifest": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrts/manifest.json",
+        "bytes": 486220,
+        "sha256": "11a89b8d68629c4fa492f4af5750b7d43d9d93f2eefc106593e814ac20e8f1ba"
+      },
+      "source_archive": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrts/reactor_cell.source-archive.json.gz",
+        "bytes": 2986663,
+        "sha256": "ede64b57c0dfe08a74edca7880bc3cb49aeb1648596afbc9094ab47f377b414c"
+      },
+      "canonical_manifest": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrts/reactor_cell.manifest.json",
+        "bytes": 483456,
+        "sha256": "410bce9fdc6703af19f835788f27c3058334bfa323a3661ae99ee923ce45fedb"
+      },
+      "launch": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrts/launch.json",
+        "bytes": 155684,
+        "sha256": "2ae48f56a1756aff0e1ac303f4bb1a3ce1fe3e4206aa4b717662abf51e80530c"
+      },
+      "process_receipt": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrts/process-receipt.json",
+        "bytes": 206,
+        "sha256": "c436a41a21d71f865fe9e6fc79ba18a79cdc127f1dd8a46443e39aacf0cab09f"
+      },
+      "prepared_wasm": {
+        "path": "/dev/shm/newstack-compat-qualification-20261028/perf/artifacts/rrts/reactor_cell.wasm",
+        "bytes": 3675642,
+        "sha256": "f462e8d7599126ba4c112dc59cf22231b7eacd8ef01a599cc6a77e9c6421d55d"
+      },
+      "control_audit": {
+        "path": "/dev/shm/newstack-kernel-prep-r3-20261027/results/rrts/heavy16-audit.json",
+        "bytes": 5599,
+        "sha256": "fa89d380096718c5b2b065a37cc7e254f317a873b910e70649845ce153f512ef"
+      },
+      "control_manifest": {
+        "path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/manifest.json",
+        "bytes": 212051,
+        "sha256": "821cc1e32e7aea64a780586d83bb078034a814b4fbf6d7a8762a42a4f93d17b9"
+      },
+      "control_prepared_wasm_sha256": "0c405c98ec25fe9aff1648e4ba1b5cd97a1cec2a710e04b2082d64d1562a44e9",
+      "SDK_source": "84bfeb47f509230d073338d75b64bf7e91497359",
+      "harness_source": "d840e6bb69e055d9daef0d9da8d7d5dd310bfd7e",
+      "source_root": "/srv/shared/code/newstack",
+      "source_records": 870,
+      "all_current_source_and_output_bytes_rehashed": true,
+      "source_closure_sha256": "b71693eb47734a5db0a93726cfc51a68699db60aa146ee7fb807ec287f8b9b43",
+      "ordinary_build_empty_aliases_and_product_registry": true,
+      "policy_inventory_records": 15,
+      "no_synthetic_identity_cast": true,
+      "configuration_exact_to_control": {
+        "mode": "sustained",
+        "workloadName": "heavy",
+        "selectedKinds": [
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Fanout",
+          "Relay",
+          "Scheduled",
+          "Child"
+        ],
+        "canisters": 16,
+        "mixSize": 240,
+        "roundMillis": 600,
+        "crossSubnet": false,
+        "budget": "500000000",
+        "concurrency": 4096,
+        "batchBytes": 1900000,
+        "callbacks": 40,
+        "loads": [
+          1,
+          8,
+          32
+        ],
+        "rates": [
+          1000
+        ],
+        "arrivalRounds": 30,
+        "maxRounds": 1000,
+        "batchSizes": [
+          1024
+        ],
+        "tailMaxRounds": 100,
+        "tailRegionStats": false,
+        "pageProfiling": false,
+        "nativeMemoryTracing": true,
+        "nativeTraceWindow": null,
+        "nativeTraceScope": "complete",
+        "replicaProfiling": true,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null,
+        "dts": true,
+        "benchmarkingInstructionLimits": false
+      },
+      "runtime_harness_sources_exact_to_control": [
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/benchmark.mjs",
+          "sha256": "6d07460c37f3e442a0e2e4f35cef94dd2bccc0adcd1eb4cf9100c8285394f58d"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/support.mjs",
+          "sha256": "9aefe415835341ef5e61acd4b08557b91d7cd6c9020378edf4227139a678f6bb"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/session.mjs",
+          "sha256": "ad1d9802c033c73154c575014ce71a4becdec1e09662c4934f354b23778e3418"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/load.mjs",
+          "sha256": "67d3708380909fb9581d0c148a5c703c42034cd506c0a791dd9ff48c538b3cb2"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/report.mjs",
+          "sha256": "593f0f8819932f2b15c20212f9e863cfddfc5d38c6a8c07c28b646feb3f457f0"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/profile.mjs",
+          "sha256": "daf2ee05b05b2222d22014777fb79c95fd5892f87c02c8059e930a466c2a0d4e"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/runtime-metrics.mjs",
+          "sha256": "b08645be6485c3f79b5d1641dcd838a0de2199387521c4870e8f948316686357"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/maintenance-tail.mjs",
+          "sha256": "1439a66c70bc10dc178852d9ffc239749efbb2b690f4fc51b1c7bdd783815e8e"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/bench/page-profile.mjs",
+          "sha256": "2d103c94312bffdc2ed587dcfabae44e5ca5c0df753d854a1a4058d8021f4456"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/native-memory-trace.mjs",
+          "sha256": "1277b31021170740316182325823249eacd81b0b0fcbedc7948791713c6290f1"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/verify-build.mjs",
+          "sha256": "3fbeee08997f450b2968709d42ebab7e87ad9d69dbe97e650aa4ab99c68f04dc"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/package.json",
+          "sha256": "7390a6e8bea7b9dadc6c86d87eb4b10e9dbb567a046a8b401a69a7fbb2a5860d"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/package-lock.json",
+          "sha256": "4d7440366b79227705db3486337af2c851edfcfd3b0306bfcac2e1654bd2c074"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/support/run-io.mjs",
+          "sha256": "15f6553ec0297273cc54c1924ddcce52f750ab5cd9a069a99c95fb04facaa32c"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/support/harness.mjs",
+          "sha256": "bdbf35f582e6b463497f5f5524510d4f739bc04ea0cc93b47120090a96460b84"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/support/rechain-client.mjs",
+          "sha256": "9da29ec99fddaa7425b846d0b5de43de5ddf7272cee19d65270c10e14ccad517"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/resources.mjs",
+          "sha256": "665095bee7302ecf6e3a77999e1a43267ec62e96985a0111cf5e4d31ead15d03"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/session.mjs",
+          "sha256": "40ddc2dd27cceada99487e572479c17f287faeeaed11d53d76943e3990b311ae"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/strict-tick.mjs",
+          "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/instruction-profile.mjs",
+          "sha256": "dca15c3aad25e71b62e9ce63b8e7cd67220230adb9762647303e0055d873c3a6"
+        },
+        {
+          "path": "/srv/shared/code/newstack/rrt/bench/wire-support.mjs",
+          "sha256": "dbde9d0a44eac42709bffb525d4662225e307c2b8183514354bf485d530c1fa3"
+        },
+        {
+          "path": "/srv/shared/code/newstack/tests/pocketic/wire-client.mjs",
+          "sha256": "d5d80fcccb16369785fd2376841c534ced74e30e700a6d1facc8d80c1b415790"
+        },
+        {
+          "path": "/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+          "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+        }
+      ],
+      "host_dependency_contents_equal_after_path_deduplication": true,
+      "host_dependency_records_new": [
+        {
+          "package": "rrt/bench/fourcans-rsx",
+          "name": "@dfinity/pic",
+          "version": "0.16.1",
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@dfinity/pic/package.json",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        },
+        {
+          "package": "rrt/bench/fourcans-rsx",
+          "name": "@icp-sdk/core",
+          "version": "6.1.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@icp-sdk/core/package.json",
+          "sha256": "fa36afe5d7a03656a57761096faa7a13e8b6479be018f7e57527230ef7854245"
+        },
+        {
+          "package": "rrt/bench/fourcans-rsx",
+          "name": "@noble/hashes",
+          "version": "1.8.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@noble/hashes/package.json",
+          "sha256": "7c4657c5e616c22cefa2691cc30670824a639dc71d97bf83925be2d239dc60e3"
+        },
+        {
+          "package": "rrt/bench/chat-rsx",
+          "name": "@dfinity/pic",
+          "version": "0.16.1",
+          "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        },
+        {
+          "package": "rrt/bench/chat-rsx",
+          "name": "@icp-sdk/core",
+          "version": "6.1.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules/@icp-sdk/core/package.json",
+          "sha256": "fa36afe5d7a03656a57761096faa7a13e8b6479be018f7e57527230ef7854245"
+        },
+        {
+          "package": "rrt/bench/chat-rsx",
+          "name": "dcid",
+          "version": "0.1.0",
+          "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/package.json",
+          "sha256": "f07e303423ae6ba99f36913620470b2ef3fe649a223e22975e0b1564db87d6d5",
+          "local_source": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid",
+          "inputs": [
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/LICENSE",
+              "sha256": "fe550039462452f9ccbac2677ba39fb7406d3d758c0815d1c68a0573ae1524a6"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.d.ts",
+              "sha256": "c31ccb2d38427888e41952b301d734601998c791ea6e4b402d235e8c2ebd38f9"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.d.ts.map",
+              "sha256": "7a35b18161afaa546267df225d48e9093ce69dd003ec1c35a4c22848c8245fc0"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.js",
+              "sha256": "d371e3f47309435fc1caf35f0a670e94b3c82841ba211e36858e702d5a9c2305"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/candid.js.map",
+              "sha256": "4f650567d5e270ccf4241c7e1d974b994487e3113c16eb843dcee87763f73933"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.d.ts",
+              "sha256": "737ffdb137071a4fdb8165373e097a8d46513c2424fd08733ebe8870ed9b31dc"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.d.ts.map",
+              "sha256": "aa8b11b185d35f54f5887eb0f1650f9005c3a287815aa9d50a77774847d53874"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.js",
+              "sha256": "3fadc9d8f1d73d30b7a315129971800c0e7eede79ace3c6d1c76e07b416c49bd"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/dist/index.js.map",
+              "sha256": "ebfc51bb65d75e8ab16f653c2b7b228407d99bf470a9e3d5bbcf39633d542ca1"
+            },
+            {
+              "path": "/srv/shared/code/newstack/rrt/bench/chat-rsx/vendor/dcid/package.json",
+              "sha256": "f07e303423ae6ba99f36913620470b2ef3fe649a223e22975e0b1564db87d6d5"
+            }
+          ]
+        },
+        {
+          "package": "tests/pocketic",
+          "name": "@dfinity/pic",
+          "version": "0.16.1",
+          "path": "/srv/shared/code/newstack/tests/pocketic/node_modules/@dfinity/pic/package.json",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        },
+        {
+          "package": "tests/pocketic",
+          "name": "@icp-sdk/core",
+          "version": "6.1.0",
+          "path": "/srv/shared/code/newstack/tests/pocketic/node_modules/@icp-sdk/core/package.json",
+          "sha256": "fa36afe5d7a03656a57761096faa7a13e8b6479be018f7e57527230ef7854245"
+        }
+      ],
+      "build_flags_added": [
+        "-Zcrate-attr=feature(used_with_arg)"
+      ],
+      "nonSDK_common_source_changes": [
+        "crypto/algo/hash/Cargo.toml",
+        "crypto/algo/hash/README.md",
+        "crypto/algo/hash/src/lib.rs",
+        "rrts/Cargo.lock",
+        "rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.lock"
+      ],
+      "new_only_inputs": [
+        "cdk-rsx/ver1/compatibility/approved.json",
+        "cdk-rsx/ver1/compatibility/resolve.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/src/compatibility_inventory.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/compatibility.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/tests/test_qualify_compat.py",
+        "cdk-rsx/ver1/tools/compatibility.py",
+        "crypto/algo/hash/provenance/ethereum-keccak.json",
+        "crypto/algo/hash/src/keccak.rs",
+        "crypto/algo/hash/vendor/blake3/Cargo.lock"
+      ],
+      "old_only_inputs": [],
+      "all_changed_common_source_inputs": [
+        "cdk-rsx/ver1/.cargo/config.toml",
+        "cdk-rsx/ver1/Cargo.lock",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/build.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/src/lib.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/src/main.rs",
+        "cdk-rsx/ver1/tools/build-app.py",
+        "crypto/algo/hash/Cargo.toml",
+        "crypto/algo/hash/README.md",
+        "crypto/algo/hash/src/lib.rs",
+        "rrts/Cargo.lock",
+        "rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.lock"
+      ],
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "metrics_control": {
+        "instructions": 368554918082,
+        "heap_page_instructions": 53246880000,
+        "duration_ms": 36600,
+        "root_p95_ms": 26400,
+        "workflow_p95_ms": 25200,
+        "physical_calls": 2160,
+        "cycles": 914959909099,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 245039104
+      },
+      "metrics_new": {
+        "instructions": 368554918082,
+        "heap_page_instructions": 53246880000,
+        "duration_ms": 36600,
+        "root_p95_ms": 26400,
+        "workflow_p95_ms": 25200,
+        "physical_calls": 2160,
+        "cycles": 914959914759,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 245039104
+      },
+      "cycle_delta": 5660,
+      "cycle_percent": 6.18606339328424e-07,
+      "full_latency_objects_equal": true,
+      "complete_replicated_and_discarded_trace_buckets_equal": true,
+      "all16canisters_drained": true,
+      "normal_tail_certified_through_each": 1724,
+      "index_receipts": [
+        {
+          "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrts/memory-trace/1000load-1024batch/primary/index.json",
+          "bytes": 1900850,
+          "sha256": "88abaaa20416b1ea87b1f3f83c3edb3de648a6bb9a425a7d2ff900c1c1ee1078"
+        },
+        {
+          "path": "/dev/shm/newstack-compat-qualification-20261028/perf/results/rrts/memory-trace/1000load-1024batch/completed/index.json",
+          "bytes": 2948999,
+          "sha256": "7815a64bd5bfb313776e45983553e9b49506282bb90740c6a0a17bc833df1a73"
+        }
+      ],
+      "index_shard_references_summed": 2832,
+      "root_auditor_all_raw_rows": 43680,
+      "independent_raw_shards_rehashed": 0,
+      "raw_scope": "No raw shard decompression/rehash in this quick pass; retained exact-source auditor completed full raw verification."
+    }
+  },
+  "unique_paths_rehashed": 1397,
+  "server": {
+    "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "qualification_limits": [
+    "Candidate built from current primary source paths; controls retained worktree paths. Path change and current captured closure are part of candidate qualification, not a binary/source identity claim.",
+    "Runtime harness/settings/host-dependency content and selected heavy graphs match; current crypto Keccak additions and lock updates are explicitly recorded source differences.",
+    "Only new Wasm flag is used_with_arg. Actual compiler/toolchain/profile/geometry otherwise match.",
+    "No synthetic cast or synthetic product approvals: performance SDK84bf, registry empty and effective policy identities raw.",
+    "RRts cycles increase5660; no cause assigned.",
+    "Fresh benchmark installs; no pre-inventory SDK KEEP or migration claim.",
+    "No mainnet throughput/RSS or general semantic-equivalence claim."
+  ],
+  "selected_block_hash_contract": "blake3-parent-payload-v2",
+  "crypto_change_review": "Current crypto hash crate adds sha3 dependency plus Keccak module/reexports; existing pub use blake3 and both selected Rechain block sources/graph hashes unchanged. No SDK-only causal/source-identity claim."
+}

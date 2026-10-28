@@ -1,0 +1,271 @@
+{
+  "scope": "One matched Heavy16 pair, complete finished replicated executions including ordinary maintenance; excludes discarded queries, aborted DTS attempts and scheduler-only charges. Page metric is heap fees only. Capacity is not live payload/RSS.",
+  "rrt_reuse": {
+    "scope": "Reuse an already measured unchanged executable by exact prepared Wasm and Wire bytes; no new performance run and no relabelled source cohort.",
+    "measured_audit": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/heavy16-audit.json",
+    "measured_audit_sha256": "224b53349f8e2c8d2e672e9d098cdd0126cf508820bda992f1368c4f0f572a56",
+    "measured_manifest": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/manifest.json",
+    "final_manifest": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/manifest.json",
+    "wasm_sha256": "f18512904eb1128a03337827c5042a2b73002561b42fa7f74808f75533107cde",
+    "server": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+      "bytes": 320847376,
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+    },
+    "features": []
+  },
+  "engines": {
+    "rrt": {
+      "control_audit": {
+        "path": "/dev/shm/newstack-sdk-composition-20261027/results/rrt/heavy16-audit.json",
+        "sha256": "e1cecaa4b47648e538694d723f17d3847324c63aa3104d48cf5243a5ce29f705"
+      },
+      "measured_audit": {
+        "path": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/heavy16-audit.json",
+        "sha256": "224b53349f8e2c8d2e672e9d098cdd0126cf508820bda992f1368c4f0f572a56"
+      },
+      "final_manifest": {
+        "path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/manifest.json",
+        "sha256": "e73c368c2d076ae8ee9b80d42557096f750d0320da639a0ac55a5a4e69ca79ef"
+      },
+      "control": {
+        "instructions": 91443115478,
+        "heap_page_instructions": 47635120000,
+        "accessed_heap_64k": 318842,
+        "dirty_heap_64k": 276597,
+        "duration_ms": 29400,
+        "root_p95_ms": 12600,
+        "workflow_p95_ms": 11400,
+        "physical_calls": 2434,
+        "cycles": 364593142956,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "candidate": {
+        "instructions": 91443118419,
+        "heap_page_instructions": 47635120000,
+        "accessed_heap_64k": 318842,
+        "dirty_heap_64k": 276597,
+        "duration_ms": 29400,
+        "root_p95_ms": 12600,
+        "workflow_p95_ms": 11400,
+        "physical_calls": 2434,
+        "cycles": 364593148838,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "change_percent": {
+        "instructions": 3.2162071228469813e-06,
+        "heap_page_instructions": 0.0,
+        "accessed_heap_64k": 0.0,
+        "dirty_heap_64k": 0.0,
+        "duration_ms": 0.0,
+        "root_p95_ms": 0.0,
+        "workflow_p95_ms": 0.0,
+        "physical_calls": 0.0,
+        "cycles": 1.613305156134004e-06,
+        "wasm_memory_size": 0.0,
+        "stable_memory_size": null
+      },
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "measured_source_commit": "f90b228eba1a33effbd6b37a6f408f963c849d5f",
+      "final_artifact_wasm_sha256": "f18512904eb1128a03337827c5042a2b73002561b42fa7f74808f75533107cde",
+      "latency_summaries": {
+        "root_latency_millis": {
+          "control": {
+            "scope": "request receipt to completion; excludes IC ingress queue",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 4800,
+            "p95": 12600,
+            "maximum": 19200
+          },
+          "candidate": {
+            "scope": "request receipt to completion; excludes IC ingress queue",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 4800,
+            "p95": 12600,
+            "maximum": 19200
+          }
+        },
+        "workflow_latency_millis": {
+          "control": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 4800,
+            "p95": 11400,
+            "maximum": 18600
+          },
+          "candidate": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 4800,
+            "p95": 11400,
+            "maximum": 18600
+          }
+        },
+        "queue_delay_millis": {
+          "control": {
+            "scope": "durable request receipt to workflow start",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 600,
+            "p95": 600,
+            "maximum": 1200
+          },
+          "candidate": {
+            "scope": "durable request receipt to workflow start",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 600,
+            "p95": 600,
+            "maximum": 1200
+          }
+        }
+      }
+    },
+    "rrts": {
+      "control_audit": {
+        "path": "/dev/shm/newstack-sdk-composition-20261027/results/rrts/heavy16-audit.json",
+        "sha256": "5d385c7cdec83208d42cbf15ba98baf9e63e928fe6df80367367d860c3e68b22"
+      },
+      "measured_audit": {
+        "path": "/dev/shm/newstack-kernel-prep-r3-20261027/results/rrts/heavy16-audit.json",
+        "sha256": "fa89d380096718c5b2b065a37cc7e254f317a873b910e70649845ce153f512ef"
+      },
+      "final_manifest": {
+        "path": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrts/manifest.json",
+        "sha256": "821cc1e32e7aea64a780586d83bb078034a814b4fbf6d7a8762a42a4f93d17b9"
+      },
+      "control": {
+        "instructions": 369549382483,
+        "heap_page_instructions": 51906080000,
+        "accessed_heap_64k": 346216,
+        "dirty_heap_64k": 302610,
+        "duration_ms": 39000,
+        "root_p95_ms": 28200,
+        "workflow_p95_ms": 27000,
+        "physical_calls": 2009,
+        "cycles": 915498714840,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 273940480
+      },
+      "candidate": {
+        "instructions": 368554918082,
+        "heap_page_instructions": 53246880000,
+        "accessed_heap_64k": 355798,
+        "dirty_heap_64k": 309788,
+        "duration_ms": 36600,
+        "root_p95_ms": 26400,
+        "workflow_p95_ms": 25200,
+        "physical_calls": 2160,
+        "cycles": 914959909099,
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 245039104
+      },
+      "change_percent": {
+        "instructions": -0.26910189764577375,
+        "heap_page_instructions": 2.5831270633420944,
+        "accessed_heap_64k": 2.7676363888439637,
+        "dirty_heap_64k": 2.3720300056177868,
+        "duration_ms": -6.153846153846154,
+        "root_p95_ms": -6.382978723404253,
+        "workflow_p95_ms": -6.666666666666665,
+        "physical_calls": 7.516177202588348,
+        "cycles": -0.05885379545226277,
+        "wasm_memory_size": 0.0,
+        "stable_memory_size": -10.550239234449766
+      },
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "measured_source_commit": "f90b228eba1a33effbd6b37a6f408f963c849d5f",
+      "final_artifact_wasm_sha256": "0c405c98ec25fe9aff1648e4ba1b5cd97a1cec2a710e04b2082d64d1562a44e9",
+      "latency_summaries": {
+        "root_latency_millis": {
+          "control": {
+            "scope": "request receipt to completion; excludes IC ingress queue",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 21000,
+            "p95": 28200,
+            "maximum": 33000
+          },
+          "candidate": {
+            "scope": "request receipt to completion; excludes IC ingress queue",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 18600,
+            "p95": 26400,
+            "maximum": 28800
+          }
+        },
+        "workflow_latency_millis": {
+          "control": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 19800,
+            "p95": 27000,
+            "maximum": 31200
+          },
+          "candidate": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 18000,
+            "p95": 25200,
+            "maximum": 28200
+          }
+        },
+        "queue_delay_millis": {
+          "control": {
+            "scope": "durable request receipt to workflow start",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 600,
+            "p95": 1800,
+            "maximum": 3000
+          },
+          "candidate": {
+            "scope": "durable request receipt to workflow start",
+            "samples": 18000,
+            "total": 18000,
+            "p50": 600,
+            "p95": 1200,
+            "maximum": 2400
+          }
+        }
+      }
+    }
+  }
+}

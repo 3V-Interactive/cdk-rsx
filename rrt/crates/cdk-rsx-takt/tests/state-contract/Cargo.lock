@@ -15,7 +15,6 @@ dependencies = [
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-collections",
  "cdk-rsx-executor",
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
@@ -36,10 +35,20 @@ dependencies = [
 name = "cdk-rsx-collections"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-collections-derive",
  "cdk-rsx-engine-hylix",
  "cdk-rsx-engine-nyxus",
+ "cdk-rsx-source-policy",
  "serde",
- "sha2",
+]
+
+[[package]]
+name = "cdk-rsx-collections-derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -59,8 +68,8 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-engine-hylix-derive",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "ic_principal",
- "sha2",
 ]
 
 [[package]]
@@ -78,8 +87,8 @@ version = "0.1.0"
 dependencies = [
  "cdk-rsx-engine-nyxus-derive",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "ic_principal",
- "sha2",
 ]
 
 [[package]]
@@ -126,7 +135,12 @@ name = "cdk-rsx-memory-abi"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx-const-sha256",
+ "cdk-rsx-engine-hylix",
+ "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi-derive",
+ "cdk-rsx-platform",
+ "serde",
+ "serde_json",
  "sha2",
 ]
 
@@ -166,6 +180,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-source-policy"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde",
+ "serde_json",
+ "sha2",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "cdk-rsx-store"
 version = "0.1.0"
 dependencies = [
@@ -174,8 +200,8 @@ dependencies = [
  "cdk-rsx-executor",
  "cdk-rsx-memory-abi",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-store-derive",
- "sha2",
 ]
 
 [[package]]

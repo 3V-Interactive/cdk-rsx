@@ -15,7 +15,6 @@ dependencies = [
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-collections",
  "cdk-rsx-executor",
  "cdk-rsx-macros",
  "cdk-rsx-page-profile",
@@ -30,54 +29,6 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "cdk-rsx-collections"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx-engine-hylix",
- "cdk-rsx-engine-nyxus",
- "serde",
- "sha2",
-]
-
-[[package]]
-name = "cdk-rsx-engine-hylix"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx-engine-hylix-derive",
- "cdk-rsx-platform",
- "ic_principal",
- "sha2",
-]
-
-[[package]]
-name = "cdk-rsx-engine-hylix-derive"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "cdk-rsx-engine-nyxus"
-version = "0.1.0"
-dependencies = [
- "cdk-rsx-engine-nyxus-derive",
- "cdk-rsx-platform",
- "ic_principal",
- "sha2",
-]
-
-[[package]]
-name = "cdk-rsx-engine-nyxus-derive"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]

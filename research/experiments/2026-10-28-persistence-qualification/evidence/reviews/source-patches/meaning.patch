@@ -1,0 +1,10 @@
+--- a/tests/canisters/engine-composition-probe/src/payloads/memory/v1.rs
++++ b/tests/canisters/engine-composition-probe/src/payloads/memory/v1.rs
+@@ -14,6 +14,6 @@
+ #[cdk_rsx_store::memory(owner = crate::payloads, dependencies = [
+     FixedVec::<u64>::CONTRACT,
+     SlotArena::<u64>::CONTRACT,
+-    if cfg!(feature = "reject-contract") { [0xe1; 32] } else { [0xe0; 32] },
++    if cfg!(feature = "reject-contract") { [0xe1; 32] } else { [0xe2; 32] },
+ ])]
+ pub struct Memory;
