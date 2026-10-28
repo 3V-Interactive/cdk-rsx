@@ -1,0 +1,254 @@
+{
+  "rrt": {
+    "evidence": [
+      {
+        "audit": "/dev/shm/newstack-sdk-composition-20261027/results/rrt/heavy16-audit.json",
+        "sha256": "e1cecaa4b47648e538694d723f17d3847324c63aa3104d48cf5243a5ce29f705",
+        "wasm_sha256": "e70307d724167c8a96d246ab6e770276be342e782e3080c6e8654763cc4b33b8",
+        "source_commit": "4c91209e5d87503079b728e98dfcabe0a194378e"
+      },
+      {
+        "audit": "/dev/shm/newstack-kernel-prep-20261027/results/rrt/heavy16-audit.json",
+        "sha256": "5c138cf57921c0d6535de253c7a9b49c2b745291c8676615e103ccf6465dab19",
+        "wasm_sha256": "eb90e0905fd333bb0fae34dba89c4efa016d4391d4ace5c4e3c786e2cff5ef19",
+        "source_commit": "f90b228eba1a33effbd6b37a6f408f963c849d5f"
+      }
+    ],
+    "exact_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": 202800,
+      "processedEndpointMessages": 180000,
+      "dispatches": 27600,
+      "wireItems": 360000,
+      "reofferedFrames": 0,
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    },
+    "control": {
+      "instructions": 91443115478,
+      "page_instructions": 47635120000,
+      "remaining_instructions": 43807995478,
+      "accessed_heap_64k": 318842,
+      "dirty_heap_64k": 276597,
+      "duration_ms": 29400,
+      "root_p95_ms": 12600,
+      "workflow_p95_ms": 11400,
+      "physical_calls": 2434,
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    },
+    "candidate": {
+      "instructions": 91477362068,
+      "page_instructions": 47668240000,
+      "remaining_instructions": 43809122068,
+      "accessed_heap_64k": 319043,
+      "dirty_heap_64k": 276810,
+      "duration_ms": 29400,
+      "root_p95_ms": 12600,
+      "workflow_p95_ms": 11400,
+      "physical_calls": 2434,
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    },
+    "change_percent": {
+      "instructions": 0.03745125023462137,
+      "page_instructions": 0.06952853272963466,
+      "remaining_instructions": 0.002571653844718469,
+      "accessed_heap_64k": 0.0630406282735585,
+      "dirty_heap_64k": 0.07700734281281818,
+      "duration_ms": 0.0,
+      "root_p95_ms": 0.0,
+      "workflow_p95_ms": 0.0,
+      "physical_calls": 0.0,
+      "wasm_memory_size": 0.0,
+      "stable_memory_size": null
+    },
+    "latency_summaries": {
+      "root_latency_millis": {
+        "control": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 4800,
+          "p95": 12600,
+          "maximum": 19200
+        },
+        "candidate": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 4800,
+          "p95": 12600,
+          "maximum": 19200
+        }
+      },
+      "workflow_latency_millis": {
+        "control": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 11400,
+          "maximum": 18600
+        },
+        "candidate": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 11400,
+          "maximum": 18600
+        }
+      },
+      "queue_delay_millis": {
+        "control": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 600,
+          "maximum": 1200
+        },
+        "candidate": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 600,
+          "maximum": 1200
+        }
+      }
+    }
+  },
+  "rrts": {
+    "evidence": [
+      {
+        "audit": "/dev/shm/newstack-sdk-composition-20261027/results/rrts/heavy16-audit.json",
+        "sha256": "5d385c7cdec83208d42cbf15ba98baf9e63e928fe6df80367367d860c3e68b22",
+        "wasm_sha256": "ea7689766e09eaee559edcf46504d59bb3bb09b756c3dc8b9732c6c67f32e082",
+        "source_commit": "4c91209e5d87503079b728e98dfcabe0a194378e"
+      },
+      {
+        "audit": "/dev/shm/newstack-kernel-prep-20261027/results/rrts/heavy16-audit.json",
+        "sha256": "a5aa23edc10aa16d657207c71e99405f2ada0c7ec3b661620ba64ab97785fd64",
+        "wasm_sha256": "d0c4ef7c9e9bc1acd7f932f2d197d816b900c9ad00410f5d07141db4ef9f7da0",
+        "source_commit": "f90b228eba1a33effbd6b37a6f408f963c849d5f"
+      }
+    ],
+    "exact_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": 202800,
+      "processedEndpointMessages": 180000,
+      "dispatches": 27600,
+      "wireItems": 360000,
+      "reofferedFrames": 0,
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    },
+    "control": {
+      "instructions": 369549382483,
+      "page_instructions": 51906080000,
+      "remaining_instructions": 317643302483,
+      "accessed_heap_64k": 346216,
+      "dirty_heap_64k": 302610,
+      "duration_ms": 39000,
+      "root_p95_ms": 28200,
+      "workflow_p95_ms": 27000,
+      "physical_calls": 2009,
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 273940480
+    },
+    "candidate": {
+      "instructions": 500999899017,
+      "page_instructions": 61576960000,
+      "remaining_instructions": 439422939017,
+      "accessed_heap_64k": 420298,
+      "dirty_heap_64k": 349414,
+      "duration_ms": 53400,
+      "root_p95_ms": 45600,
+      "workflow_p95_ms": 44400,
+      "physical_calls": 2684,
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 252248064
+    },
+    "change_percent": {
+      "instructions": 35.57048740029947,
+      "page_instructions": 18.631497504723924,
+      "remaining_instructions": 38.3384870960777,
+      "accessed_heap_64k": 21.397624604293263,
+      "dirty_heap_64k": 15.466772413337292,
+      "duration_ms": 36.92307692307693,
+      "root_p95_ms": 61.70212765957446,
+      "workflow_p95_ms": 64.44444444444444,
+      "physical_calls": 33.59880537580886,
+      "wasm_memory_size": 0.0,
+      "stable_memory_size": -7.918660287081336
+    },
+    "latency_summaries": {
+      "root_latency_millis": {
+        "control": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 21000,
+          "p95": 28200,
+          "maximum": 33000
+        },
+        "candidate": {
+          "scope": "request receipt to completion; excludes IC ingress queue",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 38400,
+          "p95": 45600,
+          "maximum": 48000
+        }
+      },
+      "workflow_latency_millis": {
+        "control": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 19800,
+          "p95": 27000,
+          "maximum": 31200
+        },
+        "candidate": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 36600,
+          "p95": 44400,
+          "maximum": 46200
+        }
+      },
+      "queue_delay_millis": {
+        "control": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 1800,
+          "maximum": 3000
+        },
+        "candidate": {
+          "scope": "durable request receipt to workflow start",
+          "samples": 18000,
+          "total": 18000,
+          "p50": 600,
+          "p95": 1800,
+          "maximum": 3000
+        }
+      }
+    }
+  }
+}

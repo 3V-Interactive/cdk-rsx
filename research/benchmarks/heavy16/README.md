@@ -3,9 +3,12 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
-The [SDK composition qualification](bench-2026-10-27-sdk-composition.md) records
-the latest matched RRT/RRts result: a small Nyxus page-fee reduction and unchanged
-Hylix instructions, with actual lifecycle checks. The
+The [kernel preparation qualification](bench-2026-10-28-kernel-preparation.md)
+records the selected Store and allocator changes, populated lifecycle checks,
+and Hylix's instruction, latency and capacity gains alongside higher heap fees
+and call counts. The
+[SDK composition qualification](bench-2026-10-27-sdk-composition.md) retains its
+unchanged controls. The
 [previous crate cleanup](bench-2026-10-27-sdk-cleanup.md) retains its controls. The
 [Takt authoring qualification](bench-2026-10-27-takt-ux.md) preserves its
 separate controls and compiler-UX checks. The

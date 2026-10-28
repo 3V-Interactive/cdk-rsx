@@ -1,6 +1,6 @@
 # Exact Minima graph fixture
 
-The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/6b78ed3680314abff2bc7556d9c84885b22376a8/docs/graphs.md) owns application usage and storage
+The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/b0fb29b2b99a7ea7b86408a11d6d219c7a5d45da/docs/graphs.md) owns application usage and storage
 contracts. This fixture documents its workload and qualification commands.
 
 This standalone wasm64 canister compares the frozen CSR/CSC reference and three

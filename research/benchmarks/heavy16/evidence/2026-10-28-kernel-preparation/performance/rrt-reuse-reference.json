@@ -1,0 +1,14 @@
+{
+  "scope": "Reuse an already measured unchanged executable by exact prepared Wasm and Wire bytes; no new performance run and no relabelled source cohort.",
+  "measured_audit": "/dev/shm/newstack-kernel-prep-r2-20261027/results/rrt/heavy16-audit.json",
+  "measured_audit_sha256": "224b53349f8e2c8d2e672e9d098cdd0126cf508820bda992f1368c4f0f572a56",
+  "measured_manifest": "/dev/shm/newstack-kernel-prep-r2-20261027/artifacts/rrt/manifest.json",
+  "final_manifest": "/dev/shm/newstack-kernel-prep-r3-20261027/artifacts/rrt/manifest.json",
+  "wasm_sha256": "f18512904eb1128a03337827c5042a2b73002561b42fa7f74808f75533107cde",
+  "server": {
+    "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "features": []
+}

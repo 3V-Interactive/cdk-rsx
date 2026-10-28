@@ -4,7 +4,7 @@ Designs, simulations, profiles and implementation attempts are retained here,
 including rejected, incomplete and superseded work. Titles are historical;
 words such as ‘current’ or ‘selected’ apply to the recorded revision.
 
-Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/6b78ed3680314abff2bc7556d9c84885b22376a8/docs/README.md) and the
+Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/b0fb29b2b99a7ea7b86408a11d6d219c7a5d45da/docs/README.md) and the
 [orchestration guide](../../docs/rrt.md) for today's implementation. The
 [benchmark catalog](../benchmarks/README.md) selects recorded results.
 Frozen inputs and receipts keep their original paths and hashes. A local
@@ -36,6 +36,7 @@ directory with a README stating method, source identity, result and limits.
 | [2026-10-27-sdk-composition](2026-10-27-sdk-composition/README.md) | SDK composition cleanup |
 | [2026-10-27-rrt-port-audit](2026-10-27-rrt-port-audit/README.md) | RRT port completeness and logic audit |
 | [2026-10-27-rrt-parity](2026-10-27-rrt-parity/README.md) | RRT capability and recovery work |
+| [2026-10-27-kernel-preparation](2026-10-27-kernel-preparation/README.md) | Kernel preparation and lifecycle qualification |
 | [2026-10-27-kernel-freeze-audit](2026-10-27-kernel-freeze-audit/README.md) | Allocator and Store freeze-readiness audit |
 | [2026-10-26-takt-reactor-blake3](2026-10-26-takt-reactor-blake3/README.md) | Takt, Reactor and independent host hash transition — 26 October 2026 |
 | [2026-10-26-rechain-hash-transition](2026-10-26-rechain-hash-transition/README.md) | Rechain BLAKE3 transition: private native correctness evidence |

@@ -3,8 +3,10 @@
 Started 27 October 2026; updated 28 October 2026 UTC. This records work from the
 [allocator and Store audit](../2026-10-27-kernel-freeze-audit/README.md) and
 qualification through native tests and populated canisters, separated by source.
-The first two Hylix performance candidates were rejected. Final D Hylix Heavy16
-qualification and its new actual-canister gates remain **PENDING**.
+The first two Hylix performance candidates were rejected. Final D passes the
+matched performance and all 33 actual-canister checks. The
+[benchmark report](../../benchmarks/heavy16/bench-2026-10-28-kernel-preparation.md)
+owns the final measurements and tradeoffs.
 
 ## Source boundary
 
@@ -98,12 +100,12 @@ reaches the normal free boundary. Query exit and writable unwind discard header
 and descriptor entries. Committed frames may retain current validated entries;
 reopening starts empty. Discard remains cache cleanup, not a rollback journal.
 
-The independent source review in
-`playground/kernel-prep-20261027/reviews/optimized-source.md` found no source
+The [independent source review](../../benchmarks/heavy16/evidence/2026-10-28-kernel-preparation/reviews/optimized-source.md) found no source
 correctness blocker in coded D (`545a561d`, integrated as `712f14a`). Its proof
 and focused tests cover exact invalidation, stale-header imitation after
 coalescing, resize bounds, collisions, callback loans and discard. This is source
-review and native evidence, not final performance or actual-target selection.
+review and native evidence; final actual-target and performance receipts are
+separate in the benchmark report.
 
 ## Qualification cohorts
 
@@ -116,9 +118,9 @@ review and native evidence, not final performance or actual-target selection.
 | D focused Hylix profile cohort | 86 passed |
 | Initial actual gates, SDK `d922af8`/`08da23d` | PASS, 33 checks: composition 8, Hylix 10, Shop 5, RRT/RRts Fourcans 5 each |
 | C actual gates, SDK `db1e505` | PASS, 23 checks: composition 8, Hylix 10, Shop 5 |
-| D new actual gates | **PENDING**, intended 33-check cohort; earlier passes do not qualify D |
+| D actual gates, SDK `b0fb29b` | PASS, 33 checks from final artifacts; earlier passes remain separate |
 
-The completed earlier composed gates cover shared authority/mappings, populated
+The final composed gates cover shared authority/mappings, populated
 KEEP, exact stable image/query purity, reuse, stale slot rejection, update
 rollback and late restore rollback. Hylix also covers nested ownership, codec/contract rejection and
 owner-local conversion. The Shop gate checks committed module retirement,
@@ -131,7 +133,7 @@ The sparse native tests near 500 GiB exercise full-width address arithmetic,
 reuse and reopen against a sparse provider model. Actual IC tests use bounded
 populated workloads; they do not allocate or qualify 500 GiB on the IC.
 
-## Performance attempts and current pending run
+## Performance attempts and selection
 
 The matched comparisons retain identical completed logical work and the same
 frozen server. The recorded RRts outcomes were:
@@ -140,7 +142,7 @@ frozen server. The recorded RRts outcomes were:
 | --- | --- | --- |
 | Initial `d922af8` | 500,999,899,017 versus 369,549,382,483; **+35.57%** | Rejected |
 | B `cefe6a3` | 450,752,946,365 versus 369,549,382,483; **+21.97%** | Rejected |
-| D `b0fb29b` | Capture running; audit pending | **PENDING** |
+| D `b0fb29b` | 368,554,918,082 versus 369,549,382,483; **−0.2691%** | Selected |
 
 The first comparisons are in
 `/dev/shm/newstack-kernel-prep-20261027/comparison.json`; B is in
@@ -155,11 +157,12 @@ SHA-256 `f18512904eb1128a03337827c5042a2b73002561b42fa7f74808f75533107cde`.
 That byte equality permits reuse of B's measurement for this exact RRT artifact;
 it is not Hylix evidence.
 
-The new D RRts capture is running under
-`/dev/shm/newstack-kernel-prep-r3-20261027/results`. Final Hylix instruction,
-latency, completed-work and memory audits, the new 33-check D lifecycle cohort, and the
-benchmark report remain **PENDING**. No D Hylix win or release qualification is
-claimed here.
+Final D RRts finishes in 36.6 s versus 39.0 s, with lower stable capacity and
+unchanged heap capacity. It has higher heap page fees and more physical calls;
+the complete instruction total still decreases and cycles are nearly flat. The
+[final review](../../benchmarks/heavy16/evidence/2026-10-28-kernel-preparation/reviews/final-evidence.md)
+reconciles the work, source guards and exact ledgers. One matched simulation
+does not establish general or mainnet performance.
 
 ## Failed attempts retained
 
@@ -180,8 +183,7 @@ and C composed/Hylix/Shop `result.json` receipts remain separately under
 `tests/tmp/kernel-prep-20261027/` and `tests/tmp/kernel-prep-r2-20261027/`.
 Earlier audit evidence and its failure probes remain unchanged.
 
-Final D Hylix qualification and its benchmark report remain pending. Production
-freeze, general allocator/Store-directory/native-image migration and
-cross-compiler conversion are not implemented. This replaces development
+No production freeze is declared. General allocator/Store-directory/native-image
+migration and cross-compiler conversion are not implemented. This replaces development
 formats without legacy readers; same-candidate KEEP does not establish an
 upgrade path from an older SDK kernel.
