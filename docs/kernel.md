@@ -302,8 +302,13 @@ IC protocols retain their required encoding. Positional contracts must match
 between producer and consumer. See [Wire](wire.md).
 
 The qualified compiler and standard-library representation recipes are part of
-native admission. Cross-compiler image migration is not implemented. A matching
-layout measurement alone does not authorize opening another compiler's image.
+native admission. Build-time [persistence qualification](compatibility.md) may
+map an exact reviewed implementation fingerprint to an existing interpretation
+identity; unknown fingerprints remain distinct. Physical facts and owner
+declarations are never replaced by such mappings. This preserves one runtime
+contract comparison, without a runtime compatibility registry. Matching layout
+alone does not establish unchanged interpretation, and cross-format image
+migration remains unimplemented.
 
 ## Root conversion and installation
 
@@ -318,7 +323,8 @@ Changing the executable does not convert saved bytes, and a predecessor is not
 automatically accepted under changed kernel or interpretation policies.
 Allocator and Store-directory conversion are separate, unimplemented mechanisms.
 The [freeze boundary](upgrades.md#kernel-and-allocator-freeze-boundary) describes
-the complete implementation/toolchain closure an eventual release must pin.
+the complete persisted invariant and qualified implementation/toolchain closure
+an eventual release must preserve.
 
 Canonical Wasm preparation installs the startup guard. During KEEP:
 

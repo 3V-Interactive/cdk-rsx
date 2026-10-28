@@ -74,6 +74,13 @@ bounds, live generations, ownership and changing borrow relationships.
 Remove redundant runtime checks by proving the invariant. Never rescan unrelated
 resources or rebuild metadata on normal calls.
 
+For persistence-compatible SDK/compiler changes use the
+[build-time qualification tool](docs/compatibility.md). Do not hand-edit a root
+digest waiver or alias application declarations/physical facts. A shared
+identity asserts unchanged read/write invariants for every supported writer;
+passing tests alone is not proof of semantic equivalence. Preserve exact tested
+artifacts, reviewed scopes and qualification provenance.
+
 Hylix buffering must earn its computation, copy and page costs. Stable bytes are
 authoritative: only clean cache bytes survive committed frames. Owner retirement
 and module publication precede final flush; wrappers forward frame hooks. Queries

@@ -10,6 +10,7 @@ historical source snapshots for an example.
 | Choose persistent heap or stable memory | [Engines](engines.md) |
 | Use experimental fixed-width stable collections | [Minima](minima.md) |
 | Change a memory version safely | [Upgrades](upgrades.md) |
+| Qualify an implementation or compiler change | [Persistence compatibility](compatibility.md) |
 | Choose or implement a collection | [Collections](collections.md) |
 | Store or query exact relationships | [Graphs](graphs.md), [collection choices and costs](collections.md#graphs) |
 | Define public and peer messages | [Wire](wire.md) |

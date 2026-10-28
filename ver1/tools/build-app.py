@@ -25,6 +25,10 @@ import time
 import tomllib
 
 SDK = Path(__file__).resolve().parents[1]
+if str(SDK / "tools") not in sys.path:
+    sys.path.insert(0, str(SDK / "tools"))
+from compatibility import (build_context, canonical_bytes, load_document, load_registry,
+                           merge_aliases, tooling_fingerprint, validate_inventory)
 WASM_TARGET = "wasm64-unknown-unknown"
 WASM_TARGETS = (WASM_TARGET, "wasm32-unknown-unknown")
 
@@ -51,6 +55,40 @@ def locked(paths):
             fcntl.flock(handle, fcntl.LOCK_EX)
             descriptors.append(handle.fileno())
         yield tuple(descriptors)
+
+
+def materialize_compatibility_aliases(target_directory, payload):
+    """Keep the tracked alias-file path stable for identical semantic bytes.
+
+    Cache entries are immutable build outputs, not source/approval evidence.
+    Publish a complete private file by exclusive link; never replace a hit.
+    """
+    target_directory = Path(target_directory).resolve()
+    digest = hashlib.sha256(payload).hexdigest()
+    directory = target_directory / ".cdk-rsx-compat-aliases"
+    destination = directory / f"{digest}.json"
+
+    def verify():
+        if (destination.is_symlink() or not destination.is_file()
+                or destination.read_bytes() != payload):
+            raise ValueError(f"compatibility alias cache differs from its digest: {destination}")
+
+    with locked([lock_path(target_directory, "compatibility-aliases", digest)]):
+        if directory.is_symlink():
+            raise ValueError(f"compatibility alias cache cannot be a symlink: {directory}")
+        directory.mkdir(parents=True, exist_ok=True)
+        if destination.exists() or destination.is_symlink():
+            verify()
+            return destination
+        with tempfile.TemporaryDirectory(prefix=".publish-", dir=directory) as temporary:
+            staged = Path(temporary) / "aliases.json"
+            staged.write_bytes(payload)
+            try:
+                os.link(staged, destination)
+            except FileExistsError:
+                pass  # An immutable concurrent publication must still match.
+            verify()
+    return destination
 
 
 def execute(argv, *, cwd, env, capture=False, pass_fds=()):
@@ -327,6 +365,10 @@ def build(args):
     manifest = Path(args.manifest_path).resolve(strict=True)
     output = Path(args.out_dir).resolve()
     env = os.environ.copy()
+    # Canonical provenance is reconstructed below, never inherited from an
+    # earlier candidate build or applied to native descriptor/tool aliasing.
+    for key in ("CDK_RSX_COMPAT_CONTEXT", "CDK_RSX_COMPAT_ALIASES", "CDK_RSX_COMPAT_TOOLING"):
+        env.pop(key, None)
     for name, default in (
         ("CARGO_HOME", SDK / ".cargo-home"),
         ("CARGO_TARGET_DIR", SDK / "target"),
@@ -412,9 +454,32 @@ def build(args):
                 cwd=SDK, env=native_env, capture=True, pass_fds=destination_fds,
             ))
             documents = [metadata, tool_metadata]
+            registry_path = SDK / "compatibility/approved.json"
+            candidate_path = getattr(args, "compatibility_candidate", None)
+            if candidate_path is not None:
+                candidate_path = Path(candidate_path).resolve(strict=True)
+
+            def alias_inputs():
+                approved, inputs = load_registry(registry_path)
+                inputs.append(SDK / "tools/compatibility.py")
+                if candidate_path is not None:
+                    approved = merge_aliases(approved, load_document(candidate_path))
+                    inputs.append(candidate_path)
+                return approved, sorted(set(inputs))
+
+            aliases, compatibility_inputs = alias_inputs()
             generated_dirs = generated_directories(documents, args.generated_dir)
+            tooling_excluded = [output, env["CARGO_TARGET_DIR"], env["CARGO_HOME"], *generated_dirs]
+            tooling, tooling_facts, tooling_inputs = tooling_fingerprint(documents, SDK, excluded=tooling_excluded)
+            native_env["CDK_RSX_COMPAT_TOOLING"] = tooling
+            wasm_env["CDK_RSX_COMPAT_TOOLING"] = tooling
+            context, context_facts = build_context(metadata, wasm_target, profile, compiler, tooling)
+            alias_bytes = canonical_bytes(aliases)
+            alias_path = materialize_compatibility_aliases(env["CARGO_TARGET_DIR"], alias_bytes)
+            wasm_env.update(CDK_RSX_COMPAT_CONTEXT=context, CDK_RSX_COMPAT_ALIASES=str(alias_path))
+            tracked_files = [*args.source_file, *compatibility_inputs, *tooling_inputs]
             before = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
-                                     cargo_home=env["CARGO_HOME"], extra_files=args.source_file,
+                                     cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
                                      generated_dirs=generated_dirs,
                                      debug_sources=debug_artifacts, rust_sources=rust_sources)
             write_gzip(stage / f"{name}.metadata.json.gz", documents)
@@ -452,6 +517,10 @@ def build(args):
                     raise ValueError("native descriptor and Wasm application feature sets differ")
                 raw_sha256 = hashlib.sha256(raw_wasm.read_bytes()).hexdigest()
                 shutil.copy2(raw_wasm, stage / f"{name}.raw.wasm")
+                raw_inventory = validate_inventory(json.loads(run(
+                    [wasm_tool, "compatibility", raw_wasm], cwd=manifest.parent, env=native_env,
+                    capture=True, pass_fds=pass_fds)), aliases, context=context, target=wasm_target)
+                (stage / f"{name}.raw.policies.json").write_bytes(canonical_bytes(raw_inventory))
                 prepare_input = raw_wasm
                 if debug_artifacts:
                     objcopy = compiler_dir.parent / f"lib/rustlib/{host}/bin/rust-objcopy"
@@ -460,9 +529,20 @@ def build(args):
                         env=native_env, pass_fds=pass_fds)
                     run([wasm_tool, "check-debug-strip", raw_wasm, prepare_input], cwd=manifest.parent,
                         env=native_env, pass_fds=pass_fds)
+                    stripped_inventory = validate_inventory(json.loads(run(
+                        [wasm_tool, "compatibility", prepare_input], cwd=manifest.parent, env=native_env,
+                        capture=True, pass_fds=pass_fds)), aliases, context=context, target=wasm_target)
+                    if stripped_inventory != raw_inventory:
+                        raise ValueError("debug stripping changed compatibility inventory")
                 # prepare has one production runtime: the compiled typed root.
                 run([wasm_tool, "prepare", prepare_input, wasm_path, "--wire-interface", did_path],
                     cwd=manifest.parent, env=native_env, pass_fds=pass_fds)
+                inventory = validate_inventory(json.loads(run(
+                    [wasm_tool, "compatibility", wasm_path], cwd=manifest.parent, env=native_env,
+                    capture=True, pass_fds=pass_fds)), aliases, context=context, target=wasm_target)
+                if inventory != raw_inventory:
+                    raise ValueError("SDK preparation changed compatibility inventory")
+                (stage / f"{name}.policies.json").write_bytes(canonical_bytes(inventory))
                 memory = json.loads(wasm_path.with_suffix(".memory.json").read_text())
                 width = 64 if wasm_target == "wasm64-unknown-unknown" else 32
                 address_limit = 6 << 30 if width == 64 else (1 << 32) - 65536
@@ -482,11 +562,15 @@ def build(args):
                 pass_fds=destination_fds)
             (stage / f"{name}.toolchain.txt").write_text(compiler)
             after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
-                                    cargo_home=env["CARGO_HOME"], extra_files=args.source_file,
+                                    cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
                                     generated_dirs=generated_dirs,
                                     debug_sources=debug_artifacts, rust_sources=rust_sources)
             if before != after:
                 raise ValueError("source inputs changed during build; freeze inputs and rebuild")
+            if alias_inputs() != (aliases, compatibility_inputs):
+                raise ValueError("compatibility registry/candidate changed during build")
+            if tooling_fingerprint(documents, SDK, excluded=tooling_excluded)[0] != tooling:
+                raise ValueError("compatibility tooling inputs changed during build")
             try:
                 commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=manifest.parent,
                                                  text=True, stderr=subprocess.DEVNULL).strip()
@@ -512,6 +596,14 @@ def build(args):
                 "source_files": len(before), "build_seconds": time.monotonic() - started,
                 "debug_artifacts": debug_artifacts,
                 "generated_directories": list(map(str, generated_dirs)),
+                "compatibility": {
+                    "status": "candidate" if candidate_path is not None else "approved",
+                    "context": context, "context_inputs": context_facts,
+                    "tooling": {"sha256": tooling, "inputs": tooling_facts},
+                    "aliases_sha256": hashlib.sha256(alias_bytes).hexdigest(), "aliases": aliases,
+                    "registry": record(registry_path),
+                    **({"candidate": record(candidate_path)} if candidate_path is not None else {}),
+                },
             }
             if debug_artifacts:
                 receipt["debug"] = {"debuginfo": 2, "strip": "none", "deployed_debug": False,
@@ -524,6 +616,7 @@ def build(args):
             artifacts = [stage / f"{name}.{suffix}" for suffix in (
                 "wasm", "raw.wasm", "wire.json", "wire.ts", "memory.json", "inspect.json", "toolchain.txt", "build.json",
                 "metadata.json.gz", "source-before.json", "source-archive.json.gz", "wasm-tool",
+                "raw.policies.json", "policies.json",
             )]
             artifacts.extend([stage / f"{name}.wire.runtime.ts", stage / f"{name}.wire.runtime.mjs"])
             if debug_artifacts:
@@ -566,6 +659,8 @@ def argument_parser():
                         help="exclude a generated output tree from source snapshots; repeat for multiple directories")
     parser.add_argument("--debug-artifacts", action="store_true",
                         help="keep optimized DWARF/source sidecars; strip DWARF before SDK prepare")
+    parser.add_argument("--compatibility-candidate", metavar="FILE",
+                        help="merge a proposed exact alias payload; label outputs as a qualification candidate")
     parser.add_argument("--offline", action="store_true", required=True, help="use only cached Cargo dependencies")
     parser.add_argument("--locked", action="store_true", required=True, help="require existing, unchanged Cargo lockfiles")
     return parser

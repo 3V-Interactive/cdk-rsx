@@ -9,7 +9,9 @@ use wasmparser::{
     WasmFeatures,
 };
 
+mod compatibility_inventory;
 pub mod origin;
+pub use compatibility_inventory::inventory as compatibility;
 
 pub const STACK_SIZE: u64 = profile::STACK_SIZE as u64;
 pub const STATIC_LIMIT: u64 = profile::STATIC_LIMIT as u64;

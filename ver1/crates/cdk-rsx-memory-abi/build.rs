@@ -7,6 +7,9 @@ use std::{
     process::Command,
 };
 
+#[path = "../../compatibility/resolve.rs"]
+mod compatibility;
+
 fn word(hash: &mut Sha256, value: &[u8]) {
     hash.update((value.len() as u64).to_le_bytes());
     hash.update(value);
@@ -49,6 +52,24 @@ fn rustc(argument: &str) -> String {
     String::from_utf8(result.stdout).expect("compiler facts UTF-8")
 }
 fn main() {
+    for name in [
+        compatibility::CONTEXT_ENV,
+        compatibility::ALIASES_ENV,
+        compatibility::TOOLING_ENV,
+    ] {
+        println!("cargo:rerun-if-env-changed={name}");
+    }
+    let context = match env::var(compatibility::CONTEXT_ENV) {
+        Ok(value) => Some(value),
+        Err(env::VarError::NotPresent) => None,
+        Err(error) => panic!("compiler compatibility context: {error}"),
+    };
+    let aliases = env::var_os(compatibility::ALIASES_ENV).map(PathBuf::from);
+    if let Some(path) = &aliases {
+        println!("cargo:rerun-if-changed={}", path.display());
+    }
+    let resolver = compatibility::Resolver::load(context.as_deref(), aliases.as_deref())
+        .unwrap_or_else(|error| panic!("compiler compatibility: {error}"));
     let compiler = PathBuf::from(env::var_os("RUSTC").expect("qualified Cargo RUSTC"));
     let sysroot = PathBuf::from(rustc("--print=sysroot").trim());
     let library = sysroot.join("lib/rustlib/src/rust/library");
@@ -62,6 +83,18 @@ fn main() {
     let mut hash = Sha256::new();
     word(&mut hash, b"cdk-rsx-compiler-source-class-v1");
     word(&mut hash, version.as_bytes());
+    // The canonical builder pins the trusted producer/build dependency closure.
+    // Registry records, their paths and the resolution context stay detached.
+    word(&mut hash, compatibility::TOOLING_ENV.as_bytes());
+    match env::var(compatibility::TOOLING_ENV) {
+        Ok(tooling) => word(
+            &mut hash,
+            &compatibility::parse_fingerprint(&tooling)
+                .unwrap_or_else(|error| panic!("compiler tooling qualification: {error}")),
+        ),
+        Err(env::VarError::NotPresent) => word(&mut hash, b"unqualified"),
+        Err(error) => panic!("compiler tooling qualification: {error}"),
+    }
     file(&mut hash, "rustc", &compiler);
     let mut drivers: Vec<_> = fs::read_dir(sysroot.join("lib"))
         .expect("compiler library directory")
@@ -140,6 +173,7 @@ fn main() {
         "src/rooted.rs",
         "src/tagged.rs",
         "build.rs",
+        "../../compatibility/resolve.rs",
         "../cdk-rsx-memory-abi-derive/Cargo.toml",
         "../cdk-rsx-memory-abi-derive/src/lib.rs",
         "../cdk-rsx-platform/Cargo.toml",
@@ -147,8 +181,24 @@ fn main() {
     ] {
         file(&mut hash, name, Path::new(name));
     }
-    let digest: [u8; 32] = hash.finalize().into();
-    let generated = format!("pub const COMPILER_SOURCE_CLASS: [u8;32] = {digest:?};\n");
+    let raw: [u8; 32] = hash.finalize().into();
+    let scope = format!(
+        "compiler/{}",
+        env::var("TARGET").expect("compiler qualification target")
+    );
+    let identity = resolver.resolve(&scope, raw);
+    let record = resolver.record(&scope, raw, identity);
+    let bytes = record.as_bytes();
+    let len = bytes.len();
+    let generated = format!(
+        r#"pub const RAW_COMPILER_SOURCE_CLASS: [u8;32] = {raw:?};
+pub const COMPILER_SOURCE_CLASS: [u8;32] = {identity:?};
+#[cfg(target_family = "wasm")]
+#[used(compiler)]
+#[unsafe(link_section = "icp:private cdk-rsx-compatibility")]
+static __CDK_RSX_COMPILER_COMPATIBILITY: [u8;{len}] = {bytes:?};
+"#
+    );
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiler_class.rs"),
         generated,

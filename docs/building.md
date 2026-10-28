@@ -69,7 +69,8 @@ Before qualifying an endpoint, test its largest valid request with its actual
 alone does not establish sufficient native visitor allowance.
 
 Outputs include the prepared and raw Wasm, Wire JSON/client codecs, memory/inspect
-metadata, compiler facts, source archive, build receipt and SHA256SUMS. Publication
+metadata, raw/prepared compiler-emitted policy inventories, compiler facts,
+source archive, build receipt and SHA256SUMS. Publication
 is coordinated with output locks and the completion marker is written last.
 A failed build must not leave an older successful marker. Use separate names or
 output directories for revisions you need to retain. Do not delete live locks.
@@ -88,12 +89,20 @@ before upgrading. See [lifecycle and pending work](upgrades.md#lifecycle-and-pen
 for the required checks. Unknown images reject rather than reformat.
 
 KEEP admission includes the compiler/ABI class, including exact compiler flags
-and path remappings. Build compatible upgrade and diagnostic images with the
-same profile, debug options and build paths. `--debug-artifacts` changes this
-class even though deployed debug sections are stripped; mixing debug and
-non-debug companions correctly rejects admission.
+and path remappings. Unqualified changes to that class reject KEEP. Build
+upgrade and diagnostic images with the same profile and debug options unless
+their exact implementation fingerprints have been explicitly
+[qualified under the same persistence contract](compatibility.md).
+`--debug-artifacts` changes the raw class even though deployed debug sections
+are stripped; debug and normal images are not implicitly compatible.
 Changing the target never converts an existing retained native heap. Start a
 fresh canister for the other architecture; do not KEEP-open its saved pointers.
+
+Ordinary builds consume only the SDK's approved compatibility index. The
+qualification tool uses `--compatibility-candidate FILE` to test a proposed
+scoped alias payload. Such outputs are labelled candidates; passing a build is
+not release approval. The detached qualification must bind the exact tested
+artifact. Approval never aliases a physical layout or application declaration.
 
 Preserve source receipts and actual IC evidence. Compare prepared
 artifact hashes when reproducing a build: matching source hashes alone do not
