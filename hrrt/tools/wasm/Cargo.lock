@@ -67,6 +67,7 @@ dependencies = [
  "anyhow",
  "cdk-rsx-platform",
  "cdk-rsx-wire",
+ "serde",
  "serde_json",
  "sha2",
  "wasm-encoder",

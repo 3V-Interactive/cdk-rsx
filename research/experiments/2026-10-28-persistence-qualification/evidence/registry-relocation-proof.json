@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "entries": 2,
+  "all_loaded_inputs_within_registry": true,
+  "inputs": [
+    {
+      "relative_path": "approved.json",
+      "sha256": "4a6e72f7028451c92ac0fa5cdf797699ea5fb3175a2453f0eec0ed1d1e89f981",
+      "bytes": 420
+    },
+    {
+      "relative_path": "records/6178d60d28b2622926dabd18da3af2e8e740a554f75c405c2199529da1108a41.approval.json",
+      "sha256": "6178d60d28b2622926dabd18da3af2e8e740a554f75c405c2199529da1108a41",
+      "bytes": 1920
+    },
+    {
+      "relative_path": "records/69a3793024753d7f8eb93ed99963004690a70741b829de103149edd7728be692.review.json",
+      "sha256": "69a3793024753d7f8eb93ed99963004690a70741b829de103149edd7728be692",
+      "bytes": 3666
+    },
+    {
+      "relative_path": "records/7663f7d49b6d53775e1fb04a02a7ed9694aa111765b983697330c3c5d822ac3d.aliases.json",
+      "sha256": "7663f7d49b6d53775e1fb04a02a7ed9694aa111765b983697330c3c5d822ac3d",
+      "bytes": 1272
+    },
+    {
+      "relative_path": "records/aabadd5834c0a074f3e51cdb68b2693dae103d2d9c5014cdb279412b11d4f911.qualification.json",
+      "sha256": "aabadd5834c0a074f3e51cdb68b2693dae103d2d9c5014cdb279412b11d4f911",
+      "bytes": 1201013
+    }
+  ]
+}

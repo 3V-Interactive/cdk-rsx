@@ -328,6 +328,8 @@ dependencies = [
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi-derive",
  "cdk-rsx-platform",
+ "serde",
+ "serde_json",
  "sha2",
 ]
 
@@ -391,6 +393,8 @@ version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
+ "serde",
+ "serde_json",
  "sha2",
  "syn 2.0.119",
 ]

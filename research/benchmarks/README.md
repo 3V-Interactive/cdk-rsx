@@ -1,7 +1,7 @@
 # Benchmark evidence
 
-[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/b0fb29b2b99a7ea7b86408a11d6d219c7a5d45da/docs/benchmarks.md) and
-[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/b0fb29b2b99a7ea7b86408a11d6d219c7a5d45da/docs/profiling.md) explain how to produce and interpret results.
+[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/84bfeb47f509230d073338d75b64bf7e91497359/docs/benchmarks.md) and
+[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/84bfeb47f509230d073338d75b64bf7e91497359/docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
 
@@ -10,8 +10,8 @@ qualification of subsequent documentation, tooling or source changes.
 | Exact Minima stable graphs | [Layout and scratch refinements](graphs/minima-2026-10-23.md) | Three mutable layouts and frozen CSR/CSC; complete normal lifecycle checks, bounded large screens, exact per-artifact costs and rejected paths |
 | Native Nyxus exact graph | [Three optimization rounds](graphs/nyxus-2026-10-23.md) | Exact useful-work comparisons at 10k vertices/100k edges, population tradeoffs and actual KEEP/rollback checks; frozen SDK source |
 | Minima collections and sketches | [Cohort reuse and grouped frequency queries](forum/growth-2026-10-23.md) | 596 matched primary cases, no cost regressions; [independent review](forum/evidence/growth-2026-10-23/final-review.json), explicit profiler limits; [earlier rounds](minima/README.md) remain separately qualified |
-| Complete Heavy16, Nyxus RRT | [Kernel preparation](heavy16/bench-2026-10-28-kernel-preparation.md) | Unchanged page fees, latency and capacity; negligible instruction change, verified executable-byte reuse and actual KEEP checks |
-| Complete Heavy16, Hylix RRts | [Kernel preparation](heavy16/bench-2026-10-28-kernel-preparation.md) | Cross-class reuse, lower instructions/latency/stable capacity; higher heap fees and call count disclosed; actual KEEP/rollback checks |
+| Complete Heavy16, Nyxus RRT | [Persistence-tooling guard](heavy16/bench-2026-10-28-compatibility-tooling.md) | Exact recorded instruction, page-fee, latency, call and capacity totals preserved; separate actual old/new upgrade qualification |
+| Complete Heavy16, Hylix RRts | [Persistence-tooling guard](heavy16/bench-2026-10-28-compatibility-tooling.md) | Exact instructions, page fees, latency, calls and capacity; tiny cycle-pricing delta disclosed; earlier allocator gains remain in the retained control |
 | Complete Heavy16, heap HRRT | [Matched application hash transition](heavy16/bench-2026-10-26-hash-transition.md) | Unchanged timing with a small instruction increase; matched heap source/layout qualification |
 | RRT processing and ingress placement | [Selected Main qualification](../experiments/2026-10-22-rrt-hotroot/README.md), [scheduler trial](../experiments/2026-10-22-rrt-exact-drivers/README.md) | Subsequent Nyxus-only Heavy16 qualification; exact work, ingress, latency and memory checks; rejected storage placements preserved; no shared SDK change |
 | Populated Hylix Map mutation | [Mutation screen](../experiments/2026-10-21-hylix-map-mutation/results.md) | Separate probe artifacts; not final-MAIN qualification |

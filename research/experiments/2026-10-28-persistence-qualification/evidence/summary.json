@@ -1,0 +1,87 @@
+{
+  "format": "newstack-persistence-qualification-summary-v1",
+  "native": {
+    "0": {
+      "rust_result_blocks": 122,
+      "passed": 1023,
+      "failed": 0,
+      "ignored": 10,
+      "python_test_counts": [
+        12,
+        13
+      ]
+    },
+    "1": {
+      "rust_result_blocks": 122,
+      "passed": 1023,
+      "failed": 0,
+      "ignored": 10,
+      "python_test_counts": [
+        12,
+        13
+      ]
+    }
+  },
+  "artifacts": {
+    "baseline": {
+      "wasm_sha256": "2adb07e8eb5381a7c63fa02868ace5c52a1ec3df24135c71c4e9efd70a4491f0",
+      "policy_scopes": 48,
+      "source_records": 486,
+      "active_data_segments": 3
+    },
+    "unqualified": {
+      "wasm_sha256": "ce9fcb0dc8a30a0bc000ab7f6e71f360fd44860fae01727e967ffd133fa061c9",
+      "policy_scopes": 48,
+      "source_records": 486,
+      "active_data_segments": 3
+    },
+    "candidate": {
+      "wasm_sha256": "792fe56679c55fd2000452a72b6b12e839e32fae49c0e5137c591db20ad44da8",
+      "policy_scopes": 48,
+      "source_records": 487,
+      "active_data_segments": 3
+    },
+    "layout": {
+      "wasm_sha256": "d9ff26f7e4031039e015bee84ae789e579180f171b15bb0f1c8736bca20dd9d2",
+      "policy_scopes": 48,
+      "source_records": 487,
+      "active_data_segments": 3
+    },
+    "meaning": {
+      "wasm_sha256": "0fb3d177ea4ce679e001ab810f2de18895df13b33acf02686f4fd097e5dfcba3",
+      "policy_scopes": 48,
+      "source_records": 487,
+      "active_data_segments": 3
+    },
+    "trap": {
+      "wasm_sha256": "ecac58d1d027df03d9332dbda9e6c864b47ea050aaf5fdaf38d08457fd8c1d01",
+      "policy_scopes": 48,
+      "source_records": 487,
+      "active_data_segments": 3
+    },
+    "approved-default": {
+      "wasm_sha256": "661bf073c0ce7a5657f23c20a934618a0e64dc64010d34759f583f47b01325eb",
+      "policy_scopes": 48,
+      "source_records": 490,
+      "active_data_segments": 3
+    },
+    "smoke-r2": {
+      "wasm_sha256": "73db1b0113d74d4376e0014927d61bd29c045066f4d25dda681f891b14cb4b11",
+      "prepared_bytes": 458004,
+      "policy_scopes": 48,
+      "active_data_segments": 4,
+      "data_end": 1176441,
+      "startup_reset_bytes": 95097
+    },
+    "smoke-r3": {
+      "wasm_sha256": "0ab319fef543d63dc2c7a87418aa8c38436ec2839c10771ec3bafb6a4ce15e47",
+      "prepared_bytes": 426010,
+      "policy_scopes": 48,
+      "active_data_segments": 3,
+      "data_end": 1144505,
+      "startup_reset_bytes": 63161
+    }
+  },
+  "primary_product_registry_empty": true,
+  "heavy16_regression_gate": "pending and separate; no performance data captured"
+}

@@ -1,0 +1,8 @@
+{
+  "sdk_commit": "84bfeb47f509230d073338d75b64bf7e91497359",
+  "factory_commit_at_capture": "d840e6bb69e055d9daef0d9da8d7d5dd310bfd7e",
+  "factory_state": "Updated SDK checkout and current lockfiles; exact package sources and generated inputs are in canonical manifests",
+  "source_root": "/srv/shared/code/newstack",
+  "pocketic_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "scope": "New complete runs of the current combined build, compared with retained controls. Source paths, lockfiles, build flags and unrelated inactive crypto hash additions differ; no binary identity or isolated causal cost claim."
+}

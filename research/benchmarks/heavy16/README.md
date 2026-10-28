@@ -3,6 +3,9 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
+The [persistence-tooling guard](bench-2026-10-28-compatibility-tooling.md)
+records unchanged instructions, heap fees, latency, calls and capacities for
+the current build, alongside the separate populated upgrade qualification.
 The [kernel preparation qualification](bench-2026-10-28-kernel-preparation.md)
 records the selected Store and allocator changes, populated lifecycle checks,
 and Hylix's instruction, latency and capacity gains alongside higher heap fees

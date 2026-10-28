@@ -54,6 +54,19 @@ and `--out-dir tests/tmp/store-directory/artifacts` for that canonical build.
 Shop has no public intentional-trap hook; the runner records update-trap
 rollback as NOT_RUN and leaves application sources unchanged.
 
+`compatibility-lifecycle.mjs` supplies the actual IC gate for the
+[SDK compatibility coordinator](https://github.com/Neutrinomic/cdk-rsx/blob/84bfeb47f509230d073338d75b64bf7e91497359/docs/compatibility.md).
+It takes six explicit artifact paths (baseline, candidate, layout, meaning,
+unqualified and trap) and `--result`, rather than `--source-root`/`--output`.
+It populates the composition fixture in an earlier call, checks rejected
+contracts and rollback, and exercises old-to-new-to-old KEEP with new writes.
+It must spawn the recorded local server; an existing-server override rejects.
+`compatibility-native.py` checks the build's frozen source tree and recorded
+compiler, then runs native SDK and qualification-tool tests. The
+[qualification experiment](../../research/experiments/2026-10-28-persistence-qualification/README.md)
+records the suite, exact artifacts and limits; the synthetic approval stays out
+of the product's registry.
+
 Factory orchestration and benchmark runners import these helpers and
 [wire-client.mjs](wire-client.mjs), the PocketIC transport adapter for generated
 Wire interfaces. The adapter uses the product's shared codec; codec and generated
