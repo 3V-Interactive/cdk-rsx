@@ -62,8 +62,10 @@ fn main() -> Result<()> {
                 .context("bindings file name")?
                 .to_str()
                 .context("bindings UTF-8 name")?;
-            let source = cdk_rsx_wasm::wire_bindings(&fs::read(&args[1])?)?
-                .replace("./wire-runtime.mjs", &format!("./{name}.runtime.mjs"));
+            let source = cdk_rsx_wasm::wire_bindings_with_runtime(
+                &fs::read(&args[1])?,
+                &format!("./{name}.runtime.mjs"),
+            )?;
             fs::write(&args[2], source)?;
             let parent = PathBuf::from(&args[2]).parent().unwrap().to_owned();
             fs::write(

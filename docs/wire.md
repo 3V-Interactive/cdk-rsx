@@ -161,8 +161,11 @@ between principals and ordinary bytes.
 The official JavaScript runtime enforces its encoded-byte, node and depth
 limits. Those limits do not model native allocation accounting or JavaScript
 heap usage. Byte-buffer and scalar-list schemas retain their distinct host
-representations. Generated metadata and custom validators must leave the type
-registry stable during a codec operation.
+representations. Codec construction freezes its metadata, top-level registry
+and reachable schema nodes, arrays and field descriptors for the codec's whole
+lifetime. Metadata must use own data properties; accessors reject. Construct a
+new codec with new metadata to change a contract. Payload values are not frozen.
+Custom validators remain trusted consumer code.
 
 ## Explicit controlled frames
 

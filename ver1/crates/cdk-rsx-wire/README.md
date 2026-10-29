@@ -27,3 +27,7 @@ request/response payload codecs; standalone `createPayloadCodec` takes
 artifact tool exports `.runtime.mts` and `.codec.mts`; the canonical builder
 uses Node 24 or newer to transform them into `.mjs`, without a stored JavaScript codec
 copy. See [building](../../../docs/building.md) for generated artifact names.
+
+Client codecs freeze metadata, the registry and reachable schema structure for
+their whole lifetime; metadata accessors reject. Change contracts by constructing
+a new codec with new metadata. User payload values remain mutable.
