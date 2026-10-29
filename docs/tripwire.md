@@ -203,7 +203,9 @@ The macro rejects unsupported fields and fixed areas larger than 2 KiB during
 compilation. Supported declarations are fixed-width signed/unsigned integers,
 bool, inline `[u8; N]`, `Bytes<MAX>` and `Text<MAX>` with literal bounds. All
 declared integer bit patterns remain available; compacting the frame does not
-narrow scalar domains or introduce varints.
+narrow scalar domains or introduce varints. Generated field types and internal
+primitive types use `::core::primitive` paths, so a caller's same-named aliases
+cannot change the selected wire kind, width or boolean validation.
 
 `SubmitArgs` is the generated client builder. It borrows variable data and offers
 `encoded_len`, `encode_into` for reusable storage, and fallible `encode` for owned
