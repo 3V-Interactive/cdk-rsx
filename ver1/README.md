@@ -4,6 +4,9 @@ This product workspace contains the wasm64/wasm32 SDK, Store, Nyxus persistent
 heap engine, Hylix stable engine, collections, Wire codecs and artifact tools.
 Native targets support crate-local tests and tooling.
 
+[Tripwire](../docs/tripwire.md) adds explicit header-first endpoints with lazy
+field reads and generated borrowed client builders.
+
 Wire uses the published `ic-wire =0.7.21` native codec and official TypeScript
 runtime. The SDK owns semantic types and a thin host adapter. Canonical client
 generation requires Node 24 or newer and publishes the adapter and codec as `.mts` and

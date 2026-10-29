@@ -38,6 +38,13 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    Raw methods instead copy bounded bytes for the handler's explicit protocol.
    See [Wire](wire.md).
 
+   [Tripwire](tripwire.md) methods instead lend a scoped IC argument source to a
+   generated request handle. They copy the 24-byte prefix and compiled header
+   suffix, without allocating or decoding a complete input buffer. Scalar
+   accessors use that header; selected payload ranges are copied only when the
+   handler asks. These synchronous endpoints reply with explicit bytes and use
+   raw-method metadata, without the Wire decode/encode stages described here.
+
    Root initialization follows the same argument path with its compiled
    `request_limits` constructor budget. The generated native descriptor carries
    that same budget; the builder links it through the root's descriptor symbol

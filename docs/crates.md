@@ -31,6 +31,8 @@ except the main `cdk-rsx` facade. `ic-wire` is a published registry dependency.
 | `graph` | Borrowed logical adjacency and bounded neighbor merging | Shared interface for native and stable graph algorithms |
 | `graph-nyxus` | Native exact graph storage and adjacency | Optional persistent graph library |
 | `wire` | SDK semantic types, bounds, interface metadata and host adapter | SDK protocol facade |
+| `tripwire` | Fixed headers, scoped IC sources and lazy field reads | Explicit header-first endpoint protocol |
+| `tripwire-derive` | Compiled layouts, named accessors and borrowed builders | Host proc macros reexported by Tripwire |
 | `ic-wire =0.7.21` | Native Serde/Postcard codec and official TypeScript runtime | Published dependency used by Wire; TypeScript generation is host-only |
 | `candid` | Required Candid encoding at fixed external IC boundaries | Optional management integration |
 | `candid-derive` | CandidType implementations | Host proc macros for external protocol schemas |

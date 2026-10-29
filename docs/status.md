@@ -19,6 +19,7 @@ Use [conventions](convention.md), the [architecture](kernel.md) and the canonica
 | Admission | Compiled physical/semantic catalogs with carrier interpretation dependencies, explicit predecessor acceptance and rejection before saved pointer access |
 | Lifecycle | Generated root initialization, transient teardown, guarded KEEP startup and explicit owner-local conversion |
 | Application interfaces | Bounded Wire endpoints, generated interface metadata and clients; required external IC protocols retain their fixed encoding |
+| Selective request access | Tripwire fixed headers, named lazy fields and borrowed Rust builders; synchronous endpoints recorded as raw methods |
 | Async SDK | Calls, futures, executor and timers, with scoped access reacquired after await |
 
 Static layout and declared-contract checks execute at build time. Runtime checks
@@ -75,6 +76,11 @@ the SDK requires quiescent callbacks, tasks, timers, memory loans and providers.
 See [upgrades](upgrades.md).
 
 ## Limits and remaining work
+
+Tripwire initially supports fixed scalars, inline bytes and bounded text/byte
+fields. Its handles cannot cross await. Automatic Wire client generation does
+not encode Tripwire; clients use its compiled schema and builder. See the
+[protocol guide](tripwire.md).
 
 - General upgrades with unresolved remote work, active workflow migration and
   cross-compiler/standard-library image conversion are not implemented.

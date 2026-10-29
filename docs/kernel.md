@@ -45,7 +45,7 @@ Every saved native representation must satisfy its data and admission contracts.
 | Collections | Native Nyxus containers and offset-backed Hylix containers |
 | Store | Module identity, private access, attachment lifetime and conversion |
 | Memory ABI | Compiled physical and semantic representation certificates |
-| SDK | Wire endpoints, calls, executor, timers and generated root lifecycle |
+| SDK | Wire/Tripwire endpoints, calls, executor, timers and generated root lifecycle |
 | Wasm tool | Final artifact validation and guarded startup transformation |
 
 Store depends on the engines, not on concrete Collections implementations.
@@ -297,7 +297,8 @@ explicit owner contracts; type reflection cannot discover arbitrary business
 dependencies. There is no runtime schema registry or instance scan.
 
 Wire encodes communication separately from native or stable memory layouts.
-Ordinary public and peer application interfaces use bounded Wire; fixed external
+Ordinary public and peer application interfaces use bounded Wire or explicit
+[Tripwire](tripwire.md) routes for fixed headers and selective request reads. Fixed external
 IC protocols retain their required encoding. Positional contracts must match
 between producer and consumer. See [Wire](wire.md).
 

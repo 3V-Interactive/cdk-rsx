@@ -23,6 +23,8 @@ members = [
     "crates/cdk-rsx-platform",
     "crates/cdk-rsx",
     "crates/cdk-rsx-wire",
+    "crates/cdk-rsx-tripwire",
+    "crates/cdk-rsx-tripwire-derive",
     "crates/cdk-rsx-page-profile",
     "crates/cdk-rsx-macros",
     "crates/cdk-rsx-executor",

@@ -14,6 +14,7 @@ historical source snapshots for an example.
 | Choose or implement a collection | [Collections](collections.md) |
 | Store or query exact relationships | [Graphs](graphs.md), [collection choices and costs](collections.md#graphs) |
 | Define public and peer messages | [Wire](wire.md) |
+| Reject or process large requests with selective reads | [Tripwire](tripwire.md) |
 | Understand the persistence machinery | [Kernel whitepaper](kernel.md) |
 | Understand runtime allocation and KEEP | [Runtime memory](runtime-memory.md) |
 | Run correctness checks | [Testing](testing.md) |
