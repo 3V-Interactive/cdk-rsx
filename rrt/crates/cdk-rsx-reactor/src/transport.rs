@@ -11,12 +11,10 @@ use cdk_rsx_store::{
 pub mod memory;
 #[cfg(feature = "tripwire")]
 pub mod tripwire;
-use cdk_rsx_collections::nyxus::{
-    Map as BTreeMap, Queue as VecDeque, Rc, SharedString, Vec as NyxusVec,
-};
+use cdk_rsx_collections::nyxus::{Map as BTreeMap, Queue as VecDeque, Rc, Vec as NyxusVec};
 use memory::v1::{
     self, Completion, Incoming, Indexes, Lane, PayloadBytes, Peer, PeerKey, Publication,
-    SavedOption, SavedOrigin, State,
+    RouteText as SharedString, SavedOption, SavedOrigin, State,
 };
 pub use memory::v1::{Metrics, SharedFrame, SharedOutcome, SharedPayload, Stats};
 use std::ops::Deref;
@@ -37,19 +35,12 @@ impl IntoBytes for PayloadBytes {
 #[cfg(feature = "tripwire")]
 impl IntoBytes for cdk_rsx_collections::nyxus::SharedSlice<u8> {
     fn into_bytes(self) -> PayloadBytes {
-        PayloadBytes::Shared(self)
+        PayloadBytes::from(self)
     }
 }
 impl IntoBytes for NyxusVec<u8> {
     fn into_bytes(self) -> PayloadBytes {
-        #[cfg(feature = "tripwire")]
-        {
-            PayloadBytes::from_vec(self)
-        }
-        #[cfg(not(feature = "tripwire"))]
-        {
-            PayloadBytes::copy_from_slice(&self)
-        }
+        PayloadBytes::copy_from_slice(&self)
     }
 }
 impl IntoBytes for Vec<u8> {
@@ -70,7 +61,16 @@ impl From<Origin> for SavedOrigin {
         Self {
             caller: origin.caller,
             issuer: origin.issuer,
-            operation: NyxusVec::from_transient(origin.operation),
+            operation: {
+                #[cfg(feature = "tripwire")]
+                {
+                    origin.operation.into_bytes()
+                }
+                #[cfg(not(feature = "tripwire"))]
+                {
+                    NyxusVec::from_transient(origin.operation)
+                }
+            },
         }
     }
 }
@@ -136,6 +136,7 @@ impl From<Frame> for SharedFrame {
         }
     }
 }
+#[cfg(not(feature = "tripwire"))]
 impl From<FrameRef<'_>> for SharedFrame {
     fn from(frame: FrameRef<'_>) -> Self {
         let wire_bytes = frame.wire_bound();
@@ -144,16 +145,7 @@ impl From<FrameRef<'_>> for SharedFrame {
             origin: Rc::new(SavedOrigin {
                 caller: frame.origin.caller,
                 issuer: frame.origin.issuer,
-                operation: {
-                    #[cfg(feature = "tripwire")]
-                    {
-                        frame.origin.operation.retained()
-                    }
-                    #[cfg(not(feature = "tripwire"))]
-                    {
-                        frame.origin.operation.iter().copied().collect()
-                    }
-                },
+                operation: frame.origin.operation.iter().copied().collect(),
             }),
             required_reader: frame.required_reader,
             wire_bytes,
@@ -165,47 +157,20 @@ impl From<FrameRef<'_>> for SharedFrame {
                     expires_at,
                 } => SharedPayload::Request {
                     id,
-                    route: {
-                        #[cfg(feature = "tripwire")]
-                        {
-                            route.shared_text()
-                        }
-                        #[cfg(not(feature = "tripwire"))]
-                        {
-                            nyxus_route(route)
-                        }
-                    },
+                    route: nyxus_route(route),
                     body: body.into_bytes(),
                     expires_at: expires_at.into(),
                 },
                 PayloadRef::Response { id, route, outcome } => SharedPayload::Response {
                     id,
-                    route: {
-                        #[cfg(feature = "tripwire")]
-                        {
-                            route.shared_text()
-                        }
-                        #[cfg(not(feature = "tripwire"))]
-                        {
-                            nyxus_route(route)
-                        }
-                    },
+                    route: nyxus_route(route),
                     outcome: match outcome {
                         OutcomeRef::Reply(bytes) => SharedOutcome::Reply(bytes.into_bytes()),
                         OutcomeRef::Expired => SharedOutcome::Expired,
                     },
                 },
                 PayloadRef::Notify { route, body } => SharedPayload::Notify {
-                    route: {
-                        #[cfg(feature = "tripwire")]
-                        {
-                            route.shared_text()
-                        }
-                        #[cfg(not(feature = "tripwire"))]
-                        {
-                            nyxus_route(route)
-                        }
-                    },
+                    route: nyxus_route(route),
                     body: body.into_bytes(),
                 },
                 PayloadRef::Event { id, body } => SharedPayload::Event {
@@ -1234,6 +1199,10 @@ impl ReactorView<'_, Scope<'_>> {
         let mut segments = batch.segments;
         segments.sort_unstable_by_key(|s| s.priority);
         let mut prefixes = Vec::with_capacity(segments.len());
+        #[cfg(feature = "tripwire")]
+        let mut packet = tripwire::RetainedPacket::new();
+        #[cfg(feature = "tripwire")]
+        let mut remaining_bytes = bytes as usize - 256 - 512 * count;
         for segment in segments {
             let priority = segment.priority;
             #[cfg(feature = "tripwire")]
@@ -1241,6 +1210,13 @@ impl ReactorView<'_, Scope<'_>> {
             #[cfg(not(feature = "tripwire"))]
             let last = segment.frames.last().map(|f| f.sequence);
             for frame in segment.frames {
+                #[cfg(feature = "tripwire")]
+                let (frame_wire_bytes, frame_remaining) = {
+                    let remaining = remaining_bytes;
+                    let wire_bytes = frame.wire_bound();
+                    remaining_bytes -= wire_bytes as usize - 512;
+                    (wire_bytes, remaining)
+                };
                 let accepted = self
                     .state
                     .borrow()
@@ -1259,7 +1235,16 @@ impl ReactorView<'_, Scope<'_>> {
                     let supported = frame.required_reader <= self.runtime.reader_version;
                     crate::profile::measure(crate::profile::Phase::PrefixStorage, || {
                         let e = Incoming {
-                            frame: frame.into(),
+                            frame: {
+                                #[cfg(feature = "tripwire")]
+                                {
+                                    packet.frame(frame, frame_wire_bytes, frame_remaining)
+                                }
+                                #[cfg(not(feature = "tripwire"))]
+                                {
+                                    frame.into()
+                                }
+                            },
                             due: now,
                             blocked: false,
                             retry_millis: self.settings.retry_millis,
@@ -1920,6 +1905,219 @@ mod heap_tests {
     fn origin(r: &ReactorView<'_, impl Access>) -> Origin {
         r.origin(Principal::anonymous(), vec![4, 5, 6])
     }
+
+    #[cfg(feature = "tripwire")]
+    #[test]
+    fn received_chunk_owners_follow_queue_entries_and_release_after_processing() -> Result<()> {
+        let h = actor(1);
+        let peer = Principal::from_slice(&[2]);
+        let saved = h.with(|r| {
+            r.add_peer(peer, 0)?;
+            let batch = Batch {
+                version: WIRE_VERSION,
+                segments: vec![Segment {
+                    priority: Priority::Interactive,
+                    frames: (1..=2)
+                        .map(|sequence| Frame {
+                            sequence,
+                            origin: origin(&r),
+                            required_reader: 1,
+                            payload: Payload::Notify {
+                                route: "é.route".into(),
+                                body: vec![sequence as u8; 1024],
+                            },
+                        })
+                        .collect(),
+                }],
+            };
+            r.receive_fixture(peer, batch, 0, || 0)?;
+            let state = r.state.borrow();
+            let incoming = &state.peers.get(peer.as_slice()).unwrap().lanes
+                [Priority::Interactive.rank()]
+            .incoming;
+            let first = &incoming.get(&1).unwrap().frame;
+            let second = &incoming.get(&2).unwrap().frame;
+            let SharedPayload::Notify {
+                body: first_body, ..
+            } = &first.payload
+            else {
+                panic!("notify")
+            };
+            let SharedPayload::Notify {
+                body: second_body, ..
+            } = &second.payload
+            else {
+                panic!("notify")
+            };
+            assert!(PayloadBytes::shares_owner(first_body, second_body));
+            assert!(PayloadBytes::shares_owner(
+                first_body,
+                &first.origin.operation
+            ));
+            assert!(!PayloadBytes::ptr_eq(first_body, second_body));
+            Ok(first_body.clone())
+        })?;
+        let before = PayloadBytes::strong_count(&saved);
+        h.with(|r| {
+            assert!(r.process_one(Priority::Interactive, 0, |_, route, body| {
+                assert_eq!(route, "é.route");
+                assert_eq!(body, [1; 1024]);
+                Ok(Decision::Reply(vec![]))
+            })?);
+            Ok(())
+        })?;
+        assert!(PayloadBytes::strong_count(&saved) < before);
+        assert!(PayloadBytes::strong_count(&saved) > 1);
+        h.with(|r| {
+            assert!(r.process_one(Priority::Interactive, 0, |_, _, body| {
+                assert_eq!(body, [2; 1024]);
+                Ok(Decision::Reply(vec![]))
+            })?);
+            assert_eq!(r.stats()?.incoming, 0);
+            Ok(())
+        })?;
+        assert_eq!(PayloadBytes::strong_count(&saved), 1);
+        assert_eq!(saved.as_slice(), [1; 1024]);
+        Ok(())
+    }
+
+    #[cfg(feature = "tripwire")]
+    #[test]
+    fn tripwire_admission_fetches_neither_unauthorized_duplicate_nor_budget_suffix_bytes()
+    -> Result<()> {
+        struct Copies<'a> {
+            bytes: &'a [u8],
+            payload_start: usize,
+            reads: RefCell<Vec<std::ops::Range<usize>>>,
+        }
+        impl cdk_rsx::tripwire::Source for Copies<'_> {
+            fn len(&self) -> usize {
+                self.bytes.len()
+            }
+            fn copy_range(
+                &self,
+                offset: usize,
+                out: &mut [u8],
+            ) -> std::result::Result<(), cdk_rsx::tripwire::Error> {
+                let end = offset
+                    .checked_add(out.len())
+                    .ok_or(cdk_rsx::tripwire::Error::Bounds)?;
+                out.copy_from_slice(
+                    self.bytes
+                        .get(offset..end)
+                        .ok_or(cdk_rsx::tripwire::Error::Bounds)?,
+                );
+                if offset >= self.payload_start {
+                    self.reads.borrow_mut().push(offset..end);
+                }
+                Ok(())
+            }
+        }
+        let h = actor(1);
+        let peer = Principal::from_slice(&[2]);
+        let batch = h.with(|r| {
+            Ok(Batch {
+                version: WIRE_VERSION,
+                segments: vec![Segment {
+                    priority: Priority::Interactive,
+                    frames: (1..=2)
+                        .map(|sequence| Frame {
+                            sequence,
+                            origin: origin(&r),
+                            required_reader: 1,
+                            payload: Payload::Notify {
+                                route: "route".into(),
+                                body: vec![sequence as u8; 7],
+                            },
+                        })
+                        .collect(),
+                }],
+            })
+        })?;
+        let payload_bytes: usize = batch.segments[0]
+            .frames
+            .iter()
+            .map(|frame| frame.wire_bound() as usize - 512)
+            .sum();
+        let first_bytes = payload_bytes / 2;
+        let bytes = tripwire::encode_batch(&SharedBatch::from(batch));
+        let source = Copies {
+            payload_start: bytes.len() - payload_bytes,
+            bytes: &bytes,
+            reads: RefCell::new(vec![]),
+        };
+        let receive = |budget: &mut dyn FnMut() -> u64| {
+            h.with(|r| {
+                tripwire::BatchPacket::with_source(&source, MAX_WIRE_BYTES, |packet| {
+                    r.receive(peer, BatchRef::from_packet(packet).unwrap(), 0, budget)
+                })
+                .unwrap()
+            })
+        };
+        assert_eq!(
+            receive(&mut || 0)?,
+            Acknowledgement::Rejected(Rejection::Unauthorized)
+        );
+        assert!(source.reads.borrow().is_empty());
+        h.with(|r| r.add_peer(peer, 0))?;
+        let mut checks = 0;
+        assert_eq!(
+            receive(&mut || {
+                checks += 1;
+                if checks == 1 { 0 } else { u64::MAX }
+            })?,
+            Acknowledgement::Accepted(vec![Prefix {
+                priority: Priority::Interactive,
+                accepted: 1
+            }])
+        );
+        assert_eq!(checks, 2);
+        assert_eq!(
+            source
+                .reads
+                .borrow()
+                .iter()
+                .map(|range| range.len())
+                .sum::<usize>(),
+            first_bytes
+        );
+        assert!(
+            source
+                .reads
+                .borrow()
+                .iter()
+                .all(|range| range.end <= source.payload_start + first_bytes)
+        );
+        source.reads.borrow_mut().clear();
+        assert_eq!(
+            receive(&mut || 0)?,
+            Acknowledgement::Accepted(vec![Prefix {
+                priority: Priority::Interactive,
+                accepted: 2
+            }])
+        );
+        assert_eq!(
+            source
+                .reads
+                .borrow()
+                .iter()
+                .map(|range| range.len())
+                .sum::<usize>(),
+            first_bytes
+        );
+        assert!(
+            source
+                .reads
+                .borrow()
+                .iter()
+                .all(|range| range.start >= source.payload_start + first_bytes)
+        );
+        source.reads.borrow_mut().clear();
+        receive(&mut || panic!("duplicates never consume the admission budget"))?;
+        assert!(source.reads.borrow().is_empty());
+        Ok(())
+    }
+
     #[test]
     fn request_and_retry_share_exact_admitted_bytes_and_free_after_ack() -> Result<()> {
         let h = actor(1);

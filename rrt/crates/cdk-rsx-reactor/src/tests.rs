@@ -1336,7 +1336,9 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
         saved, &body
     ));
     #[cfg(feature = "tripwire")]
-    assert!(saved.shares_slice(&body));
+    assert!(crate::transport::memory::v1::PayloadBytes::shares_slice(
+        saved, &body
+    ));
     // Grow the same outgoing queue while an owned exchange is already live.
     for value in 0..128 {
         update!(a, |r| r.notify_encoded(
@@ -1372,7 +1374,9 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
         saved, &body
     ));
     #[cfg(feature = "tripwire")]
-    assert!(saved.shares_slice(&body));
+    assert!(crate::transport::memory::v1::PayloadBytes::shares_slice(
+        saved, &body
+    ));
     drop(first);
     let mut second = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
     assert_eq!(second.batch.segments[0].frames[0].sequence, 2);
