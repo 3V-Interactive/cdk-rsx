@@ -11,6 +11,27 @@ use core::marker::PhantomData;
 /// Admission checks the bounded directory, without opening child records or
 /// fetching their payloads. Selecting an item opens its exact original-source
 /// window; iteration never constructs an owned decoded array or index cache.
+/// Source-known count and child-size contracts are checked at compile time.
+///
+/// A custom message cannot declare a fixed size above its maximum:
+///
+/// ```compile_fail,E0080
+/// use cdk_rsx_tripwire::{Error, List, Message, SourceWindow};
+/// struct Invalid;
+/// impl Message for Invalid {
+///     type View<'msg> = SourceWindow<'msg>;
+///     type Args<'input> = ();
+///     const MAX_ENCODED_LEN: usize = 1;
+///     const FIXED_ENCODED_LEN: Option<usize> = Some(2);
+///     const SCHEMA: [u8; 16] = [0; 16];
+///     fn open_window<'msg>(s: SourceWindow<'msg>, _: usize)
+///         -> Result<Self::View<'msg>, Error> { Ok(s) }
+///     fn encoded_len<'input>(_: &Self::Args<'input>) -> Result<usize, Error> { Ok(2) }
+///     fn encode_into<'input, 'out>(_: &Self::Args<'input>, output: &'out mut [u8])
+///         -> Result<&'out [u8], Error> { Ok(output) }
+/// }
+/// let _ = List::<Invalid, 1>::encoded_len(&[()]);
+/// ```
 pub struct List<M: Message, const MAX: usize>(PhantomData<fn(M)>);
 
 const fn maximum<M: Message, const MAX: usize>() -> usize {
@@ -18,10 +39,15 @@ const fn maximum<M: Message, const MAX: usize>() -> usize {
     if MAX == 0 {
         return 4;
     }
-    let directory = if M::FIXED_ENCODED_LEN.is_some() {
-        0
-    } else {
-        MAX.saturating_sub(1).saturating_mul(4)
+    let directory = match M::FIXED_ENCODED_LEN {
+        Some(width) => {
+            assert!(
+                width <= M::MAX_ENCODED_LEN,
+                "fixed child exceeds its maximum"
+            );
+            0
+        }
+        None => MAX.saturating_sub(1).saturating_mul(4),
     };
     let length = 4usize
         .saturating_add(directory)
@@ -62,7 +88,7 @@ const fn schema<M: Message, const MAX: usize>() -> [u8; 16] {
 impl<M: Message, const MAX: usize> List<M, MAX> {
     pub fn encoded_len<'input>(items: &[M::Args<'input>]) -> Result<usize, Error> {
         const {
-            assert!(MAX <= u32::MAX as usize);
+            let _ = maximum::<M, MAX>();
         }
         let count = items.len();
         if count > MAX || count > u32::MAX as usize {
@@ -72,9 +98,6 @@ impl<M: Message, const MAX: usize> List<M, MAX> {
             return Ok(4);
         }
         let length = if let Some(width) = M::FIXED_ENCODED_LEN {
-            if width > M::MAX_ENCODED_LEN {
-                return Err(Error::Limit);
-            }
             for item in items {
                 if M::encoded_len(item)? != width {
                     return Err(Error::Bounds);
@@ -209,7 +232,7 @@ fn word(window: SourceWindow<'_>, at: usize) -> Result<usize, Error> {
 impl<'msg, M: Message, const MAX: usize> ListView<'msg, M, MAX> {
     pub fn open(window: SourceWindow<'msg>, max_bytes: usize) -> Result<Self, Error> {
         const {
-            assert!(MAX <= u32::MAX as usize);
+            let _ = maximum::<M, MAX>();
         }
         if window.len() > max_bytes || window.len() > maximum::<M, MAX>() {
             return Err(Error::Limit);
@@ -235,9 +258,6 @@ impl<'msg, M: Message, const MAX: usize> ListView<'msg, M, MAX> {
         }
         let fixed = M::FIXED_ENCODED_LEN;
         let payload = if let Some(width) = fixed {
-            if width > M::MAX_ENCODED_LEN {
-                return Err(Error::Limit);
-            }
             let length = count
                 .checked_mul(width)
                 .and_then(|n| n.checked_add(4))
