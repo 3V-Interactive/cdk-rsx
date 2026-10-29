@@ -3,8 +3,9 @@ use crate::{Error, SourceWindow};
 /// A compiled positional message contract and its source-backed/client carriers.
 ///
 /// Generated contracts keep these bounds and encoders consistent. Custom
-/// implementations must report truthful finite bounds and write exactly the
-/// successful destination returned by encode_into. No runtime registry exists.
+/// implementations must report truthful finite bounds, keep argument sizing
+/// pure and deterministic, and write exactly the successful destination returned
+/// by encode_into. No runtime registry exists.
 pub trait Message: Sized {
     type View<'message>: 'message;
     type Args<'input>: 'input;
@@ -13,6 +14,11 @@ pub trait Message: Sized {
     const FIXED_ENCODED_LEN: Option<usize>;
     #[cfg(not(target_family = "wasm"))]
     const SCHEMA: [u8; 16];
+    /// Visit native record descriptors reachable through this compiled contract.
+    /// Return false to prune descendants already visited by the client.
+    /// Custom contracts can omit descriptors when no native client needs them.
+    #[cfg(not(target_family = "wasm"))]
+    fn visit_schemas(_visitor: &mut impl FnMut([u8; 16], &'static str) -> bool) {}
 
     fn open_window<'message>(
         window: SourceWindow<'message>,

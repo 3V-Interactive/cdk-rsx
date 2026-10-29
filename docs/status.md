@@ -77,8 +77,10 @@ See [upgrades](upgrades.md).
 
 ## Limits and remaining work
 
-Tripwire initially supports fixed scalars, inline bytes and bounded text/byte
-fields. Its handles cannot cross await. Automatic Wire client generation does
+Tripwire supports fixed scalars, inline bytes, bounded text/byte fields, explicit
+typed `Nested` children and bounded `List` views. Primitive aliases, arbitrary
+containers, enums and `Option` are not automatically encoded. Its handles cannot
+cross await. Automatic Wire client generation does
 not encode Tripwire; clients use its compiled schema and builder. See the
 [protocol guide](tripwire.md).
 

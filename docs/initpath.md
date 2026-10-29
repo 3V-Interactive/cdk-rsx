@@ -51,8 +51,13 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    fixed bytes. Selected payload ranges are copied only when the handler asks.
    `BytesView::read_in(allocator)` allocates the final owned field buffer using the selected allocator and lets the IC initialize it directly.
    Exact destination-span checks precede publication; custom sources may use a
-   zero-initializing default. A selected field can also supply a nested message
-   directly, without first materializing its complete frame. Repeated payload
+   zero-initializing default. A generated typed child getter passes an exact
+   by-value source window to its compiled `Message` factory after the field cap
+   check, and copies only that child's fixed area. List selection checks bounded
+   count/directory metadata with stack scratch; child headers open lazily from
+   exact source windows. Neither path materializes a complete child frame or
+   decoded collection. Native descriptor traversal is absent from the IC path.
+   Repeated payload
    reads still copy; retain the first result and reuse its borrowed slice. It introduces no intermediate encoded or decoded
    payload Vec. The IC source cannot supply a native Rust pointer;
    reconstructing an application object from its bytes remains explicit work.

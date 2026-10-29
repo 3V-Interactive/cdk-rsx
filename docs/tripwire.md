@@ -86,6 +86,95 @@ windows still cannot escape the higher-ranked entry callback or enter a returned
 future. Ordinary owned payload reads remain the way to retain data for later
 work.
 
+## Typed children and lists
+
+Declare typed children with `Nested<Child>` and bounded child collections with
+`List<Child, MAX_COUNT>`:
+
+```rust,ignore
+#[message]
+pub struct Address { postal_code: u32, city: Text<64> }
+#[message]
+pub struct Item { sku: u64, quantity: u32 }
+#[message]
+pub struct Order {
+    request_id: u64,
+    address: Nested<Address>,
+    items: List<Item, 128>,
+}
+
+let items = [ItemArgs { sku: 7, quantity: 2 }];
+let bytes = OrderArgs {
+    request_id: 19,
+    address: AddressArgs { postal_code: 1234, city: "Oslo" },
+    items: &items,
+}.encode()?;
+
+Order::with_slice(&bytes, 4096, |order| {
+    let address = order.address()?;
+    let mut city = [0; 64];
+    let city = address.city()?.read_into(&mut city)?;
+    let items = order.items()?;
+    if let Some(item) = items.get(0)? {
+        assert_eq!(item.quantity(), 2);
+    }
+    for item in items.iter() {
+        let item = item?;
+        // Consume item.sku() and item.quantity() without materializing a DTO.
+    }
+    Ok::<_, cdk_rsx::tripwire::Error>(city.len())
+})??;
+```
+
+Child paths may be module-qualified, for example `Nested<contacts::Address>`.
+They must name a generated `#[message]` record without lifetime or type
+arguments. A plain `address: Address`, primitive type aliases, arbitrary Rust
+containers, `Option` and enums are not inferred or automatically encoded. All
+declared scalar fields are always present; empty bytes occupy no payload bytes.
+Use distinct message carriers for distinct application cases while sharing
+typed child records where useful. Cyclic unbounded contracts fail compilation.
+
+`Nested<Child, MAX_BYTES>` optionally narrows the parent field's byte cap to the
+smaller of the literal and the child's compiled maximum. Omit the literal to use
+the child's maximum. This preserves a narrow parent admission budget even when
+the reusable child contract permits larger values. The cap is checked before
+child fixed-area copies and encoder writes. A fixed child wider than its cap
+fails compilation; a zero cap can hold a zero-width child.
+
+Nested and list fields occupy ordinary variable payload spans in their parent.
+Selecting a nested field first checks its finite byte cap, then opens the exact
+child source window and copies only the child's fixed area. The returned child
+owns that fixed area and borrows the original source; it can outlive a temporary
+parent or byte-field handle inside the call. It cannot escape the entry callback
+or enter a returned future. No intermediate child byte buffer, allocation,
+pointer cast or lifetime extension is needed. Nested client Args are typed child
+Args; their encoder writes directly into the final parent destination.
+
+A list starts with a little-endian `u32` element count. Children with a proven
+exact canonical width follow contiguously without a directory; selection uses
+that stride. Variable-width children use `count - 1` cumulative `u32` ends
+followed by packed exact child frames. Ends are relative to the packed child
+payload, and the exact list span supplies the final end. Count zero is exactly
+four bytes, with no directory or payload. Zero-width children also need only the
+count, even when that count is nonzero.
+
+Selecting a list checks the count before directory arithmetic, requires exact
+container geometry, and validates monotone ends, source ranges and each child
+byte cap using bounded stack scratch. It does not open every child header or
+fetch child payloads. `len`, `is_empty`, `get(index)` and `iter()` expose
+source-backed access: `get` returns `Result<Option<Child>, Error>`, and iteration
+returns `Result<Child, Error>` per item. A selected child then validates its own
+fixed-area structure. Boolean values, per-field bounds and fetched text remain
+lazy. No decoded collection or index cache is built; repeated variable-item
+selection may reread its directory words. Encode list Args from a borrowed slice
+of child Args; every child writes directly into its final destination span.
+
+`Message` is the compiled contract interface used by generated records and
+lists. A marker such as `Item<'static>` identifies the schema at compile time;
+its `View<'msg>` still borrows the actual source for `'msg`. The marker stores no
+source. `FIXED_ENCODED_LEN` describes canonical encodings, not a new rule
+rejecting trailing bytes in scalar-only record opens.
+
 ## Owned reads and persistent destinations
 
 `BytesView::read_in(allocator)` copies a complete selected byte field into a
@@ -232,7 +321,8 @@ endpoints should use generated entry points for whole-directory admission.
 
 The macro rejects unsupported fields and fixed areas larger than 2 KiB during
 compilation. Supported declarations are fixed-width signed/unsigned integers,
-bool, inline `[u8; N]`, `Bytes<MAX>` and `Text<MAX>` with literal bounds. All
+bool, inline `[u8; N]`, `Bytes<MAX>`, `Text<MAX>`, `Nested<Child>` and
+`List<Child, MAX_COUNT>` with literal bounds. All
 declared integer bit patterns remain available; compacting the frame does not
 narrow scalar domains or introduce varints. Generated field types and internal
 primitive types use `::core::primitive` paths, so a caller's same-named aliases
@@ -248,6 +338,26 @@ is `null` for the final variable field. `FIELDS` contains
 `(name, kind, scalar_offset, boundary_offset, bound)` with optional `u32`
 locations. Standalone users import `message` from `cdk_rsx_tripwire`; SDK
 applications use `cdk_rsx::tripwire::message`.
+
+Typed fields add a flat native-only child `schema` reference; child descriptors
+are not recursively embedded. List schema identities include their child
+contract and count cap. Existing scalar/bytes/text descriptors and identities
+retain their exact bytes. These references remain build/client metadata and add
+no transmitted field or runtime schema lookup.
+
+List field descriptors also expose `item_schema`, `max_count` and
+`item_fixed_len`: the last is the compiler-proven canonical child width or
+`null` for variable children. With count cap zero, `item_schema` and
+`item_fixed_len` are `null` because no child can occur. Native
+`Name::visit_schemas(&mut visitor)` visits `(schema, descriptor)` pairs for the
+record and reachable typed child records. A client may collect these into its
+own deduplicated schema map for a generic codec. The visitor stores no registry,
+performs no runtime hashing, and does not recursively embed descriptor strings.
+Return `true` to visit descendants, or `false` to prune a record already present
+in the client's map; this avoids repeated traversal of shared children. Compiled message
+schemas must be acyclic; custom `Message` contracts provide native descriptors
+only if their clients require them. A generic client must report missing
+descriptors rather than guessing an unknown encoding.
 
 ## Execution boundary
 

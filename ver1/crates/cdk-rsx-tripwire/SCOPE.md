@@ -16,6 +16,61 @@ assert_eq!(id, 7);
 # Ok::<(), Error>(())
 ```
 
+Typed children and bounded lists return child views borrowing the original
+source. Client Args borrow only the supplied text, bytes and child-Args slices;
+children encode directly into the final destination without temporary frames:
+
+```rust
+use cdk_rsx_tripwire::{message, Error};
+mod contacts {
+    use cdk_rsx_tripwire::message;
+    #[message]
+    pub struct Address { city: Text<64> }
+}
+#[message]
+pub struct Item { sku: u64, quantity: u32 }
+#[message]
+pub struct Order { address: Nested<contacts::Address>, items: List<Item, 128> }
+let items = [ItemArgs { sku: 7, quantity: 2 }];
+let bytes = OrderArgs {
+    address: contacts::AddressArgs { city: "Oslo" },
+    items: &items,
+}.encode()?;
+Order::with_slice(&bytes, 4096, |order| {
+    let address = order.address()?;
+    let mut city = [0; 64];
+    assert_eq!(address.city()?.read_into(&mut city)?, "Oslo");
+    let items = order.items()?;
+    assert_eq!(items.len(), 1);
+    let item = { let temporary_list = items; temporary_list.get(0)?.unwrap() };
+    assert_eq!(item.quantity(), 2);
+    for item in items.iter() { assert_eq!(item?.sku(), 7); }
+    Ok::<_, Error>(())
+})??;
+# Ok::<(), Error>(())
+```
+
+`Nested<Child>` and `List<Child, MAX_COUNT>` accept generated record paths,
+including module-qualified paths, without lifetime or type arguments. Plain
+child fields, primitive type aliases, `Option`, enums and arbitrary containers
+are not automatically inferred. All declared scalar fields remain present.
+List admission checks count, exact geometry, the cumulative directory and child
+byte caps using bounded scratch; child headers open only when selected. Child
+boolean, field-limit and UTF-8 checks remain lazy.
+
+`Nested<Child, MAX_BYTES>` narrows a child's byte cap to the smaller of its
+compiled maximum and the explicit literal. The cap is checked before child
+fixed-area copies or output writes. A fixed child wider than the cap is rejected
+during compilation:
+
+```compile_fail,E0080
+use cdk_rsx_tripwire::message;
+#[message]
+struct Child { value: u64 }
+#[message]
+struct Parent { child: Nested<Child, 7> }
+```
+
 Results independent of the request lifetime may leave the callback. A request cannot escape:
 
 ```compile_fail
@@ -139,15 +194,14 @@ can outlive the temporary byte-field handle inside the call. It still cannot
 escape the enclosing higher-ranked entry callback:
 
 ```compile_fail
-use cdk_rsx_tripwire::{message, Message};
+use cdk_rsx_tripwire::message;
 #[message]
 struct Child { value: u64 }
 #[message]
-struct Parent { child: Bytes<8> }
-let child = ChildArgs { value: 7 }.encode().unwrap();
-let bytes = ParentArgs { child: &child }.encode().unwrap();
+struct Parent { child: Nested<Child> }
+let bytes = ParentArgs { child: ChildArgs { value: 7 } }.encode().unwrap();
 let escaped = Parent::with_slice(&bytes, 64, |parent| {
-    <Child<'static> as Message>::open_window(parent.child().unwrap().window(), 8).unwrap()
+    parent.child().unwrap()
 }).unwrap();
 assert_eq!(escaped.value(), 7);
 ```
@@ -155,19 +209,62 @@ assert_eq!(escaped.value(), 7);
 Nor can a returned future carry that source-backed child across an await:
 
 ```compile_fail
-use cdk_rsx_tripwire::{message, Message};
+use cdk_rsx_tripwire::message;
 #[message]
 struct Child { value: u64 }
 #[message]
-struct Parent { child: Bytes<8> }
-let child = ChildArgs { value: 7 }.encode().unwrap();
-let bytes = ParentArgs { child: &child }.encode().unwrap();
+struct Parent { child: Nested<Child> }
+let bytes = ParentArgs { child: ChildArgs { value: 7 } }.encode().unwrap();
 let future = Parent::with_slice(&bytes, 64, |parent| {
-    let child = <Child<'static> as Message>::open_window(parent.child().unwrap().window(), 8).unwrap();
+    let child = parent.child().unwrap();
     async move {
         std::future::ready(()).await;
         child.value()
     }
 }).unwrap();
 drop(future);
+```
+
+An item selected from a list also cannot escape that callback:
+
+```compile_fail
+use cdk_rsx_tripwire::message;
+#[message]
+struct Item { value: u64 }
+#[message]
+struct Parent { items: List<Item, 4> }
+let items = [ItemArgs { value: 7 }];
+let bytes = ParentArgs { items: &items }.encode().unwrap();
+let escaped = Parent::with_slice(&bytes, 64, |parent| {
+    parent.items().unwrap().get(0).unwrap().unwrap()
+}).unwrap();
+assert_eq!(escaped.value(), 7);
+```
+
+Nor can a returned future retain a list item across an await:
+
+```compile_fail
+use cdk_rsx_tripwire::message;
+#[message]
+struct Item { value: u64 }
+#[message]
+struct Parent { items: List<Item, 4> }
+let items = [ItemArgs { value: 7 }];
+let bytes = ParentArgs { items: &items }.encode().unwrap();
+let future = Parent::with_slice(&bytes, 64, |parent| {
+    let item = parent.items().unwrap().get(0).unwrap().unwrap();
+    async move {
+        std::future::ready(()).await;
+        item.value()
+    }
+}).unwrap();
+drop(future);
+```
+
+Unbounded recursive layouts have no finite compiled maximum and are rejected:
+
+```compile_fail
+use cdk_rsx_tripwire::message;
+#[message]
+struct Recursive { children: List<Recursive, 4> }
 ```
