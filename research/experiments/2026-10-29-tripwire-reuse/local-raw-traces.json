@@ -1,0 +1,145 @@
+{
+  "note": "Raw diagnostic traces remain local; reductions do not replace a standalone trace archive.",
+  "files": [
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-01/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 126357,
+      "sha256": "1cdda3212500ea4a5ee531cb5a5488b6c98b5145018e8abd1d131ad6d5a10cfc"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-02/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 126353,
+      "sha256": "021058ab95dbe80103df4acbe4b207e8805ab5456ac886114abdbe0b759ef80b"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-02/round2-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 75269,
+      "sha256": "c2e3da6ab18e2f82473f691c9502f4703b42cea1fc4e66a42b5ed50e6289cc32"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-03/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20326169,
+      "sha256": "2d9de007a60adb2e2db99819c0fb6664abef0dec32b88efaf1f8d9b396342378"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-03/round2-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20268614,
+      "sha256": "eec3ef41917ad115a0cd6b08209ccc643d230a9df106506552675eefc96bc84f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20326163,
+      "sha256": "60ed2c5db28e7383a8d131fcf5dd20783538d641e184da9ad5716a031ec90c9f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round2-xbze6-vd777-77777-aaaba-cai.json.gz",
+      "size": 20422892,
+      "sha256": "baeeca292d06177ed1e9a13d936671e8bd19e8fbaaa37340bc8c78a765c6068d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round2-xgyck-y3777-77777-aaabq-cai.json.gz",
+      "size": 20422681,
+      "sha256": "94fcfcf70f0d4c3e2a307096102cb4b6df0e68fdb0623b303d906d5d5508174b"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round2-xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "size": 20422986,
+      "sha256": "20f6455d0ef3c7dc800e7af75f82d69634870f5339ce2f61802372490dc41708"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round2-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20422724,
+      "sha256": "8b8a06731d7552fc50b1fadf44e251fcf4b3a7fb5951c8f95c08f6e220201273"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round3-xbze6-vd777-77777-aaaba-cai.json.gz",
+      "size": 20397401,
+      "sha256": "c9404c00578983da2a74e1c0e68684952e77687a1d14366b9ea05dddb357b70a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round3-xgyck-y3777-77777-aaabq-cai.json.gz",
+      "size": 20398041,
+      "sha256": "dbfb99c556d8be273c94454b842a156640b7e1a0ed08ce6a40e8c9af29dc869e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round3-xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "size": 20397572,
+      "sha256": "ba78c2ce9e8f224bafe8839d7077bf5443b96ea6771a23df73070e37f97290bf"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round3-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20397756,
+      "sha256": "e9ad052c4e21061273d8d3b8d682b11a96ac89d4f95abec13c011f91680057e1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round4-xbze6-vd777-77777-aaaba-cai.json.gz",
+      "size": 20445002,
+      "sha256": "2ac6d3f5b8ef045444aa36df474f57aedcb0aa05742b33034138e19fad846027"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round4-xgyck-y3777-77777-aaabq-cai.json.gz",
+      "size": 20441288,
+      "sha256": "52e4fdbd1fb20c0c4be282287fd09b66b434321948fcb6a0d72516769825b832"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round4-xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "size": 20445763,
+      "sha256": "7513a0bf7d789cc1e975acfbc320b6b0d1179b7972e4e1b06d36ed240a8044fb"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round4-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20443318,
+      "sha256": "71d4476ef46a1c6501cc17abe65905183c29ddedb4d47d77a1a27892d11c0fb6"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round5-xbze6-vd777-77777-aaaba-cai.json.gz",
+      "size": 20433135,
+      "sha256": "dfbf611980c799efbac3a2a162e9ee49e969060144a074168d30885844f39dc9"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round5-xgyck-y3777-77777-aaabq-cai.json.gz",
+      "size": 20413216,
+      "sha256": "69b423d98ba9b56512f5a16513cd6f274507d9ef80e643abba28405f4d07a93f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round5-xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "size": 20433165,
+      "sha256": "8caefcdd5cb95479b6611d23436d5c6404649a92b4bd1a30381573d75b361cc0"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round5-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20433204,
+      "sha256": "f6ae2dce2631d9fae8641aa50a36ca57b08c047aa4fc596d51ccde1d464b492a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round6-xbze6-vd777-77777-aaaba-cai.json.gz",
+      "size": 59359,
+      "sha256": "b8f5a01af2c301c6bfcb43ba4bbf2b4f5520cf0dc588283c11c42c7d65f53ff1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round6-xgyck-y3777-77777-aaabq-cai.json.gz",
+      "size": 59359,
+      "sha256": "b8f5a01af2c301c6bfcb43ba4bbf2b4f5520cf0dc588283c11c42c7d65f53ff1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round6-xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "size": 59359,
+      "sha256": "b8f5a01af2c301c6bfcb43ba4bbf2b4f5520cf0dc588283c11c42c7d65f53ff1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-04/round6-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 59359,
+      "sha256": "4693746d419c48fb082c7e3074c7105312e2e99cd92825ae1abc5098cde0339e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-05/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20295583,
+      "sha256": "55d6d07d1870951ed86485e50aae3a14683e083c5479dbfc2c7c6db2408bd165"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-05/round2-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20784947,
+      "sha256": "cd34da442db0c661af8c8fd91f1bb86181053545af4552ec67b5e84cdd255785"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "format": "tripwire-heavy16-selected-official-wasm-disassembly-v1",
+  "tool": "/nix/store/dgqaq6v1saj6nrd6dprq0ni7d77mlac2-wabt-1.0.37/bin/wasm-objdump",
+  "tool_sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4",
+  "tool_version": "1.0.36",
+  "wasm": "/dev/shm/tripwire-heavy16-20261029/candidate-artifacts/reactor_cell.wasm",
+  "wasm_sha256": "04651408df266006f026aaef8f73eb0e7e9ba19963fe08c1183f30fd3fba3071",
+  "disassemble_command": [
+    "/nix/store/dgqaq6v1saj6nrd6dprq0ni7d77mlac2-wabt-1.0.37/bin/wasm-objdump",
+    "-d",
+    "/dev/shm/tripwire-heavy16-20261029/candidate-artifacts/reactor_cell.wasm"
+  ],
+  "selected_functions": [
+    {
+      "function_index": 1031,
+      "body_offset": 192,
+      "wasm_module_offset": 932936,
+      "official_disassembly": [
+        " 0e3c28: 20 02                      |           local.get 2",
+        " 0e3c2a: 29 03 e0 01                |           i64.load 3 224",
+        " 0e3c2e: 21 00                      |           local.set 0",
+        " 0e3c30: 20 01                      |           local.get 1",
+        " 0e3c32: 20 02                      |           local.get 2",
+        " 0e3c34: 29 03 e8 01                |           i64.load 3 232",
+        " 0e3c38: 22 03                      |           local.tee 3",
+        " 0e3c3a: 37 03 18                   |           i64.store 3 24",
+        " 0e3c3d: 20 01                      |           local.get 1",
+        " 0e3c3f: 20 00                      |           local.get 0",
+        " 0e3c41: 37 03 10                   |           i64.store 3 16",
+        " 0e3c44: 20 00                      |           local.get 0",
+        " 0e3c46: 20 03                      |           local.get 3",
+        " 0e3c48: 29 03 10                   |           i64.load 3 16",
+        " 0e3c4b: 42 7f                      |           i64.const 18446744073709551615",
+        " 0e3c4d: 7c                         |           i64.add",
+        " 0e3c4e: 42 70                      |           i64.const 18446744073709551600",
+        " 0e3c50: 83                         |           i64.and",
+        " 0e3c51: 7c                         |           i64.add",
+        " 0e3c52: 42 10                      |           i64.const 16",
+        " 0e3c54: 7c                         |           i64.add",
+        " 0e3c55: 20 03                      |           local.get 3",
+        " 0e3c57: 29 03 28                   |           i64.load 3 40",
+        " 0e3c5a: 11 84 80 80 80 00 80 80 80 |           call_indirect 0 (type 4)",
+        " 0e3c63: 80 00                      | ",
+        " 0e3c65: 20 00                      |           local.get 0",
+        " 0e3c67: 20 00                      |           local.get 0",
+        " 0e3c69: 29 03 00                   |           i64.load 3 0"
+      ]
+    },
+    {
+      "function_index": 1141,
+      "body_offset": 207,
+      "wasm_module_offset": 1099529,
+      "official_disassembly": [
+        " 10c6e9: 10 de 9c 80 80 00          |       call 3678 <_RNvCsliXqPUoegt5_7___rustc14___rust_dealloc>",
+        " 10c6ef: 0c 02                      |       br 2",
+        " 10c6f1: 0b                         |     end",
+        " 10c6f2: 20 0a                      |     local.get 10",
+        " 10c6f4: 42 d4 a0 dd 8a a3 04       |     i64.const 146856693844",
+        " 10c6fb: 37 00 00                   |     i64.store 0 0",
+        " 10c6fe: 20 0a                      |     local.get 10",
+        " 10c700: 20 05                      |     local.get 5",
+        " 10c702: 3a 00 18                   |     i32.store8 0 24",
+        " 10c705: 20 0a                      |     local.get 10",
+        " 10c707: 42 00                      |     i64.const 0",
+        " 10c709: fd 00 00 e8 85 c5 80 80 80 |     v128.load 0 1131240",
+        " 10c712: 80 80 80 00                | ",
+        " 10c716: fd 0b 00 08                |     v128.store 0 8",
+        " 10c71a: 02 40                      |     block",
+        " 10c71c: 20 07                      |       local.get 7",
+        " 10c71e: 50                         |       i64.eqz",
+        " 10c71f: 0d 00                      |       br_if 0",
+        " 10c721: 20 0a                      |       local.get 10",
+        " 10c723: 42 22                      |       i64.const 34",
+        " 10c725: 7c                         |       i64.add",
+        " 10c726: 20 06                      |       local.get 6",
+        " 10c728: 20 07                      |       local.get 7",
+        " 10c72a: fc 0a 00 00                |       memory.copy 0 0"
+      ]
+    }
+  ],
+  "schema_constant": {
+    "manifest": "/dev/shm/tripwire-heavy16-20261029/candidate-artifacts/tripwire-ingress.json",
+    "manifest_sha256": "e5c139ac2d8dbba42e4fae3942c59d0845898b95b357ec7fcce59ced29fda9df",
+    "schema_hex": "15a91c7eaa98eace289d517b77a71974",
+    "rodata_relative_offset": 45800,
+    "load_absolute_address": 1131240,
+    "heap_region": 17,
+    "surrounding_bytes_hex": "7b0000001800000015a91c7eaa98eace289d517b77a71974fca5100000000000",
+    "rodata_official_output_lines": [
+      "  - 000b2e0: 7b00 0000 1800 0000 15a9 1c7e aa98 eace  {..........~....",
+      "  - 000b2f0: 289d 517b 77a7 1974 fca5 1000 0000 0000  (.Q{w..t........"
+    ]
+  }
+}

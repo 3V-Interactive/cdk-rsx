@@ -1,0 +1,16 @@
+{
+  "binary": "/home/devbox/.local/bin/pocket-ic",
+  "resolvedBinary": "/home/devbox/.local/bin/pocket-ic",
+  "binaryBytes": 147501120,
+  "binarySha256": "9930ca48c613a019fb8d9bda9ffb39c204907e9244ca960508a84eee9e9af1f4",
+  "version": "pocket-ic-server 16.1.0",
+  "command": [
+    "/home/devbox/.local/bin/pocket-ic",
+    "explain",
+    "--compact"
+  ],
+  "output": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/pocket-ic-explain-current.json",
+  "outputBytes": 730429,
+  "outputSha256": "d972d7d35c4d2642e8845b2f2ebd55d5968592c8e3b18a5a540fdddf27ecde4e",
+  "stderr": ""
+}

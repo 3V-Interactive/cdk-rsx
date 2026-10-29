@@ -1,0 +1,150 @@
+{
+  "note": "Checksums of preserved optimization evidence, excluding this inventory.",
+  "files": [
+    {
+      "path": "README.md",
+      "size": 2474,
+      "sha256": "e617a5ffbcd3a594b60b8743b245508bfad6efc01b48d21b28f719cc0162e0fb"
+    },
+    {
+      "path": "local-raw-traces.json",
+      "size": 7720,
+      "sha256": "0029e5075173346182fdca1b5b5542d75bf7d047fb99dac29224a4da21263f01"
+    },
+    {
+      "path": "optimization-observe-prepared.json",
+      "size": 934,
+      "sha256": "fa312a16251bf1b7230402112d5761528280f3cc438ae116eaa4819db947a6a4"
+    },
+    {
+      "path": "optimization-observe-prepared.patch",
+      "size": 15250,
+      "sha256": "831d83ce7afeb04559b85b7b14d1ef4ef2749c1436676de694a8d350f31d88c9"
+    },
+    {
+      "path": "optimization-plan.md",
+      "size": 4630,
+      "sha256": "d7ebc10496856014697d2e341bc603ef9dcb0c7c5e6440580322a4de5792834d"
+    },
+    {
+      "path": "profiling/ack-selected-wasm-sites.json",
+      "size": 12288,
+      "sha256": "fc59d1fec0be212c6fd39de3d5adb160369c0a19699b5b3baad480a50245deb3"
+    },
+    {
+      "path": "profiling/baseline-guest-proof.json",
+      "size": 1515,
+      "sha256": "49e24275d230a47356fbe54b5482eb2cbbd26fe6630b5d71c103afae3bde8b82"
+    },
+    {
+      "path": "profiling/bounded-findings.md",
+      "size": 12943,
+      "sha256": "aac2c6e9105258c54c46905c90fec5565ad65e5d75c63a4e9cf0ad89300ec35f"
+    },
+    {
+      "path": "profiling/candidate-small-03-start-review.json",
+      "size": 38497,
+      "sha256": "b25e01139c980d6153850c60c7b14e88f59aa7211ab1a9e1046eee017da5ed01"
+    },
+    {
+      "path": "profiling/candidate-small-04-timer-review.json",
+      "size": 45019,
+      "sha256": "8bacd7ed63c5f2e6756f4db75ecdc6da2bcb3acf1fc5b9843005e52f58590b47"
+    },
+    {
+      "path": "profiling/candidate-small-05-receive-ack-review.json",
+      "size": 163789,
+      "sha256": "05c4d5df8ad7f2c3f1d829415d379c86bec14da6434dbf2cfc2aa90be3bce957"
+    },
+    {
+      "path": "profiling/capture-small.mjs",
+      "size": 6247,
+      "sha256": "318a348041cda47ceccdb1d15d197997a89ce4695524ac3827f3cda0cfd68414"
+    },
+    {
+      "path": "profiling/extract-profile-review.py",
+      "size": 5165,
+      "sha256": "26cb9fe4ed464174a18d5cbd6d95845ba8f4c5f2f87182aa70f42d6e4e03ff39"
+    },
+    {
+      "path": "profiling/pocket-ic-explain-current.receipt.json",
+      "size": 601,
+      "sha256": "66bcf4690c13e4787b28e5b2f9b8a300d51a5c4ab0c67ead6778e8f7b9ba973a"
+    },
+    {
+      "path": "profiling/pocket-ic-explain-frozen6a.receipt.json",
+      "size": 543,
+      "sha256": "bd89388d62e394c01d85a5011117afd8fb4c5ad613608902c6b84027b9a156bb"
+    },
+    {
+      "path": "profiling/sdk-api-review.md",
+      "size": 5705,
+      "sha256": "2c1fabcd5575e9f3f061eb675a06ddfb0cef9ed6d6cab5002132dd407bb69931"
+    },
+    {
+      "path": "profiling/selected-manual-and-rules.json",
+      "size": 90330,
+      "sha256": "620ff4c3cef9440b694755e587583de6dbc1436cf1c229feb3cf20f698b5d2a2"
+    },
+    {
+      "path": "profiling/start-selected-wasm-sites.json",
+      "size": 5266,
+      "sha256": "6427ba6d3bc2953566eec07ee51532356389b1dc3792d1582e97cbe343f20cf6"
+    },
+    {
+      "path": "schema-codegen-evidence/probe.objdump.txt",
+      "size": 6374,
+      "sha256": "61b5cbda53d34073ebf0dc96ea57025e2add03918515b0dfabd1eb64ea4a71e8"
+    },
+    {
+      "path": "schema-codegen-evidence/qualification.json",
+      "size": 4290,
+      "sha256": "02ee0e308eeab5c3f6af5804e9bec0994193c75a62baf779ef9c50da34c38c3b"
+    },
+    {
+      "path": "schema-codegen-evidence/tripwire_schema_probe.wasm",
+      "size": 1152,
+      "sha256": "7ff0c538fcb1a2e25796ea543cb893c9b891ae4d4ba6439dc73313d54a233c7e"
+    },
+    {
+      "path": "schema-probe/Cargo.lock",
+      "size": 1489,
+      "sha256": "b629643b5932187820929ecc0e5ab3837fd3651cfa26d988dd98d833b8473c31"
+    },
+    {
+      "path": "schema-probe/Cargo.toml",
+      "size": 311,
+      "sha256": "95aa98bc7ab2e9a460301ae6501236d57dc98e74573460ce4a3d9e4fc453d39b"
+    },
+    {
+      "path": "schema-probe/probe.objdump.txt",
+      "size": 6374,
+      "sha256": "61b5cbda53d34073ebf0dc96ea57025e2add03918515b0dfabd1eb64ea4a71e8"
+    },
+    {
+      "path": "schema-probe/src/lib.rs",
+      "size": 2240,
+      "sha256": "c03b234629531ece7d626394cb94cf85bc9f48ea074ff6878f66259eab7cfad6"
+    },
+    {
+      "path": "schema-word-writer-qualified.patch",
+      "size": 6942,
+      "sha256": "44244e754aa270443b8e37d527bba92c06773914685f61f13e0c43172bb93088"
+    },
+    {
+      "path": "schema-writer-notes.md",
+      "size": 6532,
+      "sha256": "c72d7bcd2b4715ca0c61a08a387ce45fa27000ae552e76b3f910f0dc4436deb3"
+    },
+    {
+      "path": "sdk-focused-tests.log",
+      "size": 6873,
+      "sha256": "849fef20547f36328d7f0086fd8fa6f480876e76e6152ced76418e3bb072c369"
+    },
+    {
+      "path": "sdk-tripwire-final-tests.log",
+      "size": 8819,
+      "sha256": "3636b611e480940a5e8a48c0df82dba66b3325b4afdc62fe34e58446383759a2"
+    }
+  ]
+}
