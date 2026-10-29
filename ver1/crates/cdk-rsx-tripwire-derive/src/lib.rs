@@ -266,6 +266,8 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         .update(descriptor.as_bytes())
         .finalize();
     let schema = &digest[..16];
+    let schema_lo = u64::from_le_bytes(schema[..8].try_into().expect("SHA-256 schema word"));
+    let schema_hi = u64::from_le_bytes(schema[8..].try_into().expect("SHA-256 schema word"));
     let descriptor = syn::LitStr::new(&descriptor, Span::call_site());
     let borrowed = parsed.iter().any(|(_, _, kind, _)| kind.borrowed());
     let args_generics = if borrowed { quote!(<'input>) } else { quote!() };
@@ -386,7 +388,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             pub fn encode_into<'out>(&self, storage: &'out mut [u8]) -> ::core::result::Result<&'out [u8], #runtime::Error> {
                 let length = self.encoded_len()?;
                 let output = storage.get_mut(..length).ok_or(#runtime::Error::BufferTooSmall)?;
-                let mut builder = #runtime::Builder::<#header_len>::new(output, #name::SCHEMA)?;
+                let mut builder = #runtime::Builder::<#header_len>::new_static::<#schema_lo, #schema_hi>(output)?;
                 #(#writes)*
                 Ok(builder.finish())
             }

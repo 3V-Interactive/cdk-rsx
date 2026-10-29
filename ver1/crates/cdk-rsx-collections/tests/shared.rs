@@ -2,6 +2,73 @@ use cdk_rsx_collections::nyxus::{NyxusData, SharedSlice, SharedString};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 #[test]
+fn reader_fills_the_final_shared_nyxus_tail_and_empty_skips_fill() {
+    let mut destination = 0;
+    let bytes = SharedSlice::<u8>::from_reader(7, |output| {
+        destination = output.as_mut_ptr() as usize;
+        output.write_copy_of_slice(b"payload")
+    });
+    assert_eq!(bytes.as_slice(), b"payload");
+    assert_eq!(bytes.as_ptr() as usize, destination);
+    assert!(cdk_rsx_engine_nyxus::contains(
+        destination..destination + bytes.len()
+    ));
+    let alias = bytes.clone();
+    assert!(SharedSlice::ptr_eq(&bytes, &alias));
+    drop(bytes);
+    assert_eq!(alias.as_slice(), b"payload");
+    assert!(SharedSlice::<u8>::from_reader(0, |_| panic!("empty fill")).is_empty());
+}
+
+#[test]
+fn readers_reject_invalid_spans_and_release_unpublished_large_allocations() {
+    use std::{cell::Cell, panic::AssertUnwindSafe};
+    // This size uses an independent page run, so contains() can observe release
+    // without relying on small-allocation slab occupancy or an allocation hook.
+    const LENGTH: usize = 3 * cdk_rsx_engine_nyxus::PAGE_BYTES;
+    for failure in 0..3 {
+        let destination = Cell::new(0);
+        let failed = std::panic::catch_unwind(AssertUnwindSafe(|| {
+            SharedSlice::<u8>::from_reader(LENGTH, |output| {
+                destination.set(output.as_mut_ptr() as usize);
+                output[0].write(0xa5);
+                match failure {
+                    0 => panic!("injected copy failure"),
+                    1 => output[..1].write_copy_of_slice(&[7]),
+                    _ => Box::leak(vec![9; LENGTH].into_boxed_slice()),
+                }
+            })
+        }));
+        assert!(failed.is_err());
+        let start = destination.get();
+        assert_ne!(start, 0);
+        assert!(!cdk_rsx_engine_nyxus::contains(start..start + LENGTH));
+    }
+}
+
+#[test]
+fn checked_shared_text_adopts_its_bytes_and_drops_invalid_input() {
+    let bytes = SharedSlice::copy_from_slice("route.\u{3b1}".as_bytes());
+    let alias = bytes.clone();
+    let pointer = bytes.as_ptr();
+    let text = SharedString::from_utf8(bytes).unwrap();
+    assert_eq!(text.as_str(), "route.\u{3b1}");
+    assert_eq!(text.as_ptr(), pointer);
+    assert_eq!(SharedSlice::strong_count(&alias), 2);
+    drop(text);
+    assert_eq!(SharedSlice::strong_count(&alias), 1);
+    let invalid = SharedSlice::copy_from_slice(&[0xff]);
+    let alias = invalid.clone();
+    assert!(SharedString::from_utf8(invalid).is_err());
+    assert_eq!(SharedSlice::strong_count(&alias), 1);
+    assert!(
+        SharedString::from_utf8(SharedSlice::copy_from_slice(&[]))
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
 fn owners_share_immutable_values_and_only_the_last_drop_destroys_them() {
     static DROPS: AtomicUsize = AtomicUsize::new(0);
     #[derive(NyxusData)]

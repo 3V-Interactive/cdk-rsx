@@ -11,6 +11,7 @@ use core::{
     cmp::Ordering,
     fmt,
     hash::{Hash, Hasher},
+    mem::MaybeUninit,
     ops::Deref,
     ptr::{self, NonNull},
 };
@@ -123,6 +124,45 @@ impl Drop for Release {
 pub struct SharedSlice<T: NyxusData> {
     header: NonNull<Header<T>>,
 }
+
+impl SharedSlice<u8> {
+    /// Initialize immutable bytes directly in their one final Nyxus allocation.
+    ///
+    /// The callback must return an initialized slice covering exactly its
+    /// destination. A foreign or short span panics before an owner is published.
+    /// Empty bytes do not invoke the callback. Allocation failure or callback
+    /// panic follows the same trapping contract as the other constructors.
+    pub fn from_reader(
+        len: usize,
+        fill: impl for<'buffer> FnOnce(&'buffer mut [MaybeUninit<u8>]) -> &'buffer mut [u8],
+    ) -> Self {
+        let mut allocation = Building::<u8>::new(len);
+        if len != 0 {
+            {
+                // SAFETY: Building owns the checked header-plus-u8-tail layout.
+                // No initialized element reference or shared owner exists yet.
+                let destination = unsafe {
+                    core::slice::from_raw_parts_mut(
+                        elements(allocation.header).cast::<MaybeUninit<u8>>(),
+                        len,
+                    )
+                };
+                let expected_pointer = destination.as_mut_ptr().cast::<u8>();
+                let initialized = fill(destination);
+                assert!(
+                    initialized.as_mut_ptr() == expected_pointer && initialized.len() == len,
+                    "shared byte reader returned a different initialized span"
+                );
+            }
+            // The returned valid u8 reference proved initialization of exactly
+            // the final tail. Its borrow ended above. Until this assignment,
+            // unwinding releases the allocation with zero initialized elements.
+            allocation.initialized = len;
+        }
+        allocation.finish()
+    }
+}
+
 impl<T: NyxusData> SharedSlice<T> {
     /// Copy an immutable scalar/Copy array directly into its one allocation.
     pub fn copy_from_slice(values: &[T]) -> Self
@@ -285,6 +325,12 @@ pub struct SharedString {
     bytes: SharedSlice<u8>,
 }
 impl SharedString {
+    /// Validate UTF-8 and adopt the same immutable shared byte allocation.
+    pub fn from_utf8(bytes: SharedSlice<u8>) -> Result<Self, core::str::Utf8Error> {
+        core::str::from_utf8(&bytes)?;
+        Ok(Self { bytes })
+    }
+
     pub fn as_str(&self) -> &str {
         // SAFETY: only valid str bytes enter this private immutable carrier.
         unsafe { core::str::from_utf8_unchecked(&self.bytes) }
