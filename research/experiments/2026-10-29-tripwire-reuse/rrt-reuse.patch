@@ -1,0 +1,711 @@
+diff --git a/cdk-rsx b/cdk-rsx
+index fe0bd48d..58fe22f4 160000
+--- a/cdk-rsx
++++ b/cdk-rsx
+@@ -1 +1 @@
+-Subproject commit fe0bd48d72c939c81a5babd545b6d72027561d87
++Subproject commit 58fe22f45e3189ea374ddfc012c5b5a9fd701965
+diff --git a/rrt/bench/fourcans/src/ledger/mod.rs b/rrt/bench/fourcans/src/ledger/mod.rs
+index 508ed9af..48463adf 100644
+--- a/rrt/bench/fourcans/src/ledger/mod.rs
++++ b/rrt/bench/fourcans/src/ledger/mod.rs
+@@ -24,7 +24,7 @@ impl cdk_rsx_rechain::Chain for Business {
+         _: &cdk_rsx_rechain::RecordContext,
+         _: &[u8],
+     ) -> core::result::Result<cdk_rsx_rechain::RecordedPayload, String> {
+-        crate::protocol::encode(&action.action)
++        crate::protocol::encode_prepared_action(&action.action, &action.identity)
+             .map(cdk_rsx_rechain::RecordedPayload::new)
+             .map_err(|error| error.to_string())
+     }
+diff --git a/rrt/bench/fourcans/src/lib.rs b/rrt/bench/fourcans/src/lib.rs
+index 84897f88..d6c10190 100644
+--- a/rrt/bench/fourcans/src/lib.rs
++++ b/rrt/bench/fourcans/src/lib.rs
+@@ -36,6 +36,10 @@ use cdk_rsx_common::Result;
+ use cdk_rsx_reactor::typed::Endpoint;
+ use cdk_rsx_reactor::{Context, Decision};
+ use cdk_rsx_takt as flow;
++#[cfg(feature = "tripwire-workload")]
++type ObserveAdmission = protocol::ObserveAdmission;
++#[cfg(not(feature = "tripwire-workload"))]
++type ObserveAdmission = wire::ObserveInput;
+ 
+ fn route(
+     app: &root::RootView<'_, cdk_rsx_store::Scope<'_>>,
+@@ -73,7 +77,7 @@ fn route(
+         );
+     }
+     if route == "work.observe" {
+-        return Endpoint::<wire::ObserveInput, wire::ObserveOutput>::new("work.observe").dispatch(
++        return Endpoint::<ObserveAdmission, wire::ObserveOutput>::new("work.observe").dispatch(
+             context,
+             bytes,
+             |context, _| {
+diff --git a/rrt/bench/fourcans/src/protocol.rs b/rrt/bench/fourcans/src/protocol.rs
+index e284ac4d..edada562 100644
+--- a/rrt/bench/fourcans/src/protocol.rs
++++ b/rrt/bench/fourcans/src/protocol.rs
+@@ -24,13 +24,17 @@ impl<I, O> Endpoint<I, O> {
+         }
+     }
+ }
+-impl<I: Encode + Decode, O: Encode + Decode> Endpoint<I, O> {
++impl<I: Encode, O> Endpoint<I, O> {
+     pub fn encode(&self, value: &I) -> Result<Vec<u8>> {
+         encode(value)
+     }
++}
++impl<I, O: Decode> Endpoint<I, O> {
+     pub fn decode(&self, bytes: &[u8]) -> Result<O> {
+         decode(bytes)
+     }
++}
++impl<I: Decode, O: Encode> Endpoint<I, O> {
+     pub fn dispatch(
+         &self,
+         context: Context,
+@@ -47,6 +51,7 @@ impl<I: Encode + Decode, O: Encode + Decode> Endpoint<I, O> {
+         })
+     }
+ }
++
+ fn kind(value: Kind) -> u8 {
+     match value {
+         Kind::Open => 0,
+@@ -156,6 +161,16 @@ struct ActionMessage {
+     has_command: bool,
+     command: Bytes<1_000_000>,
+ }
++fn encode_action_command(value: &Action, command: &[u8]) -> Result<Vec<u8>> {
++    Ok(ActionMessageArgs {
++        caller: codec::principal(value.caller),
++        negative: value.timestamp.is_negative(),
++        timestamp: value.timestamp.magnitude().as_le_bytes(),
++        has_command: value.command.is_some(),
++        command,
++    }
++    .encode()?)
++}
+ impl Encode for Action {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+         let command = self
+@@ -164,15 +179,29 @@ impl Encode for Action {
+             .map(encode)
+             .transpose()?
+             .unwrap_or_default();
+-        Ok(ActionMessageArgs {
+-            caller: codec::principal(self.caller),
+-            negative: self.timestamp.is_negative(),
+-            timestamp: self.timestamp.magnitude().as_le_bytes(),
+-            has_command: self.command.is_some(),
+-            command: &command,
+-        }
+-        .encode()?)
++        encode_action_command(self, &command)
++    }
++}
++/// Envelope owns an immutable identity constructed by encode_command_option.
++/// Its only variable field starts immediately after the compiled header. Reuse
++/// those exact Command bytes without a second Command allocation/serialization;
++/// the independent Action encoder and permanent record bytes remain unchanged.
++pub(crate) fn encode_prepared_action(value: &Action, identity: &[u8]) -> Result<Vec<u8>> {
++    let command = identity
++        .get(OptionalCommandMessage::HEADER_LEN..)
++        .ok_or(Error::Codec("prepared command identity"))?;
++    let bytes = encode_action_command(
++        value,
++        if value.command.is_some() {
++            command
++        } else {
++            &[]
++        },
++    )?;
++    if bytes.len() > MAX_MESSAGE {
++        return Err(Error::Bounds);
+     }
++    Ok(bytes)
+ }
+ impl Decode for Action {
+     fn tripwire_decode(input: &[u8]) -> Result<Self> {
+@@ -397,6 +426,58 @@ impl Decode for ObserveInput {
+         })?
+     }
+ }
++/// The workflow's scalar fields are already u64. Borrow stack magnitudes into
++/// the same compiled schema instead of allocating three temporary Nat values.
++pub(crate) struct ObserveNumbers {
++    pub run: u64,
++    pub job: u64,
++    pub slot: u64,
++}
++impl Encode for ObserveNumbers {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        let run = self.run.to_le_bytes();
++        let job = self.job.to_le_bytes();
++        let slot = self.slot.to_le_bytes();
++        let length = |value: u64| ((64 - value.leading_zeros() + 7) / 8) as usize;
++        Ok(ObserveInputMessageArgs {
++            run: &run[..length(self.run)],
++            job: &job[..length(self.job)],
++            slot: &slot[..length(self.slot)],
++        }
++        .encode()?)
++    }
++}
++fn validate_magnitude<const MAX: usize>(
++    value: cdk_rsx::tripwire::BytesView<'_, MAX>,
++) -> Result<()> {
++    if let Some(last) = value.len().checked_sub(1) {
++        let mut byte = [0];
++        value.read_range_into(last..last + 1, &mut byte)?;
++        if byte[0] == 0 {
++            return Err(Error::Codec("Tripwire Nat"));
++        }
++    }
++    Ok(())
++}
++/// The observer ignores all request values. Validate exactly their descriptors
++/// and Nat domain (only the final magnitude byte constrains canonicality),
++/// retaining arbitrary integer widths without materializing unused owned Nats.
++pub(crate) struct ObserveAdmission;
++pub(crate) fn observe_admission(
++    source: &dyn cdk_rsx::tripwire::Source,
++) -> Result<ObserveAdmission> {
++    ObserveInputMessage::with_source(source, MAX_MESSAGE, |value| {
++        validate_magnitude(value.run()?)?;
++        validate_magnitude(value.job()?)?;
++        validate_magnitude(value.slot()?)?;
++        Ok(ObserveAdmission)
++    })?
++}
++impl Decode for ObserveAdmission {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        observe_admission(&SliceSource::new(input))
++    }
++}
+ #[cdk_rsx::tripwire::message]
+ struct ObserveOutputMessage {
+     total: Bytes<1_000_000>,
+@@ -436,6 +517,30 @@ impl Decode for ObserveOutput {
+     }
+ }
+ 
++/// Fanout consumes a u64 total immediately. Preserve the existing decode order,
++/// including caller/optional-metrics validation, without a temporary Nat owner.
++pub(crate) fn observe_reply_numbers(input: &[u8]) -> Result<(u64, Principal)> {
++    ObserveOutputMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |value| {
++        let total = value.total()?;
++        let number = if total.len() <= 8 {
++            let mut magnitude = [0; 8];
++            total.read_into(&mut magnitude)?;
++            if total.len() != 0 && magnitude[total.len() - 1] == 0 {
++                return Err(Error::Codec("Tripwire Nat"));
++            }
++            Some(u64::from_le_bytes(magnitude))
++        } else {
++            validate_magnitude(total)?;
++            None
++        };
++        let caller = codec::read_principal(value.caller())?;
++        // All metrics values are fixed all-bit-valid u64s in the copied header;
++        // only the optional flag needs value validation even when not consumed.
++        let _ = value.has_metrics()?;
++        Ok((number.expect("benchmark counters fit u64"), caller))
++    })?
++}
++
+ #[cdk_rsx::tripwire::message]
+ struct MemoMessage {
+     workflow: Text<256>,
+diff --git a/rrt/bench/fourcans/src/protocol/tests.rs b/rrt/bench/fourcans/src/protocol/tests.rs
+index cecdb505..fc602481 100644
+--- a/rrt/bench/fourcans/src/protocol/tests.rs
++++ b/rrt/bench/fourcans/src/protocol/tests.rs
+@@ -144,3 +144,210 @@ fn record_header_matches_storage_hash_bytes() {
+         *hash.finalize().as_bytes()
+     );
+ }
++
++#[test]
++fn observe_stack_producer_keeps_exact_owned_contract_bytes() {
++    for (run, job, slot) in [
++        (0, 0, 0),
++        (1, 127, 11),
++        (128, 255, 256),
++        (u32::MAX as u64, 1, 0),
++        (u64::MAX, u64::MAX, u64::MAX),
++    ] {
++        let owned = ObserveInput {
++            run: run.into(),
++            job: job.into(),
++            slot: slot.into(),
++        };
++        let stack = ObserveNumbers { run, job, slot };
++        let expected = encode(&owned).unwrap();
++        assert_eq!(encode(&stack).unwrap(), expected);
++        assert!(decode::<ObserveAdmission>(&expected).is_ok());
++    }
++}
++#[test]
++fn observe_admission_preserves_nat_validation_without_narrowing_values() {
++    for field in 0..3 {
++        for magnitude in [vec![], vec![1], vec![255; 33], vec![1, 0], vec![0]] {
++            let mut fields: [&[u8]; 3] = [&[], &[], &[]];
++            fields[field] = &magnitude;
++            let raw = ObserveInputMessageArgs {
++                run: fields[0],
++                job: fields[1],
++                slot: fields[2],
++            }
++            .encode()
++            .unwrap();
++            assert_eq!(
++                decode::<ObserveAdmission>(&raw).is_ok(),
++                decode::<ObserveInput>(&raw).is_ok()
++            );
++            for length in 0..ObserveInputMessage::HEADER_LEN {
++                assert!(decode::<ObserveAdmission>(&raw[..length]).is_err());
++            }
++        }
++    }
++}
++#[test]
++fn observe_admission_reads_only_header_and_magnitude_end_bytes() {
++    use cdk_rsx::tripwire::{Error as SourceError, Source};
++    use std::cell::RefCell;
++    struct Spy {
++        data: Vec<u8>,
++        reads: RefCell<Vec<(usize, usize)>>,
++        fail_at: Option<usize>,
++    }
++    impl Source for Spy {
++        fn len(&self) -> usize {
++            self.data.len()
++        }
++        fn copy_range(
++            &self,
++            offset: usize,
++            destination: &mut [u8],
++        ) -> core::result::Result<(), SourceError> {
++            let end = offset
++                .checked_add(destination.len())
++                .ok_or(SourceError::Bounds)?;
++            if self.fail_at.is_some_and(|at| offset <= at && at < end) {
++                return Err(SourceError::Source);
++            }
++            let range = self.data.get(offset..end).ok_or(SourceError::Bounds)?;
++            self.reads.borrow_mut().push((offset, destination.len()));
++            destination.copy_from_slice(range);
++            Ok(())
++        }
++    }
++    let first = vec![3; 4096];
++    let second = vec![255; 33];
++    let data = ObserveInputMessageArgs {
++        run: &first,
++        job: &second,
++        slot: &[],
++    }
++    .encode()
++    .unwrap();
++    let source = Spy {
++        data,
++        reads: RefCell::new(vec![]),
++        fail_at: None,
++    };
++    assert!(observe_admission(&source).is_ok());
++    assert_eq!(
++        source
++            .reads
++            .borrow()
++            .iter()
++            .map(|(_, len)| len)
++            .sum::<usize>(),
++        ObserveInputMessage::HEADER_LEN + 2
++    );
++    assert_eq!(
++        &source.reads.borrow()[2..],
++        &[
++            (ObserveInputMessage::HEADER_LEN + first.len() - 1, 1),
++            (source.data.len() - 1, 1)
++        ]
++    );
++    let source = Spy {
++        data: source.data,
++        reads: RefCell::new(vec![]),
++        fail_at: Some(ObserveInputMessage::HEADER_LEN + first.len() - 1),
++    };
++    assert!(observe_admission(&source).is_err());
++}
++#[test]
++fn observe_reply_stack_conversion_preserves_validation_and_values() {
++    for number in [0, 1, 127, 128, 255, 256, u32::MAX as u64, u64::MAX] {
++        for metrics in [
++            None,
++            Some(Metrics {
++                instructions: 5,
++                elapsed_nanos: 9,
++            }),
++        ] {
++            let value = ObserveOutput {
++                total: number.into(),
++                caller: Principal::from_slice(&[5; 29]),
++                metrics,
++            };
++            let bytes = encode(&value).unwrap();
++            assert_eq!(
++                observe_reply_numbers(&bytes).unwrap(),
++                (number, value.caller)
++            );
++        }
++    }
++    let value = ObserveOutput {
++        total: 7u64.into(),
++        caller: Principal::anonymous(),
++        metrics: None,
++    };
++    let mut bytes = encode(&value).unwrap();
++    let offset = ObserveOutputMessage::FIELDS
++        .iter()
++        .find(|field| field.0 == "has_metrics")
++        .unwrap()
++        .2 as usize;
++    bytes[offset] = 2;
++    assert!(decode::<ObserveOutput>(&bytes).is_err());
++    assert!(observe_reply_numbers(&bytes).is_err());
++    let oversized = [1; 9];
++    let malformed_caller = [255; 30];
++    let bytes = ObserveOutputMessageArgs {
++        total: &oversized,
++        caller: malformed_caller,
++        has_metrics: false,
++        instructions: 0,
++        elapsed_nanos: 0,
++    }
++    .encode()
++    .unwrap();
++    // Validation errors still win over the original consumer's u64-domain panic.
++    assert!(decode::<ObserveOutput>(&bytes).is_err());
++    assert!(observe_reply_numbers(&bytes).is_err());
++    let bytes = ObserveOutputMessageArgs {
++        total: &oversized,
++        caller: codec::principal(Principal::anonymous()),
++        has_metrics: false,
++        instructions: 0,
++        elapsed_nanos: 0,
++    }
++    .encode()
++    .unwrap();
++    assert!(
++        decode::<ObserveOutput>(&bytes)
++            .unwrap()
++            .total
++            .try_to_u64()
++            .is_none()
++    );
++    assert!(std::panic::catch_unwind(|| observe_reply_numbers(&bytes)).is_err());
++}
++#[test]
++fn prepared_action_reuses_command_bytes_without_changing_permanent_payload() {
++    for kind in [
++        Kind::Open,
++        Kind::Reserve,
++        Kind::Deliver,
++        Kind::Close,
++        Kind::Audit,
++    ] {
++        for present in [false, true] {
++            let mut command = command();
++            command.kind = kind;
++            let action = Action {
++                caller: Principal::from_slice(&[7; 29]),
++                timestamp: Int::new(true, Nat::from_le_bytes(vec![255; 80]).unwrap()).unwrap(),
++                command: present.then_some(command),
++            };
++            let identity = encode_command_option(&action.command).unwrap();
++            let expected = encode(&action).unwrap();
++            assert_eq!(
++                encode_prepared_action(&action, &identity).unwrap(),
++                expected
++            );
++            assert!(encode_prepared_action(&action, &[]).is_err());
++        }
++    }
++}
+diff --git a/rrt/bench/fourcans/src/workflows/fanout/operations.rs b/rrt/bench/fourcans/src/workflows/fanout/operations.rs
+index 1b4dcfa8..27e42880 100644
+--- a/rrt/bench/fourcans/src/workflows/fanout/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/fanout/operations.rs
+@@ -110,16 +110,24 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
+         b: &M::Branch,
+     ) -> flow::RemotePreparation<M::Reply, M::Error> {
+         let r = &b.request;
++        #[cfg(feature = "tripwire-workload")]
++        let input = crate::protocol::ObserveNumbers {
++            run: r.run,
++            job: r.job,
++            slot: b.slot,
++        };
++        #[cfg(not(feature = "tripwire-workload"))]
++        let input = wire::ObserveInput {
++            run: r.run.into(),
++            job: r.job.into(),
++            slot: b.slot.into(),
++        };
+         flow::RemotePreparation::Request(shared::saved_request(
+             self.services.reactor(),
+             b.target,
+             r.caller,
+             "work.observe",
+-            &wire::ObserveInput {
+-                run: r.run.into(),
+-                job: r.job.into(),
+-                slot: b.slot.into(),
+-            },
++            &input,
+             r.expires_at,
+         ))
+     }
+@@ -129,13 +137,18 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
+         bytes: &[u8],
+         _: &flow::Context,
+     ) -> flow::Reply<M::Reply, M::Error> {
+-        let Ok(reply) = flow::decode_message::<wire::ObserveOutput>(bytes) else {
++        #[cfg(feature = "tripwire-workload")]
++        let Ok((total, caller)) = crate::protocol::observe_reply_numbers(bytes) else {
+             return flow::Reply::Unknown;
+         };
+-        flow::Reply::Ok(M::Reply {
+-            total: shared::number(&reply.total),
+-            caller: reply.caller,
+-        })
++        #[cfg(not(feature = "tripwire-workload"))]
++        let (total, caller) = {
++            let Ok(reply) = flow::decode_message::<wire::ObserveOutput>(bytes) else {
++                return flow::Reply::Unknown;
++            };
++            (shared::number(&reply.total), reply.caller)
++        };
++        flow::Reply::Ok(M::Reply { total, caller })
+     }
+     fn safe_until(&self, b: &M::Branch) -> Option<u64> {
+         Some(b.request.expires_at)
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport.rs b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+index b694832b..97b5a550 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+@@ -168,7 +168,7 @@ impl From<FrameRef<'_>> for SharedFrame {
+                     route: {
+                         #[cfg(feature = "tripwire")]
+                         {
+-                            nyxus_route(&route.text())
++                            route.shared_text()
+                         }
+                         #[cfg(not(feature = "tripwire"))]
+                         {
+@@ -183,7 +183,7 @@ impl From<FrameRef<'_>> for SharedFrame {
+                     route: {
+                         #[cfg(feature = "tripwire")]
+                         {
+-                            nyxus_route(&route.text())
++                            route.shared_text()
+                         }
+                         #[cfg(not(feature = "tripwire"))]
+                         {
+@@ -199,7 +199,7 @@ impl From<FrameRef<'_>> for SharedFrame {
+                     route: {
+                         #[cfg(feature = "tripwire")]
+                         {
+-                            nyxus_route(&route.text())
++                            route.shared_text()
+                         }
+                         #[cfg(not(feature = "tripwire"))]
+                         {
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs b/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
+index 33d7f74d..40e4c5bd 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
+@@ -20,7 +20,9 @@ impl PayloadBytes {
+         Self::Direct(Rc::new(bytes))
+     }
+     pub fn copy_from_slice(bytes: &[u8]) -> Self {
+-        Self::from_vec(bytes.iter().copied().collect())
++        Self::Shared(cdk_rsx_collections::nyxus::SharedSlice::copy_from_slice(
++            bytes,
++        ))
+     }
+     pub fn as_slice(&self) -> &[u8] {
+         match self {
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index 2569f5e4..e5a08de0 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -4,9 +4,9 @@ use super::{IntoBytes, PayloadBytes, SharedBatch};
+ use crate::wire::{Acknowledgement, Batch, Frame, Outcome, Payload, Prefix, Priority, Rejection};
+ use cdk_rsx::{
+     Principal,
+-    tripwire::{BytesView, Error, SliceSource},
++    tripwire::{BytesView, Error, SliceSource, Source},
+ };
+-use cdk_rsx_collections::nyxus::{Nyxus, Vec as NyxusVec};
++use cdk_rsx_collections::nyxus::{Nyxus, SharedSlice, SharedString, Vec as NyxusVec};
+ use cdk_rsx_common::{Error as CommonError, Result};
+ const MAX: usize = 2_000_000;
+ const ROW: usize = 114;
+@@ -50,20 +50,21 @@ impl ByteRef<'_> {
+             Self::Lazy(v) => NyxusVec::from_std(v.read_in(Nyxus).expect("validated peer bytes")),
+         }
+     }
+-    pub fn text(self) -> String {
++    pub fn shared(self) -> SharedSlice<u8> {
+         match self {
+-            Self::Slice(v) => std::str::from_utf8(v).expect("typed peer route").to_owned(),
+-            Self::Lazy(v) => String::from_utf8(
+-                v.read_in(std::alloc::Global)
+-                    .expect("validated route bytes"),
+-            )
+-            .expect("typed peer route UTF-8"),
++            Self::Slice(bytes) => SharedSlice::copy_from_slice(bytes),
++            Self::Lazy(view) => SharedSlice::from_reader(view.len(), |destination| {
++                Source::copy_range_uninit(&view, 0, destination).expect("validated peer bytes")
++            }),
+         }
+     }
++    pub fn shared_text(self) -> SharedString {
++        SharedString::from_utf8(self.shared()).expect("typed peer route UTF-8")
++    }
+ }
+ impl IntoBytes for ByteRef<'_> {
+     fn into_bytes(self) -> PayloadBytes {
+-        PayloadBytes::from_vec(self.retained())
++        PayloadBytes::Shared(self.shared())
+     }
+ }
+ #[derive(Clone, Copy, Debug)]
+@@ -283,11 +284,51 @@ fn put_field(row: &mut [u8], at: usize, data: &mut Vec<u8>, bytes: &[u8]) {
+     row[at + 4..at + 8].copy_from_slice(&(bytes.len() as u32).to_le_bytes());
+     data.extend_from_slice(bytes)
+ }
++fn payload_fields(frame: &super::SharedFrame) -> (u8, u64, &str, &[u8], Option<u64>) {
++    use super::SharedPayload as P;
++    match &frame.payload {
++        P::Request {
++            id,
++            route,
++            body,
++            expires_at,
++        } => (0, *id, route.as_str(), body.as_ref(), expires_at.snapshot()),
++        P::Response { id, route, outcome } => (
++            match outcome {
++                super::SharedOutcome::Reply(_) => 1,
++                super::SharedOutcome::Expired => 2,
++            },
++            *id,
++            route.as_str(),
++            match outcome {
++                super::SharedOutcome::Reply(v) => v.as_ref(),
++                super::SharedOutcome::Expired => &[],
++            },
++            None,
++        ),
++        P::Notify { route, body } => (3, 0, route.as_str(), body.as_ref(), None),
++        P::Event { id, body } => (4, *id, "", body.as_ref(), None),
++    }
++}
+ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+     let count: usize = batch.segments.iter().map(|s| s.frames.len()).sum();
+     let mut segments = Vec::with_capacity(batch.segments.len() * 9);
+     let mut rows = vec![0; count * ROW];
++    let data_len = batch
++        .segments
++        .iter()
++        .flat_map(|s| &s.frames)
++        .try_fold(0usize, |total, frame| {
++            let (_, _, route, body, _) = payload_fields(frame);
++            total
++                .checked_add(frame.origin.operation.len())?
++                .checked_add(route.len())?
++                .checked_add(body.len())
++        })
++        .expect("bounded Tripwire payload size");
+     let mut data = Vec::new();
++    data.try_reserve_exact(data_len)
++        .expect("bounded Tripwire payload allocation");
+     let mut index = 0usize;
+     for segment in &batch.segments {
+         segments.push(segment.priority.rank() as u8);
+@@ -300,30 +341,7 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+             put_principal(row, 38, frame.origin.issuer);
+             row[68..72].copy_from_slice(&frame.required_reader.to_le_bytes());
+             put_field(row, 90, &mut data, &frame.origin.operation);
+-            use super::SharedPayload as P;
+-            let (kind, id, route, body, expiry) = match &frame.payload {
+-                P::Request {
+-                    id,
+-                    route,
+-                    body,
+-                    expires_at,
+-                } => (0, *id, route.as_str(), body.as_ref(), expires_at.snapshot()),
+-                P::Response { id, route, outcome } => (
+-                    match outcome {
+-                        super::SharedOutcome::Reply(_) => 1,
+-                        super::SharedOutcome::Expired => 2,
+-                    },
+-                    *id,
+-                    route.as_str(),
+-                    match outcome {
+-                        super::SharedOutcome::Reply(v) => v.as_ref(),
+-                        super::SharedOutcome::Expired => &[],
+-                    },
+-                    None,
+-                ),
+-                P::Notify { route, body } => (3, 0, route.as_str(), body.as_ref(), None),
+-                P::Event { id, body } => (4, *id, "", body.as_ref(), None),
+-            };
++            let (kind, id, route, body, expiry) = payload_fields(frame);
+             row[72] = kind;
+             row[73..81].copy_from_slice(&id.to_le_bytes());
+             if let Some(expiry) = expiry {
+@@ -503,6 +521,7 @@ mod tests {
+     struct Spy<'a> {
+         bytes: &'a [u8],
+         reads: RefCell<Vec<Range<usize>>>,
++        destinations: RefCell<Vec<usize>>,
+     }
+     impl cdk_rsx::tripwire::Source for Spy<'_> {
+         fn len(&self) -> usize {
+@@ -512,6 +531,7 @@ mod tests {
+             let end = offset.checked_add(out.len()).ok_or(Error::Bounds)?;
+             out.copy_from_slice(self.bytes.get(offset..end).ok_or(Error::Bounds)?);
+             self.reads.borrow_mut().push(offset..end);
++            self.destinations.borrow_mut().push(out.as_ptr() as usize);
+             Ok(())
+         }
+     }
+@@ -540,6 +560,7 @@ mod tests {
+         let spy = Spy {
+             bytes: &bytes,
+             reads: RefCell::new(Vec::new()),
++            destinations: RefCell::new(Vec::new()),
+         };
+         let saved = BatchPacket::with_source(&spy, MAX, |packet| {
+             let batch = BatchRef::from_packet(packet)
+@@ -556,10 +577,13 @@ mod tests {
+             let PayloadRef::Event { body, .. } = frame.payload else {
+                 panic!("event")
+             };
+-            let owned = body.retained();
+-            let pointer = owned.as_ptr();
+-            let saved = PayloadBytes::from_vec(owned);
+-            assert_eq!(saved.as_ptr(), pointer);
++            let saved = body.into_bytes();
++            assert!(matches!(saved, PayloadBytes::Shared(_)));
++            assert_eq!(
++                saved.as_ptr() as usize,
++                *spy.destinations.borrow().last().unwrap(),
++                "the source filled the final retained allocation"
++            );
+             saved
+         })
+         .unwrap();

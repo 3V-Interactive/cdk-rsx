@@ -1,0 +1,122 @@
+{
+  "format": "tripwire-heavy16-bounded-profile-v1",
+  "source_root": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree",
+  "source_commit": "51d416d7f708d9ca1c04369263519795458b2998",
+  "sdk_commit": "58fe22f45e3189ea374ddfc012c5b5a9fd701965",
+  "wasm_sha256": "6807abf0d6ba2693eee07513e985e86b1c3927e66dbb39bc0346f21ab06d4f83",
+  "server": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "build_manifest": {
+    "path": "/dev/shm/tripwire-heavy16-20261029/optimized-artifacts/manifest.json",
+    "sha256": "4484e459ff14fa50ddf72f550c7231abeae14b15cb56a4845168ae200cba1f1c"
+  },
+  "verified_build_files": 1002,
+  "guest_source_proof": "verifyBuild(manifest.json) checked the complete current canonical input/output closure before installation; no old-guest proof used.",
+  "runner": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/capture-optimized-start-only.mjs",
+    "sha256": "137e4dd08d50bee45354172f2798c0598d5542228a15d4a0466b3a74a4e98f12"
+  },
+  "based_on_runner": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/capture-small.mjs",
+    "sha256": "318a348041cda47ceccdb1d15d197997a89ce4695524ac3827f3cda0cfd68414"
+  },
+  "max_executions_per_window": 1,
+  "max_origin_ranges": 1048576,
+  "trace_limit_mib": 512,
+  "read_masks": false,
+  "write_masks": false,
+  "roots": 16,
+  "workflow": "Fanout",
+  "canisters": 4,
+  "selected_cell_indices": [
+    0
+  ],
+  "advance_millis": 600,
+  "ticks": 1,
+  "state_root": "/dev/shm/twhoptstart",
+  "owned_fresh_server": true,
+  "windows": [
+    {
+      "round": 1,
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "file": "round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "raw_sha256": "65db3c4a22dc09238e4f485880ee58f6ab9d2d1e968c2667fdfd6ed835523a54",
+      "gzip_sha256": "a51000684f2a3e97a4177f1d491758ebfc3a172a8d9ab4c75713ed93fab3903d",
+      "trace_truncated": false,
+      "dropped_executions": "0",
+      "executions": [
+        {
+          "sequence": "0",
+          "function": "canister_update start",
+          "api_type": "update",
+          "instructions": "905280",
+          "page_access_instructions": "880000",
+          "profile": true,
+          "flags": {
+            "truncated": false,
+            "module_origin_map_truncated": true,
+            "module_origin_map_unavailable": false,
+            "stack_details_truncated": false,
+            "page_details_truncated": false
+          },
+          "ledger": {
+            "static_instructions": "15306",
+            "dynamic_instructions": "1070",
+            "api_instructions": "8904",
+            "stable_api_instructions": "0",
+            "heap_page_instructions": "880000",
+            "stable_page_instructions": "0",
+            "other_known_instructions": "0",
+            "raw_instructions": "905280",
+            "reported_instructions": "905280",
+            "adjustment": "0",
+            "adjustment_reason": "",
+            "unexplained_instructions": "0",
+            "reconciled": true
+          }
+        },
+        {
+          "sequence": "1",
+          "function": "canister_update start",
+          "api_type": "update",
+          "instructions": "580123",
+          "page_access_instructions": "560000",
+          "profile": false,
+          "flags": null,
+          "ledger": null
+        },
+        {
+          "sequence": "2",
+          "function": "canister_update start",
+          "api_type": "update",
+          "instructions": "581586",
+          "page_access_instructions": "560000",
+          "profile": false,
+          "flags": null,
+          "ledger": null
+        },
+        {
+          "sequence": "3",
+          "function": "canister_update start",
+          "api_type": "update",
+          "instructions": "581586",
+          "page_access_instructions": "560000",
+          "profile": false,
+          "flags": null,
+          "ledger": null
+        }
+      ]
+    }
+  ],
+  "server_closed": true,
+  "canister_ids": [
+    "xp3jw-ot777-77777-aaaaa-cai",
+    "xi2pc-dl777-77777-aaaaq-cai",
+    "xbze6-vd777-77777-aaaba-cai",
+    "xgyck-y3777-77777-aaabq-cai"
+  ],
+  "status": "PASS"
+}

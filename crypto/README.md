@@ -1,5 +1,11 @@
 # Crypto building blocks
 
+Some ignored raw SIMD run receipts from 25–26 October are unavailable after a
+29 October checkout mistake. Committed summaries remain; do not treat their
+missing raw links as independently reproducible evidence. The
+[recovery record](../research/experiments/2026-10-29-tripwire-reuse/recovery/RECOVERY-NOTES.txt)
+lists the exact files restored and the remaining gaps.
+
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
 The [security checks](SECURITY.md) describe adversarial tests, reproducible
 commands and the certificate's remaining cryptographic assumptions.

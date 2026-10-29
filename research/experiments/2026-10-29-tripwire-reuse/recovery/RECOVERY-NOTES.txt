@@ -1,0 +1,57 @@
+Exact-byte crypto recovery, 29 October 2026
+
+Ready for review: 84 original files, 226,179,528 bytes (215.70 MiB):
+59 result/corpus/qualification files and 25 artifact files. Every file
+in crypto/ below this recovery folder matches a recorded SHA256 for its exact
+main-checkout path. Canonical firstwave files additionally match the complete
+saved archive member size/hash receipt. JSON files were parsed after recovery;
+compressed archives were distinguished from their original uncompressed bytes.
+No main crypto file, tracked source, documentation, digest, Git state, or user
+source was changed. No builds, benchmark reruns, servers, or network were used.
+
+Review verified-recovery-manifest.json. Validate without writing main files:
+  python3 playground/crypto-ignored-recovery-20261029/restore_verified.py
+Restore the reviewed manifest, creating only missing paths:
+  python3 playground/crypto-ignored-recovery-20261029/restore_verified.py --apply
+Run from /srv/shared/code/newstack. An existing destination with different bytes
+stops restoration. Source size/hash is checked before any restoration and each
+copy is hash-checked afterward. Restoring all currently missing files needs
+226,179,528 additional bytes plus filesystem overhead. The recovery copies remain.
+
+The 16 original receipts/results linked by the three SIMD reports remain
+UNAVAILABLE. They are enumerated in the manifest and missing-target-pins.json.
+Twelve have surviving exact SHA256 pins. Neither detailed summary rows nor new
+benchmark output were used to reconstruct any missing historical receipt.
+These are negative search findings, not proof that no external backup exists.
+Git log --all contains no history under crypto/bench/results or artifacts.
+
+Archive coverage: 58 surviving archives (2,989,156,339 bytes) were inspected.
+All 36 ignored crypto/tmp zstd archives match saved archive hashes; all 753
+saved member SHA/size pins match. The 22 frozen tracked tar archives have their
+current hashes and complete file inventory recorded. All archive checks passed.
+Their 34 source snapshots contain 354,568 file records, with no archived ignored
+bench/results or bench/artifacts paths. No archive contains an exact missing
+result path or a matching recorded missing-target hash.
+
+Surviving backup artifact roots have 462 files / 3,278,429,440 bytes. All 378
+listed SHA256SUMS entries match; their 21 source snapshots contain no ignored
+bench/results or bench/artifacts paths. Separate surviving result trees have
+924 files / 21,713,187 bytes (lightsaber integration) and 2,086 files /
+79,925,629 bytes (schnorr integration). Only bytes matching an explicit main
+checkout SHA pin were copied into original main paths. Other backup files remain
+in place, without guessed remapping or duplication.
+
+External search hashed 24,873 candidate files / 4,892,303,077 raw bytes, plus
+10,248 decompressed gzip payloads across /srv/shared/code, /srv/shared/demo,
+/home/devbox/code, /home/devbox/src and /tmp, excluding target/node_modules/Git.
+No recorded missing-target hash matched. A separate exact-path search found no
+copies under those roots; the parent had already checked playground/tmp/shm.
+
+Detailed provenance: firstwave-artifact-recovery.json, hash-recovery.json,
+archive-inventory.json, archive-hash-recoveries.json,
+surviving-backup-inventory.json and external-target-hash-search.json.
+
+quarantine/ preserves provisional scanner mappings that were rejected during
+validation: some archive indices pin compressed and raw bytes separately, and
+backup-worktree paths must not be collapsed into main-checkout paths. Quarantine
+is excluded from the final manifest and restore script. Nothing was discarded.
