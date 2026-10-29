@@ -352,7 +352,7 @@ fn dfn_macro(
                 max
             };
             <#request>::with_current(__CDK_RSX_MAX_ARG_BYTES, |#arg| #name(#arg))
-                .unwrap_or_else(|error| #cratename::api::trap(format!("Tripwire request rejected: {error}")))
+                .unwrap_or_else(|error| #cratename::tripwire::__reject_request(error))
         }}
     } else if signature.asyncness.is_some() {
         quote! { #name ( #(#arg_tuple),* ) .await }
@@ -678,6 +678,8 @@ mod tests {
         assert!(expanded.contains(":: with_current (__CDK_RSX_MAX_ARG_BYTES"));
         assert!(expanded.contains("| request | submit (request)"));
         assert!(expanded.contains("msg_reply (result)"));
+        assert!(expanded.contains("tripwire :: __reject_request (error)"));
+        assert!(!expanded.contains("Tripwire request rejected"));
         assert!(expanded.contains("assert ! (max > 0"));
         assert!(expanded.contains("cdk-rsx:raw-methods"));
         assert!(!expanded.contains("argument_bytes"));

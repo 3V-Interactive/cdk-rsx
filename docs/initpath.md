@@ -56,7 +56,9 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    payload Vec. The IC source cannot supply a native Rust pointer;
    reconstructing an application object from its bytes remains explicit work.
    These synchronous endpoints reply with explicit bytes and use raw-method
-   metadata, without the Wire decode/encode stages described here.
+   metadata, without the Wire decode/encode stages described here. Admission
+   errors use one shared cold rejection helper in the SDK facade; successful
+   calls bypass its formatting and trap path.
 
    Generated `with_slice` entry points lend explicitly supplied owned bytes
    through the ordinary scoped `SliceSource`. Selected `BytesView` ranges can
