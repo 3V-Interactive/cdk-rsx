@@ -58,3 +58,21 @@ test('native metadata rejects invalid fixed-area placements', () => {
   assert.throws(() => contract(1, [{name: 'tag', kind: 'u8', offset: 1, bound: 0}]));
   assert.throws(() => contract(0, [{name: 'body', kind: 'bytes', boundary_offset: null, bound: -1}]));
 });
+
+test('all fixed integer widths preserve signed values and numeric limits', () => {
+  const layout = contract(31, [
+    {name: 'small', kind: 'u16', offset: 0, bound: 0},
+    {name: 'signed', kind: 'i64', offset: 2, bound: 0},
+    {name: 'wide', kind: 'u128', offset: 10, bound: 0},
+    {name: 'narrow', kind: 'i8', offset: 26, bound: 0},
+    {name: 'word', kind: 'i32', offset: 27, bound: 0},
+  ]);
+  const value = {small: 65535, signed: -42n, wide: (1n << 128n) - 1n, narrow: -128, word: -2147483648};
+  const expected = new Uint8Array([255,255,214,255,255,255,255,255,255,255,...new Array(16).fill(255),128,0,0,0,128]);
+  assert.deepEqual(encodeTripwire(layout, value), expected);
+  assert.deepEqual(decodeTripwire(layout, expected), value);
+  assert.throws(() => encodeTripwire(layout, {...value, small: 65536}));
+  assert.throws(() => encodeTripwire(layout, {...value, signed: -(1n << 63n) - 1n}));
+  assert.throws(() => encodeTripwire(layout, {...value, wide: 1n << 128n}));
+  assert.throws(() => encodeTripwire(layout, {...value, word: 2147483648}));
+});
