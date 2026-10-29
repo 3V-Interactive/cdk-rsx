@@ -118,6 +118,17 @@ copy failure traps and releases the unpublished allocation during native unwind.
 `nyxus::SharedString::from_utf8(retained)` validates UTF-8 and adopts those same
 immutable bytes without another allocation or payload copy.
 
+When several queued fields belong to one retained packet, use
+`nyxus::SharedBytes` and `SharedText` to keep checked nested ranges on that owner.
+For sequential admission, `SharedBytesBuilder` copies each accepted field
+directly into one bounded chunk's unused tail and returns its immutable span
+immediately. Nested generated messages can open transiently with
+`Inner::with_slice(span.as_slice(), limit, ...)`; their scoped views still cannot
+escape. No message-relative offset becomes a native pointer. See the
+[collection ownership rules](collections.md#nyxus) for exact initialization,
+capacity and Drop behavior. A retained span pins its whole packet, so explicitly
+copy a small subset that must outlive packet processing.
+
 IC argument storage is a read-only source outside the canister's Rust memory.
 A field's message-relative offset is not a native pointer or a borrowed Rust
 slice. Reads always copy selected bytes into the chosen destination.

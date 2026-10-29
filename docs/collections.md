@@ -21,6 +21,7 @@ These are the current native carriers:
 | `Rc<T>`, `Weak<T>` | Concrete retained shared ownership and weak references |
 | `String` | Retained UTF-8 buffer |
 | `SharedSlice<T>`, `SharedString` | Immutable shared header and payload in one allocation |
+| `SharedBytes`, `SharedText` | Checked immutable byte/UTF-8 ranges retaining a shared byte allocation |
 
 `NyxusGraph` comes from a separate crate; see [graphs](#graphs) for its use cases
 alongside the Minima layouts.
@@ -48,6 +49,35 @@ a foreign or short span traps before publication. Empty bytes skip the callback.
 Constructors trap on allocation or fill failure, so perform expected business
 checks first. `SharedString::from_utf8(shared_bytes)` checks UTF-8 and adopts that
 same immutable allocation; invalid input is dropped and returns `Utf8Error`.
+
+`SharedBytes::whole(shared_bytes)` adopts an existing byte owner;
+`copy_from_slice` and `from_reader` construct one directly. Its private descriptor
+contains the thin `SharedSlice<u8>` owner and two `u32` range words (16 bytes on
+wasm64). `slice(start..end)` checks a range relative to the current span and
+returns `Option<SharedBytes>` without allocating or copying bytes. Clones retain
+that same allocation. `as_slice` borrows only the selected range.
+`SharedText::from_utf8(span)` validates only that span and adopts it without a
+copy; text `slice` also checks UTF-8 boundaries. Both are ordinary `NyxusData`
+carriers, whose physical graph includes the actual shared allocation header and
+whose interpretation policies include initialization, bounds and final Drop.
+
+For sequential packet admission, a transient `SharedBytesBuilder::new(capacity)`
+allocates and zero-initializes one bounded byte owner.
+`append_from_reader(len, fill)` writes directly into its unused tail and returns
+`Option<SharedBytes>` that can be queued immediately; `append_copy(bytes)` does
+the same for an existing slice. Capacity refusal calls no reader and publishes
+nothing. Later appends cannot touch published ranges, even while a caller holds
+their borrowed slices. Failed fills reinitialize only their unpublished range;
+they leave earlier spans untouched. Keep this exclusive builder synchronous;
+it is not `NyxusData` and exposes no complete owner or mutable projection.
+
+Every span, including an empty one, pins its complete backing allocation.
+Dropping a builder or intermediate span does not free bytes still retained by
+another span; the last owner frees the complete original allocation. Consume and
+drop packet spans as work completes. Explicitly copy a small long-lived subset
+with `SharedBytes::copy_from_slice(span.as_slice())` or
+`SharedText::from(text.as_str())` when keeping its packet alive would waste space.
+Span lengths and builder capacities exceeding `u32::MAX` trap before allocation.
 
 Retained `Rc` provides ordinary reference counting without tracing collection.
 Strong cycles and forgotten owners can leak. Module ownership belongs in

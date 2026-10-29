@@ -99,6 +99,13 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    another payload copy. Immutable shared payloads can fill their final
    `nyxus::SharedSlice<u8>` allocation directly with `from_reader`;
    `SharedString::from_utf8` validates and adopts that same allocation.
+   `SharedBytes` and `SharedText` retain checked nested ranges on a shared packet
+   without per-range payload allocations. The synchronous `SharedBytesBuilder`
+   zero-initializes one bounded capacity, then fills disjoint unused ranges and
+   publishes immutable spans after each accepted copy. Its exact-range
+   projection never borrows the unpublished tail; the last span releases the
+   complete allocation. Allocation, zeroing and reference-count writes remain
+   part of this path's measured work.
    `read_in(std::alloc::Global)` instead supplies ordinary
    owned bytes for computation. Validate expected business rejection before
    allocating or publishing a replacement. Hylix

@@ -12,7 +12,7 @@ use core::{
     fmt,
     hash::{Hash, Hasher},
     mem::MaybeUninit,
-    ops::Deref,
+    ops::{Deref, Range},
     ptr::{self, NonNull},
 };
 use serde::{Serialize, Serializer};
@@ -126,6 +126,18 @@ pub struct SharedSlice<T: NyxusData> {
 }
 
 impl SharedSlice<u8> {
+    /// Private append-builder capability. All bytes are initialized before any
+    /// immutable span can exist; only its unpublished tail may then be written.
+    pub(super) fn zeroed_for_spans(len: usize) -> (Self, NonNull<u8>) {
+        let mut allocation = Building::<u8>::new(len);
+        let tail = NonNull::new(elements(allocation.header)).expect("shared byte tail");
+        // SAFETY: Building exclusively owns this checked u8 tail. Initializing
+        // its complete capacity makes every later bounded span initialized.
+        unsafe { ptr::write_bytes(tail.as_ptr(), 0, len) };
+        allocation.initialized = len;
+        (allocation.finish(), tail)
+    }
+
     /// Initialize immutable bytes directly in their one final Nyxus allocation.
     ///
     /// The callback must return an initialized slice covering exactly its
@@ -207,10 +219,37 @@ impl<T: NyxusData> SharedSlice<T> {
     pub fn from_vec(values: super::Vec<T>) -> Self {
         Self::from_std_vec(values.into_std())
     }
+    pub fn len(&self) -> usize {
+        // SAFETY: this owner pins the actual header. Reading its immutable
+        // length does not create a reference covering the dynamic tail.
+        unsafe { self.header.as_ref() }.len
+    }
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
     pub fn as_slice(&self) -> &[T] {
         // SAFETY: construction initialized exactly len elements. Owners never
-        // resize or mutate the tail, and the final owner alone destroys it.
+        // resize. Public whole owners cannot mutate the tail; the private
+        // append builder never exposes its complete owner. The final owner
+        // alone destroys the tail.
         unsafe { core::slice::from_raw_parts(elements(self.header), self.header.as_ref().len) }
+    }
+    /// Project only the requested range, without first borrowing the complete
+    /// tail. The private append builder never exposes its complete owner, so
+    /// immutable published spans cannot cover its disjoint unpublished tail.
+    ///
+    /// # Safety
+    /// The range must lie within this owner's initialized tail. For append
+    /// builders, it must lie wholly within an already published immutable span.
+    pub(super) unsafe fn as_range_unchecked(&self, range: Range<usize>) -> &[T] {
+        // SAFETY: the caller proved the range lies in the initialized retained
+        // tail. This owner keeps the allocation alive for the returned borrow.
+        unsafe {
+            core::slice::from_raw_parts(
+                elements(self.header).add(range.start),
+                range.end - range.start,
+            )
+        }
     }
     pub fn ptr_eq(left: &Self, right: &Self) -> bool {
         left.header == right.header
@@ -223,7 +262,7 @@ impl<T: NyxusData> SharedSlice<T> {
 impl<T: NyxusData> Clone for SharedSlice<T> {
     fn clone(&self) -> Self {
         // SAFETY: only live owners can clone; there are no weak/raw constructors
-        // that could resurrect a zero count. The tail stays immutable.
+        // that could resurrect a zero count. Published ranges stay immutable.
         let strong = &unsafe { self.header.as_ref() }.strong;
         strong.set(
             strong
@@ -260,8 +299,10 @@ impl<T: NyxusData> Drop for SharedSlice<T> {
     }
 }
 // SAFETY: the only pointer owns the actual Nyxus Header<T> plus its checked
-// immutable T tail. Count mutation is private allocation metadata, with no code,
-// transient references, public interior mutability or hidden module ownership.
+// initialized T tail. Published ranges stay immutable; the private byte-span
+// builder can write only its disjoint unpublished tail. Count mutation is
+// private allocation metadata, with no code, transient references, public
+// interior mutability or hidden module ownership.
 unsafe impl<T: NyxusData> NyxusData for SharedSlice<T> {
     const __NYXUS_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("shared.rs");
 }
