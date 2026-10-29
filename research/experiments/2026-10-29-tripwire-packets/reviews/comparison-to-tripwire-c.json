@@ -1,0 +1,120 @@
+{
+  "scope": "Candidate versus historical Tripwire C, exact same completed workload; not yet fresh Wire comparison",
+  "candidate_audit": "/dev/shm/tripwire-packets-20261029/packet-results/heavy16-audit.json",
+  "candidate_result_sha256": "887fabfce89507c6e6d31c8eb1c26e1fcc0260a576e89bf0e876a35130f63830",
+  "candidate_wasm": "b0b376ffede2583af3415664d3e807fabebbb3fa24c5f0d047d70d17035d912c",
+  "candidate_source": "4f60af6a7cae5ae68aab0ac7b1db33059c474760",
+  "old_tripwire_audit": "/dev/shm/tripwire-round2-20261029/c-results/heavy16-audit.json",
+  "old_tripwire_result_sha256": "f8ab34f66a061a1a5c7709682fb2e65c449631866af8711e338239345aa094c7",
+  "old_tripwire_wasm": "8eb19ecb6c1d4dcea093ef2dd26c871c4c74cf987fcceba30192c350b55e5e8e",
+  "configuration_equal": true,
+  "equal_fields": {
+    "exact_work": true,
+    "primary_rounds": true,
+    "tail_rounds": true,
+    "complete_rounds": true,
+    "primary_millis": true,
+    "complete_millis": true,
+    "physical_calls": true,
+    "workflow_latency_millis": true,
+    "root_latency_millis": true,
+    "queue_delay_millis": true,
+    "memory_after_drain": true
+  },
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "complete_metrics": {
+    "instructions": {
+      "candidate": 90207425197,
+      "old_tripwire_c": 94808165875,
+      "delta": -4600740678,
+      "percent": -4.852683980898708
+    },
+    "pageAccessInstructions": {
+      "candidate": 45600320000,
+      "old_tripwire_c": 49099120000,
+      "delta": -3498800000,
+      "percent": -7.125993296824872
+    },
+    "access64": {
+      "candidate": 306372,
+      "old_tripwire_c": 328151,
+      "delta": -21779,
+      "percent": -6.636883629792382
+    },
+    "dirty64": {
+      "candidate": 263632,
+      "old_tripwire_c": 285588,
+      "delta": -21956,
+      "percent": -7.6879980951580595
+    },
+    "executions": {
+      "candidate": 25051,
+      "old_tripwire_c": 25051,
+      "delta": 0,
+      "percent": 0.0
+    },
+    "errors": {
+      "candidate": 0,
+      "old_tripwire_c": 0,
+      "delta": 0,
+      "percent": null
+    },
+    "otherInstructions": {
+      "candidate": 44607105197,
+      "old_tripwire_c": 45709045875,
+      "delta": -1101940678,
+      "percent": -2.4107715593396204
+    }
+  },
+  "complete_cycles": {
+    "candidate": 419634857394,
+    "old_tripwire_c": 428836338750,
+    "delta": -9201481356
+  },
+  "function_deltas": {
+    "canister_update start": {
+      "instructions": 1135368,
+      "pageAccessInstructions": 1120000,
+      "access64": 7,
+      "dirty64": 7
+    },
+    "canister_global_timer": {
+      "instructions": -7679005,
+      "pageAccessInstructions": -7680000,
+      "access64": -48,
+      "dirty64": -48
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "instructions": -534261550,
+      "pageAccessInstructions": 9040000,
+      "access64": 160,
+      "dirty64": -47
+    },
+    "canister_update reactor_receive": {
+      "instructions": -3405745622,
+      "pageAccessInstructions": -2966960000,
+      "access64": -18543,
+      "dirty64": -18544
+    }
+  },
+  "inference": "Most reduced page fees occur in reactor_receive, consistent with grouped admitted storage. This does not assign individual faults to particular objects. ACK callback metadata still has a large page component.",
+  "caveats": [
+    "Finished replicated entries include the normal maintenance tail; aborted DTS attempts and scheduler-only accounting are absent.",
+    "Grown logical memory is not live payload or resident RAM; throughput is simulated IC time, not mainnet throughput."
+  ],
+  "verdict": "PASS: lower complete instructions and page component at equal work, calls, simulated latency and allocated memory."
+}

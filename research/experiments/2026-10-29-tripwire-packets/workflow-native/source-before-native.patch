@@ -1,0 +1,1368 @@
+diff --git a/rrt/bench/fourcans/src/config/mod.rs b/rrt/bench/fourcans/src/config/mod.rs
+index 0b39e4ad..fbe524d6 100644
+--- a/rrt/bench/fourcans/src/config/mod.rs
++++ b/rrt/bench/fourcans/src/config/mod.rs
+@@ -1,11 +1,11 @@
+ //! Persisted benchmark controls, exact retry evidence and admission counters.
+ pub mod memory;
+-use memory::v1::Faults;
+ use cdk_rsx_common::Result;
+ use cdk_rsx_store::{
+     Access, ModuleRef, Scope,
+     binding::{Memory as Binding, MemoryView},
+ };
++use memory::v1::Faults;
+ pub struct Config {
+     memory: Binding<memory::Memory>,
+ }
+@@ -59,13 +59,13 @@ impl View<'_, Scope<'_>> {
+         };
+         Ok(())
+     }
+-    pub fn should_reject(&self, command: &crate::wire::Command) -> Result<bool> {
++    pub fn should_reject(&self, command: crate::wire::CommandRef<'_>) -> Result<bool> {
+         let mut data = self.memory.write()?;
+         let faults = &mut data.faults;
+         if faults.remaining == 0 && !faults.has_rejected {
+             return Ok(false);
+         }
+-        let bytes = cdk_rsx_takt::encode_message(command).expect("typed fault probe");
++        let bytes = cdk_rsx_takt::encode_message(&command).expect("typed fault probe");
+         if faults.has_rejected {
+             faults.mismatch |= faults.rejected.as_slice() != bytes.as_slice();
+             if faults.remaining == 0 {
+@@ -86,7 +86,7 @@ impl View<'_, Scope<'_>> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use cdk_rsx_store::{Store, MemoryKey};
++    use cdk_rsx_store::{MemoryKey, Store};
+     const KEY: MemoryKey<memory::Memory> = unsafe { MemoryKey::new() };
+     fn command(job: u64) -> crate::wire::Command {
+         crate::wire::Command {
+@@ -113,8 +113,8 @@ mod tests {
+             view.record_admission(true).unwrap();
+             view.record_admission(false).unwrap();
+             view.reject_next(2).unwrap();
+-            assert!(view.should_reject(&command(7)).unwrap());
+-            assert!(view.should_reject(&command(7)).unwrap());
++            assert!(view.should_reject(command(7).as_ref()).unwrap());
++            assert!(view.should_reject(command(7).as_ref()).unwrap());
+             let data = view.memory.read()?;
+             let bytes = &data.faults.rejected;
+             let start = bytes.as_ptr() as usize;
+@@ -134,11 +134,11 @@ mod tests {
+         })?;
+         actor.with(|cx, _| {
+             let view = config.view(cx);
+-            assert!(!view.should_reject(&command(7)).unwrap());
++            assert!(!view.should_reject(command(7).as_ref()).unwrap());
+             assert!(view.retry_bytes_match().unwrap());
+             view.reject_next(1).unwrap();
+-            assert!(view.should_reject(&command(7)).unwrap());
+-            assert!(!view.should_reject(&command(8)).unwrap());
++            assert!(view.should_reject(command(7).as_ref()).unwrap());
++            assert!(!view.should_reject(command(8).as_ref()).unwrap());
+             assert!(!view.retry_bytes_match().unwrap());
+             Ok(())
+         })?;
+diff --git a/rrt/bench/fourcans/src/flows/mod.rs b/rrt/bench/fourcans/src/flows/mod.rs
+index 6f0d3545..7c8f987d 100644
+--- a/rrt/bench/fourcans/src/flows/mod.rs
++++ b/rrt/bench/fourcans/src/flows/mod.rs
+@@ -283,7 +283,7 @@ impl<'s> Services for FlowsView<'_, Scope<'s>> {
+         &self,
+         caller: Principal,
+         now: u64,
+-        command: wire::Command,
++        command: wire::CommandRef<'_>,
+     ) -> Result<wire::DispatchResult> {
+         self.service
+             .commands
+diff --git a/rrt/bench/fourcans/src/ledger/mod.rs b/rrt/bench/fourcans/src/ledger/mod.rs
+index 48463adf..36ad2463 100644
+--- a/rrt/bench/fourcans/src/ledger/mod.rs
++++ b/rrt/bench/fourcans/src/ledger/mod.rs
+@@ -14,13 +14,13 @@ use cdk_rsx_rechain::{
+     idempotency::{Idempotency, Identify, ReplayError, Request},
+ };
+ use std::rc::Rc;
+-pub struct Business;
+-impl cdk_rsx_rechain::Chain for Business {
++pub struct Business<'a>(std::marker::PhantomData<&'a ()>);
++impl<'a> cdk_rsx_rechain::Chain for Business<'a> {
+     const ID: u8 = 0;
+-    type Action = Envelope;
++    type Action = Envelope<'a>;
+     #[cfg(feature = "tripwire-workload")]
+     fn record(
+-        action: &Envelope,
++        action: &Envelope<'a>,
+         _: &cdk_rsx_rechain::RecordContext,
+         _: &[u8],
+     ) -> core::result::Result<cdk_rsx_rechain::RecordedPayload, String> {
+@@ -50,14 +50,14 @@ impl Identify for MaintenanceAction {
+     }
+ }
+ /// Prepared transport identity is transient and absent from canonical payload.
+-pub struct Envelope {
+-    action: wire::Action,
++pub struct Envelope<'a> {
++    action: wire::ActionRef<'a>,
+     now: u64,
+     identity: Vec<u8>,
+ }
+ // Only the action is canonical; receipt time and prepared transport identity
+ // remain transient, exactly as the source dispatch contract requires.
+-impl serde::Serialize for Envelope {
++impl serde::Serialize for Envelope<'_> {
+     fn serialize<S: serde::Serializer>(
+         &self,
+         serializer: S,
+@@ -65,12 +65,12 @@ impl serde::Serialize for Envelope {
+         serde::Serialize::serialize(&self.action, serializer)
+     }
+ }
+-impl Identify for Envelope {
++impl Identify for Envelope<'_> {
+     fn request(&self) -> Request<'_> {
+         Request {
+             caller: self.action.caller,
+             now: self.now,
+-            metadata: self.action.command.as_ref().map(|c| &c.metadata),
++            metadata: self.action.command.as_ref().map(|c| c.metadata),
+             identity: &self.identity,
+         }
+     }
+@@ -101,12 +101,13 @@ pub struct Plan {
+     total: u64,
+     caller: Principal,
+ }
+-impl<A: Access> Prepare<Envelope> for WorkView<'_, A> {
++impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
+     type Error = wire::BusinessError;
+     type Plan = Plan;
+-    fn prepare(&self, e: &Envelope) -> Result<core::result::Result<Plan, Self::Error>> {
++    fn prepare(&self, e: &Envelope<'_>) -> Result<core::result::Result<Plan, Self::Error>> {
+         use wire::BusinessError as Error;
+-        if e.action.caller != self.state.read()?.owner {
++        let state = self.state.read()?;
++        if e.action.caller != state.owner {
+             return Ok(Err(Error::Unauthorized));
+         }
+         let Some(command) = &e.action.command else {
+@@ -118,10 +119,10 @@ impl<A: Access> Prepare<Envelope> for WorkView<'_, A> {
+         if !(1..=1_000_000).contains(&units) {
+             return Ok(Err(Error::InvalidUnits));
+         }
+-        let Some(total) = self.state.read()?.total.checked_add(units) else {
++        let Some(total) = state.total.checked_add(units) else {
+             return Ok(Err(Error::InvalidUnits));
+         };
+-        let mut counts = self.state.read()?.counts;
++        let mut counts = state.counts;
+         let index = match command.kind {
+             wire::Kind::Open => 0,
+             wire::Kind::Reserve => 1,
+@@ -140,7 +141,7 @@ impl<A: Access> Prepare<Envelope> for WorkView<'_, A> {
+         }))
+     }
+ }
+-impl Commit<Envelope> for WorkView<'_, Scope<'_>> {
++impl Commit<Envelope<'_>> for WorkView<'_, Scope<'_>> {
+     fn commit(&self, plan: Plan, _: u64, _: &CommitToken) -> Result<()> {
+         let mut state = self.state.write()?;
+         state.counts = plan.counts;
+@@ -216,11 +217,12 @@ impl CommandsView<'_, Scope<'_>> {
+         &self,
+         caller: Principal,
+         now: u64,
+-        command: wire::Command,
++        command: wire::CommandRef<'_>,
+     ) -> Result<wire::DispatchResult> {
+-        let action = wire::Action {
++        let timestamp = wire::NatBytes::new(now);
++        let action = wire::ActionRef {
+             caller,
+-            timestamp: now.into(),
++            timestamp: wire::IntRef(false, timestamp.as_ref()),
+             command: Some(command),
+         };
+         #[cfg(feature = "tripwire-workload")]
+@@ -256,7 +258,7 @@ impl CommandsView<'_, Scope<'_>> {
+                             0,
+                             block,
+                             [cdk_rsx_takt::coordination::Publication {
+-                                key: command.topic.clone(),
++                                key: command.topic.to_vec(),
+                                 payload,
+                             }],
+                             self.commands
+diff --git a/rrt/bench/fourcans/src/ledger/tests.rs b/rrt/bench/fourcans/src/ledger/tests.rs
+index 9f6a44e7..e371a3e6 100644
+--- a/rrt/bench/fourcans/src/ledger/tests.rs
++++ b/rrt/bench/fourcans/src/ledger/tests.rs
+@@ -136,11 +136,11 @@ fn five_actions_replay_rejection_and_cleanup_preserve_owner_boundary() -> Result
+         .enumerate()
+         {
+             assert_eq!(
+-                commands.dispatch(Principal::anonymous(), 100, command(kind))?,
++                commands.dispatch(Principal::anonymous(), 100, command(kind).as_ref())?,
+                 Ok((n as u64).into())
+             );
+             assert_eq!(
+-                commands.dispatch(Principal::anonymous(), 1001, command(kind))?,
++                commands.dispatch(Principal::anonymous(), 1001, command(kind).as_ref())?,
+                 Ok((n as u64).into())
+             );
+         }
+@@ -161,14 +161,14 @@ fn five_actions_replay_rejection_and_cleanup_preserve_owner_boundary() -> Result
+             commands.dispatch(
+                 Principal::management_canister(),
+                 100,
+-                command(wire::Kind::Open)
++                command(wire::Kind::Open).as_ref()
+             )?,
+             Err(wire::DispatchError::App(wire::BusinessError::Unauthorized))
+         );
+         let mut invalid = command(wire::Kind::Open);
+         invalid.units = 0u32.into();
+         assert_eq!(
+-            commands.dispatch(Principal::anonymous(), 100, invalid)?,
++            commands.dispatch(Principal::anonymous(), 100, invalid.as_ref())?,
+             Err(wire::DispatchError::App(wire::BusinessError::InvalidUnits))
+         );
+         assert_eq!(commands.retained()?, cdk_rsx::wire::Nat::from(5u32));
+@@ -194,7 +194,7 @@ fn prepared_identity_is_not_an_extra_canonical_action_field() {
+     };
+     let expected = cdk_rsx_rechain::block::encode(&action).unwrap();
+     let prepared = Envelope {
+-        action,
++        action: action.as_ref(),
+         now: 999,
+         identity: vec![9; 100],
+     };
+@@ -236,7 +236,7 @@ fn oversized_wire_units_keep_the_reducer_domain_rejection() -> Result<()> {
+         let bytes = cdk_rsx_takt::encode_message(&command).unwrap();
+         let decoded = cdk_rsx_takt::decode_message(&bytes).unwrap();
+         assert_eq!(
+-            commands.dispatch(Principal::anonymous(), 100, decoded)?,
++            commands.dispatch(Principal::anonymous(), 100, decoded.as_ref())?,
+             Err(wire::DispatchError::App(wire::BusinessError::InvalidUnits))
+         );
+         assert_eq!(select.total()?, cdk_rsx::wire::Nat::from(0u64));
+diff --git a/rrt/bench/fourcans/src/lib.rs b/rrt/bench/fourcans/src/lib.rs
+index d6c10190..16248182 100644
+--- a/rrt/bench/fourcans/src/lib.rs
++++ b/rrt/bench/fourcans/src/lib.rs
+@@ -52,28 +52,32 @@ fn route(
+         return app.flows().scheduled_receive(context, bytes, now);
+     }
+     if route == "work.dispatch" {
++        let dispatch = |context: Context, command: wire::CommandRef<'_>| {
++            let enabled = app.config().telemetry()?;
++            let before = enabled.then(|| cdk_rsx::api::performance_counter(0));
++            let result = if app.config().should_reject(command)? {
++                Err(wire::DispatchError::App(wire::BusinessError::Unavailable))
++            } else {
++                app.commands()
++                    .dispatch(context.origin.caller, now, command)?
++            };
++            let metrics = before.map(|before| wire::Metrics {
++                instructions: cdk_rsx::api::performance_counter(0) - before,
++                elapsed_nanos: 0,
++            });
++            Ok(Decision::Reply(wire::DispatchOutput {
++                result,
++                caller: context.origin.caller,
++                metrics,
++            }))
++        };
++        #[cfg(feature = "tripwire-workload")]
++        return protocol::dispatch_command(context, bytes, dispatch);
++        #[cfg(not(feature = "tripwire-workload"))]
+         return Endpoint::<wire::Command, wire::DispatchOutput>::new("work.dispatch").dispatch(
+             context,
+             bytes,
+-            |context, command| {
+-                let enabled = app.config().telemetry()?;
+-                let before = enabled.then(|| cdk_rsx::api::performance_counter(0));
+-                let result = if app.config().should_reject(&command)? {
+-                    Err(wire::DispatchError::App(wire::BusinessError::Unavailable))
+-                } else {
+-                    app.commands()
+-                        .dispatch(context.origin.caller, now, command)?
+-                };
+-                let metrics = before.map(|before| wire::Metrics {
+-                    instructions: cdk_rsx::api::performance_counter(0) - before,
+-                    elapsed_nanos: 0,
+-                });
+-                Ok(Decision::Reply(wire::DispatchOutput {
+-                    result,
+-                    caller: context.origin.caller,
+-                    metrics,
+-                }))
+-            },
++            |context, command| dispatch(context, command.as_ref()),
+         );
+     }
+     if route == "work.observe" {
+diff --git a/rrt/bench/fourcans/src/protocol.rs b/rrt/bench/fourcans/src/protocol.rs
+index 6a7b68ab..8179e871 100644
+--- a/rrt/bench/fourcans/src/protocol.rs
++++ b/rrt/bench/fourcans/src/protocol.rs
+@@ -74,6 +74,11 @@ fn read_kind(value: u8) -> Result<Kind> {
+ fn read_nat<const N: usize>(view: cdk_rsx::tripwire::BytesView<'_, N>) -> Result<Nat> {
+     codec::nat(codec::bytes(view)?)
+ }
++impl Encode for NatRef<'_> {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        codec::encode_magnitude(self.as_le_bytes())
++    }
++}
+ fn signed(negative: bool, magnitude: Nat) -> Result<Int> {
+     Int::new(negative, magnitude).map_err(|_| Error::Codec("signed magnitude"))
+ }
+@@ -93,15 +98,20 @@ struct CommandMessage {
+     expiry: u64,
+ }
+ impl Encode for Command {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        self.as_ref().tripwire_encode()
++    }
++}
++impl Encode for CommandRef<'_> {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+         Ok(CommandMessageArgs {
+             kind: kind(self.kind),
+             run: self.run.as_le_bytes(),
+             job: self.job.as_le_bytes(),
+             units: self.units.as_le_bytes(),
+-            topic: &self.topic,
++            topic: self.topic,
+             has_memo: self.metadata.memo.is_some(),
+-            memo: self.metadata.memo.as_deref().unwrap_or(&[]),
++            memo: self.metadata.memo.unwrap_or(&[]),
+             has_created: self.metadata.created_at_time.is_some(),
+             created: self.metadata.created_at_time.unwrap_or(0),
+             has_expiry: self.metadata.expire_at.is_some(),
+@@ -110,6 +120,71 @@ impl Encode for Command {
+         .encode()?)
+     }
+ }
++/// The callback owns no reconstructed command. Every variable field is a slice
++/// of the same immutable packet, and its lifetime ends before dispatch returns.
++pub(crate) fn with_command<R>(
++    input: &[u8],
++    consume: impl for<'packet> FnOnce(CommandRef<'packet>) -> Result<R>,
++) -> Result<R> {
++    CommandMessage::with_slice(input, MAX_MESSAGE, |v| {
++        fn magnitude<const N: usize>(
++            value: cdk_rsx::tripwire::BytesView<'_, N>,
++        ) -> Result<NatRef<'_>> {
++            NatRef::from_le_bytes(value.as_slice().ok_or(Error::Codec("Tripwire field"))?)
++        }
++        let kind = read_kind(v.kind())?;
++        let run = magnitude(v.run()?)?;
++        let job = magnitude(v.job()?)?;
++        let units = magnitude(v.units()?)?;
++        let topic = v
++            .topic()?
++            .as_slice()
++            .ok_or(Error::Codec("Tripwire field"))?;
++        let memo = if v.has_memo()? {
++            Some(v.memo()?.as_slice().ok_or(Error::Codec("Tripwire field"))?)
++        } else {
++            None
++        };
++        let created_at_time = if v.has_created()? {
++            Some(v.created())
++        } else {
++            None
++        };
++        let expire_at = if v.has_expiry()? {
++            Some(v.expiry())
++        } else {
++            None
++        };
++        consume(CommandRef {
++            kind,
++            run,
++            job,
++            units,
++            topic,
++            metadata: cdk_rsx_rechain::idempotency::MetadataRef {
++                memo,
++                created_at_time,
++                expire_at,
++            },
++        })
++    })?
++}
++pub(crate) fn dispatch_command<O: Encode>(
++    context: Context,
++    bytes: &[u8],
++    handler: impl for<'packet> FnOnce(Context, CommandRef<'packet>) -> Result<Decision<O>>,
++) -> Result<Decision<Vec<u8>>> {
++    // A codec rejection blocks the addressed request; handler failures keep their
++    // normal storage/error propagation after successful input admission.
++    let Ok(decision) = with_command(bytes, |command| Ok(handler(context, command))) else {
++        return Ok(Decision::Blocked);
++    };
++    Ok(match decision? {
++        Decision::Reply(value) => Decision::Reply(encode(&value)?),
++        Decision::Later => Decision::Later,
++        Decision::Blocked => Decision::Blocked,
++    })
++}
+ impl Decode for Command {
+     fn tripwire_decode(input: &[u8]) -> Result<Self> {
+         CommandMessage::with_slice(input, MAX_MESSAGE, |v| {
+@@ -145,7 +220,7 @@ struct OptionalCommandMessage {
+     present: bool,
+     command: Bytes<1_000_000>,
+ }
+-pub fn encode_command_option(value: &Option<Command>) -> Result<Vec<u8>> {
++pub fn encode_command_option(value: &Option<CommandRef<'_>>) -> Result<Vec<u8>> {
+     let command = value.as_ref().map(encode).transpose()?.unwrap_or_default();
+     Ok(OptionalCommandMessageArgs {
+         present: value.is_some(),
+@@ -161,17 +236,22 @@ struct ActionMessage {
+     has_command: bool,
+     command: Bytes<1_000_000>,
+ }
+-fn encode_action_command(value: &Action, command: &[u8]) -> Result<Vec<u8>> {
++fn encode_action_command(value: &ActionRef<'_>, command: &[u8]) -> Result<Vec<u8>> {
+     Ok(ActionMessageArgs {
+         caller: codec::principal(value.caller),
+-        negative: value.timestamp.is_negative(),
+-        timestamp: value.timestamp.magnitude().as_le_bytes(),
++        negative: value.timestamp.0,
++        timestamp: value.timestamp.1.as_le_bytes(),
+         has_command: value.command.is_some(),
+         command,
+     }
+     .encode()?)
+ }
+ impl Encode for Action {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        self.as_ref().tripwire_encode()
++    }
++}
++impl Encode for ActionRef<'_> {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+         let command = self
+             .command
+@@ -186,7 +266,7 @@ impl Encode for Action {
+ /// Its only variable field starts immediately after the compiled header. Reuse
+ /// those exact Command bytes without a second Command allocation/serialization;
+ /// the independent Action encoder and permanent record bytes remain unchanged.
+-pub(crate) fn encode_prepared_action(value: &Action, identity: &[u8]) -> Result<Vec<u8>> {
++pub(crate) fn encode_prepared_action(value: &ActionRef<'_>, identity: &[u8]) -> Result<Vec<u8>> {
+     let command = identity
+         .get(OptionalCommandMessage::HEADER_LEN..)
+         .ok_or(Error::Codec("prepared command identity"))?;
+@@ -407,6 +487,37 @@ impl Decode for DispatchOutput {
+         })?
+     }
+ }
++/// Successful workflow replies consume their nested magnitude in the retained
++/// packet. Only an actual error constructs its public error value.
++pub(crate) fn dispatch_reply_numbers(
++    input: &[u8],
++) -> Result<(core::result::Result<u64, DispatchError>, Principal)> {
++    DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
++        let result = value.result()?;
++        let result = DispatchResultMessage::with_source(&result, MAX_MESSAGE, |value| {
++            if value.ok()? {
++                let block = value.block()?;
++                Ok(Ok(NatRef::from_le_bytes(
++                    block.as_slice().ok_or(Error::Codec("Tripwire field"))?,
++                )?
++                .try_to_u64()))
++            } else {
++                Ok(Err(decode_error(
++                    value
++                        .error()?
++                        .as_slice()
++                        .ok_or(Error::Codec("Tripwire field"))?,
++                )?))
++            }
++        })??;
++        let caller = codec::read_principal(value.caller())?;
++        let _ = value.has_metrics()?;
++        Ok((
++            result.map(|block| block.expect("benchmark counters fit u64")),
++            caller,
++        ))
++    })?
++}
+ #[cdk_rsx::tripwire::message]
+ struct ObserveInputMessage {
+     run: Bytes<1_000_000>,
+@@ -647,6 +758,50 @@ impl Decode for RelayMemo<'_> {
+     }
+ }
+ 
++pub(crate) fn with_workflow_memo<R>(
++    workflow: &str,
++    run: u64,
++    job: u64,
++    action: Kind,
++    detail: Option<(u64, u64)>,
++    consume: impl FnOnce(&[u8]) -> R,
++) -> Result<R> {
++    // All three compiled memo headers plus their bounded workflow text fit.
++    const _: () = assert!(MemoMessage::HEADER_LEN + 256 <= 512);
++    const _: () = assert!(FanoutMemoMessage::HEADER_LEN + 256 <= 512);
++    const _: () = assert!(RelayMemoMessage::HEADER_LEN + 256 <= 512);
++    let mut scratch = [0; 512];
++    let bytes = match workflow {
++        "fanout" => {
++            let (observations, observed_total) = detail.expect("fanout details");
++            FanoutMemoMessageArgs {
++                workflow,
++                run,
++                job,
++                slot: 12,
++                observations,
++                observed_total,
++            }
++            .encode_into(&mut scratch)?
++        }
++        "relay" => RelayMemoMessageArgs {
++            workflow,
++            run,
++            job,
++            hop: detail.expect("relay details").0,
++        }
++        .encode_into(&mut scratch)?,
++        _ => MemoMessageArgs {
++            workflow,
++            run,
++            job,
++            kind: kind(action),
++        }
++        .encode_into(&mut scratch)?,
++    };
++    Ok(consume(bytes))
++}
++
+ #[cdk_rsx::tripwire::message]
+ struct ChildTopicMessage {
+     canister: [u8; 30],
+diff --git a/rrt/bench/fourcans/src/protocol/tests.rs b/rrt/bench/fourcans/src/protocol/tests.rs
+index fc602481..77baaa0e 100644
+--- a/rrt/bench/fourcans/src/protocol/tests.rs
++++ b/rrt/bench/fourcans/src/protocol/tests.rs
+@@ -341,13 +341,13 @@ fn prepared_action_reuses_command_bytes_without_changing_permanent_payload() {
+                 timestamp: Int::new(true, Nat::from_le_bytes(vec![255; 80]).unwrap()).unwrap(),
+                 command: present.then_some(command),
+             };
+-            let identity = encode_command_option(&action.command).unwrap();
++            let identity = encode_command_option(&action.as_ref().command).unwrap();
+             let expected = encode(&action).unwrap();
+             assert_eq!(
+-                encode_prepared_action(&action, &identity).unwrap(),
++                encode_prepared_action(&action.as_ref(), &identity).unwrap(),
+                 expected
+             );
+-            assert!(encode_prepared_action(&action, &[]).is_err());
++            assert!(encode_prepared_action(&action.as_ref(), &[]).is_err());
+         }
+     }
+ }
+diff --git a/rrt/bench/fourcans/src/tests.rs b/rrt/bench/fourcans/src/tests.rs
+index dc695476..59acc616 100644
+--- a/rrt/bench/fourcans/src/tests.rs
++++ b/rrt/bench/fourcans/src/tests.rs
+@@ -67,7 +67,7 @@ fn composed_root_rebind_preserves_history_replay_reducer_and_peer_state() {
+     app.with(|view| {
+         assert_eq!(
+             view.commands()
+-                .dispatch(Principal::anonymous(), 100, command())
++                .dispatch(Principal::anonymous(), 100, command().as_ref())
+                 .unwrap(),
+             Ok(0u32.into())
+         );
+@@ -107,7 +107,7 @@ fn composed_root_rebind_preserves_history_replay_reducer_and_peer_state() {
+         assert_eq!(view.commands().retained().unwrap(), 1u32.into());
+         assert_eq!(
+             view.commands()
+-                .dispatch(Principal::anonymous(), 101, command())
++                .dispatch(Principal::anonymous(), 101, command().as_ref())
+                 .unwrap(),
+             Ok(0u32.into())
+         );
+diff --git a/rrt/bench/fourcans/src/wire.rs b/rrt/bench/fourcans/src/wire.rs
+index c08311a8..d21a39dc 100644
+--- a/rrt/bench/fourcans/src/wire.rs
++++ b/rrt/bench/fourcans/src/wire.rs
+@@ -2,6 +2,7 @@
+ use cdk_rsx::Principal;
+ use cdk_rsx::wire::{Int, Nat};
+ pub use cdk_rsx_rechain::idempotency::Metadata;
++use cdk_rsx_rechain::idempotency::MetadataRef;
+ use serde::{Deserialize, Serialize};
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+ pub enum Kind {
+@@ -21,12 +22,98 @@ pub struct Command {
+     pub topic: Vec<u8>,
+     pub metadata: Metadata,
+ }
++/// Validated arbitrary-width magnitude borrowed from its packet or typed owner.
++#[derive(Clone, Copy, Debug)]
++pub struct NatRef<'a>(&'a [u8]);
++impl<'a> NatRef<'a> {
++    pub fn from_le_bytes(bytes: &'a [u8]) -> cdk_rsx_common::Result<Self> {
++        if bytes.last() == Some(&0) {
++            return Err(cdk_rsx_common::Error::Codec("Tripwire Nat"));
++        }
++        Ok(Self(bytes))
++    }
++    pub fn as_le_bytes(self) -> &'a [u8] {
++        self.0
++    }
++    pub fn try_to_u64(self) -> Option<u64> {
++        let mut bytes = [0; 8];
++        bytes.get_mut(..self.0.len())?.copy_from_slice(self.0);
++        Some(u64::from_le_bytes(bytes))
++    }
++}
++impl Serialize for NatRef<'_> {
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        serializer.serialize_bytes(self.0)
++    }
++}
++impl<'a> From<&'a Nat> for NatRef<'a> {
++    fn from(value: &'a Nat) -> Self {
++        Self(value.as_le_bytes())
++    }
++}
++/// Stack-owned magnitudes for the workflow's existing u64 fields.
++pub(crate) struct NatBytes([u8; 8]);
++impl NatBytes {
++    pub fn new(value: u64) -> Self {
++        Self(value.to_le_bytes())
++    }
++    pub fn as_ref(&self) -> NatRef<'_> {
++        let len = self
++            .0
++            .iter()
++            .rposition(|byte| *byte != 0)
++            .map_or(0, |at| at + 1);
++        NatRef(&self.0[..len])
++    }
++}
++#[derive(Clone, Copy, Debug, Serialize)]
++pub struct CommandRef<'a> {
++    pub kind: Kind,
++    pub run: NatRef<'a>,
++    pub job: NatRef<'a>,
++    pub units: NatRef<'a>,
++    #[serde(with = "cdk_rsx::wire::bytes")]
++    pub topic: &'a [u8],
++    pub metadata: MetadataRef<'a>,
++}
++impl Command {
++    pub fn as_ref(&self) -> CommandRef<'_> {
++        CommandRef {
++            kind: self.kind,
++            run: (&self.run).into(),
++            job: (&self.job).into(),
++            units: (&self.units).into(),
++            topic: &self.topic,
++            metadata: self.metadata.as_ref(),
++        }
++    }
++}
+ #[derive(Clone, Debug, Serialize, Deserialize)]
+ pub struct Action {
+     pub caller: Principal,
+     pub timestamp: Int,
+     pub command: Option<Command>,
+ }
++#[derive(Clone, Copy, Serialize)]
++pub struct IntRef<'a>(pub bool, pub NatRef<'a>);
++#[derive(Clone, Copy, Serialize)]
++pub struct ActionRef<'a> {
++    pub caller: Principal,
++    pub timestamp: IntRef<'a>,
++    pub command: Option<CommandRef<'a>>,
++}
++impl Action {
++    pub fn as_ref(&self) -> ActionRef<'_> {
++        ActionRef {
++            caller: self.caller,
++            timestamp: IntRef(
++                self.timestamp.is_negative(),
++                self.timestamp.magnitude().into(),
++            ),
++            command: self.command.as_ref().map(Command::as_ref),
++        }
++    }
++}
+ #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+ pub enum TransactionError {
+     DuplicateOf(Nat),
+diff --git a/rrt/bench/fourcans/src/workflows/child/operations.rs b/rrt/bench/fourcans/src/workflows/child/operations.rs
+index 0a36370d..0c54213d 100644
+--- a/rrt/bench/fourcans/src/workflows/child/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/child/operations.rs
+@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
+         r: &M::Request,
+         kind: wire::Kind,
+     ) -> flow::Known<M::Request, M::Error> {
+-        match self
+-            .services
+-            .dispatch(r.caller, context.now, command(r, kind))
++        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
+             .expect("business storage failure")
+         {
+             Ok(block) => {
+@@ -51,7 +49,7 @@ impl From<Seed> for M::Request {
+         }
+     }
+ }
+-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
++fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
+     shared::command(
+         "child",
+         r.run,
+diff --git a/rrt/bench/fourcans/src/workflows/fanout/operations.rs b/rrt/bench/fourcans/src/workflows/fanout/operations.rs
+index 27e42880..03c30704 100644
+--- a/rrt/bench/fourcans/src/workflows/fanout/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/fanout/operations.rs
+@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
+         r: &M::Request,
+         kind: wire::Kind,
+     ) -> flow::Known<M::Request, M::Error> {
+-        match self
+-            .services
+-            .dispatch(r.caller, context.now, command(r, kind))
++        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
+             .expect("business storage failure")
+         {
+             Ok(block) => {
+@@ -53,7 +51,7 @@ impl From<Seed> for M::Request {
+         }
+     }
+ }
+-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
++fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
+     shared::command(
+         "fanout",
+         r.run,
+diff --git a/rrt/bench/fourcans/src/workflows/local/operations.rs b/rrt/bench/fourcans/src/workflows/local/operations.rs
+index 07cb19bf..47113ba2 100644
+--- a/rrt/bench/fourcans/src/workflows/local/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/local/operations.rs
+@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
+         r: &M::Request,
+         kind: wire::Kind,
+     ) -> flow::Known<M::Request, M::Error> {
+-        match self
+-            .services
+-            .dispatch(r.caller, context.now, command(r, kind))
++        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
+             .expect("business storage failure")
+         {
+             Ok(block) => {
+@@ -51,7 +49,7 @@ impl From<Seed> for M::Request {
+         }
+     }
+ }
+-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
++fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
+     shared::command(
+         "local",
+         r.run,
+diff --git a/rrt/bench/fourcans/src/workflows/mod.rs b/rrt/bench/fourcans/src/workflows/mod.rs
+index f008e11b..7cad2686 100644
+--- a/rrt/bench/fourcans/src/workflows/mod.rs
++++ b/rrt/bench/fourcans/src/workflows/mod.rs
+@@ -36,61 +36,138 @@ pub trait Services {
+         &self,
+         caller: Principal,
+         now: u64,
+-        command: wire::Command,
++        command: wire::CommandRef<'_>,
+     ) -> cdk_rsx_common::Result<wire::DispatchResult>;
+     fn accepts_peer(&self, peer: Principal) -> bool;
+ }
++#[cfg(not(feature = "tripwire-workload"))]
+ use crate::wire::{FanoutMemo, Memo, RelayMemo};
+-fn command(
+-    workflow: &str,
++fn command<'a>(
++    workflow: &'a str,
+     run: u64,
+     job: u64,
+     units: u64,
+-    topic: &[u8],
++    topic: &'a [u8],
+     created_at: u64,
+     expires_at: u64,
+     kind: wire::Kind,
+     detail: Option<(u64, u64)>,
+-) -> wire::Command {
+-    let memo = match workflow {
+-        "fanout" => {
+-            let (observations, observed_total) = detail.unwrap();
+-            flow::encode_message(&FanoutMemo {
+-                workflow: "fanout".into(),
+-                run: run.into(),
+-                job: job.into(),
+-                slot: 12u64.into(),
+-                observations: observations.into(),
+-                observed_total: observed_total.into(),
++) -> CommandInput<'a> {
++    CommandInput {
++        workflow,
++        run,
++        job,
++        units,
++        topic,
++        created_at,
++        expires_at,
++        kind,
++        detail,
++    }
++}
++/// The workflow's native fields remain typed until their one final encoding.
++/// Local dispatch borrows stack magnitudes/memo and the immutable saved topic.
++pub(crate) struct CommandInput<'a> {
++    workflow: &'a str,
++    run: u64,
++    job: u64,
++    units: u64,
++    topic: &'a [u8],
++    created_at: u64,
++    expires_at: u64,
++    kind: wire::Kind,
++    detail: Option<(u64, u64)>,
++}
++impl CommandInput<'_> {
++    fn with_ref<R>(&self, consume: impl FnOnce(wire::CommandRef<'_>) -> R) -> R {
++        let run = wire::NatBytes::new(self.run);
++        let job = wire::NatBytes::new(self.job);
++        let units = wire::NatBytes::new(self.units);
++        let command = |memo| {
++            consume(wire::CommandRef {
++                kind: self.kind,
++                run: run.as_ref(),
++                job: job.as_ref(),
++                units: units.as_ref(),
++                topic: self.topic,
++                metadata: cdk_rsx_rechain::idempotency::MetadataRef {
++                    memo: Some(memo),
++                    created_at_time: Some(self.created_at),
++                    expire_at: Some(self.expires_at),
++                },
+             })
++        };
++        #[cfg(feature = "tripwire-workload")]
++        {
++            crate::protocol::with_workflow_memo(
++                self.workflow,
++                self.run,
++                self.job,
++                self.kind,
++                self.detail,
++                command,
++            )
++            .expect("typed benchmark memo")
++        }
++        #[cfg(not(feature = "tripwire-workload"))]
++        {
++            let Self {
++                workflow,
++                run,
++                job,
++                kind,
++                detail,
++                ..
++            } = *self;
++            let memo = match workflow {
++                "fanout" => {
++                    let (observations, observed_total) = detail.unwrap();
++                    flow::encode_message(&FanoutMemo {
++                        workflow: "fanout".into(),
++                        run: run.into(),
++                        job: job.into(),
++                        slot: 12u64.into(),
++                        observations: observations.into(),
++                        observed_total: observed_total.into(),
++                    })
++                }
++                "relay" => flow::encode_message(&RelayMemo {
++                    workflow: "relay".into(),
++                    run: run.into(),
++                    job: job.into(),
++                    hop: detail.unwrap().0.into(),
++                }),
++                _ => flow::encode_message(&Memo {
++                    workflow: workflow.into(),
++                    run: run.into(),
++                    job: job.into(),
++                    kind,
++                }),
++            }
++            .expect("typed benchmark memo");
++            command(&memo)
+         }
+-        "relay" => flow::encode_message(&RelayMemo {
+-            workflow: "relay".into(),
+-            run: run.into(),
+-            job: job.into(),
+-            hop: detail.unwrap().0.into(),
+-        }),
+-        _ => flow::encode_message(&Memo {
+-            workflow: workflow.into(),
+-            run: run.into(),
+-            job: job.into(),
+-            kind,
+-        }),
+     }
+-    .expect("typed benchmark memo");
+-    wire::Command {
+-        kind,
+-        run: run.into(),
+-        job: job.into(),
+-        units: units.into(),
+-        topic: topic.to_vec(),
+-        metadata: wire::Metadata {
+-            memo: Some(memo),
+-            created_at_time: Some(created_at),
+-            expire_at: Some(expires_at),
+-        },
++}
++impl serde::Serialize for CommandInput<'_> {
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        self.with_ref(|command| serde::Serialize::serialize(&command, serializer))
++    }
++}
++#[cfg(feature = "tripwire-workload")]
++impl crate::protocol::Encode for CommandInput<'_> {
++    fn tripwire_encode(&self) -> cdk_rsx_common::Result<Vec<u8>> {
++        self.with_ref(|command| crate::protocol::encode(&command))
+     }
+ }
++fn dispatch<S: Services>(
++    services: &S,
++    caller: Principal,
++    now: u64,
++    command: CommandInput<'_>,
++) -> cdk_rsx_common::Result<wire::DispatchResult> {
++    command.with_ref(|command| services.dispatch(caller, now, command))
++}
+ fn saved_request<T: flow::coordination::MessageEncode>(
+     context: flow::ReactorContext,
+     canister: Principal,
+@@ -113,6 +190,19 @@ fn saved_request<T: flow::coordination::MessageEncode>(
+ fn number(n: &Nat) -> u64 {
+     n.try_to_u64().expect("benchmark counters fit u64")
+ }
++fn dispatch_reply(
++    bytes: &[u8],
++) -> cdk_rsx_common::Result<(core::result::Result<u64, wire::DispatchError>, Principal)> {
++    #[cfg(feature = "tripwire-workload")]
++    {
++        crate::protocol::dispatch_reply_numbers(bytes)
++    }
++    #[cfg(not(feature = "tripwire-workload"))]
++    {
++        let reply: wire::DispatchOutput = flow::decode_message(bytes)?;
++        Ok((reply.result.map(|block| number(&block)), reply.caller))
++    }
++}
+ fn is_unavailable(error: &wire::DispatchError) -> bool {
+     matches!(
+         error,
+@@ -143,7 +233,7 @@ impl<T: Services + ?Sized> Services for &T {
+         &self,
+         caller: Principal,
+         now: u64,
+-        command: wire::Command,
++        command: wire::CommandRef<'_>,
+     ) -> cdk_rsx_common::Result<wire::DispatchResult> {
+         (**self).dispatch(caller, now, command)
+     }
+diff --git a/rrt/bench/fourcans/src/workflows/parallel/operations.rs b/rrt/bench/fourcans/src/workflows/parallel/operations.rs
+index 5eb52448..1a20104d 100644
+--- a/rrt/bench/fourcans/src/workflows/parallel/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/parallel/operations.rs
+@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
+         r: &M::Request,
+         kind: wire::Kind,
+     ) -> flow::Known<M::Request, M::Error> {
+-        match self
+-            .services
+-            .dispatch(r.caller, context.now, command(r, kind))
++        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
+             .expect("business storage failure")
+         {
+             Ok(block) => {
+@@ -51,7 +49,7 @@ impl From<Seed> for M::Request {
+         }
+     }
+ }
+-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
++fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
+     shared::command(
+         "parallel",
+         r.run,
+@@ -132,13 +130,13 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
+         bytes: &[u8],
+         _: &flow::Context,
+     ) -> flow::Reply<M::Reply, M::Error> {
+-        let Ok(reply) = flow::decode_message::<wire::DispatchOutput>(bytes) else {
++        let Ok((result, _caller)) = shared::dispatch_reply(bytes) else {
+             return flow::Reply::Unknown;
+         };
+-        match reply.result {
++        match result {
+             Ok(block) => flow::Reply::Ok(M::Reply {
+-                block: shared::number(&block),
+-                caller: reply.caller,
++                block: block,
++                caller: _caller,
+             }),
+             Err(e) if shared::is_too_old(&e) => flow::Reply::Unknown,
+             Err(e) => flow::Reply::Resolved(flow::Known::Err(classify(&e))),
+diff --git a/rrt/bench/fourcans/src/workflows/relay/operations.rs b/rrt/bench/fourcans/src/workflows/relay/operations.rs
+index 6c8817df..2992d376 100644
+--- a/rrt/bench/fourcans/src/workflows/relay/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/relay/operations.rs
+@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
+         r: &M::Request,
+         kind: wire::Kind,
+     ) -> flow::Known<M::Request, M::Error> {
+-        match self
+-            .services
+-            .dispatch(r.caller, context.now, command(r, kind))
++        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
+             .expect("business storage failure")
+         {
+             Ok(block) => {
+@@ -53,7 +51,7 @@ impl From<Seed> for M::Request {
+         }
+     }
+ }
+-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
++fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
+     shared::command(
+         "relay",
+         r.run,
+@@ -125,14 +123,14 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
+         bytes: &[u8],
+         _: &flow::Context,
+     ) -> flow::Reply<M::Request, M::Error> {
+-        let Ok(reply) = flow::decode_message::<wire::DispatchOutput>(bytes) else {
++        let Ok((result, _caller)) = shared::dispatch_reply(bytes) else {
+             return flow::Reply::Unknown;
+         };
+-        match reply.result {
++        match result {
+             Ok(block) => flow::Reply::Ok({
+                 let mut r = b.request.clone();
+                 assert!(r.blocks.len() < 32, "bounded graph block references");
+-                r.blocks.push(shared::number(&block));
++                r.blocks.push(block);
+                 r.hop += 1;
+                 r
+             }),
+diff --git a/rrt/bench/fourcans/src/workflows/scheduled/operations.rs b/rrt/bench/fourcans/src/workflows/scheduled/operations.rs
+index 8faab6c1..d89c510a 100644
+--- a/rrt/bench/fourcans/src/workflows/scheduled/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/scheduled/operations.rs
+@@ -19,9 +19,7 @@ impl<S: Services> Operations<S> {
+         r: &M::Request,
+         kind: wire::Kind,
+     ) -> flow::Known<M::Request, M::Error> {
+-        match self
+-            .services
+-            .dispatch(r.caller, context.now, command(r, kind))
++        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
+             .expect("business storage failure")
+         {
+             Ok(block) => {
+@@ -52,7 +50,7 @@ impl From<Seed> for M::Request {
+         }
+     }
+ }
+-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
++fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
+     shared::command(
+         "scheduled",
+         r.run,
+@@ -134,14 +132,14 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
+         bytes: &[u8],
+         _: &flow::Context,
+     ) -> flow::Reply<M::Request, M::Error> {
+-        let Ok(reply) = flow::decode_message::<wire::DispatchOutput>(bytes) else {
++        let Ok((result, _caller)) = shared::dispatch_reply(bytes) else {
+             return flow::Reply::Unknown;
+         };
+-        match reply.result {
++        match result {
+             Ok(block) => {
+                 let mut r = r.clone();
+                 assert!(r.blocks.len() < 32, "bounded graph block references");
+-                r.blocks.push(shared::number(&block));
++                r.blocks.push(block);
+                 flow::Reply::Ok(r)
+             }
+             Err(e) if shared::is_too_old(&e) => flow::Reply::Unknown,
+diff --git a/rrt/bench/fourcans/src/workflows/sequence/operations.rs b/rrt/bench/fourcans/src/workflows/sequence/operations.rs
+index 04d70063..9f4aee5f 100644
+--- a/rrt/bench/fourcans/src/workflows/sequence/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/sequence/operations.rs
+@@ -19,9 +19,7 @@ impl<S: Services> Operations<S> {
+         r: &M::Request,
+         kind: wire::Kind,
+     ) -> flow::Known<M::Request, M::Error> {
+-        match self
+-            .services
+-            .dispatch(r.caller, context.now, command(r, kind))
++        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
+             .expect("business storage failure")
+         {
+             Ok(block) => {
+@@ -52,7 +50,7 @@ impl From<Seed> for M::Request {
+         }
+     }
+ }
+-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
++fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
+     shared::command(
+         "sequence",
+         r.run,
+@@ -150,14 +148,14 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
+         bytes: &[u8],
+         _: &flow::Context,
+     ) -> flow::Reply<M::Request, M::Error> {
+-        let Ok(reply) = flow::decode_message::<wire::DispatchOutput>(bytes) else {
++        let Ok((result, _caller)) = shared::dispatch_reply(bytes) else {
+             return flow::Reply::Unknown;
+         };
+-        match reply.result {
++        match result {
+             Ok(block) => {
+                 let mut r = r.clone();
+                 assert!(r.blocks.len() < 32, "bounded graph block references");
+-                r.blocks.push(shared::number(&block));
++                r.blocks.push(block);
+                 flow::Reply::Ok(r)
+             }
+             Err(e) if shared::is_too_old(&e) => flow::Reply::Unknown,
+diff --git a/rrt/bench/fourcans/src/workflows/tests.rs b/rrt/bench/fourcans/src/workflows/tests.rs
+index 11c6df9b..6b096326 100644
+--- a/rrt/bench/fourcans/src/workflows/tests.rs
++++ b/rrt/bench/fourcans/src/workflows/tests.rs
+@@ -180,11 +180,11 @@ impl Services for Host {
+         &self,
+         _: Principal,
+         _: u64,
+-        command: wire::Command,
++        command: wire::CommandRef<'_>,
+     ) -> cdk_rsx_common::Result<wire::DispatchResult> {
+         let mut s = self.state.borrow_mut();
+         s.effects.push((self.canister, command.kind));
+-        *s.totals.entry(self.canister).or_default() += number(&command.units);
++        *s.totals.entry(self.canister).or_default() += command.units.try_to_u64().unwrap();
+         let block = s.blocks.entry(self.canister).or_default();
+         let id = *block;
+         *block += 1;
+@@ -215,7 +215,7 @@ fn participant(host: &Host, ticket: &flow::CallTicket) -> Vec<u8> {
+     if request.route() == "work.dispatch" {
+         let command: wire::Command = flow::decode_message(request.args()).unwrap();
+         let result = remote
+-            .dispatch(request.caller(), ticket.context.now, command)
++            .dispatch(request.caller(), ticket.context.now, command.as_ref())
+             .unwrap();
+         flow::encode_message(&wire::DispatchOutput {
+             result,
+diff --git a/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs b/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
+index fd85ccb2..cbd910e8 100644
+--- a/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
+@@ -87,12 +87,13 @@ struct NaturalValue {
+ }
+ impl Encode for Nat {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+-        Ok(NaturalValueArgs {
+-            magnitude: self.as_le_bytes(),
+-        }
+-        .encode()?)
++        encode_magnitude(self.as_le_bytes())
+     }
+ }
++/// Encode an already validated magnitude directly from its current owner.
++pub fn encode_magnitude(magnitude: &[u8]) -> Result<Vec<u8>> {
++    Ok(NaturalValueArgs { magnitude }.encode()?)
++}
+ impl Decode for Nat {
+     fn tripwire_decode(input: &[u8]) -> Result<Self> {
+         NaturalValue::with_slice(input, MAX_MESSAGE, |value| nat(bytes(value.magnitude()?)?))?
+diff --git a/rrt/crates/cdk-rsx-rechain/src/idempotency/identity.rs b/rrt/crates/cdk-rsx-rechain/src/idempotency/identity.rs
+index 3e4ed08a..18ea49d2 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/idempotency/identity.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/idempotency/identity.rs
+@@ -1,9 +1,9 @@
+ //! Frozen replay-key interpretation: framed exact selected request bytes.
+-use super::Metadata;
++use super::MetadataRef;
+ use blake3::Hasher;
+ use cdk_rsx::Principal;
+ pub const FINGERPRINT_FORMAT: &str = "rechain:idempotency:blake3:v1";
+-pub fn fingerprint(caller: Principal, metadata: &Metadata, identity: &[u8]) -> [u8; 32] {
++pub fn fingerprint(caller: Principal, metadata: MetadataRef<'_>, identity: &[u8]) -> [u8; 32] {
+     fn framed(hash: &mut Hasher, bytes: &[u8]) {
+         hash.update(&(bytes.len() as u64).to_be_bytes());
+         hash.update(bytes);
+@@ -18,7 +18,7 @@ pub fn fingerprint(caller: Principal, metadata: &Metadata, identity: &[u8]) -> [
+     hash.update(FINGERPRINT_FORMAT.as_bytes());
+     framed(&mut hash, caller.as_slice());
+     hash.update(&[u8::from(metadata.memo.is_some())]);
+-    if let Some(memo) = &metadata.memo {
++    if let Some(memo) = metadata.memo {
+         framed(&mut hash, memo)
+     }
+     number(&mut hash, metadata.created_at_time);
+@@ -30,6 +30,7 @@ pub fn fingerprint(caller: Principal, metadata: &Metadata, identity: &[u8]) -> [
+ #[cfg(test)]
+ mod hash_tests {
+     use super::*;
++    use crate::idempotency::Metadata;
+ 
+     // @noble/hashes 1.8.0 vectors use a separately concatenated literal domain,
+     // length-prefixed caller/memo/identity and BE-u64 option values.
+@@ -68,7 +69,7 @@ mod hash_tests {
+                 expire_at,
+             };
+             assert_eq!(
+-                hex::encode(fingerprint(Principal::anonymous(), &metadata, &[])),
++                hex::encode(fingerprint(Principal::anonymous(), metadata.as_ref(), &[])),
+                 expected
+             );
+         }
+@@ -80,7 +81,7 @@ mod hash_tests {
+             expire_at: Some(u64::MAX),
+         };
+         assert_eq!(
+-            hex::encode(fingerprint(caller, &metadata, &identity)),
++            hex::encode(fingerprint(caller, metadata.as_ref(), &identity)),
+             "f3fe8b8c4e6f9cf231fd378eaaae15259b81f51889134e3b9b70976fee2828e0"
+         );
+         let metadata = Metadata {
+@@ -89,7 +90,7 @@ mod hash_tests {
+             expire_at: None,
+         };
+         assert_eq!(
+-            hex::encode(fingerprint(caller, &metadata, &[])),
++            hex::encode(fingerprint(caller, metadata.as_ref(), &[])),
+             "3b2e8bb3eba7fde93ae47dd34758768653a441f1c01893fcdba50189aca0024d"
+         );
+     }
+diff --git a/rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs b/rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs
+index f9ea98c4..dbee0904 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs
+@@ -2,13 +2,13 @@
+ pub mod memory;
+ use crate::{Commit, CommitToken, Prepare};
+ use cdk_rsx::Principal;
+-use memory::v1::{ExpiryKey, Record};
+-use serde::Serialize;
+ use cdk_rsx_common::Result;
+ use cdk_rsx_store::{
+     Access, ModuleRef, Scope,
+     binding::{Memory as Binding, MemoryView},
+ };
++use memory::v1::{ExpiryKey, Record};
++use serde::Serialize;
+ use std::rc::Rc;
+ pub const WINDOW_NANOS: u64 = 86_400_000_000_000;
+ pub const MAX_PRUNE: usize = 1000;
+@@ -22,6 +22,24 @@ pub struct Metadata {
+     #[serde(rename = "expireAt")]
+     pub expire_at: Option<u64>,
+ }
++/// Scoped replay metadata. Exact memo bytes stay with the admitted request owner.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
++pub struct MetadataRef<'a> {
++    #[serde(with = "cdk_rsx::wire::bytes")]
++    pub memo: Option<&'a [u8]>,
++    pub created_at_time: Option<u64>,
++    #[serde(rename = "expireAt")]
++    pub expire_at: Option<u64>,
++}
++impl Metadata {
++    pub fn as_ref(&self) -> MetadataRef<'_> {
++        MetadataRef {
++            memo: self.memo.as_deref(),
++            created_at_time: self.created_at_time,
++            expire_at: self.expire_at,
++        }
++    }
++}
+ #[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, Serialize, serde::Deserialize)]
+ pub enum Error {
+     DuplicateOf(u64),
+@@ -37,11 +55,11 @@ pub enum ReplayError<E> {
+     App(E),
+ }
+ 
+-/// Owned action fields; never includes receipt time in the fingerprint.
++/// Scoped action fields; never includes receipt time in the fingerprint.
+ pub struct Request<'a> {
+     pub caller: Principal,
+     pub now: u64,
+-    pub metadata: Option<&'a Metadata>,
++    pub metadata: Option<MetadataRef<'a>>,
+     pub identity: &'a [u8],
+ }
+ pub trait Identify {
+diff --git a/rrt/crates/cdk-rsx-rechain/src/tests.rs b/rrt/crates/cdk-rsx-rechain/src/tests.rs
+index 23211b4e..a31b13df 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/tests.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/tests.rs
+@@ -351,7 +351,7 @@ impl Identify for Envelope {
+         Request {
+             caller: cdk_rsx::Principal::anonymous(),
+             now: self.now,
+-            metadata: Some(&self.metadata),
++            metadata: Some(self.metadata.as_ref()),
+             identity: &self.identity,
+         }
+     }
+@@ -445,12 +445,24 @@ fn replay_fingerprint_ignores_receipt_time_but_preserves_identity() {
+     let a = envelope(10);
+     let b = envelope(11);
+     assert_eq!(
+-        fingerprint(cdk_rsx::Principal::anonymous(), &a.metadata, &a.identity),
+-        fingerprint(cdk_rsx::Principal::anonymous(), &b.metadata, &b.identity)
++        fingerprint(
++            cdk_rsx::Principal::anonymous(),
++            a.metadata.as_ref(),
++            &a.identity
++        ),
++        fingerprint(
++            cdk_rsx::Principal::anonymous(),
++            b.metadata.as_ref(),
++            &b.identity
++        )
+     );
+     assert_ne!(
+-        fingerprint(cdk_rsx::Principal::anonymous(), &a.metadata, &a.identity),
+-        fingerprint(cdk_rsx::Principal::anonymous(), &a.metadata, &[8])
++        fingerprint(
++            cdk_rsx::Principal::anonymous(),
++            a.metadata.as_ref(),
++            &a.identity
++        ),
++        fingerprint(cdk_rsx::Principal::anonymous(), a.metadata.as_ref(), &[8])
+     );
+ }
+ #[test]

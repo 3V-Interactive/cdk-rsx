@@ -1,0 +1,64 @@
+{
+  "sdk_worktree": "/srv/shared/code/newstack/playground/tripwire-packets-20261029/sdk",
+  "sdk_commit": "09e68c714fa7966704d2d776df4d7e89a9091efc",
+  "sdk_base": "b115bf754ece1d3f2aa0ee5671381163504e98f8",
+  "factory_head_at_native_check": "7c9ac87cc958b41e29b8baf2697c9e6a418877be",
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "target_directory": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "temporary_directory": "/dev/shm/newstack-tripwire-packets-sdk-20261029",
+  "cargo_home": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+  "content_freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "offline_locked_metadata": {
+    "packages": 140,
+    "workspace_members": 31,
+    "passed": true
+  },
+  "checks": {
+    "collections_shared": {
+      "passed": 9
+    },
+    "collections_shared_spans": {
+      "passed": 10
+    },
+    "memory_abi_interpretation": {
+      "passed": 5
+    },
+    "memory_abi_nyxus_roots": {
+      "passed": 2
+    },
+    "memory_abi_shared_spans": {
+      "passed": 2
+    },
+    "collections_doctests": {
+      "passed": 16
+    },
+    "changed_file_rustfmt": {
+      "passed": true
+    },
+    "local_documentation_links": {
+      "passed": 381
+    },
+    "workspace_rustfmt": {
+      "passed": false,
+      "reason": "Formatting differences in baseline untouched files",
+      "files": [
+        "ver1/crates/cdk-rsx/src/lib.rs",
+        "ver1/crates/cdk-rsx-macros/src/export.rs",
+        "ver1/crates/cdk-rsx-tripwire/src/builder/mod.rs"
+      ]
+    }
+  },
+  "scope": "Native ownership, exact bounds/projections, failure cleanup, UTF-8, physical/interpretation graph, and owner-private rooted composition. Actual IC startup/KEEP/rollback and workload performance are separate integration gates.",
+  "logs": {
+    "collections.log": "971a88cf3b2cdf16463ab0f02b89a365447d7884f7eef07fafa780d6873228de",
+    "docs.log": "79bf2ffb0dd5bc6840c37a451e67cbea320311d07556f6a0187fffff3d74540d",
+    "doctests.log": "853ae6a4208626c6bf873342326b677a3c7a1d5df221fdf0211c47ffa02cd869",
+    "fmt-changed-files.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fmt.log": "8f6adbb1c674b261fe22b51f542c1dd960ae5d227c5740350a5d15cc4ed999f6",
+    "memory-abi.log": "8d7164b9d8c06cf6a669d2424282878bb3d155f07605c40f040c4b52799eb3cc",
+    "metadata.json": "1cb456472e7742faba0ffb93336f20da7c5fc033b7e94a054f2c8ef5cfe452de"
+  }
+}

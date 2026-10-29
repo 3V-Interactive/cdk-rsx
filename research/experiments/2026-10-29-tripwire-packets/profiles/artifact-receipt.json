@@ -1,0 +1,46 @@
+{
+  "format": "tripwire-packets-diagnostic-artifacts-v1",
+  "base": "/srv/shared/code/newstack/playground/segments/tripwire-packets-20261029",
+  "files": {
+    "analyze-profile.py": {
+      "bytes": 9365,
+      "sha256": "a292f47cf3d014149bb8208f56bd550caac06a7e031738a082e403b161a09c1e"
+    },
+    "capture-packet-ack.mjs": {
+      "bytes": 9002,
+      "sha256": "613539dfd7f79e7e49fb8d4760aa8eaa17ace3524fbcee3ee67f923ff15ac886"
+    },
+    "capture.log": {
+      "bytes": 562,
+      "sha256": "124edee93beff0499c67e57e414230492a354bbe1d31db4b88a9bd77f66cfb5d"
+    },
+    "comparison-to-c.json": {
+      "bytes": 4209,
+      "sha256": "9d1218fae31ad88c2ddde5752e6993faf8ea9c3a4cc35034d22a1a749e0cf8c4"
+    },
+    "packet-ack/receipt.json": {
+      "bytes": 27332,
+      "sha256": "5fea2f796d8dfeb714fdaf1e85eb7d8584599fc94e568973b2211b14ea42245c"
+    },
+    "packet-ack/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz": {
+      "bytes": 20414773,
+      "sha256": "e97cdd22f49e3f1d07cbe92d1f5306b3265910744b7152fa24e4497875005a19"
+    },
+    "packet-ack/round2-xp3jw-ot777-77777-aaaaa-cai.json.gz": {
+      "bytes": 20852101,
+      "sha256": "42c9d45718409d2bba705872a47c15b989129bd7ff984a51f3d8cef61fd9fcf6"
+    },
+    "packet-function-names.json": {
+      "bytes": 1148219,
+      "sha256": "77a28a9dbef3e33ecfeab4865050d7e12ad4754de05cba11159d2a44d7669f51"
+    },
+    "profile-review.json": {
+      "bytes": 239407,
+      "sha256": "0c6ec9e81977e34b9e99af33697242cfbafd64b5cad958705264c0d51ecb0c88"
+    },
+    "summary.json": {
+      "bytes": 13167,
+      "sha256": "6bfb1dd5b87a99cbc4ce7726631cdc91ea8f82be1ce983e56b3000e0ea89d8b1"
+    }
+  }
+}
