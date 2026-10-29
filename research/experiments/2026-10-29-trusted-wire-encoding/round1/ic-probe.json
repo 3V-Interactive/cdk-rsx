@@ -1,0 +1,601 @@
+{
+  "status": "PASS",
+  "checks": [
+    "actual near-2MiB bulk request and echo fit unchanged default admission",
+    "exact 2MiB reply succeeds; one extra encoded byte traps and rolls back state",
+    "endpoint request cap rejects before the handler can mutate state",
+    "small reply cap rejects before publication and rolls back the handler mutation",
+    "strict overlong varint rejection leaves state unchanged; minimal scalar works",
+    "owned request and decoded response bytes survive two awaits in self and near-cap peer calls",
+    "callback byte cap reports the completed peer response as oversized without retrying it",
+    "four encode policies match independent golden bytes and expose body instruction averages for six prepared values"
+  ],
+  "observations": {
+    "near_cap_request": {
+      "encoded_bytes": 2096128,
+      "payload_bytes": 2096125,
+      "sha256": "d861c274bbbeca706c9664e22a2c6cedf58ff3a8d028c2c5626b5ec94201698c"
+    },
+    "exact_reply": {
+      "encoded_bytes": 2097152,
+      "sha256": "f211033a4d2288b56eba91d390484458c3ef630fdaafb31ae161624fee035b60"
+    },
+    "callback_cap": {
+      "error": "call: response size 1026 exceeds byte cap 64",
+      "peer_accepted_before": "2",
+      "peer_accepted_after": "3"
+    },
+    "encode_cost": {
+      "counter": "ic0.performance_counter(0)",
+      "scope": "update-body encode loop including SDK scratch construction, bounded consume checksum, output allocation and drop; excludes value preparation, strict golden encoding, full byte equality, request decode and response encode; not complete IC instruction fees",
+      "scratch_bytes": 128,
+      "mode_order": [
+        {
+          "preflight": true,
+          "account_input_memory": true
+        },
+        {
+          "preflight": true,
+          "account_input_memory": false
+        },
+        {
+          "preflight": false,
+          "account_input_memory": true
+        },
+        {
+          "preflight": false,
+          "account_input_memory": false
+        }
+      ],
+      "cohorts": [
+        {
+          "name": "u64-tuple",
+          "case": 0,
+          "repetitions": 32,
+          "encoded_bytes": 13,
+          "golden_fingerprint": "8230103779697438689",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "40987",
+              "checksum": "6996090912",
+              "instructions_per_encode": 1280.84375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "39259",
+              "checksum": "6996090912",
+              "instructions_per_encode": 1226.84375,
+              "percent_change_vs_preflight_and_input_accounting": -4.215970917608026
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "53083",
+              "checksum": "6996090912",
+              "instructions_per_encode": 1658.84375,
+              "percent_change_vs_preflight_and_input_accounting": 29.511796423256165
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "44671",
+              "checksum": "6996090912",
+              "instructions_per_encode": 1395.96875,
+              "percent_change_vs_preflight_and_input_accounting": 8.988215775733766
+            }
+          ]
+        },
+        {
+          "name": "u64-tuple",
+          "case": 0,
+          "repetitions": 128,
+          "encoded_bytes": 13,
+          "golden_fingerprint": "8230103779697438689",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "163291",
+              "checksum": "27984363648",
+              "instructions_per_encode": 1275.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "156379",
+              "checksum": "27984363648",
+              "instructions_per_encode": 1221.7109375,
+              "percent_change_vs_preflight_and_input_accounting": -4.232933842036612
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "211675",
+              "checksum": "27984363648",
+              "instructions_per_encode": 1653.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 29.630536894256277
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "178015",
+              "checksum": "27984363648",
+              "instructions_per_encode": 1390.7421875,
+              "percent_change_vs_preflight_and_input_accounting": 9.017030944755078
+            }
+          ]
+        },
+        {
+          "name": "binary-32",
+          "case": 1,
+          "repetitions": 32,
+          "encoded_bytes": 33,
+          "golden_fingerprint": "10725066430096960159",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "28699",
+              "checksum": "17783865920",
+              "instructions_per_encode": 896.84375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "27259",
+              "checksum": "17783865920",
+              "instructions_per_encode": 851.84375,
+              "percent_change_vs_preflight_and_input_accounting": -5.017596431931426
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "30811",
+              "checksum": "17783865920",
+              "instructions_per_encode": 962.84375,
+              "percent_change_vs_preflight_and_input_accounting": 7.359141433499428
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "30463",
+              "checksum": "17783865920",
+              "instructions_per_encode": 951.96875,
+              "percent_change_vs_preflight_and_input_accounting": 6.146555629115991
+            }
+          ]
+        },
+        {
+          "name": "binary-32",
+          "case": 1,
+          "repetitions": 128,
+          "encoded_bytes": 33,
+          "golden_fingerprint": "10725066430096960159",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "114139",
+              "checksum": "71135463680",
+              "instructions_per_encode": 891.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "108379",
+              "checksum": "71135463680",
+              "instructions_per_encode": 846.7109375,
+              "percent_change_vs_preflight_and_input_accounting": -5.0464784166674
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "122587",
+              "checksum": "71135463680",
+              "instructions_per_encode": 957.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 7.401501677778843
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "121183",
+              "checksum": "71135463680",
+              "instructions_per_encode": 946.7421875,
+              "percent_change_vs_preflight_and_input_accounting": 6.171422563716167
+            }
+          ]
+        },
+        {
+          "name": "binary-512",
+          "case": 2,
+          "repetitions": 32,
+          "encoded_bytes": 514,
+          "golden_fingerprint": "4513509393126413729",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "84315",
+              "checksum": "276222074432",
+              "instructions_per_encode": 2634.84375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "80635",
+              "checksum": "276222074432",
+              "instructions_per_encode": 2519.84375,
+              "percent_change_vs_preflight_and_input_accounting": -4.364585186502989
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "85179",
+              "checksum": "276222074432",
+              "instructions_per_encode": 2661.84375,
+              "percent_change_vs_preflight_and_input_accounting": 1.0247286959615742
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "84831",
+              "checksum": "276222074432",
+              "instructions_per_encode": 2650.96875,
+              "percent_change_vs_preflight_and_input_accounting": 0.6119907489770426
+            }
+          ]
+        },
+        {
+          "name": "binary-512",
+          "case": 2,
+          "repetitions": 128,
+          "encoded_bytes": 514,
+          "golden_fingerprint": "4513509393126413729",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "336603",
+              "checksum": "1104888297728",
+              "instructions_per_encode": 2629.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "321883",
+              "checksum": "1104888297728",
+              "instructions_per_encode": 2514.7109375,
+              "percent_change_vs_preflight_and_input_accounting": -4.373104220699164
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "340059",
+              "checksum": "1104888297728",
+              "instructions_per_encode": 2656.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 1.0267288170337174
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "338655",
+              "checksum": "1104888297728",
+              "instructions_per_encode": 2645.7421875,
+              "percent_change_vs_preflight_and_input_accounting": 0.6096202351137725
+            }
+          ]
+        },
+        {
+          "name": "binary-65536",
+          "case": 3,
+          "repetitions": 32,
+          "encoded_bytes": 65539,
+          "golden_fingerprint": "3522117646401409771",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "2167579",
+              "checksum": "35186252987968",
+              "instructions_per_encode": 67736.84375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "2164059",
+              "checksum": "35186252987968",
+              "instructions_per_encode": 67626.84375,
+              "percent_change_vs_preflight_and_input_accounting": -0.1623931584500471
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "2168475",
+              "checksum": "35186252987968",
+              "instructions_per_encode": 67764.84375,
+              "percent_change_vs_preflight_and_input_accounting": 0.04133644033275097
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "2168127",
+              "checksum": "35186252987968",
+              "instructions_per_encode": 67753.96875,
+              "percent_change_vs_preflight_and_input_accounting": 0.02528166216779759
+            }
+          ]
+        },
+        {
+          "name": "binary-65536",
+          "case": 3,
+          "repetitions": 128,
+          "encoded_bytes": 65539,
+          "golden_fingerprint": "3522117646401409771",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "8669659",
+              "checksum": "140745011951872",
+              "instructions_per_encode": 67731.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "8655579",
+              "checksum": "140745011951872",
+              "instructions_per_encode": 67621.7109375,
+              "percent_change_vs_preflight_and_input_accounting": -0.16240546485161156
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "8673243",
+              "checksum": "140745011951872",
+              "instructions_per_encode": 67759.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 0.041339572871312846
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "8671839",
+              "checksum": "140745011951872",
+              "instructions_per_encode": 67748.7421875,
+              "percent_change_vs_preflight_and_input_accounting": 0.02514516430232039
+            }
+          ]
+        },
+        {
+          "name": "vec-u64-32",
+          "case": 4,
+          "repetitions": 32,
+          "encoded_bytes": 33,
+          "golden_fingerprint": "1580781250649717759",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "135995",
+              "checksum": "17783972832",
+              "instructions_per_encode": 4249.84375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "121211",
+              "checksum": "17783972832",
+              "instructions_per_encode": 3787.84375,
+              "percent_change_vs_preflight_and_input_accounting": -10.870987903967055
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "345979",
+              "checksum": "17783972832",
+              "instructions_per_encode": 10811.84375,
+              "percent_change_vs_preflight_and_input_accounting": 154.40567667928966
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "331103",
+              "checksum": "17783972832",
+              "instructions_per_encode": 10346.96875,
+              "percent_change_vs_preflight_and_input_accounting": 143.46703922938343
+            }
+          ]
+        },
+        {
+          "name": "vec-u64-32",
+          "case": 4,
+          "repetitions": 128,
+          "encoded_bytes": 33,
+          "golden_fingerprint": "1580781250649717759",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "543323",
+              "checksum": "71135891328",
+              "instructions_per_encode": 4244.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "484187",
+              "checksum": "71135891328",
+              "instructions_per_encode": 3782.7109375,
+              "percent_change_vs_preflight_and_input_accounting": -10.884133379223782
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "1383259",
+              "checksum": "71135891328",
+              "instructions_per_encode": 10806.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 154.59238795339053
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "1323743",
+              "checksum": "71135891328",
+              "instructions_per_encode": 10341.7421875,
+              "percent_change_vs_preflight_and_input_accounting": 143.63831459371315
+            }
+          ]
+        },
+        {
+          "name": "vec-u64-1024",
+          "case": 5,
+          "repetitions": 32,
+          "encoded_bytes": 1922,
+          "golden_fingerprint": "11217852546170223957",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "9968731",
+              "checksum": "1032134361312",
+              "instructions_per_encode": 311522.84375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "9509531",
+              "checksum": "1032134361312",
+              "instructions_per_encode": 297172.84375,
+              "percent_change_vs_preflight_and_input_accounting": -4.606403763929434
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "11147259",
+              "checksum": "1032134361312",
+              "instructions_per_encode": 348351.84375,
+              "percent_change_vs_preflight_and_input_accounting": 11.822246984094576
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "10687967",
+              "checksum": "1032134361312",
+              "instructions_per_encode": 333998.96875,
+              "percent_change_vs_preflight_and_input_accounting": 7.214920334393615
+            }
+          ]
+        },
+        {
+          "name": "vec-u64-1024",
+          "case": 5,
+          "repetitions": 128,
+          "encoded_bytes": 1922,
+          "golden_fingerprint": "11217852546170223957",
+          "scratch_bytes": 128,
+          "samples": [
+            {
+              "preflight": true,
+              "account_input_memory": true,
+              "instructions": "39874267",
+              "checksum": "4128537445248",
+              "instructions_per_encode": 311517.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 0
+            },
+            {
+              "preflight": true,
+              "account_input_memory": false,
+              "instructions": "38037467",
+              "checksum": "4128537445248",
+              "instructions_per_encode": 297167.7109375,
+              "percent_change_vs_preflight_and_input_accounting": -4.6064796626857145
+            },
+            {
+              "preflight": false,
+              "account_input_memory": true,
+              "instructions": "44588379",
+              "checksum": "4128537445248",
+              "instructions_per_encode": 348346.7109375,
+              "percent_change_vs_preflight_and_input_accounting": 11.822441776798055
+            },
+            {
+              "preflight": false,
+              "account_input_memory": false,
+              "instructions": "42751199",
+              "checksum": "4128537445248",
+              "instructions_per_encode": 333993.7421875,
+              "percent_change_vs_preflight_and_input_accounting": 7.215009118537519
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rejections": [
+    {
+      "label": "default reply one byte beyond cap",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Wire reply rejected: wire Limit'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update make_reply\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "label": "public request byte cap",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'raw request exceeds endpoint byte allowance'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::wasm::argument_with_limits::<(wire_limit_probe_canister::api::Payload,)>\ncanister_update small_echo\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "label": "small public reply cap",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Wire reply rejected: wire Limit'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update small_reply\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "label": "overlong scalar varint",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'invalid or excessive Wire arguments'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncanister_update scalar\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    }
+  ],
+  "state": {
+    "app": {
+      "accepted": "5",
+      "reply_started": "2",
+      "async_ok": "2",
+      "async_rejected": "1"
+    },
+    "peer": {
+      "accepted": "3",
+      "reply_started": "0",
+      "async_ok": "0",
+      "async_rejected": "0"
+    }
+  },
+  "artifact": {
+    "manifest": "/dev/shm/newstack-wire-trusted-20261029/artifacts/limit-probe/wire_limit_probe.manifest.json",
+    "manifest_sha256": "36edc577a6e8be49e30cecdbb7aebd8c5fb5b41ca8ee3e1bba2a6ee4632f8a8e",
+    "wasm_sha256": "04cd1fe87381bde0b124b6f421b3b86d1f4494574950c29a38f23884b63d878b",
+    "files_checked": 420
+  },
+  "server": {
+    "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "runner_sha256": "7a32bcab7b0343bc01b50b28792baa934d036fedb59547a9e75f8972a94378a1"
+}

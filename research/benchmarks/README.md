@@ -1,12 +1,13 @@
 # Benchmark evidence
 
-[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/752637b4f8db93287b2abaa742e3036bb0360acd/docs/benchmarks.md) and
-[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/752637b4f8db93287b2abaa742e3036bb0360acd/docs/profiling.md) explain how to produce and interpret results.
+[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/2b4884840bb97e8851d8d8a4b4a3203848e83606/docs/benchmarks.md) and
+[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/2b4884840bb97e8851d8d8a4b4a3203848e83606/docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
+| Large-request selective reads | [Tripwire first qualification](bench-2026-10-29-tripwire.md) | Same 1 MiB payload; 63 complete physical calls, exact source-copy proof, malformed inputs and scope tests; explicit tiny-read regression |
 | Exact Minima stable graphs | [Layout and scratch refinements](graphs/minima-2026-10-23.md) | Three mutable layouts and frozen CSR/CSC; complete normal lifecycle checks, bounded large screens, exact per-artifact costs and rejected paths |
 | Native Nyxus exact graph | [Three optimization rounds](graphs/nyxus-2026-10-23.md) | Exact useful-work comparisons at 10k vertices/100k edges, population tradeoffs and actual KEEP/rollback checks; frozen SDK source |
 | Minima collections and sketches | [Cohort reuse and grouped frequency queries](forum/growth-2026-10-23.md) | 596 matched primary cases, no cost regressions; [independent review](forum/evidence/growth-2026-10-23/final-review.json), explicit profiler limits; [earlier rounds](minima/README.md) remain separately qualified |

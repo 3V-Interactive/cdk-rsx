@@ -4,7 +4,7 @@ Designs, simulations, profiles and implementation attempts are retained here,
 including rejected, incomplete and superseded work. Titles are historical;
 words such as ‘current’ or ‘selected’ apply to the recorded revision.
 
-Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/752637b4f8db93287b2abaa742e3036bb0360acd/docs/README.md) and the
+Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/2b4884840bb97e8851d8d8a4b4a3203848e83606/docs/README.md) and the
 [orchestration guide](../../docs/rrt.md) for today's implementation. The
 [benchmark catalog](../benchmarks/README.md) selects recorded results.
 Frozen inputs and receipts keep their original paths and hashes. A local
@@ -31,6 +31,8 @@ directory with a README stating method, source identity, result and limits.
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
+| [2026-10-29-trusted-wire-encoding](2026-10-29-trusted-wire-encoding/README.md) | Stopped IC Wire encoding-options experiment |
+| [2026-10-29-tripwire](2026-10-29-tripwire/README.md) | Tripwire header-first request access |
 | [2026-10-29-published-ic-wire](2026-10-29-published-ic-wire/README.md) | Published IC Wire adoption |
 | [2026-10-28-persistence-qualification](2026-10-28-persistence-qualification/README.md) | Build-time persistence qualification |
 | [2026-10-27-takt-ux](2026-10-27-takt-ux/README.md) | Takt authoring improvements |

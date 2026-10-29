@@ -1,0 +1,3115 @@
+{
+  "status": "PASS",
+  "scope": "Fresh-image request handling only. Complete trace includes entry, copies, decode, work, reply, cleanup and measured 64KiB page charges. Body Counter0 excludes generated argument admission/copy/decode and response handling. Counted-route instrumentation is separate from normal-route performance. No RRT, persistence, upgrade, or callback qualification.",
+  "baseline": {
+    "codec": "registry ic-wire =0.7.21",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "request": "Ordinary generated typed SDK argument path; owned Serde byte vectors",
+    "response": "Ordinary Wire Report encoding. Tripwire uses a fixed 64-byte little-endian report; business fields agree, reply byte formats differ."
+  },
+  "descriptor": {
+    "format": "tripwire-1",
+    "name": "Submit",
+    "header_len": 57,
+    "fields": [
+      {
+        "name": "user_id",
+        "kind": "u64",
+        "offset": 24,
+        "bound": 8
+      },
+      {
+        "name": "mode",
+        "kind": "u8",
+        "offset": 32,
+        "bound": 1
+      },
+      {
+        "name": "nonce",
+        "kind": "u64",
+        "offset": 33,
+        "bound": 8
+      },
+      {
+        "name": "small",
+        "kind": "bytes",
+        "offset": 41,
+        "bound": 32
+      },
+      {
+        "name": "body",
+        "kind": "bytes",
+        "offset": 49,
+        "bound": 1048576
+      }
+    ]
+  },
+  "schema_hex": "1e348d79ba23fff1f55ab90c083e257c",
+  "header_bytes": 57,
+  "body_bytes": 1048576,
+  "logical_payload": {
+    "nonce": "72623859790382856",
+    "small_sha256": "50531fb9b62ac46fac46d42d9a1bfec720e9933759d566cb863b38146e78e02b",
+    "body_sha256": "4f5b30ff4700701e593845f9c135d082f76d84bf89e4c018a8e2083cb05fb6ff"
+  },
+  "warmups": [
+    {
+      "route": "lazy",
+      "case": "reject-user-id",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "scope": "One verified physical update before trace start; excluded from all performance samples"
+    },
+    {
+      "route": "ordinary",
+      "case": "reject-user-id",
+      "request_bytes": 1048623,
+      "request_sha256": "313de0dd962aa7e01a2acb528854670ff3bcebf0372fe8ede1f3d143577d7848",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "251",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "scope": "One verified physical update before trace start; excluded from all performance samples"
+    },
+    {
+      "route": "counted",
+      "case": "reject-user-id",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "2",
+        "source_bytes": "57"
+      },
+      "scope": "One verified physical update before trace start; excluded from all performance samples"
+    }
+  ],
+  "summaries": [
+    {
+      "case": "reject-user-id",
+      "route": "lazy",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 167905,
+        "maximum": 167905,
+        "mean": 167905
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 239,
+        "maximum": 239,
+        "mean": 239
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "reject-user-id",
+      "route": "ordinary",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 7870134,
+        "maximum": 7870134,
+        "mean": 7870134
+      },
+      "included_page_instructions": {
+        "minimum": 5760000,
+        "maximum": 5760000,
+        "mean": 5760000
+      },
+      "body_counter_instructions": {
+        "minimum": 251,
+        "maximum": 251,
+        "mean": 251
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "reject-user-id",
+      "route": "counted",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 167943,
+        "maximum": 167943,
+        "mean": 167943
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 239,
+        "maximum": 239,
+        "mean": 239
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "accept-header-only",
+      "route": "lazy",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 167908,
+        "maximum": 167908,
+        "mean": 167908
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 242,
+        "maximum": 242,
+        "mean": 242
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "accept-header-only",
+      "route": "ordinary",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 7870133,
+        "maximum": 7870133,
+        "mean": 7870133
+      },
+      "included_page_instructions": {
+        "minimum": 5760000,
+        "maximum": 5760000,
+        "mean": 5760000
+      },
+      "body_counter_instructions": {
+        "minimum": 250,
+        "maximum": 250,
+        "mean": 250
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "accept-header-only",
+      "route": "counted",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 167946,
+        "maximum": 167946,
+        "mean": 167946
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 242,
+        "maximum": 242,
+        "mean": 242
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "read-small-32",
+      "route": "lazy",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 168908,
+        "maximum": 168908,
+        "mean": 168908
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 1242,
+        "maximum": 1242,
+        "mean": 1242
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "read-small-32",
+      "route": "ordinary",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 7870486,
+        "maximum": 7870486,
+        "mean": 7870486
+      },
+      "included_page_instructions": {
+        "minimum": 5760000,
+        "maximum": 5760000,
+        "mean": 5760000
+      },
+      "body_counter_instructions": {
+        "minimum": 603,
+        "maximum": 603,
+        "mean": 603
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "read-small-32",
+      "route": "counted",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 168992,
+        "maximum": 168992,
+        "mean": 168992
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 1288,
+        "maximum": 1288,
+        "mean": 1288
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "route": "lazy",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 255316,
+        "maximum": 255316,
+        "mean": 255316
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 87650,
+        "maximum": 87650,
+        "mean": 87650
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "route": "ordinary",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 7944248,
+        "maximum": 7944248,
+        "mean": 7944248
+      },
+      "included_page_instructions": {
+        "minimum": 5760000,
+        "maximum": 5760000,
+        "mean": 5760000
+      },
+      "body_counter_instructions": {
+        "minimum": 74101,
+        "maximum": 74101,
+        "mean": 74101
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "route": "counted",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 255446,
+        "maximum": 255446,
+        "mean": 255446
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 87742,
+        "maximum": 87742,
+        "mean": 87742
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-buffer",
+      "route": "lazy",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 14424025,
+        "maximum": 14424025,
+        "mean": 14424025
+      },
+      "included_page_instructions": {
+        "minimum": 2880000,
+        "maximum": 2880000,
+        "mean": 2880000
+      },
+      "body_counter_instructions": {
+        "minimum": 14256359,
+        "maximum": 14256359,
+        "mean": 14256359
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-buffer",
+      "route": "ordinary",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 17307740,
+        "maximum": 17307740,
+        "mean": 17307740
+      },
+      "included_page_instructions": {
+        "minimum": 5760000,
+        "maximum": 5760000,
+        "mean": 5760000
+      },
+      "body_counter_instructions": {
+        "minimum": 9437501,
+        "maximum": 9437501,
+        "mean": 9437501
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-buffer",
+      "route": "counted",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 14424109,
+        "maximum": 14424109,
+        "mean": 14424109
+      },
+      "included_page_instructions": {
+        "minimum": 2880000,
+        "maximum": 2880000,
+        "mean": 2880000
+      },
+      "body_counter_instructions": {
+        "minimum": 14256405,
+        "maximum": 14256405,
+        "mean": 14256405
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "route": "lazy",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 10824585,
+        "maximum": 10824585,
+        "mean": 10824585
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 10656919,
+        "maximum": 10656919,
+        "mean": 10656919
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "route": "ordinary",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 17325877,
+        "maximum": 17325877,
+        "mean": 17325877
+      },
+      "included_page_instructions": {
+        "minimum": 5760000,
+        "maximum": 5760000,
+        "mean": 5760000
+      },
+      "body_counter_instructions": {
+        "minimum": 9455638,
+        "maximum": 9455638,
+        "mean": 9455638
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "route": "counted",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 10836399,
+        "maximum": 10836399,
+        "mean": 10836399
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 10668695,
+        "maximum": 10668695,
+        "mean": 10668695
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "route": "lazy",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 95981604,
+        "maximum": 95981604,
+        "mean": 95981604
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 95813938,
+        "maximum": 95813938,
+        "mean": 95813938
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "route": "ordinary",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 26613813,
+        "maximum": 26613813,
+        "mean": 26613813
+      },
+      "included_page_instructions": {
+        "minimum": 5760000,
+        "maximum": 5760000,
+        "mean": 5760000
+      },
+      "body_counter_instructions": {
+        "minimum": 18743574,
+        "maximum": 18743574,
+        "mean": 18743574
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "route": "counted",
+      "samples": 3,
+      "complete_instructions": {
+        "minimum": 102010954,
+        "maximum": 102010954,
+        "mean": 102010954
+      },
+      "included_page_instructions": {
+        "minimum": 160000,
+        "maximum": 160000,
+        "mean": 160000
+      },
+      "body_counter_instructions": {
+        "minimum": 101843250,
+        "maximum": 101843250,
+        "mean": 101843250
+      },
+      "simulated_millis": {
+        "minimum": 0,
+        "maximum": 0,
+        "mean": 0
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 0,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167905,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00000-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 0,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "313de0dd962aa7e01a2acb528854670ff3bcebf0372fe8ede1f3d143577d7848",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "251",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870134,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00001-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 0,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "2",
+        "source_bytes": "57"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167943,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00002-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 0,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "3d57fab31a89bee8f6d7ef65825ad24f8d86a20a9e6e7e8ca5adb1e411dc0cad",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "242",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167908,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00003-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 0,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "b5d75e8a6656eda01b67b142fbda22e2167bd9a41a40dd2ab5a98defca56f252",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "250",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870133,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00004-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 0,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "3d57fab31a89bee8f6d7ef65825ad24f8d86a20a9e6e7e8ca5adb1e411dc0cad",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "242",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "2",
+        "source_bytes": "57"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167946,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00005-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 0,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "46c4be240dcf2489ab0a76ef055f17257a8d6b84ab39b0f898adc14f4b60ff24",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "1242",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 168908,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00006-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 0,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "fd907fe93d1b7b62721326ff38c13eddfcac2dc50887bff3b6329b8e3ad8eb4c",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "603",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870486,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00007-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 0,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "46c4be240dcf2489ab0a76ef055f17257a8d6b84ab39b0f898adc14f4b60ff24",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "1288",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "3",
+        "source_bytes": "89"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 168992,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00008-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 0,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "babeda39f46239e259afd815502facd37b1bf2ca7e5792f0c06e3ee9c8a69f43",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "87650",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 255316,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00009-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 0,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "d90bb5b534787c3974543dc7da9db1738990d899546eea8f95066326e2786142",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "74101",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7944248,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00010-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 0,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "babeda39f46239e259afd815502facd37b1bf2ca7e5792f0c06e3ee9c8a69f43",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "87742",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "4",
+        "source_bytes": "8249"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 255446,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00011-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 0,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "f2e6b33170b224a1fe406367f722da920dfba3e1e85086c7bf97ec55d14aaeaf",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "14256359",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 14424025,
+        "pageAccessInstructions": 2880000,
+        "access64": 18,
+        "dirty64": 18,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00012-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 0,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "84a3851a85be6ac5959263d207d3d9e152a9f4b9ee3563428e29c67f67631564",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "9437501",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 17307740,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00013-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 0,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "f2e6b33170b224a1fe406367f722da920dfba3e1e85086c7bf97ec55d14aaeaf",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "14256405",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "3",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 14424109,
+        "pageAccessInstructions": 2880000,
+        "access64": 18,
+        "dirty64": 18,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00014-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 0,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "886b2e54e665db93d6ed537cf4eb2ada029ef85a55400f67161ade2b1306b1df",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "10656919",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 10824585,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00015-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 0,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "b57a34f9aacf18a2fdd380cdf0bcb072c38a6937a0f629dcacdbb70d174180e3",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "9455638",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 17325877,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00016-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 0,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "886b2e54e665db93d6ed537cf4eb2ada029ef85a55400f67161ade2b1306b1df",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "10668695",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "258",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 10836399,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00017-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 0,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "3551b9874090d9fd8b79935bdc09f506e47b7deb5b934b4602d06a5aa57b0c37",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "95813938",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 95981604,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00018-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 0,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "f89f25ab38333e8616f7981aa0e0986f82f119da3f0efabaf8e16e280d432330",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "18743574",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 26613813,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00019-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 0,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "3551b9874090d9fd8b79935bdc09f506e47b7deb5b934b4602d06a5aa57b0c37",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "101843250",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "131074",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 102010954,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00020-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 1,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "313de0dd962aa7e01a2acb528854670ff3bcebf0372fe8ede1f3d143577d7848",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "251",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870134,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00021-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 1,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "2",
+        "source_bytes": "57"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167943,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00022-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 1,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167905,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00023-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 1,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "b5d75e8a6656eda01b67b142fbda22e2167bd9a41a40dd2ab5a98defca56f252",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "250",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870133,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00024-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 1,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "3d57fab31a89bee8f6d7ef65825ad24f8d86a20a9e6e7e8ca5adb1e411dc0cad",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "242",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "2",
+        "source_bytes": "57"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167946,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00025-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 1,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "3d57fab31a89bee8f6d7ef65825ad24f8d86a20a9e6e7e8ca5adb1e411dc0cad",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "242",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167908,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00026-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 1,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "fd907fe93d1b7b62721326ff38c13eddfcac2dc50887bff3b6329b8e3ad8eb4c",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "603",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870486,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00027-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 1,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "46c4be240dcf2489ab0a76ef055f17257a8d6b84ab39b0f898adc14f4b60ff24",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "1288",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "3",
+        "source_bytes": "89"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 168992,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00028-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 1,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "46c4be240dcf2489ab0a76ef055f17257a8d6b84ab39b0f898adc14f4b60ff24",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "1242",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 168908,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00029-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 1,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "d90bb5b534787c3974543dc7da9db1738990d899546eea8f95066326e2786142",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "74101",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7944248,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00030-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 1,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "babeda39f46239e259afd815502facd37b1bf2ca7e5792f0c06e3ee9c8a69f43",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "87742",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "4",
+        "source_bytes": "8249"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 255446,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00031-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 1,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "babeda39f46239e259afd815502facd37b1bf2ca7e5792f0c06e3ee9c8a69f43",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "87650",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 255316,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00032-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 1,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "84a3851a85be6ac5959263d207d3d9e152a9f4b9ee3563428e29c67f67631564",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "9437501",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 17307740,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00033-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 1,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "f2e6b33170b224a1fe406367f722da920dfba3e1e85086c7bf97ec55d14aaeaf",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "14256405",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "3",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 14424109,
+        "pageAccessInstructions": 2880000,
+        "access64": 18,
+        "dirty64": 18,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00034-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 1,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "f2e6b33170b224a1fe406367f722da920dfba3e1e85086c7bf97ec55d14aaeaf",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "14256359",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 14424025,
+        "pageAccessInstructions": 2880000,
+        "access64": 18,
+        "dirty64": 18,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00035-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 1,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "b57a34f9aacf18a2fdd380cdf0bcb072c38a6937a0f629dcacdbb70d174180e3",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "9455638",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 17325877,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00036-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 1,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "886b2e54e665db93d6ed537cf4eb2ada029ef85a55400f67161ade2b1306b1df",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "10668695",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "258",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 10836399,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00037-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 1,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "886b2e54e665db93d6ed537cf4eb2ada029ef85a55400f67161ade2b1306b1df",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "10656919",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 10824585,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00038-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 1,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "f89f25ab38333e8616f7981aa0e0986f82f119da3f0efabaf8e16e280d432330",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "18743574",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 26613813,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00039-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 1,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "3551b9874090d9fd8b79935bdc09f506e47b7deb5b934b4602d06a5aa57b0c37",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "101843250",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "131074",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 102010954,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00040-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 1,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "3551b9874090d9fd8b79935bdc09f506e47b7deb5b934b4602d06a5aa57b0c37",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "95813938",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 95981604,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00041-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 2,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "2",
+        "source_bytes": "57"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167943,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00042-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 2,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "700436fb82f22b74546b704f6ae375fd1b21e954777b12607940daf7a6886231",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "239",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167905,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00043-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "reject-user-id",
+      "mode": 0,
+      "repetition": 2,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "313de0dd962aa7e01a2acb528854670ff3bcebf0372fe8ede1f3d143577d7848",
+      "report": {
+        "status": "0",
+        "mode": "0",
+        "user_id": "7",
+        "body_instructions": "251",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870134,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00044-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 2,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "3d57fab31a89bee8f6d7ef65825ad24f8d86a20a9e6e7e8ca5adb1e411dc0cad",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "242",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "2",
+        "source_bytes": "57"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167946,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00045-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 2,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "3d57fab31a89bee8f6d7ef65825ad24f8d86a20a9e6e7e8ca5adb1e411dc0cad",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "242",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 167908,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00046-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "accept-header-only",
+      "mode": 1,
+      "repetition": 2,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "b5d75e8a6656eda01b67b142fbda22e2167bd9a41a40dd2ab5a98defca56f252",
+      "report": {
+        "status": "1",
+        "mode": "1",
+        "user_id": "42",
+        "body_instructions": "250",
+        "inspected_bytes": "0",
+        "checksum": "14623363776660120621",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870133,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00047-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 2,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "46c4be240dcf2489ab0a76ef055f17257a8d6b84ab39b0f898adc14f4b60ff24",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "1288",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "3",
+        "source_bytes": "89"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 168992,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00048-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 2,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "46c4be240dcf2489ab0a76ef055f17257a8d6b84ab39b0f898adc14f4b60ff24",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "1242",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 168908,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00049-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "read-small-32",
+      "mode": 2,
+      "repetition": 2,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "fd907fe93d1b7b62721326ff38c13eddfcac2dc50887bff3b6329b8e3ad8eb4c",
+      "report": {
+        "status": "1",
+        "mode": "2",
+        "user_id": "42",
+        "body_instructions": "603",
+        "inspected_bytes": "32",
+        "checksum": "10947869149807041709",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7870486,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00050-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 2,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "babeda39f46239e259afd815502facd37b1bf2ca7e5792f0c06e3ee9c8a69f43",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "87742",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "4",
+        "source_bytes": "8249"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 255446,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00051-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 2,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "babeda39f46239e259afd815502facd37b1bf2ca7e5792f0c06e3ee9c8a69f43",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "87650",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 255316,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00052-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "partial-body-reuse-4096",
+      "mode": 3,
+      "repetition": 2,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "d90bb5b534787c3974543dc7da9db1738990d899546eea8f95066326e2786142",
+      "report": {
+        "status": "1",
+        "mode": "3",
+        "user_id": "42",
+        "body_instructions": "74101",
+        "inspected_bytes": "8192",
+        "checksum": "9390196838953437225",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 7944248,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00053-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 2,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "f2e6b33170b224a1fe406367f722da920dfba3e1e85086c7bf97ec55d14aaeaf",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "14256405",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "3",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 14424109,
+        "pageAccessInstructions": 2880000,
+        "access64": 18,
+        "dirty64": 18,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00054-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 2,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "f2e6b33170b224a1fe406367f722da920dfba3e1e85086c7bf97ec55d14aaeaf",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "14256359",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 14424025,
+        "pageAccessInstructions": 2880000,
+        "access64": 18,
+        "dirty64": 18,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00055-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-buffer",
+      "mode": 4,
+      "repetition": 2,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "84a3851a85be6ac5959263d207d3d9e152a9f4b9ee3563428e29c67f67631564",
+      "report": {
+        "status": "1",
+        "mode": "4",
+        "user_id": "42",
+        "body_instructions": "9437501",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 17307740,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00056-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 2,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "886b2e54e665db93d6ed537cf4eb2ada029ef85a55400f67161ade2b1306b1df",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "10668695",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "258",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 10836399,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00057-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 2,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "886b2e54e665db93d6ed537cf4eb2ada029ef85a55400f67161ade2b1306b1df",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "10656919",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 10824585,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00058-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-chunks-4096",
+      "mode": 5,
+      "repetition": 2,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "b57a34f9aacf18a2fdd380cdf0bcb072c38a6937a0f629dcacdbb70d174180e3",
+      "report": {
+        "status": "1",
+        "mode": "5",
+        "user_id": "42",
+        "body_instructions": "9455638",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 17325877,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00059-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 2,
+      "route": "counted",
+      "request_bytes": 1048665,
+      "request_sha256": "3551b9874090d9fd8b79935bdc09f506e47b7deb5b934b4602d06a5aa57b0c37",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "101843250",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "131074",
+        "source_bytes": "1048633"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 102010954,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00060-2.json.gz",
+      "copy_observation": "Observed by fixture-only CountingSource; excluded from headline cost comparison"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 2,
+      "route": "lazy",
+      "request_bytes": 1048665,
+      "request_sha256": "3551b9874090d9fd8b79935bdc09f506e47b7deb5b934b4602d06a5aa57b0c37",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "95813938",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 95981604,
+        "pageAccessInstructions": 160000,
+        "access64": 1,
+        "dirty64": 1,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00061-0.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    },
+    {
+      "case": "whole-body-scalars-8",
+      "mode": 6,
+      "repetition": 2,
+      "route": "ordinary",
+      "request_bytes": 1048623,
+      "request_sha256": "f89f25ab38333e8616f7981aa0e0986f82f119da3f0efabaf8e16e280d432330",
+      "report": {
+        "status": "1",
+        "mode": "6",
+        "user_id": "42",
+        "body_instructions": "18743574",
+        "inspected_bytes": "1048576",
+        "checksum": "1379543527216981037",
+        "source_calls": "0",
+        "source_bytes": "0"
+      },
+      "replicated": {
+        "executions": 1,
+        "instructions": 26613813,
+        "pageAccessInstructions": 5760000,
+        "access64": 36,
+        "dirty64": 36,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 0,
+        "instructions": 0,
+        "pageAccessInstructions": 0,
+        "access64": 0,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "simulated_time_before": 1620328630000,
+      "simulated_time_after": 1620328630000,
+      "raw_trace_shard": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/shards/00062-1.json.gz",
+      "copy_observation": "No production copy instrumentation; compare the separate counted route and native CountingSource assertions"
+    }
+  ],
+  "boundaries": [
+    {
+      "name": "wrong magic",
+      "bytes": 1048665,
+      "sha256": "a9b208d612b055e049c2a4cf720e9e9be31a2dce43c662f5f23d42edca16a4c1",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Magic'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "wrong schema",
+      "bytes": 1048665,
+      "sha256": "dd12c2dd5dee3759a179711a022bb05146ad1c531443e9816dee5fab44463382",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Schema'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "wrong fixed header length",
+      "bytes": 1048665,
+      "sha256": "04c749be5c8e4725b46f31f28fedf59c7122d85a436dd64fb3f405190446ae4b",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Header'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "truncated fixed header",
+      "bytes": 24,
+      "sha256": "0a36ce5a6e30b4e5c895ec1575d1797f96273fb9e586a1734d81245f8146be3a",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Truncated'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "total byte admission",
+      "bytes": 1048666,
+      "sha256": "f5671446212693206d4f6333271b90ed14f9956873cf1738bcbfdffbef874ae3",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Limit'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "selected body offset before header",
+      "bytes": 1048665,
+      "sha256": "e2b504f98c69d8e92114a1d8d4cdaa340519feb40acc5d49ce0690532e1bc145",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'selected body descriptor: Bounds', src/lib.rs:63:31'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::result::unwrap_failed::unwrap_failed_inner\ncore::result::unwrap_failed::<cdk_rsx_tripwire::error::Error>\ntripwire_probe_canister::process_tripwire\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "selected body exceeds declared field bound",
+      "bytes": 1048665,
+      "sha256": "207b2187f796767327208511129ccd9d886eef24af3f730590c7b2b358ef1e10",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'selected body descriptor: Limit', src/lib.rs:63:31'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::result::unwrap_failed::unwrap_failed_inner\ncore::result::unwrap_failed::<cdk_rsx_tripwire::error::Error>\ntripwire_probe_canister::process_tripwire\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "selected body extends beyond available message",
+      "bytes": 1048664,
+      "sha256": "144ce15f85c2927ace95ea654f411e842800972e4c68772d398b153da94212d2",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'selected body descriptor: Bounds', src/lib.rs:63:31'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::result::unwrap_failed::unwrap_failed_inner\ncore::result::unwrap_failed::<cdk_rsx_tripwire::error::Error>\ntripwire_probe_canister::process_tripwire\ncanister_update lazy\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "unused invalid descriptor remains unread; valid follow-up succeeds",
+      "status": "PASS"
+    }
+  ],
+  "complete_trace": {
+    "path": "/dev/shm/tripwire-20261029/results/first/memory-trace/request-access/completed/index.json",
+    "replicated": {
+      "executions": 63,
+      "instructions": 1028473413,
+      "pageAccessInstructions": 144000000,
+      "access64": 900,
+      "dirty64": 900,
+      "errors": 0
+    },
+    "discarded": {
+      "executions": 0,
+      "instructions": 0,
+      "pageAccessInstructions": 0,
+      "access64": 0,
+      "dirty64": 0,
+      "errors": 0
+    }
+  },
+  "artifact": {
+    "manifest": "/dev/shm/tripwire-20261029/artifacts/probe/tripwire_probe.manifest.json",
+    "manifest_sha256": "dcf1e52be51a016e23e36f1d3f500bdf352230c8dd67981d5910947f78fc330b",
+    "wasm_sha256": "ba8802d188c1fdce0aeaf38544ec77dac56f600b6ec3619a5a7b411853a3e5cf",
+    "files_checked": 406
+  },
+  "server": {
+    "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "runner_sha256": "ca1e75820c3b11c781fda3dece135316cb3e553efae4a15fe7a87c51d01934fa"
+}
