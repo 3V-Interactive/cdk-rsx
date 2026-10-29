@@ -1,0 +1,384 @@
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport.rs b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+index 97b5a550..ffa65eb2 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+@@ -1180,7 +1180,7 @@ impl ReactorView<'_, Scope<'_>> {
+         sender: Principal,
+         batch: BatchRef<'_>,
+         now: u64,
+-        mut instructions: impl FnMut() -> u64,
++        instructions: impl FnMut() -> u64,
+     ) -> Result<Acknowledgement> {
+         self.runtime.indexes.borrow_mut().metrics.received_batches += 1;
+         if !self.authorized(sender)? {
+@@ -1190,7 +1190,21 @@ impl ReactorView<'_, Scope<'_>> {
+             return Ok(Acknowledgement::Rejected(Rejection::Version));
+         }
+         #[cfg(feature = "tripwire")]
+-        let batch = batch.materialize()?;
++        {
++            batch.with_materialized(|batch| {
++                self.receive_materialized(sender, batch, now, instructions)
++            })
++        }
++        #[cfg(not(feature = "tripwire"))]
++        self.receive_materialized(sender, batch, now, instructions)
++    }
++    fn receive_materialized(
++        &self,
++        sender: Principal,
++        batch: BatchRef<'_>,
++        now: u64,
++        mut instructions: impl FnMut() -> u64,
++    ) -> Result<Acknowledgement> {
+         let mut count = 0usize;
+         let mut bytes = 256u64;
+         let mut seen = 0u8;
+@@ -1201,6 +1215,11 @@ impl ReactorView<'_, Scope<'_>> {
+             }
+             seen |= bit;
+             count += segment.frames.len();
++            #[cfg(feature = "tripwire")]
++            {
++                bytes = bytes.saturating_add(segment.frames.wire_bound());
++            }
++            #[cfg(not(feature = "tripwire"))]
+             for frame in &segment.frames {
+                 bytes = bytes.saturating_add(frame.wire_bound());
+             }
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index c30398a9..14a1ee7b 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -1,7 +1,9 @@
+ //! Compiled peer framing with packed descriptor rows and lazy payload subranges.
+ //! Row bytes are a distinct frozen contract, not a nested Wire body.
+ use super::{IntoBytes, PayloadBytes, SharedBatch};
+-use crate::wire::{Acknowledgement, Batch, Frame, Outcome, Payload, Prefix, Priority, Rejection};
++#[cfg(test)]
++use crate::wire::Batch;
++use crate::wire::{Acknowledgement, Frame, Outcome, Payload, Prefix, Priority, Rejection};
+ use cdk_rsx::{
+     Principal,
+     tripwire::{BytesView, Error, SliceSource, Source},
+@@ -128,7 +130,79 @@ impl FrameRef<'_> {
+ #[derive(Debug)]
+ pub(crate) struct SegmentRef<'a> {
+     pub priority: Priority,
+-    pub frames: Vec<FrameRef<'a>>,
++    pub frames: FrameList<'a>,
++}
++#[derive(Debug)]
++pub(crate) enum FrameList<'a> {
++    Packed {
++        rows: &'a [u8],
++        data: BytesView<'a, MAX>,
++        wire_bytes: u64,
++    },
++    #[cfg(test)]
++    Fixture(Vec<FrameRef<'a>>),
++}
++impl<'a> FrameList<'a> {
++    pub fn len(&self) -> usize {
++        match self {
++            Self::Packed { rows, .. } => rows.len() / ROW,
++            #[cfg(test)]
++            Self::Fixture(frames) => frames.len(),
++        }
++    }
++    pub fn wire_bound(&self) -> u64 {
++        match self {
++            Self::Packed { wire_bytes, .. } => *wire_bytes,
++            #[cfg(test)]
++            Self::Fixture(frames) => frames.iter().fold(0u64, |bytes, frame| {
++                bytes.saturating_add(frame.wire_bound())
++            }),
++        }
++    }
++    pub fn last(&self) -> Option<FrameRef<'a>> {
++        match self {
++            Self::Packed { rows, data, .. } => rows
++                .chunks_exact(ROW)
++                .next_back()
++                .map(|row| parse_row(row, *data).expect("validated Tripwire peer row")),
++            #[cfg(test)]
++            Self::Fixture(frames) => frames.last().copied(),
++        }
++    }
++}
++pub(crate) enum FrameListIter<'a> {
++    Packed {
++        rows: std::slice::ChunksExact<'a, u8>,
++        data: BytesView<'a, MAX>,
++    },
++    #[cfg(test)]
++    Fixture(std::vec::IntoIter<FrameRef<'a>>),
++}
++impl<'a> Iterator for FrameListIter<'a> {
++    type Item = FrameRef<'a>;
++    fn next(&mut self) -> Option<Self::Item> {
++        match self {
++            Self::Packed { rows, data } => rows
++                .next()
++                .map(|row| parse_row(row, *data).expect("validated Tripwire peer row")),
++            #[cfg(test)]
++            Self::Fixture(frames) => frames.next(),
++        }
++    }
++}
++impl<'a> IntoIterator for FrameList<'a> {
++    type Item = FrameRef<'a>;
++    type IntoIter = FrameListIter<'a>;
++    fn into_iter(self) -> Self::IntoIter {
++        match self {
++            Self::Packed { rows, data, .. } => FrameListIter::Packed {
++                rows: rows.chunks_exact(ROW),
++                data,
++            },
++            #[cfg(test)]
++            Self::Fixture(frames) => FrameListIter::Fixture(frames.into_iter()),
++        }
++    }
+ }
+ #[derive(Clone, Copy, Debug)]
+ struct Pending<'a> {
+@@ -162,9 +236,12 @@ impl<'a> BatchRef<'a> {
+         self.pending
+             .map_or(self.segments.len(), |v| usize::from(v.segments))
+     }
+-    pub(crate) fn materialize(mut self) -> Result<Self> {
++    pub(crate) fn with_materialized<R>(
++        mut self,
++        consume: impl for<'rows> FnOnce(BatchRef<'rows>) -> Result<R>,
++    ) -> Result<R> {
+         let Some(p) = self.pending.take() else {
+-            return Ok(self);
++            return consume(self);
+         };
+         let fail = || CommonError::InvalidInput("invalid Tripwire peer table");
+         if p.table.len() != usize::from(p.segments) * 9
+@@ -174,7 +251,17 @@ impl<'a> BatchRef<'a> {
+         }
+         let mut segments = [0; 27];
+         let table = p.table.read_into(&mut segments).map_err(|_| fail())?;
+-        let rows = p.rows.read_in(std::alloc::Global).map_err(|_| fail())?;
++        // Common transport batches need only this bounded synchronous scratch.
++        // Larger configured batches still own one exact-size row buffer.
++        let mut row_scratch = [0; ROW * 16];
++        let row_owner;
++        let rows = if p.rows.len() <= row_scratch.len() {
++            p.rows.read_into(&mut row_scratch).map_err(|_| fail())?
++        } else {
++            row_owner = p.rows.read_in(std::alloc::Global).map_err(|_| fail())?;
++            row_owner.as_slice()
++        };
++        let mut segments = Vec::with_capacity(usize::from(p.segments));
+         let mut next = 0usize;
+         for header in table.chunks_exact(9) {
+             let priority = priority(header[0]).ok_or_else(fail)?;
+@@ -188,17 +275,33 @@ impl<'a> BatchRef<'a> {
+             {
+                 return Err(fail());
+             }
+-            let mut frames = Vec::with_capacity(count);
+-            for row in rows[first * ROW..(first + count) * ROW].chunks_exact(ROW) {
+-                frames.push(parse_row(row, p.data).map_err(|_| fail())?);
++            let rows = &rows[first * ROW..(first + count) * ROW];
++            let mut wire_bytes = 0u64;
++            for row in rows.chunks_exact(ROW) {
++                let frame = parse_row(row, p.data).map_err(|_| fail())?;
++                wire_bytes = wire_bytes.saturating_add(frame.wire_bound());
+             }
+-            self.segments.push(SegmentRef { priority, frames });
++            segments.push(SegmentRef {
++                priority,
++                frames: FrameList::Packed {
++                    rows,
++                    data: p.data,
++                    wire_bytes,
++                },
++            });
+             next += count;
+         }
+         if next != p.count as usize {
+             return Err(fail());
+         }
+-        Ok(self)
++        // The single row owner stays inside this synchronous call. Frame views
++        // borrow its packed bytes; retained payloads still own only admitted
++        // fields copied from the original source.
++        consume(BatchRef {
++            version: self.version,
++            segments,
++            pending: None,
++        })
+     }
+ }
+ fn priority(tag: u8) -> Option<Priority> {
+@@ -483,6 +586,7 @@ pub fn decode_turn_reply(bytes: &[u8]) -> Option<bool> {
+         .flatten()
+ }
+ 
++#[cfg(test)]
+ impl<'a> From<&'a Batch> for BatchRef<'a> {
+     fn from(batch: &'a Batch) -> Self {
+         Self {
+@@ -493,7 +597,7 @@ impl<'a> From<&'a Batch> for BatchRef<'a> {
+                 .iter()
+                 .map(|s| SegmentRef {
+                     priority: s.priority,
+-                    frames: s.frames.iter().map(FrameRef::from).collect(),
++                    frames: FrameList::Fixture(s.frames.iter().map(FrameRef::from).collect()),
+                 })
+                 .collect(),
+         }
+@@ -719,33 +823,125 @@ mod tests {
+             reads: RefCell::new(Vec::new()),
+             destinations: RefCell::new(Vec::new()),
+         };
+-        let saved = BatchPacket::with_source(&spy, MAX, |packet| {
+-            let batch = BatchRef::from_packet(packet)
++        let saved =
++            BatchPacket::with_source(&spy, MAX, |packet| {
++                BatchRef::from_packet(packet)
++                    .unwrap()
++                    .with_materialized(|batch| {
++                        assert!(spy.reads.borrow().iter().all(
++                            |range| range.end <= BatchPacket::HEADER_LEN + segments.len() + ROW
++                        ));
++                        let frame = batch.segments[0].frames.last().unwrap();
++                        let PayloadRef::Event { body, .. } = frame.payload else {
++                            panic!("event")
++                        };
++                        let saved = body.into_bytes();
++                        assert!(matches!(saved, PayloadBytes::Shared(_)));
++                        assert_eq!(
++                            saved.as_ptr() as usize,
++                            *spy.destinations.borrow().last().unwrap(),
++                            "the source filled the final retained allocation"
++                        );
++                        Ok(saved)
++                    })
++                    .unwrap()
++            })
++            .unwrap();
++        assert_eq!(saved.as_slice(), body);
++        assert_eq!(spy.reads.borrow().last().unwrap().len(), body.len());
++    }
++
++    #[test]
++    fn packed_rows_are_all_validated_before_receive_and_never_fetch_rejected_payloads() {
++        let mut rows = [0; ROW * 2];
++        for (index, row) in rows.chunks_exact_mut(ROW).enumerate() {
++            row[..8].copy_from_slice(&(index as u64 + 1).to_le_bytes());
++            row[72] = 4;
++            put_span(row, 106, 0, 4097);
++        }
++        // The invalid last row must reject before the consumer can admit the
++        // valid first row. No payload is needed to discover this failure.
++        rows[ROW + 72] = 255;
++        let segments = [1, 0, 0, 0, 0, 2, 0, 0, 0];
++        let bytes = BatchPacketArgs {
++            version: 1,
++            segment_count: 1,
++            frame_count: 2,
++            segments: &segments,
++            frames: &rows,
++            data: &[17; 4097],
++        }
++        .encode()
++        .unwrap();
++        let spy = Spy {
++            bytes: &bytes,
++            reads: RefCell::new(Vec::new()),
++            destinations: RefCell::new(Vec::new()),
++        };
++        let result = BatchPacket::with_source(&spy, MAX, |packet| {
++            BatchRef::from_packet(packet)
+                 .unwrap()
+-                .materialize()
+-                .unwrap();
+-            assert!(
+-                spy.reads
+-                    .borrow()
+-                    .iter()
+-                    .all(|range| range.end <= BatchPacket::HEADER_LEN + segments.len() + ROW)
+-            );
+-            let frame = batch.segments[0].frames[0];
+-            let PayloadRef::Event { body, .. } = frame.payload else {
+-                panic!("event")
+-            };
+-            let saved = body.into_bytes();
+-            assert!(matches!(saved, PayloadBytes::Shared(_)));
+-            assert_eq!(
+-                saved.as_ptr() as usize,
+-                *spy.destinations.borrow().last().unwrap(),
+-                "the source filled the final retained allocation"
+-            );
+-            saved
++                .with_materialized::<()>(|_| panic!("invalid batch reached receive"))
+         })
+         .unwrap();
+-        assert_eq!(saved.as_slice(), body);
+-        assert_eq!(spy.reads.borrow().last().unwrap().len(), body.len());
++        assert!(result.is_err());
++        assert!(
++            spy.reads
++                .borrow()
++                .iter()
++                .all(|range| range.end <= BatchPacket::HEADER_LEN + segments.len() + rows.len())
++        );
++    }
++
++    #[test]
++    fn packed_row_iteration_preserves_values_across_scratch_and_owned_buffer_sizes() {
++        for count in [16usize, 17, 1024] {
++            let mut rows = vec![0; ROW * count];
++            for (index, row) in rows.chunks_exact_mut(ROW).enumerate() {
++                row[..8].copy_from_slice(&(index as u64 + 1).to_le_bytes());
++                row[72] = 4;
++                row[73..81].copy_from_slice(&(index as u64 * 7).to_le_bytes());
++            }
++            let mut segments = [0; 9];
++            segments[0] = 1;
++            segments[5..].copy_from_slice(&(count as u32).to_le_bytes());
++            let bytes = BatchPacketArgs {
++                version: 1,
++                segment_count: 1,
++                frame_count: count as u32,
++                segments: &segments,
++                frames: &rows,
++                data: &[],
++            }
++            .encode()
++            .unwrap();
++            let spy = Spy {
++                bytes: &bytes,
++                reads: RefCell::new(Vec::new()),
++                destinations: RefCell::new(Vec::new()),
++            };
++            BatchPacket::with_source(&spy, MAX, |packet| {
++                BatchRef::from_packet(packet)
++                    .unwrap()
++                    .with_materialized(|batch| {
++                        let segment = batch.segments.into_iter().next().unwrap();
++                        assert_eq!(segment.frames.len(), count);
++                        assert_eq!(segment.frames.wire_bound(), 512 * count as u64);
++                        assert_eq!(segment.frames.last().unwrap().sequence, count as u64);
++                        for (index, frame) in segment.frames.into_iter().enumerate() {
++                            assert_eq!(frame.sequence, index as u64 + 1);
++                            assert!(
++                                matches!(frame.payload, PayloadRef::Event { id, body } if id == index as u64 * 7 && body.len() == 0)
++                            );
++                        }
++                        Ok(())
++                    })
++                    .unwrap();
++            })
++            .unwrap();
++            assert_eq!(spy.reads.borrow().len(), 4);
++            assert_eq!(spy.reads.borrow().last().unwrap().len(), rows.len());
++        }
+     }
+     #[test]
+     fn ack_and_turn_contracts_reject_cross_schema_and_trailing_bytes() {

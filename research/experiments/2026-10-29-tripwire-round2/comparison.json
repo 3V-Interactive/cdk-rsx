@@ -1,0 +1,428 @@
+{
+  "format": "tripwire-round2-heavy16-v1",
+  "lanes": {
+    "wire_before": {
+      "source_commit": "8bb33f9009cd03800592590d545de779b50fabea",
+      "wasm_sha256": "6930501c2d0e1e6c70b836a61fd91f7194f077188aeb528b97099971612fad23",
+      "audit_sha256": "3bc92fce5a96c201e47ab4e5863087531ccad0f8e37e96ab6a075b8146fc4ab6",
+      "instructions": 93843009985,
+      "heap_page_instructions": 47376480000,
+      "other_instructions": 46466529985,
+      "access64": 317459,
+      "dirty64": 274747,
+      "physical_calls": 2434,
+      "host_seconds": 489.06525099719875,
+      "functions": {
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 13223976288,
+          "pageAccessInstructions": 12894240000,
+          "access64": 89645,
+          "dirty64": 71533,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 507,
+          "instructions": 321780189,
+          "pageAccessInstructions": 309440000,
+          "access64": 1934,
+          "dirty64": 1934,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 858,
+          "instructions": 49904594566,
+          "pageAccessInstructions": 9429680000,
+          "access64": 61542,
+          "dirty64": 56329,
+          "errors": 0
+        },
+        "callback (table index 2336)": {
+          "executions": 858,
+          "instructions": 458790662,
+          "pageAccessInstructions": 456160000,
+          "access64": 3110,
+          "dirty64": 2592,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2434,
+          "instructions": 14476524594,
+          "pageAccessInstructions": 9582160000,
+          "access64": 63075,
+          "dirty64": 56702,
+          "errors": 0
+        },
+        "callback (table index 2321)": {
+          "executions": 2434,
+          "instructions": 15457343686,
+          "pageAccessInstructions": 14704800000,
+          "access64": 98153,
+          "dirty64": 85657,
+          "errors": 0
+        }
+      }
+    },
+    "tripwire_before": {
+      "source_commit": "51d416d7f708d9ca1c04369263519795458b2998",
+      "wasm_sha256": "6807abf0d6ba2693eee07513e985e86b1c3927e66dbb39bc0346f21ab06d4f83",
+      "audit_sha256": "5708cdf10fdb073724a3132271f3aeec963426571073d280653e7f388a5a764b",
+      "instructions": 95985080127,
+      "heap_page_instructions": 49928560000,
+      "other_instructions": 46056520127,
+      "access64": 333303,
+      "dirty64": 290804,
+      "physical_calls": 2422,
+      "host_seconds": 579.5728099630214,
+      "functions": {
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 13305015528,
+          "pageAccessInstructions": 12893280000,
+          "access64": 89639,
+          "dirty64": 71527,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 503,
+          "instructions": 314012228,
+          "pageAccessInstructions": 301760000,
+          "access64": 1886,
+          "dirty64": 1886,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 852,
+          "instructions": 50595540655,
+          "pageAccessInstructions": 10555840000,
+          "access64": 68594,
+          "dirty64": 63354,
+          "errors": 0
+        },
+        "callback (table index 2387)": {
+          "executions": 852,
+          "instructions": 449889815,
+          "pageAccessInstructions": 447280000,
+          "access64": 3027,
+          "dirty64": 2564,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2422,
+          "instructions": 14811213252,
+          "pageAccessInstructions": 10018800000,
+          "access64": 65792,
+          "dirty64": 59443,
+          "errors": 0
+        },
+        "callback (table index 2372)": {
+          "executions": 2422,
+          "instructions": 16509408649,
+          "pageAccessInstructions": 15711600000,
+          "access64": 104365,
+          "dirty64": 92030,
+          "errors": 0
+        }
+      }
+    },
+    "a": {
+      "source_commit": "ce541501489b0f92762cc61d6526c641052d6e77",
+      "wasm_sha256": "30570facdd2c127207d76621265ffb36372ebe2b1270b2e85816e6eefbfbef17",
+      "audit_sha256": "8ec5146d6692738e81b059cc6f54afd632fc328356456093885c60243b6ff92e",
+      "instructions": 95443039946,
+      "heap_page_instructions": 49246800000,
+      "other_instructions": 46196239946,
+      "access64": 329074,
+      "dirty64": 286511,
+      "physical_calls": 2422,
+      "host_seconds": 554.2269736719318,
+      "functions": {
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 13306770444,
+          "pageAccessInstructions": 12895040000,
+          "access64": 89650,
+          "dirty64": 71538,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 503,
+          "instructions": 319292586,
+          "pageAccessInstructions": 307040000,
+          "access64": 1919,
+          "dirty64": 1919,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 852,
+          "instructions": 50199754369,
+          "pageAccessInstructions": 10292720000,
+          "access64": 66951,
+          "dirty64": 61708,
+          "errors": 0
+        },
+        "callback (table index 2382)": {
+          "executions": 852,
+          "instructions": 454608126,
+          "pageAccessInstructions": 452000000,
+          "access64": 3087,
+          "dirty64": 2563,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2422,
+          "instructions": 14827797218,
+          "pageAccessInstructions": 9761680000,
+          "access64": 64185,
+          "dirty64": 57836,
+          "errors": 0
+        },
+        "callback (table index 2367)": {
+          "executions": 2422,
+          "instructions": 16334817203,
+          "pageAccessInstructions": 15538320000,
+          "access64": 103282,
+          "dirty64": 90947,
+          "errors": 0
+        }
+      }
+    },
+    "b": {
+      "source_commit": "0a1d4952d687fc4f2b827568b33be91221ac0217",
+      "wasm_sha256": "6193de88e81a9669f7b35a4e214181abd16f34a923ba52850b02ea1e93f152fa",
+      "audit_sha256": "5f294032e1beb24f77a7159ec5101d6378bffc175044f9508523daa17b0c19f6",
+      "instructions": 95663486909,
+      "heap_page_instructions": 49343920000,
+      "other_instructions": 46319566909,
+      "access64": 329681,
+      "dirty64": 287118,
+      "physical_calls": 2422,
+      "host_seconds": 551.750090458896,
+      "functions": {
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 13308300252,
+          "pageAccessInstructions": 12895040000,
+          "access64": 89650,
+          "dirty64": 71538,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 503,
+          "instructions": 319292586,
+          "pageAccessInstructions": 307040000,
+          "access64": 1919,
+          "dirty64": 1919,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 852,
+          "instructions": 50219468447,
+          "pageAccessInstructions": 10292720000,
+          "access64": 66951,
+          "dirty64": 61708,
+          "errors": 0
+        },
+        "callback (table index 2374)": {
+          "executions": 852,
+          "instructions": 454608126,
+          "pageAccessInstructions": 452000000,
+          "access64": 3087,
+          "dirty64": 2563,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2422,
+          "instructions": 15179707370,
+          "pageAccessInstructions": 10006480000,
+          "access64": 65715,
+          "dirty64": 59366,
+          "errors": 0
+        },
+        "callback (table index 1927)": {
+          "executions": 2422,
+          "instructions": 16182110128,
+          "pageAccessInstructions": 15390640000,
+          "access64": 102359,
+          "dirty64": 90024,
+          "errors": 0
+        }
+      }
+    },
+    "c": {
+      "source_commit": "94bee885419e5d5714535d68dd4c049a7af51f8d",
+      "wasm_sha256": "8eb19ecb6c1d4dcea093ef2dd26c871c4c74cf987fcceba30192c350b55e5e8e",
+      "audit_sha256": "2c36abf1fd213144703f27581d85f87ff603f6227450abddb8767cd15437c55c",
+      "instructions": 94808165875,
+      "heap_page_instructions": 49099120000,
+      "other_instructions": 45709045875,
+      "access64": 328151,
+      "dirty64": 285588,
+      "physical_calls": 2422,
+      "host_seconds": 543.5846362449229,
+      "functions": {
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 13306770444,
+          "pageAccessInstructions": 12895040000,
+          "access64": 89650,
+          "dirty64": 71538,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 503,
+          "instructions": 319292586,
+          "pageAccessInstructions": 307040000,
+          "access64": 1919,
+          "dirty64": 1919,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 852,
+          "instructions": 50194398253,
+          "pageAccessInstructions": 10292720000,
+          "access64": 66951,
+          "dirty64": 61708,
+          "errors": 0
+        },
+        "callback (table index 2392)": {
+          "executions": 852,
+          "instructions": 454608126,
+          "pageAccessInstructions": 452000000,
+          "access64": 3087,
+          "dirty64": 2563,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2422,
+          "instructions": 14350935476,
+          "pageAccessInstructions": 9761680000,
+          "access64": 64185,
+          "dirty64": 57836,
+          "errors": 0
+        },
+        "callback (table index 1939)": {
+          "executions": 2422,
+          "instructions": 16182160990,
+          "pageAccessInstructions": 15390640000,
+          "access64": 102359,
+          "dirty64": 90024,
+          "errors": 0
+        }
+      }
+    },
+    "wire-c": {
+      "source_commit": "94bee885419e5d5714535d68dd4c049a7af51f8d",
+      "wasm_sha256": "3332371e4828248a6edbd3053cbc252def55f44c7b4e84883786dcffa4e63ed5",
+      "audit_sha256": "543fb6fea836433106da370901c9459d25d3b95cc984cea9284ce5c5fcad7ace",
+      "instructions": 93549758138,
+      "heap_page_instructions": 47077920000,
+      "other_instructions": 46471838138,
+      "access64": 315629,
+      "dirty64": 272845,
+      "physical_calls": 2434,
+      "host_seconds": 459.52742720092647,
+      "functions": {
+        "canister_update start": {
+          "executions": 18000,
+          "instructions": 13224138846,
+          "pageAccessInstructions": 12894400000,
+          "access64": 89646,
+          "dirty64": 71534,
+          "errors": 0
+        },
+        "canister_global_timer": {
+          "executions": 507,
+          "instructions": 327220949,
+          "pageAccessInstructions": 314880000,
+          "access64": 1968,
+          "dirty64": 1968,
+          "errors": 0
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": 858,
+          "instructions": 49760241108,
+          "pageAccessInstructions": 9278640000,
+          "access64": 60600,
+          "dirty64": 55383,
+          "errors": 0
+        },
+        "callback (table index 2338)": {
+          "executions": 858,
+          "instructions": 464076322,
+          "pageAccessInstructions": 461440000,
+          "access64": 3177,
+          "dirty64": 2591,
+          "errors": 0
+        },
+        "canister_update reactor_receive": {
+          "executions": 2434,
+          "instructions": 14474761100,
+          "pageAccessInstructions": 9580720000,
+          "access64": 63066,
+          "dirty64": 56693,
+          "errors": 0
+        },
+        "callback (table index 1907)": {
+          "executions": 2434,
+          "instructions": 15299319813,
+          "pageAccessInstructions": 14547840000,
+          "access64": 97172,
+          "dirty64": 84676,
+          "errors": 0
+        }
+      }
+    }
+  },
+  "changes": {
+    "tripwire_vs_before_percent": -1.2261429072547458,
+    "wire_vs_before_percent": -0.3124919448415753,
+    "wire_heap_vs_before_percent": -0.6301861176685186,
+    "tripwire_vs_current_wire_percent": 1.3451747626580302
+  },
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "model_time_millis": 29400,
+  "root_latency_millis": {
+    "scope": "request receipt to completion; excludes IC ingress queue",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 4800,
+    "p95": 12600,
+    "maximum": 19200
+  },
+  "workflow_latency_millis": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 4800,
+    "p95": 11400,
+    "maximum": 18600
+  },
+  "queue_delay_millis": {
+    "scope": "durable request receipt to workflow start",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 600,
+    "p95": 600,
+    "maximum": 1200
+  },
+  "memory_after_drain": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  },
+  "selected": "C implementation; Wire default, Tripwire opt-in. Reject SourceRef and forced scalar-reader prototypes."
+}

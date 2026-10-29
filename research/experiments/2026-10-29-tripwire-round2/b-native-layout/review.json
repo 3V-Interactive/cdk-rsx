@@ -1,0 +1,50 @@
+{
+  "format": "native-b-inline-response-layout-review-v1",
+  "scope": "Current native x86_64 file at first SDK unit-test path from log; no Wasm layout or allocator-class inference",
+  "log": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/b-sdk-tests.log",
+  "log_sha256": "929f223dba92d9060b5c5d35c71a48d628053235f427e371f62c14a5bb109402",
+  "current_binary_path": "/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx/afa0d98b26dc5ad3/out/cdk_rsx-afa0d98b26dc5ad3",
+  "current_binary_sha256": "9938bba6567443aa697b7204cef63a1b311cb28dd5f57773124245887e3eeed8",
+  "current_binary_bytes": 18897416,
+  "current_binary_mtime_utc": "2026-10-29T18:08:43.924097+00:00",
+  "snapshot": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/b-native-layout/cdk-rsx-unit-9938bba6567443aa697b7204cef63a1b311cb28dd5f57773124245887e3eeed8.elf",
+  "sdk_commit": "cb0505c6a77a00314cfbec804114c20c9fa2fe36",
+  "call_rs_sha256": "565b373931ba2a9aae2ead10f203a31d5941205dd0ede29b8be91873944b3ce8",
+  "command": [
+    "/run/current-system/sw/bin/llvm-dwarfdump",
+    "--regex",
+    "--name=(ArcInner|RwLock|CallFutureState|BufferedResponse)<",
+    "/srv/shared/code/newstack/playground/tripwire-round2-20261029/b-native-layout/cdk-rsx-unit-9938bba6567443aa697b7204cef63a1b311cb28dd5f57773124245887e3eeed8.elf"
+  ],
+  "emitted_types": {
+    "BufferedResponse<60>": {
+      "size": 62,
+      "alignment": 2
+    },
+    "CallFutureState<cdk_rsx::call::BufferedResponse<60>>": {
+      "size": 128,
+      "alignment": 16
+    },
+    "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>": {
+      "size": 144,
+      "alignment": 16
+    },
+    "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>": {
+      "size": 160,
+      "alignment": 16
+    }
+  },
+  "previous_e216_native_measured_sizes": {
+    "State": 144,
+    "RwLock": 160,
+    "ArcInner": 176
+  },
+  "limits": "The log recorded its binary path, not a hash. This receipt pins the currently observed bytes; it cannot retroactively exclude replacement since the test invocation. Inspection runs on an immutable saved copy.",
+  "member_command": [
+    "/run/current-system/sw/bin/llvm-dwarfdump",
+    "--show-children",
+    "--name=BufferedResponse<60>",
+    "/srv/shared/code/newstack/playground/tripwire-round2-20261029/b-native-layout/cdk-rsx-unit-9938bba6567443aa697b7204cef63a1b311cb28dd5f57773124245887e3eeed8.elf"
+  ],
+  "member_length_type_verified": "u16"
+}

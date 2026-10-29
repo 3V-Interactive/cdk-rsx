@@ -1,0 +1,21 @@
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -395,7 +395,7 @@
+     .expect("bounded Tripwire ACK")
+ }
+ pub fn decode_ack(bytes: &[u8]) -> Option<Acknowledgement> {
+-    AckPacket::with_source(&SliceSource::new(bytes), 1024, |packet| {
++    AckPacket::with_slice(bytes, 1024, |packet| {
+         let kind = packet.kind();
+         let prefixes = packet.prefixes().ok()?;
+         if bytes.len() != AckPacket::HEADER_LEN + prefixes.len() {
+@@ -413,8 +413,7 @@
+                 None
+             };
+         }
+-        let mut scratch = [0; 27];
+-        let data = prefixes.read_into(&mut scratch).ok()?;
++        let data = prefixes.as_slice()?;
+         if data.len() % 9 != 0 {
+             return None;
+         }

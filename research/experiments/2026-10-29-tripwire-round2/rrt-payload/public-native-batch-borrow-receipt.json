@@ -1,0 +1,32 @@
+{
+  "format": "rrt-tripwire-public-native-batch-borrow-fix-v1",
+  "created_utc": "2026-10-29T18:15:05.284516+00:00",
+  "worktree": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/b-integration",
+  "commit": "88435019f7cd016d2171cfda67d824e5be9afd06",
+  "parent": "373f1f67781e121c32811334eb55fafbd745b13a",
+  "source": {
+    "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+    "sha256": "7bb8997066c128b734416427b05bc4661f463d7d50072de8338da1c248479877"
+  },
+  "patch": {
+    "path": "public-native-batch-borrow.patch",
+    "sha256": "0ea53f8e1521c7f380251f73a432a4e3b7feecb911010b512090691d99f6a195"
+  },
+  "trigger": "Broader RRT integration compilation found From<&wire::Batch> was missing because its impl had been cfg(test) in the Reactor library. The earlier focused Reactor unit tests did not expose this external-library API regression.",
+  "change": "Restore the production typed borrowed Batch view with FrameList::Native(&[Frame]) and concrete slice iteration. Convert individual borrowed Frame values on demand. Remove expanded Fixture Vec path completely.",
+  "bounds": "Build at most three segment headers while preserving the original declared segment_count, so invalid native inputs with more than three segments still reject before receive admission.",
+  "preserved": [
+    "packed source validation and admission ordering",
+    "lazy payload fetch",
+    "private persisted memory",
+    "retry and ACK semantics",
+    "typed frame body/origin borrowing"
+  ],
+  "checks": [
+    "pinned rustfmt --edition 2024 --config skip_children=true",
+    "git diff --check",
+    "worktree clean after commit"
+  ],
+  "tests": "No Cargo run by this source-fix lane. Coordinator will rerun broader native suite and exact B qualification on the frozen commit.",
+  "scope": "Only B integration source was changed under explicit coordinator grant. Running A source and frozen SDK were untouched."
+}

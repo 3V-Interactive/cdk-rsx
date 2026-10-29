@@ -1,0 +1,195 @@
+{
+  "format": "tripwire-c-callback-qualification-v1",
+  "completed_utc": "2026-10-29T18:57:31.604311+00:00",
+  "source_root": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/b-integration",
+  "source_commit": "94bee885419e5d5714535d68dd4c049a7af51f8d",
+  "sdk_commit": "af763c1a6139333a26ba8edb023b2a4466843fad",
+  "original_artifact_root": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts",
+  "archived_artifact_root": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts",
+  "original_output": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/b-integration/rrt/tmp/callback-c-qualification",
+  "checks": 15,
+  "files_checked": 1000,
+  "wasm_sha256": "e50068065e058e53d13535a0d67e7cc6c6075af7c36ba5036be42ab1040d78f9",
+  "server": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "runner_sha256": "205dea364764a3017c897d84e54db8ea7631b244e6f76b0defc3d172e1877e1f",
+  "final_counts": {
+    "active": 0,
+    "callback_units": 0,
+    "permits": 0,
+    "pending": 0,
+    "logical": 0,
+    "physical": 0
+  },
+  "owned_server_pids": [
+    2174347
+  ],
+  "owned_server_processes_remaining": [],
+  "owned_state_children_remaining": [],
+  "artifact_records": [
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/cdk-rsx-wasm",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/cdk-rsx-wasm",
+      "bytes": 4566120,
+      "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/manifest.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/manifest.json",
+      "bytes": 555211,
+      "sha256": "2d1b13b17bd8f2013c04a329568f685610732e65a0b821b64234c451363bf8f3"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.SHA256SUMS",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.SHA256SUMS",
+      "bytes": 1762,
+      "sha256": "58545aea4b04c99ee408c36087f4689b960355507b871178d6bdbf2660d334cc"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.build.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.build.json",
+      "bytes": 275237,
+      "sha256": "657117b8a20091d9127d2b90bbbeaaebaae287023d4a0cb1b02cc6aa35c9c69f"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.inspect.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.inspect.json",
+      "bytes": 250,
+      "sha256": "d484c26a7e74f042440819587ecbbeff6c1a60b7bc8255db8986fa951ac94275"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.manifest.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.manifest.json",
+      "bytes": 552759,
+      "sha256": "94ab8cc903469166c509fe6d62236973a8bc0723142eb9ebba1c699fe6f5911d"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.memory.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.memory.json",
+      "bytes": 1388,
+      "sha256": "a3b09031dfdc5fba9257492eddb2c63da7cbcffe61bc7af387f50c9979d769a2"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.metadata.json.gz",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.metadata.json.gz",
+      "bytes": 113197,
+      "sha256": "2154b53dedba20e9a0f1770f6a7205fb9619ab6d881c16d5019c10798a4f26a9"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.policies.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.policies.json",
+      "bytes": 6040,
+      "sha256": "0e73f2955a18c38ca206d0ec294e1eb182fb6c6210c98588eaf931b5a980c231"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.raw.policies.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.raw.policies.json",
+      "bytes": 6040,
+      "sha256": "0e73f2955a18c38ca206d0ec294e1eb182fb6c6210c98588eaf931b5a980c231"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.raw.wasm",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.raw.wasm",
+      "bytes": 1620622,
+      "sha256": "68c5fea5d6a76654aa891162888cf0c1f339a8dc836bb21ec6f7c5bd852f7e76"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.source-archive.json.gz",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.source-archive.json.gz",
+      "bytes": 3142272,
+      "sha256": "ec2b8eabe5ef941c022b2a6018fb383d1ca6ed383e500fe701efc8e096a337bc"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.source-before.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.source-before.json",
+      "bytes": 246482,
+      "sha256": "7ac99e62a37f09d60707c75dcf9f07db0a4337611e6d1fed2482de1823a7f069"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.toolchain.txt",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wasm",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wasm",
+      "bytes": 1637003,
+      "sha256": "e50068065e058e53d13535a0d67e7cc6c6075af7c36ba5036be42ab1040d78f9"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wasm-tool",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wasm-tool",
+      "bytes": 4566120,
+      "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wire.codec.mjs",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wire.codec.mjs",
+      "bytes": 20610,
+      "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wire.codec.mts",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wire.codec.mts",
+      "bytes": 20992,
+      "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wire.json",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wire.json",
+      "bytes": 14594,
+      "sha256": "9da7ccd8c6e1cb93ad89d91eb42e020416112abe697efa57f5baad33197de8d4"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wire.runtime.mjs",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wire.runtime.mjs",
+      "bytes": 16352,
+      "sha256": "19632931ee3975384dca6c55814ba05db42ef495338eb5cea9c35cec8a142814"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wire.runtime.mts",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wire.runtime.mts",
+      "bytes": 13999,
+      "sha256": "8f47ad5226d6022d7b508e4164adbb2d5c86385c0eb46130ae1bce4e9beb0321"
+    },
+    {
+      "original_path": "/dev/shm/tripwire-round2-20261029/c-callback-artifacts/reactor_cell.wire.ts",
+      "archived_path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/artifacts/reactor_cell.wire.ts",
+      "bytes": 17794,
+      "sha256": "936a31611cd8737038d88e5e5df9a7b41497096fc622198726b498717e9f094c"
+    }
+  ],
+  "evidence_records": [
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/actual-ic.json",
+      "bytes": 29158,
+      "sha256": "d6fe585b4370d95a8d7971fa16b4e09f67290238b75a0006bb5c81b531789596"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/c-callback-build.log",
+      "bytes": 22904,
+      "sha256": "0fe6a4662b1e22cef7fc3fce4b2dea4bec429913212a0c8b07654f32af94f4c4"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/c-callback-launch.json",
+      "bytes": 3171,
+      "sha256": "c735e31a8f2b951a963bfbbe201eddd23273cfd2a57b8ee0378e14f1029cc8c7"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/c-callback-run.log",
+      "bytes": 1610,
+      "sha256": "60d5337bfe37d6dc1df88f264f5f35102e86544b4a3e9df969f1ce1bf7da414d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/c-callback-qualification/c-callback-server-observation.json",
+      "bytes": 593,
+      "sha256": "184b280822967ba74675d7e52b14885852dbeabe28ac9be874b996f1b293c7ea"
+    }
+  ],
+  "limits": "Actual RRT reply/reject callbacks, trap cleanup, ACK validation/retry, and CDK response-cap/cycle-preflight classification; excludes SYS_UNKNOWN timing, call_perform failure, pre-first-poll cancellation, delivery-tail bounds and application financial accounting",
+  "provenance": "Original canonical receipts and all artifacts copied byte-for-byte; original absolute paths are preserved, not reinterpreted as a fresh build."
+}

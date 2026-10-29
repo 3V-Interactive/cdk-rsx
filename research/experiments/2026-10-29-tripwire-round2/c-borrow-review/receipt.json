@@ -1,0 +1,60 @@
+{
+  "format": "tripwire-c-optional-source-borrow-review-v1",
+  "reviewed_utc": "2026-10-29T18:52:39.339896+00:00",
+  "source_root_commit": "94bee885419e5d5714535d68dd4c049a7af51f8d",
+  "sdk_commit": "af763c1a6139333a26ba8edb023b2a4466843fad",
+  "request_identical_to_sdk": "58fe22f45e3189ea374ddfc012c5b5a9fd701965",
+  "call_rs_matches_qualified_b_u16_sha256": "565b373931ba2a9aae2ead10f203a31d5941205dd0ede29b8be91873944b3ce8",
+  "no_cargo_or_sdk_edits": true,
+  "records": [
+    {
+      "relative_path": "ver1/crates/cdk-rsx-tripwire/src/source/mod.rs",
+      "bytes": 6122,
+      "sha256": "4bf89ef9c7c221f4aba9375b24d7bf0e0edb315d5e9125c742fa593448c26613"
+    },
+    {
+      "relative_path": "ver1/crates/cdk-rsx-tripwire/src/view/mod.rs",
+      "bytes": 8743,
+      "sha256": "72a385cde334dc39b2b312b9f594e5ecb1392b3d83ae6672835a7a87ce872468"
+    },
+    {
+      "relative_path": "ver1/crates/cdk-rsx-tripwire/src/request/mod.rs",
+      "bytes": 4537,
+      "sha256": "8ae6d500df8d4d23d12f369555a323d5802be8ab4b9f3735a9f181b9188c02a8"
+    },
+    {
+      "relative_path": "ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs",
+      "bytes": 19654,
+      "sha256": "c8606525698ba85baf016a3f86f891e1f072ad90b12a7693514fe4c6d0ac23e9"
+    },
+    {
+      "relative_path": "ver1/crates/cdk-rsx-tripwire/tests/slice.rs",
+      "bytes": 5744,
+      "sha256": "7b7b8397d8b1d2a434f25a11cc8dc9d4fed6ff72c0eac23375794d9f9e1a984a"
+    },
+    {
+      "relative_path": "ver1/crates/cdk-rsx-tripwire/SCOPE.md",
+      "bytes": 4528,
+      "sha256": "2b86e9199ea5f5cbe28b98fd0fada78c427d3dc9ed69b6de3ab2a2040ad1bf08"
+    },
+    {
+      "relative_path": "ver1/crates/cdk-rsx/src/call.rs",
+      "bytes": 51462,
+      "sha256": "565b373931ba2a9aae2ead10f203a31d5941205dd0ede29b8be91873944b3ce8"
+    }
+  ],
+  "frozen_b_receipt_manifest_sha256": "54fc622e2dcb50dcfba3f5b5e94e57f45a1b02c9dd3848cb4476cd8777ba5f14",
+  "frozen_b_original_receipts_verified": [
+    "b-artifacts/manifest.json",
+    "b-artifacts/reactor_cell.manifest.json",
+    "b-artifacts/reactor_cell.source-archive.json.gz",
+    "b-artifacts/reactor_cell.source-before.json",
+    "b-artifacts/tripwire-header.json",
+    "b-artifacts/tripwire-ingress.json",
+    "b-results/heavy16-audit.json",
+    "b-results/launch.json",
+    "b-results/process-receipt.json"
+  ],
+  "frozen_b_note": "Immutable B receipts copied after full audit/profile/callback qualification completed; live worktree may advance to C.",
+  "limits": "Source/lifetime/bounds review only. Parent owns current native tests and any actual C IC qualification. Live b-integration paths now refer to C; archived B artifacts/source archives remain B evidence."
+}

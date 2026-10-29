@@ -1,0 +1,39 @@
+{
+  "format": "tripwire-round2-rrt-payload-lane-v1",
+  "created_utc": "2026-10-29T17:45:19.068705+00:00",
+  "worktree": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/rrt-payload",
+  "harness_base": "51d416d7f708d9ca1c04369263519795458b2998",
+  "harness_commit": "e510dfd0eb3615b542f10f2f28d75eb910a95b48",
+  "sdk_commit": "58fe22f45e3189ea374ddfc012c5b5a9fd701965",
+  "source": {
+    "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+    "sha256": "000fd5c8285130a1ccd2543b84e957544645f74664f82e2f6c517c46dc20422e"
+  },
+  "patch": {
+    "path": "direct-batch.patch",
+    "sha256": "5f738e2b86f01748960f916efa4d5162daa614912da3e143c906653a33ceface"
+  },
+  "change": "Encode peer batch segments, packed frame rows and payload bytes directly in the sole final output allocation; preserve generated schema/header and all output bytes.",
+  "native_tests": {
+    "command": "export CARGO_TARGET_DIR=/dev/shm/newstack-rrt-parity-20261027/target\nsource tools/env.sh\ncargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --features tripwire --locked --offline",
+    "unit_passed": 46,
+    "doc_passed": 5,
+    "failed": 0,
+    "build_seconds": 12.83,
+    "target_lease": "exclusive; released immediately after tests",
+    "log": "Console output retained in agent tool transcript; this receipt does not claim a separately preserved raw log."
+  },
+  "checks": [
+    "rustfmt --edition 2024 on changed source (pinned SDK nightly)",
+    "git diff --check"
+  ],
+  "qualification": {
+    "canonical_build": "pending integrated coordination",
+    "actual_ic": "pending; no measured performance claim"
+  },
+  "build_prepared": {
+    "command": "python3 rrt/tools/build.py --app fourcans --features tripwire-workload --debug-artifacts --jobs 16 --output /dev/shm/tripwire-round2-20261029/rrt-payload-direct-artifacts --target-dir /dev/shm/newstack-rrt-parity-20261027/target --pocket-ic <qualified-identical-PocketIC-binary>",
+    "status": "prepared only; not run"
+  },
+  "follow_up": "Receiver packed-row lending candidate will be a separate commit and receipt."
+}
