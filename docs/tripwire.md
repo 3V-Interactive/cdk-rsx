@@ -47,6 +47,70 @@ payload contents are neither copied nor validated. Invalid selected ranges and
 short destination buffers fail before an IC copy. Previously fetched bytes may
 be kept in ordinary owned buffers.
 
+## Owned reads and persistent destinations
+
+`BytesView::read_in(allocator)` copies a complete selected byte field into a
+buffer owned by the chosen allocator. With the pinned compiler, enable
+`#![feature(allocator_ext)]` in the consuming crate. Ordinary computation can
+use `body.read_in(std::alloc::Global)?`; the returned Vec does not borrow the
+request and can outlive its scope.
+
+For a Nyxus owner, select its allocator before the copy and adopt that exact
+buffer through the native collection wrapper:
+
+```rust,ignore
+use cdk_rsx_collections::nyxus;
+
+let body = request.body()?;
+let bytes = body.read_in(nyxus::Nyxus)?;
+let retained = nyxus::Vec::from_std(bytes);
+```
+
+The IC copy writes directly into the final retained allocation. `from_std`
+moves its ownership without copying the payload; inserting that carrier into
+the owner's Data also moves its ownership. Perform authentication, capacity and
+other expected business checks first, then publish through the owner's service
+inside its existing `root::with` frame. Ordinary Global buffers cannot become
+retained by moving their headers into Data or relabeling their allocator.
+
+The safe `read_in` implementation initializes output to zero before the source
+copy. It retains that zeroing pass while avoiding an intermediate payload Vec
+and a second payload copy. Allocation refusal returns `Error::Allocation`; a
+failed source copy drops the unpublished output. Native Rust object construction
+is still application work: bytes are not automatically reconstructed as a Rust
+record, pointer graph or arbitrary container. For byte fields explicitly holding
+UTF-8, `nyxus::String::from_utf8(retained)` validates and adopts the same buffer.
+
+IC argument storage is a read-only source outside the canister's Rust memory.
+A field's message-relative offset is not a native pointer or a borrowed Rust
+slice. Reads always copy selected bytes into the chosen destination.
+
+### Stable blobs
+
+Stable memory cannot be the destination of an IC argument-copy call. Stream
+through one reusable linear-memory buffer. Within the owner's Hylix write frame,
+`hylix::Blob::from_reader` allocates one stable blob, fills each requested span
+and writes it before reusing scratch. Here `hylix` is
+`cdk_rsx_collections::hylix`, and `HylixError` is
+`cdk_rsx_engine_hylix::Error`:
+
+```rust,ignore
+let mut scratch = [0; 4096];
+let blob = hylix::Blob::from_reader(body.len(), &mut scratch, |at, dst| {
+    body.read_range_into(at..at + dst.len(), dst).map(|_| ())
+        .map_err(|_| HylixError::InvalidInput("Tripwire body read"))
+});
+```
+
+Validate expected business rejection before calling this constructor. After
+allocation, fill, storage and publication failures must trap so the IC rolls
+back the update; returning an ordinary error does not undo persistent writes.
+The constructor returns a completed Blob only after every span succeeds. Move
+it into the owner's record using its normal Hylix ownership rules, including
+retiring a displaced owner. The stable engine may use further bounded heap
+cache space in addition to this 4 KiB scratch. No complete transient payload is
+assembled by this path.
+
 ## Layout and generated code
 
 Every message begins with 24 bytes: `TPW1`, a little-endian `u32` header length,
@@ -74,7 +138,8 @@ Tripwire endpoints use the ordinary SDK guards and executor context. They must
 be synchronous: scoped source and field handles cannot escape into a later
 execution. Higher-ranked callbacks and Rust lifetimes enforce this, without an
 epoch table or per-access ownership registry. Copy selected data into owned
-storage before queuing work that needs it later.
+storage before queuing work that needs it later. A source handle, field handle,
+Store scope, data guard or streaming scratch loan must never cross `await`.
 
 Replies implement `AsRef<[u8]>`, allowing fixed arrays without a reply allocation.
 Their bytes are explicit application protocol output, without an automatic

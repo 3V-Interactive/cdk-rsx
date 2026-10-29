@@ -2,6 +2,161 @@ use cdk_rsx_collections::hylix::{Blob, Map, Queue, Shared, ownership};
 include!("support_hylix/counting.rs");
 
 #[test]
+fn blob_reader_fills_bounded_chunks_without_holding_the_provider_borrow() {
+    let mut storage = Counted::fresh();
+    for length in [0, 1, 4095, 4096, 4097, 65537] {
+        let expected: Vec<u8> = (0..length).map(|index| (index * 17 + 3) as u8).collect();
+        let allocated = storage.counts.allocated;
+        let mut ranges = Vec::new();
+        let value = using(&mut storage, || {
+            let mut scratch = [0xa5; 4096];
+            Ok(Blob::from_reader(length, &mut scratch, |at, out| {
+                // A reader may acquire an ordinary read capability because
+                // construction releases its exclusive provider borrow first.
+                cdk_rsx_engine_hylix::with_storage_read(|_| Ok(()))?;
+                assert!(out.len() <= 4096);
+                ranges.push(at..at + out.len());
+                out.copy_from_slice(&expected[at..at + out.len()]);
+                Ok(())
+            }))
+        })
+        .unwrap();
+        assert_eq!(storage.counts.allocated - allocated, u64::from(length != 0));
+        let mut cursor = 0;
+        for range in ranges {
+            assert_eq!(range.start, cursor);
+            cursor = range.end;
+        }
+        assert_eq!(cursor, length);
+        using_read(&storage, || {
+            assert_eq!(value.len(), length);
+            assert_eq!(value.to_transient(), expected);
+            Ok(())
+        })
+        .unwrap();
+        using(&mut storage, || {
+            cdk_rsx_collections::hylix::retire(value);
+            Ok(())
+        })
+        .unwrap();
+        storage.assert_empty();
+    }
+    let empty = Blob::from_reader(0, &mut [], |_, _| panic!("empty reader called"));
+    assert!(empty.is_empty());
+}
+
+#[test]
+fn nonempty_blob_reader_rejects_empty_scratch_before_allocation() {
+    let mut storage = Counted::fresh();
+    let before = storage.snapshot();
+    let allocations = storage.counts.allocated;
+    let mut called = false;
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        using(&mut storage, || {
+            Blob::from_reader(1, &mut [], |_, _| {
+                called = true;
+                Ok(())
+            });
+            Ok(())
+        })
+        .unwrap();
+    }));
+    assert!(failed.is_err());
+    assert!(!called);
+    assert_eq!(storage.counts.allocated, allocations);
+    storage.restore(before);
+    // SAFETY: restore reinstated the complete byte provider and its allocation
+    // ledger. No constructor returned an owner or escaped a collection guard.
+    unsafe { cdk_rsx_engine_hylix::reset_context_after_rollback().unwrap() };
+    using(&mut storage, || Ok(())).unwrap();
+    storage.assert_empty();
+}
+
+#[test]
+fn failed_blob_reader_never_publishes_and_requires_full_host_rollback() {
+    let mut storage = Counted::fresh();
+    let mut attached = Map::<u64, Blob>::new();
+    using(&mut storage, || {
+        assert!(attached.insert(7, Blob::from_slice(b"original")).is_none());
+        Ok(())
+    })
+    .unwrap();
+    let before = storage.snapshot();
+    let mut published = false;
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        using(&mut storage, || {
+            let mut scratch = [0; 257];
+            let value = Blob::from_reader(9000, &mut scratch, |at, out| {
+                out.fill(0x95);
+                if at >= 514 {
+                    return Err(cdk_rsx_engine_hylix::Error::InvalidInput(
+                        "injected reader failure",
+                    ));
+                }
+                Ok(())
+            });
+            published = true;
+            if let Some(old) = attached.insert(7, value) {
+                cdk_rsx_collections::hylix::retire(old);
+            }
+            Ok(())
+        })
+        .unwrap();
+    }));
+    assert!(failed.is_err());
+    assert!(!published);
+    // A returned Result is not rollback. Only this native host snapshot restore
+    // permits further access after allocation and earlier chunk writes.
+    storage.restore(before);
+    // SAFETY: complete provider bytes and owning allocation bookkeeping were
+    // restored; the failed constructor returned no carrier to reuse.
+    unsafe { cdk_rsx_engine_hylix::reset_context_after_rollback().unwrap() };
+    using_read(&storage, || {
+        assert_eq!(attached.get(&7).unwrap().to_transient(), b"original");
+        Ok(())
+    })
+    .unwrap();
+    using(&mut storage, || {
+        cdk_rsx_collections::hylix::retire(attached);
+        Ok(())
+    })
+    .unwrap();
+    storage.assert_empty();
+}
+
+#[test]
+fn completed_blob_readers_replace_and_retire_actual_owners_once() {
+    let mut storage = Counted::fresh();
+    let mut attached = Map::<u64, Blob>::new();
+    for salt in 0..4_u8 {
+        let expected: Vec<u8> = (0..8193).map(|index| (index * 7) as u8 ^ salt).collect();
+        using(&mut storage, || {
+            let mut scratch = [0; 4096];
+            let next = Blob::from_reader(expected.len(), &mut scratch, |at, out| {
+                out.copy_from_slice(&expected[at..at + out.len()]);
+                Ok(())
+            });
+            if let Some(old) = attached.insert(7, next) {
+                cdk_rsx_collections::hylix::retire(old);
+            }
+            Ok(())
+        })
+        .unwrap();
+        using_read(&storage, || {
+            assert_eq!(attached.get(&7).unwrap().to_transient(), expected);
+            Ok(())
+        })
+        .unwrap();
+    }
+    using(&mut storage, || {
+        cdk_rsx_collections::hylix::retire(attached);
+        Ok(())
+    })
+    .unwrap();
+    storage.assert_empty();
+}
+
+#[test]
 fn abandoned_constructors_and_displaced_or_removed_owners_are_reclaimed() {
     let mut storage = Counted::fresh();
     storage.reset_measurement();

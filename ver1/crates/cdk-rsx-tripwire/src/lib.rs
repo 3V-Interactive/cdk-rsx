@@ -5,6 +5,7 @@
 //! the original source until copied into caller storage. Authentication, domain
 //! validation, transport and reply policy belong to the endpoint.
 #![no_std]
+#![feature(allocator_ext)]
 #![forbid(unsafe_code)]
 #![doc = include_str!("../SCOPE.md")]
 
