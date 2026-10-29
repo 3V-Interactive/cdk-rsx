@@ -12,6 +12,9 @@ use core::marker::PhantomData;
 /// fetching their payloads. Selecting an item opens its exact original-source
 /// window; iteration never constructs an owned decoded array or index cache.
 /// Source-known count and child-size contracts are checked at compile time.
+/// The child contract marker is static; element views still borrow the original
+/// message window's lifetime. Generated fields select `Item<'static>` as their
+/// contract marker and return `Item<'msg>` from the source-backed view.
 ///
 /// A custom message cannot declare a fixed size above its maximum:
 ///
@@ -177,7 +180,7 @@ impl<M: Message, const MAX: usize> List<M, MAX> {
     }
 }
 
-impl<M: Message, const MAX: usize> Message for List<M, MAX> {
+impl<M: Message + 'static, const MAX: usize> Message for List<M, MAX> {
     type View<'msg> = ListView<'msg, M, MAX>;
     type Args<'input> = &'input [M::Args<'input>];
     const MAX_ENCODED_LEN: usize = maximum::<M, MAX>();
