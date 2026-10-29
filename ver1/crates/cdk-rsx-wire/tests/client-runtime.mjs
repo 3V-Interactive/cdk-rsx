@@ -69,7 +69,7 @@ test('validators observe semantic values once, including aliases and containers'
   rejected(() => positive.decode(Uint8Array.from([0])),'value');
 });
 
-test('ordinary schemas bypass projection and continue delegating aliases upstream', () => {
+test('ordinary schemas bypass projection under immutable codec metadata', () => {
   let reads = 0, checks = 0;
   const ordinary = codec({k:'record',fields:[{name:'n',value:{k:'u',bits:64,check:'n'}}]},
     {Unused:{k:'nat'}},{n:()=>checks++});
@@ -77,7 +77,44 @@ test('ordinary schemas bypass projection and continue delegating aliases upstrea
   assert.equal(reads,1); assert.equal(checks,1);
   const types = {Value:{k:'u',bits:64}}, reference = codec({k:'ref',name:'Value'},types);
   assert.equal(reference.decode(Uint8Array.from([7])),7n);
-  types.Value = {k:'bool'}; assert.equal(reference.decode(Uint8Array.from([1])),true);
+  assert.throws(() => {types.Value = {k:'bool'};},TypeError);
+  const replacement = codec({k:'ref',name:'Value'},{Value:{k:'bool'}});
+  assert.equal(replacement.decode(Uint8Array.from([1])),true);
+});
+
+test('codec construction freezes reachable metadata without freezing payloads', () => {
+  const domain = {k:'nat'}, field = {name:'amount',value:domain}, fields = [field];
+  const schema = {k:'record',fields}, unused = {k:'bool'}, types = {Unused:unused};
+  const metadata = {schema,...limits}, instance = createPayloadCodec(metadata,types);
+  for (const value of [metadata,types,schema,fields,field,domain]) assert.ok(Object.isFrozen(value));
+  assert.equal(Object.isFrozen(unused),false);
+  assert.throws(() => {domain.k = 'bool';},TypeError);
+  assert.throws(() => {field.name = 'other';},TypeError);
+  assert.throws(() => fields.push(field),TypeError);
+  assert.throws(() => {metadata.bytes = 1;},TypeError);
+  const value = {amount:1n}; instance.encode(value); value.amount = 2n;
+  assert.deepEqual([...instance.encode(value)],[1,2]);
+  const method = {request:{k:'unit'},response:{k:'nat'},requestBytes:8,responseBytes:8,
+    requestNodes:16,responseNodes:16,requestDepth:8,responseDepth:8};
+  createMethodCodec(method); assert.ok(Object.isFrozen(method));
+});
+
+test('accessor or inherited metadata cannot change a frozen contract', () => {
+  let calls = 0;
+  const types = Object.defineProperty({},'Alias',{enumerable:true,get(){calls++;return {k:'nat'};}});
+  rejected(() => codec({k:'ref',name:'Alias'},types),'value');
+  rejected(() => createPayloadCodec({schema:{k:'nat'},nodes:16,depth:8,get bytes(){calls++;return 8;}}),'value');
+  rejected(() => codec({get k(){calls++;return 'nat';}}),'value');
+  rejected(() => codec(Object.create({k:'nat'})),'value');
+  assert.equal(calls,0);
+});
+
+test('consumed scalar and bound fields require own data properties', () => {
+  for (const [base,fields] of [[{bits:64},{k:'u'}],[{bits:32},{k:'float'}],
+    [{max:2},{k:'array',item:{k:'nat'}}],[{word:'u64'},{k:'packed'}],
+    [{max:2},{k:'bytes'}],[{min:0},{k:'u',bits:64}],[{check:'positive'},{k:'nat'}]]) {
+    rejected(() => codec(Object.assign(Object.create(base),fields)),'value');
+  }
 });
 
 test('bounded projection rejects hostile recursion, aliases and magnitude work', () => {

@@ -872,12 +872,17 @@ pub fn wire_interface(bytes: &[u8]) -> Result<Value> {
 
 /// Emit the schema-derived TypeScript codec module. Runtime code is shared.
 pub fn wire_bindings(bytes: &[u8]) -> Result<String> {
+    wire_bindings_with_runtime(bytes, "./wire-runtime.mjs")
+}
+
+/// Emit bindings with the selected runtime import, preserving all schema labels.
+pub fn wire_bindings_with_runtime(bytes: &[u8], runtime_module: &str) -> Result<String> {
     let value = wire_interface(bytes)?;
     let types = serde_json::from_value(value["types"].clone())?;
     cdk_rsx_wire::typescript::generate_method_registry(
         &types,
         value["methods"].as_array().unwrap(),
-        "./wire-runtime.mjs",
+        runtime_module,
         &Default::default(),
         |report| eprint!("{report}"),
     )
