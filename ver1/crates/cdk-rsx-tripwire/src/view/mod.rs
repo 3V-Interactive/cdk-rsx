@@ -1,4 +1,4 @@
-use crate::{Error, Source};
+use crate::{Error, Source, SourceWindow};
 use alloc::{alloc::Allocator, vec::Vec};
 use core::{fmt, mem::MaybeUninit, ops::Range, str};
 
@@ -16,6 +16,15 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
             source,
             start,
             length,
+        }
+    }
+
+    /// Carry this exact frame on the original source, without borrowing self.
+    pub fn window(&self) -> SourceWindow<'message> {
+        SourceWindow {
+            source: self.source,
+            start: self.start,
+            length: self.length,
         }
     }
 

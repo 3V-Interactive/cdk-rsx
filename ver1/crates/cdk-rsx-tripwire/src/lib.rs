@@ -1,8 +1,8 @@
 //! Compact fixed-layout requests with lazy, bounded reads of selected data.
 //!
 //! Tripwire reads a compiled fixed area rather than decoding the complete message.
-//! Generated named accessors validate only the selected field; bytes remain in
-//! the original source until copied into caller storage. Authentication, domain
+//! Generated opening validates the payload directory; named accessors validate
+//! selected values. Bytes remain in the original source until explicitly read. Authentication, domain
 //! validation, transport and reply policy belong to the endpoint. Producers and
 //! consumers must use the same compiled positional contract; no schema identity
 //! or framing bytes are transmitted.
@@ -15,20 +15,27 @@ extern crate alloc;
 
 mod builder;
 mod error;
+mod message;
+#[cfg(not(target_family = "wasm"))]
+#[doc(hidden)]
+pub mod metadata;
 mod request;
 mod scalar;
 mod source;
 mod view;
+mod window;
 
 pub use builder::{Builder, allocate};
 pub use cdk_rsx_tripwire_derive::message;
 #[doc(hidden)]
 pub use cdk_rsx_tripwire_derive::message_sdk;
 pub use error::Error;
+pub use message::{Message, fixed_encoded_len, max_encoded_len};
 pub use request::Request;
 pub use scalar::{FixedScalar, Scalar};
 pub use source::{SliceSource, Source, with_current, with_source};
 pub use view::{BytesView, TextView};
+pub use window::SourceWindow;
 
 /// Maximum compiled fixed area of scalars, inline arrays and payload boundaries.
 pub const MAX_FIXED_LEN: usize = 2048;
@@ -45,3 +52,8 @@ pub struct Bytes<const MAX: usize>;
 /// The message macro replaces it with a lazy [`TextView`] accessor.
 #[derive(Clone, Copy, Debug)]
 pub struct Text<const MAX: usize>;
+
+/// Declaration marker for a typed child message in a parent payload span.
+/// The message macro replaces it with the child's source-backed view.
+#[derive(Clone, Copy, Debug)]
+pub struct Nested<M: Message>(core::marker::PhantomData<fn() -> M>);

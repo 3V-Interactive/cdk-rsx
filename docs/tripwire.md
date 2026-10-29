@@ -68,6 +68,24 @@ allocating. Its offsets are relative to the selected field, and it keeps the
 same source lifetime. A packed batch can select one item's span and call
 `read_in(allocator)` on that child to copy only that item into its final buffer.
 
+## Exact source windows
+
+`BytesView::window()` returns an exact `SourceWindow` by value, retaining the
+original source reference and absolute frame range. `window.slice(start..end)`
+checks a child range without copying. This supports typed child factories that
+return a view after the temporary byte-field handle has been dropped; the child
+still borrows the original call source, and owns only its fixed header.
+
+`Message` associates each compiled contract with its source-backed `View`,
+borrowed client `Args`, finite `MAX_ENCODED_LEN`, and optional exact canonical
+`FIXED_ENCODED_LEN`. Its static encoders write into caller storage. Bounds stay
+inside the existing u32 frame-length domain; a sum of declared maxima beyond
+that domain does not reject an existing declaration. Native-only schema metadata
+is independent of the source window and is never transmitted. Scoped views and
+windows still cannot escape the higher-ranked entry callback or enter a returned
+future. Ordinary owned payload reads remain the way to retain data for later
+work.
+
 ## Owned reads and persistent destinations
 
 `BytesView::read_in(allocator)` copies a complete selected byte field into a
