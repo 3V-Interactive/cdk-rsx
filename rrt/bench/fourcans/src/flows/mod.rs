@@ -283,7 +283,7 @@ impl<'s> Services for FlowsView<'_, Scope<'s>> {
         &self,
         caller: Principal,
         now: u64,
-        command: wire::Command,
+        command: wire::CommandRef<'_>,
     ) -> Result<wire::DispatchResult> {
         self.service
             .commands

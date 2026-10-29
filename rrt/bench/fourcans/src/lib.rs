@@ -40,6 +40,10 @@ use cdk_rsx_takt as flow;
 type ObserveAdmission = protocol::ObserveAdmission;
 #[cfg(not(feature = "tripwire-workload"))]
 type ObserveAdmission = wire::ObserveInput;
+#[cfg(feature = "tripwire-workload")]
+type ObserveResponse = protocol::ObserveOutputNumbers;
+#[cfg(not(feature = "tripwire-workload"))]
+type ObserveResponse = wire::ObserveOutput;
 
 fn route(
     app: &root::RootView<'_, cdk_rsx_store::Scope<'_>>,
@@ -52,32 +56,36 @@ fn route(
         return app.flows().scheduled_receive(context, bytes, now);
     }
     if route == "work.dispatch" {
+        let dispatch = |context: Context, command: wire::CommandRef<'_>| {
+            let enabled = app.config().telemetry()?;
+            let before = enabled.then(|| cdk_rsx::api::performance_counter(0));
+            let result = if app.config().should_reject(command)? {
+                Err(wire::DispatchError::App(wire::BusinessError::Unavailable))
+            } else {
+                app.commands()
+                    .dispatch(context.origin.caller, now, command)?
+            };
+            let metrics = before.map(|before| wire::Metrics {
+                instructions: cdk_rsx::api::performance_counter(0) - before,
+                elapsed_nanos: 0,
+            });
+            Ok(Decision::Reply(wire::DispatchOutput {
+                result,
+                caller: context.origin.caller,
+                metrics,
+            }))
+        };
+        #[cfg(feature = "tripwire-workload")]
+        return protocol::dispatch_command(context, bytes, dispatch);
+        #[cfg(not(feature = "tripwire-workload"))]
         return Endpoint::<wire::Command, wire::DispatchOutput>::new("work.dispatch").dispatch(
             context,
             bytes,
-            |context, command| {
-                let enabled = app.config().telemetry()?;
-                let before = enabled.then(|| cdk_rsx::api::performance_counter(0));
-                let result = if app.config().should_reject(&command)? {
-                    Err(wire::DispatchError::App(wire::BusinessError::Unavailable))
-                } else {
-                    app.commands()
-                        .dispatch(context.origin.caller, now, command)?
-                };
-                let metrics = before.map(|before| wire::Metrics {
-                    instructions: cdk_rsx::api::performance_counter(0) - before,
-                    elapsed_nanos: 0,
-                });
-                Ok(Decision::Reply(wire::DispatchOutput {
-                    result,
-                    caller: context.origin.caller,
-                    metrics,
-                }))
-            },
+            |context, command| dispatch(context, command.as_ref()),
         );
     }
     if route == "work.observe" {
-        return Endpoint::<ObserveAdmission, wire::ObserveOutput>::new("work.observe").dispatch(
+        return Endpoint::<ObserveAdmission, ObserveResponse>::new("work.observe").dispatch(
             context,
             bytes,
             |context, _| {
@@ -85,12 +93,15 @@ fn route(
                     .config()
                     .telemetry()?
                     .then(|| cdk_rsx::api::performance_counter(0));
+                #[cfg(feature = "tripwire-workload")]
+                let total = app.select().total_value()?;
+                #[cfg(not(feature = "tripwire-workload"))]
                 let total = app.select().total()?;
                 let metrics = before.map(|before| wire::Metrics {
                     instructions: cdk_rsx::api::performance_counter(0) - before,
                     elapsed_nanos: 0,
                 });
-                Ok(Decision::Reply(wire::ObserveOutput {
+                Ok(Decision::Reply(ObserveResponse {
                     total,
                     caller: context.origin.caller,
                     metrics,

@@ -67,7 +67,7 @@ fn composed_root_rebind_preserves_history_replay_reducer_and_peer_state() {
     app.with(|view| {
         assert_eq!(
             view.commands()
-                .dispatch(Principal::anonymous(), 100, command())
+                .dispatch(Principal::anonymous(), 100, command().as_ref())
                 .unwrap(),
             Ok(0u32.into())
         );
@@ -107,7 +107,7 @@ fn composed_root_rebind_preserves_history_replay_reducer_and_peer_state() {
         assert_eq!(view.commands().retained().unwrap(), 1u32.into());
         assert_eq!(
             view.commands()
-                .dispatch(Principal::anonymous(), 101, command())
+                .dispatch(Principal::anonymous(), 101, command().as_ref())
                 .unwrap(),
             Ok(0u32.into())
         );

@@ -87,11 +87,12 @@ struct NaturalValue {
 }
 impl Encode for Nat {
     fn tripwire_encode(&self) -> Result<Vec<u8>> {
-        Ok(NaturalValueArgs {
-            magnitude: self.as_le_bytes(),
-        }
-        .encode()?)
+        encode_magnitude(self.as_le_bytes())
     }
+}
+/// Encode an already validated magnitude directly from its current owner.
+pub fn encode_magnitude(magnitude: &[u8]) -> Result<Vec<u8>> {
+    Ok(NaturalValueArgs { magnitude }.encode()?)
 }
 impl Decode for Nat {
     fn tripwire_decode(input: &[u8]) -> Result<Self> {

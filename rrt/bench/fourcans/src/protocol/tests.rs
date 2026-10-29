@@ -91,6 +91,16 @@ fn every_dispatch_outcome_survives_its_tag_and_payload() {
         let decoded: DispatchOutput = decode(&encode(&value).unwrap()).unwrap();
         assert_eq!(decoded.result, value.result);
         assert_eq!(decoded.caller, value.caller);
+        assert_eq!(
+            dispatch_reply_numbers(&encode(&value).unwrap()).unwrap(),
+            (
+                value
+                    .result
+                    .clone()
+                    .map(|block| block.try_to_u64().unwrap()),
+                value.caller
+            )
+        );
         assert_eq!(decoded.metrics.unwrap().elapsed_nanos, 456);
     }
 }
@@ -341,13 +351,191 @@ fn prepared_action_reuses_command_bytes_without_changing_permanent_payload() {
                 timestamp: Int::new(true, Nat::from_le_bytes(vec![255; 80]).unwrap()).unwrap(),
                 command: present.then_some(command),
             };
-            let identity = encode_command_option(&action.command).unwrap();
+            let identity = encode_command_option(&action.as_ref().command).unwrap();
             let expected = encode(&action).unwrap();
             assert_eq!(
-                encode_prepared_action(&action, &identity).unwrap(),
+                encode_prepared_action(&action.as_ref(), &identity).unwrap(),
                 expected
             );
-            assert!(encode_prepared_action(&action, &[]).is_err());
+            assert!(encode_prepared_action(&action.as_ref(), &[]).is_err());
+        }
+    }
+}
+
+#[test]
+fn borrowed_commands_keep_packet_ranges_and_exact_tripwire_bytes() {
+    for magnitude in [vec![], vec![1], vec![255; 80], vec![255; 256]] {
+        for memo in [None, Some(vec![]), Some(vec![0, 255, 17])] {
+            let mut owned = command();
+            owned.run = Nat::from_le_bytes(magnitude.clone()).unwrap();
+            owned.job = owned.run.clone();
+            owned.units = owned.run.clone();
+            owned.metadata.memo = memo;
+            let packet = encode(&owned).unwrap();
+            with_command(&packet, |borrowed| {
+                let start = packet.as_ptr() as usize;
+                let end = start + packet.len();
+                for bytes in [
+                    borrowed.run.as_le_bytes(),
+                    borrowed.job.as_le_bytes(),
+                    borrowed.units.as_le_bytes(),
+                    borrowed.topic,
+                    borrowed.metadata.memo.unwrap_or(&packet[..0]),
+                ] {
+                    let at = bytes.as_ptr() as usize;
+                    assert!(at >= start && at + bytes.len() <= end);
+                }
+                assert_eq!(borrowed.run.as_le_bytes(), owned.run.as_le_bytes());
+                assert_eq!(borrowed.metadata, owned.metadata.as_ref());
+                assert_eq!(encode(&borrowed).unwrap(), packet);
+                Ok(())
+            })
+            .unwrap();
+            let action = Action {
+                caller: Principal::anonymous(),
+                timestamp: Int::new(false, owned.job.clone()).unwrap(),
+                command: Some(owned),
+            };
+            assert_eq!(encode(&action.as_ref()).unwrap(), encode(&action).unwrap());
+        }
+    }
+}
+
+#[test]
+fn borrowed_command_admission_keeps_arbitrary_nat_widths_and_malformed_rejection() {
+    for field in 0..3 {
+        for magnitude in [vec![], vec![1], vec![255; 80], vec![0], vec![1, 0]] {
+            let mut fields: [&[u8]; 3] = [&[], &[], &[]];
+            fields[field] = &magnitude;
+            let raw = CommandMessageArgs {
+                kind: 4,
+                run: fields[0],
+                job: fields[1],
+                units: fields[2],
+                topic: &[7; 256],
+                has_memo: true,
+                memo: &[],
+                has_created: true,
+                created: 1,
+                has_expiry: true,
+                expiry: 2,
+            }
+            .encode()
+            .unwrap();
+            assert_eq!(
+                with_command(&raw, |_| Ok(())).is_ok(),
+                decode::<Command>(&raw).is_ok()
+            );
+            for length in 0..CommandMessage::HEADER_LEN {
+                assert!(with_command(&raw[..length], |_| Ok(())).is_err());
+            }
+        }
+    }
+    let packet = encode(&command()).unwrap();
+    for name in ["kind", "has_memo", "has_created", "has_expiry"] {
+        let offset = CommandMessage::FIELDS
+            .iter()
+            .find(|field| field.0 == name)
+            .unwrap()
+            .2 as usize;
+        let mut malformed = packet.clone();
+        malformed[offset] = 255;
+        assert_eq!(
+            with_command(&malformed, |_| Ok(())).is_ok(),
+            decode::<Command>(&malformed).is_ok()
+        );
+        assert!(with_command(&malformed, |_| Ok(())).is_err());
+    }
+}
+
+#[test]
+fn borrowed_dispatch_reply_keeps_full_header_admission_and_outcomes() {
+    for result in [
+        Ok(0u64.into()),
+        Ok(u64::MAX.into()),
+        Err(DispatchError::App(BusinessError::Unavailable)),
+        Err(DispatchError::App(BusinessError::Transaction(
+            TransactionError::TooOld,
+        ))),
+        Err(DispatchError::Rechain(LibraryError::PayloadEncodingFailed(
+            "reason".into(),
+        ))),
+    ] {
+        for metrics in [
+            None,
+            Some(Metrics {
+                instructions: u64::MAX,
+                elapsed_nanos: u64::MAX,
+            }),
+        ] {
+            let reply = DispatchOutput {
+                result: result.clone(),
+                caller: Principal::anonymous(),
+                metrics,
+            };
+            let packet = encode(&reply).unwrap();
+            assert_eq!(
+                dispatch_reply_numbers(&packet).unwrap(),
+                (
+                    result.clone().map(|block| block.try_to_u64().unwrap()),
+                    reply.caller
+                )
+            );
+            for length in 0..DispatchOutputMessage::HEADER_LEN {
+                assert!(dispatch_reply_numbers(&packet[..length]).is_err());
+            }
+            let offset = DispatchOutputMessage::FIELDS
+                .iter()
+                .find(|field| field.0 == "has_metrics")
+                .unwrap()
+                .2 as usize;
+            let mut malformed = packet;
+            malformed[offset] = 2;
+            assert!(dispatch_reply_numbers(&malformed).is_err());
+            assert!(decode::<DispatchOutput>(&malformed).is_err());
+        }
+    }
+    let huge = DispatchOutput {
+        result: Ok(Nat::from_le_bytes(vec![255; 80]).unwrap()),
+        caller: Principal::anonymous(),
+        metrics: None,
+    };
+    let bytes = encode(&huge).unwrap();
+    assert!(
+        decode::<DispatchOutput>(&bytes)
+            .unwrap()
+            .result
+            .unwrap()
+            .try_to_u64()
+            .is_none()
+    );
+    assert!(std::panic::catch_unwind(|| dispatch_reply_numbers(&bytes)).is_err());
+}
+
+#[test]
+fn observe_stack_reply_keeps_exact_owned_output_contract_bytes() {
+    for total in [0, 1, 127, 128, 255, 256, u32::MAX as u64, u64::MAX] {
+        for metrics in [
+            None,
+            Some(Metrics {
+                instructions: u64::MAX,
+                elapsed_nanos: 123,
+            }),
+        ] {
+            let caller = Principal::from_slice(&[17; 29]);
+            let owned = ObserveOutput {
+                total: total.into(),
+                caller,
+                metrics: metrics.clone(),
+            };
+            let stack = ObserveOutputNumbers {
+                total,
+                caller,
+                metrics,
+            };
+            let bytes = encode(&stack).unwrap();
+            assert_eq!(bytes, encode(&owned).unwrap());
+            assert_eq!(observe_reply_numbers(&bytes).unwrap(), (total, caller));
         }
     }
 }

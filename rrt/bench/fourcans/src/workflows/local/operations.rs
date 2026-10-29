@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
         r: &M::Request,
         kind: wire::Kind,
     ) -> flow::Known<M::Request, M::Error> {
-        match self
-            .services
-            .dispatch(r.caller, context.now, command(r, kind))
+        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
             .expect("business storage failure")
         {
             Ok(block) => {
@@ -51,7 +49,7 @@ impl From<Seed> for M::Request {
         }
     }
 }
-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
+fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
     shared::command(
         "local",
         r.run,

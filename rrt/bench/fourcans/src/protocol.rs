@@ -74,6 +74,11 @@ fn read_kind(value: u8) -> Result<Kind> {
 fn read_nat<const N: usize>(view: cdk_rsx::tripwire::BytesView<'_, N>) -> Result<Nat> {
     codec::nat(codec::bytes(view)?)
 }
+impl Encode for NatRef<'_> {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        codec::encode_magnitude(self.as_le_bytes())
+    }
+}
 fn signed(negative: bool, magnitude: Nat) -> Result<Int> {
     Int::new(negative, magnitude).map_err(|_| Error::Codec("signed magnitude"))
 }
@@ -94,14 +99,19 @@ struct CommandMessage {
 }
 impl Encode for Command {
     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        self.as_ref().tripwire_encode()
+    }
+}
+impl Encode for CommandRef<'_> {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
         Ok(CommandMessageArgs {
             kind: kind(self.kind),
             run: self.run.as_le_bytes(),
             job: self.job.as_le_bytes(),
             units: self.units.as_le_bytes(),
-            topic: &self.topic,
+            topic: self.topic,
             has_memo: self.metadata.memo.is_some(),
-            memo: self.metadata.memo.as_deref().unwrap_or(&[]),
+            memo: self.metadata.memo.unwrap_or(&[]),
             has_created: self.metadata.created_at_time.is_some(),
             created: self.metadata.created_at_time.unwrap_or(0),
             has_expiry: self.metadata.expire_at.is_some(),
@@ -109,6 +119,71 @@ impl Encode for Command {
         }
         .encode()?)
     }
+}
+/// The callback owns no reconstructed command. Every variable field is a slice
+/// of the same immutable packet, and its lifetime ends before dispatch returns.
+pub(crate) fn with_command<R>(
+    input: &[u8],
+    consume: impl for<'packet> FnOnce(CommandRef<'packet>) -> Result<R>,
+) -> Result<R> {
+    CommandMessage::with_slice(input, MAX_MESSAGE, |v| {
+        fn magnitude<const N: usize>(
+            value: cdk_rsx::tripwire::BytesView<'_, N>,
+        ) -> Result<NatRef<'_>> {
+            NatRef::from_le_bytes(value.as_slice().ok_or(Error::Codec("Tripwire field"))?)
+        }
+        let kind = read_kind(v.kind())?;
+        let run = magnitude(v.run()?)?;
+        let job = magnitude(v.job()?)?;
+        let units = magnitude(v.units()?)?;
+        let topic = v
+            .topic()?
+            .as_slice()
+            .ok_or(Error::Codec("Tripwire field"))?;
+        let memo = if v.has_memo()? {
+            Some(v.memo()?.as_slice().ok_or(Error::Codec("Tripwire field"))?)
+        } else {
+            None
+        };
+        let created_at_time = if v.has_created()? {
+            Some(v.created())
+        } else {
+            None
+        };
+        let expire_at = if v.has_expiry()? {
+            Some(v.expiry())
+        } else {
+            None
+        };
+        consume(CommandRef {
+            kind,
+            run,
+            job,
+            units,
+            topic,
+            metadata: cdk_rsx_rechain::idempotency::MetadataRef {
+                memo,
+                created_at_time,
+                expire_at,
+            },
+        })
+    })?
+}
+pub(crate) fn dispatch_command<O: Encode>(
+    context: Context,
+    bytes: &[u8],
+    handler: impl for<'packet> FnOnce(Context, CommandRef<'packet>) -> Result<Decision<O>>,
+) -> Result<Decision<Vec<u8>>> {
+    // A codec rejection blocks the addressed request; handler failures keep their
+    // normal storage/error propagation after successful input admission.
+    let Ok(decision) = with_command(bytes, |command| Ok(handler(context, command))) else {
+        return Ok(Decision::Blocked);
+    };
+    Ok(match decision? {
+        Decision::Reply(value) => Decision::Reply(encode(&value)?),
+        Decision::Later => Decision::Later,
+        Decision::Blocked => Decision::Blocked,
+    })
 }
 impl Decode for Command {
     fn tripwire_decode(input: &[u8]) -> Result<Self> {
@@ -145,7 +220,7 @@ struct OptionalCommandMessage {
     present: bool,
     command: Bytes<1_000_000>,
 }
-pub fn encode_command_option(value: &Option<Command>) -> Result<Vec<u8>> {
+pub fn encode_command_option(value: &Option<CommandRef<'_>>) -> Result<Vec<u8>> {
     let command = value.as_ref().map(encode).transpose()?.unwrap_or_default();
     Ok(OptionalCommandMessageArgs {
         present: value.is_some(),
@@ -161,17 +236,22 @@ struct ActionMessage {
     has_command: bool,
     command: Bytes<1_000_000>,
 }
-fn encode_action_command(value: &Action, command: &[u8]) -> Result<Vec<u8>> {
+fn encode_action_command(value: &ActionRef<'_>, command: &[u8]) -> Result<Vec<u8>> {
     Ok(ActionMessageArgs {
         caller: codec::principal(value.caller),
-        negative: value.timestamp.is_negative(),
-        timestamp: value.timestamp.magnitude().as_le_bytes(),
+        negative: value.timestamp.0,
+        timestamp: value.timestamp.1.as_le_bytes(),
         has_command: value.command.is_some(),
         command,
     }
     .encode()?)
 }
 impl Encode for Action {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        self.as_ref().tripwire_encode()
+    }
+}
+impl Encode for ActionRef<'_> {
     fn tripwire_encode(&self) -> Result<Vec<u8>> {
         let command = self
             .command
@@ -186,7 +266,7 @@ impl Encode for Action {
 /// Its only variable field starts immediately after the compiled header. Reuse
 /// those exact Command bytes without a second Command allocation/serialization;
 /// the independent Action encoder and permanent record bytes remain unchanged.
-pub(crate) fn encode_prepared_action(value: &Action, identity: &[u8]) -> Result<Vec<u8>> {
+pub(crate) fn encode_prepared_action(value: &ActionRef<'_>, identity: &[u8]) -> Result<Vec<u8>> {
     let command = identity
         .get(OptionalCommandMessage::HEADER_LEN..)
         .ok_or(Error::Codec("prepared command identity"))?;
@@ -407,6 +487,40 @@ impl Decode for DispatchOutput {
         })?
     }
 }
+/// Successful workflow replies consume their nested magnitude in the retained
+/// packet. Only an actual error constructs its public error value.
+pub(crate) fn dispatch_reply_numbers(
+    input: &[u8],
+) -> Result<(core::result::Result<u64, DispatchError>, Principal)> {
+    DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
+        let result = value.result()?;
+        let result =
+            DispatchResultMessage::with_source(&result, MAX_MESSAGE, |value| -> Result<_> {
+                if value.ok()? {
+                    let block = value.block()?;
+                    Ok(Ok(NatRef::from_le_bytes(
+                        block.as_slice().ok_or(Error::Codec("Tripwire field"))?,
+                    )?
+                    .try_to_u64()))
+                } else {
+                    Ok(Err(decode_error(
+                        value
+                            .error()?
+                            .as_slice()
+                            .ok_or(Error::Codec("Tripwire field"))?,
+                    )?))
+                }
+            })??;
+        let caller = codec::read_principal(value.caller())?;
+        // The optional metrics are two all-bit-valid u64s in this already
+        // admitted fixed header; only their presence flag can be malformed.
+        let _ = value.has_metrics()?;
+        Ok((
+            result.map(|block| block.expect("benchmark counters fit u64")),
+            caller,
+        ))
+    })?
+}
 #[cdk_rsx::tripwire::message]
 struct ObserveInputMessage {
     run: Bytes<1_000_000>,
@@ -494,6 +608,24 @@ struct ObserveOutputMessage {
     has_metrics: bool,
     instructions: u64,
     elapsed_nanos: u64,
+}
+pub(crate) struct ObserveOutputNumbers {
+    pub total: u64,
+    pub caller: Principal,
+    pub metrics: Option<Metrics>,
+}
+impl Encode for ObserveOutputNumbers {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        let total = NatBytes::new(self.total);
+        Ok(ObserveOutputMessageArgs {
+            total: total.as_ref().as_le_bytes(),
+            caller: codec::principal(self.caller),
+            has_metrics: self.metrics.is_some(),
+            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
+            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
+        }
+        .encode()?)
+    }
 }
 impl Encode for ObserveOutput {
     fn tripwire_encode(&self) -> Result<Vec<u8>> {
@@ -645,6 +777,50 @@ impl Decode for RelayMemo<'_> {
             })
         })?
     }
+}
+
+pub(crate) fn with_workflow_memo<R>(
+    workflow: &str,
+    run: u64,
+    job: u64,
+    action: Kind,
+    detail: Option<(u64, u64)>,
+    consume: impl FnOnce(&[u8]) -> R,
+) -> Result<R> {
+    // All three compiled memo headers plus their bounded workflow text fit.
+    const _: () = assert!(MemoMessage::HEADER_LEN + 256 <= 512);
+    const _: () = assert!(FanoutMemoMessage::HEADER_LEN + 256 <= 512);
+    const _: () = assert!(RelayMemoMessage::HEADER_LEN + 256 <= 512);
+    let mut scratch = [0; 512];
+    let bytes = match workflow {
+        "fanout" => {
+            let (observations, observed_total) = detail.expect("fanout details");
+            FanoutMemoMessageArgs {
+                workflow,
+                run,
+                job,
+                slot: 12,
+                observations,
+                observed_total,
+            }
+            .encode_into(&mut scratch)?
+        }
+        "relay" => RelayMemoMessageArgs {
+            workflow,
+            run,
+            job,
+            hop: detail.expect("relay details").0,
+        }
+        .encode_into(&mut scratch)?,
+        _ => MemoMessageArgs {
+            workflow,
+            run,
+            job,
+            kind: kind(action),
+        }
+        .encode_into(&mut scratch)?,
+    };
+    Ok(consume(bytes))
 }
 
 #[cdk_rsx::tripwire::message]
