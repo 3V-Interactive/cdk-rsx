@@ -39,6 +39,14 @@ pub trait Source {
         self.copy_range(offset, initialized)?;
         Ok(initialized)
     }
+
+    /// Borrow original bytes for this exact checked range without copying.
+    /// The returned span must have `length` bytes and remain stable while this
+    /// source is borrowed. Sources without native backing return `None`.
+    /// The default neither fetches bytes nor allocates storage.
+    fn borrow_range(&self, _offset: usize, _length: usize) -> Option<&[u8]> {
+        None
+    }
 }
 
 /// Native or already-owned message bytes, without another backing allocation.
@@ -74,6 +82,11 @@ impl Source for SliceSource<'_> {
         let end = offset.checked_add(destination.len()).ok_or(Error::Bounds)?;
         let bytes = self.bytes.get(offset..end).ok_or(Error::Bounds)?;
         Ok(destination.write_copy_of_slice(bytes))
+    }
+
+    fn borrow_range(&self, offset: usize, length: usize) -> Option<&[u8]> {
+        let end = offset.checked_add(length)?;
+        self.bytes.get(offset..end)
     }
 }
 

@@ -106,3 +106,16 @@ only a byte-field operation.
 `cdk-rsx-tripwire-message-v1\0` followed by `Name::DESCRIPTOR`'s exact UTF-8 JSON.
 The proc macro computes that identity at build time. The native-only descriptor
 and named-field table serve client tools; neither is a runtime schema registry.
+
+Borrowed payload bytes from the explicit slice path also stay inside the scope:
+
+```compile_fail
+use cdk_rsx_tripwire::message;
+#[message]
+struct Submit { body: Bytes<1024> }
+let bytes = SubmitArgs { body: b"payload" }.encode().unwrap();
+let escaped = Submit::with_slice(&bytes, 2048, |request| {
+    request.body().unwrap().as_slice().unwrap()
+}).unwrap();
+println!("{escaped:?}");
+```

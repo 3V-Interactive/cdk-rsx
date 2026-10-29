@@ -217,7 +217,13 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         let name_string = name.to_string().trim_start_matches("r#").to_owned();
         if matches!(
             name_string.as_str(),
-            "with_source" | "with_current" | "HEADER_LEN" | "SCHEMA" | "DESCRIPTOR" | "FIELDS"
+            "with_source"
+                | "with_slice"
+                | "with_current"
+                | "HEADER_LEN"
+                | "SCHEMA"
+                | "DESCRIPTOR"
+                | "FIELDS"
         ) {
             return Err(syn::Error::new(
                 name.span(),
@@ -358,6 +364,16 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             ) -> ::core::result::Result<R, #runtime::Error> {
                 let request = #runtime::Request::open(source, Self::SCHEMA, max_bytes)?;
                 Ok(consume(#name { __tripwire_request: request }))
+            }
+            /// Lend already-owned bytes through their scoped slice source.
+            #[inline]
+            pub fn with_slice<R>(
+                bytes: &[u8],
+                max_bytes: usize,
+                consume: impl for<'call> FnOnce(#name<'call>) -> R,
+            ) -> ::core::result::Result<R, #runtime::Error> {
+                let source = #runtime::SliceSource::new(bytes);
+                Self::with_source(&source, max_bytes, consume)
             }
             /// Borrow current IC arguments without copying the complete payload.
             pub fn with_current<R>(
