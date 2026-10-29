@@ -534,26 +534,30 @@ impl<'message> OutputParts<'message> {
 fn with_output<R>(
     has_metrics: bool,
     output: cdk_rsx::tripwire::BytesView<'_, 1_000_046>,
-    consume: impl for<'message> FnOnce(OutputParts<'message>) -> Result<R>,
+    consume: impl for<'message> FnOnce(OutputParts<'message>, Principal) -> Result<R>,
 ) -> Result<R> {
     if has_metrics {
         OutputWithMetricsMessage::with_source(&output, MAX_MESSAGE, |value| {
-            consume(OutputParts {
+            let parts = OutputParts {
                 caller_len: value.caller_len(),
                 tail: value.tail()?,
                 metrics: Some(Metrics {
                     instructions: value.instructions(),
                     elapsed_nanos: value.elapsed_nanos(),
                 }),
-            })
+            };
+            let caller = parts.caller()?;
+            consume(parts, caller)
         })?
     } else {
         OutputWithoutMetricsMessage::with_source(&output, MAX_MESSAGE, |value| {
-            consume(OutputParts {
+            let parts = OutputParts {
                 caller_len: value.caller_len(),
                 tail: value.tail()?,
                 metrics: None,
-            })
+            };
+            let caller = parts.caller()?;
+            consume(parts, caller)
         })?
     }
 }
@@ -566,7 +570,7 @@ impl Encode for DispatchOutput {
 impl Decode for DispatchOutput {
     fn tripwire_decode(input: &[u8]) -> Result<Self> {
         DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
-            with_output(value.has_metrics()?, value.output()?, |parts| {
+            with_output(value.has_metrics()?, value.output()?, |parts, caller| {
                 Ok(Self {
                     result: decode_result(
                         parts
@@ -574,7 +578,7 @@ impl Decode for DispatchOutput {
                             .as_slice()
                             .ok_or(Error::Codec("Tripwire field"))?,
                     )?,
-                    caller: parts.caller()?,
+                    caller,
                     metrics: parts.metrics,
                 })
             })
@@ -586,7 +590,7 @@ pub(crate) fn dispatch_reply_numbers(
     input: &[u8],
 ) -> Result<(core::result::Result<u64, DispatchError>, Principal)> {
     DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
-        with_output(value.has_metrics()?, value.output()?, |parts| {
+        with_output(value.has_metrics()?, value.output()?, |parts, caller| {
             let result = parts.value()?;
             let result =
                 DispatchResultMessage::with_source(&result, MAX_MESSAGE, |value| -> Result<_> {
@@ -605,7 +609,6 @@ pub(crate) fn dispatch_reply_numbers(
                         )?))
                     }
                 })??;
-            let caller = parts.caller()?;
             Ok((
                 result.map(|block| block.expect("benchmark counters fit u64")),
                 caller,
@@ -727,10 +730,10 @@ impl Encode for ObserveOutput {
 impl Decode for ObserveOutput {
     fn tripwire_decode(input: &[u8]) -> Result<Self> {
         ObserveOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
-            with_output(value.has_metrics()?, value.output()?, |parts| {
+            with_output(value.has_metrics()?, value.output()?, |parts, caller| {
                 Ok(Self {
                     total: read_nat(parts.value()?)?,
-                    caller: parts.caller()?,
+                    caller,
                     metrics: parts.metrics,
                 })
             })
@@ -740,7 +743,7 @@ impl Decode for ObserveOutput {
 /// Preserve arbitrary Nat validation and caller checks before the u64 assertion.
 pub(crate) fn observe_reply_numbers(input: &[u8]) -> Result<(u64, Principal)> {
     ObserveOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
-        with_output(value.has_metrics()?, value.output()?, |parts| {
+        with_output(value.has_metrics()?, value.output()?, |parts, caller| {
             let total = parts.value()?;
             let number = if total.len() <= 8 {
                 let mut magnitude = [0; 8];
@@ -753,7 +756,6 @@ pub(crate) fn observe_reply_numbers(input: &[u8]) -> Result<(u64, Principal)> {
                 validate_magnitude(total)?;
                 None
             };
-            let caller = parts.caller()?;
             Ok((number.expect("benchmark counters fit u64"), caller))
         })
     })?
