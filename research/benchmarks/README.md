@@ -1,13 +1,13 @@
 # Benchmark evidence
 
-[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/58fe22f45e3189ea374ddfc012c5b5a9fd701965/docs/benchmarks.md) and
-[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/58fe22f45e3189ea374ddfc012c5b5a9fd701965/docs/profiling.md) explain how to produce and interpret results.
+[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/b115bf754ece1d3f2aa0ee5671381163504e98f8/docs/benchmarks.md) and
+[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/b115bf754ece1d3f2aa0ee5671381163504e98f8/docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
-| RRT Heavy16, Tripwire experiment | [Explicit byte reuse and schema emission](heavy16/bench-2026-10-29-tripwire-reuse.md) | −4.71% versus first port; same work/latency, still +2.28% versus Wire, full port remains isolated |
+| RRT Heavy16, shared SDK and optional Tripwire | [Compact borrowing and row validation](heavy16/bench-2026-10-29-tripwire-round2.md) | Wire −0.31%, Tripwire −1.23% versus their earlier controls; same work/latency/memory; Wire default remains 1.35% cheaper |
 | Input preparation and persistent uploads | [Direct Tripwire initialization](bench-2026-10-29-tripwire-path.md) | 768 checksum-free input calls and 180 Nyxus/Hylix uploads; before/after zeroing, exact readback, same-artifact KEEP and rollback |
 | Twenty argument/return scenarios | [Tripwire, IC Wire and SDK Candid](bench-2026-10-29-tripwire-20.md) | 540 complete physical updates, full response checks, selective/full reads and replies; four separately built Wasm images and preserved failed host runs |
 | Large-request selective reads | [Tripwire first qualification](bench-2026-10-29-tripwire.md) | Same 1 MiB payload; 63 complete physical calls, exact source-copy proof, malformed inputs and scope tests; explicit tiny-read regression |

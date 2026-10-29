@@ -3,6 +3,8 @@ license-file = "../../../LICENSE-ICP3V.md"
 name = "cdk-rsx-rechain"
 version.workspace = true
 edition.workspace = true
+[features]
+tripwire-workload = ["cdk-rsx-common/tripwire-workload"]
 [dependencies]
 cdk-rsx-engine-nyxus = { workspace = true }
 cdk-rsx-store.workspace = true

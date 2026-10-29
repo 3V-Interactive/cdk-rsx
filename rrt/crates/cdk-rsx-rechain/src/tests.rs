@@ -1056,8 +1056,9 @@ fn write_hook_is_atomic_prepares_once_and_private_disclosure_has_exact_deadline(
             let stats = view.stats(0).unwrap().unwrap();
             assert_eq!(
                 stats.local_bytes,
-                (block::encode(&original.header).unwrap().len() + original.payload.len() + 32)
-                    as u64
+                (block::encode_header(&original.header).unwrap().len()
+                    + original.payload.len()
+                    + 32) as u64
             );
             Ok(())
         })

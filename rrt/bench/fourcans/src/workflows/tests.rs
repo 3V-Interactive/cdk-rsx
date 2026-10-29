@@ -380,8 +380,13 @@ fn scheduled_wire_round_trip_preserves_finite_child_fields() {
     assert!(flow::decode_message::<scheduled::memory::current::Request>(&trailing).is_err());
     let mut oversized = request;
     oversized.topic = cdk_rsx_collections::nyxus::Vec::from_transient(vec![0; 257]);
-    let bytes = flow::encode_message(&oversized).unwrap();
-    assert!(flow::decode_message::<scheduled::memory::current::Request>(&bytes).is_err());
+    #[cfg(feature = "tripwire-workload")]
+    assert!(flow::encode_message(&oversized).is_err());
+    #[cfg(not(feature = "tripwire-workload"))]
+    {
+        let bytes = flow::encode_message(&oversized).unwrap();
+        assert!(flow::decode_message::<scheduled::memory::current::Request>(&bytes).is_err());
+    }
 }
 
 #[test]

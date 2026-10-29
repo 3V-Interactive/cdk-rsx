@@ -69,6 +69,9 @@ impl cdk_rsx_reactor::ic::Host for Adapter {
     ) -> Result<Option<cdk_rsx_reactor::Exchange>> {
         let exchange = self.reactor.view(scope).prepare_exchange(priority, now)?;
         if let Some(exchange) = &exchange {
+            #[cfg(feature = "tripwire")]
+            let packet = cdk_rsx_reactor::tripwire::encode_batch(&exchange.batch);
+            #[cfg(not(feature = "tripwire"))]
             let packet = cdk_rsx::wire::encode_request(
                 cdk_rsx_reactor::wire::RECEIVE_METHOD_ID,
                 &exchange.batch,

@@ -281,7 +281,7 @@ impl<A: Access> View<'_, A> {
                     break 'requests;
                 }
                 scanned += original_cost;
-                let header: RecordHeader = block::decode(record.header.as_slice())
+                let header: RecordHeader = block::decode_header(record.header.as_slice())
                     .map_err(|_| Error::Corrupt("retained record header"))?;
                 if header.context.source != config.source
                     || header.context.genesis != config.genesis
@@ -519,7 +519,7 @@ impl View<'_, Scope<'_>> {
                         .ok_or(Error::Corrupt("missing chain"))?;
                     let mut h = blake3::Hasher::new_keyed(&state.blinding.seed);
                     h.update(b"rechain/private-opening/v3\0");
-                    let encoded = block::encode(&header)
+                    let encoded = block::encode_header(&header)
                         .map_err(|_| Error::Corrupt("bounded record header"))?;
                     h.update(&(encoded.len() as u64).to_le_bytes());
                     h.update(&encoded);
@@ -537,7 +537,7 @@ impl View<'_, Scope<'_>> {
                     LibraryError::RecordTransformFailed(error),
                 )));
             }
-            let size = (block::encode(&block.header)
+            let size = (block::encode_header(&block.header)
                 .map_err(|_| Error::Corrupt("record header"))?
                 .len()
                 + block.payload.len()

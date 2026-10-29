@@ -110,16 +110,24 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
         b: &M::Branch,
     ) -> flow::RemotePreparation<M::Reply, M::Error> {
         let r = &b.request;
+        #[cfg(feature = "tripwire-workload")]
+        let input = crate::protocol::ObserveNumbers {
+            run: r.run,
+            job: r.job,
+            slot: b.slot,
+        };
+        #[cfg(not(feature = "tripwire-workload"))]
+        let input = wire::ObserveInput {
+            run: r.run.into(),
+            job: r.job.into(),
+            slot: b.slot.into(),
+        };
         flow::RemotePreparation::Request(shared::saved_request(
             self.services.reactor(),
             b.target,
             r.caller,
             "work.observe",
-            &wire::ObserveInput {
-                run: r.run.into(),
-                job: r.job.into(),
-                slot: b.slot.into(),
-            },
+            &input,
             r.expires_at,
         ))
     }
@@ -129,13 +137,18 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
         bytes: &[u8],
         _: &flow::Context,
     ) -> flow::Reply<M::Reply, M::Error> {
-        let Ok(reply) = flow::decode_message::<wire::ObserveOutput>(bytes) else {
+        #[cfg(feature = "tripwire-workload")]
+        let Ok((total, caller)) = crate::protocol::observe_reply_numbers(bytes) else {
             return flow::Reply::Unknown;
         };
-        flow::Reply::Ok(M::Reply {
-            total: shared::number(&reply.total),
-            caller: reply.caller,
-        })
+        #[cfg(not(feature = "tripwire-workload"))]
+        let (total, caller) = {
+            let Ok(reply) = flow::decode_message::<wire::ObserveOutput>(bytes) else {
+                return flow::Reply::Unknown;
+            };
+            (shared::number(&reply.total), reply.caller)
+        };
+        flow::Reply::Ok(M::Reply { total, caller })
     }
     fn safe_until(&self, b: &M::Branch) -> Option<u64> {
         Some(b.request.expires_at)

@@ -24,8 +24,8 @@ const recordedLoader=packet.manifest.harness.find(row=>row.path.endsWith('/nativ
 assert.ok(recordedLoader);
 const recordedBlockClient=packet.manifest.harness.find(row=>row.path.endsWith('/support/rechain-client.mjs'));
 assert.ok(recordedBlockClient);
-const blockHashContract=recordedBlockClient.source.match(/block_hash:\s*'([^']+)'/)?.[1];
-assert.ok(blockHashContract,'The archived verifier must declare its block hash contract');
+const declaredHashContracts=[...recordedBlockClient.source.matchAll(/block_hash:\s*'([^']+)'/g)].map(match=>match[1]);
+assert.ok(declaredHashContracts.length,'The archived verifier must declare its block hash contract');
 for(const row of packet.manifest.harness){
   assert.equal(sha(Buffer.from(row.source)),row.sha256);assert.equal(Buffer.byteLength(row.source),row.bytes);
   assert.equal(launch.source_before[row.path],row.sha256,'every runtime harness input was guarded');
@@ -33,6 +33,8 @@ for(const row of packet.manifest.harness){
 const {summarizeTrace,normalizeExecution,traceInteger}=await import(`data:text/javascript;base64,${Buffer.from(recordedLoader.source).toString('base64')}`);
 const manifestBytes=await readFile(join(buildDir,'manifest.json')),manifest=JSON.parse(manifestBytes);
 const {heap,family:graphFamily,sourceRoot:graphSourceRoot,wasmSha256,rawWasmSha256}=heavyArtifact(manifest);
+const blockHashContract=manifest.features?.includes('tripwire-workload')?'blake3-tripwire-header-body-v3':'blake3-header-body-v3';
+assert.ok(declaredHashContracts.includes(blockHashContract),'The archived verifier must declare the selected block hash contract');
 assert.equal(sha(manifestBytes),launch.manifest_sha256);assert.equal(wasmSha256,launch.wasm_sha256);
 assert.equal(packet.manifest.wasmSha256,launch.wasm_sha256);assert.equal(manifest.server.sha256,launch.server_sha256);
 if(launch.auditor){

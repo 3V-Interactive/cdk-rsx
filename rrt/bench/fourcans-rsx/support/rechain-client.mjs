@@ -18,7 +18,8 @@ export function queryOk(result) {
 
 // The generated artifact describes the canonical header schema. This helper
 // adapts host byte-array values only; the SDK owns every byte of serialization.
-const actorHeaders = new WeakMap(), blockHeaders = new WeakMap();
+const actorHeaders = new WeakMap(), blockHeaders = new WeakMap(), actorFormats = new WeakMap();
+const formatTripwire={version:3n,payload_encoding:'tripwire',payload_profile:'fixed-header-v1',block_hash:'blake3-tripwire-header-body-v3'};
 const bodyDomain = new TextEncoder().encode('rechain/body-commitment/v3\0');
 const headerDomain = new TextEncoder().encode('rechain/header-chain/v3\0');
 function shape(schema, types) {
@@ -36,7 +37,9 @@ function field(schema, name, types) {
   assert.ok(found, `Generated Wire record omits ${name}`);
   return found.value;
 }
-export function bindRechainInterface(actor, iface) {
+export function bindRechainInterface(actor, iface, tripwireHeader=null) {
+  if(tripwireHeader){actorHeaders.set(actor,tripwireHeader);actorFormats.set(actor,formatTripwire);return tripwireHeader;}
+  actorFormats.set(actor,formatV3);
   assert.equal(iface.format, 'cdk-rsx-wire-v1');
   const method = iface.methods.find(item => item.name === 'get_blocks');
   assert.ok(method, 'Generated get_blocks contract required');
@@ -143,7 +146,7 @@ export async function getBlocks(actor, args = [{start: 0n, length: 100n}], chain
 export async function getChainInfo(actor, args = {from: null}, chain = null) {
   const result = queryOk(await actor.get_chain_info(args, chain));
   assert.equal(result.chain.id, chain?.some ?? 0);
-  assert.deepEqual(result.format, formatV3);
+  assert.deepEqual(result.format, actorFormats.get(actor) ?? formatV3);
   return result;
 }
 

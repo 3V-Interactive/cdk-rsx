@@ -82,3 +82,12 @@ they do not include aborted DTS attempts or replica scheduler-only work.
 Simulated throughput is not a mainnet prediction. Grown linear-memory capacity
 is not live payload or resident RAM. Historical controlled source, receipts and
 comparisons retain their own original formats and stated scope.
+
+## Protocol comparison
+
+Wire is the default for this workload. To build the Tripwire workload variant,
+pass `--features tripwire-workload` to `rrt/tools/build.py` and use its generated
+manifest/layouts with the same host runner. The artifact guard requires matching
+features; it never tries another decoder. Use a fresh canister population for
+each format. [The recorded comparison](../../../research/benchmarks/heavy16/bench-2026-10-29-tripwire-round2.md)
+keeps source/artifact identities, full-workload costs and rejected experiments.

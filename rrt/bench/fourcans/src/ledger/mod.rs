@@ -18,6 +18,16 @@ pub struct Business;
 impl cdk_rsx_rechain::Chain for Business {
     const ID: u8 = 0;
     type Action = Envelope;
+    #[cfg(feature = "tripwire-workload")]
+    fn record(
+        action: &Envelope,
+        _: &cdk_rsx_rechain::RecordContext,
+        _: &[u8],
+    ) -> core::result::Result<cdk_rsx_rechain::RecordedPayload, String> {
+        crate::protocol::encode_prepared_action(&action.action, &action.identity)
+            .map(cdk_rsx_rechain::RecordedPayload::new)
+            .map_err(|error| error.to_string())
+    }
 }
 struct Maintenance;
 impl cdk_rsx_rechain::Chain for Maintenance {
@@ -213,6 +223,10 @@ impl CommandsView<'_, Scope<'_>> {
             timestamp: now.into(),
             command: Some(command),
         };
+        #[cfg(feature = "tripwire-workload")]
+        let identity = crate::protocol::encode_command_option(&action.command)
+            .map_err(|_| cdk_rsx_common::Error::InvalidInput("encode replay identity"))?;
+        #[cfg(not(feature = "tripwire-workload"))]
         let identity = cdk_rsx_takt::encode_message(&action.command)
             .map_err(|_| cdk_rsx_common::Error::InvalidInput("encode replay identity"))?;
         let envelope = Envelope {

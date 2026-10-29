@@ -9,15 +9,29 @@ use cdk_rsx_reactor::{
     ReactorView,
     memory::v1::{ReactorMemory, RuntimeMemory},
 };
-use cdk_rsx_store::{Actor, ChildSlot, Store, MemoryKey, ModuleMemory, Scope};
+use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, Scope, Store};
 use cdk_rsx_takt::{Key, Problem, coordination::*};
 use std::rc::Rc;
-fn encode<T: serde::Serialize>(v: T) -> Result<Vec<u8>> {
-    cdk_rsx::wire::encode(&v, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
-        .map_err(|_| Error::Codec("test encoding"))
+fn encode<T: MessageEncode>(v: T) -> Result<Vec<u8>> {
+    #[cfg(feature = "tripwire-workload")]
+    {
+        cdk_rsx_common::tripwire::encode(&v)
+    }
+    #[cfg(not(feature = "tripwire-workload"))]
+    {
+        cdk_rsx::wire::encode(&v, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
+            .map_err(|_| Error::Codec("test encoding"))
+    }
 }
-fn decode<T: serde::Serialize + for<'de> serde::Deserialize<'de>>(b: &[u8]) -> Option<T> {
-    cdk_rsx::wire::decode(b, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
+fn decode<T: MessageDecode>(b: &[u8]) -> Option<T> {
+    #[cfg(feature = "tripwire-workload")]
+    {
+        cdk_rsx_common::tripwire::decode(b).ok()
+    }
+    #[cfg(not(feature = "tripwire-workload"))]
+    {
+        cdk_rsx::wire::decode(b, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
+    }
 }
 struct Root;
 cdk_rsx_store::module_children! { struct Children {
@@ -25,7 +39,8 @@ cdk_rsx_store::module_children! { struct Children {
     reactor: ChildSlot<ReactorMemory>,
 } }
 const ROOT: MemoryKey<Root> = unsafe { MemoryKey::new() };
-const PHYSICAL: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
+const PHYSICAL: cdk_rsx_memory_abi::Physical =
+    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
 unsafe impl ModuleMemory for Root {
     type Data = ();
     type Children = Children;
@@ -89,8 +104,13 @@ impl Harness {
         let scheduler = Scheduler::new(Default::default())?;
         let reactor = actor.read(|scope, _| {
             Ok((|| -> Result<_> {
-                let rt =
-                    cdk_rsx_reactor::Runtime::bind(scope, runtime_memory, id, 1, scheduler.clone())?;
+                let rt = cdk_rsx_reactor::Runtime::bind(
+                    scope,
+                    runtime_memory,
+                    id,
+                    1,
+                    scheduler.clone(),
+                )?;
                 Reactor::bind(scope, reactor_memory, Default::default(), rt)
             })())
         })??;

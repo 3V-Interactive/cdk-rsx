@@ -91,7 +91,7 @@ fn command(
         },
     }
 }
-fn saved_request<T: serde::Serialize>(
+fn saved_request<T: flow::coordination::MessageEncode>(
     context: flow::ReactorContext,
     canister: Principal,
     caller: Principal,
@@ -159,3 +159,19 @@ fn bounded_topic(topic: Vec<u8>) -> cdk_rsx_collections::nyxus::Vec<u8> {
 
 #[cfg(test)]
 mod tests;
+
+fn child_topic(canister: Principal, key: flow::coordination::EventAddress) -> Vec<u8> {
+    #[cfg(feature = "tripwire-workload")]
+    {
+        crate::protocol::child_topic(canister, key).expect("typed child topic")
+    }
+    #[cfg(not(feature = "tripwire-workload"))]
+    {
+        #[derive(serde::Serialize)]
+        struct Topic {
+            canister: Principal,
+            key: flow::coordination::EventAddress,
+        }
+        flow::encode_message(&Topic { canister, key }).expect("typed child topic")
+    }
+}

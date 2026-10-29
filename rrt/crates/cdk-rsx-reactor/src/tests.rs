@@ -3,7 +3,7 @@ use super::*;
 use crate::wire::*;
 use cdk_rsx::Principal;
 use cdk_rsx_common::Result;
-use cdk_rsx_store::{ChildSlot, Store, MemoryKey, ModuleMemory, ReadScope, Scope};
+use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, ReadScope, Scope, Store};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -22,7 +22,8 @@ cdk_rsx_store::module_children! {
     }
 }
 const ROOT_KEY: MemoryKey<TestRoot> = unsafe { MemoryKey::new() };
-const ROOT_ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<TestRoot>>();
+const ROOT_ABI: cdk_rsx_memory_abi::Physical =
+    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<TestRoot>>();
 // SAFETY: this fresh native test root owns both typed modules through the
 // accounted child fields, with no mutable ownership projection or saved code.
 unsafe impl ModuleMemory for TestRoot {
@@ -1182,6 +1183,30 @@ fn oversized_owed_reply_commits_once_and_keeps_exact_bytes_after_rejection_and_l
     Ok(())
 }
 
+fn receive_fixture_bytes(batch: &Batch) -> Vec<u8> {
+    #[cfg(feature = "tripwire")]
+    {
+        crate::tripwire::encode_batch(&crate::SharedBatch::from(batch.clone()))
+    }
+    #[cfg(not(feature = "tripwire"))]
+    {
+        cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, batch, PAYLOAD_LIMITS).unwrap()
+    }
+}
+fn with_receive_fixture<R>(bytes: &[u8], consume: impl for<'a> FnOnce(BatchRef<'a>) -> R) -> R {
+    #[cfg(feature = "tripwire")]
+    {
+        crate::tripwire::BatchPacket::with_slice(bytes, crate::wire::MAX_WIRE_BYTES, |packet| {
+            consume(BatchRef::from_packet(packet).unwrap())
+        })
+        .unwrap()
+    }
+    #[cfg(not(feature = "tripwire"))]
+    {
+        consume(cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, bytes, PAYLOAD_LIMITS).unwrap())
+    }
+}
+
 #[test]
 fn borrowed_admission_copies_only_accepted_prefix_and_survives_raw_drop_block_retry() -> Result<()>
 {
@@ -1189,15 +1214,15 @@ fn borrowed_admission_copies_only_accepted_prefix_and_survives_raw_drop_block_re
     let a = principal(1);
     b.peer(a)?;
     let input = packet(Priority::Interactive, vec![frame(a, 1, 9), frame(a, 2, 7)]);
-    let mut raw = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &input, PAYLOAD_LIMITS).unwrap();
+    let mut raw = receive_fixture_bytes(&input);
     let exact_retry = raw.clone();
-    let decoded: BatchRef<'_> =
-        cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS).unwrap();
     let calls = Cell::new(0);
-    let ack = update!(b, |r| r.receive(a, decoded, 0, || {
-        let old = calls.replace(calls.get() + 1);
-        if old == 0 { 0 } else { 1_000_000_000 }
-    }))?;
+    let ack = with_receive_fixture(&raw, |decoded| {
+        update!(b, |r| r.receive(a, decoded, 0, || {
+            let old = calls.replace(calls.get() + 1);
+            if old == 0 { 0 } else { 1_000_000_000 }
+        }))
+    })?;
     assert_eq!(
         ack,
         Acknowledgement::Accepted(vec![Prefix {
@@ -1222,10 +1247,13 @@ fn borrowed_admission_copies_only_accepted_prefix_and_survives_raw_drop_block_re
     assert!(update!(b, |r| r.resume(key, 1))?);
     let mut trace = vec![];
     drain(&mut b, 1, &mut trace)?;
-    let decoded =
-        cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &exact_retry, PAYLOAD_LIMITS).unwrap();
     assert_eq!(
-        update!(b, |r| r.receive(a, decoded, 2, || 0))?,
+        with_receive_fixture(&exact_retry, |decoded| update!(b, |r| r.receive(
+            a,
+            decoded,
+            2,
+            || 0
+        )))?,
         Acknowledgement::Accepted(vec![Prefix {
             priority: Priority::Interactive,
             accepted: 2
@@ -1260,9 +1288,10 @@ fn borrowed_event_body_outlives_raw_buffer_and_completion_is_consumed_once() -> 
             },
         }],
     );
-    let mut raw = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &input, PAYLOAD_LIMITS).unwrap();
-    let decoded = cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS).unwrap();
-    update!(b, |r| r.receive(a, decoded, 0, || 0))?;
+    let mut raw = receive_fixture_bytes(&input);
+    with_receive_fixture(&raw, |decoded| {
+        update!(b, |r| r.receive(a, decoded, 0, || 0))
+    })?;
     raw.fill(0);
     drop(raw);
     assert!(update!(b, |r| r.process_one(
@@ -1302,7 +1331,12 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
     else {
         panic!("saved request missing")
     };
-    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(saved, &body));
+    #[cfg(not(feature = "tripwire"))]
+    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(
+        saved, &body
+    ));
+    #[cfg(feature = "tripwire")]
+    assert!(saved.shares_slice(&body));
     // Grow the same outgoing queue while an owned exchange is already live.
     for value in 0..128 {
         update!(a, |r| r.notify_encoded(
@@ -1333,7 +1367,12 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
     else {
         panic!("saved request changed after acknowledgement")
     };
-    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(saved, &body));
+    #[cfg(not(feature = "tripwire"))]
+    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(
+        saved, &body
+    ));
+    #[cfg(feature = "tripwire")]
+    assert!(saved.shares_slice(&body));
     drop(first);
     let mut second = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
     assert_eq!(second.batch.segments[0].frames[0].sequence, 2);

@@ -9,7 +9,7 @@ export function heavyArtifact(manifest) {
   let heap, family, manifestPath, wasmSha256, rawWasmSha256;
   if (manifest.format === 'rrt-typed-root-artifacts-v1') {
     assert.equal(manifest.implementation, 'cdk-rsx');
-    assert.deepEqual(manifest.features, []);
+    assert.ok([[], ['tripwire'], ['tripwire', 'tripwire-workload']].some(features => JSON.stringify(features) === JSON.stringify(manifest.features)), 'Select one exact benchmark codec image');
     const families = {'rrt-fourcans-canister': 'rrt', 'rrts-fourcans-canister': 'rrts'};
     family = families[manifest.package];
     assert.ok(family, 'Unknown persistent workload family');

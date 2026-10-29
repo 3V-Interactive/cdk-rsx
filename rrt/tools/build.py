@@ -95,6 +95,7 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
                       "RUSTUP_HOME": str((SDK / ".rustup").resolve()),
                       "CARGO_BUILD_TARGET": receipt["host"], "RUSTFLAGS": "", "CARGO_ENCODED_RUSTFLAGS": "",
                       "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true", "CARGO_BUILD_FINGERPRINT": "content",
+                      "CDK_RSX_COMPAT_TOOLING": receipt["compatibility"]["tooling"]["sha256"],
                       "CARGO_PROFILE_RELEASE_PANIC": "unwind", "CARGO_PROFILE_RELEASE_LTO": "thin",
                       "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "1", "CARGO_PROFILE_RELEASE_OPT_LEVEL": "3",
                       "CARGO_PROFILE_RELEASE_DEBUG": "0", "CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS": "false",
@@ -102,8 +103,11 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
         verifier_name = "rrt-fourcans-wire-verify"
         with builder.locked([builder.library_lock(target, receipt["library"]),
                 builder.lock_path(target, "release", "binary", receipt["host"], verifier_name)]) as gates:
-            messages = builder.cargo_build(rustc.with_name("cargo"), ["--manifest-path", ROOT / "rrt/Cargo.toml",
-                "--package", verifier_name, "--release", "--target", receipt["host"], "--locked", "--offline"],
+            verifier_flags = ["--manifest-path", ROOT / "rrt/Cargo.toml", "--package", verifier_name,
+                              "--release", "--target", receipt["host"], "--locked", "--offline"]
+            if "tripwire-workload" in manifest["features"]:
+                verifier_flags.extend(["--features", "tripwire-workload"])
+            messages = builder.cargo_build(rustc.with_name("cargo"), verifier_flags,
                 cwd=ROOT / "rrt", env=native_env, pass_fds=gates)
             executables = [row["executable"] for row in messages if row.get("reason") == "compiler-artifact"
                            and row["target"]["name"] == verifier_name and row.get("executable")]
@@ -111,6 +115,13 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
             shutil.copy2(executables[0], output / verifier_name)
         block_verifier = builder.record(output / verifier_name)
         outputs.append(block_verifier)
+        if "tripwire-workload" in manifest["features"]:
+            for argument, name in [("--header-layout", "tripwire-header.json"),
+                                   ("--ingress-layout", "tripwire-ingress.json")]:
+                raw = subprocess.check_output([block_verifier["path"], argument], env=native_env)
+                json.loads(raw)
+                (output / name).write_bytes(raw)
+                outputs.append(builder.record(output / name))
 
     # Include launch tools and preserve all canonical source/byte guards through
     # the final verifier build and manifest publication.

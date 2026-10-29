@@ -35,7 +35,7 @@ export async function group(pic, {canisters = 4, batchItems = 64, budget = defau
     // rounds. This is a harness dependency on the pinned Ash/Pic JS client.
     cell.submit = async (kind, input) => {
       const call = await pic.client.submitCall({canisterId: cell.canisterId, sender: owner, method: 'start',
-        payload: encodeWireArgs(definitions, 'start', [kind, input])});
+        payload: cell.ingress ? cell.ingress.encode(kind,input) : encodeWireArgs(definitions, 'start', [kind, input])});
       let admission;
       return async () => {
         if (admission) return admission;
@@ -44,7 +44,7 @@ export async function group(pic, {canisters = 4, batchItems = 64, budget = defau
         // matches awaitCall and is safe for this harness-owned ingress handle.
         const result = await pic.client.ingressStatus({messageId: encodeAwaitCanisterCallRequest(call)});
         if (!result) return null;
-        admission = decodeWireResponse(definitions, 'start', result.body);
+        admission = cell.ingress ? cell.ingress.decode(result.body) : decodeWireResponse(definitions, 'start', result.body);
         return admission;
       };
     };

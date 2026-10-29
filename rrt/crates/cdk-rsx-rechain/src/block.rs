@@ -2,8 +2,25 @@
 use crate::settings::{CommitmentMode, MAX_READ_POLICY_BYTES, RecordContract};
 use blake3::Hasher;
 pub type Hash = [u8; 32];
+#[cfg(not(feature = "tripwire-workload"))]
 pub const HASH_FORMAT: &str = "blake3-header-body-v3";
+#[cfg(feature = "tripwire-workload")]
+pub const HASH_FORMAT: &str = "blake3-tripwire-header-body-v3";
 pub const RECORD_FORMAT: u16 = 3;
+#[cfg(feature = "tripwire-workload")]
+mod tripwire;
+#[cfg(all(feature = "tripwire-workload", not(target_family = "wasm")))]
+pub use tripwire::header_layout;
+#[cfg(feature = "tripwire-workload")]
+pub use tripwire::{decode_header, encode_header};
+#[cfg(not(feature = "tripwire-workload"))]
+pub fn encode_header(value: &RecordHeader) -> Result<Vec<u8>, String> {
+    encode(value)
+}
+#[cfg(not(feature = "tripwire-workload"))]
+pub fn decode_header(bytes: &[u8]) -> Result<RecordHeader, String> {
+    decode(bytes)
+}
 #[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
 pub struct RecordContext {
     pub source: cdk_rsx::Principal,
@@ -120,6 +137,11 @@ pub fn payload_commitment(payload: &[u8], opening: &Hash) -> Hash {
 pub fn header_hash(header: &RecordHeader, commitment: &Hash) -> Hash {
     let mut hash = Hasher::new();
     hash.update(b"rechain/header-chain/v3\0");
+    #[cfg(feature = "tripwire-workload")]
+    tripwire::with_header(header, |bytes| {
+        hash.update(bytes);
+    });
+    #[cfg(not(feature = "tripwire-workload"))]
     cdk_rsx_wire::with_encoded(
         header,
         cdk_rsx_reactor::wire::PAYLOAD_LIMITS,
@@ -259,7 +281,7 @@ mod tests {
         body.extend_from_slice(&original.payload);
         let expected_commitment = *blake3::hash(&body).as_bytes();
         let mut public = Vec::from(b"rechain/header-chain/v3\0".as_slice());
-        public.extend_from_slice(&encode(&original.header).unwrap());
+        public.extend_from_slice(&encode_header(&original.header).unwrap());
         public.extend_from_slice(&expected_commitment);
         let expected_hash = *blake3::hash(&public).as_bytes();
         let restricted = original.read_view(ReadDecision::Restricted);

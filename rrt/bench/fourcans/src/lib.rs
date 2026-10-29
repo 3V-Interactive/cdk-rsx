@@ -1,12 +1,16 @@
 //! One shard hosts all seven original generated graphs on one shared runtime.
-#![feature(arbitrary_self_types_pointers)]
+#![feature(arbitrary_self_types_pointers, allocator_ext)]
 
 mod admissions;
 pub mod api;
 mod config;
 pub mod flows;
+#[cfg(feature = "tripwire-workload")]
+pub mod ingress;
 pub mod ledger;
 mod metrics;
+#[cfg(feature = "tripwire-workload")]
+pub mod protocol;
 pub mod root;
 pub mod wire;
 pub mod workflows;
@@ -24,10 +28,18 @@ mod page_scopes {
     cdk_rsx::page_profile::declare_scope!(pub const START_REPLY = 35, "app.start.reply");
 }
 
+#[cfg(feature = "tripwire-workload")]
+use crate::protocol::Endpoint;
 use cdk_rsx::{Principal, wire::Nat};
 use cdk_rsx_common::Result;
-use cdk_rsx_reactor::{Context, Decision, typed::Endpoint};
+#[cfg(not(feature = "tripwire-workload"))]
+use cdk_rsx_reactor::typed::Endpoint;
+use cdk_rsx_reactor::{Context, Decision};
 use cdk_rsx_takt as flow;
+#[cfg(feature = "tripwire-workload")]
+type ObserveAdmission = protocol::ObserveAdmission;
+#[cfg(not(feature = "tripwire-workload"))]
+type ObserveAdmission = wire::ObserveInput;
 
 fn route(
     app: &root::RootView<'_, cdk_rsx_store::Scope<'_>>,
@@ -65,7 +77,7 @@ fn route(
         );
     }
     if route == "work.observe" {
-        return Endpoint::<wire::ObserveInput, wire::ObserveOutput>::new("work.observe").dispatch(
+        return Endpoint::<ObserveAdmission, wire::ObserveOutput>::new("work.observe").dispatch(
             context,
             bytes,
             |context, _| {
@@ -122,8 +134,20 @@ fn test_reject_next(count: Nat) -> bool {
         Ok(true)
     })
 }
+#[cfg(not(feature = "tripwire-workload"))]
 #[cdk_rsx::update]
 fn start(kind: api::Workflow, args: api::Start) -> api::Admission {
+    start_workflow(kind, args)
+}
+#[cfg(feature = "tripwire-workload")]
+#[cdk_rsx::update(tripwire, max_arg_bytes=2*1024*1024)]
+fn start(packet: ingress::StartPacket<'_>) -> Vec<u8> {
+    let (kind, args) = ingress::request(packet)
+        .unwrap_or_else(|error| cdk_rsx::trap(format!("Tripwire admission: {error}")));
+    ingress::response(start_workflow(kind, args))
+}
+#[inline]
+fn start_workflow(kind: api::Workflow, args: api::Start) -> api::Admission {
     cdk_rsx::page_profile::scope_block!(page_scopes::START_BODY, {
         let caller = cdk_rsx::api::msg_caller();
         let now = cdk_rsx::api::time();
@@ -322,13 +346,25 @@ impl cdk_rsx_takt::coordination::Host for CoordinationHost {
         Ok(())
     }
 }
+#[cfg(not(feature = "tripwire"))]
 #[cdk_rsx::update(raw, max_arg_bytes=cdk_rsx_reactor::wire::MAX_WIRE_BYTES)]
 fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {
     cdk_rsx_reactor::ic::receive_wire(cdk_rsx::api::msg_caller(), &bytes)
 }
+#[cfg(not(feature = "tripwire"))]
 #[cdk_rsx::update(raw, max_arg_bytes=cdk_rsx_reactor::wire::MAX_TURN_WIRE_BYTES, guard=reactor_self)]
 fn reactor_turn(bytes: Vec<u8>) -> Vec<u8> {
     cdk_rsx_reactor::ic::turn_wire(&bytes)
+}
+#[cfg(feature = "tripwire")]
+#[cdk_rsx::update(tripwire, max_arg_bytes=cdk_rsx_reactor::wire::MAX_WIRE_BYTES)]
+fn reactor_receive(packet: cdk_rsx_reactor::tripwire::BatchPacket<'_>) -> Vec<u8> {
+    cdk_rsx_reactor::ic::receive_tripwire(cdk_rsx::api::msg_caller(), packet)
+}
+#[cfg(feature = "tripwire")]
+#[cdk_rsx::update(tripwire, max_arg_bytes=cdk_rsx_reactor::wire::MAX_TURN_WIRE_BYTES, guard=reactor_self)]
+fn reactor_turn(packet: cdk_rsx_reactor::tripwire::TurnPacket<'_>) -> Vec<u8> {
+    cdk_rsx_reactor::ic::turn_tripwire(packet)
 }
 fn reactor_self() -> std::result::Result<(), String> {
     if cdk_rsx::api::msg_caller() == cdk_rsx::api::canister_self() {

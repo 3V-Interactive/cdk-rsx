@@ -1,0 +1,753 @@
+//! Finite Heavy16 Tripwire contracts. Every nested byte value below has its own
+//! explicit Tripwire schema; none contains a Serde/Wire serialization.
+use crate::wire::*;
+use cdk_rsx::{
+    Principal,
+    tripwire::{Bytes, Text},
+    wire::{Int, Nat},
+};
+use cdk_rsx_common::tripwire::{self as codec, MAX_MESSAGE};
+pub use cdk_rsx_common::tripwire::{Decode, Encode, decode, encode};
+use cdk_rsx_common::{Error, Result};
+use cdk_rsx_reactor::{Context, Decision};
+use std::{borrow::Cow, marker::PhantomData};
+
+pub struct Endpoint<I, O> {
+    pub route: &'static str,
+    marker: PhantomData<fn(I) -> O>,
+}
+impl<I, O> Endpoint<I, O> {
+    pub const fn new(route: &'static str) -> Self {
+        Self {
+            route,
+            marker: PhantomData,
+        }
+    }
+}
+impl<I: Encode, O> Endpoint<I, O> {
+    pub fn encode(&self, value: &I) -> Result<Vec<u8>> {
+        encode(value)
+    }
+}
+impl<I, O: Decode> Endpoint<I, O> {
+    pub fn decode(&self, bytes: &[u8]) -> Result<O> {
+        decode(bytes)
+    }
+}
+impl<I: Decode, O: Encode> Endpoint<I, O> {
+    pub fn dispatch(
+        &self,
+        context: Context,
+        bytes: &[u8],
+        handler: impl FnOnce(Context, I) -> Result<Decision<O>>,
+    ) -> Result<Decision<Vec<u8>>> {
+        let Ok(input) = decode(bytes) else {
+            return Ok(Decision::Blocked);
+        };
+        Ok(match handler(context, input)? {
+            Decision::Reply(value) => Decision::Reply(encode(&value)?),
+            Decision::Later => Decision::Later,
+            Decision::Blocked => Decision::Blocked,
+        })
+    }
+}
+
+fn kind(value: Kind) -> u8 {
+    match value {
+        Kind::Open => 0,
+        Kind::Reserve => 1,
+        Kind::Deliver => 2,
+        Kind::Close => 3,
+        Kind::Audit => 4,
+    }
+}
+fn read_kind(value: u8) -> Result<Kind> {
+    match value {
+        0 => Ok(Kind::Open),
+        1 => Ok(Kind::Reserve),
+        2 => Ok(Kind::Deliver),
+        3 => Ok(Kind::Close),
+        4 => Ok(Kind::Audit),
+        _ => Err(Error::Codec("command kind")),
+    }
+}
+fn read_nat<const N: usize>(view: cdk_rsx::tripwire::BytesView<'_, N>) -> Result<Nat> {
+    codec::nat(codec::bytes(view)?)
+}
+fn signed(negative: bool, magnitude: Nat) -> Result<Int> {
+    Int::new(negative, magnitude).map_err(|_| Error::Codec("signed magnitude"))
+}
+
+#[cdk_rsx::tripwire::message]
+struct CommandMessage {
+    kind: u8,
+    run: Bytes<1_000_000>,
+    job: Bytes<1_000_000>,
+    units: Bytes<1_000_000>,
+    topic: Bytes<256>,
+    has_memo: bool,
+    memo: Bytes<1_000_000>,
+    has_created: bool,
+    created: u64,
+    has_expiry: bool,
+    expiry: u64,
+}
+impl Encode for Command {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        Ok(CommandMessageArgs {
+            kind: kind(self.kind),
+            run: self.run.as_le_bytes(),
+            job: self.job.as_le_bytes(),
+            units: self.units.as_le_bytes(),
+            topic: &self.topic,
+            has_memo: self.metadata.memo.is_some(),
+            memo: self.metadata.memo.as_deref().unwrap_or(&[]),
+            has_created: self.metadata.created_at_time.is_some(),
+            created: self.metadata.created_at_time.unwrap_or(0),
+            has_expiry: self.metadata.expire_at.is_some(),
+            expiry: self.metadata.expire_at.unwrap_or(0),
+        }
+        .encode()?)
+    }
+}
+impl Decode for Command {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        CommandMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                kind: read_kind(v.kind())?,
+                run: read_nat(v.run()?)?,
+                job: read_nat(v.job()?)?,
+                units: read_nat(v.units()?)?,
+                topic: codec::bytes(v.topic()?)?,
+                metadata: Metadata {
+                    memo: if v.has_memo()? {
+                        Some(codec::bytes(v.memo()?)?)
+                    } else {
+                        None
+                    },
+                    created_at_time: if v.has_created()? {
+                        Some(v.created())
+                    } else {
+                        None
+                    },
+                    expire_at: if v.has_expiry()? {
+                        Some(v.expiry())
+                    } else {
+                        None
+                    },
+                },
+            })
+        })?
+    }
+}
+#[cdk_rsx::tripwire::message]
+struct OptionalCommandMessage {
+    present: bool,
+    command: Bytes<1_000_000>,
+}
+pub fn encode_command_option(value: &Option<Command>) -> Result<Vec<u8>> {
+    let command = value.as_ref().map(encode).transpose()?.unwrap_or_default();
+    Ok(OptionalCommandMessageArgs {
+        present: value.is_some(),
+        command: &command,
+    }
+    .encode()?)
+}
+#[cdk_rsx::tripwire::message]
+struct ActionMessage {
+    caller: [u8; 30],
+    negative: bool,
+    timestamp: Bytes<1_000_000>,
+    has_command: bool,
+    command: Bytes<1_000_000>,
+}
+fn encode_action_command(value: &Action, command: &[u8]) -> Result<Vec<u8>> {
+    Ok(ActionMessageArgs {
+        caller: codec::principal(value.caller),
+        negative: value.timestamp.is_negative(),
+        timestamp: value.timestamp.magnitude().as_le_bytes(),
+        has_command: value.command.is_some(),
+        command,
+    }
+    .encode()?)
+}
+impl Encode for Action {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        let command = self
+            .command
+            .as_ref()
+            .map(encode)
+            .transpose()?
+            .unwrap_or_default();
+        encode_action_command(self, &command)
+    }
+}
+/// Envelope owns an immutable identity constructed by encode_command_option.
+/// Its only variable field starts immediately after the compiled header. Reuse
+/// those exact Command bytes without a second Command allocation/serialization;
+/// the independent Action encoder and permanent record bytes remain unchanged.
+pub(crate) fn encode_prepared_action(value: &Action, identity: &[u8]) -> Result<Vec<u8>> {
+    let command = identity
+        .get(OptionalCommandMessage::HEADER_LEN..)
+        .ok_or(Error::Codec("prepared command identity"))?;
+    let bytes = encode_action_command(
+        value,
+        if value.command.is_some() {
+            command
+        } else {
+            &[]
+        },
+    )?;
+    if bytes.len() > MAX_MESSAGE {
+        return Err(Error::Bounds);
+    }
+    Ok(bytes)
+}
+impl Decode for Action {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        ActionMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                caller: codec::read_principal(v.caller())?,
+                timestamp: signed(v.negative()?, read_nat(v.timestamp()?)?)?,
+                command: if v.has_command()? {
+                    Some(codec::nested(v.command()?)?)
+                } else {
+                    None
+                },
+            })
+        })?
+    }
+}
+
+#[cdk_rsx::tripwire::message]
+struct DispatchErrorMessage {
+    tag: u8,
+    first: Bytes<1_000_000>,
+    second: Bytes<1_000_000>,
+    negative: bool,
+    text: Text<1_000_000>,
+}
+fn encode_error(error: &DispatchError) -> Result<Vec<u8>> {
+    use BusinessError as B;
+    use LibraryError as L;
+    use TransactionError as T;
+    let empty: &[u8] = &[];
+    let (tag, first, second, negative, text) = match error {
+        DispatchError::App(B::Unauthorized) => (0, empty, empty, false, ""),
+        DispatchError::App(B::InvalidUnits) => (1, empty, empty, false, ""),
+        DispatchError::App(B::Unavailable) => (2, empty, empty, false, ""),
+        DispatchError::App(B::Transaction(T::DuplicateOf(n))) => {
+            (3, n.as_le_bytes(), empty, false, "")
+        }
+        DispatchError::App(B::Transaction(T::TooOld)) => (4, empty, empty, false, ""),
+        DispatchError::App(B::Transaction(T::CreatedInFuture { ledger_time })) => (
+            5,
+            ledger_time.magnitude().as_le_bytes(),
+            empty,
+            ledger_time.is_negative(),
+            "",
+        ),
+        DispatchError::App(B::Transaction(T::TransactionExpired { ledger_time })) => (
+            6,
+            ledger_time.magnitude().as_le_bytes(),
+            empty,
+            ledger_time.is_negative(),
+            "",
+        ),
+        DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)) => {
+            (7, empty, empty, false, "")
+        }
+        DispatchError::App(B::Transaction(T::InvalidIdentity(text))) => {
+            (8, empty, empty, false, text.as_str())
+        }
+        DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded { max_records })) => {
+            (9, max_records.as_le_bytes(), empty, false, "")
+        }
+        DispatchError::Rechain(L::StorageFull) => (10, empty, empty, false, ""),
+        DispatchError::Rechain(L::StorageUnavailable) => (11, empty, empty, false, ""),
+        DispatchError::Rechain(L::TransactionTooLarge {
+            actual_bytes,
+            max_bytes,
+        }) => (
+            12,
+            actual_bytes.as_le_bytes(),
+            max_bytes.as_le_bytes(),
+            false,
+            "",
+        ),
+        DispatchError::Rechain(L::PayloadEncodingFailed(text)) => {
+            (13, empty, empty, false, text.as_str())
+        }
+        DispatchError::Rechain(L::RecordTransformFailed(text)) => {
+            (14, empty, empty, false, text.as_str())
+        }
+        DispatchError::Rechain(L::ReadTransformFailed(text)) => {
+            (15, empty, empty, false, text.as_str())
+        }
+        DispatchError::Rechain(L::BlindingKeyUnavailable) => (16, empty, empty, false, ""),
+    };
+    Ok(DispatchErrorMessageArgs {
+        tag,
+        first,
+        second,
+        negative,
+        text,
+    }
+    .encode()?)
+}
+fn decode_error(input: &[u8]) -> Result<DispatchError> {
+    DispatchErrorMessage::with_slice(input, MAX_MESSAGE, |v| {
+        use BusinessError as B;
+        use LibraryError as L;
+        use TransactionError as T;
+        Ok(match v.tag() {
+            0 => DispatchError::App(B::Unauthorized),
+            1 => DispatchError::App(B::InvalidUnits),
+            2 => DispatchError::App(B::Unavailable),
+            3 => DispatchError::App(B::Transaction(T::DuplicateOf(read_nat(v.first()?)?))),
+            4 => DispatchError::App(B::Transaction(T::TooOld)),
+            5 => DispatchError::App(B::Transaction(T::CreatedInFuture {
+                ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
+            })),
+            6 => DispatchError::App(B::Transaction(T::TransactionExpired {
+                ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
+            })),
+            7 => DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)),
+            8 => DispatchError::App(B::Transaction(T::InvalidIdentity(codec::text(v.text()?)?))),
+            9 => DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded {
+                max_records: read_nat(v.first()?)?,
+            })),
+            10 => DispatchError::Rechain(L::StorageFull),
+            11 => DispatchError::Rechain(L::StorageUnavailable),
+            12 => DispatchError::Rechain(L::TransactionTooLarge {
+                actual_bytes: read_nat(v.first()?)?,
+                max_bytes: read_nat(v.second()?)?,
+            }),
+            13 => DispatchError::Rechain(L::PayloadEncodingFailed(codec::text(v.text()?)?)),
+            14 => DispatchError::Rechain(L::RecordTransformFailed(codec::text(v.text()?)?)),
+            15 => DispatchError::Rechain(L::ReadTransformFailed(codec::text(v.text()?)?)),
+            16 => DispatchError::Rechain(L::BlindingKeyUnavailable),
+            _ => return Err(Error::Codec("dispatch error tag")),
+        })
+    })?
+}
+#[cdk_rsx::tripwire::message]
+struct DispatchResultMessage {
+    ok: bool,
+    block: Bytes<1_000_000>,
+    error: Bytes<1_000_000>,
+}
+fn encode_result(value: &DispatchResult) -> Result<Vec<u8>> {
+    let error = value
+        .as_ref()
+        .err()
+        .map(encode_error)
+        .transpose()?
+        .unwrap_or_default();
+    Ok(DispatchResultMessageArgs {
+        ok: value.is_ok(),
+        block: value.as_ref().ok().map_or(&[], |n| n.as_le_bytes()),
+        error: &error,
+    }
+    .encode()?)
+}
+fn decode_result(input: &[u8]) -> Result<DispatchResult> {
+    DispatchResultMessage::with_slice(input, MAX_MESSAGE, |v| {
+        Ok(if v.ok()? {
+            Ok(read_nat(v.block()?)?)
+        } else {
+            Err(decode_error(
+                v.error()?
+                    .as_slice()
+                    .ok_or(Error::Codec("Tripwire field"))?,
+            )?)
+        })
+    })?
+}
+#[cdk_rsx::tripwire::message]
+struct DispatchOutputMessage {
+    result: Bytes<1_000_000>,
+    caller: [u8; 30],
+    has_metrics: bool,
+    instructions: u64,
+    elapsed_nanos: u64,
+}
+impl Encode for DispatchOutput {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        let result = encode_result(&self.result)?;
+        Ok(DispatchOutputMessageArgs {
+            result: &result,
+            caller: codec::principal(self.caller),
+            has_metrics: self.metrics.is_some(),
+            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
+            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
+        }
+        .encode()?)
+    }
+}
+impl Decode for DispatchOutput {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                result: decode_result(
+                    v.result()?
+                        .as_slice()
+                        .ok_or(Error::Codec("Tripwire field"))?,
+                )?,
+                caller: codec::read_principal(v.caller())?,
+                metrics: if v.has_metrics()? {
+                    Some(Metrics {
+                        instructions: v.instructions(),
+                        elapsed_nanos: v.elapsed_nanos(),
+                    })
+                } else {
+                    None
+                },
+            })
+        })?
+    }
+}
+#[cdk_rsx::tripwire::message]
+struct ObserveInputMessage {
+    run: Bytes<1_000_000>,
+    job: Bytes<1_000_000>,
+    slot: Bytes<1_000_000>,
+}
+impl Encode for ObserveInput {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        Ok(ObserveInputMessageArgs {
+            run: self.run.as_le_bytes(),
+            job: self.job.as_le_bytes(),
+            slot: self.slot.as_le_bytes(),
+        }
+        .encode()?)
+    }
+}
+impl Decode for ObserveInput {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        ObserveInputMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                run: read_nat(v.run()?)?,
+                job: read_nat(v.job()?)?,
+                slot: read_nat(v.slot()?)?,
+            })
+        })?
+    }
+}
+/// The workflow's scalar fields are already u64. Borrow stack magnitudes into
+/// the same compiled schema instead of allocating three temporary Nat values.
+pub(crate) struct ObserveNumbers {
+    pub run: u64,
+    pub job: u64,
+    pub slot: u64,
+}
+impl Encode for ObserveNumbers {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        let run = self.run.to_le_bytes();
+        let job = self.job.to_le_bytes();
+        let slot = self.slot.to_le_bytes();
+        let length = |value: u64| ((64 - value.leading_zeros() + 7) / 8) as usize;
+        Ok(ObserveInputMessageArgs {
+            run: &run[..length(self.run)],
+            job: &job[..length(self.job)],
+            slot: &slot[..length(self.slot)],
+        }
+        .encode()?)
+    }
+}
+fn validate_magnitude<const MAX: usize>(
+    value: cdk_rsx::tripwire::BytesView<'_, MAX>,
+) -> Result<()> {
+    if let Some(last) = value.len().checked_sub(1) {
+        let mut byte = [0];
+        value.read_range_into(last..last + 1, &mut byte)?;
+        if byte[0] == 0 {
+            return Err(Error::Codec("Tripwire Nat"));
+        }
+    }
+    Ok(())
+}
+/// The observer ignores all request values. Validate exactly their descriptors
+/// and Nat domain (only the final magnitude byte constrains canonicality),
+/// retaining arbitrary integer widths without materializing unused owned Nats.
+pub(crate) struct ObserveAdmission;
+fn read_observe_admission(value: ObserveInputMessage<'_>) -> Result<ObserveAdmission> {
+    validate_magnitude(value.run()?)?;
+    validate_magnitude(value.job()?)?;
+    validate_magnitude(value.slot()?)?;
+    Ok(ObserveAdmission)
+}
+pub(crate) fn observe_admission(
+    source: &dyn cdk_rsx::tripwire::Source,
+) -> Result<ObserveAdmission> {
+    ObserveInputMessage::with_source(source, MAX_MESSAGE, read_observe_admission)?
+}
+impl Decode for ObserveAdmission {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        ObserveInputMessage::with_slice(input, MAX_MESSAGE, read_observe_admission)?
+    }
+}
+#[cdk_rsx::tripwire::message]
+struct ObserveOutputMessage {
+    total: Bytes<1_000_000>,
+    caller: [u8; 30],
+    has_metrics: bool,
+    instructions: u64,
+    elapsed_nanos: u64,
+}
+impl Encode for ObserveOutput {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        Ok(ObserveOutputMessageArgs {
+            total: self.total.as_le_bytes(),
+            caller: codec::principal(self.caller),
+            has_metrics: self.metrics.is_some(),
+            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
+            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
+        }
+        .encode()?)
+    }
+}
+impl Decode for ObserveOutput {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        ObserveOutputMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                total: read_nat(v.total()?)?,
+                caller: codec::read_principal(v.caller())?,
+                metrics: if v.has_metrics()? {
+                    Some(Metrics {
+                        instructions: v.instructions(),
+                        elapsed_nanos: v.elapsed_nanos(),
+                    })
+                } else {
+                    None
+                },
+            })
+        })?
+    }
+}
+
+/// Fanout consumes a u64 total immediately. Preserve the existing decode order,
+/// including caller/optional-metrics validation, without a temporary Nat owner.
+pub(crate) fn observe_reply_numbers(input: &[u8]) -> Result<(u64, Principal)> {
+    ObserveOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
+        let total = value.total()?;
+        let number = if total.len() <= 8 {
+            let mut magnitude = [0; 8];
+            total.read_into(&mut magnitude)?;
+            if total.len() != 0 && magnitude[total.len() - 1] == 0 {
+                return Err(Error::Codec("Tripwire Nat"));
+            }
+            Some(u64::from_le_bytes(magnitude))
+        } else {
+            validate_magnitude(total)?;
+            None
+        };
+        let caller = codec::read_principal(value.caller())?;
+        // All metrics values are fixed all-bit-valid u64s in the copied header;
+        // only the optional flag needs value validation even when not consumed.
+        let _ = value.has_metrics()?;
+        Ok((number.expect("benchmark counters fit u64"), caller))
+    })?
+}
+
+#[cdk_rsx::tripwire::message]
+struct MemoMessage {
+    workflow: Text<256>,
+    run: u64,
+    job: u64,
+    kind: u8,
+}
+impl Encode for Memo<'_> {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        Ok(MemoMessageArgs {
+            workflow: &self.workflow,
+            run: self.run,
+            job: self.job,
+            kind: kind(self.kind),
+        }
+        .encode()?)
+    }
+}
+impl Decode for Memo<'_> {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        MemoMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                workflow: Cow::Owned(codec::text(v.workflow()?)?),
+                run: v.run(),
+                job: v.job(),
+                kind: read_kind(v.kind())?,
+            })
+        })?
+    }
+}
+#[cdk_rsx::tripwire::message]
+struct FanoutMemoMessage {
+    workflow: Text<256>,
+    run: u64,
+    job: u64,
+    slot: u64,
+    observations: u64,
+    observed_total: u64,
+}
+impl Encode for FanoutMemo<'_> {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        Ok(FanoutMemoMessageArgs {
+            workflow: &self.workflow,
+            run: self.run,
+            job: self.job,
+            slot: self.slot,
+            observations: self.observations,
+            observed_total: self.observed_total,
+        }
+        .encode()?)
+    }
+}
+impl Decode for FanoutMemo<'_> {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        FanoutMemoMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                workflow: Cow::Owned(codec::text(v.workflow()?)?),
+                run: v.run(),
+                job: v.job(),
+                slot: v.slot(),
+                observations: v.observations(),
+                observed_total: v.observed_total(),
+            })
+        })?
+    }
+}
+#[cdk_rsx::tripwire::message]
+struct RelayMemoMessage {
+    workflow: Text<256>,
+    run: u64,
+    job: u64,
+    hop: u64,
+}
+impl Encode for RelayMemo<'_> {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        Ok(RelayMemoMessageArgs {
+            workflow: &self.workflow,
+            run: self.run,
+            job: self.job,
+            hop: self.hop,
+        }
+        .encode()?)
+    }
+}
+impl Decode for RelayMemo<'_> {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        RelayMemoMessage::with_slice(input, MAX_MESSAGE, |v| {
+            Ok(Self {
+                workflow: Cow::Owned(codec::text(v.workflow()?)?),
+                run: v.run(),
+                job: v.job(),
+                hop: v.hop(),
+            })
+        })?
+    }
+}
+
+#[cdk_rsx::tripwire::message]
+struct ChildTopicMessage {
+    canister: [u8; 30],
+    namespace: u64,
+    execution: u64,
+    node: u32,
+    visit: u64,
+    version: u32,
+}
+pub fn child_topic(
+    canister: Principal,
+    key: cdk_rsx_takt::coordination::EventAddress,
+) -> Result<Vec<u8>> {
+    Ok(ChildTopicMessageArgs {
+        canister: codec::principal(canister),
+        namespace: key.namespace,
+        execution: key.execution,
+        node: key.node,
+        visit: key.visit,
+        version: key.version,
+    }
+    .encode()?)
+}
+
+#[cdk_rsx::tripwire::message]
+struct ScheduledRequestMessage {
+    caller: [u8; 30],
+    run: u64,
+    job: u64,
+    left: [u8; 30],
+    right: [u8; 30],
+    child: [u8; 30],
+    units: u64,
+    wake_at: u64,
+    created_at: u64,
+    expires_at: u64,
+    topic: Bytes<256>,
+    blocks: Bytes<256>,
+}
+type ScheduledRequest = crate::workflows::scheduled::memory::current::Request;
+impl Encode for ScheduledRequest {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        if self.blocks.len() > 32 {
+            return Err(Error::Bounds);
+        }
+        let mut block_bytes = [0; 256];
+        for (chunk, block) in block_bytes.chunks_exact_mut(8).zip(self.blocks.iter()) {
+            chunk.copy_from_slice(&block.to_le_bytes());
+        }
+        Ok(ScheduledRequestMessageArgs {
+            caller: codec::principal(self.caller),
+            run: self.run,
+            job: self.job,
+            left: codec::principal(self.left),
+            right: codec::principal(self.right),
+            child: codec::principal(self.child),
+            units: self.units,
+            wake_at: self.wake_at,
+            created_at: self.created_at,
+            expires_at: self.expires_at,
+            topic: self.topic.as_slice(),
+            blocks: &block_bytes[..8 * self.blocks.len()],
+        }
+        .encode()?)
+    }
+}
+impl Decode for ScheduledRequest {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        ScheduledRequestMessage::with_slice(input, MAX_MESSAGE, |v| {
+            let topic = v.topic()?;
+            let block_view = v.blocks()?;
+            if input.len() != ScheduledRequestMessage::HEADER_LEN + topic.len() + block_view.len() {
+                return Err(Error::Codec("scheduled request framing"));
+            }
+            let raw = block_view
+                .as_slice()
+                .ok_or(Error::Codec("Tripwire field"))?;
+            if raw.len() % 8 != 0 {
+                return Err(Error::Codec("block references"));
+            }
+            let blocks = raw
+                .chunks_exact(8)
+                .map(|chunk| u64::from_le_bytes(chunk.try_into().expect("exact block width")))
+                .collect();
+            Ok(Self {
+                caller: codec::read_principal(v.caller())?,
+                run: v.run(),
+                job: v.job(),
+                left: codec::read_principal(v.left())?,
+                right: codec::read_principal(v.right())?,
+                child: codec::read_principal(v.child())?,
+                units: v.units(),
+                wake_at: v.wake_at(),
+                created_at: v.created_at(),
+                expires_at: v.expires_at(),
+                topic: cdk_rsx_collections::nyxus::Vec::from_transient(codec::bytes(topic)?),
+                blocks: cdk_rsx_collections::nyxus::Vec::from_transient(blocks),
+            })
+        })?
+    }
+}
+
+#[cfg(test)]
+mod tests;

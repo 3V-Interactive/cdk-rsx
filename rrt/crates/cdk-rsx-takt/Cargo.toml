@@ -5,6 +5,7 @@ version.workspace = true
 edition.workspace = true
 
 [features]
+tripwire-workload = ["cdk-rsx-common/tripwire-workload"]
 instruction-profile = ["cdk-rsx-reactor/instruction-profile"]
 
 [dependencies]

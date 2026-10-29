@@ -4,7 +4,6 @@ use crate::{
     wire,
     workflows::{self as shared, Seed, Services},
 };
-use cdk_rsx::Principal;
 use cdk_rsx_takt as flow;
 pub struct Operations<S: Services> {
     services: S,
@@ -92,19 +91,11 @@ impl<S: Services> generated::Bindings for Operations<S> {
         context: &flow::Context,
         value: &M::Request,
     ) -> flow::Known<M::Request, M::Error> {
-        #[derive(serde::Serialize)]
-        struct Topic {
-            canister: Principal,
-            key: flow::coordination::EventAddress,
-        }
         let mut r = value.clone();
-        r.topic = shared::bounded_topic(
-            flow::encode_message(&Topic {
-                canister: self.services.reactor().caller,
-                key: context.key.into(),
-            })
-            .expect("typed child topic"),
-        );
+        r.topic = shared::bounded_topic(shared::child_topic(
+            self.services.reactor().caller,
+            context.key.into(),
+        ));
         assert!(r.topic.len() <= 256, "bounded child topic");
         flow::Known::Ok(r)
     }

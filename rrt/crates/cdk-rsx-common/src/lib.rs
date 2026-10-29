@@ -1,5 +1,8 @@
 //! RRT errors and unchanged logical payload admission bounds.
 
+#[cfg(feature = "tripwire-workload")]
+pub mod tripwire;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
     Bounds,
@@ -15,7 +18,9 @@ pub enum Error {
     Memory(cdk_rsx_store::Error),
 }
 impl From<cdk_rsx_store::Error> for Error {
-    fn from(error: cdk_rsx_store::Error) -> Self { Self::Memory(error) }
+    fn from(error: cdk_rsx_store::Error) -> Self {
+        Self::Memory(error)
+    }
 }
 impl core::fmt::Display for Error {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
