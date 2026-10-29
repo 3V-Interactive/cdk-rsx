@@ -18,7 +18,7 @@ pub mod interface;
 pub mod transient;
 pub mod wire;
 
-/// Header-first messages with scoped request handles and explicit field reads.
+/// Compact fixed-area messages with scoped request handles and explicit field reads.
 pub mod tripwire {
     pub use cdk_rsx_tripwire::*;
     pub use cdk_rsx_tripwire::message_sdk as message;
