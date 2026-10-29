@@ -1,4 +1,4 @@
-//! Fixed header and direct body copy into its final transient allocation.
+//! Compact fixed area and direct body copy into its final transient allocation.
 use crate::model;
 use cdk_rsx::tripwire::BytesView;
 
@@ -19,8 +19,8 @@ pub struct Report {
     last: u8,
 }
 
-fn reply(value: model::Report) -> [u8; Report::HEADER_LEN] {
-    let mut output = [0; Report::HEADER_LEN];
+fn reply(value: model::Report) -> [u8; Report::FIXED_LEN] {
+    let mut output = [0; Report::FIXED_LEN];
     ReportArgs {
         accepted: value.accepted,
         nonce: value.nonce,
@@ -30,7 +30,7 @@ fn reply(value: model::Report) -> [u8; Report::HEADER_LEN] {
         last: value.last,
     }
     .encode_into(&mut output)
-    .expect("fixed framed report");
+    .expect("fixed report");
     output
 }
 
@@ -42,19 +42,19 @@ pub fn fetch_full(field: BytesView<'_, 1048576>) -> Vec<u8> {
 }
 
 #[cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024)]
-pub fn compute(request: Input<'_>) -> [u8; Report::HEADER_LEN] {
+pub fn compute(request: Input<'_>) -> [u8; Report::FIXED_LEN] {
     let body = fetch_full(request.body().expect("selected body descriptor"));
     reply(model::sample(request.nonce(), &body))
 }
 
 #[cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024)]
-pub fn reject(request: Input<'_>) -> [u8; Report::HEADER_LEN] {
+pub fn reject(request: Input<'_>) -> [u8; Report::FIXED_LEN] {
     assert_eq!(request.user_id(), 0, "reject profile requires user zero");
     reply(model::rejected(request.nonce()))
 }
 
 #[cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024)]
-pub fn prefix16(request: Input<'_>) -> [u8; Report::HEADER_LEN] {
+pub fn prefix16(request: Input<'_>) -> [u8; Report::FIXED_LEN] {
     let field = request.body().expect("selected body descriptor");
     let mut workspace = [0; 16];
     let selected = field
@@ -113,16 +113,16 @@ mod tests {
             })
             .unwrap();
             assert_eq!(actual, expected, "all bytes at size {length}");
-            let mut copies = vec![0..24, 24..Input::HEADER_LEN];
+            let mut copies = vec![0..Input::FIXED_LEN];
             if length != 0 {
-                copies.push(Input::HEADER_LEN..Input::HEADER_LEN + length);
+                copies.push(Input::FIXED_LEN..Input::FIXED_LEN + length);
             }
             assert_eq!(*spy.copies.borrow(), copies);
         }
     }
 
     #[test]
-    fn selected_bounds_and_header_reject_before_any_body_copy() {
+    fn admission_and_selected_body_bounds_reject_before_any_body_copy() {
         let bytes = InputArgs {
             user_id: 42,
             nonce: 7,
@@ -130,33 +130,40 @@ mod tests {
         }
         .encode()
         .unwrap();
-        for offset in [0, 8, 40] {
-            let mut invalid = bytes.clone();
-            if offset == 40 {
-                invalid[offset..offset + 4].copy_from_slice(&u32::MAX.to_le_bytes());
-            } else {
-                invalid[offset] ^= 1;
-            }
-            let spy = Spy {
-                bytes: &invalid,
-                copies: RefCell::new(Vec::new()),
-            };
-            let result = Input::with_source(&spy, model::LIMITS.bytes, |request| {
-                request.body().map(|_| ())
-            });
-            assert!(result.is_err() || result.is_ok_and(|selected| selected.is_err()));
-            assert!(
-                spy.copies
-                    .borrow()
-                    .iter()
-                    .all(|range| range.end <= Input::HEADER_LEN)
-            );
-        }
         let spy = Spy {
             bytes: &bytes,
             copies: RefCell::new(Vec::new()),
         };
         assert!(Input::with_source(&spy, bytes.len() - 1, |_| ()).is_err());
         assert!(spy.copies.borrow().is_empty());
+
+        let spy = Spy {
+            bytes: &bytes[..Input::FIXED_LEN - 1],
+            copies: RefCell::new(Vec::new()),
+        };
+        assert!(Input::with_source(&spy, model::LIMITS.bytes, |_| ()).is_err());
+        assert!(spy.copies.borrow().is_empty());
+
+        let oversized = vec![0; Input::FIXED_LEN + 1048577];
+        let spy = Spy {
+            bytes: &oversized,
+            copies: RefCell::new(Vec::new()),
+        };
+        let selected = Input::with_source(&spy, model::LIMITS.bytes, |request| {
+            request.body().map(|_| ())
+        });
+        assert!(selected.unwrap().is_err());
+        assert_eq!(spy.copies.borrow().as_slice(), &[0..Input::FIXED_LEN]);
+
+        let spy = Spy {
+            bytes: &oversized,
+            copies: RefCell::new(Vec::new()),
+        };
+        let reply = Input::with_source(&spy, model::LIMITS.bytes, reject).unwrap();
+        Report::with_slice(&reply, model::LIMITS.bytes, |report| {
+            assert!(!report.accepted().unwrap());
+        })
+        .unwrap();
+        assert_eq!(spy.copies.borrow().as_slice(), &[0..Input::FIXED_LEN]);
     }
 }

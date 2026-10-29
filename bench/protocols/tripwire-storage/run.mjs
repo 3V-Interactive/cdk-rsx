@@ -56,7 +56,7 @@ async function artifact(path, codec) {
 }
 
 async function sourceReceipts() {
-  const files = ['run.mjs', 'codec.mjs', 'CONTRACT.md', '../tripwire-20/oracles.mjs', '../../nyxus-graph/artifacts.mjs',
+  const files = ['run.mjs', 'codec.mjs', '../tripwire-codec.mjs', 'CONTRACT.md', '../tripwire-20/oracles.mjs', '../../nyxus-graph/artifacts.mjs',
     '../../minima-graph/measurement.mjs', '../../minima/measurement.mjs', '../../minima/pic-http.mjs',
     '../../minima-writes/executions.mjs', '../../../tests/pocketic/binary.mjs', '../../../tests/pocketic/verify-build.mjs',
     '../../../tests/pocketic/wire-client.mjs', '../../../tests/pocketic/wire-runtime.mjs',

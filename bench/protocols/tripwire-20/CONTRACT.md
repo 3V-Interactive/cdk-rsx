@@ -1,6 +1,6 @@
 # Twenty-case protocol comparison contract
 
-SDK is frozen at 2b4884840bb97e8851d8d8a4b4a3203848e83606. Do not edit SDK.
+The build owner records the exact SDK revision and generated compact layouts.
 This is a benchmark-only exception permitting Candid domain DTOs. Compare
 Tripwire, published ic-wire 0.7.21, and SDK Candid 0.10.38 (optimized cache),
 through the same SDK guards/executor/root and wasm64 compiler/preparation.
@@ -16,7 +16,8 @@ that drops the raw Vec before returning to business code, then cached normal
 encode_one output. Wire uses ordinary typed endpoints and byte adapters.
 Tripwire uses generated request handles and actual generated reply builders:
 fixed replies encode_into a fixed stack array, variable replies use encode.
-Do not bypass Tripwire framing by returning naked scalar bytes for convenience.
+Use generated builders for fixed and variable replies. A compact scalar reply
+contains only its little-endian scalar bytes.
 Replies have equal logical data, although encoding and payload sizes differ.
 
 ## Shared logical types

@@ -75,7 +75,7 @@ async function artifact(path, codec) {
       sourceVerification: 'Frozen canonical source archive and all artifact outputs verified by exact byte hashes; no rebuilt or relocated source claim.'}};
 }
 async function sources() {
-  const files = ['run.mjs', 'codecs.mjs', 'oracles.mjs', 'README.md', 'CONTRACT.md',
+  const files = ['run.mjs', 'codecs.mjs', '../tripwire-codec.mjs', 'oracles.mjs', 'README.md', 'CONTRACT.md',
     '../../nyxus-graph/artifacts.mjs', '../../minima-graph/measurement.mjs', '../../minima/measurement.mjs',
     '../../minima/pic-http.mjs', '../../minima-writes/executions.mjs',
     '../../../tests/pocketic/binary.mjs', '../../../tests/pocketic/verify-build.mjs',

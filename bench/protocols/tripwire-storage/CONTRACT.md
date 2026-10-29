@@ -10,7 +10,8 @@ and return `{accepted:bool,request_id:u64,len:u64}`. Reject user zero before
 payload selection or storage mutation. Successful uploads replace one ID and
 dispose its former payload. Uploads compute no checksum or verification scan.
 Wire uses ordinary typed byte-adapted endpoints. Tripwire uses generated lazy
-requests and a generated fixed reply frame.
+requests and a generated fixed reply. Its request fixed area is the two scalar
+IDs; the body is the exact remaining message bytes, without framing metadata.
 
 Nyxus Wire moves its decoded transient bytes into a newly allocated retained
 vector. Tripwire reads directly into its final Nyxus allocation using
