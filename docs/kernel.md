@@ -161,6 +161,12 @@ make their backing allocations durable.
 Map and Set use the pinned standard-library B-tree implementations with Nyxus
 allocation. Vec and Queue use native retained buffers. Box, Rc, Weak, String,
 SharedSlice and SharedString provide additional admitted owning carriers.
+SharedBytes and SharedText retain checked immutable ranges on one shared byte
+allocation, with complete header ownership in the compiled physical graph.
+The transient append-only packet builder writes only disjoint unpublished tail
+bytes and never exposes its complete owner. Published ranges remain immutable;
+their final shared owner releases the complete allocation. See
+[collections](collections.md#nyxus) for construction and retention costs.
 Collection operations run directly on typed values under a module guard,
 without a codec or Store publication step for each entry.
 
