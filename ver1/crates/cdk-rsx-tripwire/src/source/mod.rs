@@ -1,4 +1,5 @@
 use crate::Error;
+use core::mem::MaybeUninit;
 
 /// Read-only access to one immutable message.
 ///
@@ -17,6 +18,27 @@ pub trait Source {
 
     /// Copy exactly the requested message range into initialized caller storage.
     fn copy_range(&self, offset: usize, destination: &mut [u8]) -> Result<(), Error>;
+
+    /// Copy a range into uninitialized storage and return its initialized span.
+    ///
+    /// The returned slice must cover exactly `destination`, with the same start
+    /// pointer and length. Callers publishing owned storage must verify both:
+    /// safe implementations can return another valid initialized slice instead.
+    /// An error may leave any prefix modified; it publishes no initialized span.
+    /// The default initializes storage to zero before using [`Self::copy_range`].
+    fn copy_range_uninit<'destination>(
+        &self,
+        offset: usize,
+        destination: &'destination mut [MaybeUninit<u8>],
+    ) -> Result<&'destination mut [u8], Error> {
+        for byte in destination.iter_mut() {
+            byte.write(0);
+        }
+        // SAFETY: every element was initialized above before making a u8 slice.
+        let initialized = unsafe { destination.assume_init_mut() };
+        self.copy_range(offset, initialized)?;
+        Ok(initialized)
+    }
 }
 
 /// Native or already-owned message bytes, without another backing allocation.
@@ -42,6 +64,16 @@ impl Source for SliceSource<'_> {
         let bytes = self.bytes.get(offset..end).ok_or(Error::Bounds)?;
         destination.copy_from_slice(bytes);
         Ok(())
+    }
+
+    fn copy_range_uninit<'destination>(
+        &self,
+        offset: usize,
+        destination: &'destination mut [MaybeUninit<u8>],
+    ) -> Result<&'destination mut [u8], Error> {
+        let end = offset.checked_add(destination.len()).ok_or(Error::Bounds)?;
+        let bytes = self.bytes.get(offset..end).ok_or(Error::Bounds)?;
+        Ok(destination.write_copy_of_slice(bytes))
     }
 }
 
@@ -79,6 +111,23 @@ impl Source for CurrentSource {
             cdk_rsx_sys::msg_arg_data_copy(destination, offset);
         }
         Ok(())
+    }
+
+    fn copy_range_uninit<'destination>(
+        &self,
+        offset: usize,
+        destination: &'destination mut [MaybeUninit<u8>],
+    ) -> Result<&'destination mut [u8], Error> {
+        let end = offset.checked_add(destination.len()).ok_or(Error::Bounds)?;
+        if end > self.length {
+            return Err(Error::Bounds);
+        }
+        if !destination.is_empty() {
+            cdk_rsx_sys::msg_arg_data_copy_uninit(destination, offset);
+        }
+        // SAFETY: the system call fully initializes this exact destination or
+        // traps. An empty destination is initialized without making a call.
+        Ok(unsafe { destination.assume_init_mut() })
     }
 }
 

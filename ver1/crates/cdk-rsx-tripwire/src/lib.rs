@@ -6,7 +6,7 @@
 //! validation, transport and reply policy belong to the endpoint.
 #![no_std]
 #![feature(allocator_ext)]
-#![forbid(unsafe_code)]
+#![deny(unsafe_op_in_unsafe_fn)]
 #![doc = include_str!("../SCOPE.md")]
 
 extern crate alloc;

@@ -73,10 +73,12 @@ other expected business checks first, then publish through the owner's service
 inside its existing `root::with` frame. Ordinary Global buffers cannot become
 retained by moving their headers into Data or relabeling their allocator.
 
-The safe `read_in` implementation initializes output to zero before the source
-copy. It retains that zeroing pass while avoiding an intermediate payload Vec
-and a second payload copy. Allocation refusal returns `Error::Allocation`; a
-failed source copy drops the unpublished output. Native Rust object construction
+IC and slice sources initialize the final allocation directly, without a
+preceding zeroing pass. Before publishing the Vec length, `read_in` checks that
+the returned initialized slice covers exactly the requested allocation span.
+Custom `Source` implementations can use the zero-initializing default instead.
+Allocation refusal returns `Error::Allocation`; a failed source copy drops the
+unpublished output. Native Rust object construction
 is still application work: bytes are not automatically reconstructed as a Rust
 record, pointer graph or arbitrary container. For byte fields explicitly holding
 UTF-8, `nyxus::String::from_utf8(retained)` validates and adopts the same buffer.
