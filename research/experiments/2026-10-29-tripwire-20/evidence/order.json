@@ -1,0 +1,1802 @@
+[
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case01",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case02",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case03",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case04",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case05",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case06",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case07",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case08",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case09",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case10",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case11",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case12",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case13",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case14",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case15",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case16",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case17",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case18",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case19",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "initial-suite",
+    "repetition": 0,
+    "method": "case20",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case01",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case01",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case01",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case01",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case01",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case01",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case01",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case01",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case02",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case02",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case02",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case02",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case02",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case02",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case02",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case02",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case03",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case03",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case03",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case03",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case03",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case03",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case03",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case03",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case04",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case04",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case04",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case04",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case04",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case04",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case04",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case04",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case05",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case05",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case05",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case05",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case05",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case05",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case05",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case05",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case06",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case06",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case06",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case06",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case06",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case06",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case06",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case06",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case07",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case07",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case07",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case07",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case07",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case07",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case07",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case07",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case08",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case08",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case08",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case08",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case08",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case08",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case08",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case08",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case09",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case09",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case09",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case09",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case09",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case09",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case09",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case09",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case10",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case10",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case10",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case10",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case10",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case10",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case10",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case10",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case11",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case11",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case11",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case11",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case11",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case11",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case11",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case11",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case12",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case12",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case12",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case12",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case12",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case12",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case12",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case12",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case13",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case13",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case13",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case13",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case13",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case13",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case13",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case13",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case14",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case14",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case14",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case14",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case14",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case14",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case14",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case14",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case15",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case15",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case15",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case15",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case15",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case15",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case15",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case15",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case16",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case16",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case16",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case16",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case16",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case16",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case16",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case16",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case17",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case17",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case17",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case17",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case17",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case17",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case17",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case17",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case18",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case18",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case18",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case18",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case18",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case18",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case18",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case18",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case19",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case19",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case19",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case19",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case19",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case19",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case19",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case19",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 1,
+    "method": "case20",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 2,
+    "method": "case20",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 3,
+    "method": "case20",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 4,
+    "method": "case20",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 5,
+    "method": "case20",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 6,
+    "method": "case20",
+    "codecs": [
+      "wire",
+      "candid",
+      "tripwire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 7,
+    "method": "case20",
+    "codecs": [
+      "candid",
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "phase": "steady",
+    "repetition": 8,
+    "method": "case20",
+    "codecs": [
+      "tripwire",
+      "wire",
+      "candid"
+    ]
+  }
+]

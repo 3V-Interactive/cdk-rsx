@@ -32,6 +32,7 @@ directory with a README stating method, source identity, result and limits.
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
 | [2026-10-29-trusted-wire-encoding](2026-10-29-trusted-wire-encoding/README.md) | Stopped IC Wire encoding-options experiment |
+| [2026-10-29-tripwire-20](2026-10-29-tripwire-20/README.md) | Twenty-case protocol qualification |
 | [2026-10-29-tripwire](2026-10-29-tripwire/README.md) | Tripwire header-first request access |
 | [2026-10-29-published-ic-wire](2026-10-29-published-ic-wire/README.md) | Published IC Wire adoption |
 | [2026-10-28-persistence-qualification](2026-10-28-persistence-qualification/README.md) | Build-time persistence qualification |

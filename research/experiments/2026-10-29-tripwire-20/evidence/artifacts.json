@@ -1,0 +1,327 @@
+{
+  "sdkRevision": "2b4884840bb97e8851d8d8a4b4a3203848e83606",
+  "artifacts": {
+    "tripwire": {
+      "codec": "tripwire",
+      "manifestPath": "/dev/shm/tripwire-20-20261029/artifacts/tripwire/protocol20.manifest.json",
+      "manifest": {
+        "bytes": 265357,
+        "sha256": "6ea235895713f15db803070de15e12e903ad1bc370dbc1825e9824d7c51a96d7"
+      },
+      "preparedWasm": {
+        "bytes": 269105,
+        "sha256": "02ed0c84b9797573347bbbb8cbdeb066e99f7d961d34f147066a39fa478b317b"
+      },
+      "rawWasm": {
+        "bytes": 266781,
+        "sha256": "4616feb9f87278e9fbd1b25d18d8a44cd8d5f86cc3827f891be74ff3ac01377a"
+      },
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update",
+        "case01": "update",
+        "case02": "update",
+        "case03": "update",
+        "case04": "update",
+        "case05": "update",
+        "case06": "update",
+        "case07": "update",
+        "case08": "update",
+        "case09": "update",
+        "case10": "update",
+        "case11": "update",
+        "case12": "update",
+        "case13": "update",
+        "case14": "update",
+        "case15": "update",
+        "case16": "update",
+        "case17": "update",
+        "case18": "update",
+        "case19": "update",
+        "case20": "update"
+      },
+      "features": [
+        "default",
+        "tripwire"
+      ],
+      "commit": "afaeae14531f95a5ede823a6dd7dad0f1e13e7b5",
+      "sourceFiles": 394,
+      "filesChecked": 412,
+      "operators": 77013,
+      "simdOperators": 997,
+      "codeSectionBytes": {
+        "raw": 192785,
+        "prepared": 193290
+      },
+      "codeSectionScope": "Code-section payload bytes parsed from pinned official WABT wasm-objdump -h output; complete output retained.",
+      "sourceVerification": "Frozen canonical source archive and all artifact outputs verified by exact byte hashes; no rebuilt or relocated source claim.",
+      "sectionInspection": {
+        "prepared": {
+          "codeSectionBytes": 193290,
+          "functionBodies": 385,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/tripwire-prepared.txt",
+          "output": {
+            "bytes": 1532,
+            "sha256": "0542330b51503aab24c33311b6a671e74aeeda0c0c34fd1cc643c04393a2546b"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        },
+        "raw": {
+          "codeSectionBytes": 192785,
+          "functionBodies": 382,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/tripwire-raw.txt",
+          "output": {
+            "bytes": 1179,
+            "sha256": "486621c6f0d77bdd745245aab7dcab211ebb2a4ab7f56a0bc2d6032dc64b99d0"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        }
+      }
+    },
+    "wire": {
+      "codec": "wire",
+      "manifestPath": "/dev/shm/tripwire-20-20261029/artifacts/wire/protocol20.manifest.json",
+      "manifest": {
+        "bytes": 265271,
+        "sha256": "b9a04ef7e0772689bab2ac1ba9b8b138ab20d13b969c72b573ed107a9ee1015b"
+      },
+      "preparedWasm": {
+        "bytes": 289373,
+        "sha256": "8a0a3faa9f2c5555edb2980672cdddce3925de254feb97dc605aa9f2e20b0e5d"
+      },
+      "rawWasm": {
+        "bytes": 271943,
+        "sha256": "196a1f1d742da116c8a942a463f5d88abc980c8a497fea33e96eaf2fc665f38e"
+      },
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update"
+      },
+      "features": [
+        "default",
+        "wire"
+      ],
+      "commit": "afaeae14531f95a5ede823a6dd7dad0f1e13e7b5",
+      "sourceFiles": 394,
+      "filesChecked": 412,
+      "operators": 79704,
+      "simdOperators": 829,
+      "codeSectionBytes": {
+        "raw": 197213,
+        "prepared": 197717
+      },
+      "codeSectionScope": "Code-section payload bytes parsed from pinned official WABT wasm-objdump -h output; complete output retained.",
+      "sourceVerification": "Frozen canonical source archive and all artifact outputs verified by exact byte hashes; no rebuilt or relocated source claim.",
+      "sectionInspection": {
+        "prepared": {
+          "codeSectionBytes": 197717,
+          "functionBodies": 399,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/wire-prepared.txt",
+          "output": {
+            "bytes": 1532,
+            "sha256": "78237036533b1d73bea634468c83897240f12bf016d85ddf76e234d258db0d79"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        },
+        "raw": {
+          "codeSectionBytes": 197213,
+          "functionBodies": 396,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/wire-raw.txt",
+          "output": {
+            "bytes": 1179,
+            "sha256": "e227bf2c7409a5e2168276934ab07d979fedee2c000adb38243a431d75381519"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        }
+      }
+    },
+    "candid": {
+      "codec": "candid",
+      "manifestPath": "/dev/shm/tripwire-20-20261029/artifacts/candid/protocol20.manifest.json",
+      "manifest": {
+        "bytes": 269738,
+        "sha256": "b41d2ad29c1179cdb200a67ff81fec020b6cc5043f085e1b0e70f472982f941f"
+      },
+      "preparedWasm": {
+        "bytes": 734671,
+        "sha256": "784ed8486b070389fb6f0411599470c809d84d4afaa241ce59eb0bd4816e891e"
+      },
+      "rawWasm": {
+        "bytes": 732346,
+        "sha256": "278f95fd81f90c7d8f5a694ef45dd35ae5960ba8e32203d27e8dca6cd60d56c8"
+      },
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update",
+        "case01": "update",
+        "case02": "update",
+        "case03": "update",
+        "case04": "update",
+        "case05": "update",
+        "case06": "update",
+        "case07": "update",
+        "case08": "update",
+        "case09": "update",
+        "case10": "update",
+        "case11": "update",
+        "case12": "update",
+        "case13": "update",
+        "case14": "update",
+        "case15": "update",
+        "case16": "update",
+        "case17": "update",
+        "case18": "update",
+        "case19": "update",
+        "case20": "update"
+      },
+      "features": [
+        "candid",
+        "default"
+      ],
+      "commit": "afaeae14531f95a5ede823a6dd7dad0f1e13e7b5",
+      "sourceFiles": 394,
+      "filesChecked": 412,
+      "operators": 215507,
+      "simdOperators": 4116,
+      "codeSectionBytes": {
+        "raw": 527069,
+        "prepared": 527578
+      },
+      "codeSectionScope": "Code-section payload bytes parsed from pinned official WABT wasm-objdump -h output; complete output retained.",
+      "sourceVerification": "Frozen canonical source archive and all artifact outputs verified by exact byte hashes; no rebuilt or relocated source claim.",
+      "sectionInspection": {
+        "prepared": {
+          "codeSectionBytes": 527578,
+          "functionBodies": 1158,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/candid-prepared.txt",
+          "output": {
+            "bytes": 1534,
+            "sha256": "a131b46643302b0fcac1b9978f17be9ed6f5ab274ba44545925849316b50e92b"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        },
+        "raw": {
+          "codeSectionBytes": 527069,
+          "functionBodies": 1155,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/candid-raw.txt",
+          "output": {
+            "bytes": 1181,
+            "sha256": "64d905e51fea1cb9ddaada39c9803d11d8da0707ed3911bfc445ccd8a5976d48"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        }
+      }
+    },
+    "empty": {
+      "codec": "empty",
+      "manifestPath": "/dev/shm/tripwire-20-20261029/artifacts/empty/protocol20.manifest.json",
+      "manifest": {
+        "bytes": 265199,
+        "sha256": "059f726db696d7f924a90c4216f9123d7ad8b09b0786b62eea605fd61f3a7bfc"
+      },
+      "preparedWasm": {
+        "bytes": 196561,
+        "sha256": "46afa0f7f3975a58f9f70a120c62b6530e998a4eb4eaea3aedb3959b7e8ea63b"
+      },
+      "rawWasm": {
+        "bytes": 194598,
+        "sha256": "8ba4de119fb6c14ad8cfe88c40e7dcbe95620a9fe7b0883c9e59c80331822d44"
+      },
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update"
+      },
+      "features": [
+        "default"
+      ],
+      "commit": "afaeae14531f95a5ede823a6dd7dad0f1e13e7b5",
+      "sourceFiles": 394,
+      "filesChecked": 412,
+      "operators": 52683,
+      "simdOperators": 528,
+      "codeSectionBytes": {
+        "raw": 127311,
+        "prepared": 127815
+      },
+      "codeSectionScope": "Code-section payload bytes parsed from pinned official WABT wasm-objdump -h output; complete output retained.",
+      "sourceVerification": "Frozen canonical source archive and all artifact outputs verified by exact byte hashes; no rebuilt or relocated source claim.",
+      "sectionInspection": {
+        "prepared": {
+          "codeSectionBytes": 127815,
+          "functionBodies": 332,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/empty-prepared.txt",
+          "output": {
+            "bytes": 1531,
+            "sha256": "45993d477322f69a7edf3740765d3ba6148386cae7372177245f00ea71530b5d"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        },
+        "raw": {
+          "codeSectionBytes": 127311,
+          "functionBodies": 329,
+          "outputPath": "/dev/shm/tripwire-20-20261029/results/run3/size-inspection/empty-raw.txt",
+          "output": {
+            "bytes": 1179,
+            "sha256": "8ceca51f8259000ae4ce2e18224efac7bb5899a1c3f32c1f8d5c053f35922931"
+          },
+          "tool": {
+            "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+            "version": "1.0.36",
+            "bytes": 1075600,
+            "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+          }
+        }
+      }
+    }
+  },
+  "tripwireLayout": {
+    "path": "/dev/shm/tripwire-20-20261029/layout.json",
+    "bytes": 23002,
+    "sha256": "3d9a60f6fe29d28f77247cf092cd99bdf94b823a6ec8aef3481e6c379938c744"
+  },
+  "candidHost": {
+    "name": "@dfinity/candid",
+    "version": "3.4.3",
+    "packagePath": "/srv/shared/code/newstack/tests/pocketic/node_modules/@dfinity/candid/package.json",
+    "packageSha256": "f581ef1b3971ce2caec43117efabdd49c494650002bb925d9cdcb50b3b6a5c45",
+    "entryPath": "/srv/shared/code/newstack/tests/pocketic/node_modules/@dfinity/candid/lib/cjs/index.js",
+    "entrySha256": "f3ba113093020c3e1c22c89344d2e5a8be70cead13319efeb6282eff3060c84a"
+  },
+  "codecLabels": {
+    "tripwire": "SDK Tripwire at frozen SDK revision",
+    "wire": "Published ic-wire 0.7.21, ordinary typed SDK path",
+    "candid": "SDK Candid 0.10.38 optimized cache; host @dfinity/candid 3.4.3"
+  },
+  "sizeScope": "Separate 20-endpoint single-codec images and identical empty-feature control. Raw/prepared uncompressed byte sizes; no mixed-codec image."
+}
