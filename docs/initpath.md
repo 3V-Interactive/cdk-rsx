@@ -46,9 +46,10 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    words are transmitted. The producer and consumer must share the exact
    positional contract; root persistence admission is independent. They do not
    allocate or decode a complete input buffer. Scalar accessors use the fixed
-   area; selected payload ranges are copied only when the
-   handler asks. `BytesView::read_in(allocator)` allocates the final owned field
-   buffer using the selected allocator and lets the IC initialize it directly.
+   area. Generated opening checks its complete cumulative-end directory for
+   nondecreasing, in-range intervals before the handler runs, using those same
+   fixed bytes. Selected payload ranges are copied only when the handler asks.
+   `BytesView::read_in(allocator)` allocates the final owned field buffer using the selected allocator and lets the IC initialize it directly.
    Exact destination-span checks precede publication; custom sources may use a
    zero-initializing default. A selected field can also supply a nested message
    directly, without first materializing its complete frame. Repeated payload

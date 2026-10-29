@@ -90,7 +90,6 @@ fn facade_keeps_admission_and_early_rejection_before_payload_access() {
     }
     .encode()
     .unwrap();
-    encoded[1..5].copy_from_slice(&u32::MAX.to_le_bytes());
     let source = Observed {
         bytes: &encoded,
         copies: RefCell::new(Vec::new()),
@@ -103,10 +102,16 @@ fn facade_keeps_admission_and_early_rejection_before_payload_access() {
     source.copies.borrow_mut().clear();
     assert!(Envelope::with_source(&source, encoded.len() - 1, |_| ()).is_err());
     assert!(source.copies.borrow().is_empty());
-    assert!(
-        Envelope::with_source(&source, 128, |request| request.nested().map(|_| ()))
-            .unwrap()
-            .is_err()
+
+    // Global structural admission precedes even a scalar-only handler path.
+    encoded[1..5].copy_from_slice(&u32::MAX.to_le_bytes());
+    let source = Observed {
+        bytes: &encoded,
+        copies: RefCell::new(Vec::new()),
+    };
+    assert_eq!(
+        Envelope::with_source(&source, 128, |_| panic!("malformed directory admitted")),
+        Err::<(), _>(Error::Bounds)
     );
     assert_eq!(source.copies.borrow().as_slice(), &[0..Envelope::FIXED_LEN]);
 }

@@ -109,7 +109,7 @@ fn named_getters_read_only_fixed_area_and_explicitly_requested_ranges() {
 }
 
 #[test]
-fn unselected_invalid_boundaries_and_text_do_not_block_scalar_admission() {
+fn malformed_structure_rejects_before_callback_while_text_remains_lazy() {
     let mut bytes = SubmitArgs {
         user_id: 0,
         title: "x",
@@ -136,12 +136,12 @@ fn unselected_invalid_boundaries_and_text_do_not_block_scalar_admission() {
         bytes: &bytes,
         reads: RefCell::new(Vec::new()),
     };
-    Submit::with_source(&source, bytes.len(), |request| {
-        assert_eq!(request.user_id(), 0);
-        assert!(matches!(request.title(), Err(Error::Bounds)));
-        assert!(matches!(request.body(), Err(Error::Bounds)));
-    })
-    .unwrap();
+    assert_eq!(
+        Submit::with_source(&source, bytes.len(), |_| panic!(
+            "malformed structure admitted"
+        )),
+        Err::<(), _>(Error::Bounds)
+    );
     assert_eq!(source.reads.borrow().as_slice(), &[0..12]);
 }
 
