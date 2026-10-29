@@ -32,6 +32,8 @@ pub(crate) enum OutcomeRef<'a> {
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub(crate) enum PayloadRef<'a> {
     Request {
+        #[serde(borrow)]
+        origin: OriginRef<'a>,
         id: u64,
         route: &'a str,
         #[serde(borrow, with = "cdk_rsx::wire::bytes")]
@@ -45,6 +47,8 @@ pub(crate) enum PayloadRef<'a> {
         outcome: OutcomeRef<'a>,
     },
     Notify {
+        #[serde(borrow)]
+        origin: OriginRef<'a>,
         route: &'a str,
         #[serde(borrow, with = "cdk_rsx::wire::bytes")]
         body: &'a [u8],
@@ -58,8 +62,6 @@ pub(crate) enum PayloadRef<'a> {
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub(crate) struct FrameRef<'a> {
     pub sequence: u64,
-    #[serde(borrow)]
-    pub origin: OriginRef<'a>,
     pub required_reader: u32,
     #[serde(borrow)]
     pub payload: PayloadRef<'a>,
@@ -67,9 +69,17 @@ pub(crate) struct FrameRef<'a> {
 impl FrameRef<'_> {
     pub fn wire_bound(&self) -> u64 {
         let size = match self.payload {
-            PayloadRef::Request { route, body, .. } | PayloadRef::Notify { route, body } => {
-                route.len() + body.len()
+            PayloadRef::Request {
+                origin,
+                route,
+                body,
+                ..
             }
+            | PayloadRef::Notify {
+                origin,
+                route,
+                body,
+            } => origin.operation.len() + route.len() + body.len(),
             PayloadRef::Response { route, outcome, .. } => {
                 route.len()
                     + match outcome {
@@ -79,7 +89,7 @@ impl FrameRef<'_> {
             }
             PayloadRef::Event { body, .. } => body.len(),
         };
-        512 + size as u64 + self.origin.operation.len() as u64
+        512 + size as u64
     }
 }
 
@@ -104,11 +114,17 @@ impl<'a> From<&'a Frame> for FrameRef<'a> {
     fn from(frame: &'a Frame) -> Self {
         let payload = match &frame.payload {
             Payload::Request {
+                origin,
                 id,
                 route,
                 body,
                 expires_at,
             } => PayloadRef::Request {
+                origin: OriginRef {
+                    caller: origin.caller,
+                    issuer: origin.issuer,
+                    operation: &origin.operation,
+                },
                 id: *id,
                 route,
                 body,
@@ -122,16 +138,23 @@ impl<'a> From<&'a Frame> for FrameRef<'a> {
                     Outcome::Expired => OutcomeRef::Expired,
                 },
             },
-            Payload::Notify { route, body } => PayloadRef::Notify { route, body },
+            Payload::Notify {
+                origin,
+                route,
+                body,
+            } => PayloadRef::Notify {
+                origin: OriginRef {
+                    caller: origin.caller,
+                    issuer: origin.issuer,
+                    operation: &origin.operation,
+                },
+                route,
+                body,
+            },
             Payload::Event { id, body } => PayloadRef::Event { id: *id, body },
         };
         Self {
             sequence: frame.sequence,
-            origin: OriginRef {
-                caller: frame.origin.caller,
-                issuer: frame.origin.issuer,
-                operation: &frame.origin.operation,
-            },
             required_reader: frame.required_reader,
             payload,
         }
@@ -150,12 +173,14 @@ mod tests {
         };
         let payloads = [
             Payload::Request {
+                origin: origin.clone(),
                 id: 7,
                 route: "é.route".into(),
                 body: vec![0, 255, 1],
                 expires_at: Some(u64::MAX),
             },
             Payload::Request {
+                origin: origin.clone(),
                 id: 8,
                 route: String::new(),
                 body: vec![],
@@ -172,6 +197,7 @@ mod tests {
                 outcome: Outcome::Expired,
             },
             Payload::Notify {
+                origin: origin.clone(),
                 route: "notify".into(),
                 body: vec![6, 7],
             },
@@ -189,7 +215,6 @@ mod tests {
                     .enumerate()
                     .map(|(n, payload)| Frame {
                         sequence: n as u64 + 1,
-                        origin: origin.clone(),
                         required_reader: 2,
                         payload,
                     })
@@ -223,9 +248,19 @@ mod tests {
             .zip(&owned.segments[0].frames)
         {
             assert_eq!(reference.wire_bound(), owned.wire_bound());
-            within(&raw, reference.origin.operation);
             match reference.payload {
-                PayloadRef::Request { route, body, .. } | PayloadRef::Notify { route, body } => {
+                PayloadRef::Request {
+                    origin,
+                    route,
+                    body,
+                    ..
+                }
+                | PayloadRef::Notify {
+                    origin,
+                    route,
+                    body,
+                } => {
+                    within(&raw, origin.operation);
                     within(&raw, route.as_bytes());
                     within(&raw, body);
                 }

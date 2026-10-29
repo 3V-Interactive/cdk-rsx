@@ -95,7 +95,6 @@ fn setup() -> Result<Services> {
             replay,
             work.clone(),
             coordinator,
-            reactor,
             Rc::new(cleanup::Cleanup::default()),
             canister,
         ),

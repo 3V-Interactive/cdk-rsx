@@ -104,16 +104,17 @@ impl From<Frame> for SharedFrame {
         let wire_bytes = f.wire_bound();
         Self {
             sequence: f.sequence,
-            origin: Rc::new(f.origin.into()),
             required_reader: f.required_reader,
             wire_bytes,
             payload: match f.payload {
                 Payload::Request {
+                    origin,
                     id,
                     route,
                     body,
                     expires_at,
                 } => SharedPayload::Request {
+                    origin: Rc::new(origin.into()),
                     id,
                     route: nyxus_route(&route),
                     body: body.into_bytes(),
@@ -124,7 +125,12 @@ impl From<Frame> for SharedFrame {
                     route: nyxus_route(&route),
                     outcome: outcome.into(),
                 },
-                Payload::Notify { route, body } => SharedPayload::Notify {
+                Payload::Notify {
+                    origin,
+                    route,
+                    body,
+                } => SharedPayload::Notify {
+                    origin: Rc::new(origin.into()),
                     route: nyxus_route(&route),
                     body: body.into_bytes(),
                 },
@@ -142,20 +148,21 @@ impl From<FrameRef<'_>> for SharedFrame {
         let wire_bytes = frame.wire_bound();
         Self {
             sequence: frame.sequence,
-            origin: Rc::new(SavedOrigin {
-                caller: frame.origin.caller,
-                issuer: frame.origin.issuer,
-                operation: frame.origin.operation.iter().copied().collect(),
-            }),
             required_reader: frame.required_reader,
             wire_bytes,
             payload: match frame.payload {
                 PayloadRef::Request {
+                    origin,
                     id,
                     route,
                     body,
                     expires_at,
                 } => SharedPayload::Request {
+                    origin: Rc::new(SavedOrigin {
+                        caller: origin.caller,
+                        issuer: origin.issuer,
+                        operation: origin.operation.iter().copied().collect(),
+                    }),
                     id,
                     route: nyxus_route(route),
                     body: body.into_bytes(),
@@ -169,7 +176,16 @@ impl From<FrameRef<'_>> for SharedFrame {
                         OutcomeRef::Expired => SharedOutcome::Expired,
                     },
                 },
-                PayloadRef::Notify { route, body } => SharedPayload::Notify {
+                PayloadRef::Notify {
+                    origin,
+                    route,
+                    body,
+                } => SharedPayload::Notify {
+                    origin: Rc::new(SavedOrigin {
+                        caller: origin.caller,
+                        issuer: origin.issuer,
+                        operation: origin.operation.iter().copied().collect(),
+                    }),
                     route: nyxus_route(route),
                     body: body.into_bytes(),
                 },
@@ -185,15 +201,16 @@ impl SharedFrame {
     fn to_owned(&self) -> Frame {
         Frame {
             sequence: self.sequence,
-            origin: self.origin.snapshot(),
             required_reader: self.required_reader,
             payload: match &self.payload {
                 SharedPayload::Request {
+                    origin,
                     id,
                     route,
                     body,
                     expires_at,
                 } => Payload::Request {
+                    origin: origin.snapshot(),
                     id: *id,
                     route: route.to_string(),
                     body: body.as_ref().to_vec(),
@@ -204,7 +221,12 @@ impl SharedFrame {
                     route: route.to_string(),
                     outcome: outcome.to_owned(),
                 },
-                SharedPayload::Notify { route, body } => Payload::Notify {
+                SharedPayload::Notify {
+                    origin,
+                    route,
+                    body,
+                } => Payload::Notify {
+                    origin: origin.snapshot(),
                     route: route.to_string(),
                     body: body.as_ref().to_vec(),
                 },
@@ -832,7 +854,6 @@ impl ReactorView<'_, Scope<'_>> {
         &self,
         destination: Principal,
         priority: Priority,
-        origin: Origin,
         reader: u32,
         payload: Payload,
         now: u64,
@@ -842,7 +863,6 @@ impl ReactorView<'_, Scope<'_>> {
             priority,
             SharedFrame::from(Frame {
                 sequence: 0,
-                origin,
                 required_reader: reader,
                 payload,
             }),
@@ -942,9 +962,9 @@ impl ReactorView<'_, Scope<'_>> {
             priority.into(),
             SharedFrame {
                 sequence: 0,
-                origin: Rc::new(origin.into()),
                 required_reader: reader,
                 payload: SharedPayload::Request {
+                    origin: Rc::new(origin.into()),
                     id: address.id,
                     route: nyxus_route(&route),
                     body,
@@ -980,9 +1000,9 @@ impl ReactorView<'_, Scope<'_>> {
             priority.into(),
             SharedFrame {
                 sequence: 0,
-                origin: Rc::new(origin.into()),
                 required_reader: reader,
                 payload: SharedPayload::Notify {
+                    origin: Rc::new(origin.into()),
                     route: nyxus_route(&route),
                     body,
                 },
@@ -1013,17 +1033,17 @@ impl ReactorView<'_, Scope<'_>> {
             return Err(Error::InvalidInput("event input builder mutated Reactor"));
         }
         let payload = Payload::Notify {
+            origin,
             route: route.into(),
             body,
         };
-        if 256 + frame_bound(&origin, &payload) > u64::from(self.settings.max_batch_bytes) {
+        if 256 + frame_bound(&payload) > u64::from(self.settings.max_batch_bytes) {
             return Ok(Err(SendError::TooLarge));
         }
         let address = self.new_completion(destination, CompletionKind::Event, None)?;
         self.queue(
             destination,
             priority.into(),
-            origin,
             self.runtime.reader_version,
             payload,
             now,
@@ -1376,6 +1396,7 @@ impl ReactorView<'_, Scope<'_>> {
                 }
             }
             SharedPayload::Request {
+                origin,
                 id,
                 route: route_name,
                 body,
@@ -1391,7 +1412,7 @@ impl ReactorView<'_, Scope<'_>> {
                         match route(
                             Context {
                                 peer: key.sender,
-                                origin: frame.origin.snapshot(),
+                                origin: origin.snapshot(),
                                 priority,
                                 request: Some(Address {
                                     canister: key.sender,
@@ -1419,17 +1440,13 @@ impl ReactorView<'_, Scope<'_>> {
                                 Priority::Control,
                                 SharedFrame {
                                     sequence: 0,
-                                    origin: frame.origin.clone(),
                                     required_reader: self.runtime.reader_version,
                                     payload: SharedPayload::Response {
                                         id: *id,
                                         route: route_name.clone(),
                                         outcome,
                                     },
-                                    wire_bytes: 512
-                                        + size as u64
-                                        + route_name.len() as u64
-                                        + frame.origin.operation.len() as u64,
+                                    wire_bytes: 512 + size as u64 + route_name.len() as u64,
                                 },
                                 now,
                             )?;
@@ -1442,6 +1459,7 @@ impl ReactorView<'_, Scope<'_>> {
                 }
             }
             SharedPayload::Notify {
+                origin,
                 route: route_name,
                 body,
             } => {
@@ -1451,7 +1469,7 @@ impl ReactorView<'_, Scope<'_>> {
                     match route(
                         Context {
                             peer: key.sender,
-                            origin: frame.origin.snapshot(),
+                            origin: origin.snapshot(),
                             priority,
                             request: None,
                         },
@@ -1735,7 +1753,7 @@ impl ReactorView<'_, Scope<'_>> {
         Ok(())
     }
     /// Captures a recipient bucket without visiting recipients in a commit listener.
-    pub fn publish(&self, origin: Origin, topic: &[u8], payload: Vec<u8>) -> Result<()> {
+    pub fn publish(&self, topic: &[u8], payload: Vec<u8>) -> Result<()> {
         check_topic(topic)?;
         let mut s = self.state.borrow_mut();
         if !s.topics.contains_key(topic) {
@@ -1748,7 +1766,6 @@ impl ReactorView<'_, Scope<'_>> {
         s.publications.insert(
             id,
             Publication {
-                origin: Rc::new(origin.into()),
                 body: payload.into_bytes(),
                 required_reader: self.runtime.reader_version,
                 recipients,
@@ -1765,7 +1782,7 @@ impl ReactorView<'_, Scope<'_>> {
         Ok(())
     }
     pub fn fanout_one(&self, now: u64) -> Result<bool> {
-        let (id, address, origin, body, reader) = {
+        let (id, address, body, reader) = {
             let mut s = self.state.borrow_mut();
             let Some((&id, p)) = s.publications.first_key_value() else {
                 return Ok(false);
@@ -1774,21 +1791,14 @@ impl ReactorView<'_, Scope<'_>> {
                 s.publications.remove(&id);
                 return Ok(true);
             };
-            (
-                id,
-                address,
-                p.origin.clone(),
-                p.body.clone(),
-                p.required_reader,
-            )
+            (id, address, p.body.clone(), p.required_reader)
         };
-        let wire_bytes = 512 + body.len() as u64 + origin.operation.len() as u64;
+        let wire_bytes = 512 + body.len() as u64;
         self.queue_shared(
             address.canister,
             Priority::Control,
             SharedFrame {
                 sequence: 0,
-                origin,
                 payload: SharedPayload::Event {
                     id: address.id,
                     body,
@@ -1920,9 +1930,9 @@ mod heap_tests {
                     frames: (1..=2)
                         .map(|sequence| Frame {
                             sequence,
-                            origin: origin(&r),
                             required_reader: 1,
                             payload: Payload::Notify {
+                                origin: origin(&r),
                                 route: "é.route".into(),
                                 body: vec![sequence as u8; 1024],
                             },
@@ -1938,7 +1948,9 @@ mod heap_tests {
             let first = &incoming.get(&1).unwrap().frame;
             let second = &incoming.get(&2).unwrap().frame;
             let SharedPayload::Notify {
-                body: first_body, ..
+                origin: first_origin,
+                body: first_body,
+                ..
             } = &first.payload
             else {
                 panic!("notify")
@@ -1952,7 +1964,7 @@ mod heap_tests {
             assert!(PayloadBytes::shares_owner(first_body, second_body));
             assert!(PayloadBytes::shares_owner(
                 first_body,
-                &first.origin.operation
+                &first_origin.operation
             ));
             assert!(!PayloadBytes::ptr_eq(first_body, second_body));
             Ok(first_body.clone())
@@ -2023,9 +2035,9 @@ mod heap_tests {
                     frames: (1..=2)
                         .map(|sequence| Frame {
                             sequence,
-                            origin: origin(&r),
                             required_reader: 1,
                             payload: Payload::Notify {
+                                origin: origin(&r),
                                 route: "route".into(),
                                 body: vec![sequence as u8; 7],
                             },
@@ -2137,14 +2149,18 @@ mod heap_tests {
             )?
             .unwrap();
             let mut ex = a.prepare_exchange(Priority::Interactive, 0)?.unwrap();
-            let SharedPayload::Request { body, route, .. } =
-                &ex.batch.segments[0].frames[0].payload
+            let SharedPayload::Request {
+                origin: saved_origin,
+                body,
+                route,
+                ..
+            } = &ex.batch.segments[0].frames[0].payload
             else {
                 unreachable!()
             };
             assert!(PayloadBytes::ptr_eq(body, &bytes));
             let saved_route = route.clone();
-            let origin = Rc::downgrade(&ex.batch.segments[0].frames[0].origin);
+            let origin = Rc::downgrade(saved_origin);
             let header = ex.batch.segments[0].frames[0].to_owned();
             a.finish_exchange(&mut ex, None, 0)?;
             drop(ex);
@@ -2153,10 +2169,16 @@ mod heap_tests {
             let mut retry = a.prepare_exchange(Priority::Interactive, due)?.unwrap();
             let frame = &retry.batch.segments[0].frames[0];
             assert_eq!(frame.to_owned(), header);
-            assert!(Rc::ptr_eq(&origin.upgrade().unwrap(), &frame.origin));
-            let SharedPayload::Request { body, route, .. } = &frame.payload else {
+            let SharedPayload::Request {
+                origin: retry_origin,
+                body,
+                route,
+                ..
+            } = &frame.payload
+            else {
                 unreachable!()
             };
+            assert!(Rc::ptr_eq(&origin.upgrade().unwrap(), retry_origin));
             assert!(PayloadBytes::ptr_eq(body, &bytes));
             assert!(SharedString::ptr_eq(route, &saved_route));
             a.finish_exchange(
@@ -2192,7 +2214,7 @@ mod heap_tests {
                 )?;
             }
             let bytes = vec![9; 1_950_001];
-            r.publish(origin(&r), b"topic", bytes.clone())?;
+            r.publish(b"topic", bytes.clone())?;
             assert!(r.fanout_one(0)?);
             assert!(r.fanout_one(0)?);
             assert_eq!(r.stats()?.recipients, 0);
@@ -2253,7 +2275,6 @@ mod heap_tests {
                         priority: Priority::Control,
                         frames: vec![Frame {
                             sequence: 1,
-                            origin: origin(&r),
                             required_reader: 1,
                             payload: Payload::Event {
                                 id: address.id,
@@ -2275,9 +2296,9 @@ mod heap_tests {
                         priority: Priority::Interactive,
                         frames: vec![Frame {
                             sequence: 1,
-                            origin: origin(&r),
                             required_reader: 1,
                             payload: Payload::Notify {
+                                origin: origin(&r),
                                 route: "echo".into(),
                                 body: vec![8],
                             },
@@ -2319,9 +2340,9 @@ mod heap_tests {
                         priority: Priority::Interactive,
                         frames: vec![Frame {
                             sequence: 1,
-                            origin: origin(&r),
                             required_reader: 2,
                             payload: Payload::Notify {
+                                origin: origin(&r),
                                 route: "new".into(),
                                 body: vec![8],
                             },
@@ -2392,13 +2413,13 @@ mod heap_tests {
                 frames: (1..=2)
                     .map(|sequence| Frame {
                         sequence,
-                        origin: Origin {
-                            caller: Principal::anonymous(),
-                            issuer: peer,
-                            operation: vec![0, 255, 7],
-                        },
                         required_reader: sequence as u32 + 1,
                         payload: Payload::Notify {
+                            origin: Origin {
+                                caller: Principal::anonymous(),
+                                issuer: peer,
+                                operation: vec![0, 255, 7],
+                            },
                             route: "frozen.notify.v1".into(),
                             body: vec![0, 255, sequence as u8],
                         },
@@ -2444,7 +2465,11 @@ mod heap_tests {
             assert!(
                 r.process_one(Priority::Interactive, 100, |context, route, body| {
                     assert_eq!(context.peer, peer);
-                    assert_eq!(context.origin, batch.segments[0].frames[0].origin);
+                    let Payload::Notify { origin, .. } = &batch.segments[0].frames[0].payload
+                    else {
+                        unreachable!()
+                    };
+                    assert_eq!(&context.origin, origin);
                     assert_eq!(route, "frozen.notify.v1");
                     assert_eq!(body, [0, 255, 1]);
                     delivered += 1;
@@ -2499,9 +2524,9 @@ mod heap_tests {
                         priority: Priority::Interactive,
                         frames: vec![Frame {
                             sequence: 1,
-                            origin: origin(&r),
                             required_reader: 1,
                             payload: Payload::Notify {
+                                origin: origin(&r),
                                 route: "blocked".into(),
                                 body: vec![8],
                             },

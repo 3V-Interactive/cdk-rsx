@@ -280,7 +280,6 @@ fn rejected_child_event_retains_exact_delivery_until_explicit_resume_succeeds() 
                                     key: topic().key,
                                     payload: vec![9],
                                 }],
-                                ctx.origin,
                             )?;
                             Ok(Ok(1))
                         },

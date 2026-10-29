@@ -201,6 +201,7 @@ pub enum SharedOutcome {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, NyxusData, cdk_rsx_memory_abi::Tagged)]
 pub enum SharedPayload {
     Request {
+        origin: Rc<SavedOrigin>,
         id: u64,
         route: RouteText,
         #[serde(serialize_with = "serialize_rc_bytes")]
@@ -213,6 +214,7 @@ pub enum SharedPayload {
         outcome: SharedOutcome,
     } = 1,
     Notify {
+        origin: Rc<SavedOrigin>,
         route: RouteText,
         #[serde(serialize_with = "serialize_rc_bytes")]
         body: PayloadBytes,
@@ -227,7 +229,6 @@ pub enum SharedPayload {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, NyxusData)]
 pub struct SharedFrame {
     pub sequence: u64,
-    pub origin: Rc<SavedOrigin>,
     pub required_reader: u32,
     pub payload: SharedPayload,
     #[serde(skip)]
@@ -322,7 +323,6 @@ pub struct Completion {
 #[repr(C)]
 #[derive(NyxusData)]
 pub struct Publication {
-    pub(in crate::transport) origin: Rc<SavedOrigin>,
     pub(in crate::transport) body: PayloadBytes,
     pub(in crate::transport) required_reader: u32,
     pub(in crate::transport) recipients: Set<Address>,
