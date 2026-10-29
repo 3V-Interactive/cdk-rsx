@@ -38,11 +38,13 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
     /// Copy the complete field into an owned buffer using the chosen allocator.
     ///
     /// The field is copied directly into its final allocation; there is no
-    /// intermediate payload buffer. Storage is initialized to zero before the
-    /// source copy because [`Source`] accepts initialized slices. This adds a
-    /// zeroing pass, not another payload copy. Allocation failure returns
-    /// [`Error::Allocation`], and a failed source copy drops the unpublished
-    /// buffer. The returned bytes do not borrow this request or its source.
+    /// intermediate payload buffer. IC and [`crate::SliceSource`] reads initialize
+    /// the final storage directly, without a preceding zeroing pass. Other
+    /// sources may use [`Source::copy_range_uninit`]'s zero-initializing default.
+    /// Allocation failure returns [`Error::Allocation`], and a failed source copy
+    /// drops the unpublished buffer. A source returning a different initialized
+    /// span is rejected with [`Error::Source`]. The returned bytes do not borrow
+    /// this request or its source.
     ///
     /// A retained allocator can select the final persistent allocation without
     /// making Tripwire depend on a storage engine. Text owners can separately
@@ -52,8 +54,23 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
         bytes
             .try_reserve_exact(self.length)
             .map_err(|_| Error::Allocation)?;
-        bytes.resize(self.length, 0);
-        self.read_into(&mut bytes)?;
+        if self.length == 0 {
+            return Ok(bytes);
+        }
+        {
+            let destination = &mut bytes.spare_capacity_mut()[..self.length];
+            let expected_pointer = destination.as_mut_ptr().cast::<u8>();
+            let initialized = self.source.copy_range_uninit(self.start, destination)?;
+            // A safe Source implementation can return a foreign or short slice.
+            // Its initialized reference proves only the span actually returned.
+            if initialized.as_mut_ptr() != expected_pointer || initialized.len() != self.length {
+                return Err(Error::Source);
+            }
+        }
+        // SAFETY: the returned initialized u8 slice covered exactly the requested
+        // spare-capacity prefix. Its borrow ended above; no partial or foreign
+        // span can publish Vec elements. On error or panic, length remains zero.
+        unsafe { bytes.set_len(self.length) };
         Ok(bytes)
     }
 

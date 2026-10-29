@@ -77,8 +77,10 @@ writing, and provides `encoded_len`, `encode_into`, and fallible `encode`.
 
 `BytesView::read_in` selects the allocator of an owned field buffer. This copies
 the selected bytes into their final allocation and lets that allocation leave
-the request scope. The safe implementation initializes output to zero before
-copying, so it retains a zeroing pass. It creates no intermediate payload buffer.
+the request scope. IC and slice sources initialize the destination directly,
+without a preceding zeroing pass. The returned initialized slice must match the
+exact destination pointer and length before the Vec is published. Custom sources
+can use the zero-initializing default. No intermediate payload buffer is created.
 
 ```rust
 # #![feature(allocator_ext)]

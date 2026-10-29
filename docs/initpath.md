@@ -44,9 +44,10 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    suffix, without allocating or decoding a complete input buffer. Scalar
    accessors use that header; selected payload ranges are copied only when the
    handler asks. `BytesView::read_in(allocator)` allocates the final owned field
-   buffer using the selected allocator, initializes it to zero and copies into
-   it once. It introduces no intermediate encoded or decoded payload Vec, but
-   retains the zeroing pass. The IC source cannot supply a native Rust pointer;
+   buffer using the selected allocator and lets the IC initialize it directly.
+   Exact destination-span checks precede publication; custom sources may use a
+   zero-initializing default. It introduces no intermediate encoded or decoded
+   payload Vec. The IC source cannot supply a native Rust pointer;
    reconstructing an application object from its bytes remains explicit work.
    These synchronous endpoints reply with explicit bytes and use raw-method
    metadata, without the Wire decode/encode stages described here.
