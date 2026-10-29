@@ -4,6 +4,13 @@ Durable ordered Wire transport and one shared scheduler for canister services.
 Nyxus state is owned by `memory::{RuntimeMemory, ReactorMemory}`; transient
 services bind those modules and expose read/write views on the caller's scope.
 Saved payloads use native retained collections and immutable shared slices.
+Tripwire ingress places admitted operation, route and body bytes in shared
+append-only chunks, leaving room for the owner header within 64 KiB. Queue
+entries retain checked byte/text spans; larger frames own a dedicated chunk.
+Authentication, descriptor validation and each frame's instruction-budget check
+precede its source copies. Duplicate prefixes and unaccepted suffixes copy no
+payload bytes. Chunk capacity can include zero-filled unused space, and the last
+queued entry, completion or snapshot releases its owner.
 
 Delivery retries preserve the original packet, origin and sequence. Response
 mailboxes authenticate the original address and attempt. Logical completion does

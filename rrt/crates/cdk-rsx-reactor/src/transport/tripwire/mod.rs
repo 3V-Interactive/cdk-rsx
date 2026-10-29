@@ -1,15 +1,20 @@
 //! Compiled peer framing with packed descriptor rows and lazy payload subranges.
 //! Row bytes are a distinct frozen contract, not a nested Wire body.
-use super::{IntoBytes, PayloadBytes, SharedBatch};
+use super::{
+    IntoBytes, PayloadBytes, SavedOrigin, SharedBatch, SharedFrame, SharedOutcome, SharedPayload,
+};
 use crate::wire::{Acknowledgement, Batch, Frame, Outcome, Payload, Prefix, Priority, Rejection};
 use cdk_rsx::{
     Principal,
     tripwire::{BytesView, Error, Source},
 };
-use cdk_rsx_collections::nyxus::{Nyxus, SharedSlice, SharedString, Vec as NyxusVec};
+use cdk_rsx_collections::nyxus::{Rc, SharedBytesBuilder, SharedText};
 use cdk_rsx_common::{Error as CommonError, Result};
 const MAX: usize = 2_000_000;
 const ROW: usize = 114;
+// The shared owner has two native words of header. Keep an ordinary chunk's
+// complete allocation within one 64 KiB page; a larger frame owns its own chunk.
+const CHUNK_BYTES: usize = 64 * 1024 - 2 * size_of::<usize>();
 
 #[cdk_rsx::tripwire::message]
 pub struct BatchPacket {
@@ -44,27 +49,98 @@ impl ByteRef<'_> {
             Self::Lazy(v) => v.len(),
         }
     }
-    pub fn retained(self) -> NyxusVec<u8> {
+    pub fn shared(self) -> PayloadBytes {
         match self {
-            Self::Slice(v) => v.iter().copied().collect(),
-            Self::Lazy(v) => NyxusVec::from_std(v.read_in(Nyxus).expect("validated peer bytes")),
-        }
-    }
-    pub fn shared(self) -> SharedSlice<u8> {
-        match self {
-            Self::Slice(bytes) => SharedSlice::copy_from_slice(bytes),
-            Self::Lazy(view) => SharedSlice::from_reader(view.len(), |destination| {
+            Self::Slice(bytes) => PayloadBytes::copy_from_slice(bytes),
+            Self::Lazy(view) => PayloadBytes::from_reader(view.len(), |destination| {
                 Source::copy_range_uninit(&view, 0, destination).expect("validated peer bytes")
             }),
         }
     }
-    pub fn shared_text(self) -> SharedString {
-        SharedString::from_utf8(self.shared()).expect("typed peer route UTF-8")
+    fn append(self, chunk: &mut SharedBytesBuilder) -> PayloadBytes {
+        match self {
+            Self::Slice(bytes) => chunk.append_copy(bytes),
+            Self::Lazy(view) => chunk.append_from_reader(view.len(), |destination| {
+                Source::copy_range_uninit(&view, 0, destination).expect("validated peer bytes")
+            }),
+        }
+        .expect("admitted peer frame fits retained chunk")
     }
 }
 impl IntoBytes for ByteRef<'_> {
     fn into_bytes(self) -> PayloadBytes {
-        PayloadBytes::Shared(self.shared())
+        self.shared()
+    }
+}
+
+/// One synchronous receive's append-only retained storage. Capacity is planned
+/// from validated descriptor lengths, but source bytes enter only after each
+/// frame's ordinary admission check. Emitted spans pin their chunk through the
+/// owning queue entry; the unused tail never contains an unaccepted payload.
+pub(super) struct RetainedPacket {
+    chunk: Option<SharedBytesBuilder>,
+}
+impl RetainedPacket {
+    pub fn new() -> Self {
+        Self { chunk: None }
+    }
+    pub fn frame(
+        &mut self,
+        frame: FrameRef<'_>,
+        wire_bytes: u64,
+        remaining_bytes: usize,
+    ) -> SharedFrame {
+        let frame_bytes = wire_bytes as usize - 512;
+        if self
+            .chunk
+            .as_ref()
+            .is_none_or(|chunk| chunk.capacity() > CHUNK_BYTES || chunk.remaining() < frame_bytes)
+        {
+            let capacity = remaining_bytes.min(CHUNK_BYTES).max(frame_bytes);
+            self.chunk = Some(SharedBytesBuilder::new(capacity));
+        }
+        let chunk = self.chunk.as_mut().expect("retained peer chunk");
+        let origin = Rc::new(SavedOrigin {
+            caller: frame.origin.caller,
+            issuer: frame.origin.issuer,
+            operation: frame.origin.operation.append(chunk),
+        });
+        let payload = match frame.payload {
+            PayloadRef::Request {
+                id,
+                route,
+                body,
+                expires_at,
+            } => SharedPayload::Request {
+                id,
+                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
+                body: body.append(chunk),
+                expires_at: expires_at.into(),
+            },
+            PayloadRef::Response { id, route, outcome } => SharedPayload::Response {
+                id,
+                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
+                outcome: match outcome {
+                    OutcomeRef::Reply(body) => SharedOutcome::Reply(body.append(chunk)),
+                    OutcomeRef::Expired => SharedOutcome::Expired,
+                },
+            },
+            PayloadRef::Notify { route, body } => SharedPayload::Notify {
+                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
+                body: body.append(chunk),
+            },
+            PayloadRef::Event { id, body } => SharedPayload::Event {
+                id,
+                body: body.append(chunk),
+            },
+        };
+        SharedFrame {
+            sequence: frame.sequence,
+            origin,
+            required_reader: frame.required_reader,
+            wire_bytes,
+            payload,
+        }
     }
 }
 #[derive(Clone, Copy, Debug)]
@@ -822,6 +898,144 @@ mod tests {
             Ok(())
         }
     }
+
+    #[test]
+    fn admitted_fields_share_final_chunk_without_fetching_the_rejected_suffix() {
+        let mut rows = [0; ROW * 2];
+        let operation = b"origin";
+        let route = "é.route".as_bytes();
+        let body = [0, 255, 17];
+        let mut data = Vec::new();
+        for (index, row) in rows.chunks_exact_mut(ROW).enumerate() {
+            row[..8].copy_from_slice(&(index as u64 + 1).to_le_bytes());
+            row[72] = 3;
+            for (at, field) in [(90, &operation[..]), (98, route), (106, &body[..])] {
+                put_span(row, at, data.len(), field.len());
+                data.extend_from_slice(field);
+            }
+        }
+        let accepted_bytes = data.len() / 2;
+        let segments = [1, 0, 0, 0, 0, 2, 0, 0, 0];
+        let bytes = BatchPacketArgs {
+            version: 1,
+            segment_count: 1,
+            frame_count: 2,
+            segments: &segments,
+            frames: &rows,
+            data: &data,
+        }
+        .encode()
+        .unwrap();
+        let data_start = BatchPacket::HEADER_LEN + segments.len() + rows.len();
+        let spy = Spy {
+            bytes: &bytes,
+            reads: RefCell::new(Vec::new()),
+            destinations: RefCell::new(Vec::new()),
+        };
+        let saved = BatchPacket::with_source(&spy, MAX, |packet| {
+            BatchRef::from_packet(packet)
+                .unwrap()
+                .with_materialized(|batch| {
+                    let frame = batch
+                        .segments
+                        .into_iter()
+                        .next()
+                        .unwrap()
+                        .frames
+                        .into_iter()
+                        .next()
+                        .unwrap();
+                    let mut retained = RetainedPacket::new();
+                    Ok(retained.frame(frame, frame.wire_bound(), data.len()))
+                })
+                .unwrap()
+        })
+        .unwrap();
+        let SharedPayload::Notify {
+            route: saved_route,
+            body: saved_body,
+        } = &saved.payload
+        else {
+            panic!("notification");
+        };
+        assert_eq!(saved_route.as_str(), "é.route");
+        assert_eq!(saved_body.as_slice(), body);
+        assert!(PayloadBytes::shares_owner(
+            &saved.origin.operation,
+            saved_body
+        ));
+        let copies: Vec<_> = spy
+            .reads
+            .borrow()
+            .iter()
+            .filter(|range| range.start >= data_start)
+            .cloned()
+            .collect();
+        assert_eq!(
+            copies,
+            [
+                data_start..data_start + operation.len(),
+                data_start + operation.len()..data_start + operation.len() + route.len(),
+                data_start + operation.len() + route.len()..data_start + accepted_bytes,
+            ]
+        );
+        let destinations = spy.destinations.borrow();
+        assert_eq!(
+            saved.origin.operation.as_ptr() as usize,
+            destinations[destinations.len() - 3]
+        );
+        assert_eq!(
+            saved_route.as_ptr() as usize,
+            destinations[destinations.len() - 2]
+        );
+        assert_eq!(
+            saved_body.as_ptr() as usize,
+            destinations[destinations.len() - 1]
+        );
+    }
+
+    #[test]
+    fn retained_chunks_are_bounded_and_large_frames_never_share_with_following_empty_frames() {
+        let sizes = [CHUNK_BYTES - 1, 1, 1, CHUNK_BYTES + 1, 0, 1];
+        let frames: Vec<_> = sizes
+            .iter()
+            .enumerate()
+            .map(|(index, size)| Frame {
+                sequence: index as u64 + 1,
+                origin: crate::wire::Origin {
+                    caller: Principal::anonymous(),
+                    issuer: Principal::anonymous(),
+                    operation: vec![],
+                },
+                required_reader: 1,
+                payload: Payload::Event {
+                    id: index as u64,
+                    body: vec![index as u8; *size],
+                },
+            })
+            .collect();
+        let mut remaining: usize = sizes.iter().sum();
+        let mut retained = RetainedPacket::new();
+        let mut bodies = Vec::new();
+        for (index, frame) in frames.iter().enumerate() {
+            let frame = FrameRef::from(frame);
+            let saved = retained.frame(frame, frame.wire_bound(), remaining);
+            remaining -= sizes[index];
+            let capacity = retained.chunk.as_ref().unwrap().capacity();
+            assert!(capacity <= CHUNK_BYTES || capacity == sizes[index]);
+            let SharedPayload::Event { body, .. } = saved.payload else {
+                panic!("event")
+            };
+            assert_eq!(body.as_slice(), vec![index as u8; sizes[index]]);
+            bodies.push(body);
+        }
+        assert!(PayloadBytes::shares_owner(&bodies[0], &bodies[1]));
+        assert!(!PayloadBytes::shares_owner(&bodies[1], &bodies[2]));
+        assert!(!PayloadBytes::shares_owner(&bodies[2], &bodies[3]));
+        assert!(!PayloadBytes::shares_owner(&bodies[3], &bodies[4]));
+        assert!(PayloadBytes::shares_owner(&bodies[4], &bodies[5]));
+    }
+
     #[test]
     fn descriptor_materialization_keeps_body_lazy_then_retains_exact_final_allocation() {
         let body: Vec<u8> = (0..4097).map(|i| (i * 17) as u8).collect();
@@ -870,7 +1084,6 @@ mod tests {
                             panic!("event")
                         };
                         let saved = body.into_bytes();
-                        assert!(matches!(saved, PayloadBytes::Shared(_)));
                         assert_eq!(
                             saved.as_ptr() as usize,
                             *spy.destinations.borrow().last().unwrap(),

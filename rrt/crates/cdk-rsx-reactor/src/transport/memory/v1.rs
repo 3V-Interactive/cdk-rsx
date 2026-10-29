@@ -1,67 +1,21 @@
 //! Complete V1 retained Reactor transport and scheduling state.
 //! Public Wire DTOs remain separate, transient values with the same field order.
 use cdk_rsx::Principal;
-use cdk_rsx_collections::nyxus::{Map, NyxusData, Queue, Rc, Set, SharedString, Vec};
+use cdk_rsx_collections::nyxus::{Map, NyxusData, Queue, Rc, Set, Vec};
 use serde::{Deserialize, Serialize};
 #[cfg(not(feature = "tripwire"))]
 pub type PayloadBytes = cdk_rsx_collections::nyxus::SharedSlice<u8>;
 
-/// Immutable sharing of the exact retained allocation filled at Tripwire ingress.
 #[cfg(feature = "tripwire")]
-#[repr(C, u8)]
-#[derive(Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
-pub enum PayloadBytes {
-    Shared(cdk_rsx_collections::nyxus::SharedSlice<u8>) = 0,
-    Direct(Rc<Vec<u8>>) = 1,
-}
+pub type PayloadBytes = cdk_rsx_collections::nyxus::SharedBytes;
+#[cfg(not(feature = "tripwire"))]
+pub type OperationBytes = Vec<u8>;
 #[cfg(feature = "tripwire")]
-impl PayloadBytes {
-    pub fn from_vec(bytes: Vec<u8>) -> Self {
-        Self::Direct(Rc::new(bytes))
-    }
-    pub fn copy_from_slice(bytes: &[u8]) -> Self {
-        Self::Shared(cdk_rsx_collections::nyxus::SharedSlice::copy_from_slice(
-            bytes,
-        ))
-    }
-    pub fn as_slice(&self) -> &[u8] {
-        match self {
-            Self::Shared(v) => v.as_slice(),
-            Self::Direct(v) => v.as_slice(),
-        }
-    }
-    pub fn ptr_eq(left: &Self, right: &Self) -> bool {
-        match (left, right) {
-            (Self::Shared(a), Self::Shared(b)) => {
-                cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(a, b)
-            }
-            (Self::Direct(a), Self::Direct(b)) => Rc::ptr_eq(a, b),
-            _ => false,
-        }
-    }
-    pub fn strong_count(value: &Self) -> usize {
-        match value {
-            Self::Shared(v) => cdk_rsx_collections::nyxus::SharedSlice::strong_count(v),
-            Self::Direct(v) => Rc::strong_count(v),
-        }
-    }
-    pub fn shares_slice(&self, other: &cdk_rsx_collections::nyxus::SharedSlice<u8>) -> bool {
-        matches!(self,Self::Shared(v) if cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(v,other))
-    }
-}
+pub type OperationBytes = cdk_rsx_collections::nyxus::SharedBytes;
+#[cfg(not(feature = "tripwire"))]
+pub type RouteText = cdk_rsx_collections::nyxus::SharedString;
 #[cfg(feature = "tripwire")]
-impl std::ops::Deref for PayloadBytes {
-    type Target = [u8];
-    fn deref(&self) -> &[u8] {
-        self.as_slice()
-    }
-}
-#[cfg(feature = "tripwire")]
-impl AsRef<[u8]> for PayloadBytes {
-    fn as_ref(&self) -> &[u8] {
-        self.as_slice()
-    }
-}
+pub type RouteText = cdk_rsx_collections::nyxus::SharedText;
 
 #[repr(C, u8)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
@@ -217,8 +171,8 @@ pub struct Settings {
     pub max_retry_millis: u32,
 }
 
-fn serialize_vec_bytes<S: serde::Serializer>(
-    value: &Vec<u8>,
+fn serialize_operation<S: serde::Serializer>(
+    value: &OperationBytes,
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
     serializer.serialize_bytes(value.as_slice())
@@ -234,8 +188,8 @@ fn serialize_rc_bytes<S: serde::Serializer>(
 pub struct SavedOrigin {
     pub(in crate::transport) caller: Principal,
     pub(in crate::transport) issuer: Principal,
-    #[serde(serialize_with = "serialize_vec_bytes")]
-    pub(in crate::transport) operation: Vec<u8>,
+    #[serde(serialize_with = "serialize_operation")]
+    pub(in crate::transport) operation: OperationBytes,
 }
 #[repr(C, u8)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, NyxusData, cdk_rsx_memory_abi::Tagged)]
@@ -248,18 +202,18 @@ pub enum SharedOutcome {
 pub enum SharedPayload {
     Request {
         id: u64,
-        route: SharedString,
+        route: RouteText,
         #[serde(serialize_with = "serialize_rc_bytes")]
         body: PayloadBytes,
         expires_at: SavedOption<u64>,
     } = 0,
     Response {
         id: u64,
-        route: SharedString,
+        route: RouteText,
         outcome: SharedOutcome,
     } = 1,
     Notify {
-        route: SharedString,
+        route: RouteText,
         #[serde(serialize_with = "serialize_rc_bytes")]
         body: PayloadBytes,
     } = 2,
@@ -361,7 +315,7 @@ pub struct Peer {
 pub struct Completion {
     pub(in crate::transport) producer: Principal,
     pub(in crate::transport) kind: CompletionKind,
-    pub(in crate::transport) route: SavedOption<SharedString>,
+    pub(in crate::transport) route: SavedOption<RouteText>,
     pub(in crate::transport) value: SavedOption<SharedOutcome>,
     pub(in crate::transport) fenced: bool,
 }
