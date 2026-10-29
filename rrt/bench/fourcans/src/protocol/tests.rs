@@ -607,19 +607,23 @@ fn output_variants_preserve_every_principal_width_and_metric_extreme() {
                         metrics.as_ref().map(|m| (m.instructions, m.elapsed_nanos))
                     );
                     ObserveOutputMessage::with_slice(&encoded, MAX_MESSAGE, |outer| {
-                        with_output(outer.has_metrics()?, outer.output()?, |parts| {
-                            assert_eq!(
-                                parts.tail.as_slice().unwrap().as_ptr(),
-                                encoded[2 + usize::from(metrics.is_some()) * 16..].as_ptr()
-                            );
-                            assert_eq!(
-                                parts.value()?.as_slice().unwrap().as_ptr(),
-                                encoded[2 + length + usize::from(metrics.is_some()) * 16..]
-                                    .as_ptr()
-                            );
-                            assert_eq!(parts.caller()?, caller);
-                            Ok(())
-                        })
+                        with_output(
+                            outer.has_metrics()?,
+                            outer.output()?,
+                            |parts, actual_caller| {
+                                assert_eq!(
+                                    parts.tail.as_slice().unwrap().as_ptr(),
+                                    encoded[2 + usize::from(metrics.is_some()) * 16..].as_ptr()
+                                );
+                                assert_eq!(
+                                    parts.value()?.as_slice().unwrap().as_ptr(),
+                                    encoded[2 + length + usize::from(metrics.is_some()) * 16..]
+                                        .as_ptr()
+                                );
+                                assert_eq!(actual_caller, caller);
+                                Ok(())
+                            },
+                        )
                     })
                     .unwrap()
                     .unwrap();
@@ -701,8 +705,8 @@ fn output_headers_copy_only_the_selected_variant_and_borrow_the_tail() {
             copies: RefCell::new(vec![]),
         };
         ObserveOutputMessage::with_source(&spy, MAX_MESSAGE, |outer| {
-            with_output(outer.has_metrics()?, outer.output()?, |parts| {
-                assert_eq!(parts.caller()?, Principal::from_slice(&[1, 2]));
+            with_output(outer.has_metrics()?, outer.output()?, |parts, caller| {
+                assert_eq!(caller, Principal::from_slice(&[1, 2]));
                 assert_eq!(parts.value()?.as_slice().unwrap(), &u64::MAX.to_le_bytes());
                 Ok(())
             })
@@ -713,6 +717,79 @@ fn output_headers_copy_only_the_selected_variant_and_borrow_the_tail() {
             *spy.copies.borrow(),
             [(0, 1), (1, if metrics.is_some() { 17 } else { 1 })]
         );
+    }
+}
+
+#[test]
+fn invalid_output_callers_reject_before_any_value_decoder_or_payload_read() {
+    use cdk_rsx::tripwire::{Error as SourceError, Source};
+    use std::cell::{Cell, RefCell};
+    struct Spy<'a> {
+        bytes: &'a [u8],
+        prefix: usize,
+        copies: RefCell<Vec<(usize, usize)>>,
+    }
+    impl Source for Spy<'_> {
+        fn len(&self) -> usize {
+            self.bytes.len()
+        }
+        fn copy_range(
+            &self,
+            at: usize,
+            destination: &mut [u8],
+        ) -> core::result::Result<(), SourceError> {
+            let end = at
+                .checked_add(destination.len())
+                .ok_or(SourceError::Bounds)?;
+            assert!(end <= self.prefix, "invalid caller fetched payload bytes");
+            destination.copy_from_slice(self.bytes.get(at..end).ok_or(SourceError::Bounds)?);
+            self.copies.borrow_mut().push((at, destination.len()));
+            Ok(())
+        }
+    }
+    for has_metrics in [false, true] {
+        for (caller_len, tail_len) in [(30, 30), (29, 2), (255, 255)] {
+            let poison = vec![0; tail_len];
+            let body = if has_metrics {
+                OutputWithMetricsMessageArgs {
+                    caller_len,
+                    instructions: u64::MAX,
+                    elapsed_nanos: 0,
+                    tail: &poison,
+                }
+                .encode()
+                .unwrap()
+            } else {
+                OutputWithoutMetricsMessageArgs {
+                    caller_len,
+                    tail: &poison,
+                }
+                .encode()
+                .unwrap()
+            };
+            let packet = ObserveOutputMessageArgs {
+                has_metrics,
+                output: &body,
+            }
+            .encode()
+            .unwrap();
+            let spy = Spy {
+                bytes: &packet,
+                prefix: 2 + usize::from(has_metrics) * 16,
+                copies: RefCell::new(vec![]),
+            };
+            let decoder_called = Cell::new(false);
+            let result = ObserveOutputMessage::with_source(&spy, MAX_MESSAGE, |outer| {
+                with_output(outer.has_metrics()?, outer.output()?, |_, _| {
+                    decoder_called.set(true);
+                    Err::<(), _>(Error::Codec("poison value decoder"))
+                })
+            })
+            .unwrap();
+            assert!(matches!(result, Err(Error::Codec("Tripwire Principal"))));
+            assert!(!decoder_called.get());
+            assert_eq!(*spy.copies.borrow(), [(0, 1), (1, spy.prefix - 1)]);
+        }
     }
 }
 
