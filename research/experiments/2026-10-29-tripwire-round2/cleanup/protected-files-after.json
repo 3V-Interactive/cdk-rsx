@@ -1,0 +1,1436 @@
+[
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/schnorr-wire-round2-100-20261025/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/x25519-baseline-profile100-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/ecdsa-simd-firstwave100-valid-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-interop-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "8eecdbba4f1407ca847047dfb960e08a39873e51d38a02688ba02bdc13ded7e5"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-interop-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "00ae4f20abadb5d441ca6d58c082247e537ec14879162d2f10d87bd9f998ea04"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/all-traces.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "039a80cc3af2ad76d54c89758fa17d4512352aa1fb178361ada177f003a829bb"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/comparison.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "3daa63d024534dd69a3b37ca9614e7da8dad84e3b0abb31f6f42295ecbb446f1"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "5be0e374fa0ab396e28502f8d624b71cc8ed94b8406e3136c50bcd822edbcaaa"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/interop-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "83066654d709d1f29eff8ac7862cdf8aae0d9d95f6e6291d7559741d3caeb7c3"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/comparison.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "b6ded2f0afee2285c848c4a60db832d3a686060fead2e3b00c273ee60ea05f5d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/single-call-summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "f9199a8c285c7899c82085c36783caaaea811a9722c76ba5ec55c8cc2bb16f1d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "84a3010870bc3a400642d6a0d3f6298d3186e250999167c70f0e5b48c2f79eb3"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/all-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "f38b4d3fd8d424aa80793822a8cf6d52e246f126ac95afc9a369797d73646835"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-audit-20261026/handoff.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "ed2c6fe24ec065812fd9fff2cdbfc1c8911fe14f77355c21d09be4badb032def"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r10-final-audit-20261026/runtime-final-verification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c5e5b16afe28bc2ea8b24cfe67bdb7bc58a5b8a7d5dd3654e9cf7aaf6c32e49b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/fresh-wire-baseline100-20261025/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/fresh-wire-baseline100-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/ecdsa-simd-firstwave100-matrix-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/all-traces.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "58b3ee3d8c1a017cff498b782969a9503352b8eff9c5f164b62b926ef75ba442"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/comparison.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "aee5e7f585569148d58c1e77be1219b5070c083650fef9f5b553b0f9ea2e0ce6"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "2338ff49363a8e272856ef520e38bbe5eda576f2066261ca7011bd72ef454aa4"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/interop-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "8f5c1c428dd6130b6432b6fc243cfdcd797342b86e7ea5d07794f270b27a5220"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/comparison.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "67e78c681aeefb2e97c49ab284c93d0c30ae0ca82d6300fa8a12b298c2d36fbf"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/profile-entry-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "d1e99837b9e8e55d09018277631053618ed685414eea25f9fa06747544f27bb3"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/single-call-summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "0a787ef93fb27f8e4c26aa78b75d784cd8c8578da41b448d5980bbabed28935f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "49abef2a60a9ead9b0f6e5904c4e0af8d87257aaee388fdcb86744b2faf7a1ec"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/all-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "7306374b2a1c567a10984f96bdcdeab78af3d945e0f4c78a2372591bd7f07796"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-audit-20261026/handoff.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "10ae95b333f7b08cdf3d32291be5baf926300bcd1bffb9e301b4e9da5b4080a2"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/all-traces.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "4686a4d8a3802c68e4de38c041c7ff1d00f04c66eb11f15e4f58e3f0214625ba"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/comparison.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "854af9046a03c86fe956ffee5c0cd97a5ce85f7d734911b42144bed60a3917f8"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "5e9bc98ddad5f5c03137e37d215ee0f50272c46fcf05f52af38525966f089b99"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/interop-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "ebb1e39361eb51ed89d2f168dd3b34c99b86eac68d581115486974ce632f5d9d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/unit-profile-decomposition.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "850f76c789edb4f4f68355c48f125f05729d3480e97470ced8a028ed06f60141"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/comparison.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "e8f362a5535c4bc975dde935c369351a058eb832b945463d87ac6d92b8ab0717"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/profile-entry-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "c1e447108a485a45a04b6ed7f343614c9b8e8dd1a639e54476ad90736aff512f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/single-call-summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "dcec06a3bc55890d42368f74b80c9c70b4f2a3bb6be45a428445efcd44e93487"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "ec64e40495441277712493beed8b988a06b91d159702df7d4befd42cdcddb1f7"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/all-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "1cebaeed7f6ff47f05d99e6035d015c0620166d2e562abcc0bd0e94545d34394"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r13-final-audit-20261026/handoff.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "af6a5ed2df25df9766e143897d1d074f6d79ffb21bdc2c1a33722c5f086544b6"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-baseline-20261026/primer.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "b54793d36a17bd62c0ae058612df33626c0a6485a84412f2b5426e6c38dea481"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-baseline-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "6c5e4a825cabb0605ecadc65362356d0eb70c7219bfde89fa469a023699f0c46"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-baseline-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "11002a9dfae7f75978a598f8451f29b91f41ceae05c3bd5d404fe77feeef42bd"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-baseline-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-selected-20261026/primer.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "6781ccdc8cd8083478cf8409707ec4776eafd89e9343c249eb92aae1af22446d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-selected-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "437121c2506cd9d4a7519e85a7162c724faf8ffa4df70b28d5be521faa8756cf"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-final-separate-single-selected-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "56a91c07b52ae076d93fd2759079036fd2ea15e7804ab7043238634b8c105486"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-baseline-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7da91323c3878be90430ade5313aece90ee0337d71c9c426ae17beba7250b2ed"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r7-schnorr-selected-closure-20261026/boundaries/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "ad504d7dec8a9609313d874de2fb206080d89caa5f12eb2932fd028106b7e70b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/user-kdf32-profile-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-baseline-interop-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "8a76f7cb9de7c48e6fe5bab661a116c5b71120f8a2be4a72859a9a6219481e8d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-baseline-interop-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "4c24d473615d0eb77fa5fb8c2d10e09879c22c21b86afd1cd8a5abc1e96d6f77"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r11-baseline-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/blake3-direct-r3-100-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.SHA256SUMS",
+    "exists": true,
+    "matches": true,
+    "sha256": "8a59f020170f2072e817512cf751117348f966a5d3914d2a0d47cbd176445327"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.runtime.ts",
+    "exists": true,
+    "matches": true,
+    "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.ts",
+    "exists": true,
+    "matches": true,
+    "sha256": "0c3eea07e42ed08f84280b8aecef94e64db6753e31e14bdb4e498308a768e394"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.raw.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "37a4320744353578ed184d09de1ca679aebdde247956134b1b9dedefea53927e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.debug-sources.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "c83170eb42b328bc90b02219f7c0ac5738af5884f2112a568308473142e72fc9"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.build.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "8e888f54c1132a1ee30e386b17039ea455abd3d89f530493fe7b5fa953b0ad36"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.stripped.raw.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "6c582b32553ace622f6985c5ea052072e48bf9a6c11a673bd5147702f8cea4c2"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.origin.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "92c3e8fb2cabbaf4538bf2579f031ff7d90a6cedc5c77422b419c953a1f378b5"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wasm-tool",
+    "exists": true,
+    "matches": true,
+    "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.source-archive.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "9b472bb573c9ccca4b4a78daec08d416c928cdeb67535a7bd135cbe0f09e7b1f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.toolchain.txt",
+    "exists": true,
+    "matches": true,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.manifest.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.c-toolchains.SHA256SUMS",
+    "exists": true,
+    "matches": true,
+    "sha256": "69e81175e2c5a81c448da48b50c6834e6318a3e76c34c8becc4abfddaf746c00"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.inspect.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "580209514d70efbd1260b6f3a20de2f61860db81380edcd33d86a35de76bf7ef"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.memory.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "95de81e5f0e290b5996abd1874f6c20fa9766b186dea8ff1714eb1a44cbd2c7b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.runtime.mjs",
+    "exists": true,
+    "matches": true,
+    "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.source-before.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "34f42983c7d4b9f0305ef342fca254a5d438a61b6666019d122ae74d43a3bc85"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.c-toolchains.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "6f6ae3ee6fe70ec18a69d76e49b19d7935a9be4edc25364eeef6840302b1dd83"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.metadata.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "e2ff33cd9f04d8ae718e03488bfd0d950b7b167bfa59c473514908bf4b8e8ddc"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+    "exists": true,
+    "matches": true,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/blake3-direct-r3-20261025/crypto-bench.source-archive.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "f548f9b7025709f126f32ba494e2b92e88d6afab46102beb791ea353312cab8e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/blake3-direct-r3-20261025/crypto-bench.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "e9e12b526edd2426ea982aec7d9cceb5b8ab805d87c40063474fa9000882e4a5"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/bench/artifacts/r11-final-candidate-20261026/crypto-bench.wire.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "28a3944e69f322d8845c010678133ca1b2a682347f34e4985691ac44e707a079"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/hash-recovery.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "cf12a5b65d6eafcd18d95c150f53f68ddc28e197b85c4bb834a80d0b6c300580"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/external-target-hash-search.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "b28498f1a6cb6227b332c46aea9c10a77b5d855c2bf21dbdb021a6ac8e1fedfe"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/archive-hash-recoveries.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "56115a0f349158ceb396551bbf86878fdd83faf9b611a84b6e100b2e66a68766"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/recorded-original-references.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "01bd70d1a336c51e0e815576a63fe14640431d5318ccf0da356597a3fe71ba8a"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/restore_verified.py",
+    "exists": true,
+    "matches": true,
+    "sha256": "43b161e8e99a4f61af2b89635c11f0e2637c57a854b3e8599a0124225cdc357e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/surviving-backup-inventory.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "f1ca3437992585f2e87ffe5981034f274f1dbb86d411dc8d5ee7f0049dc9d56b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/verified-recovery-manifest.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "eee5912316ed964ff8c6362286d38ff1d46833fcc542084a54c8a42d20b1b5a9"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/RECOVERY-NOTES.txt",
+    "exists": true,
+    "matches": true,
+    "sha256": "41392a40f330d85acda68354b39da5281a724976360abe5b46364b4ac335df41"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/inventory_archives.py",
+    "exists": true,
+    "matches": true,
+    "sha256": "4c25297282d30cc251f46f78c1484a34256bc409f62ffef0ac0478c32d6fe353"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/recover.py",
+    "exists": true,
+    "matches": true,
+    "sha256": "b60769ce375011678773dc7d64ef5755077bf992871bb142ccce8b920f5e75d6"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/restoration-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "f95d8e2cb81c7bc11ab44a1407d222424dfe0f404917d45c2cf6d251f82feaaa"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/archive-inventory.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "5a8c7b93835089a8979af18628ab0dc18ab9724dfcc8041d155497859206f4f1"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/firstwave-artifact-recovery.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "00b5b8cdc758fa26f153d18b3c92aed650a94c3a35267bbf87171d306edcebde"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/missing-target-pins.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "0f7931d83f58488bef3a326f838a010efe16da7ee988a685e6e486ffc24048b0"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-compressed-selected-results.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "604824cc45d81bdd1265e78719021ad63060bc382edff254b43709cfb86ef148"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/README.txt",
+    "exists": true,
+    "matches": true,
+    "sha256": "3d9618bcbacfc04b159de100a6852b9a41339f575a80f099625f551582bf52dc"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-mappings/crypto/bench/results/r11-final-interop-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "3aeb091721e86e8379e742be75853411584896f393a6e78f5b66e4cab65984cc"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-mappings/crypto/bench/results/schnorr-independent-trials-20261026/qualification-audit.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "ddf4abf796a101a5a1c24feb342a95c2472b9aa1258551d944f53231dfe41457"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-mappings/crypto/bench/results/schnorr-next-qualification-20261026/qualification-audit.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea1b4985dd8cb7ce4c04111939fd7f8e93af5383ce9d37a9c395bc921c4e010"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-mappings/crypto/bench/results/schnorr-final-combinations-20261026/qualification-audit.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "9bfbd66fb12a1662e205a7252348aaa3c5d6fdec9607184fabe93ab5a7be3560"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-mappings/crypto/bench/results/r11-final-separate-single-baseline-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "a4ad77f688c74c323a1c40aef05b682056cc5c001afd34f4dfd8a431303fc268"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-mappings/crypto/bench/results/r11-final-separate-single-baseline-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "a1e4be76d7b83ebd2a6c1a258553df799be01a422a965f49f437285ff984c766"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/quarantine/provisional-mappings/crypto/bench/results/r11-baseline-interop-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "ed161f65471952eea906eec7983c4993bf71ded50b244c215dc21104d6ffc8fa"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/__pycache__/recover.cpython-312.pyc",
+    "exists": true,
+    "matches": true,
+    "sha256": "f67945c57caf3f06eba63f41c12404cd48f8a853ef4b0e151fd001dcf87b9b69"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/schnorr-wire-round2-100-20261025/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/x25519-baseline-profile100-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/ecdsa-simd-firstwave100-valid-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-interop-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "8eecdbba4f1407ca847047dfb960e08a39873e51d38a02688ba02bdc13ded7e5"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-interop-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "00ae4f20abadb5d441ca6d58c082247e537ec14879162d2f10d87bd9f998ea04"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/all-traces.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "039a80cc3af2ad76d54c89758fa17d4512352aa1fb178361ada177f003a829bb"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/comparison.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "3daa63d024534dd69a3b37ca9614e7da8dad84e3b0abb31f6f42295ecbb446f1"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "5be0e374fa0ab396e28502f8d624b71cc8ed94b8406e3136c50bcd822edbcaaa"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/interop-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "83066654d709d1f29eff8ac7862cdf8aae0d9d95f6e6291d7559741d3caeb7c3"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/comparison.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "b6ded2f0afee2285c848c4a60db832d3a686060fead2e3b00c273ee60ea05f5d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/single-call-summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "f9199a8c285c7899c82085c36783caaaea811a9722c76ba5ec55c8cc2bb16f1d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "84a3010870bc3a400642d6a0d3f6298d3186e250999167c70f0e5b48c2f79eb3"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/all-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "f38b4d3fd8d424aa80793822a8cf6d52e246f126ac95afc9a369797d73646835"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-audit-20261026/handoff.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "ed2c6fe24ec065812fd9fff2cdbfc1c8911fe14f77355c21d09be4badb032def"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r10-final-audit-20261026/runtime-final-verification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c5e5b16afe28bc2ea8b24cfe67bdb7bc58a5b8a7d5dd3654e9cf7aaf6c32e49b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/fresh-wire-baseline100-20261025/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/fresh-wire-baseline100-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/ecdsa-simd-firstwave100-matrix-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/all-traces.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "58b3ee3d8c1a017cff498b782969a9503352b8eff9c5f164b62b926ef75ba442"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/comparison.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "aee5e7f585569148d58c1e77be1219b5070c083650fef9f5b553b0f9ea2e0ce6"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "2338ff49363a8e272856ef520e38bbe5eda576f2066261ca7011bd72ef454aa4"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/interop-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "8f5c1c428dd6130b6432b6fc243cfdcd797342b86e7ea5d07794f270b27a5220"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/comparison.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "67e78c681aeefb2e97c49ab284c93d0c30ae0ca82d6300fa8a12b298c2d36fbf"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/profile-entry-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "d1e99837b9e8e55d09018277631053618ed685414eea25f9fa06747544f27bb3"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/single-call-summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "0a787ef93fb27f8e4c26aa78b75d784cd8c8578da41b448d5980bbabed28935f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "49abef2a60a9ead9b0f6e5904c4e0af8d87257aaee388fdcb86744b2faf7a1ec"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/all-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "7306374b2a1c567a10984f96bdcdeab78af3d945e0f4c78a2372591bd7f07796"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r12-final-audit-20261026/handoff.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "10ae95b333f7b08cdf3d32291be5baf926300bcd1bffb9e301b4e9da5b4080a2"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/all-traces.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "4686a4d8a3802c68e4de38c041c7ff1d00f04c66eb11f15e4f58e3f0214625ba"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/comparison.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "854af9046a03c86fe956ffee5c0cd97a5ce85f7d734911b42144bed60a3917f8"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "5e9bc98ddad5f5c03137e37d215ee0f50272c46fcf05f52af38525966f089b99"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/interop-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "ebb1e39361eb51ed89d2f168dd3b34c99b86eac68d581115486974ce632f5d9d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/unit-profile-decomposition.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "850f76c789edb4f4f68355c48f125f05729d3480e97470ced8a028ed06f60141"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/comparison.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "e8f362a5535c4bc975dde935c369351a058eb832b945463d87ac6d92b8ab0717"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/profile-entry-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "c1e447108a485a45a04b6ed7f343614c9b8e8dd1a639e54476ad90736aff512f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/single-call-summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "dcec06a3bc55890d42368f74b80c9c70b4f2a3bb6be45a428445efcd44e93487"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/summary.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "ec64e40495441277712493beed8b988a06b91d159702df7d4befd42cdcddb1f7"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/all-calls.csv",
+    "exists": true,
+    "matches": true,
+    "sha256": "1cebaeed7f6ff47f05d99e6035d015c0620166d2e562abcc0bd0e94545d34394"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r13-final-audit-20261026/handoff.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "af6a5ed2df25df9766e143897d1d074f6d79ffb21bdc2c1a33722c5f086544b6"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-separate-single-baseline-20261026/primer.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "b54793d36a17bd62c0ae058612df33626c0a6485a84412f2b5426e6c38dea481"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-separate-single-baseline-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "6c5e4a825cabb0605ecadc65362356d0eb70c7219bfde89fa469a023699f0c46"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-separate-single-baseline-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "11002a9dfae7f75978a598f8451f29b91f41ceae05c3bd5d404fe77feeef42bd"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-separate-single-baseline-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-separate-single-selected-20261026/primer.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "6781ccdc8cd8083478cf8409707ec4776eafd89e9343c249eb92aae1af22446d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-separate-single-selected-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "437121c2506cd9d4a7519e85a7162c724faf8ffa4df70b28d5be521faa8756cf"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-final-separate-single-selected-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "56a91c07b52ae076d93fd2759079036fd2ea15e7804ab7043238634b8c105486"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-baseline-audit-20261026/qualification.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "7da91323c3878be90430ade5313aece90ee0337d71c9c426ae17beba7250b2ed"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r7-schnorr-selected-closure-20261026/boundaries/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "ad504d7dec8a9609313d874de2fb206080d89caa5f12eb2932fd028106b7e70b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/user-kdf32-profile-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-baseline-interop-20261026/results.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "8a76f7cb9de7c48e6fe5bab661a116c5b71120f8a2be4a72859a9a6219481e8d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-baseline-interop-20261026/host-receipt.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "4c24d473615d0eb77fa5fb8c2d10e09879c22c21b86afd1cd8a5abc1e96d6f77"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/r11-baseline-interop-20261026/generated-corpus.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/results/blake3-direct-r3-100-20261025/session/computation-catalog.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.SHA256SUMS",
+    "exists": true,
+    "matches": true,
+    "sha256": "8a59f020170f2072e817512cf751117348f966a5d3914d2a0d47cbd176445327"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.runtime.ts",
+    "exists": true,
+    "matches": true,
+    "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.ts",
+    "exists": true,
+    "matches": true,
+    "sha256": "0c3eea07e42ed08f84280b8aecef94e64db6753e31e14bdb4e498308a768e394"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.raw.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "37a4320744353578ed184d09de1ca679aebdde247956134b1b9dedefea53927e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.debug-sources.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "c83170eb42b328bc90b02219f7c0ac5738af5884f2112a568308473142e72fc9"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.build.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "8e888f54c1132a1ee30e386b17039ea455abd3d89f530493fe7b5fa953b0ad36"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.stripped.raw.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "6c582b32553ace622f6985c5ea052072e48bf9a6c11a673bd5147702f8cea4c2"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.origin.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "92c3e8fb2cabbaf4538bf2579f031ff7d90a6cedc5c77422b419c953a1f378b5"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wasm-tool",
+    "exists": true,
+    "matches": true,
+    "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.source-archive.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "9b472bb573c9ccca4b4a78daec08d416c928cdeb67535a7bd135cbe0f09e7b1f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.toolchain.txt",
+    "exists": true,
+    "matches": true,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.manifest.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.c-toolchains.SHA256SUMS",
+    "exists": true,
+    "matches": true,
+    "sha256": "69e81175e2c5a81c448da48b50c6834e6318a3e76c34c8becc4abfddaf746c00"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.inspect.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "580209514d70efbd1260b6f3a20de2f61860db81380edcd33d86a35de76bf7ef"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.memory.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "95de81e5f0e290b5996abd1874f6c20fa9766b186dea8ff1714eb1a44cbd2c7b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.wire.runtime.mjs",
+    "exists": true,
+    "matches": true,
+    "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.source-before.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "34f42983c7d4b9f0305ef342fca254a5d438a61b6666019d122ae74d43a3bc85"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.c-toolchains.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "6f6ae3ee6fe70ec18a69d76e49b19d7935a9be4edc25364eeef6840302b1dd83"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/crypto-bench.metadata.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "e2ff33cd9f04d8ae718e03488bfd0d950b7b167bfa59c473514908bf4b8e8ddc"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r4-ec-simd-firstwave-r2-20261025/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+    "exists": true,
+    "matches": true,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/blake3-direct-r3-20261025/crypto-bench.source-archive.json.gz",
+    "exists": true,
+    "matches": true,
+    "sha256": "f548f9b7025709f126f32ba494e2b92e88d6afab46102beb791ea353312cab8e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/blake3-direct-r3-20261025/crypto-bench.wasm",
+    "exists": true,
+    "matches": true,
+    "sha256": "e9e12b526edd2426ea982aec7d9cceb5b8ab805d87c40063474fa9000882e4a5"
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-ignored-recovery-20261029/crypto/bench/artifacts/r11-final-candidate-20261026/crypto-bench.wire.json",
+    "exists": true,
+    "matches": true,
+    "sha256": "28a3944e69f322d8845c010678133ca1b2a682347f34e4985691ac44e707a079"
+  },
+  {
+    "path": "/srv/shared/code/newstack/2026-663.pdf",
+    "exists": true,
+    "matches": true,
+    "sha256": "5f08c1c0176fb341b371004e16bb9dfcbeb9f352d84048e8740a1b1d3c82e717"
+  },
+  {
+    "path": "/srv/shared/code/newstack/.git/config",
+    "exists": true,
+    "matches": true,
+    "sha256": "1a55f97b960c35aa86a204fb4f861357281b0a89008ae84b2597ddf60dfd3176"
+  },
+  {
+    "path": "/srv/shared/code/newstack/.git/info/sparse-checkout",
+    "exists": true,
+    "matches": true,
+    "sha256": "b246294aea7792e4910d5d923cdd9ffc9d19d5d8f48a4ca5a7abd3d2a606d89c"
+  },
+  {
+    "path": "/srv/shared/code/newstack/.git/modules/cdk-rsx/config",
+    "exists": true,
+    "matches": true,
+    "sha256": "fd01ce4c19ae91915f8838f08c985cc213aa7a6bb61cae8e749f28052b0fc592"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/batch/src/schnorr_hints.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "24293b4ba1fa77595eae6f3db9186f20e8021ed521b634fb73e08eee0145373e"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/curves/vendor/curve25519-dalek/src/edwards.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "3a9ce1611d9c9653405c98097d42ceddb17c83d630c06ac2af731e94919136ae"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/curves/vendor/curve25519-dalek/src/lib.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "12d4d97591dc1bb0e407224dccdf929c063038ae8fc894ddf3e01f18154b1133"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/curves/vendor/curve25519-dalek/src/montgomery/simd128.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "5b14bf445f24b576e14503edfa7e3a7395dd082530bb48804bdc40b8104dfe5b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/curves/vendor/ed25519-dalek/src/batch.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "f5d5d36af4eb8656a288c90317a656f5a422fe925b2034956d1888ff34e030db"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/curves/vendor/ed25519-dalek/src/signing.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "d81ed22fdf5fabe2e02a837a11479828a47fc20b4652a30c449cbed0ad8ea750"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/hash/src/lib.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "60919d2800e709449665eb59dc53110203c4353e6e33a88804b7fb741249cfae"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/src/lib.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/mlkem/vendor/fips203/src/k_pke.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "7b787b08e9ae5f3e55448432657e0792482ecb98a7fd745eb9a51e70f9bad431"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/mlkem/vendor/fips203/src/lib.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "fe0ce333f054603ff1348c93d9a0005d564c382125c8c53068058923c84fd986"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/mlkem/vendor/fips203/src/ntt.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "07e5579484f81105c1aa67549c83d941fa704260aa8d3816c46f6cb3ec79d3ef"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/mlkem/vendor/fips203/src/ntt/simd128.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "475d896c80456da75f387d0bb245f97caf1826178264a6167e5fab32523a60d9"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/mlkem/vendor/fips203/src/ntt/simd128/lanes.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "a61623117da189b91da3678eeda85481dd1e79fc9d0a18c451896a4afaa5f178"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/mlkem/vendor/fips203/src/prepared.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "b5da8084c8db9e5c8f4328550fd8c91a8337723dfa9919248c6b88c965813eea"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/mlkem/vendor/fips203/src/types.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "50cc7bffff4906c49946127ce193ae271da32f6f5ffd93296d79bdd483840f5f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/src/schnorr/equation_tests.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "bc4d0591754f505da9361e743bfff686989fdef234991afa1d3e29b1684087d3"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/src/tests/simd4_field_tests.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "2c72959c3e70042feba9d23985673a970c7c9fa254ad5ef13d396f257769fd42"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "6150b0132f9b687f69b2b95ca1084aa270ddf213b4bf4cc85ba1dcf5ce4f641a"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/field.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "bf1689adb9f46f1200cf7fa9d8e47f9a14421a0e8ffb341991e6c428934e2380"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/fixed_base.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "cf9cb2fe2e58e1c871983dec148d8a040f1b06b7d210cd1070365f1dd3172218"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/fixed_base_table.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "198d7400e9886827da650d8fe2f4b852e6071114cd63648f555d6862ba9f586d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/mul.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "fc619d14c80b6b02ae02bdf227a09ff46da26973e0bc299cda60412a3b04bf00"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "fccf1b8f9979b8d83b06b8e4db1dd1512644c1400a0a86d01c31903dbfc9a1bf"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "d88be02db4b1ccc1d031f1dc923401a25ec320c25e9d4f7b5694b47799874f22"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_packed.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "86322bb160944d11200295ff5c4abb2cbef6a2f6093d424bcef0419ca6853310"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_qwindow.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "217df95143ecec224dec7aa9932e66763d487d915d074f9fc41ca0b3ae15246f"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_tables.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "a01b67966b665fdcfa33fe2f1d3d3787c94bde631739fc801dd83d5156cc8c30"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/generator_wide.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "6815680889820efe1396d137f986144aafda6795352427088ffe119d80d025c5"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/msm.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "8a0f168653c3cf5c42c13e87589f084ff5927d2c2361977e4edd10e466ee8cf9"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/pipeline.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "6f0eb74f31f0a9b3b927faa5a9adb6a54994d86c5bfd72b3f9e059be17bacd15"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_hints.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "bba7d7a394ea5030426a5caa28930bb22e21a0c6376ec544670a309c81952e7c"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single/global_z.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "8637894a064138a58d0dddbe674d42fa7a71405ca5669d7ae08b4550e13307e6"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "63b20b548cd38411cab11b066bccfd108ae46b4d41ae899e5c9eceb55fdeac7d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/equations.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "a725a8a0eba3bcecc38069a9e93a790ad025a4a2b4ba0e8705a37217fb9a024b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "f189fc004456714c3f1eb09fc94f59231eae4f4558ede4a10e2597497a207b4b"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "65718577bcce17df15cc03b7b3a38f74dad71954c35a93952f70253a15649ff9"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/transposed.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "680a29349d00f6af0c12bbf1ff920a0389e1d8494ca6e404e70c1ddc84421aff"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_independent.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "f97f5de84fb778c576e8ac8f97d77390b32feec922ad46b06649aa263bd6cf7c"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/projective.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "317b938edbb38be08a80b69d62765626ffcaaa68f01a9da7b308256c998fe0bc"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/lib.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "91bcd6dd61bb78361c07a99cb46237009302ba95c3ca42b1b9a9893436ed7a9d"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/schnorr.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "c58c963c9c109c380573ef45247010789c364913c0151195c5f1028d5aa1cb24"
+  },
+  {
+    "path": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/schnorr/signing.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "d5d2500a729226d1cc0bc64d4b449259e03c3197d934d90cfd310ac3fedefb52"
+  },
+  {
+    "path": "/srv/shared/code/newstack/rrt/examples/chat/src/root/memory/v1.rs",
+    "exists": true,
+    "matches": true,
+    "sha256": "affca94156feae17d49b12cf3c67f1485db76d0502004d17784c4d5a84ddf3ac"
+  }
+]

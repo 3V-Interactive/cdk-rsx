@@ -1,0 +1,16 @@
+{
+  "cache_allocated_bytes_removed": 11415805952,
+  "cache_observed_free_delta_bytes": 11406307328,
+  "worktree_removal_stage_observed_available_delta_bytes": {
+    "/srv/shared/code/newstack": 108769280,
+    "/dev/shm": 317300736
+  },
+  "removed_newstack_worktrees": 14,
+  "removed_sdk_worktrees": 6,
+  "historical_newstack_refs_preserved": 47,
+  "sdk_refs_preserved": 3,
+  "working_patches_saved": 5,
+  "source_archives_verified": 15,
+  "protected_files_unchanged": 239,
+  "concurrent_activity_note": "Observed filesystem availability includes concurrent new round writes; cache-stage deltas were captured immediately around exact deletions."
+}
