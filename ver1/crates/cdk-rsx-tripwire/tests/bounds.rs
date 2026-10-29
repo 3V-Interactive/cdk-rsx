@@ -1,6 +1,9 @@
 //! Adversarial selected-field admission and exact source-copy boundaries.
+#![feature(allocator_ext)]
+
 use cdk_rsx_tripwire::{Builder, Error, PREFIX_LEN, Request, Source, allocate, with_source};
 use std::{
+    alloc::Global,
     cell::{Cell, RefCell},
     ops::Range,
 };
@@ -514,4 +517,88 @@ fn one_low_level_field_refusal_preserves_all_prior_writes() {
         assert_eq!(result, Err(expected));
         assert_eq!(storage, baseline);
     }
+}
+
+#[test]
+fn child_views_preserve_nested_full_and_empty_ranges_without_fetching() {
+    let bytes = frame(b"abcdefghij", "title", b"unselected");
+    let source = CountingSource::new(&bytes);
+    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
+    let body = request.bytes::<64>(BODY).unwrap();
+    let full = body.slice(0..body.len()).unwrap();
+    let middle = full.slice(2..8).unwrap();
+    let child = middle.slice(1..4).unwrap();
+    let empty_start = child.slice(0..0).unwrap();
+    let empty_end = child.slice(child.len()..child.len()).unwrap();
+    assert_eq!(full.len(), 10);
+    assert_eq!(middle.len(), 6);
+    assert_eq!(child.len(), 3);
+    assert!(empty_start.is_empty() && empty_end.is_empty());
+    source.assert_header_only();
+
+    let mut scratch = [0xa5; 8];
+    assert_eq!(
+        empty_end.slice(0..0).unwrap().read_into(&mut scratch),
+        Ok(&b""[..])
+    );
+    assert_eq!(scratch, [0xa5; 8]);
+    source.assert_header_only();
+    assert_eq!(child.read_into(&mut scratch), Ok(&b"def"[..]));
+    assert_eq!(
+        source.reads.borrow().last(),
+        Some(&(HEADER + 3..HEADER + 6))
+    );
+    assert_eq!(&scratch[3..], &[0xa5; 5]);
+
+    let bytes = frame(b"", "", b"");
+    let source = CountingSource::new(&bytes);
+    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
+    let empty = request.bytes::<64>(BODY).unwrap().slice(0..0).unwrap();
+    assert!(empty.is_empty());
+    source.assert_header_only();
+}
+
+#[test]
+fn invalid_child_ranges_refuse_before_any_payload_copy() {
+    let bytes = frame(b"abcdef", "title", b"unselected");
+    let source = CountingSource::new(&bytes);
+    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
+    let body = request.bytes::<64>(BODY).unwrap();
+    for range in [
+        4..3,
+        0..7,
+        7..7,
+        usize::MAX..usize::MAX,
+        0..usize::MAX,
+        usize::MAX..0,
+    ] {
+        assert!(matches!(body.slice(range), Err(Error::Bounds)));
+        source.assert_header_only();
+    }
+    let child = body.slice(2..4).unwrap();
+    assert!(matches!(child.slice(0..3), Err(Error::Bounds)));
+    assert!(matches!(child.slice(3..3), Err(Error::Bounds)));
+    assert!(matches!(child.slice(2..1), Err(Error::Bounds)));
+    source.assert_header_only();
+}
+
+#[test]
+fn owned_child_reads_copy_only_selected_bytes_and_outlive_the_input_scope() {
+    let owned = {
+        let bytes = frame(b"0123456789", "title", b"unselected");
+        let source = CountingSource::new(&bytes);
+        let owned = with_source(&source, bytes.len(), |source| {
+            let request = Request::<HEADER>::open(source, SCHEMA, bytes.len())?;
+            let child = request.bytes::<64>(BODY)?.slice(2..9)?.slice(1..5)?;
+            child.read_in(Global)
+        })
+        .unwrap();
+        assert_eq!(owned, b"3456");
+        assert_eq!(
+            source.reads.borrow().as_slice(),
+            &[0..PREFIX_LEN, PREFIX_LEN..HEADER, HEADER + 3..HEADER + 7]
+        );
+        owned
+    };
+    assert_eq!(owned, b"3456");
 }

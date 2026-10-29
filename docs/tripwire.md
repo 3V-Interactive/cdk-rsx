@@ -47,6 +47,11 @@ payload contents are neither copied nor validated. Invalid selected ranges and
 short destination buffers fail before an IC copy. Previously fetched bytes may
 be kept in ordinary owned buffers.
 
+`body.slice(start..end)?` creates a checked child view without fetching bytes or
+allocating. Its offsets are relative to the selected field, and it keeps the
+same source lifetime. A packed batch can select one item's span and call
+`read_in(allocator)` on that child to copy only that item into its final buffer.
+
 ## Owned reads and persistent destinations
 
 `BytesView::read_in(allocator)` copies a complete selected byte field into a

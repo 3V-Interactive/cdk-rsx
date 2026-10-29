@@ -29,6 +29,20 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
         self.length == 0
     }
 
+    /// Select a field-relative child view without copying or allocating.
+    ///
+    /// The child keeps this source, lifetime and declared maximum. Its range
+    /// must be ordered and contained in this view; an empty range at the end is
+    /// valid. Fetching or owning the selected bytes remains an explicit read.
+    pub fn slice(&self, range: Range<usize>) -> Result<Self, Error> {
+        let length = range.end.checked_sub(range.start).ok_or(Error::Bounds)?;
+        if range.end > self.length {
+            return Err(Error::Bounds);
+        }
+        let start = self.start.checked_add(range.start).ok_or(Error::Bounds)?;
+        Ok(Self::new(self.source, start, length))
+    }
+
     /// Copy the complete field into reusable caller storage.
     /// A short buffer fails before copying; only `Ok` returns a valid slice.
     pub fn read_into<'output>(&self, storage: &'output mut [u8]) -> Result<&'output [u8], Error> {
