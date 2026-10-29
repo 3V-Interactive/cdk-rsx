@@ -67,7 +67,7 @@ async function sizeOne(selected,objdump,wat,output){
       sectionFramingAndMagicBytes:bytes.length-sections.sections.reduce((sum,section)=>sum+section.payloadBytes,0),
       inspection:{path:receiptPath,...digest(Buffer.from(text))}};
     if(selected.count===100){
-      const converted=spawnSync(wat.path,[selected.stem+suffix],{maxBuffer:128*1024*1024});assert.equal(converted.status,0,String(converted.stderr));
+      const converted=spawnSync(wat.path,['--enable-all',selected.stem+suffix],{maxBuffer:128*1024*1024});assert.equal(converted.status,0,String(converted.stderr));
       const compressed=gzipSync(converted.stdout,{level:9}),path=join(output,`${selected.row.label}-${variant}.wat.gz`);
       await writeFile(path,compressed,{flag:'wx'});result[variant].wat={path,...digest(compressed),uncompressed:digest(converted.stdout)};
     }
