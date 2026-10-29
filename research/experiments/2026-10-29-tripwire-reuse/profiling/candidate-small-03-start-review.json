@@ -1,0 +1,1054 @@
+{
+  "format": "tripwire-heavy16-derived-profile-review-v1",
+  "trace": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-03/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+  "trace_encoded_sha256": "2d9de007a60adb2e2db99819c0fb6664abef0dec32b88efaf1f8d9b396342378",
+  "trace_raw_sha256": "0b2e735dabf16e89ca40370b229410ff37d7820ba0e4f8916229f8f797eec561",
+  "names": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-installed-function-names.json",
+  "names_sha256": "6c0f8e8cd875c08fd002866b3f584534e395bfdaa11b32ae0edc053b15de29f0",
+  "names_wasm_sha256": "04651408df266006f026aaef8f73eb0e7e9ba19963fe08c1183f30fd3fba3071",
+  "server_binary_hash": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "trace_truncated": false,
+  "dropped_executions": "0",
+  "recorded_bytes": "255932592",
+  "scope": "Flat static/dynamic charges and non-inlined entry hits; API aggregates; first-fault page origins. No inferred allocation sizes, object lifetimes, missing stack frames, or line-level attribution.",
+  "executions": [
+    {
+      "sequence_number": "0",
+      "function": "canister_update start",
+      "module_hash": "04651408df266006f026aaef8f73eb0e7e9ba19963fe08c1183f30fd3fba3071",
+      "instructions": "985252",
+      "page_access_instructions": "960000",
+      "flags": {
+        "truncated": false,
+        "module_origin_map_truncated": true,
+        "module_origin_map_unavailable": false,
+        "stack_details_truncated": false,
+        "page_details_truncated": false
+      },
+      "ledger": {
+        "static_instructions": "15278",
+        "dynamic_instructions": "1070",
+        "api_instructions": "8904",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "960000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "985252",
+        "reported_instructions": "985252",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "detail_sums": {
+        "static_instructions": 15278,
+        "dynamic_instructions": 1070,
+        "api_instructions": 8904,
+        "heap_page_instructions": 960000
+      },
+      "detail_matches_ledger": {
+        "static_instructions": true,
+        "dynamic_instructions": true,
+        "api_instructions": true,
+        "heap_page_instructions": true
+      },
+      "api_calls": [
+        {
+          "api": "global_timer_set",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_arg_data_copy",
+          "calls": "6",
+          "base_instructions": "3000",
+          "byte_instructions": "152",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_arg_data_size",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_caller_copy",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "2",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_caller_size",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_reply",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_reply_data_append",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "1750",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "time",
+          "calls": "2",
+          "base_instructions": "1000",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        }
+      ],
+      "top_flat_static_dynamic_functions": [
+        {
+          "function_index": 2519,
+          "name": "canister_update start",
+          "instructions": 1932,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3826,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "instructions": 1430,
+          "non_inlined_entries": 7
+        },
+        {
+          "function_index": 3588,
+          "name": "cdk_rsx_common[7641d8633655ac6b]::tripwire::read_principal",
+          "instructions": 1080,
+          "non_inlined_entries": 3
+        },
+        {
+          "function_index": 3820,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "instructions": 1062,
+          "non_inlined_entries": 6
+        },
+        {
+          "function_index": 3823,
+          "name": "cdk_rsx_platform[6e7e82791b66e9d3]::transient::slots",
+          "instructions": 1046,
+          "non_inlined_entries": 14
+        },
+        {
+          "function_index": 922,
+          "name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::enqueue",
+          "instructions": 727,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3843,
+          "name": "<ic_principal[f6962ebffdac80d0]::Principal>::from_slice",
+          "instructions": 688,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3663,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<3: usize, 2: usize>>::allocate::<cdk_rsx_engine_nyxus[6917cb432625ce8d]::allocator::backend::Pages>",
+          "instructions": 620,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 921,
+          "name": "<cdk_rsx_store[6133584fb0a3e04e]::backend::Store>::with::<core[83b46c99329b6266]::result::Result<rrt_fourcans_canister[7c05a33cc894827c]::api::Admission, cdk_rsx_common[7641d8633655ac6b]::Error>, <cdk_rsx_store[6133584fb0a3e04e]::Actor<rrt_fourcans_canister[7c05a33cc894827c]::root::memory::v1::Memory>>::with<core[83b46c99329b6266]::result::Result<rrt_fourcans_canister[7c05a33cc894827c]::api::Admission, cdk_rsx_common[7641d8633655ac6b]::Error>, <rrt_fourcans_canister[7c05a33cc894827c]::root::Root>::with<rrt_fourcans_canister[7c05a33cc894827c]::api::Admission, rrt_fourcans_canister[7c05a33cc894827c]::start_workflow::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}",
+          "instructions": 592,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 1140,
+          "name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::request",
+          "instructions": 589,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3758,
+          "name": "<cdk_rsx_wire[1be918944cf57ba6]::Nat>::try_to_u64",
+          "instructions": 581,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 1139,
+          "name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::nat",
+          "instructions": 432,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3991,
+          "name": "__multi3",
+          "instructions": 378,
+          "non_inlined_entries": 6
+        },
+        {
+          "function_index": 3840,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::alloc",
+          "instructions": 357,
+          "non_inlined_entries": 7
+        },
+        {
+          "function_index": 381,
+          "name": "<alloc[19cb697162c553bc]::raw_vec::RawVecInner>::finish_grow",
+          "instructions": 356,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3174,
+          "name": "<cdk_rsx_reactor[88cc9ab76d345043]::ic::Controller>::request_wake",
+          "instructions": 321,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3796,
+          "name": "<cdk_rsx_executor[355ca5f1d9fe9ed9]::method_registry::MethodRegistry>::insert",
+          "instructions": 295,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3813,
+          "name": "cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::cancel_all_tasks_attached_to_method",
+          "instructions": 264,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3751,
+          "name": "cdk_rsx_tripwire[57840fa7b775e903]::builder::allocate",
+          "instructions": 252,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 1141,
+          "name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::response",
+          "instructions": 233,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3589,
+          "name": "cdk_rsx_common[7641d8633655ac6b]::tripwire::nat",
+          "instructions": 200,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3815,
+          "name": "cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::poll_all",
+          "instructions": 197,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 1031,
+          "name": "<cdk_rsx_reactor[88cc9ab76d345043]::scheduler::Lease<cdk_rsx_reactor[88cc9ab76d345043]::wire::WorkPriority>>::changed",
+          "instructions": 165,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3721,
+          "name": "cdk_rsx_timers[8a2ce2df75a1b0a8]::state::reconcile_ic0_timer",
+          "instructions": 159,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3755,
+          "name": "<cdk_rsx_tripwire[57840fa7b775e903]::source::CurrentSource as cdk_rsx_tripwire[57840fa7b775e903]::source::Source>::copy_range_uninit",
+          "instructions": 152,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 897,
+          "name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::queued",
+          "instructions": 148,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3759,
+          "name": "<cdk_rsx_wire[1be918944cf57ba6]::Nat>::from_le_bytes",
+          "instructions": 136,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3612,
+          "name": "<cdk_rsx_store[6133584fb0a3e04e]::scope::Context>::finish",
+          "instructions": 123,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3829,
+          "name": "cdk_rsx_platform[6e7e82791b66e9d3]::wasm::ensure_pool",
+          "instructions": 112,
+          "non_inlined_entries": 7
+        },
+        {
+          "function_index": 3194,
+          "name": "<cdk_rsx_reactor[88cc9ab76d345043]::scheduler::Core>::mark",
+          "instructions": 106,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3661,
+          "name": "cdk_rsx_platform[6e7e82791b66e9d3]::transient::clear_free",
+          "instructions": 99,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 779,
+          "name": "<alloc[19cb697162c553bc]::raw_vec::RawVecInner<cdk_rsx_engine_nyxus[6917cb432625ce8d]::allocator::Nyxus>>::finish_grow",
+          "instructions": 97,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3835,
+          "name": "cdk_rsx_platform[6e7e82791b66e9d3]::transient::span_order",
+          "instructions": 87,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3841,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::dealloc",
+          "instructions": 84,
+          "non_inlined_entries": 6
+        },
+        {
+          "function_index": 3824,
+          "name": "cdk_rsx_platform[6e7e82791b66e9d3]::transient::clear_free",
+          "instructions": 82,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3764,
+          "name": "<cdk_rsx_wire[1be918944cf57ba6]::Nat as core[83b46c99329b6266]::convert::From<u64>>::from",
+          "instructions": 76,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3798,
+          "name": "<cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::MethodHandle>::for_method",
+          "instructions": 74,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 666,
+          "name": "core[83b46c99329b6266]::ptr::drop_glue::<rrt_fourcans_canister[7c05a33cc894827c]::api::Start>",
+          "instructions": 69,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3819,
+          "name": "<cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::MethodHandle as core[83b46c99329b6266]::ops::drop::Drop>::drop",
+          "instructions": 69,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3754,
+          "name": "<cdk_rsx_tripwire[57840fa7b775e903]::source::CurrentSource as cdk_rsx_tripwire[57840fa7b775e903]::source::Source>::copy_range",
+          "instructions": 66,
+          "non_inlined_entries": 2
+        }
+      ],
+      "allocator_entries": [
+        {
+          "function_index": 3662,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<3: usize, 2: usize>>::rebin_page",
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3663,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<3: usize, 2: usize>>::allocate::<cdk_rsx_engine_nyxus[6917cb432625ce8d]::allocator::backend::Pages>",
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3677,
+          "name": "__rustc[f82961561223361d]::__rust_alloc",
+          "non_inlined_entries": 7
+        },
+        {
+          "function_index": 3678,
+          "name": "__rustc[f82961561223361d]::__rust_dealloc",
+          "non_inlined_entries": 6
+        },
+        {
+          "function_index": 3820,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "non_inlined_entries": 6
+        },
+        {
+          "function_index": 3825,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::rebin_page",
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3826,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "non_inlined_entries": 7
+        },
+        {
+          "function_index": 3840,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::alloc",
+          "non_inlined_entries": 7
+        },
+        {
+          "function_index": 3841,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::dealloc",
+          "non_inlined_entries": 6
+        }
+      ],
+      "page_charges": [
+        {
+          "memory": "heap",
+          "region_index": "16",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938656578801",
+          "module_offset": "7112229",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "16",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938650268243",
+          "module_offset": "5162186",
+          "origin_id": 559672,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 559672,
+            "function_index": 2519,
+            "body_offset": "199",
+            "operator_ordinal": 64,
+            "weight": "2"
+          },
+          "original_function_name": "canister_update start"
+        },
+        {
+          "memory": "heap",
+          "region_index": "34",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938656706395",
+          "module_offset": "7155495",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "34",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938656707017",
+          "module_offset": "7155695",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "33",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938643063994",
+          "module_offset": "2978131",
+          "origin_id": 338155,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 338155,
+            "function_index": 897,
+            "body_offset": "31",
+            "operator_ordinal": 10,
+            "weight": "2"
+          },
+          "original_function_name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::queued"
+        },
+        {
+          "memory": "heap",
+          "region_index": "33",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938643066424",
+          "module_offset": "2979004",
+          "origin_id": 338242,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 338242,
+            "function_index": 897,
+            "body_offset": "217",
+            "operator_ordinal": 97,
+            "weight": "2"
+          },
+          "original_function_name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::queued"
+        },
+        {
+          "memory": "heap",
+          "region_index": "27",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938655993649",
+          "module_offset": "6918828",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "27",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938655993916",
+          "module_offset": "6918933",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "256",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938655958127",
+          "module_offset": "6907500",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "256",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938655967817",
+          "module_offset": "6910498",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "26",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938644963374",
+          "module_offset": "3570753",
+          "origin_id": 401365,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 401365,
+            "function_index": 1031,
+            "body_offset": "192",
+            "operator_ordinal": 84,
+            "weight": "2"
+          },
+          "original_function_name": "<cdk_rsx_reactor[88cc9ab76d345043]::scheduler::Lease<cdk_rsx_reactor[88cc9ab76d345043]::wire::WorkPriority>>::changed"
+        },
+        {
+          "memory": "heap",
+          "region_index": "17",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938646940319",
+          "module_offset": "4189513",
+          "origin_id": 467394,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 467394,
+            "function_index": 1141,
+            "body_offset": "207",
+            "operator_ordinal": 89,
+            "weight": "2"
+          },
+          "original_function_name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::response"
+        }
+      ]
+    },
+    {
+      "sequence_number": "1",
+      "function": "canister_update start",
+      "module_hash": "04651408df266006f026aaef8f73eb0e7e9ba19963fe08c1183f30fd3fba3071",
+      "instructions": "660095",
+      "page_access_instructions": "640000",
+      "flags": {
+        "truncated": false,
+        "module_origin_map_truncated": true,
+        "module_origin_map_unavailable": false,
+        "stack_details_truncated": false,
+        "page_details_truncated": false
+      },
+      "ledger": {
+        "static_instructions": "11623",
+        "dynamic_instructions": "1069",
+        "api_instructions": "7403",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "640000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "660095",
+        "reported_instructions": "660095",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "detail_sums": {
+        "static_instructions": 11623,
+        "dynamic_instructions": 1069,
+        "api_instructions": 7403,
+        "heap_page_instructions": 640000
+      },
+      "detail_matches_ledger": {
+        "static_instructions": true,
+        "dynamic_instructions": true,
+        "api_instructions": true,
+        "heap_page_instructions": true
+      },
+      "api_calls": [
+        {
+          "api": "msg_arg_data_copy",
+          "calls": "5",
+          "base_instructions": "2500",
+          "byte_instructions": "151",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_arg_data_size",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_caller_copy",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "2",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_caller_size",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_reply",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "msg_reply_data_append",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "1750",
+          "direct_instructions": "0"
+        },
+        {
+          "api": "time",
+          "calls": "1",
+          "base_instructions": "500",
+          "byte_instructions": "0",
+          "direct_instructions": "0"
+        }
+      ],
+      "top_flat_static_dynamic_functions": [
+        {
+          "function_index": 2519,
+          "name": "canister_update start",
+          "instructions": 1932,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3588,
+          "name": "cdk_rsx_common[7641d8633655ac6b]::tripwire::read_principal",
+          "instructions": 1080,
+          "non_inlined_entries": 3
+        },
+        {
+          "function_index": 3820,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "instructions": 885,
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3826,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "instructions": 785,
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 922,
+          "name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::enqueue",
+          "instructions": 719,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3823,
+          "name": "cdk_rsx_platform[6e7e82791b66e9d3]::transient::slots",
+          "instructions": 690,
+          "non_inlined_entries": 10
+        },
+        {
+          "function_index": 3843,
+          "name": "<ic_principal[f6962ebffdac80d0]::Principal>::from_slice",
+          "instructions": 688,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 921,
+          "name": "<cdk_rsx_store[6133584fb0a3e04e]::backend::Store>::with::<core[83b46c99329b6266]::result::Result<rrt_fourcans_canister[7c05a33cc894827c]::api::Admission, cdk_rsx_common[7641d8633655ac6b]::Error>, <cdk_rsx_store[6133584fb0a3e04e]::Actor<rrt_fourcans_canister[7c05a33cc894827c]::root::memory::v1::Memory>>::with<core[83b46c99329b6266]::result::Result<rrt_fourcans_canister[7c05a33cc894827c]::api::Admission, cdk_rsx_common[7641d8633655ac6b]::Error>, <rrt_fourcans_canister[7c05a33cc894827c]::root::Root>::with<rrt_fourcans_canister[7c05a33cc894827c]::api::Admission, rrt_fourcans_canister[7c05a33cc894827c]::start_workflow::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}",
+          "instructions": 592,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 1140,
+          "name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::request",
+          "instructions": 589,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3758,
+          "name": "<cdk_rsx_wire[1be918944cf57ba6]::Nat>::try_to_u64",
+          "instructions": 473,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 1139,
+          "name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::nat",
+          "instructions": 365,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3796,
+          "name": "<cdk_rsx_executor[355ca5f1d9fe9ed9]::method_registry::MethodRegistry>::insert",
+          "instructions": 295,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 381,
+          "name": "<alloc[19cb697162c553bc]::raw_vec::RawVecInner>::finish_grow",
+          "instructions": 267,
+          "non_inlined_entries": 3
+        },
+        {
+          "function_index": 3813,
+          "name": "cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::cancel_all_tasks_attached_to_method",
+          "instructions": 264,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3840,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::alloc",
+          "instructions": 255,
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3751,
+          "name": "cdk_rsx_tripwire[57840fa7b775e903]::builder::allocate",
+          "instructions": 252,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 1141,
+          "name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::response",
+          "instructions": 233,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3589,
+          "name": "cdk_rsx_common[7641d8633655ac6b]::tripwire::nat",
+          "instructions": 200,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3815,
+          "name": "cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::poll_all",
+          "instructions": 197,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3991,
+          "name": "__multi3",
+          "instructions": 189,
+          "non_inlined_entries": 3
+        },
+        {
+          "function_index": 1031,
+          "name": "<cdk_rsx_reactor[88cc9ab76d345043]::scheduler::Lease<cdk_rsx_reactor[88cc9ab76d345043]::wire::WorkPriority>>::changed",
+          "instructions": 165,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 897,
+          "name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::queued",
+          "instructions": 148,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3612,
+          "name": "<cdk_rsx_store[6133584fb0a3e04e]::scope::Context>::finish",
+          "instructions": 123,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3759,
+          "name": "<cdk_rsx_wire[1be918944cf57ba6]::Nat>::from_le_bytes",
+          "instructions": 123,
+          "non_inlined_entries": 4
+        },
+        {
+          "function_index": 3755,
+          "name": "<cdk_rsx_tripwire[57840fa7b775e903]::source::CurrentSource as cdk_rsx_tripwire[57840fa7b775e903]::source::Source>::copy_range_uninit",
+          "instructions": 114,
+          "non_inlined_entries": 3
+        },
+        {
+          "function_index": 3829,
+          "name": "cdk_rsx_platform[6e7e82791b66e9d3]::wasm::ensure_pool",
+          "instructions": 80,
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3764,
+          "name": "<cdk_rsx_wire[1be918944cf57ba6]::Nat as core[83b46c99329b6266]::convert::From<u64>>::from",
+          "instructions": 76,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3798,
+          "name": "<cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::MethodHandle>::for_method",
+          "instructions": 74,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3841,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::dealloc",
+          "instructions": 70,
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3819,
+          "name": "<cdk_rsx_executor[355ca5f1d9fe9ed9]::machinery::MethodHandle as core[83b46c99329b6266]::ops::drop::Drop>::drop",
+          "instructions": 69,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3754,
+          "name": "<cdk_rsx_tripwire[57840fa7b775e903]::source::CurrentSource as cdk_rsx_tripwire[57840fa7b775e903]::source::Source>::copy_range",
+          "instructions": 66,
+          "non_inlined_entries": 2
+        },
+        {
+          "function_index": 3173,
+          "name": "cdk_rsx_reactor[88cc9ab76d345043]::ic::start::{closure#1}",
+          "instructions": 65,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 666,
+          "name": "core[83b46c99329b6266]::ptr::drop_glue::<rrt_fourcans_canister[7c05a33cc894827c]::api::Start>",
+          "instructions": 59,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3688,
+          "name": "cdk_rsx[9b61e464cb8ad940]::api::msg_caller",
+          "instructions": 52,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3678,
+          "name": "__rustc[f82961561223361d]::__rust_dealloc",
+          "instructions": 50,
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3750,
+          "name": "<alloc[19cb697162c553bc]::raw_vec::RawVecInner>::grow_exact",
+          "instructions": 49,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3677,
+          "name": "__rustc[f82961561223361d]::__rust_alloc",
+          "instructions": 45,
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3749,
+          "name": "<alloc[19cb697162c553bc]::raw_vec::RawVecInner>::finish_grow",
+          "instructions": 40,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3194,
+          "name": "<cdk_rsx_reactor[88cc9ab76d345043]::scheduler::Core>::mark",
+          "instructions": 39,
+          "non_inlined_entries": 1
+        },
+        {
+          "function_index": 3174,
+          "name": "<cdk_rsx_reactor[88cc9ab76d345043]::ic::Controller>::request_wake",
+          "instructions": 36,
+          "non_inlined_entries": 1
+        }
+      ],
+      "allocator_entries": [
+        {
+          "function_index": 3677,
+          "name": "__rustc[f82961561223361d]::__rust_alloc",
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3678,
+          "name": "__rustc[f82961561223361d]::__rust_dealloc",
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3820,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3826,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimePages>",
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3840,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::alloc",
+          "non_inlined_entries": 5
+        },
+        {
+          "function_index": 3841,
+          "name": "<cdk_rsx_platform[6e7e82791b66e9d3]::wasm::RuntimeAllocator as core[83b46c99329b6266]::alloc::global::GlobalAlloc>::dealloc",
+          "non_inlined_entries": 5
+        }
+      ],
+      "page_charges": [
+        {
+          "memory": "heap",
+          "region_index": "16",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938656578801",
+          "module_offset": "7112229",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "16",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938650268243",
+          "module_offset": "5162186",
+          "origin_id": 559672,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 559672,
+            "function_index": 2519,
+            "body_offset": "199",
+            "operator_ordinal": 64,
+            "weight": "2"
+          },
+          "original_function_name": "canister_update start"
+        },
+        {
+          "memory": "heap",
+          "region_index": "34",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938656706395",
+          "module_offset": "7155495",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "34",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938656707017",
+          "module_offset": "7155695",
+          "origin_id": null,
+          "origin_evidence": "unmapped_instrumented_pc"
+        },
+        {
+          "memory": "heap",
+          "region_index": "33",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938643063994",
+          "module_offset": "2978131",
+          "origin_id": 338155,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 338155,
+            "function_index": 897,
+            "body_offset": "31",
+            "operator_ordinal": 10,
+            "weight": "2"
+          },
+          "original_function_name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::queued"
+        },
+        {
+          "memory": "heap",
+          "region_index": "33",
+          "kind": "dirty",
+          "instructions": "80000",
+          "native_pc": "139938643066424",
+          "module_offset": "2979004",
+          "origin_id": 338242,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 338242,
+            "function_index": 897,
+            "body_offset": "217",
+            "operator_ordinal": 97,
+            "weight": "2"
+          },
+          "original_function_name": "<rrt_fourcans_canister[7c05a33cc894827c]::admissions::View<cdk_rsx_store[6133584fb0a3e04e]::scope::Scope>>::queued"
+        },
+        {
+          "memory": "heap",
+          "region_index": "26",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938644963374",
+          "module_offset": "3570753",
+          "origin_id": 401365,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 401365,
+            "function_index": 1031,
+            "body_offset": "192",
+            "operator_ordinal": 84,
+            "weight": "2"
+          },
+          "original_function_name": "<cdk_rsx_reactor[88cc9ab76d345043]::scheduler::Lease<cdk_rsx_reactor[88cc9ab76d345043]::wire::WorkPriority>>::changed"
+        },
+        {
+          "memory": "heap",
+          "region_index": "17",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "139938646940319",
+          "module_offset": "4189513",
+          "origin_id": 467394,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 467394,
+            "function_index": 1141,
+            "body_offset": "207",
+            "operator_ordinal": 89,
+            "weight": "2"
+          },
+          "original_function_name": "rrt_fourcans_canister[7c05a33cc894827c]::ingress::response"
+        }
+      ]
+    }
+  ]
+}

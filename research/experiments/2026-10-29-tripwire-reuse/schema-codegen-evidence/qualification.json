@@ -1,0 +1,100 @@
+{
+  "status": "WRITER-CODEGEN-PASS",
+  "scope": "Raw wasm64 release probe only; not an IC execution or full-workload performance qualification.",
+  "baseSdk": "fe0bd48d72c939c81a5babd545b6d72027561d87",
+  "buildOwner": "root",
+  "nativeGolden": "Parent reported PASS for exact AdmissionPacket schema/output golden test.",
+  "wasm": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-codegen-evidence/tripwire_schema_probe.wasm",
+    "bytes": 1152,
+    "sha256": "7ff0c538fcb1a2e25796ea543cb893c9b891ae4d4ba6439dc73313d54a233c7e"
+  },
+  "disassembly": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-codegen-evidence/probe.objdump.txt",
+    "bytes": 6374,
+    "sha256": "61b5cbda53d34073ebf0dc96ea57025e2add03918515b0dfabd1eb64ea4a71e8"
+  },
+  "sources": [
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-sdk/ver1/crates/cdk-rsx-tripwire/src/builder/mod.rs",
+      "bytes": 7511,
+      "sha256": "5603794e768f1990d8664daa40e52050e4545c3f23f9eab1b489e7cd3ea760ba"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-sdk/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs",
+      "bytes": 19076,
+      "sha256": "61df809ed4e723854d35b1a33d07dfd9a0a8d32a098a3606d512ff4603df3339"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-probe/Cargo.toml",
+      "bytes": 311,
+      "sha256": "95aa98bc7ab2e9a460301ae6501236d57dc98e74573460ce4a3d9e4fc453d39b"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-probe/Cargo.lock",
+      "bytes": 1489,
+      "sha256": "b629643b5932187820929ecc0e5ab3837fd3651cfa26d988dd98d833b8473c31"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-probe/src/lib.rs",
+      "bytes": 2240,
+      "sha256": "c03b234629531ece7d626394cb94cf85bc9f48ea074ff6878f66259eab7cfad6"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-probe/schema.json",
+      "bytes": 554,
+      "sha256": "8606638414d7c3e00d6180bb2aad0475e8917d4905e2d500d28185b04c14eacc"
+    }
+  ],
+  "qualifiedPatch": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-word-writer-qualified.patch",
+    "bytes": 6942,
+    "sha256": "44244e754aa270443b8e37d527bba92c06773914685f61f13e0c43172bb93088"
+  },
+  "configuration": {
+    "target": "wasm64-unknown-unknown",
+    "profile": "release",
+    "lto": "thin (probe manifest)",
+    "codegenUnits": 1,
+    "compilerPin": "nightly-2026-10-15",
+    "exactBuildCommand": "Owned by parent; not reconstructed by this lane."
+  },
+  "observations": {
+    "dynamicSchemaLoad": {
+      "function": 2,
+      "instruction": "v128.load 0 1085440",
+      "wasmFileOffset": "0x134"
+    },
+    "staticLowWord": {
+      "helperFunction": 1,
+      "bitsHex": "ceea98aa7e1ca915",
+      "instructions": [
+        "local.get 0",
+        "i64.const 14909897374391118101",
+        "i64.store 0 0"
+      ],
+      "callWasmFileOffset": "0x16d"
+    },
+    "staticHighWord": {
+      "helperFunction": 0,
+      "bitsHex": "7419a7777b519d28",
+      "instructions": [
+        "local.get 0",
+        "i64.const 8365901914429300008",
+        "i64.store 0 0"
+      ],
+      "callWasmFileOffset": "0x178"
+    },
+    "staticSchemaRodataLoad": false,
+    "staticVectorReads": "Stack-relative loads at0x1af and0x1d5, after local word stores; not read-only schema allocation loads.",
+    "fenceOpcode": false,
+    "staticStackStagingBytes": 48
+  },
+  "fenceReview": "Compiler barrier emits no Wasm opcode in this qualified artifact. Non-inlined scalar helpers also obstruct local vector merging; necessity without the fence was not experimentally ablated. Retain current qualified sequence unless a separate probe proves removal safe.",
+  "limitations": [
+    "Reader/open path is unchanged.",
+    "The static array-return probe stages output on the stack; no whole-call instruction or page-fee saving is inferred.",
+    "No runtime gain or removed80,000-instruction charge is claimed before a real entry/full-workload measurement.",
+    "Volatile fallback remains unapplied and unnecessary for this artifact."
+  ]
+}
