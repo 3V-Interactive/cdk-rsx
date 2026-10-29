@@ -587,6 +587,7 @@ mod physical_completion_tests {
     #[test]
     fn valid_ack_variants_preserve_transport_meaning_independently_of_delivery() {
         for ack in [
+            Acknowledgement::Accepted(Vec::new()),
             Acknowledgement::Accepted(vec![crate::wire::Prefix {
                 priority: Priority::Interactive,
                 accepted: 17,
@@ -602,6 +603,10 @@ mod physical_completion_tests {
                 crate::wire::ACK_LIMITS,
             )
             .unwrap();
+            #[cfg(feature = "tripwire")]
+            if matches!(&ack, Acknowledgement::Accepted(prefixes) if prefixes.is_empty()) {
+                assert_eq!(bytes, [0]);
+            }
             assert_eq!(
                 decode_reply(&bytes),
                 (Some(ack), PhysicalDisposition::ReplyReceived)
@@ -610,28 +615,28 @@ mod physical_completion_tests {
     }
 
     #[test]
-    fn malformed_and_wrong_method_replies_retire_delivery_without_an_ack() {
-        let ack = Acknowledgement::Accepted(Vec::new());
+    fn malformed_replies_retire_delivery_without_an_ack() {
         #[cfg(feature = "tripwire")]
-        let wrong_method = crate::tripwire::encode_turn_reply(false);
+        let malformed = [Vec::new(), vec![255], vec![0, 0], vec![1, 0]];
         #[cfg(not(feature = "tripwire"))]
-        let wrong_method = cdk_rsx::wire::encode_response(
-            crate::wire::TURN_METHOD_ID,
-            &ack,
-            crate::wire::ACK_LIMITS,
-        )
-        .unwrap();
-        #[cfg(feature = "tripwire")]
-        let mut trailing = crate::tripwire::encode_ack(&ack);
-        #[cfg(not(feature = "tripwire"))]
-        let mut trailing = cdk_rsx::wire::encode_response(
-            crate::wire::RECEIVE_METHOD_ID,
-            &ack,
-            crate::wire::ACK_LIMITS,
-        )
-        .unwrap();
-        trailing.push(0);
-        for bytes in [Vec::new(), vec![0], wrong_method, trailing] {
+        let malformed = {
+            let ack = Acknowledgement::Accepted(Vec::new());
+            let wrong_method = cdk_rsx::wire::encode_response(
+                crate::wire::TURN_METHOD_ID,
+                &ack,
+                crate::wire::ACK_LIMITS,
+            )
+            .unwrap();
+            let mut trailing = cdk_rsx::wire::encode_response(
+                crate::wire::RECEIVE_METHOD_ID,
+                &ack,
+                crate::wire::ACK_LIMITS,
+            )
+            .unwrap();
+            trailing.push(0);
+            [Vec::new(), vec![0], wrong_method, trailing]
+        };
+        for bytes in malformed {
             assert_eq!(
                 decode_reply(&bytes),
                 (None, PhysicalDisposition::ReplyReceived)

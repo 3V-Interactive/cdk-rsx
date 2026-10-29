@@ -1321,7 +1321,7 @@ mod tests {
         assert_eq!(decode_ack(&trailing), None);
         assert_eq!(decode_ack(&[255]), None);
         assert_eq!(decode_ack(&[1, 0]), None);
-        assert_eq!(encode_turn(), []);
+        assert!(encode_turn().is_empty());
         assert!(decode_turn(&encode_turn()));
         assert!(!decode_turn(&[0]));
         assert_eq!(encode_turn_reply(false), [0]);
