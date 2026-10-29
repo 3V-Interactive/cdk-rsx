@@ -21,7 +21,8 @@ pub fn with_encoded<T: Serialize, R>(
     consume: impl FnOnce(&[u8]) -> R,
 ) -> Result<R, Error> {
     scope_block!(cdk_rsx_page_profile::labels::WIRE_ENCODE, {
-        cdk_rsx_wire::with_encoded(value, limits, consume)
+        let mut scratch = [0; 128];
+        cdk_rsx_wire::with_encoded(value, limits, &mut scratch, consume)
     })
 }
 pub fn decode<'de, T: Deserialize<'de>>(bytes: &'de [u8], limits: Limits) -> Result<T, Error> {

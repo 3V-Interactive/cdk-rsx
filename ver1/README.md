@@ -4,6 +4,12 @@ This product workspace contains the wasm64/wasm32 SDK, Store, Nyxus persistent
 heap engine, Hylix stable engine, collections, Wire codecs and artifact tools.
 Native targets support crate-local tests and tooling.
 
+Wire uses the published `ic-wire =0.7.21` native codec and official TypeScript
+runtime. The SDK owns semantic types and a thin host adapter. Canonical client
+generation requires Node 24 or newer and publishes the adapter and codec as `.mts` and
+transformed `.mjs` modules; see [Wire](../docs/wire.md) and
+[building](../docs/building.md).
+
 The [crates](crates/) own implementation and their local tests. [Tools](tools/)
 own the pinned compiler environment, canonical builder and client generation.
 Current guidance lives in the product [docs](../docs/README.md):

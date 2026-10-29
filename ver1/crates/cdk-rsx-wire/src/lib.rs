@@ -7,8 +7,8 @@ include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
 
 pub use ic_wire::native::{
     decode, decode_request, decode_response, encode, encode_into, encode_request,
-    encode_request_into, encode_response, encode_response_into, encoded_frame_len, encoded_len,
-    with_encoded,
+    encode_request_into, encode_request_to_slice, encode_response, encode_response_into,
+    encode_response_to_slice, encode_to_slice, encoded_frame_len, encoded_len, with_encoded,
 };
 pub use ic_wire::{Error, Limits};
 /// Serialize byte buffers as bytes rather than a sequence of individual integers.
@@ -22,7 +22,7 @@ pub struct Nat(Vec<u8>);
 impl Nat {
     pub fn from_le_bytes(bytes: Vec<u8>) -> Result<Self, Error> {
         if bytes.last() == Some(&0) {
-            return Err(Error::Noncanonical);
+            return Err(Error::Malformed);
         }
         Ok(Self(bytes))
     }
@@ -88,7 +88,7 @@ pub struct Int {
 impl Int {
     pub fn new(negative: bool, magnitude: Nat) -> Result<Self, Error> {
         if negative && magnitude.as_le_bytes().is_empty() {
-            return Err(Error::Noncanonical);
+            return Err(Error::Malformed);
         }
         Ok(Self {
             negative,
@@ -193,8 +193,8 @@ mod tests {
         assert_eq!(decode::<Nat>(&bytes, LIMITS).unwrap(), huge);
         assert_eq!(huge.try_to_u128(), None);
         assert_eq!(Nat::from(u128::MAX).try_to_u128(), Some(u128::MAX));
-        assert_eq!(Nat::from_le_bytes(vec![0]), Err(Error::Noncanonical));
-        assert_eq!(Int::new(true, Nat::default()), Err(Error::Noncanonical));
+        assert_eq!(Nat::from_le_bytes(vec![0]), Err(Error::Malformed));
+        assert_eq!(Int::new(true, Nat::default()), Err(Error::Malformed));
         for value in [i64::MIN, -1, 0, 1, i64::MAX] {
             let int = Int::from(value);
             assert_eq!(
@@ -206,10 +206,9 @@ mod tests {
     }
 }
 
-/// Default public endpoint budget. Allocation bounds conservative decode
-/// accounting and encoded output requests, not arbitrary user serializers or
-/// total process memory. The node and allocation allowances also admit an ordinary near-2MiB `Vec<u8>`; bulk
-/// byte adapters remain preferable for byte-buffer fields.
+/// Default public endpoint budget. Allocation bounds conservative Serde
+/// traversal and encoded output requests, not arbitrary user serializers or
+/// total process memory. Bulk byte adapters avoid per-element traversal charges.
 pub const DEFAULT_LIMITS: Limits = Limits {
     bytes: 2 * 1024 * 1024,
     allocation: 64 * 1024 * 1024,
@@ -220,7 +219,7 @@ pub use cdk_rsx_macros::WireTypeStandalone as WireType;
 #[cfg(not(target_family = "wasm"))]
 mod schema;
 #[cfg(not(target_family = "wasm"))]
-pub use ic_wire::typescript;
+pub mod typescript;
 #[cfg(not(target_family = "wasm"))]
 pub use schema::{Registry, Schema, WireBytesType, WireType, bytes_schema};
 #[cfg(not(target_family = "wasm"))]

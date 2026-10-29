@@ -7,7 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-ic-wire = { package = "cdk-rsx-ic-wire", path = "../cdk-rsx-ic-wire", version = "=0.5.0" }
+ic-wire = "=0.7.21"
 serde = { version = "=1.0.229", features = ["derive"] }
 # Serde fixes serde_core, but its serde_derive requirement permits newer releases.
 serde_derive = "=1.0.229"
@@ -20,7 +20,4 @@ sha2 = "0.10"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 serde_json = "1"
-ic-wire = { package = "cdk-rsx-ic-wire", path = "../cdk-rsx-ic-wire", version = "=0.5.0", features = ["typescript"] }
-
-[dev-dependencies]
-upstream-ic-wire = { package = "ic-wire", version = "=0.5.0" }
+ic-wire = { version = "=0.7.21", features = ["typescript"] }

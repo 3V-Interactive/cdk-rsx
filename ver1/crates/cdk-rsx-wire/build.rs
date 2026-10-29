@@ -26,16 +26,16 @@ fn field(hash: &mut Sha256, name: &str, bytes: &[u8]) {
 fn main() {
     let mut hash = Sha256::new();
     hash.update(b"cdk-rsx-wire-source-policy-v1\0");
-    // Serde pins its core exactly; the manifests fix derive explicitly too.
-    // They also pin Principal, serde_bytes, Postcard and IC Wire derive.
+    // The manifest pins the published codec exactly. The canonical builder's
+    // tooling contract also includes resolved registry checksums/features and
+    // dependency edges; no vendored codec sources belong to this package.
     let mut paths = vec![
         PathBuf::from("Cargo.toml"),
         PathBuf::from("build.rs"),
-        PathBuf::from("../cdk-rsx-ic-wire/Cargo.toml"),
         PathBuf::from("../cdk-rsx/Cargo.toml"),
         PathBuf::from("../cdk-rsx/src/wire.rs"),
     ];
-    for directory in ["src", "../cdk-rsx-ic-wire/src"] {
+    for directory in ["src"] {
         // Watching directories also catches newly added Rust implementation files.
         println!("cargo:rerun-if-changed={directory}");
         rust_sources(Path::new(directory), &mut paths);

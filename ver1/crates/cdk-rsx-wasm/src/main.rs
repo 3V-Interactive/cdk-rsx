@@ -63,16 +63,29 @@ fn main() -> Result<()> {
                 .to_str()
                 .context("bindings UTF-8 name")?;
             let source = cdk_rsx_wasm::wire_bindings(&fs::read(&args[1])?)?
-                .replace("./wire-runtime.js", &format!("./{name}.runtime.js"));
+                .replace("./wire-runtime.mjs", &format!("./{name}.runtime.mjs"));
             fs::write(&args[2], source)?;
             let parent = PathBuf::from(&args[2]).parent().unwrap().to_owned();
             fs::write(
-                parent.join(format!("{name}.runtime.ts")),
+                parent.join(format!("{name}.runtime.mts")),
+                cdk_rsx_wire::typescript::RUNTIME
+                    .replace("./wire-codec.mjs", &format!("./{name}.codec.mjs")),
+            )?;
+            fs::write(
+                parent.join(format!("{name}.codec.mts")),
+                cdk_rsx_wire::typescript::UPSTREAM_RUNTIME,
+            )?;
+        }
+        Some("wire-runtime") if args.len() == 2 => {
+            let directory = PathBuf::from(&args[1]);
+            fs::create_dir_all(&directory)?;
+            fs::write(
+                directory.join("wire-runtime.mts"),
                 cdk_rsx_wire::typescript::RUNTIME,
             )?;
             fs::write(
-                parent.join(format!("{name}.runtime.mjs")),
-                cdk_rsx_wire::typescript::RUNTIME_JS,
+                directory.join("wire-codec.mts"),
+                cdk_rsx_wire::typescript::UPSTREAM_RUNTIME,
             )?;
         }
         Some("inspect") if args.len() == 2 => {
@@ -90,7 +103,7 @@ fn main() -> Result<()> {
             cdk_rsx_wasm::origin::verify_debug_strip(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
         }
         _ => bail!(
-            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm> | compatibility <wasm> | origin-map <raw-debug.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
+            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | wire-runtime <output-directory> | inspect <wasm> | compatibility <wasm> | origin-map <raw-debug.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
         ),
     }
     Ok(())

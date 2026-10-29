@@ -3,8 +3,8 @@
 Runtime libraries, compiler generation and artifact tools have separate owners.
 Proc macros execute on the build host; their generated endpoint, ownership and
 lifecycle code becomes part of the application. Optional libraries are not
-required by every canister. All names below use the `cdk-rsx-` prefix except
-the main `cdk-rsx` facade.
+required by every canister. SDK crate names below use the `cdk-rsx-` prefix
+except the main `cdk-rsx` facade. `ic-wire` is a published registry dependency.
 
 | Crate | Responsibility | Kind and consumers |
 | --- | --- | --- |
@@ -30,8 +30,8 @@ the main `cdk-rsx` facade.
 | `collections-minima` | Fixed-width indexes, graphs, filters and sketches | Optional experimental collections |
 | `graph` | Borrowed logical adjacency and bounded neighbor merging | Shared interface for native and stable graph algorithms |
 | `graph-nyxus` | Native exact graph storage and adjacency | Optional persistent graph library |
-| `wire` | SDK types, bounds and interface metadata | SDK protocol facade |
-| `ic-wire` | Serialization and upstream codec implementation | Wire's low-level codec |
+| `wire` | SDK semantic types, bounds, interface metadata and host adapter | SDK protocol facade |
+| `ic-wire =0.7.21` | Native Serde/Postcard codec and official TypeScript runtime | Published dependency used by Wire; TypeScript generation is host-only |
 | `candid` | Required Candid encoding at fixed external IC boundaries | Optional management integration |
 | `candid-derive` | CandidType implementations | Host proc macros for external protocol schemas |
 | `const-sha256` | Const-evaluable representation identities | Memory ABI and Minima contracts |

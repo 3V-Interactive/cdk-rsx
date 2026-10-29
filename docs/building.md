@@ -10,8 +10,10 @@ python3 /path/to/cdk-rsx/ver1/tools/build-app.py \
   --out-dir /path/to/app/artifacts --offline --locked
 ```
 
-The builder requires an existing `Cargo.lock` and cached dependencies for the
-application and SDK. Prepare those before the locked offline build.
+The builder requires an existing `Cargo.lock`, cached dependencies for the
+application and SDK, and Node 24 or newer for generated host runtime modules. Prepare
+those before the locked offline build. Wire resolves the published
+`ic-wire =0.7.21` crate through Cargo; no local codec fork is required.
 
 The canister library has `crate-type = ["cdylib", "rlib"]`. Its SDK root declaration
 exports one native descriptor symbol for the builder and a callable
@@ -74,6 +76,18 @@ source archive, build receipt and SHA256SUMS. Publication
 is coordinated with output locks and the completion marker is written last.
 A failed build must not leave an older successful marker. Use separate names or
 output directories for revisions you need to retain. Do not delete live locks.
+
+For an application named `app`, client outputs include `app.wire.ts`,
+`app.wire.runtime.mts` (the SDK semantic adapter), `app.wire.codec.mts` (the
+official TypeScript codec), and both runtime modules as `.mjs`. The builder
+uses Node's `node:module.stripTypeScriptTypes` with `mode: 'transform'`; it does
+not maintain a separate handwritten JavaScript codec. Keep the generated
+runtime and codec beside the bindings, since their imports use those filenames.
+Host tools needing only the generic runtime can export the source pair with
+`cdk-rsx-wasm wire-runtime OUTPUT_DIRECTORY` and transform it with
+`ver1/tools/wire_runtime.py --wasm-tool /path/to/cdk-rsx-wasm --out-dir OUTPUT_DIRECTORY`.
+The helper uses an already-built SDK host tool; it does not invoke Cargo.
+Runtime imports do not build or locate Cargo registry sources.
 
 Checksum freshness alone does not qualify generated source-policy constants.
 Qualification compares the outputs actually used with their declared sources
