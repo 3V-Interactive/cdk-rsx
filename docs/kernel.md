@@ -304,9 +304,12 @@ dependencies. There is no runtime schema registry or instance scan.
 
 Wire encodes communication separately from native or stable memory layouts.
 Ordinary public and peer application interfaces use bounded Wire or explicit
-[Tripwire](tripwire.md) routes for fixed headers and selective request reads. Fixed external
-IC protocols retain their required encoding. Positional contracts must match
-between producer and consumer. See [Wire](wire.md).
+[Tripwire](tripwire.md) routes for compact fixed areas and selective request
+reads. Tripwire transmits no schema or framing words; compiled positional
+contracts must match between producer and consumer. Root persistence admission
+checks the retained representation independently and cannot establish a remote
+message's contract. Fixed external IC protocols retain their required encoding.
+See [Wire](wire.md).
 
 The qualified compiler and standard-library representation recipes are part of
 native admission. Build-time [persistence qualification](compatibility.md) may

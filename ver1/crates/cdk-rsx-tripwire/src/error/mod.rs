@@ -5,15 +5,9 @@ use core::fmt;
 pub enum Error {
     /// The message or selected field exceeds its declared byte limit.
     Limit,
-    /// The source is shorter than the compiled fixed header.
+    /// The source is shorter than the compiled fixed area.
     Truncated,
-    /// The message discriminator differs from Tripwire's discriminator.
-    Magic,
-    /// The compiled schema identity differs from the request identity.
-    Schema,
-    /// The encoded fixed-header length differs from the compiled layout.
-    Header,
-    /// A header location or selected data range is outside its owner.
+    /// A fixed location or selected data range is outside its owner.
     Bounds,
     /// Caller storage cannot hold the selected output.
     BufferTooSmall,

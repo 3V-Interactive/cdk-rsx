@@ -97,7 +97,7 @@ lifetimes and may allocate. Serializer calls use the ordinary runtime allocator
 directly. Nyxus priority hints do not change ordinary serializer buffers or
 reserve codec capacity.
 
-[Tripwire](tripwire.md) endpoints keep only a small fixed header on the stack;
+[Tripwire](tripwire.md) endpoints keep only a small fixed area on the stack;
 selected payload ranges use caller-owned buffers. They do not create the
 ordinary full encoded-input buffer or an owned decoded request.
 

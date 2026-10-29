@@ -1,9 +1,11 @@
-//! Fixed-layout request headers with lazy, bounded reads of selected data.
+//! Compact fixed-layout requests with lazy, bounded reads of selected data.
 //!
-//! Tripwire reads a compiled header rather than decoding the complete message.
+//! Tripwire reads a compiled fixed area rather than decoding the complete message.
 //! Generated named accessors validate only the selected field; bytes remain in
 //! the original source until copied into caller storage. Authentication, domain
-//! validation, transport and reply policy belong to the endpoint.
+//! validation, transport and reply policy belong to the endpoint. Producers and
+//! consumers must use the same compiled positional contract; no schema identity
+//! or framing bytes are transmitted.
 #![no_std]
 #![feature(allocator_ext)]
 #![deny(unsafe_op_in_unsafe_fn)]
@@ -28,12 +30,8 @@ pub use scalar::{FixedScalar, Scalar};
 pub use source::{SliceSource, Source, with_current, with_source};
 pub use view::{BytesView, TextView};
 
-/// Tripwire's explicit fixed-layout message discriminator.
-pub const MAGIC: [u8; 4] = *b"TPW1";
-/// Magic, little-endian header length and the compiled 128-bit schema identity.
-pub const PREFIX_LEN: usize = 24;
-/// Maximum compiled fixed header, including the prefix.
-pub const MAX_HEADER_LEN: usize = 2048;
+/// Maximum compiled fixed area of scalars, inline arrays and payload boundaries.
+pub const MAX_FIXED_LEN: usize = 2048;
 
 /// Owned encoded bytes returned by generated client builders.
 pub type Encoded = alloc::vec::Vec<u8>;

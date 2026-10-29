@@ -91,7 +91,7 @@ impl Source for SliceSource<'_> {
 }
 
 /// Lend a bounded source to a synchronous callback whose result cannot borrow it.
-/// No bytes are copied by this helper; generated requests read their own header.
+/// No bytes are copied by this helper; generated requests read their own fixed area.
 pub fn with_source<R>(
     source: &dyn Source,
     max_bytes: usize,

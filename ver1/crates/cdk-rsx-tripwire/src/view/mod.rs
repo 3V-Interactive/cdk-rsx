@@ -129,7 +129,7 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
 }
 
 /// A selected byte field can itself supply a nested, field-relative message.
-/// Opening that message copies only its fixed header; payload reads remain
+/// Opening that message copies only its fixed area; payload reads remain
 /// explicit and use this field's already validated bounds.
 impl<const MAX: usize> Source for BytesView<'_, MAX> {
     fn len(&self) -> usize {

@@ -62,7 +62,7 @@ impl Source for Observed<'_> {
     fn copy_range(&self, offset: usize, output: &mut [u8]) -> Result<(), Error> {
         let end = offset.checked_add(output.len()).ok_or(Error::Bounds)?;
         let input = self.bytes.get(offset..end).ok_or(Error::Bounds)?;
-        if offset >= Upload::HEADER_LEN {
+        if offset >= Upload::FIXED_LEN {
             self.payload_copies.set(self.payload_copies.get() + 1);
             self.destination.set(output.as_mut_ptr() as usize);
             if self.fail_payload {
@@ -170,8 +170,8 @@ fn allocation_failure_precedes_payload_copy_and_preserves_its_error() {
 
 #[test]
 fn selected_field_bounds_are_checked_before_allocator_or_payload_access() {
-    let mut bytes = UploadArgs { data: b"payload" }.encode().unwrap();
-    bytes[28..32].copy_from_slice(&1048577_u32.to_le_bytes());
+    // A single bytes field uses the exact source length as its selected bound.
+    let bytes = vec![0; 1048577];
     let source = Observed {
         bytes: &bytes,
         payload_copies: Cell::new(0),
@@ -339,7 +339,7 @@ fn default_uninitialized_copy_preserves_initialized_destination_for_custom_sourc
             self.bytes.len()
         }
         fn copy_range(&self, offset: usize, output: &mut [u8]) -> Result<(), Error> {
-            if offset >= Upload::HEADER_LEN {
+            if offset >= Upload::FIXED_LEN {
                 self.saw_zero.set(output.iter().all(|byte| *byte == 0));
             }
             SliceSource::new(self.bytes).copy_range(offset, output)

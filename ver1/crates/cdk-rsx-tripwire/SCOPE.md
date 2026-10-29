@@ -1,6 +1,6 @@
-Tripwire declarations generate a fixed header, named getters and a borrowed
+Tripwire declarations generate a fixed area, named getters and a borrowed
 client builder. Integers and inline byte arrays read directly from the admitted
-header. Boolean getters validate their representation; variable fields validate
+fixed area. Boolean getters validate their representation; variable fields validate
 their bounds when selected and read payload bytes only on request.
 
 ```rust
@@ -103,9 +103,11 @@ Text owners validate UTF-8 separately when adopting bytes; `read_in` itself is
 only a byte-field operation.
 
 `Name::SCHEMA` is the first 128 bits of SHA-256 over the domain
-`cdk-rsx-tripwire-message-v1\0` followed by `Name::DESCRIPTOR`'s exact UTF-8 JSON.
-The proc macro computes that identity at build time. The native-only descriptor
-and named-field table serve client tools; neither is a runtime schema registry.
+`cdk-rsx-tripwire-compact-message-v1\0` followed by `Name::DESCRIPTOR`'s exact UTF-8 JSON.
+The proc macro computes that identity at build time. The native-only identity,
+descriptor and named-field table serve build/client tools; none is transmitted or available
+in Wasm. Producers and consumers must share the same compiled positional
+contract. Root persistence admission is independent of that message contract.
 
 Borrowed payload bytes from the explicit slice path also stay inside the scope:
 
@@ -118,4 +120,14 @@ let escaped = Submit::with_slice(&bytes, 2048, |request| {
     request.body().unwrap().as_slice().unwrap()
 }).unwrap();
 println!("{escaped:?}");
+```
+
+Compiled fixed getters reject invalid layouts during compilation, including when
+used through the low-level request API:
+
+```compile_fail
+use cdk_rsx_tripwire::{Request, SliceSource};
+let source = SliceSource::new(&[]);
+let request = Request::<0>::open(&source, 0).unwrap();
+let _ = request.fixed::<u64, 0>();
 ```

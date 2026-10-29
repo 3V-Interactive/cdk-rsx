@@ -1,9 +1,10 @@
 # Tripwire
 
-Tripwire is the SDK's explicit header-first message format. An endpoint loads a
-small compiled header and accesses named fields; large payloads stay in the IC's
-argument storage until requested. It uses fixed-width values and message-relative
-offsets, without Serde, Rust pointers or a full-message decode.
+Tripwire is the SDK's explicit compact positional message format. An endpoint
+loads a small compiled fixed area and accesses named fields; large payloads stay
+in the IC's argument storage until requested. It uses fixed-width values and
+cumulative payload boundaries, without Serde, Rust pointers or a full-message
+decode. Producers and consumers must use the same compiled contract.
 
 ```rust,ignore
 use cdk_rsx::tripwire::message;
@@ -16,7 +17,7 @@ pub struct Submit {
 }
 
 #[cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024)]
-fn check_header(request: Submit<'_>) -> [u8; 8] {
+fn check_fields(request: Submit<'_>) -> [u8; 8] {
     if request.user_id() == 0 {
         return 0u64.to_le_bytes();
     }
@@ -24,9 +25,9 @@ fn check_header(request: Submit<'_>) -> [u8; 8] {
 }
 ```
 
-This example checks the header and replies without fetching `body`, regardless
-of its supplied size. Integer and inline-byte-array getters read the already
-loaded header. Boolean getters check their value representation.
+This example checks the scalar fields and replies without fetching `body`,
+regardless of its supplied size. Integer and inline-byte-array getters read the
+already loaded fixed area. Boolean getters check their value representation.
 
 ## Selective reads
 
@@ -59,7 +60,7 @@ Payload reads are explicit: reading the same field twice copies it twice. Fetch
 once into caller storage and reuse that slice when the same bytes are needed
 again. A `BytesView` also implements `Source`, so a nested generated message can
 open directly over a selected field with `Inner::with_source(&field, limit, ...)`.
-This copies its fixed header and fetches only selected child payloads, without a
+This copies its fixed area and fetches only selected child payloads, without a
 temporary complete frame or an automatic cache.
 
 `body.slice(start..end)?` creates a checked child view without fetching bytes or
@@ -161,26 +162,59 @@ assembled by this path.
 
 ## Layout and generated code
 
-Every message begins with 24 bytes: `TPW1`, a little-endian `u32` header length,
-and a 128-bit compiled schema identity. Fixed fields follow in declaration order
-without padding. Generated builders emit the compiled schema as two immediate
-scalar words, without requiring a separate read of its byte-array constant.
-Integers are little-endian. Variable fields occupy two `u32`
-words: offset from the start of the message and byte length. There are no pointer
-fixups or runtime field-name lookups.
+Only declared values and necessary payload boundaries appear on the wire.
+Fixed scalars and inline byte arrays occupy their declared widths in declaration
+order, without padding. Integers are little-endian. Each variable field except
+the final variable field occupies one little-endian `u32` cumulative payload-end
+boundary at its declaration position. Variable payloads append in declaration
+order after the complete fixed area, including any scalars declared after a
+variable field. Boundaries are relative to that payload start. The final end is
+`source.len() - Name::FIXED_LEN`, so a single variable field needs no boundary.
+For `F` bytes of scalars/inline arrays and `V` variable fields, `FIXED_LEN` is
+`F + 4 * max(V - 1, 0)`.
 
-The macro rejects unsupported fields and headers larger than 2 KiB during
+For example, `Submit` above has `FIXED_LEN = 16`: two eight-byte scalars, followed
+directly by `body`. A declaration `id: u64, title: Text<128>, body: Bytes<1024>`
+has `FIXED_LEN = 12`: the scalar followed by the four-byte title end. Its body
+starts at the title end and ends at the exact source length. A bytes-only record
+has `FIXED_LEN = 0` and opens without any source read. An empty record encodes as
+zero bytes and also opens without a read. Scalar-only records read their fixed
+area; any trailing source bytes remain unselected.
+
+There is no magic, encoded fixed-area length, transmitted schema identity,
+pointer fixup or runtime field lookup. No wire schema check can detect a
+mismatched declaration. The compiled producer and consumer must agree on field
+order, kinds, widths, bounds and nesting; coordinate their deployment and keep
+the contract fixed while saved bytes or unresolved work remain live. Root
+persistence admission checks the retained representation independently and does
+not prove a message producer used the matching protocol. There is one compact
+format and no fallback decoder.
+
+The source supplied to a variable-bearing record must describe its exact frame,
+without an unrelated trailer. Outer containers must select the exact child span
+before opening a nested record. Selecting a variable field checks the preceding
+and current end in constant time (`0` for the first start, source payload length
+for the final end), rejects descending or out-of-source boundaries, and checks
+the selected byte count. It neither validates unrelated intervals nor fetches
+payload bytes. Full-message byte admission and fixed-area truncation checks run
+before the fixed copy; a nonempty fixed area needs one copy.
+
+The macro rejects unsupported fields and fixed areas larger than 2 KiB during
 compilation. Supported declarations are fixed-width signed/unsigned integers,
-bool, inline `[u8; N]`, `Bytes<MAX>` and `Text<MAX>` with literal bounds. The
-schema identity hashes the canonical generated descriptor at build time. Header
-admission checks the identity and fixed length. Coordinate producers and
-consumers when a declaration changes. There is one format and no fallback decoder.
+bool, inline `[u8; N]`, `Bytes<MAX>` and `Text<MAX>` with literal bounds. All
+declared integer bit patterns remain available; compacting the frame does not
+narrow scalar domains or introduce varints.
 
 `SubmitArgs` is the generated client builder. It borrows variable data and offers
 `encoded_len`, `encode_into` for reusable storage, and fallible `encode` for owned
-output. `Submit::DESCRIPTOR` and `FIELDS` are native-only client metadata; they
-are absent from Wasm. Standalone users import `message` from
-`cdk_rsx_tripwire`; SDK applications use `cdk_rsx::tripwire::message`.
+output. `Submit::SCHEMA`, `DESCRIPTOR` and `FIELDS` are native-only build/client
+metadata, absent from Wasm and never transmitted. The descriptor uses
+`format: "tripwire-compact-1"`, `fixed_len`, and named fields with `kind` and
+`bound`. Scalars carry `offset`; variable fields carry `boundary_offset`, which
+is `null` for the final variable field. `FIELDS` contains
+`(name, kind, scalar_offset, boundary_offset, bound)` with optional `u32`
+locations. Standalone users import `message` from `cdk_rsx_tripwire`; SDK
+applications use `cdk_rsx::tripwire::message`.
 
 ## Execution boundary
 
