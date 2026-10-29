@@ -229,6 +229,26 @@ fn count_zero_and_zero_width_children_are_unambiguous() {
 }
 
 #[test]
+fn fixed_width_children_still_validate_their_fallible_args() {
+    type Inner = List<Empty<'static>, 2>;
+    let valid = [EmptyArgs {}, EmptyArgs {}];
+    let empty: [EmptyArgs; 0] = [];
+    let items = [valid.as_slice(), empty.as_slice()];
+    assert_eq!(
+        encoded::<Inner, 2>(&items),
+        [2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0]
+    );
+    let invalid = [EmptyArgs {}, EmptyArgs {}, EmptyArgs {}];
+    assert_eq!(
+        List::<Inner, 2>::encoded_len(&[invalid.as_slice()]),
+        Err(Error::Limit)
+    );
+    let mut output = [0xaa; 16];
+    assert!(List::<Inner, 2>::encode_into(&[invalid.as_slice()], &mut output).is_err());
+    assert_eq!(output, [0xaa; 16]);
+}
+
+#[test]
 fn malformed_container_metadata_rejects_without_child_reads() {
     fn reject(bytes: &[u8]) {
         let source = SliceSource::new(bytes);
@@ -369,25 +389,38 @@ impl Message for Direct {
         Ok(output)
     }
 }
-struct Redirect;
-impl Message for Redirect {
+struct Redirect<const WIDTH: usize = 1, const MAXIMUM: usize = 1>;
+enum BadChild {
+    Foreign,
+    Short,
+    WrongWidth,
+}
+impl<const WIDTH: usize, const MAXIMUM: usize> Message for Redirect<WIDTH, MAXIMUM> {
     type View<'msg> = SourceWindow<'msg>;
-    type Args<'input> = ();
-    const MAX_ENCODED_LEN: usize = 1;
-    const FIXED_ENCODED_LEN: Option<usize> = Some(1);
+    type Args<'input> = BadChild;
+    const MAX_ENCODED_LEN: usize = MAXIMUM;
+    const FIXED_ENCODED_LEN: Option<usize> = Some(WIDTH);
     #[cfg(not(target_family = "wasm"))]
     const SCHEMA: [u8; 16] = [0; 16];
     fn open_window<'msg>(window: SourceWindow<'msg>, _: usize) -> Result<Self::View<'msg>, Error> {
         Ok(window)
     }
-    fn encoded_len<'input>(_: &Self::Args<'input>) -> Result<usize, Error> {
-        Ok(1)
+    fn encoded_len<'input>(args: &Self::Args<'input>) -> Result<usize, Error> {
+        Ok(if matches!(args, BadChild::WrongWidth) {
+            WIDTH.saturating_sub(1)
+        } else {
+            WIDTH
+        })
     }
     fn encode_into<'input, 'out>(
-        _: &Self::Args<'input>,
-        _: &'out mut [u8],
+        args: &Self::Args<'input>,
+        output: &'out mut [u8],
     ) -> Result<&'out [u8], Error> {
-        Ok(b"x")
+        Ok(match args {
+            BadChild::Foreign => b"x",
+            BadChild::Short => &output[..0],
+            BadChild::WrongWidth => unreachable!(),
+        })
     }
 }
 
@@ -419,5 +452,13 @@ fn children_encode_once_into_exact_final_destination_spans() {
     assert_eq!(final_buffer[15..], [0xaa; 17]);
     // A safe custom Message cannot publish an unrelated returned slice as this
     // child's successfully initialized final destination.
-    assert!(List::<Redirect, 1>::encode_into(&[()], &mut final_buffer).is_err());
+    for invalid in [BadChild::Foreign, BadChild::Short, BadChild::WrongWidth] {
+        assert!(List::<Redirect, 1>::encode_into(&[invalid], &mut final_buffer).is_err());
+    }
+    assert_eq!(
+        List::<Redirect<2, 1>, 2>::encoded_len(&[BadChild::Foreign]),
+        Err(Error::Limit)
+    );
+    let source = SliceSource::new(&[1, 0, 0, 0, 0, 0]);
+    assert!(ListView::<Redirect<2, 1>, 2>::open(SourceWindow::from_source(&source), 4096).is_err());
 }
