@@ -826,8 +826,14 @@ pub fn wire_interface(bytes: &[u8]) -> Result<Value> {
     let methods = value["methods"]
         .as_array()
         .context("Wire methods must be an array")?;
-    cdk_rsx_wire::typescript::generate_payload_registry(&types, methods, "./wire-runtime.js")
-        .map_err(|e| anyhow::anyhow!("invalid Wire schema: {e:?}"))?;
+    cdk_rsx_wire::typescript::generate_method_registry(
+        &types,
+        methods,
+        "./wire-runtime.mjs",
+        &Default::default(),
+        |report| eprint!("{report}"),
+    )
+    .map_err(|e| anyhow::anyhow!("invalid Wire schema: {e:?}"))?;
     let validate_limits = |m: &Value, side: &str| -> Result<()> {
         let get = |suffix: &str| -> Result<u64> {
             let value = m[format!("{side}{suffix}")]
@@ -868,10 +874,12 @@ pub fn wire_interface(bytes: &[u8]) -> Result<Value> {
 pub fn wire_bindings(bytes: &[u8]) -> Result<String> {
     let value = wire_interface(bytes)?;
     let types = serde_json::from_value(value["types"].clone())?;
-    cdk_rsx_wire::typescript::generate_payload_registry(
+    cdk_rsx_wire::typescript::generate_method_registry(
         &types,
         value["methods"].as_array().unwrap(),
-        "./wire-runtime.js",
+        "./wire-runtime.mjs",
+        &Default::default(),
+        |report| eprint!("{report}"),
     )
     .map_err(|e| anyhow::anyhow!("invalid Wire schema: {e:?}"))
 }

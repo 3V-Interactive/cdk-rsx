@@ -29,6 +29,7 @@ if str(SDK / "tools") not in sys.path:
     sys.path.insert(0, str(SDK / "tools"))
 from compatibility import (build_context, canonical_bytes, load_document, load_registry,
                            merge_aliases, tooling_fingerprint, validate_inventory)
+from wire_runtime import node_identity, transform as transform_wire_runtime
 WASM_TARGET = "wasm64-unknown-unknown"
 WASM_TARGETS = (WASM_TARGET, "wasm32-unknown-unknown")
 
@@ -362,6 +363,7 @@ def build(args):
     if wasm_target not in WASM_TARGETS:
         raise ValueError(f"unsupported Wasm target: {wasm_target}")
     started = time.monotonic()
+    node = node_identity()
     manifest = Path(args.manifest_path).resolve(strict=True)
     output = Path(args.out_dir).resolve()
     env = os.environ.copy()
@@ -560,6 +562,10 @@ def build(args):
                 pass_fds=destination_fds)
             run([wasm_tool, "wire-bindings", did_path, stage / f"{name}.wire.ts"], cwd=manifest.parent, env=native_env,
                 pass_fds=destination_fds)
+            runtime_sources = [stage / f"{name}.wire.{part}.mts" for part in ("runtime", "codec")]
+            runtime_javascript = transform_wire_runtime(runtime_sources, node)
+            if node_identity(node["path"]) != node:
+                raise ValueError("Node executable changed during Wire client generation")
             (stage / f"{name}.toolchain.txt").write_text(compiler)
             after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
                                     cargo_home=env["CARGO_HOME"], extra_files=tracked_files,
@@ -591,6 +597,7 @@ def build(args):
                 "raw_wasm": str(raw_wasm), "raw_wasm_sha256": raw_sha256, "wasm_tool_sha256": tool_sha256,
                 "cargo_profile": wasm_app["profile"],
                 "wire_source": "generated __cdk_rsx_wire_interface symbol from the application's native rlib",
+                "wire_runtime_transform": {"implementation": "node:module.stripTypeScriptTypes", **node},
                 "cargo_fingerprint": "content",
                 "runtime": "typed-root", "source_unchanged_during_build": True,
                 "source_files": len(before), "build_seconds": time.monotonic() - started,
@@ -618,7 +625,7 @@ def build(args):
                 "metadata.json.gz", "source-before.json", "source-archive.json.gz", "wasm-tool",
                 "raw.policies.json", "policies.json",
             )]
-            artifacts.extend([stage / f"{name}.wire.runtime.ts", stage / f"{name}.wire.runtime.mjs"])
+            artifacts.extend([*runtime_sources, *runtime_javascript])
             if debug_artifacts:
                 artifacts.extend(stage / f"{name}.{suffix}" for suffix in
                                  ("stripped.raw.wasm", "origin.json", "debug-sources.json.gz"))

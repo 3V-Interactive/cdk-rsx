@@ -7,6 +7,11 @@ touched. It is a source map, without per-call cost claims. Use
 installed artifact; [runtime memory](runtime-memory.md) defines allocation and
 control placement.
 
+This path uses the published `ic-wire =0.7.21` codec. Earlier measured baselines
+remain historical evidence for their pinned SDK and codec revisions; their
+instruction and page costs do not describe this implementation. No current
+codec cost is asserted here.
+
 [Persistence qualification](compatibility.md) resolves SDK implementation
 identities during the build. Its compiler-emitted inventory stays in Wasm custom
 sections, outside initialized heap data; ordinary calls neither read a registry
@@ -24,7 +29,8 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
 
 2. [Argument handling](../ver1/crates/cdk-rsx/src/wasm.rs) checks the request's
    byte allowance before copying IC argument bytes, then decodes the declared
-   parameter tuple under Wire's allocation, node and depth limits. Small requests
+   parameter tuple with the published native codec under Wire's allocation,
+   node and depth limits. Small requests
    use [scoped scratch](../ver1/crates/cdk-rsx/src/memory.rs); larger requests use
    ordinary runtime backing. The [Wire wrappers](../ver1/crates/cdk-rsx/src/wire.rs)
    keep profiling scopes around direct codec calls. Decoded values are owned and
@@ -76,7 +82,11 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    not undo mutations; expected rejections must precede writes.
 
 7. [Reply handling](../ver1/crates/cdk-rsx/src/wasm.rs) encodes the declared return
-   value under the response budget before appending bytes and replying. Result
+   value under the response budget before appending bytes and replying. The
+   upstream encoder measures its bounded size, then writes the encoding;
+   allocation admission also charges visited input values. Scratch output
+   avoids a codec output allocation when it fits but retains both passes and
+   the configured allocation allowance. Result
    destruction, temporary buffer release and executor-context removal also
    belong to complete-call cost. A body counter around the collection excludes
    some or all of this work.

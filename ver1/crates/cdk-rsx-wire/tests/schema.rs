@@ -1,4 +1,5 @@
 use cdk_rsx_wire::{DEFAULT_LIMITS, Int, Nat, Registry, WireType, decode, encode};
+use core::mem::size_of_val;
 use serde::{Deserialize, Serialize};
 #[derive(Debug, PartialEq, Serialize, Deserialize, WireType)]
 struct Record {
@@ -116,13 +117,35 @@ fn serde_bytes_preserves_optional_wrappers_and_aliases() {
 }
 
 #[test]
-fn default_budget_admits_plain_bytes_near_the_encoded_ceiling() {
-    let value = vec![0x8du8; DEFAULT_LIMITS.bytes - 16];
-    let encoded = encode(&(value.clone(),), DEFAULT_LIMITS).unwrap();
-    assert!(encoded.len() <= DEFAULT_LIMITS.bytes);
+fn largest_byte_request_decodes_under_defaults_with_explicit_producer_admission() {
+    // This length uses three Postcard length bytes, exactly filling the cap.
+    let request = (vec![0x8du8; DEFAULT_LIMITS.bytes - 3],);
+    assert_eq!(
+        encode(&request, DEFAULT_LIMITS),
+        Err(cdk_rsx_wire::Error::Limit)
+    );
+    // Upstream encoding charges both root/field geometry and the &u8 values
+    // visited by Serde's sequence serializer. This is a producer policy only.
+    let producer = cdk_rsx_wire::Limits {
+        allocation: DEFAULT_LIMITS.bytes
+            + 16 * (size_of_val(&request)
+                + size_of::<Vec<u8>>()
+                + request.0.len() * size_of::<&u8>()),
+        ..DEFAULT_LIMITS
+    };
+    let encoded = encode(&request, producer).unwrap();
+    assert_eq!(encoded.len(), DEFAULT_LIMITS.bytes);
+    // A bulk byte projection preserves the exact tuple payload and fits the
+    // ordinary producer allowance without per-element admission.
+    let bulk = (&cdk_rsx_wire::bytes::Bytes::new(&request.0),);
+    assert_eq!(encode(&bulk, DEFAULT_LIMITS).unwrap(), encoded);
     let (decoded,): (Vec<u8>,) = decode(&encoded, DEFAULT_LIMITS).unwrap();
-    assert_eq!(decoded, value);
-    assert!(encode(&vec![0u8; DEFAULT_LIMITS.bytes], DEFAULT_LIMITS).is_err());
+    assert_eq!(decoded, request.0);
+    let excessive = vec![0; DEFAULT_LIMITS.bytes - 2];
+    assert_eq!(
+        encode(&cdk_rsx_wire::bytes::Bytes::new(&excessive), DEFAULT_LIMITS),
+        Err(cdk_rsx_wire::Error::Limit)
+    );
     // An impossible sequence length must be rejected before allocating it.
     assert!(decode::<Vec<u8>>(&[255, 255, 255, 255, 15], DEFAULT_LIMITS).is_err());
 }
@@ -136,9 +159,21 @@ fn zero_sized_sequences_still_have_a_finite_default_node_budget() {
 }
 
 #[test]
-fn decode_allocation_allowance_is_independent_of_encoder_input_references() {
+fn explicit_producer_admission_does_not_waive_default_decode_allocation() {
     let value = vec![[0u64; 4]; 300_000];
-    let encoded = encode(&value, DEFAULT_LIMITS).unwrap();
+    assert_eq!(
+        encode(&value, DEFAULT_LIMITS),
+        Err(cdk_rsx_wire::Error::Limit)
+    );
+    // Account for the Vec, each borrowed array, and its four scalar visits.
+    // The consumer still receives only the actual unchanged default budget.
+    let producer = cdk_rsx_wire::Limits {
+        allocation: DEFAULT_LIMITS.bytes
+            + 16 * (size_of_val(&value)
+                + value.len() * (size_of::<&[u64; 4]>() + 4 * size_of::<u64>())),
+        ..DEFAULT_LIMITS
+    };
+    let encoded = encode(&value, producer).unwrap();
     assert!(encoded.len() < DEFAULT_LIMITS.bytes);
     assert_eq!(
         decode::<Vec<[u64; 4]>>(&encoded, DEFAULT_LIMITS),

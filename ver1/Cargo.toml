@@ -24,7 +24,6 @@ members = [
     "crates/cdk-rsx",
     "crates/cdk-rsx-wire",
     "crates/cdk-rsx-page-profile",
-    "crates/cdk-rsx-ic-wire",
     "crates/cdk-rsx-macros",
     "crates/cdk-rsx-executor",
     "crates/cdk-rsx-sys",

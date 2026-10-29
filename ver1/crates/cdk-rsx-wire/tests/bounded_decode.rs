@@ -3,6 +3,7 @@ use cdk_rsx_wire::{
     Error, Int, Limits, Nat, decode, decode_request, decode_response, encode, encode_request,
     encode_response,
 };
+use core::mem::size_of_val;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -12,14 +13,6 @@ const LIMITS: Limits = Limits {
     nodes: 4096,
     depth: 64,
 };
-fn upstream_limits() -> upstream_ic_wire::Limits {
-    upstream_ic_wire::Limits {
-        bytes: LIMITS.bytes,
-        allocation: LIMITS.allocation,
-        nodes: LIMITS.nodes,
-        depth: LIMITS.depth,
-    }
-}
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 enum Tree {
     Leaf(String, u128),
@@ -35,7 +28,7 @@ struct Payload {
 }
 
 #[test]
-fn valid_values_and_frames_match_pinned_upstream_bytes() {
+fn values_and_frames_round_trip_with_encoder_goldens() {
     for len in [0, 1, 7, 127, 128, 255] {
         let value = Payload {
             number: Nat::from(u128::MAX),
@@ -44,25 +37,9 @@ fn valid_values_and_frames_match_pinned_upstream_bytes() {
             body: (0..len).map(|i| i as u8).collect(),
         };
         let bytes = encode(&value, LIMITS).unwrap();
-        assert_eq!(
-            bytes,
-            upstream_ic_wire::native::encode(&value, upstream_limits()).unwrap()
-        );
         assert_eq!(decode::<Payload>(&bytes, LIMITS).unwrap(), value);
-        assert_eq!(
-            upstream_ic_wire::native::decode::<Payload>(&bytes, upstream_limits()).unwrap(),
-            value
-        );
         let request = encode_request(7, &value, LIMITS).unwrap();
         let response = encode_response(7, &value, LIMITS).unwrap();
-        assert_eq!(
-            request,
-            upstream_ic_wire::native::encode_request(7, &value, upstream_limits()).unwrap()
-        );
-        assert_eq!(
-            response,
-            upstream_ic_wire::native::encode_response(7, &value, upstream_limits()).unwrap()
-        );
         assert_eq!(
             decode_request::<Payload>(7, &request, LIMITS).unwrap(),
             value
@@ -101,33 +78,47 @@ fn decode_requires_no_serializer_and_never_calls_one() {
 }
 
 #[test]
-fn alternate_valid_representations_are_accepted_and_output_stays_deterministic() {
-    let alternate = [0x80, 0];
-    assert_eq!(decode::<u64>(&alternate, LIMITS), Ok(0));
-    assert_eq!(
-        encode(&decode::<u64>(&alternate, LIMITS).unwrap(), LIMITS).unwrap(),
-        [0]
-    );
-    assert_eq!(
-        upstream_ic_wire::native::decode::<u64>(&alternate, upstream_limits()),
-        Err(upstream_ic_wire::Error::Noncanonical)
-    );
-    for direction in [0, 1] {
-        let mut frame = encode_request(7, &0u64, LIMITS).unwrap();
-        frame[10] = direction;
-        frame[11..].copy_from_slice(&alternate[..1]);
-        frame.push(alternate[1]);
-        if direction == 0 {
-            assert_eq!(decode_request::<u64>(7, &frame, LIMITS), Ok(0));
-        } else {
-            assert_eq!(decode_response::<u64>(7, &frame, LIMITS), Ok(0));
+fn overlong_primitives_and_lengths_are_malformed() {
+    for alternate in [[0x80, 0], [0x81, 0]] {
+        assert_eq!(decode::<u64>(&alternate, LIMITS), Err(Error::Malformed));
+        for direction in [0, 1] {
+            let mut frame = encode_request(7, &0u64, LIMITS).unwrap();
+            frame[10] = direction;
+            frame.truncate(11);
+            frame.extend_from_slice(&alternate);
+            if direction == 0 {
+                assert_eq!(
+                    decode_request::<u64>(7, &frame, LIMITS),
+                    Err(Error::Malformed)
+                );
+            } else {
+                assert_eq!(
+                    decode_response::<u64>(7, &frame, LIMITS),
+                    Err(Error::Malformed)
+                );
+            }
         }
     }
-    // Map ordering/duplicate normalization is now the typed deserializer's rule.
-    assert_eq!(
-        decode::<BTreeMap<u8, u8>>(&[2, 2, 20, 1, 10], LIMITS).unwrap(),
-        BTreeMap::from([(1, 10), (2, 20)])
-    );
+    assert_eq!(decode::<String>(&[0x80, 0], LIMITS), Err(Error::Malformed));
+    assert_eq!(decode::<Vec<u8>>(&[0x80, 0], LIMITS), Err(Error::Malformed));
+}
+
+#[test]
+fn domain_integer_minimality_is_checked_without_a_comparison_pass() {
+    assert_eq!(Nat::from_le_bytes(vec![0]), Err(Error::Malformed));
+    assert_eq!(Int::new(true, Nat::default()), Err(Error::Malformed));
+    assert_eq!(decode::<Nat>(&[1, 0], LIMITS), Err(Error::Malformed));
+    assert_eq!(decode::<Int>(&[1, 0], LIMITS), Err(Error::Malformed));
+    assert_eq!(decode::<Int>(&[0, 1, 0], LIMITS), Err(Error::Malformed));
+    assert_eq!(decode::<Nat>(&[0], LIMITS), Ok(Nat::default()));
+    assert_eq!(decode::<Int>(&[0, 0], LIMITS), Ok(Int::default()));
+}
+
+#[test]
+fn typed_maps_own_order_and_duplicate_normalization() {
+    let reordered = decode::<BTreeMap<u8, u8>>(&[2, 2, 20, 1, 10], LIMITS).unwrap();
+    assert_eq!(reordered, BTreeMap::from([(1, 10), (2, 20)]));
+    assert_eq!(encode(&reordered, LIMITS).unwrap(), [2, 1, 10, 2, 20]);
     assert_eq!(
         decode::<BTreeMap<u8, u8>>(&[2, 1, 10, 1, 20], LIMITS).unwrap(),
         BTreeMap::from([(1, 20)])
@@ -280,30 +271,6 @@ fn huge_zero_sized_sequences_and_nested_values_cannot_bypass_budgets() {
 }
 
 #[test]
-fn finite_schema_decoder_also_has_no_comparison_pass() {
-    struct Scalar;
-    impl ic_wire::Method for Scalar {
-        type Request = u64;
-        type Response = u64;
-        const ID: u64 = 7;
-        const NAME: &'static str = "scalar";
-        const REQUEST_LIMITS: Limits = LIMITS;
-        const RESPONSE_LIMITS: Limits = LIMITS;
-    }
-    let mut request = encode_request(7, &0u64, LIMITS).unwrap();
-    request[11] = 0x80;
-    request.push(0);
-    assert_eq!(ic_wire::decode_request::<Scalar>(&request), Ok(0));
-    request[10] = 1;
-    assert_eq!(ic_wire::decode_response::<Scalar>(&request), Ok(0));
-    request.push(0);
-    assert_eq!(
-        ic_wire::decode_response::<Scalar>(&request),
-        Err(Error::Trailing)
-    );
-}
-
-#[test]
 fn borrowing_keeps_input_admission_and_uses_the_borrowed_value_geometry() {
     // The visitor is unchanged: root value geometry plus borrowed text length,
     // multiplied by the existing conservative factor8. No serializer is run.
@@ -344,7 +311,7 @@ fn borrowing_keeps_input_admission_and_uses_the_borrowed_value_geometry() {
 }
 
 #[test]
-fn encoder_visits_once_and_reuses_storage_without_exposing_partial_output() {
+fn encoder_visits_twice_and_reuses_successful_storage() {
     use cdk_rsx_wire::{encode_into, encode_request_into};
     use core::cell::Cell;
     use serde::{Serialize, Serializer};
@@ -359,15 +326,13 @@ fn encoder_visits_once_and_reuses_storage_without_exposing_partial_output() {
     let payload = vec![13; 1024];
     let mut output = Vec::with_capacity(2048);
     let pointer = output.as_ptr();
-    let capacity = output.capacity();
     encode_into(&Counted(&visits, &payload), LIMITS, &mut output).unwrap();
-    assert_eq!(visits.get(), 1);
+    assert_eq!(visits.get(), 2);
     assert_eq!(output.as_ptr(), pointer);
-    assert_eq!(
-        output,
-        upstream_ic_wire::native::encode(&serde_bytes::Bytes::new(&payload), upstream_limits())
-            .unwrap()
-    );
+    let mut expected = vec![0x80, 8];
+    expected.extend_from_slice(&payload);
+    assert_eq!(output, expected);
+    let durable = output.clone();
     let small = Limits {
         bytes: 12,
         ..LIMITS
@@ -376,62 +341,96 @@ fn encoder_visits_once_and_reuses_storage_without_exposing_partial_output() {
         encode_request_into(7, &Counted(&visits, &payload), small, &mut output),
         Err(Error::Limit)
     );
-    assert_eq!(visits.get(), 2);
+    assert_eq!(visits.get(), 3); // The refused preflight never runs a write pass.
     assert!(output.is_empty());
-    assert_eq!(output.capacity(), capacity);
-    assert_eq!(output.as_ptr(), pointer);
+    assert_eq!(durable, expected);
     encode_into(&7u64, LIMITS, &mut output).unwrap();
     assert_eq!(output, [7]);
+    assert_eq!(durable, expected);
 }
 
 #[test]
-fn single_pass_growth_keeps_byte_and_traversal_limits() {
+fn serialization_failure_clears_reused_output_without_a_capacity_promise() {
+    use cdk_rsx_wire::encode_into;
+    use core::cell::Cell;
+    use serde::Serializer;
+    struct FailsOnWrite<'a>(&'a Cell<u32>);
+    impl Serialize for FailsOnWrite<'_> {
+        fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+            self.0.set(self.0.get() + 1);
+            let result = serializer.serialize_bytes(&[7; 256])?;
+            if self.0.get() == 2 {
+                Err(serde::ser::Error::custom(
+                    "failure after output was written",
+                ))
+            } else {
+                Ok(result)
+            }
+        }
+    }
+    let mut output = encode_request(7, &19u64, LIMITS).unwrap();
+    let durable = output.clone();
+    let visits = Cell::new(0);
+    assert_eq!(
+        encode_into(&FailsOnWrite(&visits), LIMITS, &mut output),
+        Err(Error::Malformed)
+    );
+    assert_eq!(visits.get(), 2);
+    assert!(output.is_empty());
+    assert_eq!(durable, [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 19]);
+    encode_into(&23u64, LIMITS, &mut output).unwrap();
+    assert_eq!(output, [23]);
+}
+
+#[test]
+fn slice_output_checks_capacity_before_writing_and_preserves_frames() {
+    use cdk_rsx_wire::{encode_request_to_slice, encode_response_to_slice, encode_to_slice};
+    let value = (128u64, "x");
+    let mut short = [0xa5; 3];
+    assert_eq!(
+        encode_to_slice(&value, LIMITS, &mut short),
+        Err(Error::Limit)
+    );
+    assert_eq!(short, [0xa5; 3]);
+    let mut storage = [0; 128];
+    assert_eq!(
+        encode_to_slice(&value, LIMITS, &mut storage).unwrap(),
+        [0x80, 1, 1, b'x']
+    );
+    assert_eq!(
+        encode_request_to_slice(7, &value, LIMITS, &mut storage).unwrap(),
+        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 1, 1, b'x']
+    );
+    assert_eq!(
+        encode_response_to_slice(7, &value, LIMITS, &mut storage).unwrap(),
+        [b'I', b'W', 7, 0, 0, 0, 0, 0, 0, 0, 1, 0x80, 1, 1, b'x']
+    );
+}
+
+#[test]
+fn encoder_keeps_byte_and_traversal_limits_in_both_passes() {
     for length in [0, 1, 63, 64, 65, 127, 128, 255, 1024] {
         let payload = serde_bytes::ByteBuf::from(vec![91; length]);
-        let expected = upstream_ic_wire::native::encode(&payload, upstream_limits()).unwrap();
+        let expected = encode(&payload, LIMITS).unwrap();
         let exact = Limits {
             bytes: expected.len(),
+            allocation: expected.len() + (2 * size_of_val(&payload) + length) * 8,
             ..LIMITS
         };
         assert_eq!(encode(&payload, exact).unwrap(), expected);
-        assert_eq!(
-            encode(
-                &payload,
-                Limits {
-                    bytes: exact.bytes - 1,
-                    ..exact
-                }
-            ),
-            Err(Error::Limit)
-        );
-        assert_eq!(
-            encode(&payload, Limits { nodes: 0, ..exact }),
-            Err(Error::Limit)
-        );
-        assert_eq!(
-            encode(&payload, Limits { depth: 0, ..exact }),
-            Err(Error::Limit)
-        );
-        assert_eq!(
-            encode(
-                &payload,
-                Limits {
-                    allocation: exact.bytes - 1,
-                    ..exact
-                }
-            ),
-            Err(Error::Limit)
-        );
-        assert_eq!(
-            encode(
-                &payload,
-                Limits {
-                    allocation: exact.bytes,
-                    ..exact
-                }
-            )
-            .unwrap(),
-            expected
-        );
+        for refused in [
+            Limits {
+                bytes: exact.bytes - 1,
+                ..exact
+            },
+            Limits { nodes: 0, ..exact },
+            Limits { depth: 0, ..exact },
+            Limits {
+                allocation: exact.allocation - 1,
+                ..exact
+            },
+        ] {
+            assert_eq!(encode(&payload, refused), Err(Error::Limit));
+        }
     }
 }

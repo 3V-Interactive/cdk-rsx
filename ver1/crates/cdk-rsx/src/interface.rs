@@ -104,10 +104,12 @@ fn export_interface(
         }
     }
     // Validate schema references, supported shapes and client identifiers at build time.
-    cdk_rsx_wire::typescript::generate_payload_registry(
+    cdk_rsx_wire::typescript::generate_method_registry(
         &registry.types,
         &output,
-        "./wire-runtime.js",
+        "./wire-runtime.mjs",
+        &Default::default(),
+        |report| eprint!("{report}"),
     )
     .map_err(|e| format!("Wire interface: {e:?}"))?;
     if let Some(value) = &constructor {

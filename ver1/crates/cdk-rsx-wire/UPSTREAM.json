@@ -1,24 +1,19 @@
 {
   "registryPackage": "ic-wire",
-  "version": "0.4.4",
-  "upstreamCommit": "3c578862cb46da2ab33f25bf6c085b7a549e3f1f",
-  "source": "Local cdk-rsx-ic-wire fork; see ../cdk-rsx-ic-wire/UPSTREAM.json for exact original source hashes and maintained patch.",
+  "version": "0.7.21",
+  "upstreamCommit": "15c8b7ac881c008b2af0bd2c3d79502605a36d0d",
+  "source": "Published crates.io ic-wire =0.7.21, resolved by Cargo. This SDK facade retains domain types, metadata and semantic host integration; no codec source is vendored.",
+  "repository": "https://github.com/infu/ic-wire",
+  "registryRepository": "https://github.com/dragginzgame/ic-wire",
   "registryCrateSha256": {
-    "ic-wire": "f5f81fa5f7be767885a3f1909f8482ad8f99d9c0b72d6d0415ec9b1092fdd82a",
-    "ic-wire-derive": "c2d4d14fdd8a9ac755b0c0d5fccf3aa2f51d3397a076fe53f335369d25ac3e77"
+    "ic-wire": "7d9d4dbea25193bd0b891080e44a0fb8a4538d1d7f695423499fe4d8110a40e3"
   },
   "sourceVcs": {
     "ic-wire": {
       "git": {
-        "sha1": "3c578862cb46da2ab33f25bf6c085b7a549e3f1f"
+        "sha1": "15c8b7ac881c008b2af0bd2c3d79502605a36d0d"
       },
       "path_in_vcs": "crates/ic-wire"
-    },
-    "ic-wire-derive": {
-      "git": {
-        "sha1": "3c578862cb46da2ab33f25bf6c085b7a549e3f1f"
-      },
-      "path_in_vcs": "crates/ic-wire-derive"
     }
   }
 }

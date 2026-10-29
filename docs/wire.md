@@ -1,7 +1,8 @@
 # Bounded Wire interfaces
 
-Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the pinned
-`ic-wire` native Serde/Postcard codec. There is one public format and no Candid
+Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the published
+`ic-wire =0.7.21` native Serde/Postcard codec through `cdk-rsx-wire`. The SDK does
+not carry a codec fork. There is one public format and no Candid
 reader, fallback, schema negotiation, or saved-request conversion. Fixed external
 IC protocols such as management calls, HTTP transforms and HTTP gateway
 envelopes retain the Candid bytes required by the IC; ordinary Wire applications
@@ -64,7 +65,7 @@ a payload does not renumber their existing reflected type identities.
 
 ## Limits and owned values
 
-`wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative decode allocation
+`wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative native allocation
 accounting, 9,437,184 visited nodes, and depth 64. These are SDK defaults, not a
 claim that every IC context has the same transport cap. Override them explicitly:
 
@@ -88,11 +89,17 @@ tuple, using the same `Limits` type and compile-time validation. It defaults to
 `DEFAULT_LIMITS`. Native metadata and initialization use the same declared
 expression. Avoid target-dependent values such as `size_of::<usize>()` or
 target-specific configuration when defining those limits.
-Encoding bounds output allocation requests and encoded length by the byte cap,
-plus traversal nodes and depth. It does not charge already-live input references
-as new allocations. Decoding retains conservative allocation accounting before
-visitor allocations. Neither budget is actual total heap/RSS or an instruction
-budget. Custom Serde implementations remain trusted for work outside visited values.
+
+Native encoding first measures the bounded serialized size, then serializes into
+the selected destination. Both passes enforce the declared traversal limits.
+Its allocation allowance includes the encoded-byte allowance and conservative
+charges for visited input values, including values that are already live.
+Scratch or reusable output storage does not reduce that accounting allowance.
+Decoding checks conservative allocation accounting before visitor allocations.
+Neither allowance is actual total heap/RSS or an instruction budget. Custom
+Serde implementations remain trusted for work outside visited values and must
+serialize consistently across the sizing and writing passes.
+
 The default numerical allowances fit both memory profiles. Allocation accounting
 uses checked arithmetic and the actual target's visited value sizes; it is not
 a promise that native, memory32 and memory64 objects allocate identical bytes.
@@ -128,10 +135,21 @@ The root declaration's native `wire_interface()` generates `.wire.json`.
 Canonical `build-app.py` links its generated descriptor symbol independently of
 the enclosing module's name or visibility, embeds it in `icp:public cdk-rsx:wire`,
 validates methods/modes against exports, and publishes `.wire.ts` plus
-application-named runtime files. No `.did` is generated
+application-named runtime files. The `.wire.runtime.mts` file is the SDK semantic
+adapter; `.wire.codec.mts` is the official published TypeScript runtime. Node 24 or newer
+transforms both into the corresponding `.mjs` modules, which the generated
+bindings import. No `.did` is generated
 for our canisters. The Wasm tool commands are `prepare --wire-interface`,
-`check-wire`, and `wire-bindings`. TypeScript uses the same native-only schema;
-the plain JavaScript runtime is generated from its TypeScript source.
+`check-wire`, `wire-bindings`, and `wire-runtime`. The last command exports
+`wire-runtime.mts` and `wire-codec.mts` into a host-tool output directory without
+an application descriptor. TypeScript uses the same native-only schema.
+
+The SDK adapter projects Principal, Nat and Int semantic values into upstream
+schemas and composes request/response payload codecs as
+`createMethodCodec(method, types, checks)`. All byte serialization and parsing
+run in the official runtime. `createPayloadCodec({schema, bytes, nodes, depth},
+types, checks)` is the separate standalone payload API, with `encode` and
+`decode` methods. The SDK stores no duplicate JavaScript codec.
 
 The generic client codec uses arrays for tuples, objects for records,
 `{tag, value}` for enums, `null`/`{some}` for options, `{ok}`/`{err}` for results,
@@ -140,16 +158,11 @@ Transport adapters can turn only `k: "principal"` nodes into their Principal
 object type. Unit is `null`. The JSON schema preserves the semantic difference
 between principals and ordinary bytes.
 
-The JavaScript runtime handles plain `u8` lists and fixed arrays in bulk while
-charging every scalar node and the same child depth. It still validates every
-encoded byte, rejects sparse arrays, and returns owned ordinary arrays when
-decoding those schemas. Scalar constraints, custom validators and references
-retain the generic traversal. This optimization changes neither the native
-Postcard bytes nor the distinction between byte-buffer and scalar-list DTOs.
-Alias resolution follows only referenced types and rejects cycles locally;
-it does not enumerate unrelated registry entries for each value. Generated
-metadata and custom validators must leave the registry stable during one alias
-resolution. Separate calls can use a changed registry.
+The official JavaScript runtime enforces its encoded-byte, node and depth
+limits. Those limits do not model native allocation accounting or JavaScript
+heap usage. Byte-buffer and scalar-list schemas retain their distinct host
+representations. Generated metadata and custom validators must leave the type
+registry stable during a codec operation.
 
 ## Explicit controlled frames
 

@@ -1,5 +1,6 @@
 use cdk_rsx_wire::{Error, Limits, bytes::Bytes, encode, with_encoded};
 use core::cell::Cell;
+use core::mem::size_of_val;
 use serde::{Serialize, Serializer};
 use std::alloc::{GlobalAlloc, Layout, System};
 
@@ -73,8 +74,12 @@ const LIMITS: Limits = Limits {
 fn small_replies_need_no_allocation() {
     let value = (true, 817u64, 19u64, Some(0u8));
     let expected = encode(&value, LIMITS).unwrap();
+    let mut scratch = [0; 128];
     let ((same, len), count) = allocations(true, || {
-        with_encoded(&value, LIMITS, |bytes| (bytes == expected, bytes.len())).unwrap()
+        with_encoded(&value, LIMITS, &mut scratch, |bytes| {
+            (bytes == expected, bytes.len())
+        })
+        .unwrap()
     });
     assert!(same);
     assert_eq!(len, expected.len());
@@ -90,43 +95,31 @@ impl Serialize for Counted<'_> {
 }
 
 #[test]
-fn exact_inline_boundary_and_large_outputs_match_owned_and_upstream_bytes() {
+fn scratch_boundary_and_large_outputs_match_owned_bytes_after_two_passes() {
     for length in [0, 1, 63, 64, 126, 127, 128, 129, 255, 512, 4096] {
         let payload = vec![0x91; length];
-        let expected = encode(Bytes::new(&payload), LIMITS).unwrap();
+        let expected = encode(&Bytes::new(&payload), LIMITS).unwrap();
         let visits = Cell::new(0);
+        let mut scratch = [0; 128];
         let (result, count) = allocations(false, || {
-            with_encoded(&Counted(&visits, &payload), LIMITS, |bytes| {
+            with_encoded(&Counted(&visits, &payload), LIMITS, &mut scratch, |bytes| {
                 bytes == expected
             })
         });
         assert_eq!(result, Ok(true), "payload length {length}");
-        assert_eq!(visits.get(), 1, "payload length {length}");
+        assert_eq!(visits.get(), 2, "payload length {length}");
         assert_eq!(count == 0, expected.len() <= 128, "payload length {length}");
-        assert_eq!(
-            expected,
-            upstream_ic_wire::native::encode(
-                Bytes::new(&payload),
-                upstream_ic_wire::Limits {
-                    bytes: LIMITS.bytes,
-                    // Upstream charges live encoder input references as well.
-                    allocation: 64 * 1024 * 1024,
-                    nodes: LIMITS.nodes,
-                    depth: LIMITS.depth,
-                },
-            )
-            .unwrap()
-        );
     }
 }
 
 #[test]
-fn repeated_scalar_growth_after_spill_matches_owned_bytes() {
-    let value: Vec<u64> = (0..2048).map(|n| n * 1777).collect();
+fn large_scalar_reply_matches_owned_bytes() {
+    let value: Vec<u64> = (0..256).map(|n| n * 1777).collect();
     let expected = encode(&value, LIMITS).unwrap();
+    let mut scratch = [0; 128];
     assert!(expected.len() > 128);
     assert_eq!(
-        with_encoded(&value, LIMITS, |bytes| bytes == expected),
+        with_encoded(&value, LIMITS, &mut scratch, |bytes| bytes == expected),
         Ok(true)
     );
 }
@@ -136,12 +129,15 @@ fn byte_traversal_and_allocation_allowances_never_expose_partial_reply() {
     for length in [0, 1, 126, 127, 128, 129, 4096] {
         let payload = vec![13; length];
         let value = Bytes::new(&payload);
+        let mut scratch = [0; 128];
+        let encoded_size = encode(&value, LIMITS).unwrap().len();
         let exact = Limits {
-            bytes: encode(value, LIMITS).unwrap().len(),
+            bytes: encoded_size,
+            allocation: encoded_size + (2 * size_of_val(&value) + length) * 8,
             ..LIMITS
         };
         assert_eq!(
-            with_encoded(value, exact, |bytes| bytes.len()),
+            with_encoded(value, exact, &mut scratch, |bytes| bytes.len()),
             Ok(exact.bytes)
         );
         for limits in [
@@ -152,13 +148,13 @@ fn byte_traversal_and_allocation_allowances_never_expose_partial_reply() {
             Limits { nodes: 0, ..exact },
             Limits { depth: 0, ..exact },
             Limits {
-                allocation: exact.bytes - 1,
+                allocation: exact.allocation - 1,
                 ..exact
             },
         ] {
             let consumed = Cell::new(false);
             assert_eq!(
-                with_encoded(value, limits, |_| consumed.set(true)),
+                with_encoded(value, limits, &mut scratch, |_| consumed.set(true)),
                 Err(Error::Limit)
             );
             assert!(!consumed.get());
@@ -170,20 +166,24 @@ fn byte_traversal_and_allocation_allowances_never_expose_partial_reply() {
                     allocation: exact.bytes,
                     ..exact
                 },
+                &mut scratch,
                 |_| ()
             ),
-            Ok(())
+            Err(Error::Limit)
         );
     }
 }
 
 #[test]
-fn failed_heap_spill_is_an_allocation_error_and_serializes_once() {
+fn failed_heap_fallback_reports_allocation_after_preflight() {
     let payload = [7; 1024];
     let visits = Cell::new(0);
     let consumed = Cell::new(false);
+    let mut scratch = [0; 128];
     let (result, count) = allocations(true, || {
-        with_encoded(&Counted(&visits, &payload), LIMITS, |_| consumed.set(true))
+        with_encoded(&Counted(&visits, &payload), LIMITS, &mut scratch, |_| {
+            consumed.set(true)
+        })
     });
     assert_eq!(result, Err(Error::Allocation));
     assert_eq!(count, 1);
@@ -192,23 +192,38 @@ fn failed_heap_spill_is_an_allocation_error_and_serializes_once() {
 }
 
 #[test]
-fn serializer_failure_after_spill_does_not_publish_bytes() {
-    struct Fails;
-    impl Serialize for Fails {
+fn serializer_failure_on_the_write_pass_does_not_publish_bytes() {
+    struct Fails<'a>(&'a Cell<u32>, &'a [u8]);
+    impl Serialize for Fails<'_> {
         fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-            use serde::ser::SerializeTuple;
-            let mut tuple = serializer.serialize_tuple(2)?;
-            tuple.serialize_element(Bytes::new(&[3; 256]))?;
-            Err(serde::ser::Error::custom("deliberate failure"))
+            self.0.set(self.0.get() + 1);
+            let result = serializer.serialize_bytes(self.1)?;
+            if self.0.get() == 2 {
+                Err(serde::ser::Error::custom(
+                    "failure after output was written",
+                ))
+            } else {
+                Ok(result)
+            }
         }
     }
-    let consumed = Cell::new(false);
-    assert_eq!(
-        with_encoded(&Fails, LIMITS, |_| consumed.set(true)),
-        Err(Error::Malformed)
-    );
-    assert!(!consumed.get());
-    assert_eq!(with_encoded(&9u8, LIMITS, |bytes| bytes == [9]), Ok(true));
+    for length in [16, 1024] {
+        let payload = vec![3; length];
+        let visits = Cell::new(0);
+        let consumed = Cell::new(false);
+        let mut scratch = [0; 128];
+        assert_eq!(
+            with_encoded(Fails(&visits, &payload), LIMITS, &mut scratch, |_| consumed
+                .set(true)),
+            Err(Error::Malformed)
+        );
+        assert_eq!(visits.get(), 2);
+        assert!(!consumed.get());
+        assert_eq!(
+            with_encoded(&9u8, LIMITS, &mut scratch, |bytes| bytes == [9]),
+            Ok(true)
+        );
+    }
 }
 
 struct OwnedReply<'a> {
@@ -230,11 +245,12 @@ impl Drop for OwnedReply<'_> {
 }
 
 #[test]
-fn owned_reply_is_dropped_before_consuming_inline_and_spilled_bytes() {
+fn owned_reply_is_dropped_before_consuming_scratch_and_fallback_bytes() {
     for len in [16, 1024] {
         let payload = vec![0x91; len];
-        let expected = encode(Bytes::new(&payload), LIMITS).unwrap();
+        let expected = encode(&Bytes::new(&payload), LIMITS).unwrap();
         let dropped = Cell::new(false);
+        let mut scratch = [0; 128];
         let result = with_encoded(
             OwnedReply {
                 payload,
@@ -242,6 +258,7 @@ fn owned_reply_is_dropped_before_consuming_inline_and_spilled_bytes() {
                 panic_on_drop: false,
             },
             LIMITS,
+            &mut scratch,
             |bytes| (dropped.get(), bytes == expected),
         );
         assert_eq!(result, Ok((true, true)));
@@ -254,6 +271,7 @@ fn panicking_owned_reply_drop_never_calls_the_consumer() {
     for len in [16, 1024] {
         let dropped = Cell::new(false);
         let consumed = Cell::new(false);
+        let mut scratch = [0; 128];
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             with_encoded(
                 OwnedReply {
@@ -262,6 +280,7 @@ fn panicking_owned_reply_drop_never_calls_the_consumer() {
                     panic_on_drop: true,
                 },
                 LIMITS,
+                &mut scratch,
                 |_| consumed.set(true),
             )
         }));
