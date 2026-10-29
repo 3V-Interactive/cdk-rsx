@@ -22,6 +22,14 @@ pub mod wire;
 pub mod tripwire {
     pub use cdk_rsx_tripwire::*;
     pub use cdk_rsx_tripwire::message_sdk as message;
+
+    /// Generated endpoint rejection path, shared across Tripwire methods.
+    #[doc(hidden)]
+    #[cold]
+    #[inline(never)]
+    pub fn __reject_request(error: Error) -> ! {
+        crate::api::trap(format!("Tripwire request rejected: {error}"))
+    }
 }
 
 mod memory;
