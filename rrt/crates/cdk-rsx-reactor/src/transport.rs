@@ -9,14 +9,16 @@ use cdk_rsx_store::{
     Access, Detached, ModuleMemory, ModuleRef, Scope, binding::Memory, binding::MemoryView,
 };
 pub mod memory;
+#[cfg(feature = "tripwire")]
+pub mod tripwire;
+use cdk_rsx_collections::nyxus::{
+    Map as BTreeMap, Queue as VecDeque, Rc, SharedString, Vec as NyxusVec,
+};
 use memory::v1::{
-    self, Completion, Incoming, Indexes, Lane, Peer, PeerKey, Publication, SavedOption,
-    SavedOrigin, State,
+    self, Completion, Incoming, Indexes, Lane, PayloadBytes, Peer, PeerKey, Publication,
+    SavedOption, SavedOrigin, State,
 };
 pub use memory::v1::{Metrics, SharedFrame, SharedOutcome, SharedPayload, Stats};
-use cdk_rsx_collections::nyxus::{
-    Map as BTreeMap, Queue as VecDeque, Rc, SharedSlice, SharedString, Vec as NyxusVec,
-};
 use std::ops::Deref;
 use std::{cell::RefCell, collections::BTreeMap as TransientMap, rc::Rc as ServiceRc};
 type Alarm = (u64, u64);
@@ -25,26 +27,39 @@ type Wake = ServiceRc<dyn for<'s> Fn(&Scope<'s>, Address)>;
 /// Byte ownership accepted at a transport ingress. Saved retained owners are
 /// cloned/moved directly; transient DTOs are copied once into the retained domain.
 pub trait IntoBytes {
-    fn into_bytes(self) -> SharedSlice<u8>;
+    fn into_bytes(self) -> PayloadBytes;
 }
-impl IntoBytes for SharedSlice<u8> {
-    fn into_bytes(self) -> SharedSlice<u8> {
+impl IntoBytes for PayloadBytes {
+    fn into_bytes(self) -> PayloadBytes {
         self
     }
 }
+#[cfg(feature = "tripwire")]
+impl IntoBytes for cdk_rsx_collections::nyxus::SharedSlice<u8> {
+    fn into_bytes(self) -> PayloadBytes {
+        PayloadBytes::Shared(self)
+    }
+}
 impl IntoBytes for NyxusVec<u8> {
-    fn into_bytes(self) -> SharedSlice<u8> {
-        SharedSlice::copy_from_slice(&self)
+    fn into_bytes(self) -> PayloadBytes {
+        #[cfg(feature = "tripwire")]
+        {
+            PayloadBytes::from_vec(self)
+        }
+        #[cfg(not(feature = "tripwire"))]
+        {
+            PayloadBytes::copy_from_slice(&self)
+        }
     }
 }
 impl IntoBytes for Vec<u8> {
-    fn into_bytes(self) -> SharedSlice<u8> {
-        SharedSlice::copy_from_slice(&self)
+    fn into_bytes(self) -> PayloadBytes {
+        PayloadBytes::copy_from_slice(&self)
     }
 }
 impl IntoBytes for &[u8] {
-    fn into_bytes(self) -> SharedSlice<u8> {
-        SharedSlice::copy_from_slice(self)
+    fn into_bytes(self) -> PayloadBytes {
+        PayloadBytes::copy_from_slice(self)
     }
 }
 fn nyxus_route(route: &str) -> SharedString {
@@ -129,7 +144,16 @@ impl From<FrameRef<'_>> for SharedFrame {
             origin: Rc::new(SavedOrigin {
                 caller: frame.origin.caller,
                 issuer: frame.origin.issuer,
-                operation: frame.origin.operation.iter().copied().collect(),
+                operation: {
+                    #[cfg(feature = "tripwire")]
+                    {
+                        frame.origin.operation.retained()
+                    }
+                    #[cfg(not(feature = "tripwire"))]
+                    {
+                        frame.origin.operation.iter().copied().collect()
+                    }
+                },
             }),
             required_reader: frame.required_reader,
             wire_bytes,
@@ -141,20 +165,47 @@ impl From<FrameRef<'_>> for SharedFrame {
                     expires_at,
                 } => SharedPayload::Request {
                     id,
-                    route: nyxus_route(route),
+                    route: {
+                        #[cfg(feature = "tripwire")]
+                        {
+                            route.shared_text()
+                        }
+                        #[cfg(not(feature = "tripwire"))]
+                        {
+                            nyxus_route(route)
+                        }
+                    },
                     body: body.into_bytes(),
                     expires_at: expires_at.into(),
                 },
                 PayloadRef::Response { id, route, outcome } => SharedPayload::Response {
                     id,
-                    route: nyxus_route(route),
+                    route: {
+                        #[cfg(feature = "tripwire")]
+                        {
+                            route.shared_text()
+                        }
+                        #[cfg(not(feature = "tripwire"))]
+                        {
+                            nyxus_route(route)
+                        }
+                    },
                     outcome: match outcome {
                         OutcomeRef::Reply(bytes) => SharedOutcome::Reply(bytes.into_bytes()),
                         OutcomeRef::Expired => SharedOutcome::Expired,
                     },
                 },
                 PayloadRef::Notify { route, body } => SharedPayload::Notify {
-                    route: nyxus_route(route),
+                    route: {
+                        #[cfg(feature = "tripwire")]
+                        {
+                            route.shared_text()
+                        }
+                        #[cfg(not(feature = "tripwire"))]
+                        {
+                            nyxus_route(route)
+                        }
+                    },
                     body: body.into_bytes(),
                 },
                 PayloadRef::Event { id, body } => SharedPayload::Event {
@@ -304,7 +355,9 @@ impl Runtime {
                 return Err(Error::InvalidInput("saved Reactor identity differs"));
             }
             if reader_version < saved.reader_version {
-                return Err(Error::InvalidInput("Reactor reader version cannot decrease"));
+                return Err(Error::InvalidInput(
+                    "Reactor reader version cannot decrease",
+                ));
             }
         }
         Ok(ServiceRc::new(Self {
@@ -745,7 +798,11 @@ impl ReactorView<'_, Scope<'_>> {
                             && entry.frame.required_reader <= self.runtime.reader_version
                         {
                             self.runtime.receive_at(
-                                IncomingKey { sender: sender.0, priority, sequence: *sequence },
+                                IncomingKey {
+                                    sender: sender.0,
+                                    priority,
+                                    sequence: *sequence,
+                                },
                                 entry.due,
                                 false,
                             );
@@ -1123,15 +1180,31 @@ impl ReactorView<'_, Scope<'_>> {
         sender: Principal,
         batch: BatchRef<'_>,
         now: u64,
-        mut instructions: impl FnMut() -> u64,
+        instructions: impl FnMut() -> u64,
     ) -> Result<Acknowledgement> {
         self.runtime.indexes.borrow_mut().metrics.received_batches += 1;
         if !self.authorized(sender)? {
             return Ok(Acknowledgement::Rejected(Rejection::Unauthorized));
         }
-        if batch.version != WIRE_VERSION || batch.segments.len() > 3 {
+        if batch.version != WIRE_VERSION || batch.segment_count() > 3 {
             return Ok(Acknowledgement::Rejected(Rejection::Version));
         }
+        #[cfg(feature = "tripwire")]
+        {
+            batch.with_materialized(|batch| {
+                self.receive_materialized(sender, batch, now, instructions)
+            })
+        }
+        #[cfg(not(feature = "tripwire"))]
+        self.receive_materialized(sender, batch, now, instructions)
+    }
+    fn receive_materialized(
+        &self,
+        sender: Principal,
+        batch: BatchRef<'_>,
+        now: u64,
+        mut instructions: impl FnMut() -> u64,
+    ) -> Result<Acknowledgement> {
         let mut count = 0usize;
         let mut bytes = 256u64;
         let mut seen = 0u8;
@@ -1142,6 +1215,11 @@ impl ReactorView<'_, Scope<'_>> {
             }
             seen |= bit;
             count += segment.frames.len();
+            #[cfg(feature = "tripwire")]
+            {
+                bytes = bytes.saturating_add(segment.frames.wire_bound());
+            }
+            #[cfg(not(feature = "tripwire"))]
             for frame in &segment.frames {
                 bytes = bytes.saturating_add(frame.wire_bound());
             }
@@ -1158,6 +1236,9 @@ impl ReactorView<'_, Scope<'_>> {
         let mut prefixes = Vec::with_capacity(segments.len());
         for segment in segments {
             let priority = segment.priority;
+            #[cfg(feature = "tripwire")]
+            let last = segment.frames.last_sequence();
+            #[cfg(not(feature = "tripwire"))]
             let last = segment.frames.last().map(|f| f.sequence);
             for frame in segment.frames {
                 let accepted = self
@@ -1763,15 +1844,17 @@ fn backoff(delay: u32, settings: Settings) -> u32 {
 #[cfg(test)]
 mod heap_tests {
     use super::*;
-    use cdk_rsx_store::{Actor, ChildSlot, Store, MemoryKey, PhysicalModule};
+    use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, PhysicalModule, Store};
     struct TestMemory;
     cdk_rsx_store::module_children! {struct TestChildren{runtime:ChildSlot<v1::RuntimeMemory>,reactor:ChildSlot<v1::ReactorMemory>}}
     const TEST_KEY: MemoryKey<TestMemory> = unsafe { MemoryKey::new() };
-    const TEST_ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<TestMemory>>();
+    const TEST_ABI: cdk_rsx_memory_abi::Physical =
+        cdk_rsx_memory_abi::physical::<PhysicalModule<TestMemory>>();
     unsafe impl ModuleMemory for TestMemory {
         type Data = ();
         type Children = TestChildren;
-        const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source("reactor.native.test-root.v1", &[]);
+        const CONTRACT: [u8; 32] =
+            cdk_rsx_memory_abi::semantic_source("reactor.native.test-root.v1", &[]);
         fn physical_contract() -> [u8; 32] {
             TEST_ABI.digest()
         }
@@ -1861,13 +1944,13 @@ mod heap_tests {
             else {
                 unreachable!()
             };
-            assert!(SharedSlice::ptr_eq(body, &bytes));
+            assert!(PayloadBytes::ptr_eq(body, &bytes));
             let saved_route = route.clone();
             let origin = Rc::downgrade(&ex.batch.segments[0].frames[0].origin);
             let header = ex.batch.segments[0].frames[0].to_owned();
             a.finish_exchange(&mut ex, None, 0)?;
             drop(ex);
-            assert!(SharedSlice::strong_count(&bytes) > 1);
+            assert!(PayloadBytes::strong_count(&bytes) > 1);
             let due = a.runtime.outgoing_readiness(0).deadline.unwrap();
             let mut retry = a.prepare_exchange(Priority::Interactive, due)?.unwrap();
             let frame = &retry.batch.segments[0].frames[0];
@@ -1876,7 +1959,7 @@ mod heap_tests {
             let SharedPayload::Request { body, route, .. } = &frame.payload else {
                 unreachable!()
             };
-            assert!(SharedSlice::ptr_eq(body, &bytes));
+            assert!(PayloadBytes::ptr_eq(body, &bytes));
             assert!(SharedString::ptr_eq(route, &saved_route));
             a.finish_exchange(
                 &mut retry,
@@ -1887,7 +1970,7 @@ mod heap_tests {
                 due,
             )?;
             drop(retry);
-            assert_eq!(SharedSlice::strong_count(&bytes), 1);
+            assert_eq!(PayloadBytes::strong_count(&bytes), 1);
             assert!(origin.upgrade().is_none());
             assert_eq!(a.stats()?.outgoing, 0);
             Ok(())
@@ -1925,7 +2008,7 @@ mod heap_tests {
             else {
                 unreachable!()
             };
-            assert!(SharedSlice::ptr_eq(ba, bb));
+            assert!(PayloadBytes::ptr_eq(ba, bb));
             assert_eq!(ba.as_slice(), bytes.as_slice());
             let original = a.batch.clone();
             r.finish_exchange(
@@ -2078,12 +2161,21 @@ mod heap_tests {
             let runtime_ref = children.runtime.reference(scope)?.unwrap();
             let reactor_ref = children.reactor.reference(scope)?.unwrap();
             let canister = Memory::bind(runtime_ref, &memory::RUNTIME_KEY)
-                .view(scope).read()?.canister;
+                .view(scope)
+                .read()?
+                .canister;
             let settings = Memory::bind(reactor_ref, &memory::REACTOR_KEY)
-                .view(scope).read()?.settings;
+                .view(scope)
+                .read()?
+                .settings;
             Ok((|| -> Result<_> {
-                let runtime = Runtime::bind(scope, runtime_ref, canister, reader_version,
-                    Scheduler::new(settings.scheduler)?)?;
+                let runtime = Runtime::bind(
+                    scope,
+                    runtime_ref,
+                    canister,
+                    reader_version,
+                    Scheduler::new(settings.scheduler)?,
+                )?;
                 Reactor::bind(scope, reactor_ref, settings, runtime)
             })())
         })??;
@@ -2091,34 +2183,51 @@ mod heap_tests {
     }
 
     #[test]
-    fn compatible_reader_restoration_promotes_exact_frames_once_and_rejects_downgrade() -> Result<()> {
+    fn compatible_reader_restoration_promotes_exact_frames_once_and_rejects_downgrade() -> Result<()>
+    {
         let old = actor(1);
         let peer = Principal::from_slice(&[2]);
         let batch = Batch {
             version: 1,
             segments: vec![Segment {
                 priority: Priority::Interactive,
-                frames: (1..=2).map(|sequence| Frame {
-                    sequence,
-                    origin: Origin { caller: Principal::anonymous(), issuer: peer,
-                        operation: vec![0, 255, 7] },
-                    required_reader: sequence as u32 + 1,
-                    payload: Payload::Notify { route: "frozen.notify.v1".into(),
-                        body: vec![0, 255, sequence as u8] },
-                }).collect(),
+                frames: (1..=2)
+                    .map(|sequence| Frame {
+                        sequence,
+                        origin: Origin {
+                            caller: Principal::anonymous(),
+                            issuer: peer,
+                            operation: vec![0, 255, 7],
+                        },
+                        required_reader: sequence as u32 + 1,
+                        payload: Payload::Notify {
+                            route: "frozen.notify.v1".into(),
+                            body: vec![0, 255, sequence as u8],
+                        },
+                    })
+                    .collect(),
             }],
         };
         old.with(|r| {
             r.add_peer(peer, 0)?;
-            assert_eq!(r.receive_fixture(peer, batch.clone(), 37, || 0)?,
+            assert_eq!(
+                r.receive_fixture(peer, batch.clone(), 37, || 0)?,
                 Acknowledgement::Accepted(vec![Prefix {
-                    priority: Priority::Interactive, accepted: 2,
-                }]));
+                    priority: Priority::Interactive,
+                    accepted: 2,
+                }])
+            );
             assert!(r.assert_drained().is_err());
             r.assert_reader_upgrade_ready()?;
             assert_eq!(r.runtime.incoming_readiness(u64::MAX).priority, None);
-            assert!(!r.resume(IncomingKey { sender: peer,
-                priority: Priority::Interactive, sequence: 1 }, 90)?);
+            assert!(!r.resume(
+                IncomingKey {
+                    sender: peer,
+                    priority: Priority::Interactive,
+                    sequence: 1
+                },
+                90
+            )?);
             Ok(())
         })?;
         let saved_store = old.actor.store().clone();
@@ -2134,28 +2243,37 @@ mod heap_tests {
             assert_eq!(r.runtime.incoming_readiness(36).deadline, Some(37));
             assert!(r.assert_reader_upgrade_ready().is_err());
             let mut delivered = 0;
-            assert!(r.process_one(Priority::Interactive, 100, |context, route, body| {
-                assert_eq!(context.peer, peer);
-                assert_eq!(context.origin, batch.segments[0].frames[0].origin);
-                assert_eq!(route, "frozen.notify.v1");
-                assert_eq!(body, [0, 255, 1]);
-                delivered += 1;
-                Ok(Decision::Reply(vec![]))
-            })?);
+            assert!(
+                r.process_one(Priority::Interactive, 100, |context, route, body| {
+                    assert_eq!(context.peer, peer);
+                    assert_eq!(context.origin, batch.segments[0].frames[0].origin);
+                    assert_eq!(route, "frozen.notify.v1");
+                    assert_eq!(body, [0, 255, 1]);
+                    delivered += 1;
+                    Ok(Decision::Reply(vec![]))
+                })?
+            );
             assert_eq!(delivered, 1);
             assert!(!r.process_one(Priority::Interactive, 100, |_, _, _| unreachable!())?);
-            assert_eq!(r.receive_fixture(peer, batch.clone(), 100, || 0)?,
+            assert_eq!(
+                r.receive_fixture(peer, batch.clone(), 100, || 0)?,
                 Acknowledgement::Accepted(vec![Prefix {
-                    priority: Priority::Interactive, accepted: 2,
-                }]));
+                    priority: Priority::Interactive,
+                    accepted: 2,
+                }])
+            );
             assert_eq!(r.stats()?.incoming, 1);
             assert_eq!(r.stats()?.processed, 1);
             r.assert_reader_upgrade_ready()?;
             Ok(())
         })?;
         drop(new);
-        assert!(matches!(bind_reader(saved_store.open(&TEST_KEY)?, 1),
-            Err(Error::InvalidInput("Reactor reader version cannot decrease"))));
+        assert!(matches!(
+            bind_reader(saved_store.open(&TEST_KEY)?, 1),
+            Err(Error::InvalidInput(
+                "Reactor reader version cannot decrease"
+            ))
+        ));
         let third = bind_reader(saved_store.open(&TEST_KEY)?, 3)?;
         third.with(|r| {
             assert_eq!(r.restore_reader(200)?, 1);
@@ -2175,23 +2293,45 @@ mod heap_tests {
         let peer = Principal::from_slice(&[2]);
         h.with(|r| {
             r.add_peer(peer, 0)?;
-            r.receive_fixture(peer, Batch {
-                version: 1,
-                segments: vec![Segment { priority: Priority::Interactive,
-                    frames: vec![Frame { sequence: 1, origin: origin(&r), required_reader: 1,
-                        payload: Payload::Notify { route: "blocked".into(), body: vec![8] } }] }],
-            }, 0, || 0)?;
+            r.receive_fixture(
+                peer,
+                Batch {
+                    version: 1,
+                    segments: vec![Segment {
+                        priority: Priority::Interactive,
+                        frames: vec![Frame {
+                            sequence: 1,
+                            origin: origin(&r),
+                            required_reader: 1,
+                            payload: Payload::Notify {
+                                route: "blocked".into(),
+                                body: vec![8],
+                            },
+                        }],
+                    }],
+                },
+                0,
+                || 0,
+            )?;
             assert!(r.assert_reader_upgrade_ready().is_err());
             r.process_one(Priority::Interactive, 0, |_, _, _| Ok(Decision::Blocked))?;
             assert_eq!(r.runtime.incoming_readiness(u64::MAX).priority, None);
             assert!(r.assert_reader_upgrade_ready().is_err());
-            r.resume(IncomingKey { sender: peer, priority: Priority::Interactive, sequence: 1 }, 0)?;
-            r.process_one(Priority::Interactive, 0, |_, _, _| Ok(Decision::Reply(vec![])))?;
+            r.resume(
+                IncomingKey {
+                    sender: peer,
+                    priority: Priority::Interactive,
+                    sequence: 1,
+                },
+                0,
+            )?;
+            r.process_one(Priority::Interactive, 0, |_, _, _| {
+                Ok(Decision::Reply(vec![]))
+            })?;
             r.assert_reader_upgrade_ready()?;
             r.open(peer, CompletionKind::Event)?;
             assert!(r.assert_reader_upgrade_ready().is_err());
             Ok(())
         })
     }
-
 }

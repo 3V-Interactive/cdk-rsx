@@ -1,5 +1,5 @@
 //! Direct retained transport, accessed through one borrowed actor frame.
-#![feature(arbitrary_self_types_pointers)]
+#![feature(arbitrary_self_types_pointers, allocator_ext)]
 pub mod ic;
 pub mod profile;
 pub mod scheduler;

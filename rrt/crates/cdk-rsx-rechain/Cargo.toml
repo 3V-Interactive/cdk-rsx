@@ -3,6 +3,8 @@ name = "cdk-rsx-rechain"
 version.workspace = true
 edition.workspace = true
 license = "MIT"
+[features]
+tripwire-workload = ["cdk-rsx-common/tripwire-workload"]
 [dependencies]
 cdk-rsx-engine-nyxus = { workspace = true }
 cdk-rsx-store.workspace = true

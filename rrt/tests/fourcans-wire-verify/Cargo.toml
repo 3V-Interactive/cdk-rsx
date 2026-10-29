@@ -6,6 +6,9 @@ rust-version.workspace = true
 license.workspace = true
 publish = false
 
+[features]
+tripwire-workload = ["rrt-fourcans-canister/tripwire-workload", "cdk-rsx-rechain/tripwire-workload"]
+
 [dependencies]
 rrt-fourcans-canister = { path = "../../bench/fourcans" }
 cdk-rsx-rechain.workspace = true

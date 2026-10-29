@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [features]
+tripwire = []
 page-profile = ["cdk-rsx/page-profile"]
 instruction-profile = []
 

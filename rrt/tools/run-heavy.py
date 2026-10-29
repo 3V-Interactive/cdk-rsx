@@ -87,7 +87,7 @@ def main():
     manifest = json.loads(manifest_path.read_text())
     assert manifest["app"] == "fourcans"
     if manifest["format"] == "rrt-typed-root-artifacts-v1":
-        assert manifest["features"] == []
+        assert manifest["features"] in ([], ["tripwire"], ["tripwire", "tripwire-workload"]), "select one exact benchmark codec image"
         wasm_sha256 = manifest["wasmSha256"]
     else:
         assert manifest["format"] == "hrrt-heap-artifacts-v1"

@@ -57,6 +57,9 @@ fn rejected_disposition(code: u32, cleanup: bool) -> PhysicalDisposition {
     }
 }
 fn decode_reply(bytes: &[u8]) -> (Option<Acknowledgement>, PhysicalDisposition) {
+    #[cfg(feature = "tripwire")]
+    let ack = crate::tripwire::decode_ack(bytes);
+    #[cfg(not(feature = "tripwire"))]
     let ack = cdk_rsx::wire::decode_response::<Acknowledgement>(
         crate::wire::RECEIVE_METHOD_ID,
         bytes,
@@ -148,6 +151,7 @@ pub fn receive(sender: cdk_rsx::Principal, batch: crate::wire::BatchRef<'_>) -> 
         c.host.receive(scope, sender, batch, cdk_rsx::api::time())
     }))
 }
+#[cfg(not(feature = "tripwire"))]
 pub fn receive_wire(sender: cdk_rsx::Principal, bytes: &[u8]) -> Vec<u8> {
     let batch = cdk_rsx::wire::decode_request(
         crate::wire::RECEIVE_METHOD_ID,
@@ -163,6 +167,7 @@ pub fn receive_wire(sender: cdk_rsx::Principal, bytes: &[u8]) -> Vec<u8> {
     )
     .unwrap_or_else(|_| cdk_rsx::trap("Reactor Wire acknowledgement encoding failed"))
 }
+#[cfg(not(feature = "tripwire"))]
 pub fn turn_wire(bytes: &[u8]) -> Vec<u8> {
     cdk_rsx::wire::decode_request::<()>(
         crate::wire::TURN_METHOD_ID,
@@ -176,6 +181,61 @@ pub fn turn_wire(bytes: &[u8]) -> Vec<u8> {
         crate::wire::TURN_LIMITS,
     )
     .unwrap_or_else(|_| cdk_rsx::trap("Reactor Wire continuation encoding failed"))
+}
+
+#[cfg(feature = "tripwire")]
+pub fn receive_tripwire(
+    sender: cdk_rsx::Principal,
+    packet: crate::tripwire::BatchPacket<'_>,
+) -> Vec<u8> {
+    let batch =
+        crate::wire::BatchRef::from_packet(packet).expect("valid Tripwire peer descriptors");
+    crate::tripwire::encode_ack(&receive(sender, batch))
+}
+#[cfg(feature = "tripwire")]
+pub fn turn_tripwire(_: crate::tripwire::TurnPacket<'_>) -> Vec<u8> {
+    crate::tripwire::encode_turn_reply(turn())
+}
+fn encode_turn_request() -> Vec<u8> {
+    #[cfg(feature = "tripwire")]
+    {
+        crate::tripwire::encode_turn()
+    }
+    #[cfg(not(feature = "tripwire"))]
+    {
+        cdk_rsx::wire::encode_request(crate::wire::TURN_METHOD_ID, &(), crate::wire::TURN_LIMITS)
+            .expect("Reactor continuation request")
+    }
+}
+fn decode_turn_response(bytes: &[u8]) -> bool {
+    #[cfg(feature = "tripwire")]
+    {
+        crate::tripwire::decode_turn_reply(bytes).unwrap_or(false)
+    }
+    #[cfg(not(feature = "tripwire"))]
+    {
+        cdk_rsx::wire::decode_response::<bool>(
+            crate::wire::TURN_METHOD_ID,
+            bytes,
+            crate::wire::TURN_LIMITS,
+        )
+        .unwrap_or(false)
+    }
+}
+fn encode_batch_request(batch: &crate::SharedBatch) -> Vec<u8> {
+    #[cfg(feature = "tripwire")]
+    {
+        crate::tripwire::encode_batch(batch)
+    }
+    #[cfg(not(feature = "tripwire"))]
+    {
+        cdk_rsx::wire::encode_request(
+            crate::wire::RECEIVE_METHOD_ID,
+            batch,
+            crate::wire::PAYLOAD_LIMITS,
+        )
+        .expect("bounded Reactor Wire batch")
+    }
 }
 /// Only the installed controller's guarded self-call endpoint invokes this.
 pub fn turn() -> bool {
@@ -317,21 +377,11 @@ impl Controller {
         };
         let mut full = self.run_turn();
         while full {
-            let bytes = cdk_rsx::wire::encode_request(
-                crate::wire::TURN_METHOD_ID,
-                &(),
-                crate::wire::TURN_LIMITS,
-            )
-            .expect("Reactor Wire continuation request");
+            let bytes = encode_turn_request();
             let call = cdk_rsx::call::Call::bounded_wait(self.runtime.canister, "reactor_turn")
                 .with_raw_args(&bytes);
             full = match call.await {
-                Ok(response) => cdk_rsx::wire::decode_response::<bool>(
-                    crate::wire::TURN_METHOD_ID,
-                    &response.into_bytes(),
-                    crate::wire::TURN_LIMITS,
-                )
-                .unwrap_or(false),
+                Ok(response) => decode_turn_response(&response.into_bytes()),
                 Err(_) => false,
             };
         }
@@ -405,23 +455,28 @@ impl Driver for TransportDriver {
                         let exchange = guard.exchange.as_ref().unwrap();
                         let packet =
                             crate::profile::measure(crate::profile::Phase::WireEncode, || {
-                                cdk_rsx::wire::encode_request(
-                                    crate::wire::RECEIVE_METHOD_ID,
-                                    &exchange.batch,
-                                    crate::wire::PAYLOAD_LIMITS,
-                                )
-                                .expect("bounded Reactor Wire batch")
+                                encode_batch_request(&exchange.batch)
                             });
                         let call = cdk_rsx::call::Call::bounded_wait(
                             exchange.destination,
                             "reactor_receive",
                         )
                         .change_timeout(exchange.timeout_millis.div_ceil(1000))
-                        .with_raw_args(&packet);
-                        let (ack, disposition) = match call.await {
+                        .take_raw_args(packet);
+                        #[cfg(feature = "tripwire")]
+                        let result = call
+                            .with_response_limits(crate::wire::ACK_LIMITS)
+                            .into_future_with_response_buffer::<{
+                                crate::tripwire::AckPacket::HEADER_LEN
+                                    + 3 * (1 + std::mem::size_of::<u64>())
+                            }>()
+                            .await;
+                        #[cfg(not(feature = "tripwire"))]
+                        let result = call.await;
+                        let (ack, disposition) = match result {
                             Ok(response) => {
                                 crate::profile::measure(crate::profile::Phase::WireDecode, || {
-                                    decode_reply(&response.into_bytes())
+                                    decode_reply(response.as_ref())
                                 })
                             }
                             Err(error) => (None, PhysicalDisposition::from_call_failure(&error)),
@@ -538,6 +593,9 @@ mod physical_completion_tests {
             }]),
             Acknowledgement::Rejected(crate::wire::Rejection::Unauthorized),
         ] {
+            #[cfg(feature = "tripwire")]
+            let bytes = crate::tripwire::encode_ack(&ack);
+            #[cfg(not(feature = "tripwire"))]
             let bytes = cdk_rsx::wire::encode_response(
                 crate::wire::RECEIVE_METHOD_ID,
                 &ack,
@@ -554,12 +612,18 @@ mod physical_completion_tests {
     #[test]
     fn malformed_and_wrong_method_replies_retire_delivery_without_an_ack() {
         let ack = Acknowledgement::Accepted(Vec::new());
+        #[cfg(feature = "tripwire")]
+        let wrong_method = crate::tripwire::encode_turn_reply(false);
+        #[cfg(not(feature = "tripwire"))]
         let wrong_method = cdk_rsx::wire::encode_response(
             crate::wire::TURN_METHOD_ID,
             &ack,
             crate::wire::ACK_LIMITS,
         )
         .unwrap();
+        #[cfg(feature = "tripwire")]
+        let mut trailing = crate::tripwire::encode_ack(&ack);
+        #[cfg(not(feature = "tripwire"))]
         let mut trailing = cdk_rsx::wire::encode_response(
             crate::wire::RECEIVE_METHOD_ID,
             &ack,

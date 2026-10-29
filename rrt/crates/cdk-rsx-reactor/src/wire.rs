@@ -4,7 +4,10 @@ use crate::{Address, CompletionKind};
 use cdk_rsx::Principal;
 use serde::{Deserialize, Serialize};
 
+#[cfg(not(feature = "tripwire"))]
 mod borrowed;
+#[cfg(feature = "tripwire")]
+use crate::transport::tripwire as borrowed;
 pub use borrowed::BatchRef;
 pub(crate) use borrowed::{FrameRef, OutcomeRef, PayloadRef};
 

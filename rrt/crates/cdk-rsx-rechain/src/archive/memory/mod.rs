@@ -43,11 +43,11 @@ pub(in crate::archive) fn bind(module: ModuleRef<Memory>) -> Binding<Memory> {
     Binding::bind(module, &current::KEY)
 }
 pub(in crate::archive) fn encode_header(header: &RecordHeader) -> Result<std::vec::Vec<u8>> {
-    crate::block::encode(header)
+    crate::block::encode_header(header)
         .map_err(|_| Error::InvalidInput("archive header exceeds Wire limits"))
 }
 pub(in crate::archive) fn header(block: &current::StoredBlock) -> Result<RecordHeader> {
-    crate::block::decode(block.header.as_slice())
+    crate::block::decode_header(block.header.as_slice())
         .map_err(|_| Error::Corrupt("invalid archived record header"))
 }
 pub(in crate::archive) fn save(block: Block, header: std::vec::Vec<u8>) -> current::StoredBlock {

@@ -305,3 +305,10 @@ mod tests {
         }
     }
 }
+
+impl BatchRef<'_> {
+    #[inline]
+    pub(crate) fn segment_count(&self) -> usize {
+        self.segments.len()
+    }
+}

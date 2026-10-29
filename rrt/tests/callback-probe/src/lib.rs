@@ -252,7 +252,15 @@ fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {
     if reject {
         cdk_rsx::api::trap("intentional peer exchange rejection");
     }
+    #[cfg(not(feature = "tripwire"))]
     let ack = cdk_rsx_reactor::ic::receive_wire(cdk_rsx::api::msg_caller(), &bytes);
+    #[cfg(feature = "tripwire")]
+    let ack = cdk_rsx_reactor::tripwire::BatchPacket::with_slice(
+        &bytes,
+        cdk_rsx_reactor::wire::MAX_WIRE_BYTES,
+        |packet| cdk_rsx_reactor::ic::receive_tripwire(cdk_rsx::api::msg_caller(), packet),
+    )
+    .expect("callback fixture Tripwire receive");
     match mode {
         0 => ack,
         1 => vec![0],
@@ -315,7 +323,19 @@ async fn call_failure_probe(input: u64, preflight: bool) -> CallFailureState {
 }
 #[update(raw,max_arg_bytes=64,guard=self_only)]
 fn reactor_turn(bytes: Vec<u8>) -> Vec<u8> {
-    cdk_rsx_reactor::ic::turn_wire(&bytes)
+    #[cfg(not(feature = "tripwire"))]
+    {
+        cdk_rsx_reactor::ic::turn_wire(&bytes)
+    }
+    #[cfg(feature = "tripwire")]
+    {
+        cdk_rsx_reactor::tripwire::TurnPacket::with_slice(
+            &bytes,
+            cdk_rsx_reactor::wire::MAX_TURN_WIRE_BYTES,
+            cdk_rsx_reactor::ic::turn_tripwire,
+        )
+        .expect("callback fixture Tripwire turn")
+    }
 }
 fn self_only() -> std::result::Result<(), String> {
     if cdk_rsx::api::msg_caller() == cdk_rsx::api::canister_self() {

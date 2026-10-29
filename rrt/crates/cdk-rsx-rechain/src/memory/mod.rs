@@ -40,7 +40,7 @@ fn chain(config: &ChainConfig<'_>) -> Result<v1::ChainState> {
 pub(crate) fn save_block(block: crate::block::Block) -> Result<v1::StoredBlock> {
     Ok(v1::StoredBlock {
         header: RetainedVec::from_transient(
-            crate::block::encode(&block.header)
+            crate::block::encode_header(&block.header)
                 .map_err(|_| cdk_rsx_common::Error::Corrupt("record header encoding"))?,
         ),
         payload: RetainedVec::from_transient(block.payload),
@@ -48,7 +48,7 @@ pub(crate) fn save_block(block: crate::block::Block) -> Result<v1::StoredBlock> 
     })
 }
 pub(crate) fn load_block(saved: &v1::StoredBlock) -> Result<crate::block::Block> {
-    let header = crate::block::decode(saved.header.as_slice())
+    let header = crate::block::decode_header(saved.header.as_slice())
         .map_err(|_| cdk_rsx_common::Error::Corrupt("retained record header"))?;
     Ok(crate::block::Block {
         header,

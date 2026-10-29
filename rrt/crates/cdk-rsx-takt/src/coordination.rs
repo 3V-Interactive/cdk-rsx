@@ -1,13 +1,13 @@
 //! Child scheduling and committed-event delivery on the shared heap Reactor.
 use crate::{Context, Key, Known, Outcome, Problem, ReactorContext};
 use cdk_rsx::Principal;
-use serde::{Deserialize, Serialize};
 use cdk_rsx_common::{Error, Result};
 use cdk_rsx_reactor::{
     Address, Decision, Origin, Reactor, WorkPriority,
     scheduler::{Driver, Lease, Readiness, Scheduler},
 };
 use cdk_rsx_store::{Access, ReadScope, Scope};
+use serde::{Deserialize, Serialize};
 use std::ops::Deref;
 use std::{
     cell::RefCell,
@@ -96,11 +96,33 @@ pub struct Publication {
     pub key: Vec<u8>,
     pub payload: Vec<u8>,
 }
-fn encode<T: Serialize>(value: T) -> Result<Vec<u8>> {
+#[cfg(feature = "tripwire-workload")]
+mod tripwire;
+#[cfg(feature = "tripwire-workload")]
+pub use cdk_rsx_common::tripwire::{Decode as MessageDecode, Encode as MessageEncode};
+#[cfg(not(feature = "tripwire-workload"))]
+pub trait MessageEncode: Serialize {}
+#[cfg(not(feature = "tripwire-workload"))]
+impl<T: Serialize + ?Sized> MessageEncode for T {}
+#[cfg(not(feature = "tripwire-workload"))]
+pub trait MessageDecode: serde::de::DeserializeOwned {}
+#[cfg(not(feature = "tripwire-workload"))]
+impl<T: serde::de::DeserializeOwned> MessageDecode for T {}
+#[cfg(feature = "tripwire-workload")]
+fn encode<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
+    cdk_rsx_common::tripwire::encode(&value)
+}
+#[cfg(not(feature = "tripwire-workload"))]
+fn encode<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
     cdk_rsx::wire::encode(&value, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
         .map_err(|_| Error::InvalidInput("coordination Wire encoding"))
 }
-fn decode<T: Serialize + for<'de> Deserialize<'de>>(bytes: &[u8]) -> Option<T> {
+#[cfg(feature = "tripwire-workload")]
+fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
+    cdk_rsx_common::tripwire::decode(bytes).ok()
+}
+#[cfg(not(feature = "tripwire-workload"))]
+fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
     cdk_rsx::wire::decode(bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
 }
 #[derive(Clone, Debug)]
@@ -133,7 +155,7 @@ impl<I> Client<I> {
         }
     }
 }
-impl<I: Serialize> Client<I> {
+impl<I: MessageEncode> Client<I> {
     pub fn encode(&self, input: &I) -> Result<Vec<u8>> {
         encode(input)
     }
@@ -176,7 +198,7 @@ impl<I> Receiver<I> {
         }
     }
 }
-impl<I: Serialize + for<'de> Deserialize<'de>> Receiver<I> {
+impl<I: MessageEncode + MessageDecode> Receiver<I> {
     pub fn receive(
         &self,
         reactor: &cdk_rsx_reactor::ReactorView<'_, Scope<'_>>,

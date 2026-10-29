@@ -5,6 +5,7 @@ import {artifactDirectory, flagValue, selectBlockVerifier} from './run-io.mjs';
 import {createWireActor, encodeWireInit} from '../../../../tests/pocketic/wire-client.mjs';
 import {Principal} from '@icp-sdk/core/principal';
 import {bindRechainInterface} from './rechain-client.mjs';
+import {ingressCodec, headerCodec} from './tripwire-client.mjs';
 import {session as createSession} from '../bench/session.mjs';
 
 export const owner = Principal.fromUint8Array(Uint8Array.of(10, 1));
@@ -15,18 +16,25 @@ export const buildDirectory = artifactDirectory(process.argv, process.env,
 export async function artifact(name) {
   if (!artifacts.has(name)) {
     const definitions = JSON.parse(await readFile(new URL(`${name}.wire.json`, buildDirectory), 'utf8'));
-    artifacts.set(name, {definitions, wasm: gzipSync(await readFile(new URL(`${name}.wasm`, buildDirectory)))});
+    let ingress=null,header=null;
+    const manifest=JSON.parse(await readFile(new URL('manifest.json',buildDirectory),'utf8'));
+    if(manifest.features.includes('tripwire-workload')){
+      ingress=ingressCodec(JSON.parse(await readFile(new URL('tripwire-ingress.json',buildDirectory),'utf8')));
+      header=headerCodec(JSON.parse(await readFile(new URL('tripwire-header.json',buildDirectory),'utf8')));
+    }
+    artifacts.set(name, {definitions, ingress, header, wasm: gzipSync(await readFile(new URL(`${name}.wasm`, buildDirectory)))});
   }
   return artifacts.get(name);
 }
 export async function install(pic, name, args = [], canisterOptions = {}) {
-  const {definitions, wasm} = await artifact(name);
+  const {definitions, wasm, ingress, header} = await artifact(name);
   const canisterId = await pic.createCanister(canisterOptions);
   await pic.installCode({canisterId, wasm, arg: encodeWireInit(definitions, args)});
   const actor = createWireActor({pic, canisterId, interface: definitions, sender: owner});
-  bindRechainInterface(actor, definitions);
+  bindRechainInterface(actor, definitions, header);
   actor.setPrincipal(owner);
-  return {name, args, canisterId, actor};
+  if(ingress){let sender=owner;const set=actor.setPrincipal;actor.setPrincipal=value=>{sender=value;set(value);};actor.start=async(kind,input)=>ingress.decode(await pic.updateCall({canisterId,sender,method:'start',arg:ingress.encode(kind,input)}));}
+  return {name, args, canisterId, actor, ingress};
 }
 export async function upgrade(pic, fixture) {
   const {definitions, wasm} = await artifact(fixture.name);

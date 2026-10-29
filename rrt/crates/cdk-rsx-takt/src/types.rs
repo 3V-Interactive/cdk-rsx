@@ -328,7 +328,9 @@ pub(crate) const fn definition_signature<F: Definition>() -> (Option<[u8; 32]>, 
         (signature, None) => (signature, [0; 32]),
         (Some(graph), Some(source)) => {
             let identity = cdk_rsx_memory_abi::semantic_contract(
-                "takt/local-upgrade-definition/v1", &[], &[graph, source],
+                "takt/local-upgrade-definition/v1",
+                &[],
+                &[graph, source],
             );
             (Some(identity), identity)
         }
@@ -605,12 +607,17 @@ pub trait LocalOperation<D, E> {
     }
 }
 
+#[cfg(feature = "tripwire-workload")]
+pub use cdk_rsx_common::tripwire::{decode as decode_message, encode as encode_message};
+
 /// Headerless Wire value inside an authenticated, route-bound Reactor frame.
+#[cfg(not(feature = "tripwire-workload"))]
 pub fn encode_message<T: serde::Serialize + ?Sized>(
     value: &T,
 ) -> Result<Vec<u8>, cdk_rsx::wire::Error> {
     cdk_rsx::wire::encode(value, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
 }
+#[cfg(not(feature = "tripwire-workload"))]
 pub fn decode_message<T: serde::de::DeserializeOwned>(
     bytes: &[u8],
 ) -> Result<T, cdk_rsx::wire::Error> {

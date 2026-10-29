@@ -56,8 +56,18 @@ pub struct Format {
 pub fn format() -> Format {
     Format {
         version: Nat::from(3u8),
-        payload_encoding: "ic-wire".into(),
-        payload_profile: "native-0.4".into(),
+        payload_encoding: if cfg!(feature = "tripwire-workload") {
+            "tripwire"
+        } else {
+            "ic-wire"
+        }
+        .into(),
+        payload_profile: if cfg!(feature = "tripwire-workload") {
+            "fixed-header-v1"
+        } else {
+            "native-0.4"
+        }
+        .into(),
         block_hash: crate::block::HASH_FORMAT.into(),
     }
 }
