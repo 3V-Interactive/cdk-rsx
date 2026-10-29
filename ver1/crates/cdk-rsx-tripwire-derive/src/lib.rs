@@ -117,7 +117,7 @@ fn field_kind(ty: &Type) -> syn::Result<Kind> {
         }
         let width = literal_bound(&array.len)?;
         return Ok(Kind::Scalar {
-            ty: ty.clone(),
+            ty: parse_quote!([::core::primitive::u8; #width]),
             width,
             name: format!("[u8;{width}]"),
         });
@@ -163,8 +163,9 @@ fn field_kind(ty: &Type) -> syn::Result<Kind> {
                             ));
                         }
                     };
+                    let primitive = &segment.ident;
                     return Ok(Kind::Scalar {
-                        ty: ty.clone(),
+                        ty: parse_quote!(::core::primitive::#primitive),
                         width,
                         name,
                     });
@@ -361,7 +362,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 (
                     quote!(#runtime::BytesView<'msg, #max>),
                     quote!(self.__tripwire_request.bytes::<#max>(#previous, #location)),
-                    quote!(&'input [u8]),
+                    quote!(&'input [::core::primitive::u8]),
                     quote!(builder.bytes::<#max>(#location, self.#ident)?;),
                 )
             }
@@ -373,7 +374,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 (
                     quote!(#runtime::TextView<'msg, #max>),
                     quote!(self.__tripwire_request.text::<#max>(#previous, #location)),
-                    quote!(&'input str),
+                    quote!(&'input ::core::primitive::str),
                     quote!(builder.text::<#max>(#location, self.#ident)?;),
                 )
             }
@@ -400,21 +401,21 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             __tripwire_request: #runtime::Request<'msg, #fixed_len>,
         }
         impl<'msg> #name<'msg> {
-            pub const FIXED_LEN: usize = #fixed_len;
+            pub const FIXED_LEN: ::core::primitive::usize = #fixed_len;
             /// Build/client contract identity; never transmitted and absent from Wasm.
             #[cfg(not(target_family = "wasm"))]
-            pub const SCHEMA: [u8; 16] = [#(#schema),*];
+            pub const SCHEMA: [::core::primitive::u8; 16] = [#(#schema),*];
             /// Canonical schema identity input for client tools; absent from Wasm.
             #[cfg(not(target_family = "wasm"))]
-            pub const DESCRIPTOR: &'static str = #descriptor;
+            pub const DESCRIPTOR: &'static ::core::primitive::str = #descriptor;
             /// Named fields: (name, wire kind, scalar offset, payload-end boundary offset, byte bound).
             #[cfg(not(target_family = "wasm"))]
-            pub const FIELDS: &'static [(&'static str, &'static str, ::core::option::Option<u32>, ::core::option::Option<u32>, u32)] = &[#(#descriptors),*];
+            pub const FIELDS: &'static [(&'static ::core::primitive::str, &'static ::core::primitive::str, ::core::option::Option<::core::primitive::u32>, ::core::option::Option<::core::primitive::u32>, ::core::primitive::u32)] = &[#(#descriptors),*];
             /// Lend this fixed area and selected payload fields for one synchronous scope.
             pub fn with_source<R>(
                 source: &dyn #runtime::Source,
-                max_bytes: usize,
-                consume: impl for<'call> FnOnce(#name<'call>) -> R,
+                max_bytes: ::core::primitive::usize,
+                consume: impl for<'call> ::core::ops::FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
                 let request = #runtime::Request::open(source, max_bytes)?;
                 Ok(consume(#name { __tripwire_request: request }))
@@ -422,17 +423,17 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             /// Lend already-owned bytes through their scoped slice source.
             #[inline]
             pub fn with_slice<R>(
-                bytes: &[u8],
-                max_bytes: usize,
-                consume: impl for<'call> FnOnce(#name<'call>) -> R,
+                bytes: &[::core::primitive::u8],
+                max_bytes: ::core::primitive::usize,
+                consume: impl for<'call> ::core::ops::FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
                 let source = #runtime::SliceSource::new(bytes);
                 Self::with_source(&source, max_bytes, consume)
             }
             /// Borrow current IC arguments without copying the complete payload.
             pub fn with_current<R>(
-                max_bytes: usize,
-                consume: impl for<'call> FnOnce(#name<'call>) -> R,
+                max_bytes: ::core::primitive::usize,
+                consume: impl for<'call> ::core::ops::FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
                 #runtime::with_current(max_bytes, |source| {
                     let request = #runtime::Request::open(source, max_bytes)?;
@@ -447,15 +448,15 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         }
         impl #args_impl_generics #args_name #args_generics {
             /// Exact output length, with declared field bounds checked first.
-            pub fn encoded_len(&self) -> ::core::result::Result<usize, #runtime::Error> {
+            pub fn encoded_len(&self) -> ::core::result::Result<::core::primitive::usize, #runtime::Error> {
                 #[allow(unused_mut)]
-                let mut length: usize = #fixed_len;
+                let mut length: ::core::primitive::usize = #fixed_len;
                 #(#checks)*
-                if length > u32::MAX as usize { return Err(#runtime::Error::Limit); }
+                if length > ::core::primitive::u32::MAX as ::core::primitive::usize { return Err(#runtime::Error::Limit); }
                 Ok(length)
             }
             /// Write into caller storage; publish only the returned successful slice.
-            pub fn encode_into<'out>(&self, storage: &'out mut [u8]) -> ::core::result::Result<&'out [u8], #runtime::Error> {
+            pub fn encode_into<'out>(&self, storage: &'out mut [::core::primitive::u8]) -> ::core::result::Result<&'out [::core::primitive::u8], #runtime::Error> {
                 let length = self.encoded_len()?;
                 let output = storage.get_mut(..length).ok_or(#runtime::Error::BufferTooSmall)?;
                 let mut builder = #runtime::Builder::<#fixed_len>::new(output)?;
