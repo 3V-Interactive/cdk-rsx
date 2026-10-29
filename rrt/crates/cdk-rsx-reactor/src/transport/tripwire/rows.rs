@@ -1,69 +1,59 @@
-//! Frozen variant-shaped peer rows. Spans address the shared lazy data region.
+//! Fresh packed peer rows: exact principal tails and cumulative shared-data ends.
 #[cdk_rsx::tripwire::message]
 pub(super) struct RequestRow {
     sequence: u64,
     required_reader: u32,
     kind: u8,
-    caller: [u8; 30],
-    issuer: [u8; 30],
     id: u64,
     has_expiry: bool,
     expires_at: u64,
-    operation_offset: u32,
-    operation_length: u32,
-    route_offset: u32,
-    route_length: u32,
-    body_offset: u32,
-    body_length: u32,
+    caller_length: u8,
+    issuer_length: u8,
+    operation_end: u32,
+    route_end: u32,
+    body_end: u32,
 }
-const _: () = assert!(RequestRow::FIXED_LEN == 114);
+const _: () = assert!(RequestRow::FIXED_LEN == 44);
 #[cdk_rsx::tripwire::message]
 pub(super) struct ReplyRow {
     sequence: u64,
     required_reader: u32,
     kind: u8,
     id: u64,
-    route_offset: u32,
-    route_length: u32,
-    body_offset: u32,
-    body_length: u32,
+    route_end: u32,
+    body_end: u32,
 }
-const _: () = assert!(ReplyRow::FIXED_LEN == 37);
+const _: () = assert!(ReplyRow::FIXED_LEN == 29);
 #[cdk_rsx::tripwire::message]
 pub(super) struct ExpiredRow {
     sequence: u64,
     required_reader: u32,
     kind: u8,
     id: u64,
-    route_offset: u32,
-    route_length: u32,
+    route_end: u32,
 }
-const _: () = assert!(ExpiredRow::FIXED_LEN == 29);
+const _: () = assert!(ExpiredRow::FIXED_LEN == 25);
 #[cdk_rsx::tripwire::message]
 pub(super) struct NotifyRow {
     sequence: u64,
     required_reader: u32,
     kind: u8,
-    caller: [u8; 30],
-    issuer: [u8; 30],
-    operation_offset: u32,
-    operation_length: u32,
-    route_offset: u32,
-    route_length: u32,
-    body_offset: u32,
-    body_length: u32,
+    caller_length: u8,
+    issuer_length: u8,
+    operation_end: u32,
+    route_end: u32,
+    body_end: u32,
 }
-const _: () = assert!(NotifyRow::FIXED_LEN == 97);
+const _: () = assert!(NotifyRow::FIXED_LEN == 27);
 #[cdk_rsx::tripwire::message]
 pub(super) struct EventRow {
     sequence: u64,
     required_reader: u32,
     kind: u8,
     id: u64,
-    body_offset: u32,
-    body_length: u32,
+    body_end: u32,
 }
-const _: () = assert!(EventRow::FIXED_LEN == 29);
+const _: () = assert!(EventRow::FIXED_LEN == 25);
 
 pub(super) fn length(kind: u8) -> Option<usize> {
     Some(match kind {
@@ -98,17 +88,14 @@ mod tests {
                 ("sequence", 0),
                 ("required_reader", 8),
                 ("kind", 12),
-                ("caller", 13),
-                ("issuer", 43),
-                ("id", 73),
-                ("has_expiry", 81),
-                ("expires_at", 82),
-                ("operation_offset", 90),
-                ("operation_length", 94),
-                ("route_offset", 98),
-                ("route_length", 102),
-                ("body_offset", 106),
-                ("body_length", 110),
+                ("id", 13),
+                ("has_expiry", 21),
+                ("expires_at", 22),
+                ("caller_length", 30),
+                ("issuer_length", 31),
+                ("operation_end", 32),
+                ("route_end", 36),
+                ("body_end", 40),
             ],
         );
         offsets(
@@ -118,10 +105,8 @@ mod tests {
                 ("required_reader", 8),
                 ("kind", 12),
                 ("id", 13),
-                ("route_offset", 21),
-                ("route_length", 25),
-                ("body_offset", 29),
-                ("body_length", 33),
+                ("route_end", 21),
+                ("body_end", 25),
             ],
         );
         offsets(
@@ -131,8 +116,7 @@ mod tests {
                 ("required_reader", 8),
                 ("kind", 12),
                 ("id", 13),
-                ("route_offset", 21),
-                ("route_length", 25),
+                ("route_end", 21),
             ],
         );
         offsets(
@@ -141,14 +125,11 @@ mod tests {
                 ("sequence", 0),
                 ("required_reader", 8),
                 ("kind", 12),
-                ("caller", 13),
-                ("issuer", 43),
-                ("operation_offset", 73),
-                ("operation_length", 77),
-                ("route_offset", 81),
-                ("route_length", 85),
-                ("body_offset", 89),
-                ("body_length", 93),
+                ("caller_length", 13),
+                ("issuer_length", 14),
+                ("operation_end", 15),
+                ("route_end", 19),
+                ("body_end", 23),
             ],
         );
         offsets(
@@ -158,8 +139,7 @@ mod tests {
                 ("required_reader", 8),
                 ("kind", 12),
                 ("id", 13),
-                ("body_offset", 21),
-                ("body_length", 25),
+                ("body_end", 21),
             ],
         );
     }

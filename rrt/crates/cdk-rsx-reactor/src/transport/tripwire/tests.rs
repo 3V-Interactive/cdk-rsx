@@ -104,33 +104,28 @@ fn packet(rows: &[u8], count: u32, data: &[u8]) -> Vec<u8> {
 }
 
 #[test]
-fn all_variant_rows_preserve_values_exact_bounds_and_padded_business_origins() {
+fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
     let original = batch(payloads());
     let shared = SharedBatch::from(original.clone());
     let raw = encode_batch(&shared);
-    let widths = [114, 114, 37, 29, 97, 29];
+    let widths = [74, 74, 29, 25, 57, 25];
     let data_len: usize = shared.segments[0].frames.iter().map(payload_len).sum();
     assert_eq!(raw.len(), 17 + 9 + widths.iter().sum::<usize>() + data_len);
     assert_eq!(u32_at(&raw, 9), 9);
     assert_eq!(u32_at(&raw, 13), 9 + widths.iter().sum::<usize>() as u32);
     let mut cursor = 26;
+    let mut data_cursor = 0;
     for (index, width) in widths.into_iter().enumerate() {
         let row = &raw[cursor..cursor + width];
         assert_eq!(row[12], [0, 0, 1, 2, 3, 4][index]);
-        assert_eq!(
-            validate_row_fields(row, row[12], data_len).unwrap(),
-            original.segments[0].frames[index].wire_bound()
-        );
+        let (bound, end) = validate_row_fields(row, row[12], data_cursor, data_len).unwrap();
+        assert_eq!(bound, original.segments[0].frames[index].wire_bound());
+        data_cursor = end;
         if row[12] == 0 || row[12] == 3 {
-            assert_eq!(row[13], 29);
-            assert_eq!(&row[14..43], &[1; 29]);
-            assert_eq!(
-                &row[43..73],
-                &[
-                    1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                    0, 0, 0, 0
-                ]
-            );
+            let (lengths, tail) = if row[12] == 0 { (30, 44) } else { (13, 27) };
+            assert_eq!(&row[lengths..lengths + 2], &[29, 1]);
+            assert_eq!(&row[tail..tail + 29], &[1; 29]);
+            assert_eq!(row[tail + 29], 2);
         }
         cursor += width;
     }
@@ -190,7 +185,7 @@ fn event_row_has_only_common_fields_address_and_body_span() {
             body: vec![9, 8, 7],
         },
     });
-    let mut row = [0; 29];
+    let mut row = [0; 25];
     let mut data = [0; 3];
     let mut next = 0;
     encode_row(&frame, &mut row, &mut data, &mut next);
@@ -200,10 +195,7 @@ fn event_row_has_only_common_fields_address_and_body_span() {
             255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 4
         ]
     );
-    assert_eq!(
-        &row[13..],
-        &[7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0]
-    );
+    assert_eq!(&row[13..], &[7, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0]);
     assert_eq!(data, [9, 8, 7]);
     assert_eq!(next, 3);
     assert_eq!(frame.wire_bytes, 515);
@@ -219,10 +211,10 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
         let mut next = 0;
         encode_row(frame, &mut row, &mut data, &mut next);
         let spans: &[usize] = match row[12] {
-            0 => &[90, 98, 106],
-            1 => &[21, 29],
+            0 => &[32, 36, 40],
+            1 => &[21, 25],
             2 | 4 => &[21],
-            3 => &[73, 81, 89],
+            3 => &[15, 19, 23],
             _ => unreachable!(),
         };
         let mut cases = vec![
@@ -234,18 +226,21 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
         unknown[12] = 255;
         cases.push((unknown, 1));
         for &span in spans {
-            for (offset, length) in [
-                (data.len() + 1, 0),
-                (data.len(), 1),
-                (u32::MAX as usize, u32::MAX as usize),
-            ] {
+            for end in [data.len() + 1, u32::MAX as usize] {
                 let mut invalid = row.clone();
-                put_span(&mut invalid, span, offset, length);
+                invalid[span..span + 4].copy_from_slice(&(end as u32).to_le_bytes());
                 cases.push((invalid, 1));
             }
         }
+        if spans.len() > 1 {
+            let mut invalid = row.clone();
+            invalid[spans[0]..spans[0] + 4].copy_from_slice(&(data.len() as u32).to_le_bytes());
+            invalid[spans[1]..spans[1] + 4].copy_from_slice(&0u32.to_le_bytes());
+            cases.push((invalid, 1));
+        }
         if row[12] == 0 || row[12] == 3 {
-            for at in [13, 43] {
+            let first = if row[12] == 0 { 30 } else { 13 };
+            for at in [first, first + 1] {
                 let mut invalid = row.clone();
                 invalid[at] = 30;
                 cases.push((invalid, 1));
@@ -253,7 +248,7 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
         }
         if row[12] == 0 {
             let mut invalid = row.clone();
-            invalid[81] = 2;
+            invalid[21] = 2;
             cases.push((invalid, 1));
         }
         for (invalid, count) in cases {
@@ -298,7 +293,7 @@ fn admitted_notify_fields_share_final_chunk_without_fetching_unaccepted_suffix()
     let raw = encode_batch(&shared);
     let source = spy(&raw);
     let accepted = payload_len(&shared.segments[0].frames[0]);
-    let start = 17 + 9 + 2 * 97;
+    let start = 17 + 9 + 2 * 57;
     let saved = BatchPacket::with_source(&source, MAX, |packet| {
         BatchRef::from_packet(packet)
             .unwrap()
@@ -443,7 +438,7 @@ fn variable_rows_keep_segment_counts_last_sequences_empty_segments_and_scratch_o
             Ok(())
         }).unwrap()).unwrap();
         assert_eq!(source.reads.borrow().len(), 3);
-        assert_eq!(source.reads.borrow().last().unwrap().len(), count * 29);
+        assert_eq!(source.reads.borrow().last().unwrap().len(), count * 25);
     }
 }
 
@@ -537,4 +532,223 @@ fn acknowledgement_response_capacity_covers_every_prefix_count() {
         assert!(bytes.len() <= capacity);
         assert_eq!(decode_ack(&bytes), Some(ack));
     }
+}
+
+#[test]
+fn every_principal_length_is_lossless_and_never_reads_business_data_for_headers() {
+    for request in [false, true] {
+        for caller_len in 0..=29 {
+            for issuer_len in 0..=29 {
+                let origin = Origin {
+                    caller: Principal::from_slice(&vec![17; caller_len]),
+                    issuer: Principal::from_slice(&vec![29; issuer_len]),
+                    operation: vec![1, 2],
+                };
+                let payload = if request {
+                    Payload::Request {
+                        origin,
+                        id: u64::MAX,
+                        route: "λ".into(),
+                        body: vec![3],
+                        expires_at: Some(0),
+                    }
+                } else {
+                    Payload::Notify {
+                        origin,
+                        route: "λ".into(),
+                        body: vec![3],
+                    }
+                };
+                let original = batch(vec![payload]);
+                let raw = encode_batch(&SharedBatch::from(original.clone()));
+                let source = spy(&raw);
+                let fixed = if request { 44 } else { 27 };
+                let header_end = 26 + fixed + caller_len + issuer_len;
+                assert_eq!(raw.len(), header_end + 5);
+                let saved = BatchPacket::with_source(&source, MAX, |packet| {
+                    BatchRef::from_packet(packet)
+                        .unwrap()
+                        .with_materialized(|batch| {
+                            let frame = batch
+                                .segments
+                                .into_iter()
+                                .next()
+                                .unwrap()
+                                .frames
+                                .into_iter()
+                                .next()
+                                .unwrap();
+                            assert!(
+                                source
+                                    .reads
+                                    .borrow()
+                                    .iter()
+                                    .all(|range| range.end <= header_end)
+                            );
+                            let mut retained = RetainedPacket::new();
+                            Ok(retained.frame(frame, frame.wire_bound(), 5).to_owned())
+                        })
+                        .unwrap()
+                })
+                .unwrap();
+                assert_eq!(saved, original.segments[0].frames[0]);
+            }
+        }
+    }
+}
+
+#[test]
+fn reordered_segments_keep_their_original_data_cursors_and_exact_payloads() {
+    let original = Batch {
+        version: 1,
+        segments: vec![
+            Segment {
+                priority: Priority::Maintenance,
+                frames: vec![Frame {
+                    sequence: 1,
+                    required_reader: 7,
+                    payload: Payload::Notify {
+                        origin: origin(),
+                        route: "first".into(),
+                        body: vec![1, 2, 3],
+                    },
+                }],
+            },
+            Segment {
+                priority: Priority::Control,
+                frames: vec![Frame {
+                    sequence: 2,
+                    required_reader: 9,
+                    payload: Payload::Response {
+                        id: 8,
+                        route: "second".into(),
+                        outcome: Outcome::Reply(vec![4, 5]),
+                    },
+                }],
+            },
+            Segment {
+                priority: Priority::Interactive,
+                frames: vec![Frame {
+                    sequence: 3,
+                    required_reader: 11,
+                    payload: Payload::Request {
+                        origin: origin(),
+                        id: 12,
+                        route: "third".into(),
+                        body: vec![6, 7, 8, 9],
+                        expires_at: Some(0),
+                    },
+                }],
+            },
+        ],
+    };
+    let raw = encode_batch(&SharedBatch::from(original.clone()));
+    BatchPacket::with_slice(&raw, MAX, |packet| {
+        BatchRef::from_packet(packet)
+            .unwrap()
+            .with_materialized(|mut batch| {
+                batch
+                    .segments
+                    .sort_by_key(|segment| segment.priority.rank());
+                for segment in batch.segments {
+                    let expected = original
+                        .segments
+                        .iter()
+                        .find(|value| value.priority == segment.priority)
+                        .unwrap();
+                    assert_eq!(
+                        segment.frames.last_sequence(),
+                        Some(expected.frames[0].sequence)
+                    );
+                    let frame = segment.frames.into_iter().next().unwrap();
+                    let mut retained = RetainedPacket::new();
+                    assert_eq!(
+                        retained
+                            .frame(frame, frame.wire_bound(), frame.wire_bound() as usize - 512)
+                            .to_owned(),
+                        expected.frames[0]
+                    );
+                }
+                Ok(())
+            })
+            .unwrap()
+    })
+    .unwrap();
+}
+
+#[test]
+fn backward_cross_row_ends_and_unconsumed_data_reject_before_any_admission() {
+    let shared = SharedBatch::from(batch(vec![
+        Payload::Event {
+            id: 1,
+            body: vec![1, 2, 3],
+        },
+        Payload::Event {
+            id: 2,
+            body: vec![4, 5],
+        },
+    ]));
+    let raw = encode_batch(&shared);
+    for case in 0..2 {
+        let mut changed = raw.clone();
+        if case == 0 {
+            changed[26 + 25 + 21..26 + 25 + 25].copy_from_slice(&2u32.to_le_bytes());
+        } else {
+            changed.push(9);
+        }
+        let source = spy(&changed);
+        let result = BatchPacket::with_source(&source, MAX, |packet| {
+            BatchRef::from_packet(packet)
+                .unwrap()
+                .with_materialized::<()>(|_| panic!("invalid cumulative data geometry admitted"))
+        })
+        .unwrap();
+        assert!(result.is_err());
+        assert!(
+            source
+                .reads
+                .borrow()
+                .iter()
+                .all(|range| range.end <= 26 + 50)
+        );
+    }
+}
+
+#[test]
+fn principal_and_end_directory_match_an_independent_request_byte_vector() {
+    let frame = SharedFrame::from(Frame {
+        sequence: 1,
+        required_reader: 2,
+        payload: Payload::Request {
+            origin: Origin {
+                caller: Principal::from_slice(&[17, 18]),
+                issuer: Principal::from_slice(&[19]),
+                operation: vec![20, 21],
+            },
+            id: 3,
+            route: "r".into(),
+            body: vec![22, 23],
+            expires_at: Some(u64::MAX),
+        },
+    });
+    let mut actual = vec![0; row_len(&frame)];
+    let mut data = [0; 5];
+    let mut next = 0;
+    encode_row(&frame, &mut actual, &mut data, &mut next);
+    let mut expected = Vec::new();
+    expected.extend_from_slice(&1u64.to_le_bytes());
+    expected.extend_from_slice(&2u32.to_le_bytes());
+    expected.push(0);
+    expected.extend_from_slice(&3u64.to_le_bytes());
+    expected.push(1);
+    expected.extend_from_slice(&u64::MAX.to_le_bytes());
+    expected.extend_from_slice(&[2, 1]);
+    for end in [2u32, 3, 5] {
+        expected.extend_from_slice(&end.to_le_bytes());
+    }
+    expected.extend_from_slice(&[17, 18, 19]);
+    assert_eq!(actual, expected);
+    assert_eq!(actual.len(), 47);
+    assert_eq!(data, [20, 21, 114, 22, 23]);
+    assert_eq!(next, 5);
 }
