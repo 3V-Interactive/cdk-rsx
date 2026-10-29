@@ -3,7 +3,7 @@ use crate::{Context, Key, Known, Outcome, Problem, ReactorContext};
 use cdk_rsx::Principal;
 use cdk_rsx_common::{Error, Result};
 use cdk_rsx_reactor::{
-    Address, Decision, Origin, Reactor, WorkPriority,
+    Address, Decision, Reactor, WorkPriority,
     scheduler::{Driver, Lease, Readiness, Scheduler},
 };
 use cdk_rsx_store::{Access, ReadScope, Scope};
