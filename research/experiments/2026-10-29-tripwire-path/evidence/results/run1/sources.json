@@ -1,0 +1,97 @@
+{
+  "run.mjs": {
+    "path": "/srv/shared/code/newstack/bench/protocols/tripwire-path/run.mjs",
+    "bytes": 11319,
+    "sha256": "d86ebb9ce9059851b17248ffc457d930833bdb8242eb2f453763dde6c949280e"
+  },
+  "codecs.mjs": {
+    "path": "/srv/shared/code/newstack/bench/protocols/tripwire-path/codecs.mjs",
+    "bytes": 5174,
+    "sha256": "ac0c5650bfc50a7ce91fbbfd43ed2ac676fa49175f4a26edc5dd2cbd401078d1"
+  },
+  "oracles.mjs": {
+    "path": "/srv/shared/code/newstack/bench/protocols/tripwire-path/oracles.mjs",
+    "bytes": 2031,
+    "sha256": "375071a2dd40f055d858461e4f4221766181576d2c5ee48a40ab644d2cbf4fc6"
+  },
+  "oracles.test.mjs": {
+    "path": "/srv/shared/code/newstack/bench/protocols/tripwire-path/oracles.test.mjs",
+    "bytes": 747,
+    "sha256": "74b178408f3faad28f39b22144bba579eb475d7f79c000ea4e6e6f08bbebcc5f"
+  },
+  "CONTRACT.md": {
+    "path": "/srv/shared/code/newstack/bench/protocols/tripwire-path/CONTRACT.md",
+    "bytes": 4413,
+    "sha256": "4078aa5d85902b324c41348564d2b27ac05bcad45fe925868f96282c03e44546"
+  },
+  "README.md": {
+    "path": "/srv/shared/code/newstack/bench/protocols/tripwire-path/README.md",
+    "bytes": 2679,
+    "sha256": "21f500f346ffdfd4aa0308dfbfd23cd7ef704174597b594fdafb7bb2dd4de2c4"
+  },
+  "../../nyxus-graph/artifacts.mjs": {
+    "path": "/srv/shared/code/newstack/bench/nyxus-graph/artifacts.mjs",
+    "bytes": 5630,
+    "sha256": "4ec26f41251bbce50c15ba09544d787f890960dfbfb7d01b193efe242c95f0e7"
+  },
+  "../../minima-graph/measurement.mjs": {
+    "path": "/srv/shared/code/newstack/bench/minima-graph/measurement.mjs",
+    "bytes": 7835,
+    "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+  },
+  "../../minima/measurement.mjs": {
+    "path": "/srv/shared/code/newstack/bench/minima/measurement.mjs",
+    "bytes": 17463,
+    "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+  },
+  "../../minima/pic-http.mjs": {
+    "path": "/srv/shared/code/newstack/bench/minima/pic-http.mjs",
+    "bytes": 2642,
+    "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+  },
+  "../../minima-writes/executions.mjs": {
+    "path": "/srv/shared/code/newstack/bench/minima-writes/executions.mjs",
+    "bytes": 6050,
+    "sha256": "401e88de3eb3ca5e80bf65fa2dd64fe892c7b222460d0684ac970a061f1d548c"
+  },
+  "../../../tests/pocketic/binary.mjs": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+    "bytes": 1640,
+    "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+  },
+  "../../../tests/pocketic/verify-build.mjs": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/verify-build.mjs",
+    "bytes": 1797,
+    "sha256": "3fbeee08997f450b2968709d42ebab7e87ad9d69dbe97e650aa4ab99c68f04dc"
+  },
+  "../../../tests/pocketic/wire-client.mjs": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/wire-client.mjs",
+    "bytes": 5377,
+    "sha256": "7a9fda124e0a84cca65d80650375f8b8fda48eb287ec68b701c7eb8a3d3c06e2"
+  },
+  "../../../tests/pocketic/wire-runtime.mjs": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/wire-runtime.mjs",
+    "bytes": 680,
+    "sha256": "0750fcc78a498688d50fe8b2c762678c330320b6d446dc6baa6ed4b70e67bf76"
+  },
+  "../../../tests/pocketic/.generated/wire-runtime.mjs": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/.generated/wire-runtime.mjs",
+    "bytes": 16339,
+    "sha256": "f5e47cb1b7bff118f235140e2a3b49d8f3402268eba1e7c9d224c5a05e1f793e"
+  },
+  "../../../tests/pocketic/.generated/wire-codec.mjs": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/.generated/wire-codec.mjs",
+    "bytes": 20610,
+    "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+  },
+  "../../../tests/pocketic/package.json": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/package.json",
+    "bytes": 252,
+    "sha256": "7390a6e8bea7b9dadc6c86d87eb4b10e9dbb567a046a8b401a69a7fbb2a5860d"
+  },
+  "../../../tests/pocketic/package-lock.json": {
+    "path": "/srv/shared/code/newstack/tests/pocketic/package-lock.json",
+    "bytes": 10560,
+    "sha256": "4d7440366b79227705db3486337af2c851edfcfd3b0306bfcac2e1654bd2c074"
+  }
+}

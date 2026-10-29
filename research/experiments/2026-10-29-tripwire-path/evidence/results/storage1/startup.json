@@ -1,0 +1,30 @@
+[
+  {
+    "codec": "wire",
+    "method": "upload_nyxus",
+    "id": "999",
+    "request": {
+      "bytes": 36,
+      "sha256": "4b8b75ff4ebeb8dd731be81cc49a43f2f20f1d41996a3bdeb70861fc541a6da3"
+    },
+    "reply": {
+      "bytes": 4,
+      "sha256": "22c4096a379ba1e16c9b14812f78f72f2b25c9d25d95eee8b11f7a7f6caa93ba"
+    },
+    "includedInMeasurements": false
+  },
+  {
+    "codec": "tripwire",
+    "method": "upload_nyxus",
+    "id": "999",
+    "request": {
+      "bytes": 80,
+      "sha256": "1e86c533cbc7809da37101f17a3c183406a91e97b09e4fef661bf9cf397df7fb"
+    },
+    "reply": {
+      "bytes": 41,
+      "sha256": "2b6c2201682174f9c833168cfc41a5be0fd94c6abee1bf745109f0b3d8a75360"
+    },
+    "includedInMeasurements": false
+  }
+]
