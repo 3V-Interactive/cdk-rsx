@@ -12,3 +12,6 @@ cdk-rsx-tripwire-derive = { path = "../cdk-rsx-tripwire-derive" }
 
 [package.metadata.docs.rs]
 default-target = "wasm64-unknown-unknown"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }

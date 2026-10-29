@@ -1,4 +1,4 @@
-use crate::{BytesView, Error, FixedScalar, MAX_FIXED_LEN, Scalar, Source, TextView};
+use crate::{BytesView, Error, FixedScalar, MAX_FIXED_LEN, Scalar, Source, SourceWindow, TextView};
 
 /// One compiled fixed area borrowing its exact original message source.
 ///
@@ -7,9 +7,8 @@ use crate::{BytesView, Error, FixedScalar, MAX_FIXED_LEN, Scalar, Source, TextVi
 /// checked only when their named accessor is called, then copied only on demand.
 /// Producer and consumer must agree on the compiled positional contract.
 pub struct Request<'message, const N: usize> {
-    source: &'message dyn Source,
+    window: SourceWindow<'message>,
     fixed: [u8; N],
-    length: usize,
 }
 
 impl<'message, const N: usize> Request<'message, N> {
@@ -20,10 +19,15 @@ impl<'message, const N: usize> Request<'message, N> {
     /// The source describes exactly this frame: its length supplies the final
     /// payload boundary. No magic, encoded length or schema word is present.
     pub fn open(source: &'message dyn Source, max_bytes: usize) -> Result<Self, Error> {
+        Self::open_window(SourceWindow::from_source(source), max_bytes)
+    }
+
+    /// Open an exact child frame while retaining its original source lifetime.
+    pub fn open_window(window: SourceWindow<'message>, max_bytes: usize) -> Result<Self, Error> {
         const {
             assert!(N <= MAX_FIXED_LEN);
         }
-        let length = source.len();
+        let length = window.len();
         if length > max_bytes || length > u32::MAX as usize {
             return Err(Error::Limit);
         }
@@ -32,18 +36,14 @@ impl<'message, const N: usize> Request<'message, N> {
         }
         let mut fixed = [0; N];
         if N != 0 {
-            source.copy_range(0, &mut fixed)?;
+            window.copy_range(0, &mut fixed)?;
         }
-        Ok(Self {
-            source,
-            fixed,
-            length,
-        })
+        Ok(Self { window, fixed })
     }
 
     /// Complete source length, without reading its payload.
     pub fn message_len(&self) -> usize {
-        self.length
+        self.window.len()
     }
 
     /// Read an all-bit-valid field at a compiled, statically checked location.
@@ -77,7 +77,7 @@ impl<'message, const N: usize> Request<'message, N> {
         previous_boundary: Option<usize>,
         boundary: Option<usize>,
     ) -> Result<BytesView<'message, MAX>, Error> {
-        let payload_length = self.length - N;
+        let payload_length = self.window.len() - N;
         let start = match previous_boundary {
             Some(offset) => self.scalar::<u32>(offset)? as usize,
             None => 0,
@@ -95,7 +95,13 @@ impl<'message, const N: usize> Request<'message, N> {
         }
         // Admission proves N + end <= source length, so this addition cannot
         // overflow even on wasm32. Source offsets remain integers, not pointers.
-        Ok(BytesView::new(self.source, N + start, length))
+        // The window is checked against its original source, and selection
+        // proves N+start+length <= window.len(). Its absolute offset fits usize.
+        Ok(BytesView::new(
+            self.window.source,
+            self.window.start + N + start,
+            length,
+        ))
     }
 
     /// Validate one text interval; UTF-8 is checked only when text is fetched.

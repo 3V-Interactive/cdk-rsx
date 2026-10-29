@@ -423,6 +423,26 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             }
         });
     }
+    let payload_maxima = parsed
+        .iter()
+        .filter(|(_, _, kind, _, _)| kind.borrowed())
+        .map(|(_, _, kind, _, _)| kind.bound())
+        .collect::<Vec<_>>();
+    let payload_fixed = payload_maxima
+        .iter()
+        .map(|bound| {
+            if *bound == 0 {
+                quote!(::core::option::Option::Some(0))
+            } else {
+                quote!(::core::option::Option::None)
+            }
+        })
+        .collect::<Vec<_>>();
+    let message_args = if borrowed {
+        quote!(#args_name<'input>)
+    } else {
+        quote!(#args_name)
+    };
     Ok(quote! {
         #(#docs)*
         #visibility struct #name<'msg> {
@@ -445,9 +465,8 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 max_bytes: ::core::primitive::usize,
                 consume: impl for<'call> ::core::ops::FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
-                let request = #runtime::Request::open(source, max_bytes)?;
-                #(#structure_checks)*
-                Ok(consume(#name { __tripwire_request: request }))
+                let request = <Self as #runtime::Message>::open_window(#runtime::SourceWindow::from_source(source), max_bytes)?;
+                Ok(consume(request))
             }
             /// Lend already-owned bytes through their scoped slice source.
             #[inline]
@@ -467,6 +486,28 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 #runtime::with_current(max_bytes, |source| Self::with_source(source, max_bytes, consume))
             }
             #(#getters)*
+        }
+        impl<'definition> #runtime::Message for #name<'definition> {
+            type View<'message> = #name<'message>;
+            type Args<'input> = #message_args;
+            const MAX_ENCODED_LEN: ::core::primitive::usize = #runtime::max_encoded_len(#fixed_len, &[#(#payload_maxima),*]);
+            const FIXED_ENCODED_LEN: ::core::option::Option<::core::primitive::usize> = #runtime::fixed_encoded_len(#fixed_len, &[#(#payload_fixed),*]);
+            #[cfg(not(target_family = "wasm"))]
+            const SCHEMA: [::core::primitive::u8; 16] = <#name<'definition>>::SCHEMA;
+            fn open_window<'message>(
+                window: #runtime::SourceWindow<'message>,
+                max_bytes: ::core::primitive::usize,
+            ) -> ::core::result::Result<Self::View<'message>, #runtime::Error> {
+                let request = #runtime::Request::open_window(window, max_bytes)?;
+                #(#structure_checks)*
+                ::core::result::Result::Ok(#name { __tripwire_request: request })
+            }
+            fn encoded_len<'input>(args: &Self::Args<'input>) -> ::core::result::Result<::core::primitive::usize, #runtime::Error> {
+                args.encoded_len()
+            }
+            fn encode_into<'input, 'output>(args: &Self::Args<'input>, output: &'output mut [::core::primitive::u8]) -> ::core::result::Result<&'output [::core::primitive::u8], #runtime::Error> {
+                args.encode_into(output)
+            }
         }
         /// Borrowed client values for the generated compact message.
         #visibility struct #args_name #args_generics {

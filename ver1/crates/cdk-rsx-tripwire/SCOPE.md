@@ -133,3 +133,41 @@ let source = SliceSource::new(&[]);
 let request = Request::<0>::open(&source, 0).unwrap();
 let _ = request.fixed::<u64, 0>();
 ```
+
+A child opened from a selected window keeps the original source lifetime, so it
+can outlive the temporary byte-field handle inside the call. It still cannot
+escape the enclosing higher-ranked entry callback:
+
+```compile_fail
+use cdk_rsx_tripwire::{message, Message};
+#[message]
+struct Child { value: u64 }
+#[message]
+struct Parent { child: Bytes<8> }
+let child = ChildArgs { value: 7 }.encode().unwrap();
+let bytes = ParentArgs { child: &child }.encode().unwrap();
+let escaped = Parent::with_slice(&bytes, 64, |parent| {
+    <Child<'static> as Message>::open_window(parent.child().unwrap().window(), 8).unwrap()
+}).unwrap();
+assert_eq!(escaped.value(), 7);
+```
+
+Nor can a returned future carry that source-backed child across an await:
+
+```compile_fail
+use cdk_rsx_tripwire::{message, Message};
+#[message]
+struct Child { value: u64 }
+#[message]
+struct Parent { child: Bytes<8> }
+let child = ChildArgs { value: 7 }.encode().unwrap();
+let bytes = ParentArgs { child: &child }.encode().unwrap();
+let future = Parent::with_slice(&bytes, 64, |parent| {
+    let child = <Child<'static> as Message>::open_window(parent.child().unwrap().window(), 8).unwrap();
+    async move {
+        std::future::ready(()).await;
+        child.value()
+    }
+}).unwrap();
+drop(future);
+```
