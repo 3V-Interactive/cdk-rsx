@@ -1,0 +1,58 @@
+{
+  "checked_utc": "2026-10-29T17:51:48Z",
+  "protected_file_count": 239,
+  "protected_file_differences": [],
+  "removed_root_worktrees": 14,
+  "removed_sdk_worktrees": 6,
+  "unexpected_root_registration_removals": [],
+  "unexpected_sdk_registration_removals": [],
+  "kept_old_worktrees": 33,
+  "protected_directories": [
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree",
+      "exists": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/control",
+      "exists": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/schema-sdk",
+      "exists": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling",
+      "exists": true
+    },
+    {
+      "path": "/dev/shm/tripwire-heavy16-20261029",
+      "exists": true
+    },
+    {
+      "path": "/dev/shm/tripwire-path-20261029",
+      "exists": true
+    },
+    {
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target",
+      "exists": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+      "exists": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup",
+      "exists": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/.git/modules/cdk-rsx",
+      "exists": true
+    }
+  ],
+  "main_head": "cf6496faf033d4e26ca23dc007929e136566f543",
+  "sdk_head": "58fe22f45e3189ea374ddfc012c5b5a9fd701965",
+  "available_bytes": {
+    "/srv/shared/code/newstack": 13958651904,
+    "/dev/shm": 24574971904
+  }
+}

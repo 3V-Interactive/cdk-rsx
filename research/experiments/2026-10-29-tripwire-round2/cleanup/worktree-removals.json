@@ -1,0 +1,702 @@
+{
+  "started_utc": "2026-10-29T17:50:22Z",
+  "available_before": {
+    "/srv/shared/code/newstack": 13857370112,
+    "/dev/shm": 24259284992
+  },
+  "operations": [
+    {
+      "kind": "SDK linked worktree",
+      "path": "/dev/shm/newstack-rrt-parity-20261027/baseline/cdk-rsx",
+      "head": "33f54b62b46a6693ff6e193a752e052eaa124884",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "ver1/.cargo-home\nver1/.rustup\nver1/tools/__pycache__/build-app.cpython-312.pyc\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/modules/cdk-rsx/worktrees/cdk-rsx5",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13857370112,
+        "/dev/shm": 24259284992
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13857447936,
+        "/dev/shm": 24264908800
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-rrt-parity-20261027/baseline",
+      "head": "15b4a116ad86e5ae650c02c25d6e1c732863d6f8",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-rrt-parity-20261027-baseline",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-rrt-parity-20261027-baseline.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/baseline1",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13857447936,
+        "/dev/shm": 24264908800
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13863915520,
+        "/dev/shm": 24276078592
+      }
+    },
+    {
+      "kind": "SDK linked worktree",
+      "path": "/dev/shm/newstack-rrt-parity-20261027/compact/cdk-rsx",
+      "head": "33f54b62b46a6693ff6e193a752e052eaa124884",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "ver1/.cargo-home\nver1/.rustup\nver1/tools/__pycache__/build-app.cpython-312.pyc\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/modules/cdk-rsx/worktrees/cdk-rsx12",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13863915520,
+        "/dev/shm": 24276078592
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13863997440,
+        "/dev/shm": 24281702400
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-rrt-parity-20261027/compact",
+      "head": "3fd63dfb19d7beb95fa00079dfd7d2cfa5c041d2",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-rrt-parity-20261027-compact",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-rrt-parity-20261027-compact.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "rrt/bench/chat-rsx/node_modules\nrrt/bench/fourcans-rsx/node_modules\ntests/pocketic/node_modules\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/compact",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13863997440,
+        "/dev/shm": 24281702400
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13870469120,
+        "/dev/shm": 24293527552
+      }
+    },
+    {
+      "kind": "SDK linked worktree",
+      "path": "/dev/shm/newstack-rrt-parity-20261027/integration/cdk-rsx",
+      "head": "33f54b62b46a6693ff6e193a752e052eaa124884",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "ver1/.cargo-home\nver1/.rustup\nver1/tools/__pycache__/build-app.cpython-312.pyc\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/modules/cdk-rsx/worktrees/cdk-rsx6",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13870469120,
+        "/dev/shm": 24293527552
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13870551040,
+        "/dev/shm": 24299151360
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-rrt-parity-20261027/integration",
+      "head": "1fd67d8dea1507abb862bc198524fbd31f1a7b64",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-rrt-parity-20261027-integration",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-rrt-parity-20261027-integration.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "rrt/bench/chat-rsx/node_modules\nrrt/bench/fourcans-rsx/node_modules\nrrt/tools/__pycache__/regenerate-takt-fixtures.cpython-312.pyc\ntests/pocketic/node_modules\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/integration5",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13870551040,
+        "/dev/shm": 24299151360
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13877030912,
+        "/dev/shm": 24310988800
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/field",
+      "head": "7996c0340e6135047072af4c8fa215e92840cf4d",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-radix-r4-20261027-field",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-radix-r4-20261027-field.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/field1",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13877030912,
+        "/dev/shm": 24310988800
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13883416576,
+        "/dev/shm": 24338612224
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/msm",
+      "head": "3844787359e94b0aa49459b37f58f0143938503b",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-radix-r4-20261027-msm",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-radix-r4-20261027-msm.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/msm2",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13883416576,
+        "/dev/shm": 24338612224
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13889794048,
+        "/dev/shm": 24366227456
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/protocol",
+      "head": "11a63856477547259f610b8ed62abca898d927f4",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-radix-r4-20261027-protocol",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-radix-r4-20261027-protocol.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/protocol1",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13889794048,
+        "/dev/shm": 24366227456
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13896175616,
+        "/dev/shm": 24393846784
+      }
+    },
+    {
+      "kind": "SDK linked worktree",
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/review/cdk-rsx",
+      "head": "33f54b62b46a6693ff6e193a752e052eaa124884",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "ver1/.cargo-home\nver1/.rustup\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/modules/cdk-rsx/worktrees/cdk-rsx3",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13896175616,
+        "/dev/shm": 24393846784
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13896257536,
+        "/dev/shm": 24399425536
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/review",
+      "head": "4f7952f7c3f67b6d640c4a6d487df5ae2ae79bff",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-radix-r4-20261027-review",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-radix-r4-20261027-review.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "tests/pocketic/node_modules/.package-lock.json\ntests/pocketic/node_modules/@dfinity\ntests/pocketic/node_modules/@icp-sdk\ntests/pocketic/node_modules/@noble\ntests/pocketic/node_modules/@scure\ntests/pocketic/node_modules/asn1js\ntests/pocketic/node_modules/bip39\ntests/pocketic/node_modules/node_modules\ntests/pocketic/node_modules/pvtsutils\ntests/pocketic/node_modules/pvutils\ntests/pocketic/node_modules/tslib\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/review",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13896257536,
+        "/dev/shm": 24399425536
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13902635008,
+        "/dev/shm": 24427089920
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-soundness-20261027/arithmetic",
+      "head": "f5993cbc05571d480532bfedb03c732c5c7356cc",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-soundness-20261027-arithmetic",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-soundness-20261027-arithmetic.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/arithmetic1",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13902635008,
+        "/dev/shm": 24427089920
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13909094400,
+        "/dev/shm": 24454811648
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-soundness-20261027/math",
+      "head": "14a43f00dcd473471584ad160720baada9004dba",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-soundness-20261027-math",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-soundness-20261027-math.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/math",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13909094400,
+        "/dev/shm": 24454811648
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13915553792,
+        "/dev/shm": 24482533376
+      }
+    },
+    {
+      "kind": "SDK linked worktree",
+      "path": "/dev/shm/newstack-schnorr-soundness-20261027/mutants/cdk-rsx",
+      "head": "33f54b62b46a6693ff6e193a752e052eaa124884",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "ver1/.cargo-home\nver1/.rustup\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/modules/cdk-rsx/worktrees/cdk-rsx4",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13915553792,
+        "/dev/shm": 24482533376
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13915635712,
+        "/dev/shm": 24488112128
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-soundness-20261027/mutants",
+      "head": "28801950b61213bad8eb3284ce7bcb3ef3eb8766",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-soundness-20261027-mutants",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-soundness-20261027-mutants.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/mutants",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13915635712,
+        "/dev/shm": 24488112128
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13922091008,
+        "/dev/shm": 24515489792
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-soundness-20261027/protocol",
+      "head": "d0c45bd2a2a37ba0c7c3460ff5aeec46f767a2d2",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-soundness-20261027-protocol",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-soundness-20261027-protocol.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/protocol",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13922091008,
+        "/dev/shm": 24515489792
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13928550400,
+        "/dev/shm": 24543232000
+      }
+    },
+    {
+      "kind": "SDK linked worktree",
+      "path": "/dev/shm/newstack-schnorr-soundness-20261027/wire/cdk-rsx",
+      "head": "33f54b62b46a6693ff6e193a752e052eaa124884",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "ver1/.cargo-home\nver1/.rustup\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/modules/cdk-rsx/worktrees/cdk-rsx1",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13928550400,
+        "/dev/shm": 24543232000
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13928632320,
+        "/dev/shm": 24548810752
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/dev/shm/newstack-schnorr-soundness-20261027/wire",
+      "head": "5501225f8eedea7cb39e862ff195b8dabb0d09a1",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/shm-newstack-schnorr-soundness-20261027-wire",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/shm-newstack-schnorr-soundness-20261027-wire.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "tests/pocketic/node_modules/.package-lock.json\ntests/pocketic/node_modules/@dfinity\ntests/pocketic/node_modules/@icp-sdk\ntests/pocketic/node_modules/@noble\ntests/pocketic/node_modules/@scure\ntests/pocketic/node_modules/asn1js\ntests/pocketic/node_modules/bip39\ntests/pocketic/node_modules/node_modules\ntests/pocketic/node_modules/pvtsutils\ntests/pocketic/node_modules/pvutils\ntests/pocketic/node_modules/tslib\n",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/wire",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13928632320,
+        "/dev/shm": 24548810752
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13935091712,
+        "/dev/shm": 24576585728
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/srv/shared/code/newstack/playground/hash-transition-20261026/takt-reactor",
+      "head": "d5e6e4acbfe00eecd26853c005572ed2133c632a",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/playground-hash-transition-20261026-takt-reactor",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/playground-hash-transition-20261026-takt-reactor.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/takt-reactor",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13935091712,
+        "/dev/shm": 24576585728
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13957566464,
+        "/dev/shm": 24576585728
+      }
+    },
+    {
+      "kind": "Newstack linked worktree",
+      "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/schedule",
+      "head": "d7151128d1c1c3998d63212a605754f3abb5f093",
+      "archive_ref": "refs/archive/tripwire-round2-cleanup-20261029/playground-sha256-opt-20261026-schedule",
+      "source_archive": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/cleanup/archives/playground-sha256-opt-20261026-schedule.source.tar.gz",
+      "precheck": {
+        "status": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "ignored": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "git_dir": "/srv/shared/code/newstack/.git/worktrees/schedule",
+        "locked_file_absent": true
+      },
+      "available_before": {
+        "/srv/shared/code/newstack": 13957566464,
+        "/dev/shm": 24576585728
+      },
+      "status": "removed",
+      "result": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "available_after": {
+        "/srv/shared/code/newstack": 13966139392,
+        "/dev/shm": 24576585728
+      }
+    }
+  ],
+  "available_after": {
+    "/srv/shared/code/newstack": 13966139392,
+    "/dev/shm": 24576585728
+  },
+  "finished_utc": "2026-10-29T17:50:23Z"
+}
