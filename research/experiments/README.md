@@ -4,7 +4,7 @@ Designs, simulations, profiles and implementation attempts are retained here,
 including rejected, incomplete and superseded work. Titles are historical;
 words such as ‘current’ or ‘selected’ apply to the recorded revision.
 
-Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/b115bf754ece1d3f2aa0ee5671381163504e98f8/docs/README.md) and the
+Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/09e68c714fa7966704d2d776df4d7e89a9091efc/docs/README.md) and the
 [orchestration guide](../../docs/rrt.md) for today's implementation. The
 [benchmark catalog](../benchmarks/README.md) selects recorded results.
 Frozen inputs and receipts keep their original paths and hashes. A local
@@ -35,6 +35,7 @@ directory with a README stating method, source identity, result and limits.
 | [2026-10-29-tripwire-round2](2026-10-29-tripwire-round2/README.md) | Tripwire and RRT optimization round 2 — 29 October 2026 |
 | [2026-10-29-tripwire-reuse](2026-10-29-tripwire-reuse/README.md) | Explicit Tripwire byte reuse — 2026-10-29 |
 | [2026-10-29-tripwire-path](2026-10-29-tripwire-path/README.md) | Tripwire input and final-storage qualification |
+| [2026-10-29-tripwire-packets](2026-10-29-tripwire-packets/README.md) | Retained packet spans and borrowed dispatch — 29 October 2026 |
 | [2026-10-29-tripwire-heavy16](2026-10-29-tripwire-heavy16/README.md) | RRT Heavy16 Tripwire experiment — 2026-10-29 |
 | [2026-10-29-tripwire-20](2026-10-29-tripwire-20/README.md) | Twenty-case protocol qualification |
 | [2026-10-29-tripwire](2026-10-29-tripwire/README.md) | Tripwire header-first request access |

@@ -1,0 +1,96 @@
+Diff in /srv/shared/code/newstack/playground/tripwire-packets-20261029/sdk/ver1/crates/cdk-rsx/src/lib.rs:20:
+ 
+ /// Header-first messages with scoped request handles and explicit field reads.
+ pub mod tripwire {
+-    pub use cdk_rsx_tripwire::*;
+     pub use cdk_rsx_tripwire::message_sdk as message;
++    pub use cdk_rsx_tripwire::*;
+ }
+ 
+ mod memory;
+Diff in /srv/shared/code/newstack/playground/tripwire-packets-20261029/sdk/ver1/crates/cdk-rsx-macros/src/export.rs:154:
+     let attrs: ExportAttributes = syn::parse2(attr)?;
+     let raw_protocol = attrs.raw || attrs.tripwire;
+     if attrs.raw && attrs.tripwire {
+-        return Err(Error::new(attr_span, "raw and tripwire are mutually exclusive"));
++        return Err(Error::new(
++            attr_span,
++            "raw and tripwire are mutually exclusive",
++        ));
+     }
+     if (raw_protocol || method.is_lifecycle())
+         && (attrs.request_limits.is_some() || attrs.response_limits.is_some())
+Diff in /srv/shared/code/newstack/playground/tripwire-packets-20261029/sdk/ver1/crates/cdk-rsx-macros/src/export.rs:705:
+             assert!(ic_update(options, valid.clone()).is_err());
+         }
+         for item in [
+-            quote!(async fn submit(request: Submit<'_>) -> Vec<u8> { vec![] }),
+-            quote!(fn submit(request: Submit<'static>) -> Vec<u8> { vec![] }),
+-            quote!(fn submit(request: Vec<u8>) -> Vec<u8> { request }),
+-            quote!(fn submit(request: &Submit<'_>) -> Vec<u8> { vec![] }),
+-            quote!(fn submit() -> Vec<u8> { vec![] }),
+-            quote!(fn submit(request: Submit<'_>, other: u8) -> Vec<u8> { vec![] }),
+-            quote!(fn submit(request: Submit<'_>) {}),
++            quote!(
++                async fn submit(request: Submit<'_>) -> Vec<u8> {
++                    vec![]
++                }
++            ),
++            quote!(
++                fn submit(request: Submit<'static>) -> Vec<u8> {
++                    vec![]
++                }
++            ),
++            quote!(
++                fn submit(request: Vec<u8>) -> Vec<u8> {
++                    request
++                }
++            ),
++            quote!(
++                fn submit(request: &Submit<'_>) -> Vec<u8> {
++                    vec![]
++                }
++            ),
++            quote!(
++                fn submit() -> Vec<u8> {
++                    vec![]
++                }
++            ),
++            quote!(
++                fn submit(request: Submit<'_>, other: u8) -> Vec<u8> {
++                    vec![]
++                }
++            ),
++            quote!(
++                fn submit(request: Submit<'_>) {}
++            ),
+         ] {
+             assert!(ic_update(quote!(tripwire, max_arg_bytes = 128), item).is_err());
+         }
+Diff in /srv/shared/code/newstack/playground/tripwire-packets-20261029/sdk/ver1/crates/cdk-rsx-macros/src/export.rs:718:
+         assert!(
+-            ic_heartbeat(quote!(tripwire, max_arg_bytes = 128), quote!(fn tick() {}))
+-                .is_err()
++            ic_heartbeat(
++                quote!(tripwire, max_arg_bytes = 128),
++                quote!(
++                    fn tick() {}
++                )
++            )
++            .is_err()
+         );
+     }
+ }
+Diff in /srv/shared/code/newstack/playground/tripwire-packets-20261029/sdk/ver1/crates/cdk-rsx-tripwire/src/builder/mod.rs:64:
+         storage: &'output mut [u8],
+     ) -> Result<Self, Error> {
+         let header = Self::initialize_header(storage)?;
+-        write_schema_word::<LO>((&mut header[8..16]).try_into().expect("compiled schema word"));
++        write_schema_word::<LO>(
++            (&mut header[8..16])
++                .try_into()
++                .expect("compiled schema word"),
++        );
+         // Compiler ordering only: this is not thread synchronization. It keeps
+         // these scalar stores separate without requiring a Wasm fence opcode.
+         compiler_fence(Ordering::SeqCst);
