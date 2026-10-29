@@ -29,6 +29,14 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
         self.length == 0
     }
 
+    /// Borrow this exact range when the source exposes native backing bytes.
+    /// Current arguments and default custom sources return `None` without
+    /// fetching data. The result keeps this request's source lifetime.
+    pub fn as_slice(&self) -> Option<&'message [u8]> {
+        let bytes = self.source.borrow_range(self.start, self.length)?;
+        (bytes.len() == self.length).then_some(bytes)
+    }
+
     /// Select a field-relative child view without copying or allocating.
     ///
     /// The child keeps this source, lifetime and declared maximum. Its range
@@ -147,6 +155,16 @@ impl<const MAX: usize> Source for BytesView<'_, MAX> {
         }
         let start = self.start.checked_add(offset).ok_or(Error::Bounds)?;
         self.source.copy_range_uninit(start, destination)
+    }
+
+    fn borrow_range(&self, offset: usize, length: usize) -> Option<&[u8]> {
+        let end = offset.checked_add(length)?;
+        if end > self.length {
+            return None;
+        }
+        let start = self.start.checked_add(offset)?;
+        let bytes = self.source.borrow_range(start, length)?;
+        (bytes.len() == length).then_some(bytes)
     }
 }
 

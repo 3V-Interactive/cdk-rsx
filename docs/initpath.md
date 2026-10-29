@@ -54,6 +54,13 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    These synchronous endpoints reply with explicit bytes and use raw-method
    metadata, without the Wire decode/encode stages described here.
 
+   Generated `with_slice` entry points lend explicitly supplied owned bytes
+   through the ordinary scoped `SliceSource`. Selected `BytesView` ranges can
+   borrow original bytes through the source's optional `borrow_range` hook.
+   Default custom and current-argument sources expose no native backing. Request
+   and field handles keep their trait-object source, with no tagged carrier or
+   automatic payload cache.
+
    Root initialization follows the same argument path with its compiled
    `request_limits` constructor budget. The generated native descriptor carries
    that same budget; the builder links it through the root's descriptor symbol
@@ -163,6 +170,14 @@ response bytes before copying them, stores the callback result and wakes the
 owning method context. Wire decoding is a separate operation on the owned
 response. An oversized or undecodable successful response does not prove the
 remote effect failed.
+
+For a small bounded reply, `Call::into_future_with_response_buffer::<CAPACITY>()`
+keeps owned response bytes inline in the call state. Its compile-time capacity
+is at most 2 KiB and supplies an additional pre-copy byte limit. The state keeps
+ownership through cancellation and callback cleanup; returning the reply moves
+those bytes to the waiting task. This explicit path avoids the separate payload
+allocation, while ordinary calls retain their owned Vec response. It does not
+establish a page-fee reduction without a matched artifact profile.
 
 Cleanup after a trapped callback marks its synthetic rejection with
 `CallRejected::is_cleanup()`. Its placeholder code and message are not evidence

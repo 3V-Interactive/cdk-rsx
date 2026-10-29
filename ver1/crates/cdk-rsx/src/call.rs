@@ -414,6 +414,78 @@ impl std::borrow::Borrow<[u8]> for Response {
     }
 }
 
+/// An owned successful response held inside its call state, without a payload allocation.
+///
+/// Construct this through [`Call::into_future_with_response_buffer`]. Only the
+/// initialized response prefix is exposed. The buffer remains owned by the call
+/// even if its waiting future is cancelled before the callback arrives.
+#[derive(Debug)]
+pub struct BufferedResponse<const CAPACITY: usize> {
+    bytes: [u8; CAPACITY],
+    len: u16,
+}
+
+impl<const CAPACITY: usize> BufferedResponse<CAPACITY> {
+    fn read_with(
+        actual: usize,
+        limits: Limits,
+        copy: impl FnOnce(&mut [u8]),
+    ) -> Result<Self, ResponseLimitExceeded> {
+        const { assert!(CAPACITY > 0 && CAPACITY <= 2048) };
+        check_response_size(actual, limits.bytes.min(CAPACITY))?;
+        let mut bytes = [0; CAPACITY];
+        copy(&mut bytes[..actual]);
+        Ok(Self {
+            bytes,
+            // The checked response length is bounded by the const capacity.
+            len: actual as u16,
+        })
+    }
+}
+
+impl<const CAPACITY: usize> AsRef<[u8]> for BufferedResponse<CAPACITY> {
+    fn as_ref(&self) -> &[u8] {
+        &self.bytes[..usize::from(self.len)]
+    }
+}
+
+impl<const CAPACITY: usize> std::ops::Deref for BufferedResponse<CAPACITY> {
+    type Target = [u8];
+
+    fn deref(&self) -> &Self::Target {
+        self.as_ref()
+    }
+}
+
+fn check_response_size(actual: usize, limit: usize) -> Result<(), ResponseLimitExceeded> {
+    if actual > limit {
+        Err(ResponseLimitExceeded { actual, limit })
+    } else {
+        Ok(())
+    }
+}
+
+// Sealed by module privacy: callers select an owned response through Call's API.
+// Callback, cleanup and Future ownership remain shared for both storage choices.
+trait CallbackResponse: Sized {
+    fn read(limits: Limits) -> Result<Self, ResponseLimitExceeded>;
+}
+
+impl CallbackResponse for Response {
+    fn read(limits: Limits) -> Result<Self, ResponseLimitExceeded> {
+        check_response_size(cdk_rsx_sys::msg_arg_data_size(), limits.bytes)?;
+        Ok(Self(msg_arg_data(), limits))
+    }
+}
+
+impl<const CAPACITY: usize> CallbackResponse for BufferedResponse<CAPACITY> {
+    fn read(limits: Limits) -> Result<Self, ResponseLimitExceeded> {
+        Self::read_with(cdk_rsx_sys::msg_arg_data_size(), limits, |out| {
+            cdk_rsx_sys::msg_arg_data_copy(out, 0)
+        })
+    }
+}
+
 // Errors ---------------------------------------------------------------------
 
 /// Represents errors that can occur during inter-canister calls.
@@ -801,12 +873,34 @@ impl<'m, 'a> IntoFuture for Call<'m, 'a> {
     }
 }
 
+impl<'m, 'a> Call<'m, 'a> {
+    /// Await a small owned reply without allocating a separate payload buffer.
+    ///
+    /// The capacity must be between 1 and 2048 bytes. It also bounds successful
+    /// callback bytes, in addition to [`Self::with_response_limits`], before any
+    /// copy. An oversized successful reply remains [`CallFailed::ResponseLimitExceeded`],
+    /// with the same remote-outcome uncertainty as an ordinary call.
+    ///
+    /// The inline buffer belongs to the call state through callback completion,
+    /// including when its waiting task is cancelled. No caller buffer is borrowed
+    /// across the call. The returned response owns its bytes and may outlive the
+    /// callback. Ordinary `Call::await` continues to return [`Response`].
+    pub fn into_future_with_response_buffer<const CAPACITY: usize>(
+        self,
+    ) -> CallFuture<'m, 'a, BufferedResponse<CAPACITY>> {
+        const { assert!(CAPACITY > 0 && CAPACITY <= 2048) };
+        CallFuture {
+            state: Arc::new(RwLock::new(CallFutureState::Prepared { call: self })),
+        }
+    }
+}
+
 // Execution
 impl Call<'_, '_> {
     /// Sends the call and ignores the reply.
     pub fn oneway(&self) -> Result<(), OnewayError> {
         self.check_liquid_cycle_balance_sufficient()?;
-        match self.perform(None) {
+        match self.perform::<Response>(None) {
             0 => Ok(()),
             _ => Err(CallPerformFailed.into()),
         }
@@ -843,14 +937,17 @@ impl Call<'_, '_> {
     /// # Returns
     ///
     /// The return value of `ic0.call_perform`.
-    fn perform(&self, state_opt: Option<Arc<RwLock<CallFutureState<'_, '_>>>>) -> u32 {
+    fn perform<R: CallbackResponse>(
+        &self,
+        state_opt: Option<Arc<RwLock<CallFutureState<'_, '_, R>>>>,
+    ) -> u32 {
         let callee = self.canister_id.as_slice();
         let method = self.method;
         let arg = match &self.encoded_args {
             Cow::Owned(vec) => vec,
             Cow::Borrowed(r) => *r,
         };
-        let state_ptr_opt = state_opt.map(Arc::<RwLock<CallFutureState<'_, '_>>>::into_raw);
+        let state_ptr_opt = state_opt.map(Arc::<RwLock<CallFutureState<'_, '_, R>>>::into_raw);
         match state_ptr_opt {
             Some(state_ptr) => {
                 // asynchronous execution
@@ -874,12 +971,12 @@ impl Call<'_, '_> {
                     cdk_rsx_sys::call_new(
                         callee,
                         method,
-                        callback,
+                        callback::<R>,
                         state_ptr as usize,
-                        callback,
+                        callback::<R>,
                         state_ptr as usize,
                     );
-                    cdk_rsx_sys::call_on_cleanup(cleanup, state_ptr as usize);
+                    cdk_rsx_sys::call_on_cleanup(cleanup::<R>, state_ptr as usize);
                 }
             }
 
@@ -928,8 +1025,8 @@ impl Call<'_, '_> {
 // # Internal =================================================================
 
 /// Internal state for the Future when sending a call.
-#[derive(Debug, Default)]
-enum CallFutureState<'m, 'a> {
+#[derive(Debug)]
+enum CallFutureState<'m, 'a, R = Response> {
     /// The future has been constructed, and the call has not yet been performed.
     /// Needed because futures are supposed to do nothing unless polled.
     /// Polling will attempt to fire off the request. Success returns `Pending` and transitions to `Executing`,
@@ -945,14 +1042,17 @@ enum CallFutureState<'m, 'a> {
     },
     /// `callback` has been called, so the call has been completed. This completion state has not yet been read by the user.
     /// Polling will return `Ready` and transition to `PostComplete`.
-    Complete {
-        result: Result<Response, CallFailed>,
-    },
+    Complete { result: Result<R, CallFailed> },
     /// The completion state of `Complete` has been returned from `poll` as `Poll::Ready`. Polling again will trap.
-    #[default]
     PostComplete,
     /// The future (*not* the state) was canceled because of a trap in another future during `Executing`. Polling will trap.
     Trapped,
+}
+
+impl<R> Default for CallFutureState<'_, '_, R> {
+    fn default() -> Self {
+        Self::PostComplete
+    }
 }
 
 /// Represents a future that resolves to the result of an inter-canister call.
@@ -961,12 +1061,12 @@ enum CallFutureState<'m, 'a> {
 /// The [`Call`] type implements the [`IntoFuture`] trait, allowing it to be converted
 /// into a [`CallFuture`]. The future can be awaited to retrieve the result of the call.
 #[derive(Debug)]
-pub struct CallFuture<'m, 'a> {
-    state: Arc<RwLock<CallFutureState<'m, 'a>>>,
+pub struct CallFuture<'m, 'a, R = Response> {
+    state: Arc<RwLock<CallFutureState<'m, 'a, R>>>,
 }
 
-impl std::future::Future for CallFuture<'_, '_> {
-    type Output = Result<Response, CallFailed>;
+impl<R: CallbackResponse> std::future::Future for CallFuture<'_, '_, R> {
+    type Output = Result<R, CallFailed>;
 
     fn poll(self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Self::Output> {
         let self_ref = Pin::into_inner(self);
@@ -1019,7 +1119,7 @@ impl std::future::Future for CallFuture<'_, '_> {
     }
 }
 
-impl Drop for CallFuture<'_, '_> {
+impl<R> Drop for CallFuture<'_, '_, R> {
     fn drop(&mut self) {
         // If this future is dropped while is_recovering_from_trap is true,
         // then it has been canceled due to a trap in another future.
@@ -1037,14 +1137,14 @@ impl Drop for CallFuture<'_, '_> {
 /// # Safety
 ///
 /// This function must only be passed to the IC with a pointer from `Arc::<RwLock<CallFutureState>>::into_raw` as userdata.
-unsafe extern "C" fn callback(env: usize) {
+unsafe extern "C" fn callback<R: CallbackResponse>(env: usize) {
     PENDING_CALLBACKS.set(
         PENDING_CALLBACKS
             .get()
             .checked_sub(1)
             .expect("callback count underflow"),
     );
-    let state_ptr = env as *const RwLock<CallFutureState<'_, '_>>;
+    let state_ptr = env as *const RwLock<CallFutureState<'_, '_, R>>;
     // SAFETY: This function is only ever called by the IC, and we only ever pass an Arc as userdata.
     let state = unsafe { Arc::from_raw(state_ptr) };
     let response_limits = match &*state.read().unwrap() {
@@ -1056,18 +1156,7 @@ unsafe extern "C" fn callback(env: usize) {
     };
     let completed_state = CallFutureState::Complete {
         result: match msg_reject_code() {
-            0 => {
-                let actual = cdk_rsx_sys::msg_arg_data_size();
-                if actual > response_limits.bytes {
-                    Err(ResponseLimitExceeded {
-                        actual,
-                        limit: response_limits.bytes,
-                    }
-                    .into())
-                } else {
-                    Ok(Response(msg_arg_data(), response_limits))
-                }
-            }
+            0 => R::read(response_limits).map_err(Into::into),
             code => {
                 // The conversion is safe because the code is not 0.
                 Err(CallFailed::CallRejected(CallRejected {
@@ -1104,14 +1193,14 @@ unsafe extern "C" fn callback(env: usize) {
 /// # Safety
 ///
 /// This function must only be passed to the IC with a pointer from `Arc::<RwLock<CallFutureState>>::into_raw` as userdata.
-unsafe extern "C" fn cleanup(env: usize) {
+unsafe extern "C" fn cleanup<R>(env: usize) {
     PENDING_CALLBACKS.set(
         PENDING_CALLBACKS
             .get()
             .checked_sub(1)
             .expect("callback count underflow"),
     );
-    let state_ptr = env as *const RwLock<CallFutureState<'_, '_>>;
+    let state_ptr = env as *const RwLock<CallFutureState<'_, '_, R>>;
     // SAFETY: This function is only ever called by the IC, and we only ever pass a Arc as userdata.
     let state = unsafe { Arc::from_raw(state_ptr) };
     // The default executor cancels the affected task, but a custom executor may
@@ -1184,5 +1273,56 @@ mod rejection_origin_tests {
             unreachable!();
         };
         assert!(rejected.is_cleanup());
+    }
+
+    #[test]
+    fn inline_reply_exposes_only_the_owned_initialized_prefix() {
+        for actual in [0, 1, 42, 60] {
+            let reply = BufferedResponse::<60>::read_with(actual, DEFAULT_LIMITS, |out| {
+                assert_eq!(out.len(), actual);
+                out.fill(17);
+            })
+            .unwrap();
+            assert_eq!(reply.as_ref(), vec![17; actual]);
+        }
+    }
+
+    #[test]
+    fn inline_reply_capacity_and_configured_cap_reject_before_copy() {
+        for (actual, cap, expected) in [(61, 1024, 60), (5, 4, 4)] {
+            let error = BufferedResponse::<60>::read_with(
+                actual,
+                Limits {
+                    bytes: cap,
+                    ..DEFAULT_LIMITS
+                },
+                |_| panic!("oversized callback copied bytes"),
+            )
+            .unwrap_err();
+            assert_eq!((error.actual, error.limit), (actual, expected));
+            let failure = CallFailed::from(error);
+            assert!(!failure.is_clean_reject());
+            assert!(!failure.is_immediately_retryable());
+        }
+    }
+
+    #[test]
+    fn cancelled_waiter_does_not_borrow_the_inline_reply_buffer() {
+        let future = Call::bounded_wait(Principal::anonymous(), "owned_reply")
+            .into_future_with_response_buffer::<60>();
+        let callback_owner = future.state.clone();
+        *callback_owner.write().unwrap() = CallFutureState::Complete {
+            result: Ok(BufferedResponse::read_with(3, DEFAULT_LIMITS, |out| {
+                out.copy_from_slice(&[1, 2, 3]);
+            })
+            .unwrap()),
+        };
+        drop(future);
+        let CallFutureState::Complete { result } = mem::take(&mut *callback_owner.write().unwrap())
+        else {
+            panic!("callback result lost with its waiter");
+        };
+        drop(callback_owner);
+        assert_eq!(result.unwrap().as_ref(), &[1, 2, 3]);
     }
 }

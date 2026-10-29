@@ -47,6 +47,14 @@ payload contents are neither copied nor validated. Invalid selected ranges and
 short destination buffers fail before an IC copy. Previously fetched bytes may
 be kept in ordinary owned buffers.
 
+For a message already in caller-owned bytes, use the generated
+`Submit::with_slice(&bytes, limit, ...)` entry or an existing `SliceSource`.
+Byte fields expose `field.as_slice()` to borrow the validated original range
+without a payload copy. Sources opt into this through `Source::borrow_range`;
+current IC arguments and default custom sources return `None` without fetching
+data. The borrowed range keeps the request's scoped lifetime. A selected byte
+field forwards this optional borrowing access for nested messages.
+
 Payload reads are explicit: reading the same field twice copies it twice. Fetch
 once into caller storage and reuse that slice when the same bytes are needed
 again. A `BytesView` also implements `Source`, so a nested generated message can
