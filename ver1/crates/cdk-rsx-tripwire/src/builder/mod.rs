@@ -1,5 +1,15 @@
 use crate::{Encoded, Error, MAGIC, MAX_HEADER_LEN, PREFIX_LEN, Scalar};
 use alloc::vec::Vec;
+use core::sync::atomic::{Ordering, compiler_fence};
+
+// A generated schema is two scalar immediates. Keeping each short store in a
+// separate non-inlined helper prevents the pair from becoming one pooled SIMD
+// constant load. The array's alignment is one, so ordinary safe stores also
+// support an unaligned caller buffer. Actual target output is probe-qualified.
+#[inline(never)]
+fn write_schema_word<const WORD: u64>(output: &mut [u8; 8]) {
+    *output = WORD.to_le_bytes();
+}
 
 /// Allocate zeroed message output fallibly for generated client builders.
 /// Request opening and lazy reads do not use this helper or allocate output.
@@ -26,8 +36,8 @@ pub struct Builder<'output, const N: usize> {
 }
 
 impl<'output, const N: usize> Builder<'output, N> {
-    /// Initialize exactly the compiled header, leaving spare storage untouched.
-    pub fn new(storage: &'output mut [u8], schema: [u8; 16]) -> Result<Self, Error> {
+    #[inline]
+    fn initialize_header(storage: &mut [u8]) -> Result<&mut [u8], Error> {
         const {
             assert!(N >= PREFIX_LEN && N <= MAX_HEADER_LEN);
         }
@@ -35,7 +45,34 @@ impl<'output, const N: usize> Builder<'output, N> {
         header.fill(0);
         header[..4].copy_from_slice(&MAGIC);
         header[4..8].copy_from_slice(&(N as u32).to_le_bytes());
+        Ok(header)
+    }
+
+    /// Initialize exactly the header with a runtime-supplied schema identity.
+    /// Custom clients may choose their schema at runtime; spare storage is untouched.
+    pub fn new(storage: &'output mut [u8], schema: [u8; 16]) -> Result<Self, Error> {
+        let header = Self::initialize_header(storage)?;
         header[8..PREFIX_LEN].copy_from_slice(&schema);
+        Ok(Self { storage, length: N })
+    }
+
+    /// Initialize a generated header using its two little-endian schema words.
+    /// The format and checks are identical to [`Self::new`]. Generated literals
+    /// avoid requiring a read from an initialized read-only schema allocation.
+    #[inline]
+    pub fn new_static<const LO: u64, const HI: u64>(
+        storage: &'output mut [u8],
+    ) -> Result<Self, Error> {
+        let header = Self::initialize_header(storage)?;
+        write_schema_word::<LO>((&mut header[8..16]).try_into().expect("compiled schema word"));
+        // Compiler ordering only: this is not thread synchronization. It keeps
+        // these scalar stores separate without requiring a Wasm fence opcode.
+        compiler_fence(Ordering::SeqCst);
+        write_schema_word::<HI>(
+            (&mut header[16..PREFIX_LEN])
+                .try_into()
+                .expect("compiled schema word"),
+        );
         Ok(Self { storage, length: N })
     }
 
@@ -95,5 +132,56 @@ impl<'output, const N: usize> Builder<'output, N> {
     /// Caller storage may be reused after the returned loan ends.
     pub fn finish(self) -> &'output [u8] {
         &self.storage[..self.length]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const LO: u64 = 0x0706_0504_0302_0100;
+    const HI: u64 = 0x0f0e_0d0c_0b0a_0908;
+    const SCHEMA: [u8; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+
+    #[test]
+    fn static_words_preserve_dynamic_bytes_in_unaligned_storage() {
+        let mut dynamic = [0xa5; 48];
+        let mut generated = [0xa5; 48];
+        let payload = [0, 255, 17, 33];
+        let mut builder = Builder::<41>::new(&mut dynamic[1..], SCHEMA).unwrap();
+        builder.scalar(24, true).unwrap();
+        builder.scalar(25, u64::MAX).unwrap();
+        builder.bytes::<4>(33, &payload).unwrap();
+        assert_eq!(builder.finish().len(), 45);
+        let mut builder = Builder::<41>::new_static::<LO, HI>(&mut generated[1..]).unwrap();
+        builder.scalar(24, true).unwrap();
+        builder.scalar(25, u64::MAX).unwrap();
+        builder.bytes::<4>(33, &payload).unwrap();
+        assert_eq!(builder.finish().len(), 45);
+        assert_eq!(generated, dynamic);
+        assert_eq!(generated[0], 0xa5);
+        assert_eq!(generated[46..], [0xa5; 2]);
+    }
+
+    #[test]
+    fn static_short_header_refuses_before_writes() {
+        let mut storage = [0xa5; 23];
+        assert!(matches!(
+            Builder::<24>::new_static::<LO, HI>(&mut storage),
+            Err(Error::BufferTooSmall)
+        ));
+        assert_eq!(storage, [0xa5; 23]);
+    }
+
+    #[test]
+    fn static_maximum_header_keeps_unused_fields_zero_and_spare_untouched() {
+        let mut dynamic = [0xa5; 2049];
+        let mut generated = [0xa5; 2049];
+        Builder::<2048>::new(&mut dynamic, SCHEMA).unwrap().finish();
+        Builder::<2048>::new_static::<LO, HI>(&mut generated)
+            .unwrap()
+            .finish();
+        assert_eq!(generated, dynamic);
+        assert!(generated[PREFIX_LEN..2048].iter().all(|byte| *byte == 0));
+        assert_eq!(generated[2048], 0xa5);
     }
 }

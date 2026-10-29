@@ -47,6 +47,13 @@ payload contents are neither copied nor validated. Invalid selected ranges and
 short destination buffers fail before an IC copy. Previously fetched bytes may
 be kept in ordinary owned buffers.
 
+Payload reads are explicit: reading the same field twice copies it twice. Fetch
+once into caller storage and reuse that slice when the same bytes are needed
+again. A `BytesView` also implements `Source`, so a nested generated message can
+open directly over a selected field with `Inner::with_source(&field, limit, ...)`.
+This copies its fixed header and fetches only selected child payloads, without a
+temporary complete frame or an automatic cache.
+
 `body.slice(start..end)?` creates a checked child view without fetching bytes or
 allocating. Its offsets are relative to the selected field, and it keeps the
 same source lifetime. A packed batch can select one item's span and call
@@ -88,6 +95,21 @@ is still application work: bytes are not automatically reconstructed as a Rust
 record, pointer graph or arbitrary container. For byte fields explicitly holding
 UTF-8, `nyxus::String::from_utf8(retained)` validates and adopts the same buffer.
 
+For immutable shared bytes, fill the combined owner-and-payload allocation
+directly after admission checks:
+
+```rust,ignore
+use cdk_rsx::tripwire::Source;
+let retained = nyxus::SharedSlice::<u8>::from_reader(body.len(), |destination| {
+    body.copy_range_uninit(0, destination).expect("request body copy")
+});
+```
+
+The constructor checks the returned initialized span before publishing an owner;
+copy failure traps and releases the unpublished allocation during native unwind.
+`nyxus::SharedString::from_utf8(retained)` validates UTF-8 and adopts those same
+immutable bytes without another allocation or payload copy.
+
 IC argument storage is a read-only source outside the canister's Rust memory.
 A field's message-relative offset is not a native pointer or a borrowed Rust
 slice. Reads always copy selected bytes into the chosen destination.
@@ -122,7 +144,9 @@ assembled by this path.
 
 Every message begins with 24 bytes: `TPW1`, a little-endian `u32` header length,
 and a 128-bit compiled schema identity. Fixed fields follow in declaration order
-without padding. Integers are little-endian. Variable fields occupy two `u32`
+without padding. Generated builders emit the compiled schema as two immediate
+scalar words, without requiring a separate read of its byte-array constant.
+Integers are little-endian. Variable fields occupy two `u32`
 words: offset from the start of the message and byte length. There are no pointer
 fixups or runtime field-name lookups.
 

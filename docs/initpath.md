@@ -46,7 +46,9 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    handler asks. `BytesView::read_in(allocator)` allocates the final owned field
    buffer using the selected allocator and lets the IC initialize it directly.
    Exact destination-span checks precede publication; custom sources may use a
-   zero-initializing default. It introduces no intermediate encoded or decoded
+   zero-initializing default. A selected field can also supply a nested message
+   directly, without first materializing its complete frame. Repeated payload
+   reads still copy; retain the first result and reuse its borrowed slice. It introduces no intermediate encoded or decoded
    payload Vec. The IC source cannot supply a native Rust pointer;
    reconstructing an application object from its bytes remains explicit work.
    These synchronous endpoints reply with explicit bytes and use raw-method
@@ -87,7 +89,10 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
 
    A Tripwire byte field can select `nyxus::Nyxus` with `read_in`, then move the
    resulting buffer through `nyxus::Vec::from_std` into the owner's Data without
-   another payload copy. `read_in(std::alloc::Global)` instead supplies ordinary
+   another payload copy. Immutable shared payloads can fill their final
+   `nyxus::SharedSlice<u8>` allocation directly with `from_reader`;
+   `SharedString::from_utf8` validates and adopts that same allocation.
+   `read_in(std::alloc::Global)` instead supplies ordinary
    owned bytes for computation. Validate expected business rejection before
    allocating or publishing a replacement. Hylix
    [`Blob::from_reader`](../ver1/crates/cdk-rsx-collections/src/hylix/shared.rs)

@@ -1,6 +1,6 @@
 use crate::{Error, Source};
 use alloc::{alloc::Allocator, vec::Vec};
-use core::{fmt, ops::Range, str};
+use core::{fmt, mem::MaybeUninit, ops::Range, str};
 
 /// A validated byte range in the original message, without copied payload data.
 #[derive(Clone, Copy)]
@@ -117,6 +117,36 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
         let remaining = self.length.checked_sub(offset).ok_or(Error::Bounds)?;
         let count = remaining.min(storage.len());
         self.read_range_into(offset..offset + count, storage)
+    }
+}
+
+/// A selected byte field can itself supply a nested, field-relative message.
+/// Opening that message copies only its fixed header; payload reads remain
+/// explicit and use this field's already validated bounds.
+impl<const MAX: usize> Source for BytesView<'_, MAX> {
+    fn len(&self) -> usize {
+        self.length
+    }
+
+    fn copy_range(&self, offset: usize, destination: &mut [u8]) -> Result<(), Error> {
+        let end = offset.checked_add(destination.len()).ok_or(Error::Bounds)?;
+        self.read_range_into(offset..end, destination).map(|_| ())
+    }
+
+    fn copy_range_uninit<'destination>(
+        &self,
+        offset: usize,
+        destination: &'destination mut [MaybeUninit<u8>],
+    ) -> Result<&'destination mut [u8], Error> {
+        let end = offset.checked_add(destination.len()).ok_or(Error::Bounds)?;
+        if end > self.length {
+            return Err(Error::Bounds);
+        }
+        if destination.is_empty() {
+            return Ok(destination.write_copy_of_slice(&[]));
+        }
+        let start = self.start.checked_add(offset).ok_or(Error::Bounds)?;
+        self.source.copy_range_uninit(start, destination)
     }
 }
 

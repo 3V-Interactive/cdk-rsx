@@ -41,6 +41,14 @@ from text. `from_std` accepts the corresponding container already using the
 Nyxus allocator. Relabeling a Global allocation is not a valid conversion.
 Serde/Wire serialization encodes values separately from their native layout.
 
+`SharedSlice::<u8>::from_reader(len, fill)` lets a reader initialize its one final
+header-and-payload allocation directly. The callback receives uninitialized
+bytes and returns a valid initialized slice covering exactly that destination;
+a foreign or short span traps before publication. Empty bytes skip the callback.
+Constructors trap on allocation or fill failure, so perform expected business
+checks first. `SharedString::from_utf8(shared_bytes)` checks UTF-8 and adopts that
+same immutable allocation; invalid input is dropped and returns `Utf8Error`.
+
 Retained `Rc` provides ordinary reference counting without tracing collection.
 Strong cycles and forgotten owners can leak. Module ownership belongs in
 `ChildSlot`/`ChildMap`; transient service `Rc` and `ModuleRef` are separate from
