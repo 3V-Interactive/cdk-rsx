@@ -308,7 +308,10 @@ Ordinary public and peer application interfaces use bounded Wire or explicit
 reads. Tripwire transmits no schema or framing words; compiled positional
 contracts must match between producer and consumer. Root persistence admission
 checks the retained representation independently and cannot establish a remote
-message's contract. Fixed external IC protocols retain their required encoding.
+message's contract. Typed nested records and bounded lists carry exact windows
+on the original source, validate selected container metadata without payload
+materialization, and encode directly into the final destination. Their views
+remain scoped to synchronous execution. Fixed external IC protocols retain their required encoding.
 See [Wire](wire.md).
 
 The qualified compiler and standard-library representation recipes are part of

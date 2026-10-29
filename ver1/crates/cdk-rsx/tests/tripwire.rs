@@ -10,7 +10,7 @@ pub struct Payload {
 pub struct Envelope {
     gate: u8,
     first: Bytes<8>,
-    nested: Bytes<64>,
+    nested: Nested<Payload>,
     code: u32,
 }
 
@@ -38,18 +38,13 @@ impl Source for Observed<'_> {
 
 #[test]
 fn facade_builders_emit_compact_bytes_and_borrow_nested_payloads() {
-    let payload = PayloadArgs {
-        body: &[0, 127, 255],
-    }
-    .encode()
-    .unwrap();
     assert_eq!(Payload::FIXED_LEN, 0);
-    assert_eq!(payload, [0, 127, 255]);
-
     let encoded = EnvelopeArgs {
         gate: 7,
         first: b"ab",
-        nested: &payload,
+        nested: PayloadArgs {
+            body: &[0, 127, 255],
+        },
         code: 0x0403_0201,
     }
     .encode()
@@ -66,15 +61,11 @@ fn facade_builders_emit_compact_bytes_and_borrow_nested_payloads() {
     Envelope::with_source(&source, 128, |request| {
         assert_eq!(request.gate(), 7);
         assert_eq!(request.code(), 0x0403_0201);
-        let field = request.nested().unwrap();
+        let nested = request.nested().unwrap();
         let expected = &encoded[Envelope::FIXED_LEN + 2..];
-        assert_eq!(field.as_slice().unwrap().as_ptr(), expected.as_ptr());
-        Payload::with_source(&field, 64, |nested| {
-            let body = nested.body().unwrap();
-            assert_eq!(body.as_slice(), Some(expected));
-            assert_eq!(body.as_slice().unwrap().as_ptr(), expected.as_ptr());
-        })
-        .unwrap();
+        let body = nested.body().unwrap();
+        assert_eq!(body.as_slice(), Some(expected));
+        assert_eq!(body.as_slice().unwrap().as_ptr(), expected.as_ptr());
     })
     .unwrap();
     assert_eq!(source.copies.borrow().as_slice(), &[0..Envelope::FIXED_LEN]);
@@ -85,7 +76,7 @@ fn facade_keeps_admission_and_early_rejection_before_payload_access() {
     let mut encoded = EnvelopeArgs {
         gate: 0,
         first: b"ab",
-        nested: b"unused",
+        nested: PayloadArgs { body: b"unused" },
         code: 42,
     }
     .encode()

@@ -13,8 +13,10 @@ use syn::{
 ///
 /// The declaration produces `Name<'msg>` with named fixed/payload getters and a
 /// `NameArgs<'input>` borrowed client builder. Supported fields are fixed-width
-/// integers, bool, inline byte arrays, `Text<MAX>` and `Bytes<MAX>`. Bounds must
-/// be integer literals. Use `crate = path` when the runtime dependency is renamed.
+/// integers, bool, inline byte arrays, `Text<MAX>`, `Bytes<MAX>`,
+/// `Nested<Child>` and `List<Child, MAX>`. Child paths name generated messages
+/// without lifetime/type arguments. Bounds must be integer literals. Use
+/// `crate = path` when the runtime dependency is renamed.
 #[proc_macro_attribute]
 pub fn message(attr: TokenStream, item: TokenStream) -> TokenStream {
     expand(attr.into(), item.into(), parse_quote!(::cdk_rsx_tripwire))
@@ -55,12 +57,18 @@ enum Kind {
     },
     Bytes(usize),
     Text(usize),
+    Message {
+        contract: Type,
+        name: &'static str,
+        list: Option<(Type, usize)>,
+        cap: Option<usize>,
+    },
 }
 impl Kind {
     fn width(&self) -> usize {
         match self {
             Self::Scalar { width, .. } => *width,
-            Self::Bytes(_) | Self::Text(_) => 4,
+            Self::Bytes(_) | Self::Text(_) | Self::Message { .. } => 4,
         }
     }
     fn wire_name(&self) -> &str {
@@ -68,12 +76,38 @@ impl Kind {
             Self::Scalar { name, .. } => name,
             Self::Bytes(_) => "bytes",
             Self::Text(_) => "text",
+            Self::Message { name, .. } => name,
         }
     }
     fn bound(&self) -> usize {
         match self {
             Self::Scalar { width, .. } => *width,
             Self::Bytes(max) | Self::Text(max) => *max,
+            Self::Message { .. } => unreachable!("typed message bounds are compiled expressions"),
+        }
+    }
+    fn bound_tokens(&self, runtime: &Path) -> Tokens {
+        if let Self::Message { contract, cap, .. } = self {
+            if let Some(cap) = cap {
+                quote!({
+                    let maximum = <#contract as #runtime::Message>::MAX_ENCODED_LEN;
+                    if maximum < #cap { maximum } else { #cap }
+                })
+            } else {
+                quote!(<#contract as #runtime::Message>::MAX_ENCODED_LEN)
+            }
+        } else {
+            let bound = self.bound();
+            quote!(#bound)
+        }
+    }
+    fn fixed_tokens(&self, runtime: &Path) -> Tokens {
+        match self {
+            Self::Message { contract, .. } => {
+                quote!(<#contract as #runtime::Message>::FIXED_ENCODED_LEN)
+            }
+            Self::Bytes(0) | Self::Text(0) => quote!(::core::option::Option::Some(0)),
+            _ => quote!(::core::option::Option::None),
         }
     }
     fn borrowed(&self) -> bool {
@@ -101,7 +135,7 @@ fn literal_bound(expr: &Expr) -> syn::Result<usize> {
     Ok(value as usize)
 }
 
-fn field_kind(ty: &Type) -> syn::Result<Kind> {
+fn field_kind(ty: &Type, runtime: &Path) -> syn::Result<Kind> {
     if let Type::Array(array) = ty {
         let Type::Path(element) = &*array.elem else {
             return Err(syn::Error::new(
@@ -126,6 +160,97 @@ fn field_kind(ty: &Type) -> syn::Result<Kind> {
         if path.qself.is_none() {
             if let Some(segment) = path.path.segments.last() {
                 let name = segment.ident.to_string();
+                if matches!(name.as_str(), "Nested" | "List") {
+                    let PathArguments::AngleBracketed(args) = &segment.arguments else {
+                        return Err(syn::Error::new(
+                            ty.span(),
+                            "expected Nested<Message[, MAX_BYTES]> or List<Message, MAX_COUNT>",
+                        ));
+                    };
+                    if (name == "Nested" && !matches!(args.args.len(), 1 | 2))
+                        || (name == "List" && args.args.len() != 2)
+                    {
+                        return Err(syn::Error::new(
+                            ty.span(),
+                            "expected Nested<Message[, MAX_BYTES]> or List<Message, MAX_COUNT>",
+                        ));
+                    }
+                    let Some(GenericArgument::Type(Type::Path(child))) = args.args.first() else {
+                        return Err(syn::Error::new(
+                            ty.span(),
+                            "typed children require a generated #[message] path",
+                        ));
+                    };
+                    if child.qself.is_some()
+                        || child
+                            .path
+                            .segments
+                            .iter()
+                            .any(|s| !matches!(s.arguments, PathArguments::None))
+                    {
+                        return Err(syn::Error::new(
+                            child.span(),
+                            "use a generated #[message] child path without lifetime or type arguments",
+                        ));
+                    }
+                    let mut contract = child.clone();
+                    let child_name = contract.path.segments.last_mut().expect("child path");
+                    if matches!(
+                        child_name.ident.to_string().as_str(),
+                        "u8" | "u16"
+                            | "u32"
+                            | "u64"
+                            | "u128"
+                            | "i8"
+                            | "i16"
+                            | "i32"
+                            | "i64"
+                            | "i128"
+                            | "bool"
+                            | "usize"
+                            | "isize"
+                            | "Self"
+                    ) {
+                        return Err(syn::Error::new(
+                            child.span(),
+                            "typed children require a generated #[message] record, not a primitive or Self",
+                        ));
+                    }
+                    child_name.arguments = PathArguments::AngleBracketed(parse_quote!(<'static>));
+                    let child_contract = Type::Path(contract);
+                    let cap = if name == "Nested" && args.args.len() == 2 {
+                        let Some(GenericArgument::Const(max)) = args.args.iter().nth(1) else {
+                            return Err(syn::Error::new(
+                                ty.span(),
+                                "Nested byte bounds must be integer literals",
+                            ));
+                        };
+                        Some(literal_bound(max)?)
+                    } else {
+                        None
+                    };
+                    let (contract, list): (Type, _) = if name == "List" {
+                        let Some(GenericArgument::Const(max)) = args.args.iter().nth(1) else {
+                            return Err(syn::Error::new(
+                                ty.span(),
+                                "List count bounds must be integer literals",
+                            ));
+                        };
+                        let max = literal_bound(max)?;
+                        (
+                            parse_quote!(#runtime::List<#child_contract, #max>),
+                            Some((child_contract, max)),
+                        )
+                    } else {
+                        (child_contract, None)
+                    };
+                    return Ok(Kind::Message {
+                        contract,
+                        name: if name == "List" { "list" } else { "nested" },
+                        list,
+                        cap,
+                    });
+                }
                 if matches!(name.as_str(), "Text" | "Bytes") {
                     if let PathArguments::AngleBracketed(args) = &segment.arguments {
                         if args.args.len() == 1 {
@@ -159,7 +284,7 @@ fn field_kind(ty: &Type) -> syn::Result<Kind> {
                         _ => {
                             return Err(syn::Error::new(
                                 ty.span(),
-                                "unsupported Tripwire field; use a fixed-width scalar, [u8; N], Text<MAX> or Bytes<MAX>",
+                                "unsupported Tripwire field; use a fixed-width scalar, [u8; N], Text<MAX>, Bytes<MAX>, Nested<Message> or List<Message, MAX>",
                             ));
                         }
                     };
@@ -175,7 +300,7 @@ fn field_kind(ty: &Type) -> syn::Result<Kind> {
     }
     Err(syn::Error::new(
         ty.span(),
-        "unsupported Tripwire field; use a fixed-width scalar, [u8; N], Text<MAX> or Bytes<MAX>",
+        "unsupported Tripwire field; use a fixed-width scalar, [u8; N], Text<MAX>, Bytes<MAX>, Nested<Message> or List<Message, MAX>",
     ))
 }
 
@@ -236,6 +361,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 | "SCHEMA"
                 | "DESCRIPTOR"
                 | "FIELDS"
+                | "visit_schemas"
         ) {
             return Err(syn::Error::new(
                 name.span(),
@@ -245,7 +371,13 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         if !names.insert(name_string.clone()) {
             return Err(syn::Error::new(name.span(), "duplicate Tripwire field"));
         }
-        parsed.push((field, name_string, field_kind(&field.ty)?, None, None));
+        parsed.push((
+            field,
+            name_string,
+            field_kind(&field.ty, &runtime)?,
+            None,
+            None,
+        ));
     }
     let mut remaining_variables = parsed
         .iter()
@@ -288,36 +420,110 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
     let visibility = &item.vis;
     let docs = &item.attrs;
     let fixed_len = offset;
-    // This exact UTF-8 descriptor is the schema identity input, hashed only by
-    // the host proc macro. There are no field IDs, runtime hashes or registries.
-    let field_descriptors = parsed
+    let has_typed = parsed
         .iter()
-        .map(|(_, field, kind, start, _)| {
+        .any(|(_, _, kind, _, _)| matches!(kind, Kind::Message { .. }));
+    let metadata = if has_typed {
+        let text = |value: String| {
+            let value = syn::LitStr::new(&value, Span::call_site());
+            quote!(#runtime::metadata::Part::Text(#value))
+        };
+        let mut parts = vec![text(format!(
+            "{{\"format\":\"tripwire-compact-1\",\"name\":\"{name}\",\"fixed_len\":{fixed_len},\"fields\":["
+        ))];
+        for (index, (_, field, kind, offset, _)) in parsed.iter().enumerate() {
             let location = if kind.borrowed() {
                 format!(
                     "\"boundary_offset\":{}",
-                    start.map_or_else(|| "null".to_owned(), |value| value.to_string())
+                    offset.map_or_else(|| "null".to_owned(), |value| value.to_string())
                 )
             } else {
-                format!("\"offset\":{}", start.expect("scalar offset"))
+                format!("\"offset\":{}", offset.expect("scalar offset"))
             };
-            format!(
-                "{{\"name\":\"{field}\",\"kind\":\"{}\",{location},\"bound\":{}}}",
-                kind.wire_name(),
-                kind.bound()
-            )
-        })
-        .collect::<Vec<_>>()
-        .join(",");
-    let descriptor = format!(
-        "{{\"format\":\"tripwire-compact-1\",\"name\":\"{name}\",\"fixed_len\":{fixed_len},\"fields\":[{field_descriptors}]}}"
-    );
-    let digest = cdk_rsx_const_sha256::Sha256::new()
-        .update(b"cdk-rsx-tripwire-compact-message-v1\0")
-        .update(descriptor.as_bytes())
-        .finalize();
-    let schema = &digest[..16];
-    let descriptor = syn::LitStr::new(&descriptor, Span::call_site());
+            let comma = if index == 0 { "" } else { "," };
+            parts.push(text(format!(
+                "{comma}{{\"name\":\"{field}\",\"kind\":\"{}\",{location},\"bound\":",
+                kind.wire_name()
+            )));
+            let bound = kind.bound_tokens(&runtime);
+            parts.push(quote!(#runtime::metadata::Part::Number(#bound)));
+            if let Kind::Message { contract, list, .. } = kind {
+                parts.push(text(",\"schema\":\"".to_owned()));
+                parts.push(quote!(#runtime::metadata::Part::Schema(<#contract as #runtime::Message>::SCHEMA)));
+                parts.push(text("\"".to_owned()));
+                if let Some((child, count)) = list {
+                    if *count == 0 {
+                        parts.push(text(
+                            ",\"item_schema\":null,\"max_count\":0,\"item_fixed_len\":null"
+                                .to_owned(),
+                        ));
+                    } else {
+                        parts.push(text(",\"item_schema\":\"".to_owned()));
+                        parts.push(quote!(#runtime::metadata::Part::Schema(<#child as #runtime::Message>::SCHEMA)));
+                        parts.push(text(format!("\",\"max_count\":{count}")));
+                        parts.push(text(",\"item_fixed_len\":".to_owned()));
+                        parts.push(quote!(match <#child as #runtime::Message>::FIXED_ENCODED_LEN {
+                            ::core::option::Option::Some(width) => #runtime::metadata::Part::Number(width),
+                            ::core::option::Option::None => #runtime::metadata::Part::Text("null"),
+                        }));
+                    }
+                }
+            }
+            parts.push(text("}".to_owned()));
+        }
+        parts.push(text("]}".to_owned()));
+        quote! {
+            /// Native-only descriptor with flat child schema references.
+            #[cfg(not(target_family = "wasm"))]
+            pub const DESCRIPTOR: &'static ::core::primitive::str = {
+                const PARTS: &[#runtime::metadata::Part] = &[#(#parts),*];
+                const SIZE: ::core::primitive::usize = #runtime::metadata::len(PARTS);
+                const BYTES: [::core::primitive::u8; SIZE] = #runtime::metadata::build(PARTS);
+                match ::core::str::from_utf8(&BYTES) {
+                    ::core::result::Result::Ok(value) => value,
+                    ::core::result::Result::Err(_) => ::core::panic!("compiled Tripwire descriptor UTF-8"),
+                }
+            };
+            #[cfg(not(target_family = "wasm"))]
+            pub const SCHEMA: [::core::primitive::u8; 16] = #runtime::metadata::schema(Self::DESCRIPTOR.as_bytes());
+        }
+    } else {
+        let field_descriptors = parsed
+            .iter()
+            .map(|(_, field, kind, offset, _)| {
+                let location = if kind.borrowed() {
+                    format!(
+                        "\"boundary_offset\":{}",
+                        offset.map_or_else(|| "null".to_owned(), |value| value.to_string())
+                    )
+                } else {
+                    format!("\"offset\":{}", offset.expect("scalar offset"))
+                };
+                format!(
+                    "{{\"name\":\"{field}\",\"kind\":\"{}\",{location},\"bound\":{}}}",
+                    kind.wire_name(),
+                    kind.bound()
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let descriptor = format!(
+            "{{\"format\":\"tripwire-compact-1\",\"name\":\"{name}\",\"fixed_len\":{fixed_len},\"fields\":[{field_descriptors}]}}"
+        );
+        let digest = cdk_rsx_const_sha256::Sha256::new()
+            .update(b"cdk-rsx-tripwire-compact-message-v1\0")
+            .update(descriptor.as_bytes())
+            .finalize();
+        let schema = &digest[..16];
+        let descriptor = syn::LitStr::new(&descriptor, Span::call_site());
+        quote! {
+            /// Build/client contract identity; never transmitted and absent from Wasm.
+            #[cfg(not(target_family = "wasm"))]
+            pub const SCHEMA: [::core::primitive::u8; 16] = [#(#schema),*];
+            #[cfg(not(target_family = "wasm"))]
+            pub const DESCRIPTOR: &'static ::core::primitive::str = #descriptor;
+        }
+    };
     let borrowed = parsed.iter().any(|(_, _, kind, _, _)| kind.borrowed());
     let args_generics = if borrowed { quote!(<'input>) } else { quote!() };
     let args_impl_generics = args_generics.clone();
@@ -330,7 +536,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         let ident = field.ident.as_ref().expect("named field");
         let docs = &field.attrs;
         let wire_name = kind.wire_name();
-        let bound = kind.bound() as u32;
+        let bound = kind.bound_tokens(&runtime);
         let location = optional_offset(*start);
         let previous = optional_offset(*previous);
         let (scalar_offset, boundary_offset) = if kind.borrowed() {
@@ -339,7 +545,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             (location.clone(), quote!(::core::option::Option::None))
         };
         descriptors
-            .push(quote!((#field_name, #wire_name, #scalar_offset, #boundary_offset, #bound)));
+            .push(quote!((#field_name, #wire_name, #scalar_offset, #boundary_offset, (#bound) as ::core::primitive::u32)));
         let (return_ty, getter, input_ty, write) = match kind {
             Kind::Scalar { ty, name, .. } => {
                 let start = start.expect("scalar offset");
@@ -376,6 +582,28 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                     quote!(self.__tripwire_request.text::<#max>(#previous, #location)),
                     quote!(&'input ::core::primitive::str),
                     quote!(builder.text::<#max>(#location, self.#ident)?;),
+                )
+            }
+            Kind::Message { contract, .. } => {
+                let maximum = kind.bound_tokens(&runtime);
+                checks.push(quote! {
+                    let size = <#contract as #runtime::Message>::encoded_len(&self.#ident)?;
+                    if size > #maximum { return ::core::result::Result::Err(#runtime::Error::Limit); }
+                    length = length.checked_add(size).ok_or(#runtime::Error::Limit)?;
+                });
+                (
+                    quote!(<#contract as #runtime::Message>::View<'msg>),
+                    quote!({
+                        let field = self.__tripwire_request.bytes::<{ #maximum }>(#previous, #location)?;
+                        <#contract as #runtime::Message>::open_window(field.window(), #maximum)
+                    }),
+                    quote!(<#contract as #runtime::Message>::Args<'input>),
+                    quote! {
+                        let size = <#contract as #runtime::Message>::encoded_len(&self.#ident)?;
+                        builder.encoded::<{ #maximum }>(#location, size, |output| {
+                            <#contract as #runtime::Message>::encode_into(&self.#ident, output)
+                        })?;
+                    },
                 )
             }
         };
@@ -426,39 +654,77 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
     let payload_maxima = parsed
         .iter()
         .filter(|(_, _, kind, _, _)| kind.borrowed())
-        .map(|(_, _, kind, _, _)| kind.bound())
+        .map(|(_, _, kind, _, _)| kind.bound_tokens(&runtime))
         .collect::<Vec<_>>();
-    let payload_fixed = payload_maxima
+    let payload_fixed = parsed
         .iter()
-        .map(|bound| {
-            if *bound == 0 {
-                quote!(::core::option::Option::Some(0))
-            } else {
-                quote!(::core::option::Option::None)
-            }
-        })
+        .filter(|(_, _, kind, _, _)| kind.borrowed())
+        .map(|(_, _, kind, _, _)| kind.fixed_tokens(&runtime))
         .collect::<Vec<_>>();
+    let contract_checks = parsed.iter().filter_map(|(_, _, kind, _, _)| {
+        let Kind::Message { contract, .. } = kind else { return None };
+        let bound = kind.bound_tokens(&runtime);
+        Some(quote! {
+            const _: () = {
+                ::core::assert!(<#contract as #runtime::Message>::MAX_ENCODED_LEN <= ::core::primitive::u32::MAX as ::core::primitive::usize, "Tripwire child maximum must fit u32");
+                if let ::core::option::Option::Some(width) = <#contract as #runtime::Message>::FIXED_ENCODED_LEN {
+                    ::core::assert!(width <= <#contract as #runtime::Message>::MAX_ENCODED_LEN, "Tripwire fixed child exceeds maximum");
+                    ::core::assert!(width <= #bound, "Tripwire fixed child exceeds its field byte cap");
+                }
+            };
+        })
+    }).collect::<Vec<_>>();
     let message_args = if borrowed {
         quote!(#args_name<'input>)
     } else {
         quote!(#args_name)
     };
+    let child_visits = parsed
+        .iter()
+        .filter_map(|(_, _, kind, _, _)| {
+            let Kind::Message { contract, list, .. } = kind else {
+                return None;
+            };
+            if matches!(list, Some((_, 0))) {
+                return None;
+            }
+            Some(quote!(<#contract as #runtime::Message>::visit_schemas(visitor);))
+        })
+        .collect::<Vec<_>>();
+    let finish = if has_typed {
+        quote! {
+            let encoded = builder.finish();
+            if encoded.len() != length { return ::core::result::Result::Err(#runtime::Error::Bounds); }
+            ::core::result::Result::Ok(encoded)
+        }
+    } else {
+        quote!(Ok(builder.finish()))
+    };
+    let owned_write = if has_typed {
+        quote! {
+            let expected = output.len();
+            if self.encode_into(&mut output)?.len() != expected { return ::core::result::Result::Err(#runtime::Error::Bounds); }
+        }
+    } else {
+        quote!(self.encode_into(&mut output)?;)
+    };
     Ok(quote! {
+        #(#contract_checks)*
         #(#docs)*
         #visibility struct #name<'msg> {
             __tripwire_request: #runtime::Request<'msg, #fixed_len>,
         }
         impl<'msg> #name<'msg> {
             pub const FIXED_LEN: ::core::primitive::usize = #fixed_len;
-            /// Build/client contract identity; never transmitted and absent from Wasm.
-            #[cfg(not(target_family = "wasm"))]
-            pub const SCHEMA: [::core::primitive::u8; 16] = [#(#schema),*];
-            /// Canonical schema identity input for client tools; absent from Wasm.
-            #[cfg(not(target_family = "wasm"))]
-            pub const DESCRIPTOR: &'static ::core::primitive::str = #descriptor;
+            #metadata
             /// Named fields: (name, wire kind, scalar offset, payload-end boundary offset, byte bound).
             #[cfg(not(target_family = "wasm"))]
             pub const FIELDS: &'static [(&'static ::core::primitive::str, &'static ::core::primitive::str, ::core::option::Option<::core::primitive::u32>, ::core::option::Option<::core::primitive::u32>, ::core::primitive::u32)] = &[#(#descriptors),*];
+            /// Visit native descriptors for this record and its typed children.
+            #[cfg(not(target_family = "wasm"))]
+            pub fn visit_schemas(visitor: &mut impl ::core::ops::FnMut([::core::primitive::u8; 16], &'static ::core::primitive::str) -> ::core::primitive::bool) {
+                <Self as #runtime::Message>::visit_schemas(visitor);
+            }
             /// Lend this fixed area and selected payload fields for one synchronous scope.
             pub fn with_source<R>(
                 source: &dyn #runtime::Source,
@@ -494,6 +760,11 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             const FIXED_ENCODED_LEN: ::core::option::Option<::core::primitive::usize> = #runtime::fixed_encoded_len(#fixed_len, &[#(#payload_fixed),*]);
             #[cfg(not(target_family = "wasm"))]
             const SCHEMA: [::core::primitive::u8; 16] = <#name<'definition>>::SCHEMA;
+            #[cfg(not(target_family = "wasm"))]
+            fn visit_schemas(visitor: &mut impl ::core::ops::FnMut([::core::primitive::u8; 16], &'static ::core::primitive::str) -> ::core::primitive::bool) {
+                if !visitor(Self::SCHEMA, Self::DESCRIPTOR) { return; }
+                #(#child_visits)*
+            }
             fn open_window<'message>(
                 window: #runtime::SourceWindow<'message>,
                 max_bytes: ::core::primitive::usize,
@@ -528,12 +799,12 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 let output = storage.get_mut(..length).ok_or(#runtime::Error::BufferTooSmall)?;
                 let mut builder = #runtime::Builder::<#fixed_len>::new(output)?;
                 #(#writes)*
-                Ok(builder.finish())
+                #finish
             }
             /// Allocate a complete message fallibly, borrowing every input field.
             pub fn encode(&self) -> ::core::result::Result<#runtime::Encoded, #runtime::Error> {
                 let mut output = #runtime::allocate(self.encoded_len()?)?;
-                self.encode_into(&mut output)?;
+                #owned_write
                 Ok(output)
             }
         }
@@ -649,6 +920,86 @@ mod tests {
                     user_id: u64,
                     title: Text<128>,
                     body: Bytes<1048576>,
+                }
+            ),
+            parse_quote!(::cdk_rsx_tripwire),
+        )
+        .unwrap();
+        syn::parse2::<syn::File>(output).unwrap();
+    }
+
+    #[test]
+    fn typed_declarations_require_explicit_generated_children_and_literal_caps() {
+        reject(
+            quote!(
+                struct Bad {
+                    child: Child,
+                }
+            ),
+            "unsupported Tripwire field",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    child: Nested<u64>,
+                }
+            ),
+            "not a primitive or Self",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    child: Nested<Child<'static>>,
+                }
+            ),
+            "without lifetime or type arguments",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    child: Nested<Child, MAX>,
+                }
+            ),
+            "integer literals",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    children: List<Child, MAX>,
+                }
+            ),
+            "integer literals",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    children: List<Child, 4294967296>,
+                }
+            ),
+            "fit u32",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    child: Option<Child>,
+                }
+            ),
+            "unsupported Tripwire field",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    visit_schemas: u64,
+                }
+            ),
+            "reserved",
+        );
+        let output = expand(
+            quote!(crate = ::my_tripwire),
+            quote!(
+                pub struct Order {
+                    address: Nested<contacts::Address, 1024>,
+                    items: List<catalog::Item, 128>,
                 }
             ),
             parse_quote!(::cdk_rsx_tripwire),

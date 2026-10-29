@@ -15,6 +15,7 @@ extern crate alloc;
 
 mod builder;
 mod error;
+mod list;
 mod message;
 #[cfg(not(target_family = "wasm"))]
 #[doc(hidden)]
@@ -30,6 +31,7 @@ pub use cdk_rsx_tripwire_derive::message;
 #[doc(hidden)]
 pub use cdk_rsx_tripwire_derive::message_sdk;
 pub use error::Error;
+pub use list::{List, ListIter, ListView};
 pub use message::{Message, fixed_encoded_len, max_encoded_len};
 pub use request::Request;
 pub use scalar::{FixedScalar, Scalar};
@@ -55,5 +57,9 @@ pub struct Text<const MAX: usize>;
 
 /// Declaration marker for a typed child message in a parent payload span.
 /// The message macro replaces it with the child's source-backed view.
+/// An explicit `MAX` narrows the child's compiled byte cap when used in a field;
+/// an omitted bound uses the child's maximum.
 #[derive(Clone, Copy, Debug)]
-pub struct Nested<M: Message>(core::marker::PhantomData<fn() -> M>);
+pub struct Nested<M: Message, const MAX: usize = { u32::MAX as usize }>(
+    core::marker::PhantomData<fn() -> M>,
+);
