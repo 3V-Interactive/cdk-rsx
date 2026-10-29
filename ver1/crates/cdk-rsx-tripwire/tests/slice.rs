@@ -28,7 +28,7 @@ fn explicit_slice_fields_borrow_original_bytes_and_keep_checked_subranges() {
         let body = request.body().unwrap();
         let borrowed = body.as_slice().unwrap();
         assert_eq!(borrowed, b"selected bytes");
-        assert_eq!(borrowed.as_ptr(), bytes[Packet::HEADER_LEN..].as_ptr());
+        assert_eq!(borrowed.as_ptr(), bytes[Packet::FIXED_LEN..].as_ptr());
 
         let child = body.slice(2..7).unwrap();
         assert_eq!(child.as_slice(), Some(&b"lected bytes"[..5]));
@@ -76,11 +76,11 @@ fn custom_source_does_not_borrow_or_fetch_payload_implicitly() {
     Packet::with_source(&source, bytes.len(), |request| {
         let body = request.body().unwrap();
         assert!(body.as_slice().is_none());
-        assert_eq!(source.reads.borrow().as_slice(), &[0..24, 24..48]);
+        assert_eq!(source.reads.borrow().as_slice(), &[0..12]);
         assert_eq!(body.read_in(Global).unwrap(), b"selected bytes");
     })
     .unwrap();
-    assert_eq!(source.reads.borrow().as_slice(), &[0..24, 24..48, 48..62]);
+    assert_eq!(source.reads.borrow().as_slice(), &[0..12, 12..26]);
 }
 
 #[test]
@@ -100,7 +100,7 @@ fn original_slice_source_borrows_checked_ranges_without_representing_a_new_sourc
         let body = request.body().unwrap();
         assert_eq!(
             body.as_slice().unwrap().as_ptr(),
-            bytes[Packet::HEADER_LEN..].as_ptr()
+            bytes[Packet::FIXED_LEN..].as_ptr()
         );
         assert_eq!(body.borrow_range(2, 5), Some(&b"lected bytes"[..5]));
         assert_eq!(body.borrow_range(body.len(), 0), Some(&b""[..]));
@@ -131,35 +131,29 @@ fn slice_admission_and_selected_bounds_match_the_source_path() {
         Packet::with_slice(&bytes, bytes.len() - 1, |_| ()),
         Err(Error::Limit)
     );
-    for length in 0..Packet::HEADER_LEN {
+    for length in 0..Packet::FIXED_LEN {
         assert_eq!(
             Packet::with_slice(&bytes[..length], bytes.len(), |_| ()),
             Err(Error::Truncated)
         );
     }
-    for index in 8..24 {
+    for boundary in [19_u32, u32::MAX] {
         let mut changed = bytes.clone();
-        changed[index] ^= 1;
-        assert_eq!(
-            Packet::with_slice(&changed, changed.len(), |_| ()),
-            Err(Error::Schema)
-        );
-    }
-    for (start, length, error) in [
-        (0_u32, 1_u32, Error::Bounds),
-        (48, 129, Error::Limit),
-        (u32::MAX, 2, Error::Bounds),
-        (48, 19, Error::Bounds),
-    ] {
-        let mut changed = bytes.clone();
-        changed[32..36].copy_from_slice(&start.to_le_bytes());
-        changed[36..40].copy_from_slice(&length.to_le_bytes());
+        changed[8..12].copy_from_slice(&boundary.to_le_bytes());
         Packet::with_slice(&changed, changed.len(), |request| {
             assert_eq!(request.id(), 7);
-            assert_eq!(request.body().err(), Some(error));
+            assert_eq!(request.body().err(), Some(Error::Bounds));
+            assert_eq!(request.title().err(), Some(Error::Bounds));
         })
         .unwrap();
     }
+    let mut changed = vec![0; Packet::FIXED_LEN + 129];
+    changed[8..12].copy_from_slice(&129_u32.to_le_bytes());
+    Packet::with_slice(&changed, changed.len(), |request| {
+        assert_eq!(request.body().err(), Some(Error::Limit));
+        assert!(request.title().unwrap().is_empty());
+    })
+    .unwrap();
 }
 
 #[test]

@@ -4,10 +4,10 @@ mod sealed {
     pub trait Scalar {}
 }
 
-/// A supported fixed-width scalar or inline byte array in the compiled header.
+/// A supported fixed-width scalar or inline byte array in the compiled fixed area.
 /// Integers are little-endian, byte arrays are copied directly and bool is 0/1.
 pub trait Scalar: sealed::Scalar + Copy {
-    /// Number of bytes in the fixed header.
+    /// Number of bytes in the fixed area.
     const WIDTH: usize;
 
     /// Read exactly this scalar's bytes, checking its primitive representation.

@@ -9,7 +9,7 @@ use syn::{
     spanned::Spanned,
 };
 
-/// Declare a fixed-header Tripwire message without Serde or a runtime schema.
+/// Declare a compact fixed-area Tripwire message without Serde or framing.
 ///
 /// The declaration produces `Name<'msg>` with named fixed/payload getters and a
 /// `NameArgs<'input>` borrowed client builder. Supported fields are fixed-width
@@ -60,7 +60,7 @@ impl Kind {
     fn width(&self) -> usize {
         match self {
             Self::Scalar { width, .. } => *width,
-            Self::Bytes(_) | Self::Text(_) => 8,
+            Self::Bytes(_) | Self::Text(_) => 4,
         }
     }
     fn wire_name(&self) -> &str {
@@ -178,6 +178,18 @@ fn field_kind(ty: &Type) -> syn::Result<Kind> {
     ))
 }
 
+// Unsuffixed constants infer usize for runtime locations and u32 in native
+// metadata; omitted boundaries stay explicit in both generated surfaces.
+fn optional_offset(offset: Option<usize>) -> Tokens {
+    match offset {
+        Some(value) => {
+            let value = syn::LitInt::new(&value.to_string(), Span::call_site());
+            quote!(::core::option::Option::Some(#value))
+        }
+        None => quote!(::core::option::Option::None),
+    }
+}
+
 fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Tokens> {
     let runtime = if attr.is_empty() {
         default_runtime
@@ -204,7 +216,6 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         ));
     };
     let mut parsed = Vec::new();
-    let mut offset = 24_usize;
     let mut names = std::collections::BTreeSet::new();
     for field in &fields.named {
         if let Some(attr) = field.attrs.iter().find(|attr| !attr.path().is_ident("doc")) {
@@ -220,7 +231,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             "with_source"
                 | "with_slice"
                 | "with_current"
-                | "HEADER_LEN"
+                | "FIXED_LEN"
                 | "SCHEMA"
                 | "DESCRIPTOR"
                 | "FIELDS"
@@ -233,31 +244,64 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         if !names.insert(name_string.clone()) {
             return Err(syn::Error::new(name.span(), "duplicate Tripwire field"));
         }
-        let kind = field_kind(&field.ty)?;
-        let start = offset;
+        parsed.push((field, name_string, field_kind(&field.ty)?, None, None));
+    }
+    let mut remaining_variables = parsed
+        .iter()
+        .filter(|(_, _, kind, _, _)| kind.borrowed())
+        .count();
+    let mut offset = 0_usize;
+    let mut previous_boundary = None;
+    for (field, _, kind, start, previous) in &mut parsed {
+        let width = if kind.borrowed() {
+            *previous = previous_boundary;
+            remaining_variables -= 1;
+            if remaining_variables == 0 {
+                0
+            } else {
+                kind.width()
+            }
+        } else {
+            kind.width()
+        };
+        // A final variable field occupies no fixed bytes, even when scalars
+        // follow it in the declaration. Payloads still append in field order.
+        if !kind.borrowed() || remaining_variables != 0 {
+            *start = Some(offset);
+        }
+        if kind.borrowed() {
+            previous_boundary = *start;
+        }
         offset = offset
-            .checked_add(kind.width())
-            .ok_or_else(|| syn::Error::new(field.span(), "Tripwire header length overflow"))?;
+            .checked_add(width)
+            .ok_or_else(|| syn::Error::new(field.span(), "Tripwire fixed area length overflow"))?;
         if offset > 2048 {
             return Err(syn::Error::new(
                 field.span(),
-                "Tripwire fixed header exceeds the 2048-byte cap",
+                "Tripwire fixed area exceeds the 2048-byte cap",
             ));
         }
-        parsed.push((field, name_string, kind, start));
     }
     let name = &item.ident;
     let args_name = format_ident!("{}Args", name);
     let visibility = &item.vis;
     let docs = &item.attrs;
-    let header_len = offset;
+    let fixed_len = offset;
     // This exact UTF-8 descriptor is the schema identity input, hashed only by
     // the host proc macro. There are no field IDs, runtime hashes or registries.
     let field_descriptors = parsed
         .iter()
-        .map(|(_, field, kind, start)| {
+        .map(|(_, field, kind, start, _)| {
+            let location = if kind.borrowed() {
+                format!(
+                    "\"boundary_offset\":{}",
+                    start.map_or_else(|| "null".to_owned(), |value| value.to_string())
+                )
+            } else {
+                format!("\"offset\":{}", start.expect("scalar offset"))
+            };
             format!(
-                "{{\"name\":\"{field}\",\"kind\":\"{}\",\"offset\":{start},\"bound\":{}}}",
+                "{{\"name\":\"{field}\",\"kind\":\"{}\",{location},\"bound\":{}}}",
                 kind.wire_name(),
                 kind.bound()
             )
@@ -265,17 +309,15 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         .collect::<Vec<_>>()
         .join(",");
     let descriptor = format!(
-        "{{\"format\":\"tripwire-1\",\"name\":\"{name}\",\"header_len\":{header_len},\"fields\":[{field_descriptors}]}}"
+        "{{\"format\":\"tripwire-compact-1\",\"name\":\"{name}\",\"fixed_len\":{fixed_len},\"fields\":[{field_descriptors}]}}"
     );
     let digest = cdk_rsx_const_sha256::Sha256::new()
-        .update(b"cdk-rsx-tripwire-message-v1\0")
+        .update(b"cdk-rsx-tripwire-compact-message-v1\0")
         .update(descriptor.as_bytes())
         .finalize();
     let schema = &digest[..16];
-    let schema_lo = u64::from_le_bytes(schema[..8].try_into().expect("SHA-256 schema word"));
-    let schema_hi = u64::from_le_bytes(schema[8..].try_into().expect("SHA-256 schema word"));
     let descriptor = syn::LitStr::new(&descriptor, Span::call_site());
-    let borrowed = parsed.iter().any(|(_, _, kind, _)| kind.borrowed());
+    let borrowed = parsed.iter().any(|(_, _, kind, _, _)| kind.borrowed());
     let args_generics = if borrowed { quote!(<'input>) } else { quote!() };
     let args_impl_generics = args_generics.clone();
     let mut getters = Vec::new();
@@ -283,24 +325,34 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
     let mut checks = Vec::new();
     let mut writes = Vec::new();
     let mut descriptors = Vec::new();
-    for (field, field_name, kind, start) in &parsed {
+    for (field, field_name, kind, start, previous) in &parsed {
         let ident = field.ident.as_ref().expect("named field");
         let docs = &field.attrs;
         let wire_name = kind.wire_name();
         let bound = kind.bound() as u32;
-        let start_u32 = *start as u32;
-        descriptors.push(quote!((#field_name, #wire_name, #start_u32, #bound)));
+        let location = optional_offset(*start);
+        let previous = optional_offset(*previous);
+        let (scalar_offset, boundary_offset) = if kind.borrowed() {
+            (quote!(::core::option::Option::None), location.clone())
+        } else {
+            (location.clone(), quote!(::core::option::Option::None))
+        };
+        descriptors
+            .push(quote!((#field_name, #wire_name, #scalar_offset, #boundary_offset, #bound)));
         let (return_ty, getter, input_ty, write) = match kind {
-            Kind::Scalar { ty, name, .. } => (
-                quote!(#ty),
-                if name == "bool" {
-                    quote!(self.__tripwire_request.scalar::<#ty>(#start))
-                } else {
-                    quote!(self.__tripwire_request.fixed::<#ty, #start>())
-                },
-                quote!(#ty),
-                quote!(builder.scalar(#start, self.#ident)?;),
-            ),
+            Kind::Scalar { ty, name, .. } => {
+                let start = start.expect("scalar offset");
+                (
+                    quote!(#ty),
+                    if name == "bool" {
+                        quote!(self.__tripwire_request.scalar::<#ty>(#start))
+                    } else {
+                        quote!(self.__tripwire_request.fixed::<#ty, #start>())
+                    },
+                    quote!(#ty),
+                    quote!(builder.scalar(#start, self.#ident)?;),
+                )
+            }
             Kind::Bytes(max) => {
                 checks.push(quote! {
                     if self.#ident.len() > #max { return Err(#runtime::Error::Limit); }
@@ -308,9 +360,9 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 });
                 (
                     quote!(#runtime::BytesView<'msg, #max>),
-                    quote!(self.__tripwire_request.bytes::<#max>(#start)),
+                    quote!(self.__tripwire_request.bytes::<#max>(#previous, #location)),
                     quote!(&'input [u8]),
-                    quote!(builder.bytes::<#max>(#start, self.#ident)?;),
+                    quote!(builder.bytes::<#max>(#location, self.#ident)?;),
                 )
             }
             Kind::Text(max) => {
@@ -320,9 +372,9 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 });
                 (
                     quote!(#runtime::TextView<'msg, #max>),
-                    quote!(self.__tripwire_request.text::<#max>(#start)),
+                    quote!(self.__tripwire_request.text::<#max>(#previous, #location)),
                     quote!(&'input str),
-                    quote!(builder.text::<#max>(#start, self.#ident)?;),
+                    quote!(builder.text::<#max>(#location, self.#ident)?;),
                 )
             }
         };
@@ -345,24 +397,26 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
     Ok(quote! {
         #(#docs)*
         #visibility struct #name<'msg> {
-            __tripwire_request: #runtime::Request<'msg, #header_len>,
+            __tripwire_request: #runtime::Request<'msg, #fixed_len>,
         }
         impl<'msg> #name<'msg> {
-            pub const HEADER_LEN: usize = #header_len;
+            pub const FIXED_LEN: usize = #fixed_len;
+            /// Build/client contract identity; never transmitted and absent from Wasm.
+            #[cfg(not(target_family = "wasm"))]
             pub const SCHEMA: [u8; 16] = [#(#schema),*];
             /// Canonical schema identity input for client tools; absent from Wasm.
             #[cfg(not(target_family = "wasm"))]
             pub const DESCRIPTOR: &'static str = #descriptor;
-            /// Named fields: (name, wire kind, header offset, byte bound).
+            /// Named fields: (name, wire kind, scalar offset, payload-end boundary offset, byte bound).
             #[cfg(not(target_family = "wasm"))]
-            pub const FIELDS: &'static [(&'static str, &'static str, u32, u32)] = &[#(#descriptors),*];
-            /// Lend this header and selected payload fields for one synchronous scope.
+            pub const FIELDS: &'static [(&'static str, &'static str, ::core::option::Option<u32>, ::core::option::Option<u32>, u32)] = &[#(#descriptors),*];
+            /// Lend this fixed area and selected payload fields for one synchronous scope.
             pub fn with_source<R>(
                 source: &dyn #runtime::Source,
                 max_bytes: usize,
                 consume: impl for<'call> FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
-                let request = #runtime::Request::open(source, Self::SCHEMA, max_bytes)?;
+                let request = #runtime::Request::open(source, max_bytes)?;
                 Ok(consume(#name { __tripwire_request: request }))
             }
             /// Lend already-owned bytes through their scoped slice source.
@@ -381,13 +435,13 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 consume: impl for<'call> FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
                 #runtime::with_current(max_bytes, |source| {
-                    let request = #runtime::Request::open(source, Self::SCHEMA, max_bytes)?;
+                    let request = #runtime::Request::open(source, max_bytes)?;
                     Ok(consume(#name { __tripwire_request: request }))
                 })
             }
             #(#getters)*
         }
-        /// Borrowed client values for the generated fixed-header message.
+        /// Borrowed client values for the generated compact message.
         #visibility struct #args_name #args_generics {
             #(#args_fields),*
         }
@@ -395,7 +449,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             /// Exact output length, with declared field bounds checked first.
             pub fn encoded_len(&self) -> ::core::result::Result<usize, #runtime::Error> {
                 #[allow(unused_mut)]
-                let mut length: usize = #header_len;
+                let mut length: usize = #fixed_len;
                 #(#checks)*
                 if length > u32::MAX as usize { return Err(#runtime::Error::Limit); }
                 Ok(length)
@@ -404,7 +458,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
             pub fn encode_into<'out>(&self, storage: &'out mut [u8]) -> ::core::result::Result<&'out [u8], #runtime::Error> {
                 let length = self.encoded_len()?;
                 let output = storage.get_mut(..length).ok_or(#runtime::Error::BufferTooSmall)?;
-                let mut builder = #runtime::Builder::<#header_len>::new_static::<#schema_lo, #schema_hi>(output)?;
+                let mut builder = #runtime::Builder::<#fixed_len>::new(output)?;
                 #(#writes)*
                 Ok(builder.finish())
             }
@@ -494,7 +548,7 @@ mod tests {
         reject(
             quote!(
                 struct Bad {
-                    value: [u8; 2025],
+                    value: [u8; 2049],
                 }
             ),
             "2048-byte cap",

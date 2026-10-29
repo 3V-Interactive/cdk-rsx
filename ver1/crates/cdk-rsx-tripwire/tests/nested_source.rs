@@ -61,13 +61,13 @@ fn encoded() -> Vec<u8> {
 }
 
 #[test]
-fn nested_request_reads_only_its_header_and_selected_payload() {
+fn nested_request_reads_only_its_fixed_area_and_selected_payload() {
     let bytes = encoded();
     let source = Observed {
         bytes: &bytes,
         reads: RefCell::new(Vec::new()),
     };
-    let frame_start = Outer::HEADER_LEN + b"not fetched".len();
+    let frame_start = Outer::FIXED_LEN + b"not fetched".len();
     let result = Outer::with_source(&source, bytes.len(), |outer| {
         let frame = outer.frame().unwrap();
         Inner::with_source(&frame, frame.len(), |inner| {
@@ -81,11 +81,9 @@ fn nested_request_reads_only_its_header_and_selected_payload() {
     assert_eq!(
         source.reads.borrow().as_slice(),
         &[
-            0..24,
-            24..Outer::HEADER_LEN,
-            frame_start..frame_start + 24,
-            frame_start + 24..frame_start + Inner::HEADER_LEN,
-            frame_start + Inner::HEADER_LEN..bytes.len(),
+            0..Outer::FIXED_LEN,
+            frame_start..frame_start + Inner::FIXED_LEN,
+            frame_start + Inner::FIXED_LEN..bytes.len(),
         ]
     );
     drop(source);
@@ -127,7 +125,7 @@ fn child_source_bounds_and_empty_reads_do_not_touch_its_parent() {
         );
         assert!(source.reads.borrow().is_empty());
         Source::copy_range(&child, 0, &mut initialized[..3]).unwrap();
-        let start = Outer::HEADER_LEN + b"not fetched".len() + 2;
+        let start = Outer::FIXED_LEN + b"not fetched".len() + 2;
         assert_eq!(&initialized[..3], &bytes[start..start + 3]);
         assert_eq!(source.reads.borrow().as_slice(), &[start..start + 3]);
     })

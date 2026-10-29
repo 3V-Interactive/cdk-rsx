@@ -1,19 +1,17 @@
 //! Adversarial selected-field admission and exact source-copy boundaries.
 #![feature(allocator_ext)]
 
-use cdk_rsx_tripwire::{Builder, Error, PREFIX_LEN, Request, Source, allocate, with_source};
+use cdk_rsx_tripwire::{Builder, Error, Request, Source, allocate, with_source};
 use std::{
     alloc::Global,
     cell::{Cell, RefCell},
     ops::Range,
 };
 
-const HEADER: usize = 56;
-const SCHEMA: [u8; 16] = [0x93; 16];
+const FIXED_LEN: usize = 16;
 const ID: u64 = 0x0123_4567_89ab_cdef;
-const BODY: usize = 32;
-const TITLE: usize = 40;
-const UNUSED: usize = 48;
+const BODY: usize = 8;
+const TITLE: usize = 12;
 
 struct CountingSource<'a> {
     bytes: &'a [u8],
@@ -36,11 +34,8 @@ impl<'a> CountingSource<'a> {
         self.fail_at.set(Some(self.reads.borrow().len()));
     }
 
-    fn assert_header_only(&self) {
-        assert_eq!(
-            self.reads.borrow().as_slice(),
-            &[0..PREFIX_LEN, PREFIX_LEN..HEADER]
-        );
+    fn assert_fixed_area_only(&self) {
+        assert_eq!(self.reads.borrow().as_slice(), &[0..FIXED_LEN]);
     }
 }
 
@@ -68,43 +63,42 @@ impl Source for CountingSource<'_> {
 }
 
 fn frame(body: &[u8], title: &str, unused: &[u8]) -> Vec<u8> {
-    let mut output = vec![0xa5; HEADER + body.len() + title.len() + unused.len()];
+    let mut output = vec![0xa5; FIXED_LEN + body.len() + title.len() + unused.len()];
     let written = {
-        let mut builder = Builder::<HEADER>::new(&mut output, SCHEMA).unwrap();
-        builder.scalar(24, ID).unwrap();
-        builder.bytes::<64>(BODY, body).unwrap();
-        builder.text::<32>(TITLE, title).unwrap();
-        builder.bytes::<64>(UNUSED, unused).unwrap();
+        let mut builder = Builder::<FIXED_LEN>::new(&mut output).unwrap();
+        builder.scalar(0, ID).unwrap();
+        builder.bytes::<64>(Some(BODY), body).unwrap();
+        builder.text::<32>(Some(TITLE), title).unwrap();
+        builder.bytes::<64>(None, unused).unwrap();
         builder.finish().len()
     };
     assert_eq!(written, output.len());
     output
 }
 
-fn descriptor(bytes: &mut [u8], field: usize, start: u32, length: u32) {
-    bytes[field..field + 4].copy_from_slice(&start.to_le_bytes());
-    bytes[field + 4..field + 8].copy_from_slice(&length.to_le_bytes());
+fn boundary(bytes: &mut [u8], field: usize, end: u32) {
+    bytes[field..field + 4].copy_from_slice(&end.to_le_bytes());
 }
 
 #[test]
-fn every_truncated_fixed_header_refuses_without_a_source_copy() {
+fn every_truncated_fixed_area_refuses_without_a_source_copy() {
     let bytes = frame(b"", "", b"");
-    assert_eq!(bytes.len(), HEADER);
-    for length in 0..HEADER {
+    assert_eq!(bytes.len(), FIXED_LEN);
+    for length in 0..FIXED_LEN {
         let source = CountingSource::new(&bytes[..length]);
-        let result = Request::<HEADER>::open(&source, SCHEMA, usize::MAX);
+        let result = Request::<FIXED_LEN>::open(&source, usize::MAX);
         assert_eq!(result.err(), Some(Error::Truncated), "length {length}");
         assert!(source.reads.borrow().is_empty());
     }
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, HEADER).unwrap();
-    assert_eq!(request.message_len(), HEADER);
-    assert_eq!(request.fixed::<u64, 24>(), ID);
-    source.assert_header_only();
+    let request = Request::<FIXED_LEN>::open(&source, FIXED_LEN).unwrap();
+    assert_eq!(request.message_len(), FIXED_LEN);
+    assert_eq!(request.fixed::<u64, 0>(), ID);
+    source.assert_fixed_area_only();
 }
 
 #[test]
-fn total_byte_admission_precedes_header_reads_and_callback_entry() {
+fn total_byte_admission_precedes_fixed_area_reads_and_callback_entry() {
     let bytes = frame(b"abc", "title", b"unread");
     let source = CountingSource::new(&bytes);
     let entered = Cell::new(false);
@@ -117,7 +111,7 @@ fn total_byte_admission_precedes_header_reads_and_callback_entry() {
     );
     assert!(!entered.get());
     assert_eq!(
-        Request::<HEADER>::open(&source, SCHEMA, bytes.len() - 1).err(),
+        Request::<FIXED_LEN>::open(&source, bytes.len() - 1).err(),
         Some(Error::Limit)
     );
     assert!(source.reads.borrow().is_empty());
@@ -127,7 +121,7 @@ fn total_byte_admission_precedes_header_reads_and_callback_entry() {
             ..CountingSource::new(&bytes)
         };
         assert_eq!(
-            Request::<HEADER>::open(&source, SCHEMA, usize::MAX).err(),
+            Request::<FIXED_LEN>::open(&source, usize::MAX).err(),
             Some(Error::Limit)
         );
         assert_eq!(
@@ -141,110 +135,86 @@ fn total_byte_admission_precedes_header_reads_and_callback_entry() {
 }
 
 #[test]
-fn wrong_magic_header_length_and_schema_stop_at_the_prefix() {
-    let original = frame(b"payload", "text", b"unread");
-    let mut cases = Vec::new();
-    for index in 0..4 {
-        let mut bytes = original.clone();
-        bytes[index] ^= 0x80;
-        cases.push((bytes, Error::Magic));
-    }
-    for length in [0, 23, HEADER as u32 - 1, HEADER as u32 + 1, 2049, u32::MAX] {
-        let mut bytes = original.clone();
-        bytes[4..8].copy_from_slice(&length.to_le_bytes());
-        cases.push((bytes, Error::Header));
-    }
-    for index in 8..PREFIX_LEN {
-        let mut bytes = original.clone();
-        bytes[index] ^= 1;
-        cases.push((bytes, Error::Schema));
-    }
-    for (bytes, expected) in cases {
-        let source = CountingSource::new(&bytes);
-        assert_eq!(
-            Request::<HEADER>::open(&source, SCHEMA, bytes.len()).err(),
-            Some(expected)
-        );
-        assert_eq!(source.reads.borrow().as_slice(), &[0..PREFIX_LEN]);
-    }
-}
-
-#[test]
-fn source_errors_in_either_header_copy_never_admit_a_request() {
+fn source_error_in_fixed_area_copy_never_admits_a_request() {
     let bytes = frame(b"abc", "title", b"unused");
-    for failed_attempt in 0..2 {
-        let source = CountingSource::new(&bytes);
-        source.fail_at.set(Some(failed_attempt));
-        assert_eq!(
-            Request::<HEADER>::open(&source, SCHEMA, bytes.len()).err(),
-            Some(Error::Source)
-        );
-        let expected = [0..PREFIX_LEN, PREFIX_LEN..HEADER];
-        assert_eq!(
-            source.reads.borrow().as_slice(),
-            &expected[..=failed_attempt]
-        );
-    }
+    let source = CountingSource::new(&bytes);
+    source.fail_at.set(Some(0));
+    assert_eq!(
+        Request::<FIXED_LEN>::open(&source, bytes.len()).err(),
+        Some(Error::Source)
+    );
+    assert_eq!(source.reads.borrow().as_slice(), &[0..FIXED_LEN]);
 }
 
 #[test]
-fn selected_descriptor_boundaries_are_checked_without_fetching_payload() {
+fn selected_cumulative_boundaries_are_checked_without_fetching_payload() {
     const MAX: usize = 16;
     let original = frame(b"abcd", "ok", b"z");
-    let length = original.len() as u32;
-    let starts = [
+    let payload_length = (original.len() - FIXED_LEN) as u32;
+    let edges = [
         0,
         1,
-        HEADER as u32 - 1,
-        HEADER as u32,
-        HEADER as u32 + 1,
-        length - 1,
-        length,
-        length + 1,
+        payload_length - 1,
+        payload_length,
+        payload_length + 1,
         u32::MAX - 1,
         u32::MAX,
     ];
-    for start in starts {
-        for count in (0..=MAX as u32 + 1).chain([u32::MAX]) {
+    for start in edges {
+        for end in edges {
             let mut bytes = original.clone();
-            descriptor(&mut bytes, BODY, start, count);
+            boundary(&mut bytes, BODY, start);
+            boundary(&mut bytes, TITLE, end);
             let source = CountingSource::new(&bytes);
-            let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-            assert_eq!(request.fixed::<u64, 24>(), ID);
-            let selected = request.bytes::<MAX>(BODY);
-            // Independent wide arithmetic: u32 overflow, header overlap and
-            // actual-message overflow all lie outside this admitted interval.
-            let end = u64::from(start) + u64::from(count);
-            let expected = if count as usize > MAX {
-                Some(Error::Limit)
-            } else if start < HEADER as u32 || end > bytes.len() as u64 {
-                Some(Error::Bounds)
-            } else {
-                None
-            };
-            assert_eq!(
-                selected.as_ref().err().copied(),
-                expected,
-                "{start}/{count}"
-            );
-            if let Ok(field) = selected {
-                assert_eq!(field.len(), count as usize);
+            let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+            assert_eq!(request.fixed::<u64, 0>(), ID);
+            for limit in [0, 2, MAX] {
+                let expected = if start > end || end > payload_length {
+                    Some(Error::Bounds)
+                } else if u64::from(end) - u64::from(start) > limit as u64 {
+                    Some(Error::Limit)
+                } else {
+                    None
+                };
+                let error = match limit {
+                    0 => request.bytes::<0>(Some(BODY), Some(TITLE)).err(),
+                    2 => request.bytes::<2>(Some(BODY), Some(TITLE)).err(),
+                    _ => request.bytes::<MAX>(Some(BODY), Some(TITLE)).err(),
+                };
+                assert_eq!(error, expected, "{start}..{end}/{limit}");
             }
-            source.assert_header_only();
+            source.assert_fixed_area_only();
         }
     }
+    let source = CountingSource::new(&original);
+    let request = Request::<FIXED_LEN>::open(&source, original.len()).unwrap();
+    for offset in [FIXED_LEN - 3, FIXED_LEN, usize::MAX] {
+        assert!(matches!(
+            request.bytes::<MAX>(Some(offset), None),
+            Err(Error::Bounds)
+        ));
+        assert!(matches!(
+            request.bytes::<MAX>(None, Some(offset)),
+            Err(Error::Bounds)
+        ));
+    }
+    source.assert_fixed_area_only();
 }
 
 #[test]
 fn empty_fields_and_exact_end_ranges_do_not_copy_or_modify_storage() {
     for physical_end in [false, true] {
         let mut bytes = frame(b"body", "text", b"unread");
-        let start = if physical_end { bytes.len() } else { HEADER };
-        descriptor(&mut bytes, BODY, start as u32, 0);
-        descriptor(&mut bytes, TITLE, start as u32, 0);
+        let start = if physical_end {
+            bytes.len() - FIXED_LEN
+        } else {
+            0
+        };
+        boundary(&mut bytes, BODY, start as u32);
+        boundary(&mut bytes, TITLE, start as u32);
         let source = CountingSource::new(&bytes);
-        let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-        let field = request.bytes::<0>(BODY).unwrap();
+        let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+        let field = request.bytes::<0>(Some(BODY), Some(TITLE)).unwrap();
         let mut storage = [0xa5; 4];
         assert!(field.is_empty());
         assert_eq!(field.read_into(&mut storage), Ok(&b""[..]));
@@ -256,11 +226,14 @@ fn empty_fields_and_exact_end_ranges_do_not_copy_or_modify_storage() {
             Err(Error::Bounds)
         );
         assert_eq!(
-            request.text::<0>(TITLE).unwrap().read_into(&mut storage),
+            request
+                .text::<0>(Some(BODY), Some(TITLE))
+                .unwrap()
+                .read_into(&mut storage),
             Ok("")
         );
         assert_eq!(storage, [0xa5; 4]);
-        source.assert_header_only();
+        source.assert_fixed_area_only();
     }
 }
 
@@ -269,8 +242,8 @@ fn every_short_range_and_scratch_capacity_has_exact_copy_behavior() {
     let body = b"abcdef";
     let bytes = frame(body, "x", b"z");
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    let field = request.bytes::<64>(BODY).unwrap();
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    let field = request.bytes::<64>(None, Some(BODY)).unwrap();
     for start in 0..=body.len() + 1 {
         for end in 0..=body.len() + 1 {
             for capacity in 0..=body.len() + 1 {
@@ -293,7 +266,7 @@ fn every_short_range_and_scratch_capacity_has_exact_copy_behavior() {
                     } else {
                         assert_eq!(
                             source.reads.borrow().as_slice(),
-                            &[HEADER + start..HEADER + end]
+                            &[FIXED_LEN + start..FIXED_LEN + end]
                         );
                     }
                 }
@@ -321,22 +294,23 @@ fn every_short_range_and_scratch_capacity_has_exact_copy_behavior() {
 #[test]
 fn one_mib_chunk_loop_reuses_storage_and_fetches_each_byte_exactly_once() {
     const LENGTH: usize = 1024 * 1024;
-    let mut bytes = vec![0; HEADER + LENGTH];
+    let mut bytes = vec![0; FIXED_LEN + LENGTH];
     {
-        let mut builder = Builder::<HEADER>::new(&mut bytes, SCHEMA).unwrap();
-        builder.scalar(24, ID).unwrap();
-        builder.bytes::<LENGTH>(BODY, b"").unwrap();
-        builder.text::<0>(TITLE, "").unwrap();
-        builder.bytes::<0>(UNUSED, b"").unwrap();
+        let mut builder = Builder::<FIXED_LEN>::new(&mut bytes).unwrap();
+        builder.scalar(0, ID).unwrap();
+        builder.bytes::<LENGTH>(Some(BODY), b"").unwrap();
+        builder.text::<0>(Some(TITLE), "").unwrap();
+        builder.bytes::<0>(None, b"").unwrap();
     }
-    descriptor(&mut bytes, BODY, HEADER as u32, LENGTH as u32);
-    for (index, byte) in bytes[HEADER..].iter_mut().enumerate() {
+    boundary(&mut bytes, BODY, LENGTH as u32);
+    boundary(&mut bytes, TITLE, LENGTH as u32);
+    for (index, byte) in bytes[FIXED_LEN..].iter_mut().enumerate() {
         *byte = (index.wrapping_mul(17).wrapping_add(3) % 251) as u8;
     }
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    let field = request.bytes::<LENGTH>(BODY).unwrap();
-    source.assert_header_only();
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    let field = request.bytes::<LENGTH>(None, Some(BODY)).unwrap();
+    source.assert_fixed_area_only();
     let mut scratch = [0; 257];
     let pointer = scratch.as_ptr();
     let mut offset = 0;
@@ -353,9 +327,9 @@ fn one_mib_chunk_loop_reuses_storage_and_fetches_each_byte_exactly_once() {
         }
         offset += chunk.len();
     }
-    let mut cursor = HEADER;
+    let mut cursor = FIXED_LEN;
     let reads = source.reads.borrow();
-    for range in &reads[2..] {
+    for range in &reads[1..] {
         assert_eq!(range.start, cursor);
         assert!(range.len() <= scratch.len());
         cursor = range.end;
@@ -373,10 +347,10 @@ fn one_mib_chunk_loop_reuses_storage_and_fetches_each_byte_exactly_once() {
 fn failed_payload_copies_never_return_successful_bytes_or_text() {
     let bytes = frame(b"abcdefgh", "valid", b"unread");
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    let body = request.bytes::<64>(BODY).unwrap();
-    let title = request.text::<32>(TITLE).unwrap();
-    source.assert_header_only();
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    let body = request.bytes::<64>(None, Some(BODY)).unwrap();
+    let title = request.text::<32>(Some(BODY), Some(TITLE)).unwrap();
+    source.assert_fixed_area_only();
     for shape in 0..5 {
         let mut storage = [0xa5; 16];
         source.fail_next_copy();
@@ -391,37 +365,47 @@ fn failed_payload_copies_never_return_successful_bytes_or_text() {
         assert_eq!(storage[0], 0xff);
         assert_eq!(&storage[1..], &[0xa5; 15]);
     }
-    assert_eq!(source.reads.borrow().len(), 7);
+    assert_eq!(source.reads.borrow().len(), 6);
 }
 
 #[test]
 fn unused_malformed_fields_do_not_prevent_selected_scalar_and_byte_reads() {
     let mut bytes = frame(b"good", "ok", b"UNREAD PAYLOAD");
-    bytes[HEADER + 4..HEADER + 6].fill(0xff);
-    descriptor(&mut bytes, UNUSED, u32::MAX, u32::MAX);
+    bytes[FIXED_LEN + 4..FIXED_LEN + 6].fill(0xff);
+    boundary(&mut bytes, TITLE, u32::MAX);
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    assert_eq!(request.fixed::<u64, 24>(), ID);
-    assert_eq!(request.text::<32>(TITLE).unwrap().len(), 2);
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    assert_eq!(request.fixed::<u64, 0>(), ID);
+    assert!(matches!(
+        request.text::<32>(Some(BODY), Some(TITLE)),
+        Err(Error::Bounds)
+    ));
+    assert!(matches!(
+        request.bytes::<64>(Some(TITLE), None),
+        Err(Error::Bounds)
+    ));
     let mut scratch = [0; 4];
     assert_eq!(
-        request.bytes::<4>(BODY).unwrap().read_into(&mut scratch),
+        request
+            .bytes::<4>(None, Some(BODY))
+            .unwrap()
+            .read_into(&mut scratch),
         Ok(&b"good"[..])
     );
     assert_eq!(
         source.reads.borrow().as_slice(),
-        &[0..PREFIX_LEN, PREFIX_LEN..HEADER, HEADER..HEADER + 4]
+        &[0..FIXED_LEN, FIXED_LEN..FIXED_LEN + 4]
     );
 }
 
 #[test]
 fn text_ranges_validate_only_fetched_utf8_and_reject_split_code_points() {
     let mut bytes = frame(b"", "é🦀Z", b"unread");
-    bytes[HEADER + 6] = 0xff;
+    bytes[FIXED_LEN + 6] = 0xff;
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    let title = request.text::<32>(TITLE).unwrap();
-    source.assert_header_only();
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    let title = request.text::<32>(Some(BODY), Some(TITLE)).unwrap();
+    source.assert_fixed_area_only();
     let mut storage = [0xa5; 16];
     assert_eq!(title.read_range_into(0..2, &mut storage), Ok("é"));
     assert_eq!(title.read_range_into(2..6, &mut storage), Ok("🦀"));
@@ -433,7 +417,7 @@ fn text_ranges_validate_only_fetched_utf8_and_reject_split_code_points() {
         );
         assert_eq!(
             source.reads.borrow()[copies],
-            HEADER + range.start..HEADER + range.end
+            FIXED_LEN + range.start..FIXED_LEN + range.end
         );
     }
     assert_eq!(title.read_into(&mut storage), Err(Error::Utf8));
@@ -446,17 +430,17 @@ fn text_ranges_validate_only_fetched_utf8_and_reject_split_code_points() {
 }
 
 fn low_level_encode(output: &mut [u8]) -> Result<&[u8], Error> {
-    let mut builder = Builder::<HEADER>::new(output, SCHEMA)?;
-    builder.scalar(24, ID)?;
-    builder.bytes::<4>(BODY, b"body")?;
-    builder.text::<6>(TITLE, "title!")?;
-    builder.bytes::<3>(UNUSED, b"end")?;
+    let mut builder = Builder::<FIXED_LEN>::new(output)?;
+    builder.scalar(0, ID)?;
+    builder.bytes::<4>(Some(BODY), b"body")?;
+    builder.text::<6>(Some(TITLE), "title!")?;
+    builder.bytes::<3>(None, b"end")?;
     Ok(builder.finish())
 }
 
 #[test]
 fn builder_capacity_boundaries_publish_only_successful_complete_results() {
-    const LENGTH: usize = HEADER + 4 + 6 + 3;
+    const LENGTH: usize = FIXED_LEN + 4 + 6 + 3;
     let expected = frame(b"body", "title!", b"end");
     for capacity in 0..=LENGTH + 2 {
         let mut storage = [0xa5; LENGTH + 2];
@@ -468,13 +452,12 @@ fn builder_capacity_boundaries_publish_only_successful_complete_results() {
         if capacity < LENGTH {
             assert_eq!(result, Err(Error::BufferTooSmall));
             assert!(published.is_none());
-            if capacity < HEADER {
+            if capacity < FIXED_LEN {
                 assert_eq!(storage, [0xa5; LENGTH + 2]);
             } else {
                 // Low-level construction is intentionally not transactional:
-                // earlier header/fields remain written and must be discarded.
-                assert_eq!(&storage[..4], b"TPW1");
-                assert_eq!(&storage[24..32], &ID.to_le_bytes());
+                // the fixed area and earlier fields remain written and must be discarded.
+                assert_eq!(&storage[..8], &ID.to_le_bytes());
             }
         } else {
             assert_eq!(result, Ok(LENGTH));
@@ -486,26 +469,26 @@ fn builder_capacity_boundaries_publish_only_successful_complete_results() {
 
 #[test]
 fn one_low_level_field_refusal_preserves_all_prior_writes() {
-    const CAPACITY: usize = HEADER + 8;
+    const CAPACITY: usize = FIXED_LEN + 8;
     let mut baseline = [0xa5; CAPACITY];
     {
-        let mut builder = Builder::<HEADER>::new(&mut baseline, SCHEMA).unwrap();
-        builder.scalar(24, ID).unwrap();
-        builder.bytes::<2>(BODY, b"ok").unwrap();
+        let mut builder = Builder::<FIXED_LEN>::new(&mut baseline).unwrap();
+        builder.scalar(0, ID).unwrap();
+        builder.bytes::<2>(Some(BODY), b"ok").unwrap();
     }
     for shape in 0..7 {
         let mut storage = [0xa5; CAPACITY];
         let result = {
-            let mut builder = Builder::<HEADER>::new(&mut storage, SCHEMA).unwrap();
-            builder.scalar(24, ID).unwrap();
-            builder.bytes::<2>(BODY, b"ok").unwrap();
+            let mut builder = Builder::<FIXED_LEN>::new(&mut storage).unwrap();
+            builder.scalar(0, ID).unwrap();
+            builder.bytes::<2>(Some(BODY), b"ok").unwrap();
             match shape {
-                0 => builder.bytes::<2>(UNUSED, b"big"),
-                1 => builder.bytes::<8>(UNUSED, b"seven!!"),
-                2 => builder.bytes::<2>(HEADER - 7, b"x"),
-                3 => builder.bytes::<2>(usize::MAX, b"x"),
-                4 => builder.scalar(0, 7_u64),
-                5 => builder.scalar(HEADER - 1, 7_u64),
+                0 => builder.bytes::<2>(None, b"big"),
+                1 => builder.bytes::<8>(None, b"seven!!"),
+                2 => builder.bytes::<2>(Some(FIXED_LEN - 3), b"x"),
+                3 => builder.bytes::<2>(Some(usize::MAX), b"x"),
+                4 => builder.scalar(FIXED_LEN, 7_u8),
+                5 => builder.scalar(FIXED_LEN - 1, 7_u64),
                 _ => builder.scalar(usize::MAX, 7_u64),
             }
         };
@@ -523,8 +506,8 @@ fn one_low_level_field_refusal_preserves_all_prior_writes() {
 fn child_views_preserve_nested_full_and_empty_ranges_without_fetching() {
     let bytes = frame(b"abcdefghij", "title", b"unselected");
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    let body = request.bytes::<64>(BODY).unwrap();
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    let body = request.bytes::<64>(None, Some(BODY)).unwrap();
     let full = body.slice(0..body.len()).unwrap();
     let middle = full.slice(2..8).unwrap();
     let child = middle.slice(1..4).unwrap();
@@ -534,7 +517,7 @@ fn child_views_preserve_nested_full_and_empty_ranges_without_fetching() {
     assert_eq!(middle.len(), 6);
     assert_eq!(child.len(), 3);
     assert!(empty_start.is_empty() && empty_end.is_empty());
-    source.assert_header_only();
+    source.assert_fixed_area_only();
 
     let mut scratch = [0xa5; 8];
     assert_eq!(
@@ -542,28 +525,32 @@ fn child_views_preserve_nested_full_and_empty_ranges_without_fetching() {
         Ok(&b""[..])
     );
     assert_eq!(scratch, [0xa5; 8]);
-    source.assert_header_only();
+    source.assert_fixed_area_only();
     assert_eq!(child.read_into(&mut scratch), Ok(&b"def"[..]));
     assert_eq!(
         source.reads.borrow().last(),
-        Some(&(HEADER + 3..HEADER + 6))
+        Some(&(FIXED_LEN + 3..FIXED_LEN + 6))
     );
     assert_eq!(&scratch[3..], &[0xa5; 5]);
 
     let bytes = frame(b"", "", b"");
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    let empty = request.bytes::<64>(BODY).unwrap().slice(0..0).unwrap();
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    let empty = request
+        .bytes::<64>(None, Some(BODY))
+        .unwrap()
+        .slice(0..0)
+        .unwrap();
     assert!(empty.is_empty());
-    source.assert_header_only();
+    source.assert_fixed_area_only();
 }
 
 #[test]
 fn invalid_child_ranges_refuse_before_any_payload_copy() {
     let bytes = frame(b"abcdef", "title", b"unselected");
     let source = CountingSource::new(&bytes);
-    let request = Request::<HEADER>::open(&source, SCHEMA, bytes.len()).unwrap();
-    let body = request.bytes::<64>(BODY).unwrap();
+    let request = Request::<FIXED_LEN>::open(&source, bytes.len()).unwrap();
+    let body = request.bytes::<64>(None, Some(BODY)).unwrap();
     for range in [
         4..3,
         0..7,
@@ -573,13 +560,13 @@ fn invalid_child_ranges_refuse_before_any_payload_copy() {
         usize::MAX..0,
     ] {
         assert!(matches!(body.slice(range), Err(Error::Bounds)));
-        source.assert_header_only();
+        source.assert_fixed_area_only();
     }
     let child = body.slice(2..4).unwrap();
     assert!(matches!(child.slice(0..3), Err(Error::Bounds)));
     assert!(matches!(child.slice(3..3), Err(Error::Bounds)));
     assert!(matches!(child.slice(2..1), Err(Error::Bounds)));
-    source.assert_header_only();
+    source.assert_fixed_area_only();
 }
 
 #[test]
@@ -588,15 +575,18 @@ fn owned_child_reads_copy_only_selected_bytes_and_outlive_the_input_scope() {
         let bytes = frame(b"0123456789", "title", b"unselected");
         let source = CountingSource::new(&bytes);
         let owned = with_source(&source, bytes.len(), |source| {
-            let request = Request::<HEADER>::open(source, SCHEMA, bytes.len())?;
-            let child = request.bytes::<64>(BODY)?.slice(2..9)?.slice(1..5)?;
+            let request = Request::<FIXED_LEN>::open(source, bytes.len())?;
+            let child = request
+                .bytes::<64>(None, Some(BODY))?
+                .slice(2..9)?
+                .slice(1..5)?;
             child.read_in(Global)
         })
         .unwrap();
         assert_eq!(owned, b"3456");
         assert_eq!(
             source.reads.borrow().as_slice(),
-            &[0..PREFIX_LEN, PREFIX_LEN..HEADER, HEADER + 3..HEADER + 7]
+            &[0..FIXED_LEN, FIXED_LEN + 3..FIXED_LEN + 7]
         );
         owned
     };

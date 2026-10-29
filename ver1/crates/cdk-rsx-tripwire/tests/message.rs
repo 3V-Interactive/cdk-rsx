@@ -26,56 +26,54 @@ impl Source for Observed<'_> {
 }
 
 #[test]
-fn borrowed_builder_preserves_exact_header_and_payload_layout() {
+fn borrowed_builder_preserves_exact_fixed_and_payload_layout() {
     let body = [0, 127, 128, 255];
     let args = SubmitArgs {
         user_id: 0x0807_0605_0403_0201,
         title: "é🦀",
         body: &body,
     };
-    assert_eq!(Submit::HEADER_LEN, 48);
-    // Independent SHA-256 control for the frozen canonical descriptor below.
+    assert_eq!(Submit::FIXED_LEN, 12);
+    assert_eq!(
+        Submit::DESCRIPTOR,
+        r#"{"format":"tripwire-compact-1","name":"Submit","fixed_len":12,"fields":[{"name":"user_id","kind":"u64","offset":0,"bound":8},{"name":"title","kind":"text","boundary_offset":8,"bound":128},{"name":"body","kind":"bytes","boundary_offset":null,"bound":1048576}]}"#
+    );
+    // Independent SHA-256 control over native metadata, never transmitted.
     assert_eq!(
         Submit::SCHEMA,
         [
-            0x18, 0xc0, 0x19, 0x6b, 0x03, 0x2f, 0x00, 0xd1, 0x3c, 0x5a, 0xed, 0xa8, 0x91, 0x8e,
-            0xfa, 0x5b
+            0xd5, 0x81, 0x2f, 0x46, 0xdd, 0xa4, 0x2b, 0xaf, 0x03, 0x5f, 0xcf, 0xd6, 0xa8, 0x4b,
+            0x33, 0xe3
         ]
     );
-    assert_eq!(args.encoded_len(), Ok(58));
+    assert_eq!(args.encoded_len(), Ok(22));
     let encoded = args.encode().unwrap();
-    let mut expected = b"TPW1".to_vec();
-    expected.extend_from_slice(&48_u32.to_le_bytes());
-    expected.extend_from_slice(&Submit::SCHEMA);
-    expected.extend_from_slice(&0x0807_0605_0403_0201_u64.to_le_bytes());
-    expected.extend_from_slice(&48_u32.to_le_bytes());
+    let mut expected = 0x0807_0605_0403_0201_u64.to_le_bytes().to_vec();
     expected.extend_from_slice(&6_u32.to_le_bytes());
-    expected.extend_from_slice(&54_u32.to_le_bytes());
-    expected.extend_from_slice(&4_u32.to_le_bytes());
     expected.extend_from_slice("é🦀".as_bytes());
     expected.extend_from_slice(&body);
     assert_eq!(encoded, expected);
     let mut storage = [0xa5; 64];
     assert_eq!(args.encode_into(&mut storage).unwrap(), encoded);
-    assert_eq!(&storage[58..], &[0xa5; 6]);
+    assert_eq!(&storage[22..], &[0xa5; 42]);
     storage.fill(0xa5);
     assert_eq!(
-        args.encode_into(&mut storage[..57]),
+        args.encode_into(&mut storage[..21]),
         Err(Error::BufferTooSmall)
     );
     assert_eq!(storage, [0xa5; 64]);
     assert_eq!(
         Submit::FIELDS,
         &[
-            ("user_id", "u64", 24, 8),
-            ("title", "text", 32, 128),
-            ("body", "bytes", 40, 1048576)
+            ("user_id", "u64", Some(0), None, 8),
+            ("title", "text", None, Some(8), 128),
+            ("body", "bytes", None, None, 1048576)
         ]
     );
 }
 
 #[test]
-fn named_getters_read_only_the_header_and_explicitly_requested_ranges() {
+fn named_getters_read_only_fixed_area_and_explicitly_requested_ranges() {
     let body: Vec<u8> = (0..1048576).map(|value| (value % 251) as u8).collect();
     let bytes = SubmitArgs {
         user_id: 7,
@@ -90,16 +88,16 @@ fn named_getters_read_only_the_header_and_explicitly_requested_ranges() {
     };
     let mut copied = [0; 17];
     let id = Submit::with_source(&source, bytes.len(), |request| {
-        assert_eq!(source.reads.borrow().as_slice(), &[0..24, 24..48]);
+        assert_eq!(source.reads.borrow().as_slice(), &[0..12]);
         let id = request.user_id();
         let field = request.body().unwrap();
         assert_eq!(field.len(), body.len());
-        assert_eq!(source.reads.borrow().len(), 2);
+        assert_eq!(source.reads.borrow().len(), 1);
         assert_eq!(
             field.read_range_into(100..117, &mut copied).unwrap(),
             &body[100..117]
         );
-        assert_eq!(source.reads.borrow().as_slice(), &[0..24, 24..48, 154..171]);
+        assert_eq!(source.reads.borrow().as_slice(), &[0..12, 118..135]);
         let mut text = [0; 16];
         assert_eq!(request.title().unwrap().read_into(&mut text), Ok("é🦀"));
         id
@@ -107,11 +105,11 @@ fn named_getters_read_only_the_header_and_explicitly_requested_ranges() {
     .unwrap();
     assert_eq!(id, 7);
     assert_eq!(copied, body[100..117]);
-    assert_eq!(source.reads.borrow().last(), Some(&(48..54)));
+    assert_eq!(source.reads.borrow().last(), Some(&(12..18)));
 }
 
 #[test]
-fn unselected_invalid_descriptor_and_text_do_not_block_scalar_admission() {
+fn unselected_invalid_boundaries_and_text_do_not_block_scalar_admission() {
     let mut bytes = SubmitArgs {
         user_id: 0,
         title: "x",
@@ -119,23 +117,32 @@ fn unselected_invalid_descriptor_and_text_do_not_block_scalar_admission() {
     }
     .encode()
     .unwrap();
-    bytes[48] = 0xff;
-    bytes[40..44].copy_from_slice(&u32::MAX.to_le_bytes());
+    bytes[12] = 0xff;
     let source = Observed {
         bytes: &bytes,
         reads: RefCell::new(Vec::new()),
     };
     Submit::with_source(&source, bytes.len(), |request| {
         assert_eq!(request.user_id(), 0);
-        assert_eq!(source.reads.borrow().len(), 2);
-        assert!(matches!(request.body(), Err(Error::Bounds)));
         let title = request.title().unwrap();
-        assert_eq!(source.reads.borrow().len(), 2);
+        assert_eq!(source.reads.borrow().as_slice(), &[0..12]);
         let mut storage = [0; 8];
         assert_eq!(title.read_into(&mut storage), Err(Error::Utf8));
     })
     .unwrap();
-    assert_eq!(source.reads.borrow().as_slice(), &[0..24, 24..48, 48..49]);
+    assert_eq!(source.reads.borrow().as_slice(), &[0..12, 12..13]);
+    bytes[8..12].copy_from_slice(&u32::MAX.to_le_bytes());
+    let source = Observed {
+        bytes: &bytes,
+        reads: RefCell::new(Vec::new()),
+    };
+    Submit::with_source(&source, bytes.len(), |request| {
+        assert_eq!(request.user_id(), 0);
+        assert!(matches!(request.title(), Err(Error::Bounds)));
+        assert!(matches!(request.body(), Err(Error::Bounds)));
+    })
+    .unwrap();
+    assert_eq!(source.reads.borrow().as_slice(), &[0..12]);
 }
 
 #[test]
@@ -167,7 +174,7 @@ fn scalar_only_empty_and_inline_array_messages_need_no_payload() {
     })
     .unwrap();
     let mut invalid = bytes.clone();
-    invalid[57] = 2;
+    invalid[33] = 2;
     Fixed::with_source(&SliceSource::new(&invalid), invalid.len(), |request| {
         assert_eq!(request.minimum(), i128::MIN);
         assert_eq!(request.flag(), Err(Error::InvalidBool));
@@ -176,9 +183,9 @@ fn scalar_only_empty_and_inline_array_messages_need_no_payload() {
     #[message]
     struct Empty {}
     let bytes = EmptyArgs {}.encode().unwrap();
-    assert_eq!(bytes.len(), 24);
+    assert_eq!(bytes.len(), 0);
     assert_eq!(
-        Empty::with_source(&SliceSource::new(&bytes), 24, |_| 7),
+        Empty::with_source(&SliceSource::new(&bytes), 0, |_| 7),
         Ok(7)
     );
 }
@@ -219,7 +226,7 @@ fn generated_builder_enforces_declared_bounds_before_writing() {
 }
 
 #[test]
-fn request_cap_and_schema_mismatch_refuse_before_reading_header_suffix() {
+fn request_cap_and_truncation_refuse_before_reading_fixed_area() {
     let bytes = SubmitArgs {
         user_id: 7,
         title: "",
@@ -236,15 +243,175 @@ fn request_cap_and_schema_mismatch_refuse_before_reading_header_suffix() {
         Err::<(), _>(Error::Limit)
     );
     assert!(source.reads.borrow().is_empty());
-    let mut changed = bytes;
-    changed[8] ^= 1;
+    for length in 0..Submit::FIXED_LEN {
+        let source = Observed {
+            bytes: &bytes[..length],
+            reads: RefCell::new(Vec::new()),
+        };
+        assert_eq!(
+            Submit::with_source(&source, bytes.len(), |_| panic!("truncated request")),
+            Err::<(), _>(Error::Truncated)
+        );
+        assert!(source.reads.borrow().is_empty());
+    }
+}
+
+#[test]
+fn zero_fixed_area_opens_bytes_only_and_empty_records_without_source_reads() {
+    #[message]
+    struct BytesOnly {
+        body: Bytes<7>,
+    }
+    #[message]
+    struct Empty {}
+    for payload in [&b""[..], &b"payload"[..]] {
+        let encoded = BytesOnlyArgs { body: payload }.encode().unwrap();
+        assert_eq!(BytesOnly::FIXED_LEN, 0);
+        assert_eq!(encoded, payload);
+        let source = Observed {
+            bytes: &encoded,
+            reads: RefCell::new(Vec::new()),
+        };
+        BytesOnly::with_source(&source, encoded.len(), |request| {
+            assert_eq!(request.body().unwrap().len(), payload.len());
+            assert!(source.reads.borrow().is_empty());
+        })
+        .unwrap();
+    }
     let source = Observed {
-        bytes: &changed,
+        bytes: &[],
         reads: RefCell::new(Vec::new()),
     };
+    assert_eq!(Empty::FIXED_LEN, 0);
+    assert_eq!(Empty::with_source(&source, 0, |_| 9), Ok(9));
+    assert!(source.reads.borrow().is_empty());
+}
+
+#[test]
+fn mixed_declarations_keep_scalar_positions_and_payload_order_without_a_tail_boundary() {
+    #[message]
+    struct Mixed {
+        first: Bytes<3>,
+        flag: bool,
+        second: Text<4>,
+        count: u16,
+        last: Bytes<2>,
+        sentinel: u32,
+    }
+    let encoded = MixedArgs {
+        first: b"abc",
+        flag: true,
+        second: "é",
+        count: u16::MAX,
+        last: b"z",
+        sentinel: u32::MAX,
+    }
+    .encode()
+    .unwrap();
+    assert_eq!(Mixed::FIXED_LEN, 15);
     assert_eq!(
-        Submit::with_source(&source, changed.len(), |_| panic!("wrong schema")),
-        Err::<(), _>(Error::Schema)
+        encoded,
+        [
+            3, 0, 0, 0, 1, 5, 0, 0, 0, 255, 255, 255, 255, 255, 255, b'a', b'b', b'c', 0xc3, 0xa9,
+            b'z'
+        ]
     );
-    assert_eq!(source.reads.borrow().as_slice(), &[0..24]);
+    Mixed::with_slice(&encoded, encoded.len(), |request| {
+        assert_eq!(request.flag(), Ok(true));
+        assert_eq!(request.count(), u16::MAX);
+        assert_eq!(request.sentinel(), u32::MAX);
+        assert_eq!(request.first().unwrap().as_slice(), Some(&b"abc"[..]));
+        let mut scratch = [0; 4];
+        assert_eq!(request.second().unwrap().read_into(&mut scratch), Ok("é"));
+        assert_eq!(request.last().unwrap().as_slice(), Some(&b"z"[..]));
+    })
+    .unwrap();
+}
+
+#[test]
+fn zero_width_arrays_and_maximum_fixed_area_use_the_full_compiled_domain() {
+    #[message]
+    struct EmptyArrays {
+        before: [u8; 0],
+        body: Bytes<1>,
+        after: [u8; 0],
+    }
+    let bytes = EmptyArraysArgs {
+        before: [],
+        body: b"x",
+        after: [],
+    }
+    .encode()
+    .unwrap();
+    assert_eq!(EmptyArrays::FIXED_LEN, 0);
+    EmptyArrays::with_slice(&bytes, bytes.len(), |request| {
+        assert_eq!(request.before(), []);
+        assert_eq!(request.after(), []);
+        assert_eq!(request.body().unwrap().as_slice(), Some(&b"x"[..]));
+    })
+    .unwrap();
+
+    #[message]
+    struct Maximum {
+        bytes: [u8; 2048],
+        empty: [u8; 0],
+    }
+    let bytes = MaximumArgs {
+        bytes: [0x95; 2048],
+        empty: [],
+    }
+    .encode()
+    .unwrap();
+    assert_eq!(Maximum::FIXED_LEN, 2048);
+    assert_eq!(bytes, [0x95; 2048]);
+    Maximum::with_slice(&bytes, bytes.len(), |request| {
+        assert_eq!(request.bytes(), [0x95; 2048]);
+        assert_eq!(request.empty(), []);
+    })
+    .unwrap();
+}
+
+#[test]
+fn all_declared_integer_widths_keep_extreme_values_and_fixed_getters() {
+    #[message]
+    struct Integers {
+        a: u8,
+        b: u16,
+        c: u32,
+        d: u64,
+        e: u128,
+        f: i8,
+        g: i16,
+        h: i32,
+        i: i64,
+        j: i128,
+    }
+    let bytes = IntegersArgs {
+        a: u8::MAX,
+        b: u16::MAX,
+        c: u32::MAX,
+        d: u64::MAX,
+        e: u128::MAX,
+        f: i8::MIN,
+        g: i16::MIN,
+        h: i32::MIN,
+        i: i64::MIN,
+        j: i128::MIN,
+    }
+    .encode()
+    .unwrap();
+    assert_eq!(Integers::FIXED_LEN, 62);
+    Integers::with_slice(&bytes, bytes.len(), |request| {
+        assert_eq!(request.a(), u8::MAX);
+        assert_eq!(request.b(), u16::MAX);
+        assert_eq!(request.c(), u32::MAX);
+        assert_eq!(request.d(), u64::MAX);
+        assert_eq!(request.e(), u128::MAX);
+        assert_eq!(request.f(), i8::MIN);
+        assert_eq!(request.g(), i16::MIN);
+        assert_eq!(request.h(), i32::MIN);
+        assert_eq!(request.i(), i64::MIN);
+        assert_eq!(request.j(), i128::MIN);
+    })
+    .unwrap();
 }

@@ -92,7 +92,7 @@ boundary. Root-generated lifecycle owns startup, admission, conversion, shutdown
 and restore; ordinary apps should not expose allocator or hook plumbing.
 Public/peer protocols use bounded Wire or explicit scoped Tripwire endpoints.
 Read [Tripwire](docs/tripwire.md) before changing lazy request access; preserve
-header-only admission and compile-time source lifetimes. Candid belongs only at fixed external IC
+fixed-area-only admission and compile-time source lifetimes. Candid belongs only at fixed external IC
 protocol boundaries requiring it. Preserve exact saved retry bytes and effect
 identities; do not add a fallback decoder for old prototype queues.
 Keep upstream licenses, provenance and package-specific removed-API checks.

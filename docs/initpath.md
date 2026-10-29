@@ -40,9 +40,13 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    See [Wire](wire.md).
 
    [Tripwire](tripwire.md) methods instead lend a scoped IC argument source to a
-   generated request handle. They copy the 24-byte prefix and compiled header
-   suffix, without allocating or decoding a complete input buffer. Scalar
-   accessors use that header; selected payload ranges are copied only when the
+   generated request handle. After byte-limit and truncation admission they copy
+   only the compiled fixed area of scalars and cumulative payload boundaries in
+   one source read, or make no read when that area is empty. No framing or schema
+   words are transmitted. The producer and consumer must share the exact
+   positional contract; root persistence admission is independent. They do not
+   allocate or decode a complete input buffer. Scalar accessors use the fixed
+   area; selected payload ranges are copied only when the
    handler asks. `BytesView::read_in(allocator)` allocates the final owned field
    buffer using the selected allocator and lets the IC initialize it directly.
    Exact destination-span checks precede publication; custom sources may use a

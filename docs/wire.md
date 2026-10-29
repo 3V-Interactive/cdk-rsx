@@ -169,7 +169,7 @@ Custom validators remain trusted consumer code.
 
 ## Explicit controlled frames
 
-[Tripwire](tripwire.md) is a separate explicit endpoint format for fixed headers
+[Tripwire](tripwire.md) is a separate explicit endpoint format for fixed areas
 and lazy IC argument reads. Choose it when admission checks or processing should
 access only selected parts of a large message. It does not use Wire decoding.
 
