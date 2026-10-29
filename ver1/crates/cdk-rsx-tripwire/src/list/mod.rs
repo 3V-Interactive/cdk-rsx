@@ -72,6 +72,14 @@ impl<M: Message, const MAX: usize> List<M, MAX> {
             return Ok(4);
         }
         let length = if let Some(width) = M::FIXED_ENCODED_LEN {
+            if width > M::MAX_ENCODED_LEN {
+                return Err(Error::Limit);
+            }
+            for item in items {
+                if M::encoded_len(item)? != width {
+                    return Err(Error::Bounds);
+                }
+            }
             count
                 .checked_mul(width)
                 .and_then(|n| n.checked_add(4))
@@ -227,6 +235,9 @@ impl<'msg, M: Message, const MAX: usize> ListView<'msg, M, MAX> {
         }
         let fixed = M::FIXED_ENCODED_LEN;
         let payload = if let Some(width) = fixed {
+            if width > M::MAX_ENCODED_LEN {
+                return Err(Error::Limit);
+            }
             let length = count
                 .checked_mul(width)
                 .and_then(|n| n.checked_add(4))
