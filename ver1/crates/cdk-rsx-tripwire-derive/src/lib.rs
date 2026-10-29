@@ -395,6 +395,34 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         args_fields.push(quote!(#(#docs)* pub #ident: #input_ty));
         writes.push(write);
     }
+    let mut structure_checks = Vec::new();
+    let mut previous_end = None;
+    for (_, _, kind, offset, _) in &parsed {
+        if !kind.borrowed() {
+            continue;
+        }
+        let Some(offset) = offset else { continue };
+        let end = format_ident!("__tripwire_payload_end_{}", structure_checks.len());
+        structure_checks.push(quote! {
+            let #end = request.fixed::<::core::primitive::u32, #offset>() as ::core::primitive::usize;
+        });
+        if let Some(previous) = previous_end {
+            structure_checks.push(quote! {
+                if #previous > #end { return ::core::result::Result::Err(#runtime::Error::Bounds); }
+            });
+        }
+        previous_end = Some(end);
+    }
+    if let Some(last) = previous_end {
+        // Ordered ends bounded by the final payload end prove the complete
+        // partition, including intervals the handler will never select. No
+        // payload read, dynamic layout table or unchecked getter is required.
+        structure_checks.push(quote! {
+            if #last > request.message_len() - #fixed_len {
+                return ::core::result::Result::Err(#runtime::Error::Bounds);
+            }
+        });
+    }
     Ok(quote! {
         #(#docs)*
         #visibility struct #name<'msg> {
@@ -418,6 +446,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 consume: impl for<'call> ::core::ops::FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
                 let request = #runtime::Request::open(source, max_bytes)?;
+                #(#structure_checks)*
                 Ok(consume(#name { __tripwire_request: request }))
             }
             /// Lend already-owned bytes through their scoped slice source.
@@ -435,10 +464,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 max_bytes: ::core::primitive::usize,
                 consume: impl for<'call> ::core::ops::FnOnce(#name<'call>) -> R,
             ) -> ::core::result::Result<R, #runtime::Error> {
-                #runtime::with_current(max_bytes, |source| {
-                    let request = #runtime::Request::open(source, max_bytes)?;
-                    Ok(consume(#name { __tripwire_request: request }))
-                })
+                #runtime::with_current(max_bytes, |source| Self::with_source(source, max_bytes, consume))
             }
             #(#getters)*
         }

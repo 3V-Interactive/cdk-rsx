@@ -140,12 +140,12 @@ fn slice_admission_and_selected_bounds_match_the_source_path() {
     for boundary in [19_u32, u32::MAX] {
         let mut changed = bytes.clone();
         changed[8..12].copy_from_slice(&boundary.to_le_bytes());
-        Packet::with_slice(&changed, changed.len(), |request| {
-            assert_eq!(request.id(), 7);
-            assert_eq!(request.body().err(), Some(Error::Bounds));
-            assert_eq!(request.title().err(), Some(Error::Bounds));
-        })
-        .unwrap();
+        assert_eq!(
+            Packet::with_slice(&changed, changed.len(), |_| panic!(
+                "malformed structure admitted"
+            )),
+            Err::<(), _>(Error::Bounds)
+        );
     }
     let mut changed = vec![0; Packet::FIXED_LEN + 129];
     changed[8..12].copy_from_slice(&129_u32.to_le_bytes());

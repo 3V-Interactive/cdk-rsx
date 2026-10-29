@@ -1,7 +1,9 @@
 Tripwire declarations generate a fixed area, named getters and a borrowed
 client builder. Integers and inline byte arrays read directly from the admitted
-fixed area. Boolean getters validate their representation; variable fields validate
-their bounds when selected and read payload bytes only on request.
+fixed area. Generated opening validates the complete cumulative-end directory
+without fetching payloads. Boolean getters validate their representation; variable
+fields validate their byte limits when selected and read payload bytes only on
+request.
 
 ```rust
 use cdk_rsx_tripwire::{message, Error, SliceSource};

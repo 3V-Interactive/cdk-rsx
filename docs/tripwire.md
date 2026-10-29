@@ -192,12 +192,25 @@ format and no fallback decoder.
 
 The source supplied to a variable-bearing record must describe its exact frame,
 without an unrelated trailer. Outer containers must select the exact child span
-before opening a nested record. Selecting a variable field checks the preceding
-and current end in constant time (`0` for the first start, source payload length
-for the final end), rejects descending or out-of-source boundaries, and checks
-the selected byte count. It neither validates unrelated intervals nor fetches
-payload bytes. Full-message byte admission and fixed-area truncation checks run
-before the fixed copy; a nonempty fixed area needs one copy.
+before opening a nested record. Generated entry points validate every stored
+cumulative end in the already-loaded fixed area before invoking the handler:
+ends must be nondecreasing, and the last stored end must not exceed the exact
+payload length. This proves that the variable fields of a variable-bearing
+record partition its payload without cross-field overlap, including intervals
+the handler never selects. It adds no
+payload copy, heap allocation or runtime layout table. Zero/one-variable records
+have no stored boundaries to check. Full-message byte admission and fixed-area
+truncation checks still precede the fixed copy; a nonempty fixed area needs one
+source copy.
+
+Getters remain constant-time and return their existing `Result` types. Declared
+field byte limits, boolean representation and fetched text's UTF-8 remain lazy;
+structural admission does not assert that every field is semantically valid.
+Authentication, business limits and the shared producer/consumer codec contract
+remain the caller's responsibility. The low-level `Request` API knows only its
+fixed length, not the complete directory, so its callers must supply/validate
+their own layout contract. Its selected-range checks remain in place; ordinary
+endpoints should use generated entry points for whole-directory admission.
 
 The macro rejects unsupported fields and fixed areas larger than 2 KiB during
 compilation. Supported declarations are fixed-width signed/unsigned integers,
