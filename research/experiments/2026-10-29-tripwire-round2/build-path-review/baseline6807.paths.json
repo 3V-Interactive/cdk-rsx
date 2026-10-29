@@ -1,0 +1,341 @@
+{
+  "label": "baseline6807",
+  "artifact": "/dev/shm/tripwire-heavy16-20261029/optimized-artifacts",
+  "wasm_sha256": "6807abf0d6ba2693eee07513e985e86b1c3927e66dbb39bc0346f21ab06d4f83",
+  "debug_artifacts": false,
+  "build_seconds": 144.90965817007236,
+  "segments": [
+    {
+      "index": 0,
+      "name": ".rodata",
+      "size": 726104,
+      "data_sha256": "946745d5be14cfa17b28ab036cc94c06342545f6c1726ad9c8513763de3c8d19",
+      "official_header_line": 8
+    },
+    {
+      "index": 1,
+      "name": ".data",
+      "size": 80,
+      "data_sha256": "5fc7e058a831bf968fb946ecd2c5b93f1d589f69d9f6e02bc82fd8068eff7c6b",
+      "official_header_line": 45391
+    },
+    {
+      "index": 2,
+      "name": "cdk-rsx:raw-methods",
+      "size": 97,
+      "data_sha256": "ca4beb2ca3f8df0655ed5a34065078041f0948f1f0a6e7430ce5648aa4f2d212",
+      "official_header_line": 45397
+    }
+  ],
+  "source_path_occurrences": 50,
+  "unique_source_paths": 50,
+  "source_path_bytes": 6766,
+  "local_cargo_package_ids": {
+    "cdk-rsx": "path+file:///srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx#0.1.0",
+    "cdk-rsx-reactor": "path+file:///srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/rrt/crates/cdk-rsx-reactor#0.1.0",
+    "rrt-fourcans-canister": "path+file:///srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/rrt/bench/fourcans#rrt-fourcans-canister@0.1.0",
+    "cdk-rsx-wasm": "path+file:///srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-wasm#0.1.0"
+  },
+  "paths": [
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 1329,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-executor/src/method_registry.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 1461,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map/entry.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 1633,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 1759,
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/build/rrt-fourcans-canister/ee1b000b8e8722fb/out/relay.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 1893,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/src/context.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 2021,
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/build/rrt-fourcans-canister/ee1b000b8e8722fb/out/fanout.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 2156,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/slice/sort/shared/smallsort.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 2367,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx/src/transient.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 2484,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-platform/src/transient.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 2610,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/fmt.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 3267,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/sync/rwlock/no_threads.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 3436,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-timers/src/timer_executor.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 3599,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-timers/src/global_timer.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 3844,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-platform/src/allocation.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 4052,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/fmt/num.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 4203,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-executor/src/root_control.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 4332,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-executor/src/hot_control.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 4491,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx/src/call.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 4603,
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/build/rrt-fourcans-canister/ee1b000b8e8722fb/out/parallel.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 4740,
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/build/rrt-fourcans-canister/ee1b000b8e8722fb/out/local.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 4874,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 5029,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx/src/api.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 5140,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/string.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 5291,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 5443,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/navigate.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 5694,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-store/src/scope.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 5882,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-executor/src/lifecycle.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 6099,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/node.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 6266,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sync/once.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 6418,
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/build/rrt-fourcans-canister/ee1b000b8e8722fb/out/sequence.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 6555,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/view/mod.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 6711,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/fmt/mod.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 6930,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/str/mod.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 7155,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/builder/mod.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 7316,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/vec_deque/mod.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 7627,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 7783,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-store/src/backend.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 7904,
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/build/rrt-fourcans-canister/ee1b000b8e8722fb/out/child.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 8038,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 8163,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 8295,
+      "path": "/dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/build/rrt-fourcans-canister/ee1b000b8e8722fb/out/scheduled.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 8433,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/rcs/rc.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 8584,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/slotmap-1.1.1/src/basic.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 8774,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-sys/src/lib.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 8889,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-timers/src/lib.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 9007,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/src/lib.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 9129,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/cdk-rsx/ver1/crates/cdk-rsx-store/src/lib.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 9246,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic_principal-0.1.5/src/lib.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 9373,
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.4/src/lib.rs"
+    },
+    {
+      "segment": 0,
+      "segment_name": ".rodata",
+      "offset": 9497,
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/worktree/crypto/algo/hash/vendor/blake3/src/lib.rs"
+    }
+  ]
+}

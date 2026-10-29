@@ -1,0 +1,63 @@
+{
+  "format": "tripwire-inline-readonly-review-inputs-v1",
+  "sdk_commit": "e21623d074f7e18f310867bea991f012a84fb85d",
+  "rrt_commit": "eb16fdb070afed10867f972ba7c9ce7694268c52",
+  "inputs": [
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/sdk-ack",
+      "commit": "e21623d074f7e18f310867bea991f012a84fb85d",
+      "path": "ver1/crates/cdk-rsx/src/call.rs",
+      "bytes": 51273,
+      "sha256": "82636f8815c4ede9cbbf3603c04db98e26dbc40a0147459a53d56ca10bc2ade5"
+    },
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/sdk-ack",
+      "commit": "e21623d074f7e18f310867bea991f012a84fb85d",
+      "path": "docs/initpath.md",
+      "bytes": 11103,
+      "sha256": "c3e0941f5d9f871401b84241642436642435dcc27c2bed43c3b245cc85dbe4f1"
+    },
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/rrt-ack",
+      "commit": "eb16fdb070afed10867f972ba7c9ce7694268c52",
+      "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+      "bytes": 22742,
+      "sha256": "1884372f91b48616124be915cb009c84737a70deea67817349b96497d90a2c4f"
+    },
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/rrt-ack",
+      "commit": "eb16fdb070afed10867f972ba7c9ce7694268c52",
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+      "bytes": 21371,
+      "sha256": "825992c271ac0c6b5319d3a1cc76a4064ed3ff4a146be12da377965e47d712ea"
+    },
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/rrt-ack",
+      "commit": "eb16fdb070afed10867f972ba7c9ce7694268c52",
+      "path": "rrt/tests/callback-probe/src/lib.rs",
+      "bytes": 12655,
+      "sha256": "e4a82884ebe82052fdccef074bc21dd263743422aae213646ee71da0136c3606"
+    },
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/rrt-ack",
+      "commit": "eb16fdb070afed10867f972ba7c9ce7694268c52",
+      "path": "rrt/tests/callback-probe/src/probe.rs",
+      "bytes": 5074,
+      "sha256": "67aa3d4b4b107a9fed2f37d3a44d9da08432732485fa61af66ded6f8f72ab346"
+    },
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/rrt-ack",
+      "commit": "eb16fdb070afed10867f972ba7c9ce7694268c52",
+      "path": "rrt/tools/callback-safety.mjs",
+      "bytes": 15527,
+      "sha256": "205dea364764a3017c897d84e54db8ea7631b244e6f76b0defc3d172e1877e1f"
+    },
+    {
+      "repo": "/srv/shared/code/newstack/playground/tripwire-round2-20261029/sdk-ack",
+      "commit": "e21623d074f7e18f310867bea991f012a84fb85d",
+      "path": "ver1/crates/cdk-rsx-platform/src/transient.rs",
+      "bytes": 52914,
+      "sha256": "ef8a693319b888f94a88c4d9fa24797a5bd367b06cec1e71bbd8a3ab50dfb291"
+    }
+  ]
+}

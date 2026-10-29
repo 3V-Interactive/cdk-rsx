@@ -1,0 +1,138 @@
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index 8429727f..101a6a2b 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -1,9 +1,7 @@
+ //! Compiled peer framing with packed descriptor rows and lazy payload subranges.
+ //! Row bytes are a distinct frozen contract, not a nested Wire body.
+ use super::{IntoBytes, PayloadBytes, SharedBatch};
+-#[cfg(test)]
+-use crate::wire::Batch;
+-use crate::wire::{Acknowledgement, Frame, Outcome, Payload, Prefix, Priority, Rejection};
++use crate::wire::{Acknowledgement, Batch, Frame, Outcome, Payload, Prefix, Priority, Rejection};
+ use cdk_rsx::{
+     Principal,
+     tripwire::{BytesView, Error, Source},
+@@ -139,22 +137,19 @@ pub(crate) enum FrameList<'a> {
+         data: BytesView<'a, MAX>,
+         wire_bytes: u64,
+     },
+-    #[cfg(test)]
+-    Fixture(Vec<FrameRef<'a>>),
++    Native(&'a [Frame]),
+ }
+ impl<'a> FrameList<'a> {
+     pub fn len(&self) -> usize {
+         match self {
+             Self::Packed { rows, .. } => rows.len() / ROW,
+-            #[cfg(test)]
+-            Self::Fixture(frames) => frames.len(),
++            Self::Native(frames) => frames.len(),
+         }
+     }
+     pub fn wire_bound(&self) -> u64 {
+         match self {
+             Self::Packed { wire_bytes, .. } => *wire_bytes,
+-            #[cfg(test)]
+-            Self::Fixture(frames) => frames.iter().fold(0u64, |bytes, frame| {
++            Self::Native(frames) => frames.iter().fold(0u64, |bytes, frame| {
+                 bytes.saturating_add(frame.wire_bound())
+             }),
+         }
+@@ -165,8 +160,7 @@ impl<'a> FrameList<'a> {
+                 .chunks_exact(ROW)
+                 .next_back()
+                 .map(|row| parse_row(row, *data).expect("validated Tripwire peer row")),
+-            #[cfg(test)]
+-            Self::Fixture(frames) => frames.last().copied(),
++            Self::Native(frames) => frames.last().map(FrameRef::from),
+         }
+     }
+ }
+@@ -175,8 +169,7 @@ pub(crate) enum FrameListIter<'a> {
+         rows: std::slice::ChunksExact<'a, u8>,
+         data: BytesView<'a, MAX>,
+     },
+-    #[cfg(test)]
+-    Fixture(std::vec::IntoIter<FrameRef<'a>>),
++    Native(std::slice::Iter<'a, Frame>),
+ }
+ impl<'a> Iterator for FrameListIter<'a> {
+     type Item = FrameRef<'a>;
+@@ -185,8 +178,7 @@ impl<'a> Iterator for FrameListIter<'a> {
+             Self::Packed { rows, data } => rows
+                 .next()
+                 .map(|row| parse_row(row, *data).expect("validated Tripwire peer row")),
+-            #[cfg(test)]
+-            Self::Fixture(frames) => frames.next(),
++            Self::Native(frames) => frames.next().map(FrameRef::from),
+         }
+     }
+ }
+@@ -199,8 +191,7 @@ impl<'a> IntoIterator for FrameList<'a> {
+                 rows: rows.chunks_exact(ROW),
+                 data,
+             },
+-            #[cfg(test)]
+-            Self::Fixture(frames) => FrameListIter::Fixture(frames.into_iter()),
++            Self::Native(frames) => FrameListIter::Native(frames.iter()),
+         }
+     }
+ }
+@@ -215,6 +206,7 @@ struct Pending<'a> {
+ #[derive(Debug)]
+ pub struct BatchRef<'a> {
+     pub(crate) version: u32,
++    segment_count: usize,
+     pub(crate) segments: Vec<SegmentRef<'a>>,
+     pending: Option<Pending<'a>>,
+ }
+@@ -222,6 +214,7 @@ impl<'a> BatchRef<'a> {
+     pub fn from_packet(packet: BatchPacket<'a>) -> std::result::Result<Self, Error> {
+         Ok(Self {
+             version: packet.version(),
++            segment_count: usize::from(packet.segment_count()),
+             segments: Vec::new(),
+             pending: Some(Pending {
+                 segments: packet.segment_count(),
+@@ -233,8 +226,7 @@ impl<'a> BatchRef<'a> {
+         })
+     }
+     pub(crate) fn segment_count(&self) -> usize {
+-        self.pending
+-            .map_or(self.segments.len(), |v| usize::from(v.segments))
++        self.segment_count
+     }
+     pub(crate) fn with_materialized<R>(
+         mut self,
+@@ -299,6 +291,7 @@ impl<'a> BatchRef<'a> {
+         // fields copied from the original source.
+         consume(BatchRef {
+             version: self.version,
++            segment_count: self.segment_count,
+             segments,
+             pending: None,
+         })
+@@ -585,18 +578,20 @@ pub fn decode_turn_reply(bytes: &[u8]) -> Option<bool> {
+         .flatten()
+ }
+ 
+-#[cfg(test)]
+ impl<'a> From<&'a Batch> for BatchRef<'a> {
+     fn from(batch: &'a Batch) -> Self {
+         Self {
+             version: batch.version,
++            // Preserve shape rejection even though only three headers are built.
++            segment_count: batch.segments.len(),
+             pending: None,
+             segments: batch
+                 .segments
+                 .iter()
++                .take(3)
+                 .map(|s| SegmentRef {
+                     priority: s.priority,
+-                    frames: FrameList::Fixture(s.frames.iter().map(FrameRef::from).collect()),
++                    frames: FrameList::Native(&s.frames),
+                 })
+                 .collect(),
+         }
