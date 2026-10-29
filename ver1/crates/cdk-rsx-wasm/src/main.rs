@@ -70,8 +70,13 @@ fn main() -> Result<()> {
             let parent = PathBuf::from(&args[2]).parent().unwrap().to_owned();
             fs::write(
                 parent.join(format!("{name}.runtime.mts")),
-                cdk_rsx_wire::typescript::RUNTIME
-                    .replace("./wire-codec.mjs", &format!("./{name}.codec.mjs")),
+                cdk_rsx_wire::typescript::RUNTIME.replace(
+                    "import {createPayloadCodec as upstreamPayloadCodec, WireError} from './wire-codec.mjs';",
+                    &format!(
+                        "import {{createPayloadCodec as upstreamPayloadCodec, WireError}} from {};",
+                        serde_json::to_string(&format!("./{name}.codec.mjs"))?
+                    ),
+                ),
             )?;
             fs::write(
                 parent.join(format!("{name}.codec.mts")),
