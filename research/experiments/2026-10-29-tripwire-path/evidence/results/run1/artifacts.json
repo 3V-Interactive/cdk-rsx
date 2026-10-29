@@ -1,0 +1,67 @@
+{
+  "artifacts": {
+    "wire": {
+      "codec": "wire",
+      "manifestPath": "/dev/shm/tripwire-path-20261029/artifacts/wire/inputpath.manifest.json",
+      "manifest": {
+        "bytes": 265337,
+        "sha256": "7d054809a36a023dec1d0cc6a9e4689139c97488698281d30972447ebefd645e"
+      },
+      "preparedWasm": {
+        "bytes": 215587,
+        "sha256": "d17fe07ecbece9fd7c15f0d643353a0d6cfd287672e61224dd6ffafd8b0d1470"
+      },
+      "rawWasm": {
+        "bytes": 210763,
+        "sha256": "ae732578688955e1ce408d4d2018a7259f384e5e53d0cd0bd1dbe005f412b0c9"
+      },
+      "commit": "c09ceced2ad9475122d36ce0e414b52992c235d1",
+      "features": [
+        "default",
+        "wire"
+      ],
+      "filesChecked": 412,
+      "sourceFiles": 394,
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update"
+      },
+      "sourceProof": "Exact canonical output hashes and frozen archived guest-source receipts verified; no live-source relocation claim."
+    },
+    "tripwire": {
+      "codec": "tripwire",
+      "manifestPath": "/dev/shm/tripwire-path-20261029/artifacts/tripwire/inputpath.manifest.json",
+      "manifest": {
+        "bytes": 265421,
+        "sha256": "767bfbc6097219cc47489b4cb99b100a05c72e2acb086c80384dbb5c3ae9715b"
+      },
+      "preparedWasm": {
+        "bytes": 209613,
+        "sha256": "42992075f7f5c196363578e19e8ff3f1c7dd6d4674f7326037d407447d7916fc"
+      },
+      "rawWasm": {
+        "bytes": 207592,
+        "sha256": "74fbb704eda6d87e0846df72d0bd4a01b569df22572a184f45bc0594d04ec2e6"
+      },
+      "commit": "c09ceced2ad9475122d36ce0e414b52992c235d1",
+      "features": [
+        "default",
+        "tripwire"
+      ],
+      "filesChecked": 412,
+      "sourceFiles": 394,
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update",
+        "compute": "update",
+        "prefix16": "update",
+        "reject": "update"
+      },
+      "sourceProof": "Exact canonical output hashes and frozen archived guest-source receipts verified; no live-source relocation claim."
+    }
+  },
+  "layout": {
+    "path": "/dev/shm/tripwire-path-20261029/layout.json",
+    "bytes": 1317,
+    "sha256": "4c9503d3d7ce881df7ba4442389e0ffd05e692fa36047ef6641a6ed6683ffbcf"
+  },
+  "scope": "Separate Wire/Tripwire compute images; canonical archived sources and actual artifact Wire runtime. No Candid/storage or whole-application workload claim."
+}

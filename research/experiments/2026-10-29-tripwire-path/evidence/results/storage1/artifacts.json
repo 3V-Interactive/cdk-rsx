@@ -1,0 +1,143 @@
+{
+  "sdkRevision": "fe0bd48d72c939c81a5babd545b6d72027561d87",
+  "artifacts": {
+    "wire": {
+      "manifestPath": "/dev/shm/tripwire-path-20261029/artifacts/storage-wire/upload.manifest.json",
+      "manifest": {
+        "bytes": 264917,
+        "sha256": "7cd45280d3f4154f4d798c3f953d86b5c78c3a75e27b22768076b3f75711d350"
+      },
+      "preparedWasm": {
+        "bytes": 404464,
+        "sha256": "426bbb6666ccd8cd1f7e3ca3dae26ebc670740f91be8cb97284403fa91fa1efe"
+      },
+      "rawWasm": {
+        "bytes": 396454,
+        "sha256": "4234a8f963c0f32b2b55c06990cdf79f7238873a865738a7309b583fb3480759"
+      },
+      "features": [
+        "default",
+        "wire"
+      ],
+      "commit": "c09ceced2ad9475122d36ce0e414b52992c235d1",
+      "filesChecked": 415,
+      "sourceFiles": 397,
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update"
+      },
+      "typedMethods": [
+        {
+          "name": "delete_hylix",
+          "mode": "update",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "delete_nyxus",
+          "mode": "update",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "read_hylix",
+          "mode": "query",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "read_nyxus",
+          "mode": "query",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "upload_hylix",
+          "mode": "update",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "upload_hylix_trap",
+          "mode": "update",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "upload_nyxus",
+          "mode": "update",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "upload_nyxus_trap",
+          "mode": "update",
+          "requestBytes": 2097152
+        }
+      ],
+      "sdkSourceSet": {
+        "files": 378,
+        "sha256": "031a4c1b4f087d1c2dbc22aa68c6fce56c6e872587af1b62ba469baf99a83019"
+      },
+      "sourceVerification": "Exact canonical frozen source archive and all artifact output hashes verified."
+    },
+    "tripwire": {
+      "manifestPath": "/dev/shm/tripwire-path-20261029/artifacts/storage-tripwire/upload.manifest.json",
+      "manifest": {
+        "bytes": 265005,
+        "sha256": "c45ee397fcbb4da84f90b4fc4968bafdfe66c9cc04ebb153b7bbdd43b082b560"
+      },
+      "preparedWasm": {
+        "bytes": 402115,
+        "sha256": "e55a47b3bafa8c7d7405f1ee855e27d48915fa259e06f03c536ce639181e6289"
+      },
+      "rawWasm": {
+        "bytes": 397063,
+        "sha256": "34960a0f89749aecba29e489a0d98361952dc0a1bde84583365984220b513556"
+      },
+      "features": [
+        "default",
+        "tripwire"
+      ],
+      "commit": "c09ceced2ad9475122d36ce0e414b52992c235d1",
+      "filesChecked": 415,
+      "sourceFiles": 397,
+      "rawMethods": {
+        "<cdk-rsx internal> timer_executor": "update",
+        "upload_hylix": "update",
+        "upload_hylix_trap": "update",
+        "upload_nyxus": "update",
+        "upload_nyxus_trap": "update"
+      },
+      "typedMethods": [
+        {
+          "name": "delete_hylix",
+          "mode": "update",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "delete_nyxus",
+          "mode": "update",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "read_hylix",
+          "mode": "query",
+          "requestBytes": 2097152
+        },
+        {
+          "name": "read_nyxus",
+          "mode": "query",
+          "requestBytes": 2097152
+        }
+      ],
+      "sdkSourceSet": {
+        "files": 378,
+        "sha256": "031a4c1b4f087d1c2dbc22aa68c6fce56c6e872587af1b62ba469baf99a83019"
+      },
+      "sourceVerification": "Exact canonical frozen source archive and all artifact output hashes verified."
+    }
+  },
+  "layout": {
+    "path": "/dev/shm/tripwire-path-20261029/storage-layout.json",
+    "bytes": 1083,
+    "sha256": "69d67ae4ad955dda2e0244e7fb1b17ceabe59c95c78f8f7c9b8c486e4d66484e"
+  },
+  "codecLabels": {
+    "wire": "Published ic-wire 0.7.21 ordinary typed byte-adapted endpoints",
+    "tripwire": "Scoped Tripwire direct allocator destination / bounded Hylix reader"
+  },
+  "scope": "Separate Nyxus+Hylix images, identical private module tree/provider setup; no Candid or mixed upload codec image."
+}

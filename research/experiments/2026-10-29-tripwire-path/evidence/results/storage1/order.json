@@ -1,0 +1,902 @@
+[
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 0,
+    "phase": "first-insert",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 1,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 2,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 3,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 4,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 5,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 6,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 7,
+    "phase": "replacement",
+    "codecs": [
+      "wire",
+      "tripwire"
+    ]
+  },
+  {
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 8,
+    "phase": "replacement",
+    "codecs": [
+      "tripwire",
+      "wire"
+    ]
+  }
+]

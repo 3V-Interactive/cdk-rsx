@@ -1,0 +1,3272 @@
+[
+  {
+    "codec": "wire",
+    "phase": "installed-empty",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999998290793483",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999998289285483",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQDrosq8/67RsQHt2aIIAAEAAAAAAAAA66LKvP+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "71cec4dc3052654709ab0cb377426e2b5418aaf15e0519ab342f0156e7d9e1f0",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "phase": "installed-empty",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999998298873984",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999998297365984",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQDgu7fA/67RsQGxsKIIAAEAAAAAAAAA4Lu3wP+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "3f21d6bbd32b60e28b0c3177e623f3aab8ea3205fb6ac77934102f8072c585e9",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999998257928253",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999998256420253",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCdq/Ss/67RsQHt2aIIAAUAAAAAAAAAnav0rP+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "11fa613fb539947751aed2b974dfc68f80edff69f0f3767e347bcb4c9893d221",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999998265833054",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999998264325054",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQC+59aw/67RsQGxsKIIAAUAAAAAAAAAvufWsP+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "a914bee68385a6f4847236f03facc8916fb6262a8f54fbcb692dc4286c741f24",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999998192444209",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999998190936209",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCRwdeN/67RsQHt2aIIAA0AAAAAAAAAkcHXjf+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "503ecb6c9950a23b8d1e220e1bd9de2cc4e3382c05c743545f7bf111892611c4",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 32,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999998199637074",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999998198129074",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQCyw46R/67RsQGxsKIIAA0AAAAAAAAAssOOkf+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "7faaec94d6b68524a519a6dd23cde4082c928c076fe2414ecc4e75644f61588b",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999998173984608",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999998172476608",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQDA6fCE/67RsQGxsKIIAA8AAAAAAAAAwOnwhP+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "da5a0878c739f06880a036a0e4e7c3e7c52b600e6dcd08f722929f75802bca8e",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999998166857647",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999998165349647",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCP6r2B/67RsQHt2aIIAA8AAAAAAAAAj+q9gf+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "6f2f8bdeb743dd7cfee0bc823ec16a751c8b4f6d9fb1ec2967ec83ce3a0af6cf",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999998042677732",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999998041169732",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQDEvqLG/q7RsQGxsKIIABcAAAAAAAAAxL6ixv6u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "a090abd8df4d1e05e65bab3356fd6390f4532872139aa12e832b531a4fc236de",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 4096,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999998036077219",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999998034569219",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCD0I/D/q7RsQHt2aIIABcAAAAAAAAAg9CPw/6u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "7d577d7817fc023e772ceaf1ba88651b59093a0ce44218a36305c13a857b1e4f",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999997951564023",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999997950056023",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQDXrOma/q7RsQHt2aIIABkAAAAAAAAA16zpmv6u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "09ef46185a0b60491ed5eb39154d3c20a6a9bb599a4bc6b2d335c2361af56d68",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999997958532230",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999997957024230",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQDm05Ke/q7RsQGxsKIIABkAAAAAAAAA5tOSnv6u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "e0c339b6706408e2b71833ae0d8822ce9ed43e6506a8bca3086b849f5ec587fa",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999997352891275",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999997351383275",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQDroa39+67RsQHt2aIIACEAAAAAAAAA66Gt/fuu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "91b6fd7571b59691b32db510ce1d11292cfec2d5c0ca7b5719f2dc30b4283dce",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 32768,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999997362801818",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999997361293818",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQD6k4qC/K7RsQGxsKIIACEAAAAAAAAA+pOKgvyu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "b3627aca8154b827333429fc88dfeb2f829e300d016b8856c6cdfd5de9e4130b",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999996818088884",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999996816580884",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQCUwqv++a7RsQGxsKIIACMAAAAAAAAAlMKr/vmu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "18c983ecfa4d0e1b725172d2fcc1c53f28a380bbc5993bd58088c3750cbcca68",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999996805613143",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999996804105143",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQC3h7L4+a7RsQHt2aIIACMAAAAAAAAAt4ey+Pmu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "f9bcd67e37deca5090673091a6c791916cb3c8f47cf93887850c4cfc7079fe34",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999992537814728",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999992536306728",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQCoqKyF6q7RsQGxsKIIACsAAAAAAAAAqKishequ0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "1020c0e856e78b1018b3509dadd80a2c8ba02b254470f99eaf6db713ffa68584",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 262144,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999992504495171",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999992502987171",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCj07r16a7RsQHt2aIIACsAAAAAAAAAo9O69emu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "7e1ff70d1530cb219ffe088aa220f617231502d74871a1af81e0280bb179b7a5",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999990370381101",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999990368873101",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCN1er74a7RsQHt2aIIAC0AAAAAAAAAjdXq++Gu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAALWRpu8EASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "5ad1214ee635f721a50eac3ffee097ee33a5baa63291d1584d59e514373de235",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999990413252066",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999990411744066",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQDCpqOQ4q7RsQGxsKIIAC0AAAAAAAAAwqajkOKu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAAAAAAPztne8EASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "93508fa12f24327924c47ad8e1c934f8a51b70f211fe7e5eb31bc7c6e7061952",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999973374574389",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999973373066389",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7182604",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCV+czToq7RsQHt2aIIADUAAAAAAAAAlfnM06Ku0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCjLK2Aw1BtZGm7wQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "a9b3863ebc07c111dc6bab258ba41d42115c923d4284563af4372b488c41bd29",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "nyxus",
+    "size": 1048576,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999973494178158",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999973492670158",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7178574",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQDO/dCMo67RsQGxsKIIADUAAAAAAAAAzv3QjKOu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCzpK2Aw1B/O2d7wQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "21125a1061ef45cf4f6a38ff3d0cc49471ceb4b577bea6458531951f0dec88ee",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999973475709108",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999973474201108",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7178574",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQCU3OmDo67RsQGxsKIIADcAAAAAAAAAlNzpg6Ou0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCzpK2Aw1B/O2d7wQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "4012e3277c2150bf9769f27b4263b3b0d886781330e1acadfd2c8b067e2836a7",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999973356196641",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999973354688641",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7182604",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCBoevKoq7RsQHt2aIIADcAAAAAAAAAgaHryqKu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCjLK2Aw1BtZGm7wQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "7ff4279cb79ff6065c33344fbe3ed745f7b1730a44febfbd3d8b1ed725c8d857",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999973407971024",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999973406463024",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7178574",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQCwqMPjoq7RsQGxsKIIAD8AAAAAAAAAsKjD46Ku0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCzpK2Aw1B/O2d7wQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "bede3b29f98a29c15bcd45dcf205d8bf7119043796561be4c485226c18be339b",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 32,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999973289188157",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999973287680157",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7182604",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQCdsfGqoq7RsQHt2aIIAD8AAAAAAAAAnbHxqqKu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCjLK2Aw1BtZGm7wQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "d0639d50fae460a68fee75fd0acd862c6c9d73898a088f6a97fa8268149d2bee",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999973263117149",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999973261609149",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7182604",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQC9kbqeoq7RsQHt2aIIAEEAAAAAAAAAvZG6nqKu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCjLK2Aw1BtZGm7wQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "fa9d8ae9b25607dc620eb8c5794f5deb1bedc7273b9d314f4f67b22f82fb98dc",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999973381832876",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999973380324876",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7178574",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQCM/IfXoq7RsQGxsKIIAEEAAAAAAAAAjPyH16Ku0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCzpK2Aw1B/O2d7wQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "fe57e814260b5d305351f68738f4bcad3c7eeefd2c55c4f8237e644abad521b9",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999973130302313",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17345773",
+        "cycles": "99999973128794313",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7182604",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAQAgICECIAB350BAQEEAoCangEBAQDJ4Y/foa7RsQHt2aIIAEkAAAAAAAAAyeGP36Gu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCjLK2Aw1BtZGm7wQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "2901b1dbe9f09d69d183694704c4f0a6cba9760b68bf0ba372f18aa37aa4035a",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 4096,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999973248482208",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "65536",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17340465",
+        "cycles": "99999973246974208",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7178574",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAQAgICECIAB0IYBAQEEAoCangEBAQCA8ryXoq7RsQGxsKIIAEkAAAAAAAAAgPK8l6Ku0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCzpK2Aw1B/O2d7wQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "08886c9e879d2ae312df2ca1a1c583926f80289d461cf1fc155dbc703370f590",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999973164206230",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "131072",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17406001",
+        "cycles": "99999973162698230",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7178574",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAgAgICECIAB0IYBAQEEAoCangEBAQD2i6Xvoa7RsQGxsKYIAEsAAAAAAAAA9oul76Gu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCzpK2Aw1ByIaE8AQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "1fdff169d3f9b8d5935f33235be12c92aa3f6c3d31154bec3edf7e7649cf4db9",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999973044864939",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "131072",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17411309",
+        "cycles": "99999973043356939",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "37258",
+          "num_instructions_total": "7182604",
+          "num_calls_total": "13",
+          "request_payload_bytes_total": "65"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAgAgICECIAB350BAQEEAoCangEBAQCLirG2oa7RsQHt2aYIAEsAAAAAAAAAi4qxtqGu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAiqMCjLK2Aw1BgaqM8AQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "916b33f646b8fb9133dd21b4e3867b6e1fe098474a62b46b6cf5bbbd691ea2df",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999972564321356",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "196608",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17471537",
+        "cycles": "99999972562813356",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "6886542",
+          "num_instructions_total": "442898066",
+          "num_calls_total": "117",
+          "request_payload_bytes_total": "793"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgAwAgICECIAB0IYBAQEEAoCangEBAQCsg5/Rn67RsQGxsKoIAFMAAAAAAAAArIOf0Z+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAjqmkA5KtmNMBdZkGlZ/q8AQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "487dd06091fc7f0aceb2c8f4073b898e0545d7c5c1ec221699eb54433ec360d0",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 32768,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999972436488113",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "196608",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17476845",
+        "cycles": "99999972434980113",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "5837845",
+          "num_instructions_total": "376715469",
+          "num_calls_total": "104",
+          "request_payload_bytes_total": "676"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgAwAgICECIAB350BAQEEAoCangEBAQCR2qSUn67RsQHt2aoIAFMAAAAAAAAAkdqklJ+u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAlajkAs3x0LMBaKQFzsLy8AQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "c6489f0e9a44958ef2509672bb4d9cb303162255ba24a0fbafb69a259a1edcee",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999971883092219",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "589824",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "17870061",
+        "cycles": "99999971881584219",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "5837845",
+          "num_instructions_total": "376715469",
+          "num_calls_total": "104",
+          "request_payload_bytes_total": "676"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgCQAgICECIAB350BAQEEAoCangEBAQDbjLSMna7RsQHt2cIIAFUAAAAAAAAA24y0jJ2u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAlajkAs3x0LMBaKQFmNbX9QQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "4d9b28ac9856d938279b6c695f67207e5cb6652b813ab71691759d5a31efd052",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999972013753402",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "589824",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "17864753",
+        "cycles": "99999972012245402",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "6886542",
+          "num_instructions_total": "442898066",
+          "num_calls_total": "117",
+          "request_payload_bytes_total": "793"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgCQAgICECIAB0IYBAQEEAoCangEBAQCag9vKna7RsQGxsMIIAFUAAAAAAAAAmoPbyp2u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAjqmkA5KtmNMBdZkG37LP9QQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "8f8e9a40052eb8ab99f5aed7e0c9c0b54c4de650750284676d586aaab46d76fa",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999967532421711",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "1114112",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "18394349",
+        "cycles": "99999967530913711",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "5837845",
+          "num_instructions_total": "376715469",
+          "num_calls_total": "104",
+          "request_payload_bytes_total": "676"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgEQAgICECIAB350BAQEEAoCangEBAQCvn+zxjK7RsQHt2eIIAF0AAAAAAAAAr5/s8Yyu0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAlajkAs3x0LMBaKQF+5qJ/AQBIEJru2ZmzNjNH348o9ribrxnB0D5G+jLlyhEA/qR+h7+AA==",
+      "rawStatusSha256": "2f720b1f5190a32f9bda9c4caad01dfc5f6102ebf2071d22a475e8049e70eddb",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 262144,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999967695467198",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "1114112",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "18389041",
+        "cycles": "99999967693959198",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "6886542",
+          "num_instructions_total": "442898066",
+          "num_calls_total": "117",
+          "request_payload_bytes_total": "793"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgEQAgICECIAB0IYBAQEEAoCangEBAQCe4Mu/ja7RsQGxsOIIAF0AAAAAAAAAnuDLv42u0bEBAQEEgJqeAQAAAQEBBACAoOW5wpEBAIAgAICAgIAMAAAAjqmkA5KtmNMBdZkGwveA/AQBIOVaR7O6+ox9dAXx7oVeJ9SJFfolngbwPFNs5jkYHmKJAA==",
+      "rawStatusSha256": "ae82647f82ff08b03cfac93d14682427c58bc213427ac97f8366456481b0d0dc",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999965550948268",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "2162688",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "19437617",
+        "cycles": "99999965549440268",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "6886542",
+          "num_instructions_total": "442898066",
+          "num_calls_total": "117",
+          "request_payload_bytes_total": "793"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgIQBAICAhAiAAdCGAQEBBAKAmp4BAQEAjNqAwYWu0bEBsbCiCQBfAAAAAAAAAIzagMGFrtGxAQEBBICangEAAAEBAQQAgKDlucKRAQCAIACAgICADAAAAI6ppAOSrZjTAXWZBomB5IgFASDlWkezuvqMfXQF8e6FXifUiRX6JZ4G8DxTbOY5GB5iiQA=",
+      "rawStatusSha256": "8586ffec426c776145e92151d92a091991eb8d202041e499fe259b29218b1ee7",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 0,
+    "phase": "first-insert",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999965376023265",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "2162688",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "19442925",
+        "cycles": "99999965374515265",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "5837845",
+          "num_instructions_total": "376715469",
+          "num_calls_total": "104",
+          "request_payload_bytes_total": "676"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgIQBAICAhAiAAd+dAQEBBAKAmp4BAQEAwZDM7YSu0bEB7dmiCQBfAAAAAAAAAMGQzO2ErtGxAQEBBICangEAAAEBAQQAgKDlucKRAQCAIACAgICADAAAAJWo5ALN8dCzAWikBcKk7IgFASBCa7tmZszYzR9+PKPa4m68ZwdA+Rvoy5coRAP6kfoe/gA=",
+      "rawStatusSha256": "d83522cc67970a6585477780553e7bdd1fa266e2b5c99fa9257438a3d47d6cf3",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "tripwire",
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "cyclesBeforeStatus": "99999948479138942",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "402115",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "4259840",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "17232"
+        },
+        "memory_size": "21534769",
+        "cycles": "99999948477630942",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "12167207",
+          "num_instructions_total": "784322474",
+          "num_calls_total": "208",
+          "request_payload_bytes_total": "1404"
+        },
+        "module_hash": [
+          {
+            "0": 229,
+            "1": 90,
+            "2": 71,
+            "3": 179,
+            "4": 186,
+            "5": 250,
+            "6": 140,
+            "7": 125,
+            "8": 116,
+            "9": 5,
+            "10": 241,
+            "11": 238,
+            "12": 133,
+            "13": 94,
+            "14": 39,
+            "15": 212,
+            "16": 137,
+            "17": 21,
+            "18": 250,
+            "19": 37,
+            "20": 158,
+            "21": 6,
+            "22": 240,
+            "23": 60,
+            "24": 83,
+            "25": 108,
+            "26": 230,
+            "27": 57,
+            "28": 24,
+            "29": 30,
+            "30": 98,
+            "31": 137
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAw8UYgGAAngOAgIQCAICAhAiAAdCGAQEBBAKAmp4BAQEA3pPE9MWt0bEBsbCiCgBnAAAAAAAAAN6TxPTFrdGxAQEBBICangEAAAEBAQQAgKDlucKRAQCAIACAgICADAAAAKfQ5gWqn//1AtAB/AqWlKqiBQEg5VpHs7r6jH10BfHuhV4n1IkV+iWeBvA8U2zmORgeYokA",
+      "rawStatusSha256": "8f5c7ca4dffa355120efd05193507418965da868db6db557829fa8a69a851a75",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  {
+    "codec": "wire",
+    "engine": "hylix",
+    "size": 1048576,
+    "repetition": 8,
+    "phase": "replacement",
+    "observation": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999948184849987",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "404464",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "4259840",
+          "snapshots_size": "0",
+          "wasm_memory_size": "16842752",
+          "global_memory_size": "128",
+          "custom_sections_size": "20191"
+        },
+        "memory_size": "21540077",
+        "cycles": "99999948183341987",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "3221225472",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "12167194",
+          "num_instructions_total": "784371354",
+          "num_calls_total": "208",
+          "request_payload_bytes_total": "1404"
+        },
+        "module_hash": [
+          {
+            "0": 66,
+            "1": 107,
+            "2": 187,
+            "3": 102,
+            "4": 102,
+            "5": 204,
+            "6": 216,
+            "7": 205,
+            "8": 31,
+            "9": 126,
+            "10": 60,
+            "11": 163,
+            "12": 218,
+            "13": 226,
+            "14": 110,
+            "15": 188,
+            "16": 103,
+            "17": 7,
+            "18": 64,
+            "19": 249,
+            "20": 27,
+            "21": 232,
+            "22": 203,
+            "23": 151,
+            "24": 40,
+            "25": 68,
+            "26": 3,
+            "27": 250,
+            "28": 145,
+            "29": 250,
+            "30": 30,
+            "31": 254
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA8NcYgGAAngOAgIQCAICAhAiAAd+dAQEBBAKAmp4BAQEAo5ea6MSt0bEB7dmiCgBnAAAAAAAAAKOXmujErdGxAQEBBICangEAAAEBAQQAgKDlucKRAQCAIACAgICADAAAAJrQ5gWanYL2AtAB/ArPt7KiBQEgQmu7ZmbM2M0ffjyj2uJuvGcHQPkb6MuXKEQD+pH6Hv4A",
+      "rawStatusSha256": "18f032e14fca04a00cf0c1ce6685b5768de50ba2db4e5b7e2c638b1e8d2d54f9",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  }
+]

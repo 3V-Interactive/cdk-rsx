@@ -1,0 +1,34 @@
+[
+  {
+    "codec": "wire",
+    "method": "compute",
+    "bodyBytes": 32,
+    "seed": 239,
+    "nonce": "73",
+    "request": {
+      "bytes": 35,
+      "sha256": "7578953f47fb103fe0b51d37cce593b00174c3c0b54e981cc2926ed04015c6c5"
+    },
+    "reply": {
+      "bytes": 6,
+      "sha256": "d1906bccfc79b2f8cc1527ca0408fdd2c324de5ccb3730842d74fb17abd892f2"
+    },
+    "included": false
+  },
+  {
+    "codec": "tripwire",
+    "method": "compute",
+    "bodyBytes": 32,
+    "seed": 239,
+    "nonce": "73",
+    "request": {
+      "bytes": 80,
+      "sha256": "1ee452942d4b01ccbd99c59b66eafa121f14861fd10bfd6ab1d55eca1104ce0f"
+    },
+    "reply": {
+      "bytes": 44,
+      "sha256": "9a7ad4cabc7cda7461e30932b3795399f2732361569f1d4ec038f935bb374c62"
+    },
+    "included": false
+  }
+]

@@ -1,0 +1,3838 @@
+diff --git a/rrt/Cargo.lock b/rrt/Cargo.lock
+index 07466ba4b5b55c672993915966ed56fe2e37b2da..db05fba3928b7a2a3f94b7a71f6897d27ff06b1b 100644
+--- a/rrt/Cargo.lock
++++ b/rrt/Cargo.lock
+@@ -225,6 +225,7 @@ dependencies = [
+ name = "cdk-rsx-common"
+ version = "0.1.0"
+ dependencies = [
++ "cdk-rsx",
+  "cdk-rsx-store",
+ ]
+ 
+diff --git a/rrt/bench/fourcans-rsx/bench/benchmark.mjs b/rrt/bench/fourcans-rsx/bench/benchmark.mjs
+index c4dbb4bdbd522bdd1476b380652613467350acb6..0944dc3cc3cfbccf2b350a3d7b138ec304335005 100644
+--- a/rrt/bench/fourcans-rsx/bench/benchmark.mjs
++++ b/rrt/bench/fourcans-rsx/bench/benchmark.mjs
+@@ -97,7 +97,7 @@ for (const relative of ['../../../../tests/pocketic/native-memory-trace.mjs',
+   '../../../../tests/pocketic/verify-build.mjs',
+   '../../../../tests/pocketic/package.json',
+   '../../../../tests/pocketic/package-lock.json',
+-  '../support/run-io.mjs', '../support/harness.mjs', '../support/rechain-client.mjs',
++  '../support/run-io.mjs', '../support/harness.mjs', '../support/rechain-client.mjs', '../support/tripwire-client.mjs',
+   '../../../../tests/pocketic/resources.mjs',
+   '../../../../tests/pocketic/session.mjs',
+   '../../../../tests/pocketic/strict-tick.mjs',
+diff --git a/rrt/bench/fourcans-rsx/bench/support.mjs b/rrt/bench/fourcans-rsx/bench/support.mjs
+index c35027bae4fd97be13a7c73b826ae8d45b9f2358..86373eb597850067a1a5fece39d3d243c0490a5e 100644
+--- a/rrt/bench/fourcans-rsx/bench/support.mjs
++++ b/rrt/bench/fourcans-rsx/bench/support.mjs
+@@ -35,7 +35,7 @@ export async function group(pic, {canisters = 4, batchItems = 64, budget = defau
+     // rounds. This is a harness dependency on the pinned Ash/Pic JS client.
+     cell.submit = async (kind, input) => {
+       const call = await pic.client.submitCall({canisterId: cell.canisterId, sender: owner, method: 'start',
+-        payload: encodeWireArgs(definitions, 'start', [kind, input])});
++        payload: cell.ingress ? cell.ingress.encode(kind,input) : encodeWireArgs(definitions, 'start', [kind, input])});
+       let admission;
+       return async () => {
+         if (admission) return admission;
+@@ -44,7 +44,7 @@ export async function group(pic, {canisters = 4, batchItems = 64, budget = defau
+         // matches awaitCall and is safe for this harness-owned ingress handle.
+         const result = await pic.client.ingressStatus({messageId: encodeAwaitCanisterCallRequest(call)});
+         if (!result) return null;
+-        admission = decodeWireResponse(definitions, 'start', result.body);
++        admission = cell.ingress ? cell.ingress.decode(result.body) : decodeWireResponse(definitions, 'start', result.body);
+         return admission;
+       };
+     };
+diff --git a/rrt/bench/fourcans-rsx/support/harness.mjs b/rrt/bench/fourcans-rsx/support/harness.mjs
+index 1d890a190f2bfb220a9a2e4238289ff53e195b34..99b9e8f191dbb41fa9e54465e07c25a2e14da48a 100644
+--- a/rrt/bench/fourcans-rsx/support/harness.mjs
++++ b/rrt/bench/fourcans-rsx/support/harness.mjs
+@@ -5,6 +5,7 @@ import {artifactDirectory, flagValue, selectBlockVerifier} from './run-io.mjs';
+ import {createWireActor, encodeWireInit} from '../../../../tests/pocketic/wire-client.mjs';
+ import {Principal} from '@icp-sdk/core/principal';
+ import {bindRechainInterface} from './rechain-client.mjs';
++import {ingressCodec, headerCodec} from './tripwire-client.mjs';
+ import {session as createSession} from '../bench/session.mjs';
+ 
+ export const owner = Principal.fromUint8Array(Uint8Array.of(10, 1));
+@@ -15,18 +16,25 @@ export const buildDirectory = artifactDirectory(process.argv, process.env,
+ export async function artifact(name) {
+   if (!artifacts.has(name)) {
+     const definitions = JSON.parse(await readFile(new URL(`${name}.wire.json`, buildDirectory), 'utf8'));
+-    artifacts.set(name, {definitions, wasm: gzipSync(await readFile(new URL(`${name}.wasm`, buildDirectory)))});
++    let ingress=null,header=null;
++    const manifest=JSON.parse(await readFile(new URL('manifest.json',buildDirectory),'utf8'));
++    if(manifest.features.includes('tripwire-workload')){
++      ingress=ingressCodec(JSON.parse(await readFile(new URL('tripwire-ingress.json',buildDirectory),'utf8')));
++      header=headerCodec(JSON.parse(await readFile(new URL('tripwire-header.json',buildDirectory),'utf8')));
++    }
++    artifacts.set(name, {definitions, ingress, header, wasm: gzipSync(await readFile(new URL(`${name}.wasm`, buildDirectory)))});
+   }
+   return artifacts.get(name);
+ }
+ export async function install(pic, name, args = [], canisterOptions = {}) {
+-  const {definitions, wasm} = await artifact(name);
++  const {definitions, wasm, ingress, header} = await artifact(name);
+   const canisterId = await pic.createCanister(canisterOptions);
+   await pic.installCode({canisterId, wasm, arg: encodeWireInit(definitions, args)});
+   const actor = createWireActor({pic, canisterId, interface: definitions, sender: owner});
+-  bindRechainInterface(actor, definitions);
++  bindRechainInterface(actor, definitions, header);
+   actor.setPrincipal(owner);
+-  return {name, args, canisterId, actor};
++  if(ingress){let sender=owner;const set=actor.setPrincipal;actor.setPrincipal=value=>{sender=value;set(value);};actor.start=async(kind,input)=>ingress.decode(await pic.updateCall({canisterId,sender,method:'start',arg:ingress.encode(kind,input)}));}
++  return {name, args, canisterId, actor, ingress};
+ }
+ export async function upgrade(pic, fixture) {
+   const {definitions, wasm} = await artifact(fixture.name);
+diff --git a/rrt/bench/fourcans-rsx/support/rechain-client.mjs b/rrt/bench/fourcans-rsx/support/rechain-client.mjs
+index 3e075642e187019c0bc8f164f454aeb38fd74b83..878d0f9de918b6b016d3bae9a569f8688b66a1dd 100644
+--- a/rrt/bench/fourcans-rsx/support/rechain-client.mjs
++++ b/rrt/bench/fourcans-rsx/support/rechain-client.mjs
+@@ -18,7 +18,8 @@ export function queryOk(result) {
+ 
+ // The generated artifact describes the canonical header schema. This helper
+ // adapts host byte-array values only; the SDK owns every byte of serialization.
+-const actorHeaders = new WeakMap(), blockHeaders = new WeakMap();
++const actorHeaders = new WeakMap(), blockHeaders = new WeakMap(), actorFormats = new WeakMap();
++const formatTripwire={version:3n,payload_encoding:'tripwire',payload_profile:'fixed-header-v1',block_hash:'blake3-tripwire-header-body-v3'};
+ const bodyDomain = new TextEncoder().encode('rechain/body-commitment/v3\0');
+ const headerDomain = new TextEncoder().encode('rechain/header-chain/v3\0');
+ function shape(schema, types) {
+@@ -36,7 +37,9 @@ function field(schema, name, types) {
+   assert.ok(found, `Generated Wire record omits ${name}`);
+   return found.value;
+ }
+-export function bindRechainInterface(actor, iface) {
++export function bindRechainInterface(actor, iface, tripwireHeader=null) {
++  if(tripwireHeader){actorHeaders.set(actor,tripwireHeader);actorFormats.set(actor,formatTripwire);return tripwireHeader;}
++  actorFormats.set(actor,formatV3);
+   assert.equal(iface.format, 'cdk-rsx-wire-v1');
+   const method = iface.methods.find(item => item.name === 'get_blocks');
+   assert.ok(method, 'Generated get_blocks contract required');
+@@ -143,7 +146,7 @@ export async function getBlocks(actor, args = [{start: 0n, length: 100n}], chain
+ export async function getChainInfo(actor, args = {from: null}, chain = null) {
+   const result = queryOk(await actor.get_chain_info(args, chain));
+   assert.equal(result.chain.id, chain?.some ?? 0);
+-  assert.deepEqual(result.format, formatV3);
++  assert.deepEqual(result.format, actorFormats.get(actor) ?? formatV3);
+   return result;
+ }
+ 
+diff --git a/rrt/bench/fourcans-rsx/support/tripwire-client.mjs b/rrt/bench/fourcans-rsx/support/tripwire-client.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..de102423f161ebe026b82920b61220ba56e513f7
+--- /dev/null
++++ b/rrt/bench/fourcans-rsx/support/tripwire-client.mjs
+@@ -0,0 +1,81 @@
++//! Host encoding for exact native-exported Tripwire contracts in this experiment.
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
++const bytes=value=>value instanceof Uint8Array?new Uint8Array(value.buffer,value.byteOffset,value.byteLength):Uint8Array.from(value);
++export function contract(record){
++ const descriptor=JSON.parse(record.descriptor),schema=bytes(record.schema);
++ assert.equal(descriptor.format,'tripwire-1');assert.ok(descriptor.header_len>=24&&descriptor.header_len<=2048);assert.equal(schema.length,16);
++ const hash=createHash('sha256').update('cdk-rsx-tripwire-message-v1\0').update(record.descriptor).digest().subarray(0,16);assert.deepEqual(schema,new Uint8Array(hash));
++ return{...descriptor,schema};
++}
++function width(field) {
++  if (field.kind === 'bool' || field.kind === 'u8') return 1;
++  if (field.kind === 'u16') return 2;
++  if (field.kind === 'u32') return 4;
++  if (field.kind === 'u64' || field.kind === 'text' || field.kind === 'bytes') return 8;
++  assert.match(field.kind, /^\[u8;\d+\]$/);
++  return Number(field.kind.slice(4, -1));
++}
++function checkedField(contract, field) {
++  assert.ok(Number.isInteger(field.offset) && field.offset >= 24);
++  assert.ok(field.offset + width(field) <= contract.header_len);
++}
++export function encodeTripwire(contract, value) {
++  const fields = contract.fields, payloads = new Map(); let length = contract.header_len;
++  assert.deepEqual(Object.keys(value).sort(), fields.map(field => field.name).sort());
++  for (const field of fields) {
++    checkedField(contract, field);
++    if (field.kind === 'text' || field.kind === 'bytes') {
++      const data = field.kind === 'text' ? enc.encode(value[field.name]) : bytes(value[field.name]);
++      assert.ok(data.length <= field.bound); payloads.set(field.name, data); length += data.length;
++    }
++  }
++  assert.ok(length <= 2 * 1024 * 1024);
++  const out = new Uint8Array(length), view = new DataView(out.buffer);
++  out.set([84, 80, 87, 49]); view.setUint32(4, contract.header_len, true); out.set(contract.schema, 8);
++  let tail = contract.header_len;
++  for (const field of fields) {
++    const offset = field.offset, item = value[field.name];
++    if (field.kind === 'text' || field.kind === 'bytes') {const data = payloads.get(field.name); view.setUint32(offset, tail, true); view.setUint32(offset + 4, data.length, true); out.set(data, tail); tail += data.length;}
++    else if (field.kind === 'u64') view.setBigUint64(offset, item, true);
++    else if (field.kind === 'u16') view.setUint16(offset, item, true);
++    else if (field.kind === 'u32') view.setUint32(offset, item, true);
++    else if (field.kind === 'u8') view.setUint8(offset, item);
++    else if (field.kind === 'bool') {assert.equal(typeof item, 'boolean'); view.setUint8(offset, Number(item));}
++    else {assert.equal(item.length, width(field)); out.set(item, offset);}
++  }
++  return out;
++}
++export function decodeTripwire(contract, raw) {
++  const data = bytes(raw), view = new DataView(data.buffer, data.byteOffset, data.byteLength), result = {};
++  assert.ok(data.length >= contract.header_len); assert.deepEqual(Array.from(data.subarray(0, 4)), [84, 80, 87, 49]);
++  assert.equal(view.getUint32(4, true), contract.header_len); assert.deepEqual(data.subarray(8, 24), contract.schema);
++  let tail = contract.header_len;
++  for (const field of contract.fields) {
++    checkedField(contract, field); const offset = field.offset;
++    if (field.kind === 'bytes' || field.kind === 'text') {
++      const start = view.getUint32(offset, true), length = view.getUint32(offset + 4, true);
++      assert.equal(start, tail); assert.ok(length <= field.bound && start + length <= data.length);
++      const selected = data.slice(start, start + length); tail += length;
++      result[field.name] = field.kind === 'text' ? dec.decode(selected) : selected;
++    } else if (field.kind === 'u64') result[field.name] = view.getBigUint64(offset, true);
++    else if (field.kind === 'u16') result[field.name] = view.getUint16(offset, true);
++    else if (field.kind === 'u32') result[field.name] = view.getUint32(offset, true);
++    else if (field.kind === 'u8') result[field.name] = view.getUint8(offset);
++    else if (field.kind === 'bool') {const item = view.getUint8(offset); assert.ok(item <= 1); result[field.name] = item === 1;}
++    else result[field.name] = data.slice(offset, offset + width(field));
++  }
++  assert.equal(tail, data.length, 'Unexpected trailing Tripwire response bytes');
++  return result;
++}
++
++export function principal(value){const input=value?.toUint8Array?value.toUint8Array():bytes(value);assert.ok(input.length<=29);const result=new Uint8Array(30);result[0]=input.length;result.set(input,1);return result;}
++function natural(value){let n=BigInt(value);assert.ok(n>=0n);const result=[];while(n){result.push(Number(n&255n));n>>=8n;}return Uint8Array.from(result);}
++function naturalValue(value){let result=0n;for(let i=value.length-1;i>=0;i--)result=(result<<8n)|BigInt(value[i]);return result;}
++export function ingressCodec(manifest){
++ assert.equal(manifest.format,'fourcans-tripwire-ingress-v1');const request=contract(manifest.request),response=contract(manifest.response);
++ return{encode(kind,input){const index=manifest.workflows.indexOf(kind.tag);assert.ok(index>=0);return encodeTripwire(request,{workflow:index,run:natural(input.run),job:natural(input.job),left:principal(input.left),right:principal(input.right),child:principal(input.child),units:natural(input.units),delay_millis:natural(input.delayMillis)});},
++ decode(raw){const result=decodeTripwire(response,raw);if(result.accepted)return{tag:'ok',value:naturalValue(result.receipt)};assert.ok(result.problem<manifest.problems.length);return{tag:'err',value:{tag:manifest.problems[result.problem],value:null}};}};
++}
++export function headerCodec(record){const layout=contract(record);return value=>{const c=value.context,k=c.contract;return encodeTripwire(layout,{format:value.format,source:principal(c.source),genesis:Uint8Array.from(c.genesis),chain:c.chain,index:c.index,has_parent:c.phash!==null,parent:c.phash===null?new Uint8Array(32):Uint8Array.from(c.phash.some),committed_at_ns:c.committed_at_ns,schema_id:Uint8Array.from(k.schema_id),record_hook_id:Uint8Array.from(k.record_hook_id),read_hook_id:Uint8Array.from(k.read_hook_id),commitment:k.commitment.tag==='Public'?0:1,blinding_epoch:c.blinding_epoch,read_policy:Uint8Array.from(value.read_policy)});};}
+diff --git a/rrt/bench/fourcans/Cargo.toml b/rrt/bench/fourcans/Cargo.toml
+index e3cf49b787a9a2261a8241b2857319a6593558f7..200608a70e297f4004807f11baf4df75dece3601 100644
+--- a/rrt/bench/fourcans/Cargo.toml
++++ b/rrt/bench/fourcans/Cargo.toml
+@@ -10,6 +10,8 @@ crate-type = ["cdylib", "rlib"]
+ name = "wire-interface"
+ path = "src/bin/wire.rs"
+ [features]
++tripwire-workload = ["tripwire", "cdk-rsx-common/tripwire-workload", "cdk-rsx-takt/tripwire-workload", "cdk-rsx-rechain/tripwire-workload"]
++tripwire = ["cdk-rsx-reactor/tripwire"]
+ page-profile = ["cdk-rsx/page-profile", "cdk-rsx-reactor/page-profile"]
+ instruction-profile = ["cdk-rsx-reactor/instruction-profile", "cdk-rsx-takt/instruction-profile"]
+ [dependencies]
+@@ -26,3 +28,5 @@ cdk-rsx-memory-abi = { workspace = true }
+ [build-dependencies]
+ blake3.workspace = true
+ cdk-rsx-takt-generator = { workspace = true }
++[dev-dependencies]
++blake3.workspace = true
+diff --git a/rrt/bench/fourcans/src/ingress.rs b/rrt/bench/fourcans/src/ingress.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec070366530f8a223227e344bc09452a6feb80e5
+--- /dev/null
++++ b/rrt/bench/fourcans/src/ingress.rs
+@@ -0,0 +1,90 @@
++//! Explicit Heavy16 admission framing; observer/control endpoints remain Wire.
++use crate::{api, flows::Workflow};
++#[cfg(not(target_family = "wasm"))]
++use cdk_rsx::wire::serde_json;
++use cdk_rsx::{
++    tripwire::{Bytes, BytesView},
++    wire::Nat,
++};
++use cdk_rsx_common::tripwire as codec;
++use cdk_rsx_common::{Error, Result};
++
++#[cdk_rsx::tripwire::message]
++pub struct StartPacket {
++    workflow: u8,
++    run: Bytes<2097152>,
++    job: Bytes<2097152>,
++    left: [u8; 30],
++    right: [u8; 30],
++    child: [u8; 30],
++    units: Bytes<2097152>,
++    delay_millis: Bytes<2097152>,
++}
++#[cdk_rsx::tripwire::message]
++pub struct AdmissionPacket {
++    accepted: bool,
++    receipt: Bytes<2097152>,
++    problem: u8,
++}
++fn nat(view: BytesView<'_, 2097152>) -> Result<Nat> {
++    codec::nat(view.read_in(std::alloc::Global)?)
++}
++pub fn request(packet: StartPacket<'_>) -> Result<(Workflow, api::Start)> {
++    let workflow = match packet.workflow() {
++        0 => Workflow::Local,
++        1 => Workflow::Parallel,
++        2 => Workflow::Sequence,
++        3 => Workflow::Scheduled,
++        4 => Workflow::Child,
++        5 => Workflow::Fanout,
++        6 => Workflow::Relay,
++        _ => return Err(Error::Codec("ingress workflow")),
++    };
++    Ok((
++        workflow,
++        api::Start {
++            run: nat(packet.run()?)?,
++            job: nat(packet.job()?)?,
++            left: codec::read_principal(packet.left())?,
++            right: codec::read_principal(packet.right())?,
++            child: codec::read_principal(packet.child())?,
++            units: nat(packet.units()?)?,
++            delay_millis: nat(packet.delay_millis()?)?,
++        },
++    ))
++}
++pub fn response(value: api::Admission) -> Vec<u8> {
++    let empty = Nat::default();
++    let (accepted, receipt, problem) = match &value {
++        api::Admission::Ok(id) => (true, id, 0),
++        api::Admission::Err(problem) => (false, &empty, problem_tag(problem)),
++    };
++    AdmissionPacketArgs {
++        accepted,
++        receipt: receipt.as_le_bytes(),
++        problem,
++    }
++    .encode()
++    .expect("bounded admission reply")
++}
++fn problem_tag(value: &cdk_rsx_takt::Problem) -> u8 {
++    use cdk_rsx_takt::Problem::*;
++    match value {
++        Busy => 0,
++        PayloadTooLarge => 1,
++        Missing => 2,
++        Pending => 3,
++        StaleKey => 4,
++        NotBlocked => 5,
++        UnsafeRetry => 6,
++        InvalidEvent => 7,
++        DefinitionChanged => 8,
++        PendingCalls => 9,
++        PendingAddress => 10,
++    }
++}
++#[cfg(not(target_family = "wasm"))]
++pub fn layout_manifest() -> serde_json::Value {
++    serde_json::json!({"format":"fourcans-tripwire-ingress-v1","request":{"descriptor":StartPacket::DESCRIPTOR,"schema":StartPacket::SCHEMA},"response":{"descriptor":AdmissionPacket::DESCRIPTOR,"schema":AdmissionPacket::SCHEMA},
++    "workflows":["Local","Parallel","Sequence","Scheduled","Child","Fanout","Relay"],"problems":["Busy","PayloadTooLarge","Missing","Pending","StaleKey","NotBlocked","UnsafeRetry","InvalidEvent","DefinitionChanged","PendingCalls","PendingAddress"]})
++}
+diff --git a/rrt/bench/fourcans/src/ledger/mod.rs b/rrt/bench/fourcans/src/ledger/mod.rs
+index 4bff873ba793c3f058599a58053fb188aa2b25fa..508ed9af6304b5259f85e7c1aafedc331ea61550 100644
+--- a/rrt/bench/fourcans/src/ledger/mod.rs
++++ b/rrt/bench/fourcans/src/ledger/mod.rs
+@@ -18,6 +18,16 @@ pub struct Business;
+ impl cdk_rsx_rechain::Chain for Business {
+     const ID: u8 = 0;
+     type Action = Envelope;
++    #[cfg(feature = "tripwire-workload")]
++    fn record(
++        action: &Envelope,
++        _: &cdk_rsx_rechain::RecordContext,
++        _: &[u8],
++    ) -> core::result::Result<cdk_rsx_rechain::RecordedPayload, String> {
++        crate::protocol::encode(&action.action)
++            .map(cdk_rsx_rechain::RecordedPayload::new)
++            .map_err(|error| error.to_string())
++    }
+ }
+ struct Maintenance;
+ impl cdk_rsx_rechain::Chain for Maintenance {
+@@ -213,6 +223,10 @@ impl CommandsView<'_, Scope<'_>> {
+             timestamp: now.into(),
+             command: Some(command),
+         };
++        #[cfg(feature = "tripwire-workload")]
++        let identity = crate::protocol::encode_command_option(&action.command)
++            .map_err(|_| cdk_rsx_common::Error::InvalidInput("encode replay identity"))?;
++        #[cfg(not(feature = "tripwire-workload"))]
+         let identity = cdk_rsx_takt::encode_message(&action.command)
+             .map_err(|_| cdk_rsx_common::Error::InvalidInput("encode replay identity"))?;
+         let envelope = Envelope {
+diff --git a/rrt/bench/fourcans/src/lib.rs b/rrt/bench/fourcans/src/lib.rs
+index b4ff0b46fd807707373c4a42bcd5a4ee2da1784a..84897f88537375675ecfed7e1f34e3b3683cc522 100644
+--- a/rrt/bench/fourcans/src/lib.rs
++++ b/rrt/bench/fourcans/src/lib.rs
+@@ -1,12 +1,16 @@
+ //! One shard hosts all seven original generated graphs on one shared runtime.
+-#![feature(arbitrary_self_types_pointers)]
++#![feature(arbitrary_self_types_pointers, allocator_ext)]
+ 
+ mod admissions;
+ pub mod api;
+ mod config;
+ pub mod flows;
++#[cfg(feature = "tripwire-workload")]
++pub mod ingress;
+ pub mod ledger;
+ mod metrics;
++#[cfg(feature = "tripwire-workload")]
++pub mod protocol;
+ pub mod root;
+ pub mod wire;
+ pub mod workflows;
+@@ -24,9 +28,13 @@ mod page_scopes {
+     cdk_rsx::page_profile::declare_scope!(pub const START_REPLY = 35, "app.start.reply");
+ }
+ 
++#[cfg(feature = "tripwire-workload")]
++use crate::protocol::Endpoint;
+ use cdk_rsx::{Principal, wire::Nat};
+ use cdk_rsx_common::Result;
+-use cdk_rsx_reactor::{Context, Decision, typed::Endpoint};
++#[cfg(not(feature = "tripwire-workload"))]
++use cdk_rsx_reactor::typed::Endpoint;
++use cdk_rsx_reactor::{Context, Decision};
+ use cdk_rsx_takt as flow;
+ 
+ fn route(
+@@ -122,8 +130,20 @@ fn test_reject_next(count: Nat) -> bool {
+         Ok(true)
+     })
+ }
++#[cfg(not(feature = "tripwire-workload"))]
+ #[cdk_rsx::update]
+ fn start(kind: api::Workflow, args: api::Start) -> api::Admission {
++    start_workflow(kind, args)
++}
++#[cfg(feature = "tripwire-workload")]
++#[cdk_rsx::update(tripwire, max_arg_bytes=2*1024*1024)]
++fn start(packet: ingress::StartPacket<'_>) -> Vec<u8> {
++    let (kind, args) = ingress::request(packet)
++        .unwrap_or_else(|error| cdk_rsx::trap(format!("Tripwire admission: {error}")));
++    ingress::response(start_workflow(kind, args))
++}
++#[inline]
++fn start_workflow(kind: api::Workflow, args: api::Start) -> api::Admission {
+     cdk_rsx::page_profile::scope_block!(page_scopes::START_BODY, {
+         let caller = cdk_rsx::api::msg_caller();
+         let now = cdk_rsx::api::time();
+@@ -322,14 +342,26 @@ impl cdk_rsx_takt::coordination::Host for CoordinationHost {
+         Ok(())
+     }
+ }
++#[cfg(not(feature = "tripwire"))]
+ #[cdk_rsx::update(raw, max_arg_bytes=cdk_rsx_reactor::wire::MAX_WIRE_BYTES)]
+ fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {
+     cdk_rsx_reactor::ic::receive_wire(cdk_rsx::api::msg_caller(), &bytes)
+ }
++#[cfg(not(feature = "tripwire"))]
+ #[cdk_rsx::update(raw, max_arg_bytes=cdk_rsx_reactor::wire::MAX_TURN_WIRE_BYTES, guard=reactor_self)]
+ fn reactor_turn(bytes: Vec<u8>) -> Vec<u8> {
+     cdk_rsx_reactor::ic::turn_wire(&bytes)
+ }
++#[cfg(feature = "tripwire")]
++#[cdk_rsx::update(tripwire, max_arg_bytes=cdk_rsx_reactor::wire::MAX_WIRE_BYTES)]
++fn reactor_receive(packet: cdk_rsx_reactor::tripwire::BatchPacket<'_>) -> Vec<u8> {
++    cdk_rsx_reactor::ic::receive_tripwire(cdk_rsx::api::msg_caller(), packet)
++}
++#[cfg(feature = "tripwire")]
++#[cdk_rsx::update(tripwire, max_arg_bytes=cdk_rsx_reactor::wire::MAX_TURN_WIRE_BYTES, guard=reactor_self)]
++fn reactor_turn(packet: cdk_rsx_reactor::tripwire::TurnPacket<'_>) -> Vec<u8> {
++    cdk_rsx_reactor::ic::turn_tripwire(packet)
++}
+ fn reactor_self() -> std::result::Result<(), String> {
+     if cdk_rsx::api::msg_caller() == cdk_rsx::api::canister_self() {
+         Ok(())
+diff --git a/rrt/bench/fourcans/src/protocol.rs b/rrt/bench/fourcans/src/protocol.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e284ac4d8e584a668da8c2d41f8287b8e2baa444
+--- /dev/null
++++ b/rrt/bench/fourcans/src/protocol.rs
+@@ -0,0 +1,637 @@
++//! Finite Heavy16 Tripwire contracts. Every nested byte value below has its own
++//! explicit Tripwire schema; none contains a Serde/Wire serialization.
++use crate::wire::*;
++use cdk_rsx::{
++    Principal,
++    tripwire::{Bytes, SliceSource, Text},
++    wire::{Int, Nat},
++};
++use cdk_rsx_common::tripwire::{self as codec, MAX_MESSAGE};
++pub use cdk_rsx_common::tripwire::{Decode, Encode, decode, encode};
++use cdk_rsx_common::{Error, Result};
++use cdk_rsx_reactor::{Context, Decision};
++use std::{borrow::Cow, marker::PhantomData};
++
++pub struct Endpoint<I, O> {
++    pub route: &'static str,
++    marker: PhantomData<fn(I) -> O>,
++}
++impl<I, O> Endpoint<I, O> {
++    pub const fn new(route: &'static str) -> Self {
++        Self {
++            route,
++            marker: PhantomData,
++        }
++    }
++}
++impl<I: Encode + Decode, O: Encode + Decode> Endpoint<I, O> {
++    pub fn encode(&self, value: &I) -> Result<Vec<u8>> {
++        encode(value)
++    }
++    pub fn decode(&self, bytes: &[u8]) -> Result<O> {
++        decode(bytes)
++    }
++    pub fn dispatch(
++        &self,
++        context: Context,
++        bytes: &[u8],
++        handler: impl FnOnce(Context, I) -> Result<Decision<O>>,
++    ) -> Result<Decision<Vec<u8>>> {
++        let Ok(input) = decode(bytes) else {
++            return Ok(Decision::Blocked);
++        };
++        Ok(match handler(context, input)? {
++            Decision::Reply(value) => Decision::Reply(encode(&value)?),
++            Decision::Later => Decision::Later,
++            Decision::Blocked => Decision::Blocked,
++        })
++    }
++}
++fn kind(value: Kind) -> u8 {
++    match value {
++        Kind::Open => 0,
++        Kind::Reserve => 1,
++        Kind::Deliver => 2,
++        Kind::Close => 3,
++        Kind::Audit => 4,
++    }
++}
++fn read_kind(value: u8) -> Result<Kind> {
++    match value {
++        0 => Ok(Kind::Open),
++        1 => Ok(Kind::Reserve),
++        2 => Ok(Kind::Deliver),
++        3 => Ok(Kind::Close),
++        4 => Ok(Kind::Audit),
++        _ => Err(Error::Codec("command kind")),
++    }
++}
++fn read_nat<const N: usize>(view: cdk_rsx::tripwire::BytesView<'_, N>) -> Result<Nat> {
++    codec::nat(codec::bytes(view)?)
++}
++fn signed(negative: bool, magnitude: Nat) -> Result<Int> {
++    Int::new(negative, magnitude).map_err(|_| Error::Codec("signed magnitude"))
++}
++
++#[cdk_rsx::tripwire::message]
++struct CommandMessage {
++    kind: u8,
++    run: Bytes<1_000_000>,
++    job: Bytes<1_000_000>,
++    units: Bytes<1_000_000>,
++    topic: Bytes<256>,
++    has_memo: bool,
++    memo: Bytes<1_000_000>,
++    has_created: bool,
++    created: u64,
++    has_expiry: bool,
++    expiry: u64,
++}
++impl Encode for Command {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(CommandMessageArgs {
++            kind: kind(self.kind),
++            run: self.run.as_le_bytes(),
++            job: self.job.as_le_bytes(),
++            units: self.units.as_le_bytes(),
++            topic: &self.topic,
++            has_memo: self.metadata.memo.is_some(),
++            memo: self.metadata.memo.as_deref().unwrap_or(&[]),
++            has_created: self.metadata.created_at_time.is_some(),
++            created: self.metadata.created_at_time.unwrap_or(0),
++            has_expiry: self.metadata.expire_at.is_some(),
++            expiry: self.metadata.expire_at.unwrap_or(0),
++        }
++        .encode()?)
++    }
++}
++impl Decode for Command {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        CommandMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                kind: read_kind(v.kind())?,
++                run: read_nat(v.run()?)?,
++                job: read_nat(v.job()?)?,
++                units: read_nat(v.units()?)?,
++                topic: codec::bytes(v.topic()?)?,
++                metadata: Metadata {
++                    memo: if v.has_memo()? {
++                        Some(codec::bytes(v.memo()?)?)
++                    } else {
++                        None
++                    },
++                    created_at_time: if v.has_created()? {
++                        Some(v.created())
++                    } else {
++                        None
++                    },
++                    expire_at: if v.has_expiry()? {
++                        Some(v.expiry())
++                    } else {
++                        None
++                    },
++                },
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct OptionalCommandMessage {
++    present: bool,
++    command: Bytes<1_000_000>,
++}
++pub fn encode_command_option(value: &Option<Command>) -> Result<Vec<u8>> {
++    let command = value.as_ref().map(encode).transpose()?.unwrap_or_default();
++    Ok(OptionalCommandMessageArgs {
++        present: value.is_some(),
++        command: &command,
++    }
++    .encode()?)
++}
++#[cdk_rsx::tripwire::message]
++struct ActionMessage {
++    caller: [u8; 30],
++    negative: bool,
++    timestamp: Bytes<1_000_000>,
++    has_command: bool,
++    command: Bytes<1_000_000>,
++}
++impl Encode for Action {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        let command = self
++            .command
++            .as_ref()
++            .map(encode)
++            .transpose()?
++            .unwrap_or_default();
++        Ok(ActionMessageArgs {
++            caller: codec::principal(self.caller),
++            negative: self.timestamp.is_negative(),
++            timestamp: self.timestamp.magnitude().as_le_bytes(),
++            has_command: self.command.is_some(),
++            command: &command,
++        }
++        .encode()?)
++    }
++}
++impl Decode for Action {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        ActionMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                caller: codec::read_principal(v.caller())?,
++                timestamp: signed(v.negative()?, read_nat(v.timestamp()?)?)?,
++                command: if v.has_command()? {
++                    Some(decode(&codec::bytes(v.command()?)?)?)
++                } else {
++                    None
++                },
++            })
++        })?
++    }
++}
++
++#[cdk_rsx::tripwire::message]
++struct DispatchErrorMessage {
++    tag: u8,
++    first: Bytes<1_000_000>,
++    second: Bytes<1_000_000>,
++    negative: bool,
++    text: Text<1_000_000>,
++}
++fn encode_error(error: &DispatchError) -> Result<Vec<u8>> {
++    use BusinessError as B;
++    use LibraryError as L;
++    use TransactionError as T;
++    let empty: &[u8] = &[];
++    let (tag, first, second, negative, text) = match error {
++        DispatchError::App(B::Unauthorized) => (0, empty, empty, false, ""),
++        DispatchError::App(B::InvalidUnits) => (1, empty, empty, false, ""),
++        DispatchError::App(B::Unavailable) => (2, empty, empty, false, ""),
++        DispatchError::App(B::Transaction(T::DuplicateOf(n))) => {
++            (3, n.as_le_bytes(), empty, false, "")
++        }
++        DispatchError::App(B::Transaction(T::TooOld)) => (4, empty, empty, false, ""),
++        DispatchError::App(B::Transaction(T::CreatedInFuture { ledger_time })) => (
++            5,
++            ledger_time.magnitude().as_le_bytes(),
++            empty,
++            ledger_time.is_negative(),
++            "",
++        ),
++        DispatchError::App(B::Transaction(T::TransactionExpired { ledger_time })) => (
++            6,
++            ledger_time.magnitude().as_le_bytes(),
++            empty,
++            ledger_time.is_negative(),
++            "",
++        ),
++        DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)) => {
++            (7, empty, empty, false, "")
++        }
++        DispatchError::App(B::Transaction(T::InvalidIdentity(text))) => {
++            (8, empty, empty, false, text.as_str())
++        }
++        DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded { max_records })) => {
++            (9, max_records.as_le_bytes(), empty, false, "")
++        }
++        DispatchError::Rechain(L::StorageFull) => (10, empty, empty, false, ""),
++        DispatchError::Rechain(L::StorageUnavailable) => (11, empty, empty, false, ""),
++        DispatchError::Rechain(L::TransactionTooLarge {
++            actual_bytes,
++            max_bytes,
++        }) => (
++            12,
++            actual_bytes.as_le_bytes(),
++            max_bytes.as_le_bytes(),
++            false,
++            "",
++        ),
++        DispatchError::Rechain(L::PayloadEncodingFailed(text)) => {
++            (13, empty, empty, false, text.as_str())
++        }
++        DispatchError::Rechain(L::RecordTransformFailed(text)) => {
++            (14, empty, empty, false, text.as_str())
++        }
++        DispatchError::Rechain(L::ReadTransformFailed(text)) => {
++            (15, empty, empty, false, text.as_str())
++        }
++        DispatchError::Rechain(L::BlindingKeyUnavailable) => (16, empty, empty, false, ""),
++    };
++    Ok(DispatchErrorMessageArgs {
++        tag,
++        first,
++        second,
++        negative,
++        text,
++    }
++    .encode()?)
++}
++fn decode_error(input: &[u8]) -> Result<DispatchError> {
++    DispatchErrorMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++        use BusinessError as B;
++        use LibraryError as L;
++        use TransactionError as T;
++        Ok(match v.tag() {
++            0 => DispatchError::App(B::Unauthorized),
++            1 => DispatchError::App(B::InvalidUnits),
++            2 => DispatchError::App(B::Unavailable),
++            3 => DispatchError::App(B::Transaction(T::DuplicateOf(read_nat(v.first()?)?))),
++            4 => DispatchError::App(B::Transaction(T::TooOld)),
++            5 => DispatchError::App(B::Transaction(T::CreatedInFuture {
++                ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
++            })),
++            6 => DispatchError::App(B::Transaction(T::TransactionExpired {
++                ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
++            })),
++            7 => DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)),
++            8 => DispatchError::App(B::Transaction(T::InvalidIdentity(codec::text(v.text()?)?))),
++            9 => DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded {
++                max_records: read_nat(v.first()?)?,
++            })),
++            10 => DispatchError::Rechain(L::StorageFull),
++            11 => DispatchError::Rechain(L::StorageUnavailable),
++            12 => DispatchError::Rechain(L::TransactionTooLarge {
++                actual_bytes: read_nat(v.first()?)?,
++                max_bytes: read_nat(v.second()?)?,
++            }),
++            13 => DispatchError::Rechain(L::PayloadEncodingFailed(codec::text(v.text()?)?)),
++            14 => DispatchError::Rechain(L::RecordTransformFailed(codec::text(v.text()?)?)),
++            15 => DispatchError::Rechain(L::ReadTransformFailed(codec::text(v.text()?)?)),
++            16 => DispatchError::Rechain(L::BlindingKeyUnavailable),
++            _ => return Err(Error::Codec("dispatch error tag")),
++        })
++    })?
++}
++#[cdk_rsx::tripwire::message]
++struct DispatchResultMessage {
++    ok: bool,
++    block: Bytes<1_000_000>,
++    error: Bytes<1_000_000>,
++}
++fn encode_result(value: &DispatchResult) -> Result<Vec<u8>> {
++    let error = value
++        .as_ref()
++        .err()
++        .map(encode_error)
++        .transpose()?
++        .unwrap_or_default();
++    Ok(DispatchResultMessageArgs {
++        ok: value.is_ok(),
++        block: value.as_ref().ok().map_or(&[], |n| n.as_le_bytes()),
++        error: &error,
++    }
++    .encode()?)
++}
++fn decode_result(input: &[u8]) -> Result<DispatchResult> {
++    DispatchResultMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++        Ok(if v.ok()? {
++            Ok(read_nat(v.block()?)?)
++        } else {
++            Err(decode_error(&codec::bytes(v.error()?)?)?)
++        })
++    })?
++}
++#[cdk_rsx::tripwire::message]
++struct DispatchOutputMessage {
++    result: Bytes<1_000_000>,
++    caller: [u8; 30],
++    has_metrics: bool,
++    instructions: u64,
++    elapsed_nanos: u64,
++}
++impl Encode for DispatchOutput {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        let result = encode_result(&self.result)?;
++        Ok(DispatchOutputMessageArgs {
++            result: &result,
++            caller: codec::principal(self.caller),
++            has_metrics: self.metrics.is_some(),
++            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
++            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
++        }
++        .encode()?)
++    }
++}
++impl Decode for DispatchOutput {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        DispatchOutputMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                result: decode_result(&codec::bytes(v.result()?)?)?,
++                caller: codec::read_principal(v.caller())?,
++                metrics: if v.has_metrics()? {
++                    Some(Metrics {
++                        instructions: v.instructions(),
++                        elapsed_nanos: v.elapsed_nanos(),
++                    })
++                } else {
++                    None
++                },
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct ObserveInputMessage {
++    run: Bytes<1_000_000>,
++    job: Bytes<1_000_000>,
++    slot: Bytes<1_000_000>,
++}
++impl Encode for ObserveInput {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(ObserveInputMessageArgs {
++            run: self.run.as_le_bytes(),
++            job: self.job.as_le_bytes(),
++            slot: self.slot.as_le_bytes(),
++        }
++        .encode()?)
++    }
++}
++impl Decode for ObserveInput {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        ObserveInputMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                run: read_nat(v.run()?)?,
++                job: read_nat(v.job()?)?,
++                slot: read_nat(v.slot()?)?,
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct ObserveOutputMessage {
++    total: Bytes<1_000_000>,
++    caller: [u8; 30],
++    has_metrics: bool,
++    instructions: u64,
++    elapsed_nanos: u64,
++}
++impl Encode for ObserveOutput {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(ObserveOutputMessageArgs {
++            total: self.total.as_le_bytes(),
++            caller: codec::principal(self.caller),
++            has_metrics: self.metrics.is_some(),
++            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
++            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
++        }
++        .encode()?)
++    }
++}
++impl Decode for ObserveOutput {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        ObserveOutputMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                total: read_nat(v.total()?)?,
++                caller: codec::read_principal(v.caller())?,
++                metrics: if v.has_metrics()? {
++                    Some(Metrics {
++                        instructions: v.instructions(),
++                        elapsed_nanos: v.elapsed_nanos(),
++                    })
++                } else {
++                    None
++                },
++            })
++        })?
++    }
++}
++
++#[cdk_rsx::tripwire::message]
++struct MemoMessage {
++    workflow: Text<256>,
++    run: u64,
++    job: u64,
++    kind: u8,
++}
++impl Encode for Memo<'_> {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(MemoMessageArgs {
++            workflow: &self.workflow,
++            run: self.run,
++            job: self.job,
++            kind: kind(self.kind),
++        }
++        .encode()?)
++    }
++}
++impl Decode for Memo<'_> {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        MemoMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                workflow: Cow::Owned(codec::text(v.workflow()?)?),
++                run: v.run(),
++                job: v.job(),
++                kind: read_kind(v.kind())?,
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct FanoutMemoMessage {
++    workflow: Text<256>,
++    run: u64,
++    job: u64,
++    slot: u64,
++    observations: u64,
++    observed_total: u64,
++}
++impl Encode for FanoutMemo<'_> {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(FanoutMemoMessageArgs {
++            workflow: &self.workflow,
++            run: self.run,
++            job: self.job,
++            slot: self.slot,
++            observations: self.observations,
++            observed_total: self.observed_total,
++        }
++        .encode()?)
++    }
++}
++impl Decode for FanoutMemo<'_> {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        FanoutMemoMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                workflow: Cow::Owned(codec::text(v.workflow()?)?),
++                run: v.run(),
++                job: v.job(),
++                slot: v.slot(),
++                observations: v.observations(),
++                observed_total: v.observed_total(),
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct RelayMemoMessage {
++    workflow: Text<256>,
++    run: u64,
++    job: u64,
++    hop: u64,
++}
++impl Encode for RelayMemo<'_> {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(RelayMemoMessageArgs {
++            workflow: &self.workflow,
++            run: self.run,
++            job: self.job,
++            hop: self.hop,
++        }
++        .encode()?)
++    }
++}
++impl Decode for RelayMemo<'_> {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        RelayMemoMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                workflow: Cow::Owned(codec::text(v.workflow()?)?),
++                run: v.run(),
++                job: v.job(),
++                hop: v.hop(),
++            })
++        })?
++    }
++}
++
++#[cdk_rsx::tripwire::message]
++struct ChildTopicMessage {
++    canister: [u8; 30],
++    namespace: u64,
++    execution: u64,
++    node: u32,
++    visit: u64,
++    version: u32,
++}
++pub fn child_topic(
++    canister: Principal,
++    key: cdk_rsx_takt::coordination::EventAddress,
++) -> Result<Vec<u8>> {
++    Ok(ChildTopicMessageArgs {
++        canister: codec::principal(canister),
++        namespace: key.namespace,
++        execution: key.execution,
++        node: key.node,
++        visit: key.visit,
++        version: key.version,
++    }
++    .encode()?)
++}
++
++#[cdk_rsx::tripwire::message]
++struct ScheduledRequestMessage {
++    caller: [u8; 30],
++    run: u64,
++    job: u64,
++    left: [u8; 30],
++    right: [u8; 30],
++    child: [u8; 30],
++    units: u64,
++    wake_at: u64,
++    created_at: u64,
++    expires_at: u64,
++    topic: Bytes<256>,
++    blocks: Bytes<256>,
++}
++type ScheduledRequest = crate::workflows::scheduled::memory::current::Request;
++impl Encode for ScheduledRequest {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        if self.blocks.len() > 32 {
++            return Err(Error::Bounds);
++        }
++        let mut block_bytes = [0; 256];
++        for (chunk, block) in block_bytes.chunks_exact_mut(8).zip(self.blocks.iter()) {
++            chunk.copy_from_slice(&block.to_le_bytes());
++        }
++        Ok(ScheduledRequestMessageArgs {
++            caller: codec::principal(self.caller),
++            run: self.run,
++            job: self.job,
++            left: codec::principal(self.left),
++            right: codec::principal(self.right),
++            child: codec::principal(self.child),
++            units: self.units,
++            wake_at: self.wake_at,
++            created_at: self.created_at,
++            expires_at: self.expires_at,
++            topic: self.topic.as_slice(),
++            blocks: &block_bytes[..8 * self.blocks.len()],
++        }
++        .encode()?)
++    }
++}
++impl Decode for ScheduledRequest {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        ScheduledRequestMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            let topic = v.topic()?;
++            let block_view = v.blocks()?;
++            if input.len() != ScheduledRequestMessage::HEADER_LEN + topic.len() + block_view.len() {
++                return Err(Error::Codec("scheduled request framing"));
++            }
++            let raw = codec::bytes(block_view)?;
++            if raw.len() % 8 != 0 {
++                return Err(Error::Codec("block references"));
++            }
++            let blocks = raw
++                .chunks_exact(8)
++                .map(|chunk| u64::from_le_bytes(chunk.try_into().expect("exact block width")))
++                .collect();
++            Ok(Self {
++                caller: codec::read_principal(v.caller())?,
++                run: v.run(),
++                job: v.job(),
++                left: codec::read_principal(v.left())?,
++                right: codec::read_principal(v.right())?,
++                child: codec::read_principal(v.child())?,
++                units: v.units(),
++                wake_at: v.wake_at(),
++                created_at: v.created_at(),
++                expires_at: v.expires_at(),
++                topic: cdk_rsx_collections::nyxus::Vec::from_transient(codec::bytes(topic)?),
++                blocks: cdk_rsx_collections::nyxus::Vec::from_transient(blocks),
++            })
++        })?
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/rrt/bench/fourcans/src/protocol/tests.rs b/rrt/bench/fourcans/src/protocol/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cecdb5053035c45856eec2029af640acb6e6edad
+--- /dev/null
++++ b/rrt/bench/fourcans/src/protocol/tests.rs
+@@ -0,0 +1,146 @@
++use super::*;
++
++fn command() -> Command {
++    Command {
++        kind: Kind::Audit,
++        run: Nat::from_le_bytes(vec![255; 80]).unwrap(),
++        job: 73u64.into(),
++        units: 1u64.into(),
++        topic: vec![7; 256],
++        metadata: Metadata {
++            memo: Some(vec![0, 255, 3]),
++            created_at_time: Some(0),
++            expire_at: Some(u64::MAX),
++        },
++    }
++}
++#[test]
++fn command_action_and_memos_preserve_concrete_values() {
++    let original = command();
++    let bytes = encode(&original).unwrap();
++    assert_eq!(&bytes[..4], b"TPW1");
++    let decoded: Command = decode(&bytes).unwrap();
++    assert_eq!(decoded.run, original.run);
++    assert_eq!(decoded.metadata, original.metadata);
++    assert_eq!(decoded.topic, original.topic);
++    assert_eq!(decoded.kind, original.kind);
++    let action = Action {
++        caller: Principal::from_slice(&[5; 29]),
++        timestamp: Int::new(true, original.run.clone()).unwrap(),
++        command: Some(original),
++    };
++    let bytes = encode(&action).unwrap();
++    let decoded: Action = decode(&bytes).unwrap();
++    assert_eq!(decoded.caller, action.caller);
++    assert_eq!(decoded.timestamp, action.timestamp);
++    assert_eq!(encode(&decoded).unwrap(), bytes);
++    let memo = RelayMemo {
++        workflow: "relay".into(),
++        run: 1,
++        job: u64::MAX,
++        hop: 3,
++    };
++    let bytes = encode(&memo).unwrap();
++    let decoded: RelayMemo<'static> = decode(&bytes).unwrap();
++    assert_eq!(decoded.workflow, memo.workflow);
++    assert_eq!(decoded.job, memo.job);
++    assert_eq!(decoded.hop, memo.hop);
++}
++#[test]
++fn every_dispatch_outcome_survives_its_tag_and_payload() {
++    use BusinessError as B;
++    use LibraryError as L;
++    use TransactionError as T;
++    let errors = [
++        DispatchError::App(B::Unauthorized),
++        DispatchError::App(B::InvalidUnits),
++        DispatchError::App(B::Unavailable),
++        DispatchError::App(B::Transaction(T::DuplicateOf(5u64.into()))),
++        DispatchError::App(B::Transaction(T::TooOld)),
++        DispatchError::App(B::Transaction(T::CreatedInFuture {
++            ledger_time: (-7i64).into(),
++        })),
++        DispatchError::App(B::Transaction(T::TransactionExpired {
++            ledger_time: 8u64.into(),
++        })),
++        DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)),
++        DispatchError::App(B::Transaction(T::InvalidIdentity("hé".into()))),
++        DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded {
++            max_records: 99u64.into(),
++        })),
++        DispatchError::Rechain(L::StorageFull),
++        DispatchError::Rechain(L::StorageUnavailable),
++        DispatchError::Rechain(L::TransactionTooLarge {
++            actual_bytes: 3u64.into(),
++            max_bytes: 2u64.into(),
++        }),
++        DispatchError::Rechain(L::PayloadEncodingFailed("payload".into())),
++        DispatchError::Rechain(L::RecordTransformFailed("record".into())),
++        DispatchError::Rechain(L::ReadTransformFailed("read".into())),
++        DispatchError::Rechain(L::BlindingKeyUnavailable),
++    ];
++    for result in std::iter::once(Ok(Nat::from(u64::MAX))).chain(errors.into_iter().map(Err)) {
++        let value = DispatchOutput {
++            result,
++            caller: Principal::anonymous(),
++            metrics: Some(Metrics {
++                instructions: 123,
++                elapsed_nanos: 456,
++            }),
++        };
++        let decoded: DispatchOutput = decode(&encode(&value).unwrap()).unwrap();
++        assert_eq!(decoded.result, value.result);
++        assert_eq!(decoded.caller, value.caller);
++        assert_eq!(decoded.metrics.unwrap().elapsed_nanos, 456);
++    }
++}
++#[test]
++fn child_event_nested_payload_is_tripwire_and_preserves_route() {
++    use cdk_rsx_takt::coordination::{Event, EventAddress};
++    let value = Event {
++        target: EventAddress {
++            namespace: 1,
++            execution: 2,
++            node: 3,
++            visit: 4,
++            version: 5,
++        },
++        chain: 0,
++        block: u64::MAX,
++        topic: vec![0, 255],
++        payload: encode(&Nat::from(81u64)).unwrap(),
++    };
++    let decoded: Event = decode(&encode(&value).unwrap()).unwrap();
++    assert_eq!(decoded, value);
++    assert_eq!(decode::<Nat>(&decoded.payload).unwrap(), Nat::from(81u64));
++}
++#[test]
++fn record_header_matches_storage_hash_bytes() {
++    use cdk_rsx_rechain::{RecordContext, RecordContract, RecordHeader, block};
++    let value = RecordHeader {
++        format: block::RECORD_FORMAT,
++        context: RecordContext {
++            source: Principal::anonymous(),
++            genesis: [8; 32],
++            chain: 0,
++            index: 1,
++            phash: Some([3; 32]),
++            committed_at_ns: 19,
++            contract: RecordContract::IDENTITY,
++            blinding_epoch: 0,
++        },
++        read_policy: vec![],
++    };
++    let bytes = block::encode_header(&value).unwrap();
++    assert_eq!(&bytes[..4], b"TPW1");
++    assert_eq!(block::decode_header(&bytes).unwrap(), value);
++    let commitment = [9; 32];
++    let mut hash = blake3::Hasher::new();
++    hash.update(b"rechain/header-chain/v3\0");
++    hash.update(&bytes);
++    hash.update(&commitment);
++    assert_eq!(
++        block::header_hash(&value, &commitment),
++        *hash.finalize().as_bytes()
++    );
++}
+diff --git a/rrt/bench/fourcans/src/workflows/child/operations.rs b/rrt/bench/fourcans/src/workflows/child/operations.rs
+index c26abe1d061ba55c71bd967f59eb41de279a841b..0a36370d08c8715797f7196277bb78e4e9e6f07c 100644
+--- a/rrt/bench/fourcans/src/workflows/child/operations.rs
++++ b/rrt/bench/fourcans/src/workflows/child/operations.rs
+@@ -4,7 +4,6 @@ use crate::{
+     wire,
+     workflows::{self as shared, Seed, Services},
+ };
+-use cdk_rsx::Principal;
+ use cdk_rsx_takt as flow;
+ pub struct Operations<S: Services> {
+     services: S,
+@@ -92,19 +91,11 @@ impl<S: Services> generated::Bindings for Operations<S> {
+         context: &flow::Context,
+         value: &M::Request,
+     ) -> flow::Known<M::Request, M::Error> {
+-        #[derive(serde::Serialize)]
+-        struct Topic {
+-            canister: Principal,
+-            key: flow::coordination::EventAddress,
+-        }
+         let mut r = value.clone();
+-        r.topic = shared::bounded_topic(
+-            flow::encode_message(&Topic {
+-                canister: self.services.reactor().caller,
+-                key: context.key.into(),
+-            })
+-            .expect("typed child topic"),
+-        );
++        r.topic = shared::bounded_topic(shared::child_topic(
++            self.services.reactor().caller,
++            context.key.into(),
++        ));
+         assert!(r.topic.len() <= 256, "bounded child topic");
+         flow::Known::Ok(r)
+     }
+diff --git a/rrt/bench/fourcans/src/workflows/mod.rs b/rrt/bench/fourcans/src/workflows/mod.rs
+index 467afa9cbdce31b16f6e3df4aac8b8d4bbd706fc..f008e11b93624da387e697dcb5b50627962c3e16 100644
+--- a/rrt/bench/fourcans/src/workflows/mod.rs
++++ b/rrt/bench/fourcans/src/workflows/mod.rs
+@@ -91,7 +91,7 @@ fn command(
+         },
+     }
+ }
+-fn saved_request<T: serde::Serialize>(
++fn saved_request<T: flow::coordination::MessageEncode>(
+     context: flow::ReactorContext,
+     canister: Principal,
+     caller: Principal,
+@@ -159,3 +159,19 @@ fn bounded_topic(topic: Vec<u8>) -> cdk_rsx_collections::nyxus::Vec<u8> {
+ 
+ #[cfg(test)]
+ mod tests;
++
++fn child_topic(canister: Principal, key: flow::coordination::EventAddress) -> Vec<u8> {
++    #[cfg(feature = "tripwire-workload")]
++    {
++        crate::protocol::child_topic(canister, key).expect("typed child topic")
++    }
++    #[cfg(not(feature = "tripwire-workload"))]
++    {
++        #[derive(serde::Serialize)]
++        struct Topic {
++            canister: Principal,
++            key: flow::coordination::EventAddress,
++        }
++        flow::encode_message(&Topic { canister, key }).expect("typed child topic")
++    }
++}
+diff --git a/rrt/bench/fourcans/src/workflows/tests.rs b/rrt/bench/fourcans/src/workflows/tests.rs
+index 1b66db131c94ee2f7c8db71861ae7574a293e646..11c6df9b823e25b26e5aed436bef7fd7958887c4 100644
+--- a/rrt/bench/fourcans/src/workflows/tests.rs
++++ b/rrt/bench/fourcans/src/workflows/tests.rs
+@@ -380,8 +380,13 @@ fn scheduled_wire_round_trip_preserves_finite_child_fields() {
+     assert!(flow::decode_message::<scheduled::memory::current::Request>(&trailing).is_err());
+     let mut oversized = request;
+     oversized.topic = cdk_rsx_collections::nyxus::Vec::from_transient(vec![0; 257]);
+-    let bytes = flow::encode_message(&oversized).unwrap();
+-    assert!(flow::decode_message::<scheduled::memory::current::Request>(&bytes).is_err());
++    #[cfg(feature = "tripwire-workload")]
++    assert!(flow::encode_message(&oversized).is_err());
++    #[cfg(not(feature = "tripwire-workload"))]
++    {
++        let bytes = flow::encode_message(&oversized).unwrap();
++        assert!(flow::decode_message::<scheduled::memory::current::Request>(&bytes).is_err());
++    }
+ }
+ 
+ #[test]
+diff --git a/rrt/crates/cdk-rsx-common/Cargo.toml b/rrt/crates/cdk-rsx-common/Cargo.toml
+index bd68b417547b442de81b0eec0be2347bdae50251..e48603d7f5916058f096f9ddf15d06f8fd538135 100644
+--- a/rrt/crates/cdk-rsx-common/Cargo.toml
++++ b/rrt/crates/cdk-rsx-common/Cargo.toml
+@@ -4,5 +4,9 @@ version.workspace = true
+ edition.workspace = true
+ license.workspace = true
+ 
++[features]
++tripwire-workload = ["dep:cdk-rsx"]
++
+ [dependencies]
+ cdk-rsx-store.workspace = true
++cdk-rsx = { workspace = true, optional = true }
+diff --git a/rrt/crates/cdk-rsx-common/src/lib.rs b/rrt/crates/cdk-rsx-common/src/lib.rs
+index bde1c16790636132f8fd178e26a10c9cdbbe3627..a8097c3fb61b1e7ffa969f1aa30742ac42d35061 100644
+--- a/rrt/crates/cdk-rsx-common/src/lib.rs
++++ b/rrt/crates/cdk-rsx-common/src/lib.rs
+@@ -1,5 +1,8 @@
+ //! RRT errors and unchanged logical payload admission bounds.
+ 
++#[cfg(feature = "tripwire-workload")]
++pub mod tripwire;
++
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub enum Error {
+     Bounds,
+@@ -15,7 +18,9 @@ pub enum Error {
+     Memory(cdk_rsx_store::Error),
+ }
+ impl From<cdk_rsx_store::Error> for Error {
+-    fn from(error: cdk_rsx_store::Error) -> Self { Self::Memory(error) }
++    fn from(error: cdk_rsx_store::Error) -> Self {
++        Self::Memory(error)
++    }
+ }
+ impl core::fmt::Display for Error {
+     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+diff --git a/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs b/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d972db91d0be4451652ddfe2f62c6af284fe1cf9
+--- /dev/null
++++ b/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
+@@ -0,0 +1,137 @@
++//! Explicit experiment contracts. These traits never invoke Serde or Wire.
++use crate::{Error, Result};
++use cdk_rsx::{
++    Principal,
++    tripwire::{Bytes, BytesView, TextView},
++    wire::Nat,
++};
++
++pub const MAX_MESSAGE: usize = 2_000_000;
++pub trait Encode {
++    fn tripwire_encode(&self) -> Result<Vec<u8>>;
++}
++pub trait Decode: Sized {
++    fn tripwire_decode(bytes: &[u8]) -> Result<Self>;
++}
++pub fn encode<T: Encode + ?Sized>(value: &T) -> Result<Vec<u8>> {
++    let bytes = value.tripwire_encode()?;
++    if bytes.len() > MAX_MESSAGE {
++        return Err(Error::Bounds);
++    }
++    Ok(bytes)
++}
++pub fn decode<T: Decode>(bytes: &[u8]) -> Result<T> {
++    if bytes.len() > MAX_MESSAGE {
++        return Err(Error::Bounds);
++    }
++    T::tripwire_decode(bytes)
++}
++impl<T: Encode + ?Sized> Encode for &T {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        (*self).tripwire_encode()
++    }
++}
++impl From<cdk_rsx::tripwire::Error> for Error {
++    fn from(_: cdk_rsx::tripwire::Error) -> Self {
++        Error::Codec("Tripwire field")
++    }
++}
++pub fn bytes<const MAX: usize>(view: BytesView<'_, MAX>) -> Result<Vec<u8>> {
++    let mut output = Vec::new();
++    output
++        .try_reserve_exact(view.len())
++        .map_err(|_| Error::Capacity)?;
++    output.resize(view.len(), 0);
++    view.read_into(&mut output)?;
++    Ok(output)
++}
++pub fn text<const MAX: usize>(view: TextView<'_, MAX>) -> Result<String> {
++    let mut output = Vec::new();
++    output
++        .try_reserve_exact(view.len())
++        .map_err(|_| Error::Capacity)?;
++    output.resize(view.len(), 0);
++    view.read_into(&mut output)?;
++    String::from_utf8(output).map_err(|_| Error::Codec("Tripwire UTF-8"))
++}
++pub fn principal(value: Principal) -> [u8; 30] {
++    let mut output = [0; 30];
++    let bytes = value.as_slice();
++    output[0] = bytes.len() as u8;
++    output[1..1 + bytes.len()].copy_from_slice(bytes);
++    output
++}
++pub fn read_principal(value: [u8; 30]) -> Result<Principal> {
++    let len = value[0] as usize;
++    if len > 29 || value[1 + len..].iter().any(|byte| *byte != 0) {
++        return Err(Error::Codec("Tripwire Principal"));
++    }
++    Ok(Principal::from_slice(&value[1..1 + len]))
++}
++pub fn nat(value: Vec<u8>) -> Result<Nat> {
++    Nat::from_le_bytes(value).map_err(|_| Error::Codec("Tripwire Nat"))
++}
++
++#[cdk_rsx::tripwire::message]
++struct NaturalValue {
++    magnitude: Bytes<1_000_000>,
++}
++impl Encode for Nat {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(NaturalValueArgs {
++            magnitude: self.as_le_bytes(),
++        }
++        .encode()?)
++    }
++}
++impl Decode for Nat {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        NaturalValue::with_source(
++            &cdk_rsx::tripwire::SliceSource::new(input),
++            MAX_MESSAGE,
++            |value| nat(bytes(value.magnitude()?)?),
++        )?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct UnitValue {
++    unit: u8,
++}
++impl Encode for () {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(UnitValueArgs { unit: 0 }.encode()?)
++    }
++}
++impl Decode for () {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        UnitValue::with_source(
++            &cdk_rsx::tripwire::SliceSource::new(input),
++            MAX_MESSAGE,
++            |value| {
++                if value.unit() != 0 {
++                    return Err(Error::Codec("Tripwire unit"));
++                }
++                Ok(())
++            },
++        )?
++    }
++}
++
++#[cdk_rsx::tripwire::message]
++struct Unsigned64Value {
++    value: u64,
++}
++impl Encode for u64 {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(Unsigned64ValueArgs { value: *self }.encode()?)
++    }
++}
++impl Decode for u64 {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        Ok(Unsigned64Value::with_source(
++            &cdk_rsx::tripwire::SliceSource::new(input),
++            MAX_MESSAGE,
++            |value| value.value(),
++        )?)
++    }
++}
+diff --git a/rrt/crates/cdk-rsx-reactor/Cargo.toml b/rrt/crates/cdk-rsx-reactor/Cargo.toml
+index d96008520ae080886a2792e1fdc0e4182f76fa53..9f6981c50141c8dadf021c79eb104c44775e7abe 100644
+--- a/rrt/crates/cdk-rsx-reactor/Cargo.toml
++++ b/rrt/crates/cdk-rsx-reactor/Cargo.toml
+@@ -5,6 +5,7 @@ edition.workspace = true
+ license.workspace = true
+ 
+ [features]
++tripwire = []
+ page-profile = ["cdk-rsx/page-profile"]
+ instruction-profile = []
+ 
+diff --git a/rrt/crates/cdk-rsx-reactor/src/ic.rs b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+index 4e36c8bea8b9c8bf58c518e1fbdd93da7bb4fad0..a5a5c6cb27b9707b6a804f35a2c42d94b1f62690 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/ic.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+@@ -57,6 +57,9 @@ fn rejected_disposition(code: u32, cleanup: bool) -> PhysicalDisposition {
+     }
+ }
+ fn decode_reply(bytes: &[u8]) -> (Option<Acknowledgement>, PhysicalDisposition) {
++    #[cfg(feature = "tripwire")]
++    let ack = crate::tripwire::decode_ack(bytes);
++    #[cfg(not(feature = "tripwire"))]
+     let ack = cdk_rsx::wire::decode_response::<Acknowledgement>(
+         crate::wire::RECEIVE_METHOD_ID,
+         bytes,
+@@ -148,6 +151,7 @@ pub fn receive(sender: cdk_rsx::Principal, batch: crate::wire::BatchRef<'_>) ->
+         c.host.receive(scope, sender, batch, cdk_rsx::api::time())
+     }))
+ }
++#[cfg(not(feature = "tripwire"))]
+ pub fn receive_wire(sender: cdk_rsx::Principal, bytes: &[u8]) -> Vec<u8> {
+     let batch = cdk_rsx::wire::decode_request(
+         crate::wire::RECEIVE_METHOD_ID,
+@@ -163,6 +167,7 @@ pub fn receive_wire(sender: cdk_rsx::Principal, bytes: &[u8]) -> Vec<u8> {
+     )
+     .unwrap_or_else(|_| cdk_rsx::trap("Reactor Wire acknowledgement encoding failed"))
+ }
++#[cfg(not(feature = "tripwire"))]
+ pub fn turn_wire(bytes: &[u8]) -> Vec<u8> {
+     cdk_rsx::wire::decode_request::<()>(
+         crate::wire::TURN_METHOD_ID,
+@@ -177,6 +182,61 @@ pub fn turn_wire(bytes: &[u8]) -> Vec<u8> {
+     )
+     .unwrap_or_else(|_| cdk_rsx::trap("Reactor Wire continuation encoding failed"))
+ }
++
++#[cfg(feature = "tripwire")]
++pub fn receive_tripwire(
++    sender: cdk_rsx::Principal,
++    packet: crate::tripwire::BatchPacket<'_>,
++) -> Vec<u8> {
++    let batch =
++        crate::wire::BatchRef::from_packet(packet).expect("valid Tripwire peer descriptors");
++    crate::tripwire::encode_ack(&receive(sender, batch))
++}
++#[cfg(feature = "tripwire")]
++pub fn turn_tripwire(_: crate::tripwire::TurnPacket<'_>) -> Vec<u8> {
++    crate::tripwire::encode_turn_reply(turn())
++}
++fn encode_turn_request() -> Vec<u8> {
++    #[cfg(feature = "tripwire")]
++    {
++        crate::tripwire::encode_turn()
++    }
++    #[cfg(not(feature = "tripwire"))]
++    {
++        cdk_rsx::wire::encode_request(crate::wire::TURN_METHOD_ID, &(), crate::wire::TURN_LIMITS)
++            .expect("Reactor continuation request")
++    }
++}
++fn decode_turn_response(bytes: &[u8]) -> bool {
++    #[cfg(feature = "tripwire")]
++    {
++        crate::tripwire::decode_turn_reply(bytes).unwrap_or(false)
++    }
++    #[cfg(not(feature = "tripwire"))]
++    {
++        cdk_rsx::wire::decode_response::<bool>(
++            crate::wire::TURN_METHOD_ID,
++            bytes,
++            crate::wire::TURN_LIMITS,
++        )
++        .unwrap_or(false)
++    }
++}
++fn encode_batch_request(batch: &crate::SharedBatch) -> Vec<u8> {
++    #[cfg(feature = "tripwire")]
++    {
++        crate::tripwire::encode_batch(batch)
++    }
++    #[cfg(not(feature = "tripwire"))]
++    {
++        cdk_rsx::wire::encode_request(
++            crate::wire::RECEIVE_METHOD_ID,
++            batch,
++            crate::wire::PAYLOAD_LIMITS,
++        )
++        .expect("bounded Reactor Wire batch")
++    }
++}
+ /// Only the installed controller's guarded self-call endpoint invokes this.
+ pub fn turn() -> bool {
+     controller().run_turn()
+@@ -317,21 +377,11 @@ impl Controller {
+         };
+         let mut full = self.run_turn();
+         while full {
+-            let bytes = cdk_rsx::wire::encode_request(
+-                crate::wire::TURN_METHOD_ID,
+-                &(),
+-                crate::wire::TURN_LIMITS,
+-            )
+-            .expect("Reactor Wire continuation request");
++            let bytes = encode_turn_request();
+             let call = cdk_rsx::call::Call::bounded_wait(self.runtime.canister, "reactor_turn")
+                 .with_raw_args(&bytes);
+             full = match call.await {
+-                Ok(response) => cdk_rsx::wire::decode_response::<bool>(
+-                    crate::wire::TURN_METHOD_ID,
+-                    &response.into_bytes(),
+-                    crate::wire::TURN_LIMITS,
+-                )
+-                .unwrap_or(false),
++                Ok(response) => decode_turn_response(&response.into_bytes()),
+                 Err(_) => false,
+             };
+         }
+@@ -405,12 +455,7 @@ impl Driver for TransportDriver {
+                         let exchange = guard.exchange.as_ref().unwrap();
+                         let packet =
+                             crate::profile::measure(crate::profile::Phase::WireEncode, || {
+-                                cdk_rsx::wire::encode_request(
+-                                    crate::wire::RECEIVE_METHOD_ID,
+-                                    &exchange.batch,
+-                                    crate::wire::PAYLOAD_LIMITS,
+-                                )
+-                                .expect("bounded Reactor Wire batch")
++                                encode_batch_request(&exchange.batch)
+                             });
+                         let call = cdk_rsx::call::Call::bounded_wait(
+                             exchange.destination,
+@@ -538,6 +583,9 @@ mod physical_completion_tests {
+             }]),
+             Acknowledgement::Rejected(crate::wire::Rejection::Unauthorized),
+         ] {
++            #[cfg(feature = "tripwire")]
++            let bytes = crate::tripwire::encode_ack(&ack);
++            #[cfg(not(feature = "tripwire"))]
+             let bytes = cdk_rsx::wire::encode_response(
+                 crate::wire::RECEIVE_METHOD_ID,
+                 &ack,
+@@ -554,12 +602,18 @@ mod physical_completion_tests {
+     #[test]
+     fn malformed_and_wrong_method_replies_retire_delivery_without_an_ack() {
+         let ack = Acknowledgement::Accepted(Vec::new());
++        #[cfg(feature = "tripwire")]
++        let wrong_method = crate::tripwire::encode_turn_reply(false);
++        #[cfg(not(feature = "tripwire"))]
+         let wrong_method = cdk_rsx::wire::encode_response(
+             crate::wire::TURN_METHOD_ID,
+             &ack,
+             crate::wire::ACK_LIMITS,
+         )
+         .unwrap();
++        #[cfg(feature = "tripwire")]
++        let mut trailing = crate::tripwire::encode_ack(&ack);
++        #[cfg(not(feature = "tripwire"))]
+         let mut trailing = cdk_rsx::wire::encode_response(
+             crate::wire::RECEIVE_METHOD_ID,
+             &ack,
+diff --git a/rrt/crates/cdk-rsx-reactor/src/lib.rs b/rrt/crates/cdk-rsx-reactor/src/lib.rs
+index 4fc0b09ea4249d15f24636b94df732e4d8917b3b..54ee6b9b129fa003af4b78150144ecfde18061ae 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/lib.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/lib.rs
+@@ -1,5 +1,5 @@
+ //! Direct retained transport, accessed through one borrowed actor frame.
+-#![feature(arbitrary_self_types_pointers)]
++#![feature(arbitrary_self_types_pointers, allocator_ext)]
+ pub mod ic;
+ pub mod profile;
+ pub mod scheduler;
+diff --git a/rrt/crates/cdk-rsx-reactor/src/tests.rs b/rrt/crates/cdk-rsx-reactor/src/tests.rs
+index 477001806719d6a9cc6eab594036d6b764f47829..de9f34d606cb87eb4c8b3ad7fdfa044c71c70b16 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/tests.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/tests.rs
+@@ -3,7 +3,7 @@ use super::*;
+ use crate::wire::*;
+ use cdk_rsx::Principal;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{ChildSlot, Store, MemoryKey, ModuleMemory, ReadScope, Scope};
++use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, ReadScope, Scope, Store};
+ use std::{
+     cell::{Cell, RefCell},
+     rc::Rc,
+@@ -22,7 +22,8 @@ cdk_rsx_store::module_children! {
+     }
+ }
+ const ROOT_KEY: MemoryKey<TestRoot> = unsafe { MemoryKey::new() };
+-const ROOT_ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<TestRoot>>();
++const ROOT_ABI: cdk_rsx_memory_abi::Physical =
++    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<TestRoot>>();
+ // SAFETY: this fresh native test root owns both typed modules through the
+ // accounted child fields, with no mutable ownership projection or saved code.
+ unsafe impl ModuleMemory for TestRoot {
+@@ -1182,6 +1183,32 @@ fn oversized_owed_reply_commits_once_and_keeps_exact_bytes_after_rejection_and_l
+     Ok(())
+ }
+ 
++fn receive_fixture_bytes(batch: &Batch) -> Vec<u8> {
++    #[cfg(feature = "tripwire")]
++    {
++        crate::tripwire::encode_batch(&crate::SharedBatch::from(batch.clone()))
++    }
++    #[cfg(not(feature = "tripwire"))]
++    {
++        cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, batch, PAYLOAD_LIMITS).unwrap()
++    }
++}
++fn with_receive_fixture<R>(bytes: &[u8], consume: impl for<'a> FnOnce(BatchRef<'a>) -> R) -> R {
++    #[cfg(feature = "tripwire")]
++    {
++        crate::tripwire::BatchPacket::with_source(
++            &cdk_rsx::tripwire::SliceSource::new(bytes),
++            crate::wire::MAX_WIRE_BYTES,
++            |packet| consume(BatchRef::from_packet(packet).unwrap()),
++        )
++        .unwrap()
++    }
++    #[cfg(not(feature = "tripwire"))]
++    {
++        consume(cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, bytes, PAYLOAD_LIMITS).unwrap())
++    }
++}
++
+ #[test]
+ fn borrowed_admission_copies_only_accepted_prefix_and_survives_raw_drop_block_retry() -> Result<()>
+ {
+@@ -1189,15 +1216,15 @@ fn borrowed_admission_copies_only_accepted_prefix_and_survives_raw_drop_block_re
+     let a = principal(1);
+     b.peer(a)?;
+     let input = packet(Priority::Interactive, vec![frame(a, 1, 9), frame(a, 2, 7)]);
+-    let mut raw = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &input, PAYLOAD_LIMITS).unwrap();
++    let mut raw = receive_fixture_bytes(&input);
+     let exact_retry = raw.clone();
+-    let decoded: BatchRef<'_> =
+-        cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS).unwrap();
+     let calls = Cell::new(0);
+-    let ack = update!(b, |r| r.receive(a, decoded, 0, || {
+-        let old = calls.replace(calls.get() + 1);
+-        if old == 0 { 0 } else { 1_000_000_000 }
+-    }))?;
++    let ack = with_receive_fixture(&raw, |decoded| {
++        update!(b, |r| r.receive(a, decoded, 0, || {
++            let old = calls.replace(calls.get() + 1);
++            if old == 0 { 0 } else { 1_000_000_000 }
++        }))
++    })?;
+     assert_eq!(
+         ack,
+         Acknowledgement::Accepted(vec![Prefix {
+@@ -1222,10 +1249,13 @@ fn borrowed_admission_copies_only_accepted_prefix_and_survives_raw_drop_block_re
+     assert!(update!(b, |r| r.resume(key, 1))?);
+     let mut trace = vec![];
+     drain(&mut b, 1, &mut trace)?;
+-    let decoded =
+-        cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &exact_retry, PAYLOAD_LIMITS).unwrap();
+     assert_eq!(
+-        update!(b, |r| r.receive(a, decoded, 2, || 0))?,
++        with_receive_fixture(&exact_retry, |decoded| update!(b, |r| r.receive(
++            a,
++            decoded,
++            2,
++            || 0
++        )))?,
+         Acknowledgement::Accepted(vec![Prefix {
+             priority: Priority::Interactive,
+             accepted: 2
+@@ -1260,9 +1290,10 @@ fn borrowed_event_body_outlives_raw_buffer_and_completion_is_consumed_once() ->
+             },
+         }],
+     );
+-    let mut raw = cdk_rsx::wire::encode_request(RECEIVE_METHOD_ID, &input, PAYLOAD_LIMITS).unwrap();
+-    let decoded = cdk_rsx::wire::decode_request(RECEIVE_METHOD_ID, &raw, PAYLOAD_LIMITS).unwrap();
+-    update!(b, |r| r.receive(a, decoded, 0, || 0))?;
++    let mut raw = receive_fixture_bytes(&input);
++    with_receive_fixture(&raw, |decoded| {
++        update!(b, |r| r.receive(a, decoded, 0, || 0))
++    })?;
+     raw.fill(0);
+     drop(raw);
+     assert!(update!(b, |r| r.process_one(
+@@ -1302,7 +1333,12 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
+     else {
+         panic!("saved request missing")
+     };
+-    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(saved, &body));
++    #[cfg(not(feature = "tripwire"))]
++    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(
++        saved, &body
++    ));
++    #[cfg(feature = "tripwire")]
++    assert!(saved.shares_slice(&body));
+     // Grow the same outgoing queue while an owned exchange is already live.
+     for value in 0..128 {
+         update!(a, |r| r.notify_encoded(
+@@ -1333,7 +1369,12 @@ fn prepared_frames_keep_payload_identity_after_queue_growth_and_partial_ack() ->
+     else {
+         panic!("saved request changed after acknowledgement")
+     };
+-    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(saved, &body));
++    #[cfg(not(feature = "tripwire"))]
++    assert!(cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(
++        saved, &body
++    ));
++    #[cfg(feature = "tripwire")]
++    assert!(saved.shares_slice(&body));
+     drop(first);
+     let mut second = update!(a, |r| r.prepare_exchange(Priority::Interactive, 0))?.unwrap();
+     assert_eq!(second.batch.segments[0].frames[0].sequence, 2);
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport.rs b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+index f367c92b6317a67a1010fff8b9b0c9b00b0a0f78..b694832bb879ec624bcaab8550ab6ebdb2c820c7 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+@@ -9,14 +9,16 @@ use cdk_rsx_store::{
+     Access, Detached, ModuleMemory, ModuleRef, Scope, binding::Memory, binding::MemoryView,
+ };
+ pub mod memory;
++#[cfg(feature = "tripwire")]
++pub mod tripwire;
++use cdk_rsx_collections::nyxus::{
++    Map as BTreeMap, Queue as VecDeque, Rc, SharedString, Vec as NyxusVec,
++};
+ use memory::v1::{
+-    self, Completion, Incoming, Indexes, Lane, Peer, PeerKey, Publication, SavedOption,
+-    SavedOrigin, State,
++    self, Completion, Incoming, Indexes, Lane, PayloadBytes, Peer, PeerKey, Publication,
++    SavedOption, SavedOrigin, State,
+ };
+ pub use memory::v1::{Metrics, SharedFrame, SharedOutcome, SharedPayload, Stats};
+-use cdk_rsx_collections::nyxus::{
+-    Map as BTreeMap, Queue as VecDeque, Rc, SharedSlice, SharedString, Vec as NyxusVec,
+-};
+ use std::ops::Deref;
+ use std::{cell::RefCell, collections::BTreeMap as TransientMap, rc::Rc as ServiceRc};
+ type Alarm = (u64, u64);
+@@ -25,26 +27,39 @@ type Wake = ServiceRc<dyn for<'s> Fn(&Scope<'s>, Address)>;
+ /// Byte ownership accepted at a transport ingress. Saved retained owners are
+ /// cloned/moved directly; transient DTOs are copied once into the retained domain.
+ pub trait IntoBytes {
+-    fn into_bytes(self) -> SharedSlice<u8>;
++    fn into_bytes(self) -> PayloadBytes;
+ }
+-impl IntoBytes for SharedSlice<u8> {
+-    fn into_bytes(self) -> SharedSlice<u8> {
++impl IntoBytes for PayloadBytes {
++    fn into_bytes(self) -> PayloadBytes {
+         self
+     }
+ }
++#[cfg(feature = "tripwire")]
++impl IntoBytes for cdk_rsx_collections::nyxus::SharedSlice<u8> {
++    fn into_bytes(self) -> PayloadBytes {
++        PayloadBytes::Shared(self)
++    }
++}
+ impl IntoBytes for NyxusVec<u8> {
+-    fn into_bytes(self) -> SharedSlice<u8> {
+-        SharedSlice::copy_from_slice(&self)
++    fn into_bytes(self) -> PayloadBytes {
++        #[cfg(feature = "tripwire")]
++        {
++            PayloadBytes::from_vec(self)
++        }
++        #[cfg(not(feature = "tripwire"))]
++        {
++            PayloadBytes::copy_from_slice(&self)
++        }
+     }
+ }
+ impl IntoBytes for Vec<u8> {
+-    fn into_bytes(self) -> SharedSlice<u8> {
+-        SharedSlice::copy_from_slice(&self)
++    fn into_bytes(self) -> PayloadBytes {
++        PayloadBytes::copy_from_slice(&self)
+     }
+ }
+ impl IntoBytes for &[u8] {
+-    fn into_bytes(self) -> SharedSlice<u8> {
+-        SharedSlice::copy_from_slice(self)
++    fn into_bytes(self) -> PayloadBytes {
++        PayloadBytes::copy_from_slice(self)
+     }
+ }
+ fn nyxus_route(route: &str) -> SharedString {
+@@ -129,7 +144,16 @@ impl From<FrameRef<'_>> for SharedFrame {
+             origin: Rc::new(SavedOrigin {
+                 caller: frame.origin.caller,
+                 issuer: frame.origin.issuer,
+-                operation: frame.origin.operation.iter().copied().collect(),
++                operation: {
++                    #[cfg(feature = "tripwire")]
++                    {
++                        frame.origin.operation.retained()
++                    }
++                    #[cfg(not(feature = "tripwire"))]
++                    {
++                        frame.origin.operation.iter().copied().collect()
++                    }
++                },
+             }),
+             required_reader: frame.required_reader,
+             wire_bytes,
+@@ -141,20 +165,47 @@ impl From<FrameRef<'_>> for SharedFrame {
+                     expires_at,
+                 } => SharedPayload::Request {
+                     id,
+-                    route: nyxus_route(route),
++                    route: {
++                        #[cfg(feature = "tripwire")]
++                        {
++                            nyxus_route(&route.text())
++                        }
++                        #[cfg(not(feature = "tripwire"))]
++                        {
++                            nyxus_route(route)
++                        }
++                    },
+                     body: body.into_bytes(),
+                     expires_at: expires_at.into(),
+                 },
+                 PayloadRef::Response { id, route, outcome } => SharedPayload::Response {
+                     id,
+-                    route: nyxus_route(route),
++                    route: {
++                        #[cfg(feature = "tripwire")]
++                        {
++                            nyxus_route(&route.text())
++                        }
++                        #[cfg(not(feature = "tripwire"))]
++                        {
++                            nyxus_route(route)
++                        }
++                    },
+                     outcome: match outcome {
+                         OutcomeRef::Reply(bytes) => SharedOutcome::Reply(bytes.into_bytes()),
+                         OutcomeRef::Expired => SharedOutcome::Expired,
+                     },
+                 },
+                 PayloadRef::Notify { route, body } => SharedPayload::Notify {
+-                    route: nyxus_route(route),
++                    route: {
++                        #[cfg(feature = "tripwire")]
++                        {
++                            nyxus_route(&route.text())
++                        }
++                        #[cfg(not(feature = "tripwire"))]
++                        {
++                            nyxus_route(route)
++                        }
++                    },
+                     body: body.into_bytes(),
+                 },
+                 PayloadRef::Event { id, body } => SharedPayload::Event {
+@@ -304,7 +355,9 @@ impl Runtime {
+                 return Err(Error::InvalidInput("saved Reactor identity differs"));
+             }
+             if reader_version < saved.reader_version {
+-                return Err(Error::InvalidInput("Reactor reader version cannot decrease"));
++                return Err(Error::InvalidInput(
++                    "Reactor reader version cannot decrease",
++                ));
+             }
+         }
+         Ok(ServiceRc::new(Self {
+@@ -745,7 +798,11 @@ impl ReactorView<'_, Scope<'_>> {
+                             && entry.frame.required_reader <= self.runtime.reader_version
+                         {
+                             self.runtime.receive_at(
+-                                IncomingKey { sender: sender.0, priority, sequence: *sequence },
++                                IncomingKey {
++                                    sender: sender.0,
++                                    priority,
++                                    sequence: *sequence,
++                                },
+                                 entry.due,
+                                 false,
+                             );
+@@ -1129,9 +1186,11 @@ impl ReactorView<'_, Scope<'_>> {
+         if !self.authorized(sender)? {
+             return Ok(Acknowledgement::Rejected(Rejection::Unauthorized));
+         }
+-        if batch.version != WIRE_VERSION || batch.segments.len() > 3 {
++        if batch.version != WIRE_VERSION || batch.segment_count() > 3 {
+             return Ok(Acknowledgement::Rejected(Rejection::Version));
+         }
++        #[cfg(feature = "tripwire")]
++        let batch = batch.materialize()?;
+         let mut count = 0usize;
+         let mut bytes = 256u64;
+         let mut seen = 0u8;
+@@ -1763,15 +1822,17 @@ fn backoff(delay: u32, settings: Settings) -> u32 {
+ #[cfg(test)]
+ mod heap_tests {
+     use super::*;
+-    use cdk_rsx_store::{Actor, ChildSlot, Store, MemoryKey, PhysicalModule};
++    use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, PhysicalModule, Store};
+     struct TestMemory;
+     cdk_rsx_store::module_children! {struct TestChildren{runtime:ChildSlot<v1::RuntimeMemory>,reactor:ChildSlot<v1::ReactorMemory>}}
+     const TEST_KEY: MemoryKey<TestMemory> = unsafe { MemoryKey::new() };
+-    const TEST_ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<TestMemory>>();
++    const TEST_ABI: cdk_rsx_memory_abi::Physical =
++        cdk_rsx_memory_abi::physical::<PhysicalModule<TestMemory>>();
+     unsafe impl ModuleMemory for TestMemory {
+         type Data = ();
+         type Children = TestChildren;
+-        const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source("reactor.native.test-root.v1", &[]);
++        const CONTRACT: [u8; 32] =
++            cdk_rsx_memory_abi::semantic_source("reactor.native.test-root.v1", &[]);
+         fn physical_contract() -> [u8; 32] {
+             TEST_ABI.digest()
+         }
+@@ -1861,13 +1922,13 @@ mod heap_tests {
+             else {
+                 unreachable!()
+             };
+-            assert!(SharedSlice::ptr_eq(body, &bytes));
++            assert!(PayloadBytes::ptr_eq(body, &bytes));
+             let saved_route = route.clone();
+             let origin = Rc::downgrade(&ex.batch.segments[0].frames[0].origin);
+             let header = ex.batch.segments[0].frames[0].to_owned();
+             a.finish_exchange(&mut ex, None, 0)?;
+             drop(ex);
+-            assert!(SharedSlice::strong_count(&bytes) > 1);
++            assert!(PayloadBytes::strong_count(&bytes) > 1);
+             let due = a.runtime.outgoing_readiness(0).deadline.unwrap();
+             let mut retry = a.prepare_exchange(Priority::Interactive, due)?.unwrap();
+             let frame = &retry.batch.segments[0].frames[0];
+@@ -1876,7 +1937,7 @@ mod heap_tests {
+             let SharedPayload::Request { body, route, .. } = &frame.payload else {
+                 unreachable!()
+             };
+-            assert!(SharedSlice::ptr_eq(body, &bytes));
++            assert!(PayloadBytes::ptr_eq(body, &bytes));
+             assert!(SharedString::ptr_eq(route, &saved_route));
+             a.finish_exchange(
+                 &mut retry,
+@@ -1887,7 +1948,7 @@ mod heap_tests {
+                 due,
+             )?;
+             drop(retry);
+-            assert_eq!(SharedSlice::strong_count(&bytes), 1);
++            assert_eq!(PayloadBytes::strong_count(&bytes), 1);
+             assert!(origin.upgrade().is_none());
+             assert_eq!(a.stats()?.outgoing, 0);
+             Ok(())
+@@ -1925,7 +1986,7 @@ mod heap_tests {
+             else {
+                 unreachable!()
+             };
+-            assert!(SharedSlice::ptr_eq(ba, bb));
++            assert!(PayloadBytes::ptr_eq(ba, bb));
+             assert_eq!(ba.as_slice(), bytes.as_slice());
+             let original = a.batch.clone();
+             r.finish_exchange(
+@@ -2078,12 +2139,21 @@ mod heap_tests {
+             let runtime_ref = children.runtime.reference(scope)?.unwrap();
+             let reactor_ref = children.reactor.reference(scope)?.unwrap();
+             let canister = Memory::bind(runtime_ref, &memory::RUNTIME_KEY)
+-                .view(scope).read()?.canister;
++                .view(scope)
++                .read()?
++                .canister;
+             let settings = Memory::bind(reactor_ref, &memory::REACTOR_KEY)
+-                .view(scope).read()?.settings;
++                .view(scope)
++                .read()?
++                .settings;
+             Ok((|| -> Result<_> {
+-                let runtime = Runtime::bind(scope, runtime_ref, canister, reader_version,
+-                    Scheduler::new(settings.scheduler)?)?;
++                let runtime = Runtime::bind(
++                    scope,
++                    runtime_ref,
++                    canister,
++                    reader_version,
++                    Scheduler::new(settings.scheduler)?,
++                )?;
+                 Reactor::bind(scope, reactor_ref, settings, runtime)
+             })())
+         })??;
+@@ -2091,34 +2161,51 @@ mod heap_tests {
+     }
+ 
+     #[test]
+-    fn compatible_reader_restoration_promotes_exact_frames_once_and_rejects_downgrade() -> Result<()> {
++    fn compatible_reader_restoration_promotes_exact_frames_once_and_rejects_downgrade() -> Result<()>
++    {
+         let old = actor(1);
+         let peer = Principal::from_slice(&[2]);
+         let batch = Batch {
+             version: 1,
+             segments: vec![Segment {
+                 priority: Priority::Interactive,
+-                frames: (1..=2).map(|sequence| Frame {
+-                    sequence,
+-                    origin: Origin { caller: Principal::anonymous(), issuer: peer,
+-                        operation: vec![0, 255, 7] },
+-                    required_reader: sequence as u32 + 1,
+-                    payload: Payload::Notify { route: "frozen.notify.v1".into(),
+-                        body: vec![0, 255, sequence as u8] },
+-                }).collect(),
++                frames: (1..=2)
++                    .map(|sequence| Frame {
++                        sequence,
++                        origin: Origin {
++                            caller: Principal::anonymous(),
++                            issuer: peer,
++                            operation: vec![0, 255, 7],
++                        },
++                        required_reader: sequence as u32 + 1,
++                        payload: Payload::Notify {
++                            route: "frozen.notify.v1".into(),
++                            body: vec![0, 255, sequence as u8],
++                        },
++                    })
++                    .collect(),
+             }],
+         };
+         old.with(|r| {
+             r.add_peer(peer, 0)?;
+-            assert_eq!(r.receive_fixture(peer, batch.clone(), 37, || 0)?,
++            assert_eq!(
++                r.receive_fixture(peer, batch.clone(), 37, || 0)?,
+                 Acknowledgement::Accepted(vec![Prefix {
+-                    priority: Priority::Interactive, accepted: 2,
+-                }]));
++                    priority: Priority::Interactive,
++                    accepted: 2,
++                }])
++            );
+             assert!(r.assert_drained().is_err());
+             r.assert_reader_upgrade_ready()?;
+             assert_eq!(r.runtime.incoming_readiness(u64::MAX).priority, None);
+-            assert!(!r.resume(IncomingKey { sender: peer,
+-                priority: Priority::Interactive, sequence: 1 }, 90)?);
++            assert!(!r.resume(
++                IncomingKey {
++                    sender: peer,
++                    priority: Priority::Interactive,
++                    sequence: 1
++                },
++                90
++            )?);
+             Ok(())
+         })?;
+         let saved_store = old.actor.store().clone();
+@@ -2134,28 +2221,37 @@ mod heap_tests {
+             assert_eq!(r.runtime.incoming_readiness(36).deadline, Some(37));
+             assert!(r.assert_reader_upgrade_ready().is_err());
+             let mut delivered = 0;
+-            assert!(r.process_one(Priority::Interactive, 100, |context, route, body| {
+-                assert_eq!(context.peer, peer);
+-                assert_eq!(context.origin, batch.segments[0].frames[0].origin);
+-                assert_eq!(route, "frozen.notify.v1");
+-                assert_eq!(body, [0, 255, 1]);
+-                delivered += 1;
+-                Ok(Decision::Reply(vec![]))
+-            })?);
++            assert!(
++                r.process_one(Priority::Interactive, 100, |context, route, body| {
++                    assert_eq!(context.peer, peer);
++                    assert_eq!(context.origin, batch.segments[0].frames[0].origin);
++                    assert_eq!(route, "frozen.notify.v1");
++                    assert_eq!(body, [0, 255, 1]);
++                    delivered += 1;
++                    Ok(Decision::Reply(vec![]))
++                })?
++            );
+             assert_eq!(delivered, 1);
+             assert!(!r.process_one(Priority::Interactive, 100, |_, _, _| unreachable!())?);
+-            assert_eq!(r.receive_fixture(peer, batch.clone(), 100, || 0)?,
++            assert_eq!(
++                r.receive_fixture(peer, batch.clone(), 100, || 0)?,
+                 Acknowledgement::Accepted(vec![Prefix {
+-                    priority: Priority::Interactive, accepted: 2,
+-                }]));
++                    priority: Priority::Interactive,
++                    accepted: 2,
++                }])
++            );
+             assert_eq!(r.stats()?.incoming, 1);
+             assert_eq!(r.stats()?.processed, 1);
+             r.assert_reader_upgrade_ready()?;
+             Ok(())
+         })?;
+         drop(new);
+-        assert!(matches!(bind_reader(saved_store.open(&TEST_KEY)?, 1),
+-            Err(Error::InvalidInput("Reactor reader version cannot decrease"))));
++        assert!(matches!(
++            bind_reader(saved_store.open(&TEST_KEY)?, 1),
++            Err(Error::InvalidInput(
++                "Reactor reader version cannot decrease"
++            ))
++        ));
+         let third = bind_reader(saved_store.open(&TEST_KEY)?, 3)?;
+         third.with(|r| {
+             assert_eq!(r.restore_reader(200)?, 1);
+@@ -2175,23 +2271,45 @@ mod heap_tests {
+         let peer = Principal::from_slice(&[2]);
+         h.with(|r| {
+             r.add_peer(peer, 0)?;
+-            r.receive_fixture(peer, Batch {
+-                version: 1,
+-                segments: vec![Segment { priority: Priority::Interactive,
+-                    frames: vec![Frame { sequence: 1, origin: origin(&r), required_reader: 1,
+-                        payload: Payload::Notify { route: "blocked".into(), body: vec![8] } }] }],
+-            }, 0, || 0)?;
++            r.receive_fixture(
++                peer,
++                Batch {
++                    version: 1,
++                    segments: vec![Segment {
++                        priority: Priority::Interactive,
++                        frames: vec![Frame {
++                            sequence: 1,
++                            origin: origin(&r),
++                            required_reader: 1,
++                            payload: Payload::Notify {
++                                route: "blocked".into(),
++                                body: vec![8],
++                            },
++                        }],
++                    }],
++                },
++                0,
++                || 0,
++            )?;
+             assert!(r.assert_reader_upgrade_ready().is_err());
+             r.process_one(Priority::Interactive, 0, |_, _, _| Ok(Decision::Blocked))?;
+             assert_eq!(r.runtime.incoming_readiness(u64::MAX).priority, None);
+             assert!(r.assert_reader_upgrade_ready().is_err());
+-            r.resume(IncomingKey { sender: peer, priority: Priority::Interactive, sequence: 1 }, 0)?;
+-            r.process_one(Priority::Interactive, 0, |_, _, _| Ok(Decision::Reply(vec![])))?;
++            r.resume(
++                IncomingKey {
++                    sender: peer,
++                    priority: Priority::Interactive,
++                    sequence: 1,
++                },
++                0,
++            )?;
++            r.process_one(Priority::Interactive, 0, |_, _, _| {
++                Ok(Decision::Reply(vec![]))
++            })?;
+             r.assert_reader_upgrade_ready()?;
+             r.open(peer, CompletionKind::Event)?;
+             assert!(r.assert_reader_upgrade_ready().is_err());
+             Ok(())
+         })
+     }
+-
+ }
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs b/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
+index 0a7a68c78571589ffcee5a385f898a4cf7dac2b1..33d7f74d668e06b8d9acbf1a25cd42ca1e088f76 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
+@@ -1,8 +1,65 @@
+ //! Complete V1 retained Reactor transport and scheduling state.
+ //! Public Wire DTOs remain separate, transient values with the same field order.
+ use cdk_rsx::Principal;
++use cdk_rsx_collections::nyxus::{Map, NyxusData, Queue, Rc, Set, SharedString, Vec};
+ use serde::{Deserialize, Serialize};
+-use cdk_rsx_collections::nyxus::{Map, Queue, Rc, NyxusData, Set, SharedSlice, SharedString, Vec};
++#[cfg(not(feature = "tripwire"))]
++pub type PayloadBytes = cdk_rsx_collections::nyxus::SharedSlice<u8>;
++
++/// Immutable sharing of the exact retained allocation filled at Tripwire ingress.
++#[cfg(feature = "tripwire")]
++#[repr(C, u8)]
++#[derive(Clone, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
++pub enum PayloadBytes {
++    Shared(cdk_rsx_collections::nyxus::SharedSlice<u8>) = 0,
++    Direct(Rc<Vec<u8>>) = 1,
++}
++#[cfg(feature = "tripwire")]
++impl PayloadBytes {
++    pub fn from_vec(bytes: Vec<u8>) -> Self {
++        Self::Direct(Rc::new(bytes))
++    }
++    pub fn copy_from_slice(bytes: &[u8]) -> Self {
++        Self::from_vec(bytes.iter().copied().collect())
++    }
++    pub fn as_slice(&self) -> &[u8] {
++        match self {
++            Self::Shared(v) => v.as_slice(),
++            Self::Direct(v) => v.as_slice(),
++        }
++    }
++    pub fn ptr_eq(left: &Self, right: &Self) -> bool {
++        match (left, right) {
++            (Self::Shared(a), Self::Shared(b)) => {
++                cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(a, b)
++            }
++            (Self::Direct(a), Self::Direct(b)) => Rc::ptr_eq(a, b),
++            _ => false,
++        }
++    }
++    pub fn strong_count(value: &Self) -> usize {
++        match value {
++            Self::Shared(v) => cdk_rsx_collections::nyxus::SharedSlice::strong_count(v),
++            Self::Direct(v) => Rc::strong_count(v),
++        }
++    }
++    pub fn shares_slice(&self, other: &cdk_rsx_collections::nyxus::SharedSlice<u8>) -> bool {
++        matches!(self,Self::Shared(v) if cdk_rsx_collections::nyxus::SharedSlice::ptr_eq(v,other))
++    }
++}
++#[cfg(feature = "tripwire")]
++impl std::ops::Deref for PayloadBytes {
++    type Target = [u8];
++    fn deref(&self) -> &[u8] {
++        self.as_slice()
++    }
++}
++#[cfg(feature = "tripwire")]
++impl AsRef<[u8]> for PayloadBytes {
++    fn as_ref(&self) -> &[u8] {
++        self.as_slice()
++    }
++}
+ 
+ #[repr(C, u8)]
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, NyxusData, cdk_rsx_memory_abi::Tagged)]
+@@ -165,7 +222,7 @@ fn serialize_vec_bytes<S: serde::Serializer>(
+     serializer.serialize_bytes(value.as_slice())
+ }
+ fn serialize_rc_bytes<S: serde::Serializer>(
+-    value: &SharedSlice<u8>,
++    value: &PayloadBytes,
+     serializer: S,
+ ) -> Result<S::Ok, S::Error> {
+     serializer.serialize_bytes(value.as_slice())
+@@ -181,7 +238,7 @@ pub struct SavedOrigin {
+ #[repr(C, u8)]
+ #[derive(Clone, Debug, PartialEq, Eq, Serialize, NyxusData, cdk_rsx_memory_abi::Tagged)]
+ pub enum SharedOutcome {
+-    Reply(#[serde(serialize_with = "serialize_rc_bytes")] SharedSlice<u8>) = 0,
++    Reply(#[serde(serialize_with = "serialize_rc_bytes")] PayloadBytes) = 0,
+     Expired = 1,
+ }
+ #[repr(C, u8)]
+@@ -191,7 +248,7 @@ pub enum SharedPayload {
+         id: u64,
+         route: SharedString,
+         #[serde(serialize_with = "serialize_rc_bytes")]
+-        body: SharedSlice<u8>,
++        body: PayloadBytes,
+         expires_at: SavedOption<u64>,
+     } = 0,
+     Response {
+@@ -202,12 +259,12 @@ pub enum SharedPayload {
+     Notify {
+         route: SharedString,
+         #[serde(serialize_with = "serialize_rc_bytes")]
+-        body: SharedSlice<u8>,
++        body: PayloadBytes,
+     } = 2,
+     Event {
+         id: u64,
+         #[serde(serialize_with = "serialize_rc_bytes")]
+-        body: SharedSlice<u8>,
++        body: PayloadBytes,
+     } = 3,
+ }
+ #[repr(C)]
+@@ -310,7 +367,7 @@ pub struct Completion {
+ #[derive(NyxusData)]
+ pub struct Publication {
+     pub(in crate::transport) origin: Rc<SavedOrigin>,
+-    pub(in crate::transport) body: SharedSlice<u8>,
++    pub(in crate::transport) body: PayloadBytes,
+     pub(in crate::transport) required_reader: u32,
+     pub(in crate::transport) recipients: Set<Address>,
+ }
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2569f5e4ee5ab0c6903e835022493112701187cb
+--- /dev/null
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -0,0 +1,584 @@
++//! Compiled peer framing with packed descriptor rows and lazy payload subranges.
++//! Row bytes are a distinct frozen contract, not a nested Wire body.
++use super::{IntoBytes, PayloadBytes, SharedBatch};
++use crate::wire::{Acknowledgement, Batch, Frame, Outcome, Payload, Prefix, Priority, Rejection};
++use cdk_rsx::{
++    Principal,
++    tripwire::{BytesView, Error, SliceSource},
++};
++use cdk_rsx_collections::nyxus::{Nyxus, Vec as NyxusVec};
++use cdk_rsx_common::{Error as CommonError, Result};
++const MAX: usize = 2_000_000;
++const ROW: usize = 114;
++
++#[cdk_rsx::tripwire::message]
++pub struct BatchPacket {
++    version: u32,
++    segment_count: u8,
++    frame_count: u32,
++    segments: Bytes<27>,
++    frames: Bytes<2000000>,
++    data: Bytes<2000000>,
++}
++#[cdk_rsx::tripwire::message]
++pub struct AckPacket {
++    kind: u8,
++    prefixes: Bytes<27>,
++}
++#[cdk_rsx::tripwire::message]
++pub struct TurnPacket {}
++#[cdk_rsx::tripwire::message]
++pub struct TurnReply {
++    ready: bool,
++}
++
++#[derive(Clone, Copy, Debug)]
++pub(crate) enum ByteRef<'a> {
++    Slice(&'a [u8]),
++    Lazy(BytesView<'a, MAX>),
++}
++impl ByteRef<'_> {
++    pub fn len(&self) -> usize {
++        match self {
++            Self::Slice(v) => v.len(),
++            Self::Lazy(v) => v.len(),
++        }
++    }
++    pub fn retained(self) -> NyxusVec<u8> {
++        match self {
++            Self::Slice(v) => v.iter().copied().collect(),
++            Self::Lazy(v) => NyxusVec::from_std(v.read_in(Nyxus).expect("validated peer bytes")),
++        }
++    }
++    pub fn text(self) -> String {
++        match self {
++            Self::Slice(v) => std::str::from_utf8(v).expect("typed peer route").to_owned(),
++            Self::Lazy(v) => String::from_utf8(
++                v.read_in(std::alloc::Global)
++                    .expect("validated route bytes"),
++            )
++            .expect("typed peer route UTF-8"),
++        }
++    }
++}
++impl IntoBytes for ByteRef<'_> {
++    fn into_bytes(self) -> PayloadBytes {
++        PayloadBytes::from_vec(self.retained())
++    }
++}
++#[derive(Clone, Copy, Debug)]
++pub(crate) struct OriginRef<'a> {
++    pub caller: Principal,
++    pub issuer: Principal,
++    pub operation: ByteRef<'a>,
++}
++#[derive(Clone, Copy, Debug)]
++pub(crate) enum OutcomeRef<'a> {
++    Reply(ByteRef<'a>),
++    Expired,
++}
++#[derive(Clone, Copy, Debug)]
++pub(crate) enum PayloadRef<'a> {
++    Request {
++        id: u64,
++        route: ByteRef<'a>,
++        body: ByteRef<'a>,
++        expires_at: Option<u64>,
++    },
++    Response {
++        id: u64,
++        route: ByteRef<'a>,
++        outcome: OutcomeRef<'a>,
++    },
++    Notify {
++        route: ByteRef<'a>,
++        body: ByteRef<'a>,
++    },
++    Event {
++        id: u64,
++        body: ByteRef<'a>,
++    },
++}
++#[derive(Clone, Copy, Debug)]
++pub(crate) struct FrameRef<'a> {
++    pub sequence: u64,
++    pub origin: OriginRef<'a>,
++    pub required_reader: u32,
++    pub payload: PayloadRef<'a>,
++}
++impl FrameRef<'_> {
++    pub fn wire_bound(&self) -> u64 {
++        let size = match self.payload {
++            PayloadRef::Request { route, body, .. } | PayloadRef::Notify { route, body } => {
++                route.len() + body.len()
++            }
++            PayloadRef::Response { route, outcome, .. } => {
++                route.len()
++                    + match outcome {
++                        OutcomeRef::Reply(v) => v.len(),
++                        OutcomeRef::Expired => 0,
++                    }
++            }
++            PayloadRef::Event { body, .. } => body.len(),
++        };
++        512 + size as u64 + self.origin.operation.len() as u64
++    }
++}
++#[derive(Debug)]
++pub(crate) struct SegmentRef<'a> {
++    pub priority: Priority,
++    pub frames: Vec<FrameRef<'a>>,
++}
++#[derive(Clone, Copy, Debug)]
++struct Pending<'a> {
++    segments: u8,
++    count: u32,
++    table: BytesView<'a, 27>,
++    rows: BytesView<'a, MAX>,
++    data: BytesView<'a, MAX>,
++}
++#[derive(Debug)]
++pub struct BatchRef<'a> {
++    pub(crate) version: u32,
++    pub(crate) segments: Vec<SegmentRef<'a>>,
++    pending: Option<Pending<'a>>,
++}
++impl<'a> BatchRef<'a> {
++    pub fn from_packet(packet: BatchPacket<'a>) -> std::result::Result<Self, Error> {
++        Ok(Self {
++            version: packet.version(),
++            segments: Vec::new(),
++            pending: Some(Pending {
++                segments: packet.segment_count(),
++                count: packet.frame_count(),
++                table: packet.segments()?,
++                rows: packet.frames()?,
++                data: packet.data()?,
++            }),
++        })
++    }
++    pub(crate) fn segment_count(&self) -> usize {
++        self.pending
++            .map_or(self.segments.len(), |v| usize::from(v.segments))
++    }
++    pub(crate) fn materialize(mut self) -> Result<Self> {
++        let Some(p) = self.pending.take() else {
++            return Ok(self);
++        };
++        let fail = || CommonError::InvalidInput("invalid Tripwire peer table");
++        if p.table.len() != usize::from(p.segments) * 9
++            || p.rows.len() != (p.count as usize).checked_mul(ROW).ok_or_else(fail)?
++        {
++            return Err(fail());
++        }
++        let mut segments = [0; 27];
++        let table = p.table.read_into(&mut segments).map_err(|_| fail())?;
++        let rows = p.rows.read_in(std::alloc::Global).map_err(|_| fail())?;
++        let mut next = 0usize;
++        for header in table.chunks_exact(9) {
++            let priority = priority(header[0]).ok_or_else(fail)?;
++            let first = u32_at(header, 1) as usize;
++            let count = u32_at(header, 5) as usize;
++            if first != next
++                || first
++                    .checked_add(count)
++                    .filter(|end| *end <= p.count as usize)
++                    .is_none()
++            {
++                return Err(fail());
++            }
++            let mut frames = Vec::with_capacity(count);
++            for row in rows[first * ROW..(first + count) * ROW].chunks_exact(ROW) {
++                frames.push(parse_row(row, p.data).map_err(|_| fail())?);
++            }
++            self.segments.push(SegmentRef { priority, frames });
++            next += count;
++        }
++        if next != p.count as usize {
++            return Err(fail());
++        }
++        Ok(self)
++    }
++}
++fn priority(tag: u8) -> Option<Priority> {
++    match tag {
++        0 => Some(Priority::Control),
++        1 => Some(Priority::Interactive),
++        2 => Some(Priority::Maintenance),
++        _ => None,
++    }
++}
++fn u32_at(bytes: &[u8], at: usize) -> u32 {
++    u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap())
++}
++fn u64_at(bytes: &[u8], at: usize) -> u64 {
++    u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap())
++}
++fn principal_at(bytes: &[u8], at: usize) -> std::result::Result<Principal, Error> {
++    let n = usize::from(bytes[at]);
++    if n > 29 {
++        return Err(Error::Bounds);
++    }
++    Ok(Principal::from_slice(&bytes[at + 1..at + 1 + n]))
++}
++fn field<'a>(
++    row: &[u8],
++    at: usize,
++    data: BytesView<'a, MAX>,
++) -> std::result::Result<ByteRef<'a>, Error> {
++    let start = u32_at(row, at) as usize;
++    let end = start
++        .checked_add(u32_at(row, at + 4) as usize)
++        .ok_or(Error::Bounds)?;
++    Ok(ByteRef::Lazy(data.slice(start..end)?))
++}
++fn parse_row<'a>(row: &[u8], data: BytesView<'a, MAX>) -> std::result::Result<FrameRef<'a>, Error> {
++    let origin = OriginRef {
++        caller: principal_at(row, 8)?,
++        issuer: principal_at(row, 38)?,
++        operation: field(row, 90, data)?,
++    };
++    let id = u64_at(row, 73);
++    let route = field(row, 98, data)?;
++    let body = field(row, 106, data)?;
++    let payload = match row[72] {
++        0 => PayloadRef::Request {
++            id,
++            route,
++            body,
++            expires_at: match row[81] {
++                0 => None,
++                1 => Some(u64_at(row, 82)),
++                _ => return Err(Error::Bounds),
++            },
++        },
++        1 => PayloadRef::Response {
++            id,
++            route,
++            outcome: OutcomeRef::Reply(body),
++        },
++        2 => PayloadRef::Response {
++            id,
++            route,
++            outcome: OutcomeRef::Expired,
++        },
++        3 => PayloadRef::Notify { route, body },
++        4 => PayloadRef::Event { id, body },
++        _ => return Err(Error::Bounds),
++    };
++    Ok(FrameRef {
++        sequence: u64_at(row, 0),
++        origin,
++        required_reader: u32_at(row, 68),
++        payload,
++    })
++}
++fn put_principal(row: &mut [u8], at: usize, value: Principal) {
++    let bytes = value.as_slice();
++    row[at] = bytes.len() as u8;
++    row[at + 1..at + 1 + bytes.len()].copy_from_slice(bytes)
++}
++fn put_field(row: &mut [u8], at: usize, data: &mut Vec<u8>, bytes: &[u8]) {
++    row[at..at + 4].copy_from_slice(&(data.len() as u32).to_le_bytes());
++    row[at + 4..at + 8].copy_from_slice(&(bytes.len() as u32).to_le_bytes());
++    data.extend_from_slice(bytes)
++}
++pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
++    let count: usize = batch.segments.iter().map(|s| s.frames.len()).sum();
++    let mut segments = Vec::with_capacity(batch.segments.len() * 9);
++    let mut rows = vec![0; count * ROW];
++    let mut data = Vec::new();
++    let mut index = 0usize;
++    for segment in &batch.segments {
++        segments.push(segment.priority.rank() as u8);
++        segments.extend_from_slice(&(index as u32).to_le_bytes());
++        segments.extend_from_slice(&(segment.frames.len() as u32).to_le_bytes());
++        for frame in &segment.frames {
++            let row = &mut rows[index * ROW..(index + 1) * ROW];
++            row[..8].copy_from_slice(&frame.sequence.to_le_bytes());
++            put_principal(row, 8, frame.origin.caller);
++            put_principal(row, 38, frame.origin.issuer);
++            row[68..72].copy_from_slice(&frame.required_reader.to_le_bytes());
++            put_field(row, 90, &mut data, &frame.origin.operation);
++            use super::SharedPayload as P;
++            let (kind, id, route, body, expiry) = match &frame.payload {
++                P::Request {
++                    id,
++                    route,
++                    body,
++                    expires_at,
++                } => (0, *id, route.as_str(), body.as_ref(), expires_at.snapshot()),
++                P::Response { id, route, outcome } => (
++                    match outcome {
++                        super::SharedOutcome::Reply(_) => 1,
++                        super::SharedOutcome::Expired => 2,
++                    },
++                    *id,
++                    route.as_str(),
++                    match outcome {
++                        super::SharedOutcome::Reply(v) => v.as_ref(),
++                        super::SharedOutcome::Expired => &[],
++                    },
++                    None,
++                ),
++                P::Notify { route, body } => (3, 0, route.as_str(), body.as_ref(), None),
++                P::Event { id, body } => (4, *id, "", body.as_ref(), None),
++            };
++            row[72] = kind;
++            row[73..81].copy_from_slice(&id.to_le_bytes());
++            if let Some(expiry) = expiry {
++                row[81] = 1;
++                row[82..90].copy_from_slice(&expiry.to_le_bytes())
++            }
++            put_field(row, 98, &mut data, route.as_bytes());
++            put_field(row, 106, &mut data, body);
++            index += 1;
++        }
++    }
++    let out = BatchPacketArgs {
++        version: batch.version,
++        segment_count: batch.segments.len() as u8,
++        frame_count: count as u32,
++        segments: &segments,
++        frames: &rows,
++        data: &data,
++    }
++    .encode()
++    .expect("bounded Tripwire peer batch");
++    assert!(out.len() <= MAX);
++    out
++}
++pub fn encode_ack(ack: &Acknowledgement) -> Vec<u8> {
++    let mut prefixes = [0; 27];
++    let (kind, count) = match ack {
++        Acknowledgement::Rejected(reason) => (
++            match reason {
++                Rejection::Unauthorized => 1,
++                Rejection::Version => 2,
++                Rejection::TooLarge => 3,
++            },
++            0,
++        ),
++        Acknowledgement::Accepted(values) => {
++            assert!(values.len() <= 3);
++            for (index, value) in values.iter().enumerate() {
++                prefixes[index * 9] = value.priority.rank() as u8;
++                prefixes[index * 9 + 1..index * 9 + 9]
++                    .copy_from_slice(&value.accepted.to_le_bytes())
++            }
++            (0, values.len() * 9)
++        }
++    };
++    AckPacketArgs {
++        kind,
++        prefixes: &prefixes[..count],
++    }
++    .encode()
++    .expect("bounded Tripwire ACK")
++}
++pub fn decode_ack(bytes: &[u8]) -> Option<Acknowledgement> {
++    AckPacket::with_source(&SliceSource::new(bytes), 1024, |packet| {
++        let kind = packet.kind();
++        let prefixes = packet.prefixes().ok()?;
++        if bytes.len() != AckPacket::HEADER_LEN + prefixes.len() {
++            return None;
++        }
++        if kind != 0 {
++            return if prefixes.is_empty() {
++                Some(Acknowledgement::Rejected(match kind {
++                    1 => Rejection::Unauthorized,
++                    2 => Rejection::Version,
++                    3 => Rejection::TooLarge,
++                    _ => return None,
++                }))
++            } else {
++                None
++            };
++        }
++        let mut scratch = [0; 27];
++        let data = prefixes.read_into(&mut scratch).ok()?;
++        if data.len() % 9 != 0 {
++            return None;
++        }
++        let mut out = Vec::new();
++        for item in data.chunks_exact(9) {
++            out.push(Prefix {
++                priority: priority(item[0])?,
++                accepted: u64_at(item, 1),
++            })
++        }
++        Some(Acknowledgement::Accepted(out))
++    })
++    .ok()
++    .flatten()
++}
++pub fn encode_turn() -> Vec<u8> {
++    TurnPacketArgs {}.encode().expect("fixed Tripwire turn")
++}
++pub fn decode_turn(bytes: &[u8]) -> bool {
++    if bytes.len() != TurnPacket::HEADER_LEN {
++        return false;
++    }
++    TurnPacket::with_source(&SliceSource::new(bytes), 64, |_| ()).is_ok()
++}
++pub fn encode_turn_reply(ready: bool) -> Vec<u8> {
++    TurnReplyArgs { ready }
++        .encode()
++        .expect("fixed Tripwire turn reply")
++}
++pub fn decode_turn_reply(bytes: &[u8]) -> Option<bool> {
++    if bytes.len() != TurnReply::HEADER_LEN {
++        return None;
++    }
++    TurnReply::with_source(&SliceSource::new(bytes), 64, |p| p.ready().ok())
++        .ok()
++        .flatten()
++}
++
++impl<'a> From<&'a Batch> for BatchRef<'a> {
++    fn from(batch: &'a Batch) -> Self {
++        Self {
++            version: batch.version,
++            pending: None,
++            segments: batch
++                .segments
++                .iter()
++                .map(|s| SegmentRef {
++                    priority: s.priority,
++                    frames: s.frames.iter().map(FrameRef::from).collect(),
++                })
++                .collect(),
++        }
++    }
++}
++impl<'a> From<&'a Frame> for FrameRef<'a> {
++    fn from(frame: &'a Frame) -> Self {
++        let bytes = ByteRef::Slice;
++        let payload = match &frame.payload {
++            Payload::Request {
++                id,
++                route,
++                body,
++                expires_at,
++            } => PayloadRef::Request {
++                id: *id,
++                route: bytes(route.as_bytes()),
++                body: bytes(body),
++                expires_at: *expires_at,
++            },
++            Payload::Response { id, route, outcome } => PayloadRef::Response {
++                id: *id,
++                route: bytes(route.as_bytes()),
++                outcome: match outcome {
++                    Outcome::Reply(v) => OutcomeRef::Reply(bytes(v)),
++                    Outcome::Expired => OutcomeRef::Expired,
++                },
++            },
++            Payload::Notify { route, body } => PayloadRef::Notify {
++                route: bytes(route.as_bytes()),
++                body: bytes(body),
++            },
++            Payload::Event { id, body } => PayloadRef::Event {
++                id: *id,
++                body: bytes(body),
++            },
++        };
++        Self {
++            sequence: frame.sequence,
++            origin: OriginRef {
++                caller: frame.origin.caller,
++                issuer: frame.origin.issuer,
++                operation: bytes(&frame.origin.operation),
++            },
++            required_reader: frame.required_reader,
++            payload,
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::{cell::RefCell, ops::Range};
++    struct Spy<'a> {
++        bytes: &'a [u8],
++        reads: RefCell<Vec<Range<usize>>>,
++    }
++    impl cdk_rsx::tripwire::Source for Spy<'_> {
++        fn len(&self) -> usize {
++            self.bytes.len()
++        }
++        fn copy_range(&self, offset: usize, out: &mut [u8]) -> std::result::Result<(), Error> {
++            let end = offset.checked_add(out.len()).ok_or(Error::Bounds)?;
++            out.copy_from_slice(self.bytes.get(offset..end).ok_or(Error::Bounds)?);
++            self.reads.borrow_mut().push(offset..end);
++            Ok(())
++        }
++    }
++    #[test]
++    fn descriptor_materialization_keeps_body_lazy_then_retains_exact_final_allocation() {
++        let body: Vec<u8> = (0..4097).map(|i| (i * 17) as u8).collect();
++        let mut rows = [0; ROW];
++        rows[..8].copy_from_slice(&1u64.to_le_bytes());
++        put_principal(&mut rows, 8, Principal::from_slice(&[1]));
++        put_principal(&mut rows, 38, Principal::from_slice(&[2]));
++        rows[68..72].copy_from_slice(&1u32.to_le_bytes());
++        rows[72] = 4;
++        rows[73..81].copy_from_slice(&7u64.to_le_bytes());
++        rows[110..114].copy_from_slice(&(body.len() as u32).to_le_bytes());
++        let segments = [1, 0, 0, 0, 0, 1, 0, 0, 0];
++        let bytes = BatchPacketArgs {
++            version: 1,
++            segment_count: 1,
++            frame_count: 1,
++            segments: &segments,
++            frames: &rows,
++            data: &body,
++        }
++        .encode()
++        .unwrap();
++        let spy = Spy {
++            bytes: &bytes,
++            reads: RefCell::new(Vec::new()),
++        };
++        let saved = BatchPacket::with_source(&spy, MAX, |packet| {
++            let batch = BatchRef::from_packet(packet)
++                .unwrap()
++                .materialize()
++                .unwrap();
++            assert!(
++                spy.reads
++                    .borrow()
++                    .iter()
++                    .all(|range| range.end <= BatchPacket::HEADER_LEN + segments.len() + ROW)
++            );
++            let frame = batch.segments[0].frames[0];
++            let PayloadRef::Event { body, .. } = frame.payload else {
++                panic!("event")
++            };
++            let owned = body.retained();
++            let pointer = owned.as_ptr();
++            let saved = PayloadBytes::from_vec(owned);
++            assert_eq!(saved.as_ptr(), pointer);
++            saved
++        })
++        .unwrap();
++        assert_eq!(saved.as_slice(), body);
++        assert_eq!(spy.reads.borrow().last().unwrap().len(), body.len());
++    }
++    #[test]
++    fn ack_and_turn_contracts_reject_cross_schema_and_trailing_bytes() {
++        let ack = Acknowledgement::Accepted(vec![Prefix {
++            priority: Priority::Interactive,
++            accepted: u64::MAX,
++        }]);
++        let bytes = encode_ack(&ack);
++        assert_eq!(decode_ack(&bytes), Some(ack));
++        let mut trailing = bytes;
++        trailing.push(0);
++        assert_eq!(decode_ack(&trailing), None);
++        assert_eq!(decode_ack(&encode_turn_reply(true)), None);
++        assert!(decode_turn(&encode_turn()));
++        assert_eq!(decode_turn_reply(&encode_turn_reply(false)), Some(false));
++    }
++}
+diff --git a/rrt/crates/cdk-rsx-reactor/src/wire.rs b/rrt/crates/cdk-rsx-reactor/src/wire.rs
+index f4ef2c4ef4d11e024afc981ebd43b92f43f7a56b..1173dc21e586e560770136a01d30522993d84bd4 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/wire.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/wire.rs
+@@ -4,7 +4,10 @@ use crate::{Address, CompletionKind};
+ use cdk_rsx::Principal;
+ use serde::{Deserialize, Serialize};
+ 
++#[cfg(not(feature = "tripwire"))]
+ mod borrowed;
++#[cfg(feature = "tripwire")]
++use crate::transport::tripwire as borrowed;
+ pub use borrowed::BatchRef;
+ pub(crate) use borrowed::{FrameRef, OutcomeRef, PayloadRef};
+ 
+diff --git a/rrt/crates/cdk-rsx-reactor/src/wire/borrowed.rs b/rrt/crates/cdk-rsx-reactor/src/wire/borrowed.rs
+index c2ec4de6f11bf1c8a6e8a8d0aaff477fe748c0b3..064351601ab0bc33ce40c061cc083f2cd80b69c8 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/wire/borrowed.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/wire/borrowed.rs
+@@ -305,3 +305,10 @@ mod tests {
+         }
+     }
+ }
++
++impl BatchRef<'_> {
++    #[inline]
++    pub(crate) fn segment_count(&self) -> usize {
++        self.segments.len()
++    }
++}
+diff --git a/rrt/crates/cdk-rsx-rechain/Cargo.toml b/rrt/crates/cdk-rsx-rechain/Cargo.toml
+index 5d1a41c4d3ef1681237566e48cb39c593e93f75b..68b576716e0b72b48a4a9d7875d88b4eeba7c547 100644
+--- a/rrt/crates/cdk-rsx-rechain/Cargo.toml
++++ b/rrt/crates/cdk-rsx-rechain/Cargo.toml
+@@ -3,6 +3,8 @@ name = "cdk-rsx-rechain"
+ version.workspace = true
+ edition.workspace = true
+ license = "MIT"
++[features]
++tripwire-workload = ["cdk-rsx-common/tripwire-workload"]
+ [dependencies]
+ cdk-rsx-engine-nyxus = { workspace = true }
+ cdk-rsx-store.workspace = true
+diff --git a/rrt/crates/cdk-rsx-rechain/src/archive/memory/mod.rs b/rrt/crates/cdk-rsx-rechain/src/archive/memory/mod.rs
+index 5cc05673c0f72973fc23b4ac001610ba6d1fecc3..4f5d025d299e90ccafe3646480b13d8d356d891a 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/archive/memory/mod.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/archive/memory/mod.rs
+@@ -43,11 +43,11 @@ pub(in crate::archive) fn bind(module: ModuleRef<Memory>) -> Binding<Memory> {
+     Binding::bind(module, &current::KEY)
+ }
+ pub(in crate::archive) fn encode_header(header: &RecordHeader) -> Result<std::vec::Vec<u8>> {
+-    crate::block::encode(header)
++    crate::block::encode_header(header)
+         .map_err(|_| Error::InvalidInput("archive header exceeds Wire limits"))
+ }
+ pub(in crate::archive) fn header(block: &current::StoredBlock) -> Result<RecordHeader> {
+-    crate::block::decode(block.header.as_slice())
++    crate::block::decode_header(block.header.as_slice())
+         .map_err(|_| Error::Corrupt("invalid archived record header"))
+ }
+ pub(in crate::archive) fn save(block: Block, header: std::vec::Vec<u8>) -> current::StoredBlock {
+diff --git a/rrt/crates/cdk-rsx-rechain/src/block.rs b/rrt/crates/cdk-rsx-rechain/src/block.rs
+index a89ed559722a4fd915ecade9b0174735270c5cea..42a1742fd12fcbb924e3138c3723de9e6c5498f3 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/block.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/block.rs
+@@ -2,8 +2,25 @@
+ use crate::settings::{CommitmentMode, MAX_READ_POLICY_BYTES, RecordContract};
+ use blake3::Hasher;
+ pub type Hash = [u8; 32];
++#[cfg(not(feature = "tripwire-workload"))]
+ pub const HASH_FORMAT: &str = "blake3-header-body-v3";
++#[cfg(feature = "tripwire-workload")]
++pub const HASH_FORMAT: &str = "blake3-tripwire-header-body-v3";
+ pub const RECORD_FORMAT: u16 = 3;
++#[cfg(feature = "tripwire-workload")]
++mod tripwire;
++#[cfg(all(feature = "tripwire-workload", not(target_family = "wasm")))]
++pub use tripwire::header_layout;
++#[cfg(feature = "tripwire-workload")]
++pub use tripwire::{decode_header, encode_header};
++#[cfg(not(feature = "tripwire-workload"))]
++pub fn encode_header(value: &RecordHeader) -> Result<Vec<u8>, String> {
++    encode(value)
++}
++#[cfg(not(feature = "tripwire-workload"))]
++pub fn decode_header(bytes: &[u8]) -> Result<RecordHeader, String> {
++    decode(bytes)
++}
+ #[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
+ pub struct RecordContext {
+     pub source: cdk_rsx::Principal,
+@@ -120,6 +137,11 @@ pub fn payload_commitment(payload: &[u8], opening: &Hash) -> Hash {
+ pub fn header_hash(header: &RecordHeader, commitment: &Hash) -> Hash {
+     let mut hash = Hasher::new();
+     hash.update(b"rechain/header-chain/v3\0");
++    #[cfg(feature = "tripwire-workload")]
++    tripwire::with_header(header, |bytes| {
++        hash.update(bytes);
++    });
++    #[cfg(not(feature = "tripwire-workload"))]
+     cdk_rsx_wire::with_encoded(
+         header,
+         cdk_rsx_reactor::wire::PAYLOAD_LIMITS,
+@@ -259,7 +281,7 @@ mod tests {
+         body.extend_from_slice(&original.payload);
+         let expected_commitment = *blake3::hash(&body).as_bytes();
+         let mut public = Vec::from(b"rechain/header-chain/v3\0".as_slice());
+-        public.extend_from_slice(&encode(&original.header).unwrap());
++        public.extend_from_slice(&encode_header(&original.header).unwrap());
+         public.extend_from_slice(&expected_commitment);
+         let expected_hash = *blake3::hash(&public).as_bytes();
+         let restricted = original.read_view(ReadDecision::Restricted);
+diff --git a/rrt/crates/cdk-rsx-rechain/src/block/tripwire.rs b/rrt/crates/cdk-rsx-rechain/src/block/tripwire.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a289cffe8d0d5104870008a466a373a30f6006cf
+--- /dev/null
++++ b/rrt/crates/cdk-rsx-rechain/src/block/tripwire.rs
+@@ -0,0 +1,103 @@
++//! Fresh, explicit Tripwire record-header contract; no Wire bytes are nested.
++use super::*;
++use cdk_rsx::tripwire::{Bytes, SliceSource};
++use cdk_rsx_common::tripwire::{self as codec, MAX_MESSAGE};
++
++#[cdk_rsx::tripwire::message]
++struct RecordHeaderMessage {
++    format: u16,
++    source: [u8; 30],
++    genesis: [u8; 32],
++    chain: u8,
++    index: u64,
++    has_parent: bool,
++    parent: [u8; 32],
++    committed_at_ns: u64,
++    schema_id: [u8; 32],
++    record_hook_id: [u8; 32],
++    read_hook_id: [u8; 32],
++    commitment: u8,
++    blinding_epoch: u64,
++    read_policy: Bytes<4096>,
++}
++fn args(value: &RecordHeader) -> RecordHeaderMessageArgs<'_> {
++    let c = &value.context;
++    RecordHeaderMessageArgs {
++        format: value.format,
++        source: codec::principal(c.source),
++        genesis: c.genesis,
++        chain: c.chain,
++        index: c.index,
++        has_parent: c.phash.is_some(),
++        parent: c.phash.unwrap_or([0; 32]),
++        committed_at_ns: c.committed_at_ns,
++        schema_id: c.contract.schema_id,
++        record_hook_id: c.contract.record_hook_id,
++        read_hook_id: c.contract.read_hook_id,
++        commitment: match c.contract.commitment {
++            CommitmentMode::Public => 0,
++            CommitmentMode::Blinded => 1,
++        },
++        blinding_epoch: c.blinding_epoch,
++        read_policy: &value.read_policy,
++    }
++}
++pub fn encode_header(value: &RecordHeader) -> Result<Vec<u8>, String> {
++    args(value).encode().map_err(|error| error.to_string())
++}
++pub fn decode_header(input: &[u8]) -> Result<RecordHeader, String> {
++    RecordHeaderMessage::with_source(
++        &SliceSource::new(input),
++        MAX_MESSAGE,
++        |v| -> cdk_rsx_common::Result<RecordHeader> {
++            let commitment = match v.commitment() {
++                0 => CommitmentMode::Public,
++                1 => CommitmentMode::Blinded,
++                _ => return Err(cdk_rsx_common::Error::Codec("record commitment")),
++            };
++            Ok(RecordHeader {
++                format: v.format(),
++                context: RecordContext {
++                    source: codec::read_principal(v.source())?,
++                    genesis: v.genesis(),
++                    chain: v.chain(),
++                    index: v.index(),
++                    phash: if v.has_parent()? {
++                        Some(v.parent())
++                    } else {
++                        None
++                    },
++                    committed_at_ns: v.committed_at_ns(),
++                    contract: RecordContract {
++                        schema_id: v.schema_id(),
++                        record_hook_id: v.record_hook_id(),
++                        read_hook_id: v.read_hook_id(),
++                        commitment,
++                    },
++                    blinding_epoch: v.blinding_epoch(),
++                },
++                read_policy: codec::bytes(v.read_policy()?)?,
++            })
++        },
++    )
++    .map_err(|error| error.to_string())?
++    .map_err(|error| error.to_string())
++}
++pub fn with_header<R>(value: &RecordHeader, consume: impl FnOnce(&[u8]) -> R) -> R {
++    let args = args(value);
++    // Ordinary Heavy16 public headers have no read policy. They hash directly
++    // from fixed stack storage; custom policies retain bounded fallible output.
++    let mut scratch = [0; 512];
++    if args.encoded_len().expect("bounded record header") <= scratch.len() {
++        consume(
++            args.encode_into(&mut scratch)
++                .expect("bounded record header"),
++        )
++    } else {
++        consume(&args.encode().expect("bounded record header"))
++    }
++}
++#[cfg(not(target_family = "wasm"))]
++pub fn header_layout() -> (&'static str, [u8; 16]) {
++    (RecordHeaderMessage::DESCRIPTOR, RecordHeaderMessage::SCHEMA)
++}
+diff --git a/rrt/crates/cdk-rsx-rechain/src/lib.rs b/rrt/crates/cdk-rsx-rechain/src/lib.rs
+index 236c51ebd6cc59720cd904fd03726c5dcadb9202..eb498aa5a34be9eea08786d52a20909e1ec39527 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/lib.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/lib.rs
+@@ -281,7 +281,7 @@ impl<A: Access> View<'_, A> {
+                     break 'requests;
+                 }
+                 scanned += original_cost;
+-                let header: RecordHeader = block::decode(record.header.as_slice())
++                let header: RecordHeader = block::decode_header(record.header.as_slice())
+                     .map_err(|_| Error::Corrupt("retained record header"))?;
+                 if header.context.source != config.source
+                     || header.context.genesis != config.genesis
+@@ -519,7 +519,7 @@ impl View<'_, Scope<'_>> {
+                         .ok_or(Error::Corrupt("missing chain"))?;
+                     let mut h = blake3::Hasher::new_keyed(&state.blinding.seed);
+                     h.update(b"rechain/private-opening/v3\0");
+-                    let encoded = block::encode(&header)
++                    let encoded = block::encode_header(&header)
+                         .map_err(|_| Error::Corrupt("bounded record header"))?;
+                     h.update(&(encoded.len() as u64).to_le_bytes());
+                     h.update(&encoded);
+@@ -537,7 +537,7 @@ impl View<'_, Scope<'_>> {
+                     LibraryError::RecordTransformFailed(error),
+                 )));
+             }
+-            let size = (block::encode(&block.header)
++            let size = (block::encode_header(&block.header)
+                 .map_err(|_| Error::Corrupt("record header"))?
+                 .len()
+                 + block.payload.len()
+diff --git a/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs b/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs
+index 05b55fc54517a7848e56a407cd7895b73966e231..623c652113f0a66bd5028803eaab3c656a18452b 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs
+@@ -40,7 +40,7 @@ fn chain(config: &ChainConfig<'_>) -> Result<v1::ChainState> {
+ pub(crate) fn save_block(block: crate::block::Block) -> Result<v1::StoredBlock> {
+     Ok(v1::StoredBlock {
+         header: RetainedVec::from_transient(
+-            crate::block::encode(&block.header)
++            crate::block::encode_header(&block.header)
+                 .map_err(|_| cdk_rsx_common::Error::Corrupt("record header encoding"))?,
+         ),
+         payload: RetainedVec::from_transient(block.payload),
+@@ -48,7 +48,7 @@ pub(crate) fn save_block(block: crate::block::Block) -> Result<v1::StoredBlock>
+     })
+ }
+ pub(crate) fn load_block(saved: &v1::StoredBlock) -> Result<crate::block::Block> {
+-    let header = crate::block::decode(saved.header.as_slice())
++    let header = crate::block::decode_header(saved.header.as_slice())
+         .map_err(|_| cdk_rsx_common::Error::Corrupt("retained record header"))?;
+     Ok(crate::block::Block {
+         header,
+diff --git a/rrt/crates/cdk-rsx-rechain/src/tests.rs b/rrt/crates/cdk-rsx-rechain/src/tests.rs
+index bb3716c6f1ae2619bbb434190b21f64360b4dde2..23211b4ead0c6af831abb573d3855877e263c58c 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/tests.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/tests.rs
+@@ -1056,8 +1056,9 @@ fn write_hook_is_atomic_prepares_once_and_private_disclosure_has_exact_deadline(
+             let stats = view.stats(0).unwrap().unwrap();
+             assert_eq!(
+                 stats.local_bytes,
+-                (block::encode(&original.header).unwrap().len() + original.payload.len() + 32)
+-                    as u64
++                (block::encode_header(&original.header).unwrap().len()
++                    + original.payload.len()
++                    + 32) as u64
+             );
+             Ok(())
+         })
+diff --git a/rrt/crates/cdk-rsx-rechain/src/wire.rs b/rrt/crates/cdk-rsx-rechain/src/wire.rs
+index f89684135b8dfb6ada47ac3e19ba802115ba92d6..c40ecc7792a91b88064464c0d362a6b250337d1b 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/wire.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/wire.rs
+@@ -56,8 +56,18 @@ pub struct Format {
+ pub fn format() -> Format {
+     Format {
+         version: Nat::from(3u8),
+-        payload_encoding: "ic-wire".into(),
+-        payload_profile: "native-0.4".into(),
++        payload_encoding: if cfg!(feature = "tripwire-workload") {
++            "tripwire"
++        } else {
++            "ic-wire"
++        }
++        .into(),
++        payload_profile: if cfg!(feature = "tripwire-workload") {
++            "fixed-header-v1"
++        } else {
++            "native-0.4"
++        }
++        .into(),
+         block_hash: crate::block::HASH_FORMAT.into(),
+     }
+ }
+diff --git a/rrt/crates/cdk-rsx-takt/Cargo.toml b/rrt/crates/cdk-rsx-takt/Cargo.toml
+index 293ac984900d5196a7d65afa458cbc54058ae6f5..a99fdfbb30383132add6a3f3af3786a4178fbab3 100644
+--- a/rrt/crates/cdk-rsx-takt/Cargo.toml
++++ b/rrt/crates/cdk-rsx-takt/Cargo.toml
+@@ -5,6 +5,7 @@ edition.workspace = true
+ license.workspace = true
+ 
+ [features]
++tripwire-workload = ["cdk-rsx-common/tripwire-workload"]
+ instruction-profile = ["cdk-rsx-reactor/instruction-profile"]
+ 
+ [dependencies]
+diff --git a/rrt/crates/cdk-rsx-takt/src/coordination.rs b/rrt/crates/cdk-rsx-takt/src/coordination.rs
+index 41e6be95b43eee6431ad499d691a1303fb868b17..6655c754db75cfd7dd939e934fba70f46949b441 100644
+--- a/rrt/crates/cdk-rsx-takt/src/coordination.rs
++++ b/rrt/crates/cdk-rsx-takt/src/coordination.rs
+@@ -1,13 +1,13 @@
+ //! Child scheduling and committed-event delivery on the shared heap Reactor.
+ use crate::{Context, Key, Known, Outcome, Problem, ReactorContext};
+ use cdk_rsx::Principal;
+-use serde::{Deserialize, Serialize};
+ use cdk_rsx_common::{Error, Result};
+ use cdk_rsx_reactor::{
+     Address, Decision, Origin, Reactor, WorkPriority,
+     scheduler::{Driver, Lease, Readiness, Scheduler},
+ };
+ use cdk_rsx_store::{Access, ReadScope, Scope};
++use serde::{Deserialize, Serialize};
+ use std::ops::Deref;
+ use std::{
+     cell::RefCell,
+@@ -96,11 +96,33 @@ pub struct Publication {
+     pub key: Vec<u8>,
+     pub payload: Vec<u8>,
+ }
+-fn encode<T: Serialize>(value: T) -> Result<Vec<u8>> {
++#[cfg(feature = "tripwire-workload")]
++mod tripwire;
++#[cfg(feature = "tripwire-workload")]
++pub use cdk_rsx_common::tripwire::{Decode as MessageDecode, Encode as MessageEncode};
++#[cfg(not(feature = "tripwire-workload"))]
++pub trait MessageEncode: Serialize {}
++#[cfg(not(feature = "tripwire-workload"))]
++impl<T: Serialize + ?Sized> MessageEncode for T {}
++#[cfg(not(feature = "tripwire-workload"))]
++pub trait MessageDecode: serde::de::DeserializeOwned {}
++#[cfg(not(feature = "tripwire-workload"))]
++impl<T: serde::de::DeserializeOwned> MessageDecode for T {}
++#[cfg(feature = "tripwire-workload")]
++fn encode<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
++    cdk_rsx_common::tripwire::encode(&value)
++}
++#[cfg(not(feature = "tripwire-workload"))]
++fn encode<T: MessageEncode>(value: T) -> Result<Vec<u8>> {
+     cdk_rsx::wire::encode(&value, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
+         .map_err(|_| Error::InvalidInput("coordination Wire encoding"))
+ }
+-fn decode<T: Serialize + for<'de> Deserialize<'de>>(bytes: &[u8]) -> Option<T> {
++#[cfg(feature = "tripwire-workload")]
++fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
++    cdk_rsx_common::tripwire::decode(bytes).ok()
++}
++#[cfg(not(feature = "tripwire-workload"))]
++fn decode<T: MessageDecode>(bytes: &[u8]) -> Option<T> {
+     cdk_rsx::wire::decode(bytes, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
+ }
+ #[derive(Clone, Debug)]
+@@ -133,7 +155,7 @@ impl<I> Client<I> {
+         }
+     }
+ }
+-impl<I: Serialize> Client<I> {
++impl<I: MessageEncode> Client<I> {
+     pub fn encode(&self, input: &I) -> Result<Vec<u8>> {
+         encode(input)
+     }
+@@ -176,7 +198,7 @@ impl<I> Receiver<I> {
+         }
+     }
+ }
+-impl<I: Serialize + for<'de> Deserialize<'de>> Receiver<I> {
++impl<I: MessageEncode + MessageDecode> Receiver<I> {
+     pub fn receive(
+         &self,
+         reactor: &cdk_rsx_reactor::ReactorView<'_, Scope<'_>>,
+diff --git a/rrt/crates/cdk-rsx-takt/src/coordination/tripwire.rs b/rrt/crates/cdk-rsx-takt/src/coordination/tripwire.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c4416c77329581c271a91020c609b4f336822ccd
+--- /dev/null
++++ b/rrt/crates/cdk-rsx-takt/src/coordination/tripwire.rs
+@@ -0,0 +1,183 @@
++//! Concrete child/event envelopes for the fresh Tripwire experiment.
++use super::*;
++use cdk_rsx::tripwire::{Bytes, SliceSource, Text};
++use cdk_rsx_common::tripwire::{self as codec, Decode, Encode, MAX_MESSAGE};
++
++#[cdk_rsx::tripwire::message]
++struct TopicMessage {
++    chain: u8,
++    key: Bytes<1_000_000>,
++}
++impl Encode for Topic {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(TopicMessageArgs {
++            chain: self.chain,
++            key: &self.key,
++        }
++        .encode()?)
++    }
++}
++impl Decode for Topic {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        TopicMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                chain: v.chain(),
++                key: codec::bytes(v.key()?)?,
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct ChildRequestMessage {
++    workflow: Text<256>,
++    version: u32,
++    input: Bytes<1_000_000>,
++    chain: u8,
++    topic: Bytes<1_000_000>,
++    canister: [u8; 30],
++    id: u64,
++}
++impl Encode for Request {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(ChildRequestMessageArgs {
++            workflow: &self.workflow,
++            version: self.version,
++            input: &self.input,
++            chain: self.topic.chain,
++            topic: &self.topic.key,
++            canister: codec::principal(self.target.canister),
++            id: self.target.id,
++        }
++        .encode()?)
++    }
++}
++impl Decode for Request {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        ChildRequestMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                workflow: codec::text(v.workflow()?)?,
++                version: v.version(),
++                input: codec::bytes(v.input()?)?,
++                topic: Topic {
++                    chain: v.chain(),
++                    key: codec::bytes(v.topic()?)?,
++                },
++                target: WireAddress {
++                    canister: codec::read_principal(v.canister())?,
++                    id: v.id(),
++                },
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct NoticeMessage {
++    chain: u8,
++    block: u64,
++    topic: Bytes<1_000_000>,
++    payload: Bytes<1_000_000>,
++}
++impl Encode for Notice {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(NoticeMessageArgs {
++            chain: self.chain,
++            block: self.block,
++            topic: &self.topic,
++            payload: &self.payload,
++        }
++        .encode()?)
++    }
++}
++impl Decode for Notice {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        NoticeMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                chain: v.chain(),
++                block: v.block(),
++                topic: codec::bytes(v.topic()?)?,
++                payload: codec::bytes(v.payload()?)?,
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct EventAddressMessage {
++    namespace: u64,
++    execution: u64,
++    node: u32,
++    visit: u64,
++    version: u32,
++}
++impl Encode for EventAddress {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        Ok(EventAddressMessageArgs {
++            namespace: self.namespace,
++            execution: self.execution,
++            node: self.node,
++            visit: self.visit,
++            version: self.version,
++        }
++        .encode()?)
++    }
++}
++impl Decode for EventAddress {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        EventAddressMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                namespace: v.namespace(),
++                execution: v.execution(),
++                node: v.node(),
++                visit: v.visit(),
++                version: v.version(),
++            })
++        })?
++    }
++}
++#[cdk_rsx::tripwire::message]
++struct EventMessage {
++    namespace: u64,
++    execution: u64,
++    node: u32,
++    visit: u64,
++    version: u32,
++    chain: u8,
++    block: u64,
++    topic: Bytes<1_000_000>,
++    payload: Bytes<1_000_000>,
++}
++impl Encode for Event {
++    fn tripwire_encode(&self) -> Result<Vec<u8>> {
++        let t = &self.target;
++        Ok(EventMessageArgs {
++            namespace: t.namespace,
++            execution: t.execution,
++            node: t.node,
++            visit: t.visit,
++            version: t.version,
++            chain: self.chain,
++            block: self.block,
++            topic: &self.topic,
++            payload: &self.payload,
++        }
++        .encode()?)
++    }
++}
++impl Decode for Event {
++    fn tripwire_decode(input: &[u8]) -> Result<Self> {
++        EventMessage::with_source(&SliceSource::new(input), MAX_MESSAGE, |v| {
++            Ok(Self {
++                target: EventAddress {
++                    namespace: v.namespace(),
++                    execution: v.execution(),
++                    node: v.node(),
++                    visit: v.visit(),
++                    version: v.version(),
++                },
++                chain: v.chain(),
++                block: v.block(),
++                topic: codec::bytes(v.topic()?)?,
++                payload: codec::bytes(v.payload()?)?,
++            })
++        })?
++    }
++}
+diff --git a/rrt/crates/cdk-rsx-takt/src/types.rs b/rrt/crates/cdk-rsx-takt/src/types.rs
+index c225050dfb49ff464432a7ddbbd7d19be32b624a..5a97b2a8467f90060baa4836fbb823cab5236959 100644
+--- a/rrt/crates/cdk-rsx-takt/src/types.rs
++++ b/rrt/crates/cdk-rsx-takt/src/types.rs
+@@ -328,7 +328,9 @@ pub(crate) const fn definition_signature<F: Definition>() -> (Option<[u8; 32]>,
+         (signature, None) => (signature, [0; 32]),
+         (Some(graph), Some(source)) => {
+             let identity = cdk_rsx_memory_abi::semantic_contract(
+-                "takt/local-upgrade-definition/v1", &[], &[graph, source],
++                "takt/local-upgrade-definition/v1",
++                &[],
++                &[graph, source],
+             );
+             (Some(identity), identity)
+         }
+@@ -605,12 +607,17 @@ pub trait LocalOperation<D, E> {
+     }
+ }
+ 
++#[cfg(feature = "tripwire-workload")]
++pub use cdk_rsx_common::tripwire::{decode as decode_message, encode as encode_message};
++
+ /// Headerless Wire value inside an authenticated, route-bound Reactor frame.
++#[cfg(not(feature = "tripwire-workload"))]
+ pub fn encode_message<T: serde::Serialize + ?Sized>(
+     value: &T,
+ ) -> Result<Vec<u8>, cdk_rsx::wire::Error> {
+     cdk_rsx::wire::encode(value, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
+ }
++#[cfg(not(feature = "tripwire-workload"))]
+ pub fn decode_message<T: serde::de::DeserializeOwned>(
+     bytes: &[u8],
+ ) -> Result<T, cdk_rsx::wire::Error> {
+diff --git a/rrt/crates/cdk-rsx-takt/tests/coordination.rs b/rrt/crates/cdk-rsx-takt/tests/coordination.rs
+index f912b4c90aeb66e3f68bf171c43655251ade14c4..45651594a5c0e5bfb80ee01dbfe3061e8bb123c1 100644
+--- a/rrt/crates/cdk-rsx-takt/tests/coordination.rs
++++ b/rrt/crates/cdk-rsx-takt/tests/coordination.rs
+@@ -9,15 +9,29 @@ use cdk_rsx_reactor::{
+     ReactorView,
+     memory::v1::{ReactorMemory, RuntimeMemory},
+ };
+-use cdk_rsx_store::{Actor, ChildSlot, Store, MemoryKey, ModuleMemory, Scope};
++use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, Scope, Store};
+ use cdk_rsx_takt::{Key, Problem, coordination::*};
+ use std::rc::Rc;
+-fn encode<T: serde::Serialize>(v: T) -> Result<Vec<u8>> {
+-    cdk_rsx::wire::encode(&v, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
+-        .map_err(|_| Error::Codec("test encoding"))
++fn encode<T: MessageEncode>(v: T) -> Result<Vec<u8>> {
++    #[cfg(feature = "tripwire-workload")]
++    {
++        cdk_rsx_common::tripwire::encode(&v)
++    }
++    #[cfg(not(feature = "tripwire-workload"))]
++    {
++        cdk_rsx::wire::encode(&v, cdk_rsx_reactor::wire::PAYLOAD_LIMITS)
++            .map_err(|_| Error::Codec("test encoding"))
++    }
+ }
+-fn decode<T: serde::Serialize + for<'de> serde::Deserialize<'de>>(b: &[u8]) -> Option<T> {
+-    cdk_rsx::wire::decode(b, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
++fn decode<T: MessageDecode>(b: &[u8]) -> Option<T> {
++    #[cfg(feature = "tripwire-workload")]
++    {
++        cdk_rsx_common::tripwire::decode(b).ok()
++    }
++    #[cfg(not(feature = "tripwire-workload"))]
++    {
++        cdk_rsx::wire::decode(b, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).ok()
++    }
+ }
+ struct Root;
+ cdk_rsx_store::module_children! { struct Children {
+@@ -25,7 +39,8 @@ cdk_rsx_store::module_children! { struct Children {
+     reactor: ChildSlot<ReactorMemory>,
+ } }
+ const ROOT: MemoryKey<Root> = unsafe { MemoryKey::new() };
+-const PHYSICAL: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
++const PHYSICAL: cdk_rsx_memory_abi::Physical =
++    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
+ unsafe impl ModuleMemory for Root {
+     type Data = ();
+     type Children = Children;
+@@ -89,8 +104,13 @@ impl Harness {
+         let scheduler = Scheduler::new(Default::default())?;
+         let reactor = actor.read(|scope, _| {
+             Ok((|| -> Result<_> {
+-                let rt =
+-                    cdk_rsx_reactor::Runtime::bind(scope, runtime_memory, id, 1, scheduler.clone())?;
++                let rt = cdk_rsx_reactor::Runtime::bind(
++                    scope,
++                    runtime_memory,
++                    id,
++                    1,
++                    scheduler.clone(),
++                )?;
+                 Reactor::bind(scope, reactor_memory, Default::default(), rt)
+             })())
+         })??;
+diff --git a/rrt/tests/fourcans-wire-verify/Cargo.toml b/rrt/tests/fourcans-wire-verify/Cargo.toml
+index ca6a90d4496a31b1e34a285074c3bb3880b815e6..77fbb4af664f82340c6cc2a8b4c22264e3f264dd 100644
+--- a/rrt/tests/fourcans-wire-verify/Cargo.toml
++++ b/rrt/tests/fourcans-wire-verify/Cargo.toml
+@@ -6,6 +6,9 @@ rust-version.workspace = true
+ license.workspace = true
+ publish = false
+ 
++[features]
++tripwire-workload = ["rrt-fourcans-canister/tripwire-workload", "cdk-rsx-rechain/tripwire-workload"]
++
+ [dependencies]
+ rrt-fourcans-canister = { path = "../../bench/fourcans" }
+ cdk-rsx-rechain.workspace = true
+diff --git a/rrt/tests/fourcans-wire-verify/src/main.rs b/rrt/tests/fourcans-wire-verify/src/main.rs
+index d5599579ac0f51580c84163df74dd314bd555051..706b042d7396152d75bf9c7c691693cd4e71acf3 100644
+--- a/rrt/tests/fourcans-wire-verify/src/main.rs
++++ b/rrt/tests/fourcans-wire-verify/src/main.rs
+@@ -1,10 +1,40 @@
+ //! Check sampled block payloads against the actual Fourcans action contract.
+ //! This host tool runs after the measured load and never calls the canister.
++#[cfg(not(feature = "tripwire-workload"))]
++use cdk_rsx_rechain::block::{decode as decode_payload, encode as encode_payload};
++#[cfg(feature = "tripwire-workload")]
++use rrt_fourcans_canister::protocol::{decode as decode_payload, encode as encode_payload};
+ use rrt_fourcans_canister::wire::{Action, RelayMemo};
+ use std::io::{self, Read};
+ 
+ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let arguments: Vec<_> = std::env::args().skip(1).collect();
++    #[cfg(feature = "tripwire-workload")]
++    if arguments == ["--ingress-layout"] {
++        println!("{}", rrt_fourcans_canister::ingress::layout_manifest());
++        return Ok(());
++    }
++    #[cfg(feature = "tripwire-workload")]
++    if arguments == ["--header-layout"] {
++        let (descriptor, schema) = cdk_rsx_rechain::block::header_layout();
++        println!(
++            "{}",
++            serde_json::json!({"descriptor": descriptor, "schema": schema})
++        );
++        return Ok(());
++    }
++    #[cfg(feature = "tripwire-workload")]
++    if arguments == ["--encode-headers"] {
++        let mut input = String::new();
++        io::stdin().read_to_string(&mut input)?;
++        let headers: Vec<cdk_rsx_rechain::RecordHeader> = serde_json::from_str(&input)?;
++        let encoded: Vec<_> = headers
++            .iter()
++            .map(cdk_rsx_rechain::block::encode_header)
++            .collect::<Result<_, _>>()?;
++        println!("{}", serde_json::to_string(&encoded)?);
++        return Ok(());
++    }
+     let relay_memos = arguments == ["--relay-memos"];
+     if !arguments.is_empty() && !relay_memos {
+         return Err("usage: fourcans-wire-verify [--relay-memos]".into());
+@@ -14,8 +44,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     io::stdin().read_to_string(&mut input)?;
+     let payloads: Vec<Vec<u8>> = serde_json::from_str(&input)?;
+     for (index, payload) in payloads.iter().enumerate() {
+-        let action = cdk_rsx_rechain::block::decode::<Action>(payload)
+-            .map_err(|error| format!("sample {index} is not Fourcans IC Wire: {error}"))?;
++        let action = decode_payload::<Action>(payload).map_err(|error| {
++            format!("sample {index} is not the selected Fourcans payload: {error}")
++        })?;
+         if relay_memos {
+             let command = action
+                 .command
+@@ -26,12 +57,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+                 .memo
+                 .as_deref()
+                 .ok_or("relay command has no memo")?;
+-            let memo: RelayMemo<'static> = cdk_rsx_rechain::block::decode(bytes)
++            let memo: RelayMemo<'static> = decode_payload(bytes)
+                 .map_err(|error| format!("sample {index} has invalid relay memo: {error}"))?;
+             memos.push(serde_json::json!({"workflow":memo.workflow,"run":memo.run,"job":memo.job,"hop":memo.hop}));
+         }
+         // Host-only output assertion; production decoding never reserializes.
+-        if cdk_rsx_rechain::block::encode(&action)? != *payload {
++        if encode_payload(&action)? != *payload {
+             return Err(
+                 format!("sample {index} differs from deterministic Fourcans output").into(),
+             );
+diff --git a/rrt/tools/audit-heavy.mjs b/rrt/tools/audit-heavy.mjs
+index 1bb045a46cb6510046e622ad9994a3bc7d504d8d..3c1bd04e23d6f9b8ce11bb861e215c581093cb1d 100644
+--- a/rrt/tools/audit-heavy.mjs
++++ b/rrt/tools/audit-heavy.mjs
+@@ -24,8 +24,8 @@ const recordedLoader=packet.manifest.harness.find(row=>row.path.endsWith('/nativ
+ assert.ok(recordedLoader);
+ const recordedBlockClient=packet.manifest.harness.find(row=>row.path.endsWith('/support/rechain-client.mjs'));
+ assert.ok(recordedBlockClient);
+-const blockHashContract=recordedBlockClient.source.match(/block_hash:\s*'([^']+)'/)?.[1];
+-assert.ok(blockHashContract,'The archived verifier must declare its block hash contract');
++const declaredHashContracts=[...recordedBlockClient.source.matchAll(/block_hash:\s*'([^']+)'/g)].map(match=>match[1]);
++assert.ok(declaredHashContracts.length,'The archived verifier must declare its block hash contract');
+ for(const row of packet.manifest.harness){
+   assert.equal(sha(Buffer.from(row.source)),row.sha256);assert.equal(Buffer.byteLength(row.source),row.bytes);
+   assert.equal(launch.source_before[row.path],row.sha256,'every runtime harness input was guarded');
+@@ -33,6 +33,8 @@ for(const row of packet.manifest.harness){
+ const {summarizeTrace,normalizeExecution,traceInteger}=await import(`data:text/javascript;base64,${Buffer.from(recordedLoader.source).toString('base64')}`);
+ const manifestBytes=await readFile(join(buildDir,'manifest.json')),manifest=JSON.parse(manifestBytes);
+ const {heap,family:graphFamily,sourceRoot:graphSourceRoot,wasmSha256,rawWasmSha256}=heavyArtifact(manifest);
++const blockHashContract=manifest.features?.includes('tripwire-workload')?'blake3-tripwire-header-body-v3':'blake3-header-body-v3';
++assert.ok(declaredHashContracts.includes(blockHashContract),'The archived verifier must declare the selected block hash contract');
+ assert.equal(sha(manifestBytes),launch.manifest_sha256);assert.equal(wasmSha256,launch.wasm_sha256);
+ assert.equal(packet.manifest.wasmSha256,launch.wasm_sha256);assert.equal(manifest.server.sha256,launch.server_sha256);
+ if(launch.auditor){
+diff --git a/rrt/tools/build.py b/rrt/tools/build.py
+index 9f47de03b16363ca5965ad1cb52917037f4bdb60..fc32921824d790c82348e94dfb52866da7fdd608 100644
+--- a/rrt/tools/build.py
++++ b/rrt/tools/build.py
+@@ -102,8 +102,11 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
+         verifier_name = "rrt-fourcans-wire-verify"
+         with builder.locked([builder.library_lock(target, receipt["library"]),
+                 builder.lock_path(target, "release", "binary", receipt["host"], verifier_name)]) as gates:
+-            messages = builder.cargo_build(rustc.with_name("cargo"), ["--manifest-path", ROOT / "rrt/Cargo.toml",
+-                "--package", verifier_name, "--release", "--target", receipt["host"], "--locked", "--offline"],
++            verifier_flags = ["--manifest-path", ROOT / "rrt/Cargo.toml", "--package", verifier_name,
++                              "--release", "--target", receipt["host"], "--locked", "--offline"]
++            if "tripwire-workload" in manifest["features"]:
++                verifier_flags.extend(["--features", "tripwire-workload"])
++            messages = builder.cargo_build(rustc.with_name("cargo"), verifier_flags,
+                 cwd=ROOT / "rrt", env=native_env, pass_fds=gates)
+             executables = [row["executable"] for row in messages if row.get("reason") == "compiler-artifact"
+                            and row["target"]["name"] == verifier_name and row.get("executable")]
+@@ -111,6 +114,13 @@ def publish(args, builder, env, command, server_before, reference, reference_bef
+             shutil.copy2(executables[0], output / verifier_name)
+         block_verifier = builder.record(output / verifier_name)
+         outputs.append(block_verifier)
++        if "tripwire-workload" in manifest["features"]:
++            for argument, name in [("--header-layout", "tripwire-header.json"),
++                                   ("--ingress-layout", "tripwire-ingress.json")]:
++                raw = subprocess.check_output([block_verifier["path"], argument], env=native_env)
++                json.loads(raw)
++                (output / name).write_bytes(raw)
++                outputs.append(builder.record(output / name))
+ 
+     # Include launch tools and preserve all canonical source/byte guards through
+     # the final verifier build and manifest publication.
+diff --git a/rrt/tools/heavy-artifact.mjs b/rrt/tools/heavy-artifact.mjs
+index ac44951ad127a444cc00416e36b403504ef7cdcb..e4d7ee88c062e46271611e1cd3f9b35f7b29c006 100644
+--- a/rrt/tools/heavy-artifact.mjs
++++ b/rrt/tools/heavy-artifact.mjs
+@@ -9,7 +9,7 @@ export function heavyArtifact(manifest) {
+   let heap, family, manifestPath, wasmSha256, rawWasmSha256;
+   if (manifest.format === 'rrt-typed-root-artifacts-v1') {
+     assert.equal(manifest.implementation, 'cdk-rsx');
+-    assert.deepEqual(manifest.features, []);
++    assert.ok([[], ['tripwire'], ['tripwire', 'tripwire-workload']].some(features => JSON.stringify(features) === JSON.stringify(manifest.features)), 'Select one exact benchmark codec image');
+     const families = {'rrt-fourcans-canister': 'rrt', 'rrts-fourcans-canister': 'rrts'};
+     family = families[manifest.package];
+     assert.ok(family, 'Unknown persistent workload family');
+diff --git a/rrt/tools/run-heavy.py b/rrt/tools/run-heavy.py
+index ed9f7b2a9768f3bd426e165e2ffcc8ddf1bb01b2..319170ab03805e87dee1da4eae6f9fadc1b4e748 100644
+--- a/rrt/tools/run-heavy.py
++++ b/rrt/tools/run-heavy.py
+@@ -87,7 +87,7 @@ def main():
+     manifest = json.loads(manifest_path.read_text())
+     assert manifest["app"] == "fourcans"
+     if manifest["format"] == "rrt-typed-root-artifacts-v1":
+-        assert manifest["features"] == []
++        assert manifest["features"] in ([], ["tripwire"], ["tripwire", "tripwire-workload"]), "select one exact benchmark codec image"
+         wasm_sha256 = manifest["wasmSha256"]
+     else:
+         assert manifest["format"] == "hrrt-heap-artifacts-v1"

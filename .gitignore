@@ -122,3 +122,4 @@ credentials.json
 
 !/research/experiments/2026-10-29-tripwire/evidence/*.tar.xz
 !/research/experiments/2026-10-29-tripwire-20/evidence/*.tar.xz
+!/research/experiments/2026-10-29-tripwire-path/evidence/*.tar.xz
