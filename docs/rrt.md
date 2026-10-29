@@ -124,7 +124,17 @@ distinct claims.
 
 Rechain blocks and transaction replay fingerprints use the optimized
 [`blake3` 1.8.7 vendor](../crypto/algo/hash/vendor/blake3/) with `pure`, `zeroize`
-and `wasm32_simd` enabled. Blocks advertise `blake3-parent-payload-v2` and hash
+and `wasm32_simd` enabled. Current RRT Rechain advertises
+`blake3-header-body-v3`: its body commitment hashes
+`b"rechain/body-commitment/v3\0" || opening[32] || payload-length-u64-le || payload`,
+and its public block hash hashes `b"rechain/header-chain/v3\0" || canonical-Wire-header || body-commitment`.
+The header commits deployment, index, parent, trusted commit time and hook policy.
+Original reads disclose the body and opening; redacted/restricted reads retain
+its original commitment. Chain-declared record/read hooks and a private native
+blinding key support omitted secret fields, access control and delayed reveal.
+See the [RRT Rechain contract](../rrt/crates/cdk-rsx-rechain/README.md).
+RRts is a separate Hylix implementation and still advertises
+`blake3-parent-payload-v2`, hashing
 `b"rc" || parent-present-byte || optional-parent[32] || canonical-Wire-payload`.
 Transaction identities use the `rechain:idempotency:blake3:v1` domain and keep
 their framed caller, metadata and selected identity bytes.
@@ -143,6 +153,11 @@ identities and deadlines. IC certified-tree hashing remains protocol-mandated
 SHA-256. Management module hashes and source/artifact integrity receipts retain
 their SHA-256 contracts. The host independently verifies block BLAKE3 using pinned
 `@noble/hashes` 1.8.0 and reconstructs IC certificate trees with the IC agent.
+The current RRT verifier obtains canonical header bytes from the selected
+artifact's generated Wire schema. The [V3 Heavy16 qualification](../research/benchmarks/heavy16/bench-2026-10-29-rechain-record-hooks.md)
+records +3.22% replicated instructions with unchanged exact work, simulated
+latency, calls and grown capacity. It qualifies the ordinary identity/public
+record path; high-volume private hooks and application acceptance remain separate.
 The [qualification record](../research/experiments/2026-10-26-takt-reactor-blake3/qualification/README.md)
 keeps source, native and actual IC evidence distinct.
 

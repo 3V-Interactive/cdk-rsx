@@ -1,0 +1,141 @@
+{
+  "format": "rechain-record-hooks-heavy16-compact-evidence-v1",
+  "files": [
+    {
+      "path": "api-totals.json",
+      "bytes": 1856,
+      "sha256": "c7aaadbc1b53a72af3e0bcbb866c4f9f43273e033cb845a4033b70a7adb52b3a"
+    },
+    {
+      "path": "comparison.json",
+      "bytes": 8258,
+      "sha256": "539e3c8e64b5c8d7ce8427447d4da54556d31ac4f902783afee64c21b8e97313"
+    },
+    {
+      "path": "local-references.json",
+      "bytes": 4606,
+      "sha256": "4a28c6b20732053e65f547b9ccc15f53cb4a97fdfdd8392925237ce59c358392"
+    },
+    {
+      "path": "ownership/closed.json",
+      "bytes": 536,
+      "sha256": "ddd0a577b77b62446559d59b4226f8390254b9cbd3a60f1de28075156ac4ccda"
+    },
+    {
+      "path": "ownership/owner.json",
+      "bytes": 1558,
+      "sha256": "27afe0c04e87f22e71d97060f828f8fa38011e219965aa6a11c19b8f471e691b"
+    },
+    {
+      "path": "ownership/release-approved.json",
+      "bytes": 582,
+      "sha256": "c16b8f05f8b724817052541c89bb14924ebe1b5e109f3367933c15ea9d198ced"
+    },
+    {
+      "path": "ownership/server.json",
+      "bytes": 334,
+      "sha256": "d78d05beea9dd2d7466f6cb228283f1e6a0ee8fec5b292af463f7d62536a21be"
+    },
+    {
+      "path": "ownership/source-recheck.json",
+      "bytes": 381,
+      "sha256": "446a0f0ff50c87f181f3d221954c649b3ead01cffd49be94594141d51e5aa0ad"
+    },
+    {
+      "path": "ownership/storage.json",
+      "bytes": 73,
+      "sha256": "b6fc16849ebbcfea63c7f723841dea34c995fbe5e436d2419a5f10d1209d454f"
+    },
+    {
+      "path": "rrt/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e43ac3a9-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json.gz",
+      "bytes": 526760,
+      "sha256": "6336fe6dad599c67647993b441c050f0060060230cda0becbdb95162de661530"
+    },
+    {
+      "path": "rrt/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e43ac3a9-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.md.gz",
+      "bytes": 2591,
+      "sha256": "aa5208bad18df0cb15ee6d46c987f7bc5b9e3862b230d516e13b2f67f0369873"
+    },
+    {
+      "path": "rrt/heavy16-audit.json",
+      "bytes": 5377,
+      "sha256": "a1db7241aa4285e72aa1ee5e4601a5f8855931ab03fdeb23e5598dce8a655531"
+    },
+    {
+      "path": "rrt/launch.json",
+      "bytes": 208790,
+      "sha256": "9d50ff28d6df8278b48f25fc78152c382ad9f9e34694e739280ea5aa542890c7"
+    },
+    {
+      "path": "rrt/manifest.json",
+      "bytes": 540116,
+      "sha256": "c21e9ee25833b559b0326a53974d8672afc496c39b00072552ba78578f9423b8"
+    },
+    {
+      "path": "rrt/memory-trace/1000load-1024batch/completed/index.json.gz",
+      "bytes": 237049,
+      "sha256": "fdbbc329feaf71f85d75c6f54cf3789dc9ca01bd524bc59960769d4b6e18c0bb"
+    },
+    {
+      "path": "rrt/memory-trace/1000load-1024batch/primary/index.json.gz",
+      "bytes": 141583,
+      "sha256": "1e59d65a1808aa46cfcb88ff88c0b34c8920334f0a39a28ff93138a696c436eb"
+    },
+    {
+      "path": "rrt/process-receipt.json",
+      "bytes": 206,
+      "sha256": "4f8c712b60988e53c4e32ef9f3bca4521cde940d35a89e0184f81dc1ec450079"
+    },
+    {
+      "path": "rrt/process.log.gz",
+      "bytes": 1051,
+      "sha256": "b443131f7854f9bdbdbf50a49e49206cbf6f468faead3203bad3bcea71207b64"
+    },
+    {
+      "path": "rrt/reactor_cell.build.json",
+      "bytes": 276366,
+      "sha256": "0dacf6a09cb213478cf114acf5a35b06ef7e4f7279a062b801c7a7025e71cdca"
+    },
+    {
+      "path": "rrt/reactor_cell.inspect.json",
+      "bytes": 207,
+      "sha256": "934166234d0c0cfc19a716f6a6186d2bccc37f2f13bf09691caec222ea8e2dc1"
+    },
+    {
+      "path": "rrt/reactor_cell.manifest.json",
+      "bytes": 537362,
+      "sha256": "07312100df1081523946096304604182d88819bf62ee668a3a5234f941aa11b1"
+    },
+    {
+      "path": "rrt/reactor_cell.memory.json",
+      "bytes": 1332,
+      "sha256": "f6deab7bb44d953d132fe5da8c72dbf8299b85681af27a9b529d58229205b3ad"
+    },
+    {
+      "path": "rrt/reactor_cell.policies.json",
+      "bytes": 6040,
+      "sha256": "071563936dca98edb91f646b5379ba629a3f71abab62530d1f4896f1f6c44acb"
+    },
+    {
+      "path": "rrt/reactor_cell.raw.policies.json",
+      "bytes": 6040,
+      "sha256": "071563936dca98edb91f646b5379ba629a3f71abab62530d1f4896f1f6c44acb"
+    },
+    {
+      "path": "rrt/reactor_cell.source-before.json",
+      "bytes": 230293,
+      "sha256": "c23c42a215405cc3fd892d78230d152e016f79e80e11e67425292d2ae306a03d"
+    },
+    {
+      "path": "rrt/reactor_cell.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "rrt/reactor_cell.wire.json",
+      "bytes": 111176,
+      "sha256": "42340b83e83fc03bc43c17cb3e388a234f35eb9d6a756a7c398a12a14ef86058"
+    }
+  ],
+  "scope": "Compact qualified metadata/report/ownership packet. All canonical bytes and exact full trace were checked by the recorded passing auditor; executable bodies, raw traces and HTTP journal remain at pinned local references."
+}

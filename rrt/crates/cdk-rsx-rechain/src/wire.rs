@@ -2,7 +2,7 @@
 //! transport counters use Wire nat and keep source field/variant names.
 use crate::{
     View,
-    block::Block,
+    block::{ReadBlock, ReadContext},
     certification::{Publisher, Tip as PublishedTip},
 };
 use cdk_rsx::{Principal, wire::Nat};
@@ -15,11 +15,12 @@ pub struct TransactionRange {
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct ServiceBlock {
     pub id: Nat,
-    pub block: Block,
+    pub block: ReadBlock,
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub enum ChainError {
     UnknownChain(u8),
+    ReadRejected(String),
 }
 pub type GetBlocksResponse = core::result::Result<GetBlocksResult, ChainError>;
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
@@ -54,7 +55,7 @@ pub struct Format {
 }
 pub fn format() -> Format {
     Format {
-        version: Nat::from(2u8),
+        version: Nat::from(3u8),
         payload_encoding: "ic-wire".into(),
         payload_profile: "native-0.4".into(),
         block_hash: crate::block::HASH_FORMAT.into(),
@@ -113,6 +114,7 @@ impl<A: cdk_rsx_store::Access> View<'_, A> {
         &self,
         requests: &[TransactionRange],
         selected: Option<u8>,
+        context: &ReadContext,
     ) -> Result<GetBlocksResponse> {
         let chain = selected.unwrap_or(0);
         let ranges: Vec<_> = requests
@@ -124,8 +126,9 @@ impl<A: cdk_rsx_store::Access> View<'_, A> {
                 })
             })
             .collect();
-        Ok(match self.get_blocks(chain, &ranges)? {
-            Err(_) => Err(ChainError::UnknownChain(chain)),
+        Ok(match self.get_blocks(chain, &ranges, context)? {
+            Err(crate::LibraryError::UnknownChain(id)) => Err(ChainError::UnknownChain(id)),
+            Err(error) => Err(ChainError::ReadRejected(format!("{error:?}"))),
             Ok(r) => Ok(GetBlocksResult {
                 chain,
                 log_length: r.log_length.into(),
@@ -204,6 +207,10 @@ pub struct ChainMetadata {
     pub name: String,
     pub description: String,
     pub settings: ChainSettings,
+    pub source: Principal,
+    pub genesis: [u8; 32],
+    pub record_contract: crate::RecordContract,
+    pub hook_data_hash: [u8; 32],
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct GetChainInfoArgs {
@@ -249,6 +256,10 @@ impl<A: cdk_rsx_store::Access> View<'_, A> {
                     name: c.name.clone(),
                     description: c.description.clone(),
                     settings: c.limits.into(),
+                    source: c.source,
+                    genesis: c.genesis,
+                    record_contract: c.contract,
+                    hook_data_hash: *blake3::hash(&c.hook_data).as_bytes(),
                 })
             })
             .collect();

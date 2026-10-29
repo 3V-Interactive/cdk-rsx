@@ -1,0 +1,37 @@
+{
+  "owner": {
+    "pid": 1311367,
+    "state": "S",
+    "ppid": 1311366,
+    "pgid": 1311367,
+    "sid": 1311367,
+    "startTicks": "133445402"
+  },
+  "options": {
+    "help": false,
+    "artifact": "/srv/shared/code/showtime/.runtime/artifacts/rechain-heavy16-20261029",
+    "source": "/tmp/showtime-rechain-heavy16-source-80uxhar5/source/newstack",
+    "runner": "/tmp/showtime-rechain-heavy16-source-80uxhar5/source/newstack/rrt/tools/run-heavy.py",
+    "revision": "bfd3d926037cd00b2ba6f3183a58615ba190d010",
+    "output": "/srv/shared/code/showtime/.runtime/rechain-hooks-20261028/heavy16-r1",
+    "maximumWallMs": 600000
+  },
+  "runner": {
+    "path": "/tmp/showtime-rechain-heavy16-source-80uxhar5/source/newstack/rrt/tools/run-heavy.py",
+    "bytes": 9171,
+    "sha256": "a2261da2f5077101e8db38fd3e2cbc159560ae1c3f5948f8e3ec5c2545265a06"
+  },
+  "supervisor": {
+    "path": "/srv/shared/code/showtime/tests/integration/rrt/owned-heavy16.mjs",
+    "bytes": 14755,
+    "sha256": "e1f12eb53eed7ee2ed248f8e23b59b0520cf8636b262bd5d23caf929de01a115"
+  },
+  "manifest": {
+    "path": "/srv/shared/code/showtime/.runtime/artifacts/rechain-heavy16-20261029/manifest.json",
+    "bytes": 540116,
+    "sha256": "c21e9ee25833b559b0326a53974d8672afc496c39b00072552ba78578f9423b8"
+  },
+  "node": "v24.11.1",
+  "journalFormat": "u32LE metadata length, u32LE body length, JSON metadata bytes, exact HTTP body bytes; response bodies appear as ordered chunk frames",
+  "scope": "One fresh isolated RAM PocketIC. Fixed Heavy16 workload; no Showtime throughput claim."
+}

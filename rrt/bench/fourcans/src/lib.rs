@@ -342,7 +342,13 @@ fn get_blocks(
     requests: Vec<cdk_rsx_rechain::wire::TransactionRange>,
     chain: Option<u8>,
 ) -> cdk_rsx_rechain::wire::GetBlocksResponse {
-    root::read(|app| app.rechain().wire_get_blocks(&requests, chain))
+    root::read(|app| {
+        app.rechain().wire_get_blocks(
+            &requests,
+            chain,
+            &cdk_rsx_rechain::ReadContext::from_system(),
+        )
+    })
 }
 #[cdk_rsx::query]
 fn get_chain_info(

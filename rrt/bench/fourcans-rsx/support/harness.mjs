@@ -4,6 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {artifactDirectory, flagValue, selectBlockVerifier} from './run-io.mjs';
 import {createWireActor, encodeWireInit} from '../../../../tests/pocketic/wire-client.mjs';
 import {Principal} from '@icp-sdk/core/principal';
+import {bindRechainInterface} from './rechain-client.mjs';
 import {session as createSession} from '../bench/session.mjs';
 
 export const owner = Principal.fromUint8Array(Uint8Array.of(10, 1));
@@ -23,6 +24,7 @@ export async function install(pic, name, args = [], canisterOptions = {}) {
   const canisterId = await pic.createCanister(canisterOptions);
   await pic.installCode({canisterId, wasm, arg: encodeWireInit(definitions, args)});
   const actor = createWireActor({pic, canisterId, interface: definitions, sender: owner});
+  bindRechainInterface(actor, definitions);
   actor.setPrincipal(owner);
   return {name, args, canisterId, actor};
 }

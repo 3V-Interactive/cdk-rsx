@@ -235,8 +235,9 @@ impl CommandsView<'_, Scope<'_>> {
                 |envelope, block| {
                     let command = envelope.action.command.as_ref().expect("business action");
                     if command.kind == wire::Kind::Audit && !command.topic.is_empty() {
-                        let payload = cdk_rsx_takt::encode_message(&command.job)
-                            .map_err(|_| cdk_rsx_common::Error::InvalidInput("encode audit notice"))?;
+                        let payload = cdk_rsx_takt::encode_message(&command.job).map_err(|_| {
+                            cdk_rsx_common::Error::InvalidInput("encode audit notice")
+                        })?;
                         self.commands.coordinator.view(self.access).publish(
                             0,
                             block,
@@ -328,6 +329,9 @@ fn convert(
             L::UnknownChain(_) => W::StorageUnavailable,
             L::StorageFull => W::StorageFull,
             L::PayloadEncodingFailed(e) => W::PayloadEncodingFailed(e),
+            L::RecordTransformFailed(e) => W::RecordTransformFailed(e),
+            L::ReadTransformFailed(e) => W::ReadTransformFailed(e),
+            L::BlindingKeyUnavailable => W::BlindingKeyUnavailable,
             L::TransactionTooLarge {
                 actual_bytes,
                 max_bytes,

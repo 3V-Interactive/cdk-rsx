@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "owner": {
+    "pid": 1311367,
+    "state": "S",
+    "ppid": 1311366,
+    "pgid": 1311367,
+    "sid": 1311367,
+    "startTicks": "133445402"
+  },
+  "audit": {
+    "path": "/srv/shared/code/showtime/.runtime/rechain-hooks-20261028/heavy16-r1/result/heavy16-audit.json",
+    "bytes": 5377,
+    "sha256": "a1db7241aa4285e72aa1ee5e4601a5f8855931ab03fdeb23e5598dce8a655531"
+  },
+  "deferredDeletes": [
+    "/instances/0"
+  ],
+  "financialClosure": "Official exact-work, drain, zero-trap, certificate and complete-trace auditor passed before instance deletion."
+}

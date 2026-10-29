@@ -1,153 +1,265 @@
-//! BLAKE3 over Rechain V2 framing and exact canonical native Wire action bytes.
-
+//! V3 records separate original-body commitment from the public header chain.
+use crate::settings::{CommitmentMode, MAX_READ_POLICY_BYTES, RecordContract};
 use blake3::Hasher;
-
 pub type Hash = [u8; 32];
-
-/// The public algorithm and framing identifier for every block in this binary.
-pub const HASH_FORMAT: &str = "blake3-parent-payload-v2";
-
-#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
-pub struct Block {
-    #[serde(with = "cdk_rsx::wire::bytes")]
-    pub payload: Vec<u8>,
+pub const HASH_FORMAT: &str = "blake3-header-body-v3";
+pub const RECORD_FORMAT: u16 = 3;
+#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
+pub struct RecordContext {
+    pub source: cdk_rsx::Principal,
+    pub genesis: Hash,
+    pub chain: u8,
+    pub index: u64,
     pub phash: Option<Hash>,
+    pub committed_at_ns: u64,
+    pub contract: RecordContract,
+    pub blinding_epoch: u64,
 }
-impl Block {
-    pub fn hash(&self) -> Hash {
-        let mut hash = Hasher::new();
-        hash.update(b"rc");
-        hash.update(&[u8::from(self.phash.is_some())]);
-        if let Some(parent) = self.phash {
-            hash.update(&parent);
+#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
+pub struct RecordHeader {
+    pub format: u16,
+    pub context: RecordContext,
+    #[serde(with = "cdk_rsx::wire::bytes")]
+    pub read_policy: Vec<u8>,
+}
+pub struct RecordedPayload {
+    pub bytes: Vec<u8>,
+    pub read_policy: Vec<u8>,
+}
+impl RecordedPayload {
+    pub fn new(bytes: Vec<u8>) -> Self {
+        Self {
+            bytes,
+            read_policy: Vec::new(),
         }
-        hash.update(&self.payload);
-        *hash.finalize().as_bytes()
     }
 }
-#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
+/// Trusted host context, never decoded from a user's method arguments.
+#[derive(Clone, Copy, Debug)]
+pub struct ReadContext {
+    pub caller: cdk_rsx::Principal,
+    pub now_ns: u64,
+}
+impl ReadContext {
+    pub fn from_system() -> Self {
+        Self {
+            caller: cdk_rsx::api::msg_caller(),
+            now_ns: cdk_rsx::api::time(),
+        }
+    }
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ReadDecision {
+    Original,
+    Redacted(Vec<u8>),
+    Restricted,
+}
+#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
+pub enum Disclosure {
+    Original {
+        #[serde(with = "cdk_rsx::wire::bytes")]
+        payload: Vec<u8>,
+        opening: Hash,
+    },
+    Redacted {
+        #[serde(with = "cdk_rsx::wire::bytes")]
+        payload: Vec<u8>,
+    },
+    Restricted,
+}
+#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
+pub struct Block {
+    pub header: RecordHeader,
+    #[serde(with = "cdk_rsx::wire::bytes")]
+    pub payload: Vec<u8>,
+    pub opening: Hash,
+}
+#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
+pub struct ReadBlock {
+    pub header: RecordHeader,
+    pub payload_commitment: Hash,
+    pub disclosure: Disclosure,
+}
+#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
 pub struct ServiceBlock {
+    pub id: u64,
+    pub block: ReadBlock,
+}
+#[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Serialize, serde::Deserialize)]
+pub struct OriginalServiceBlock {
     pub id: u64,
     pub block: Block,
 }
-
-/// Typed Wire values retain the action's semantic field set. Publishing the
-/// final bytes uses the ordinary general heap, not the small codec locality pool.
+pub fn validate_parts(header: &RecordHeader, payload: &[u8], opening: &Hash) -> Result<(), String> {
+    let c = &header.context;
+    if header.format != RECORD_FORMAT
+        || header.read_policy.len() > MAX_READ_POLICY_BYTES
+        || payload.len() > 1_000_000
+        || (c.index == 0) != c.phash.is_none()
+    {
+        return Err("invalid record framing".into());
+    }
+    match c.contract.commitment {
+        CommitmentMode::Public if c.blinding_epoch != 0 || *opening != [0; 32] => {
+            Err("invalid public record opening".into())
+        }
+        CommitmentMode::Blinded if c.blinding_epoch == 0 => {
+            Err("missing record blinding epoch".into())
+        }
+        _ => Ok(()),
+    }
+}
+pub fn payload_commitment(payload: &[u8], opening: &Hash) -> Hash {
+    let mut hash = Hasher::new();
+    hash.update(b"rechain/body-commitment/v3\0");
+    hash.update(opening);
+    hash.update(&(payload.len() as u64).to_le_bytes());
+    hash.update(payload);
+    *hash.finalize().as_bytes()
+}
+pub fn header_hash(header: &RecordHeader, commitment: &Hash) -> Hash {
+    let mut hash = Hasher::new();
+    hash.update(b"rechain/header-chain/v3\0");
+    cdk_rsx_wire::with_encoded(header, cdk_rsx_reactor::wire::PAYLOAD_LIMITS, |bytes| {
+        hash.update(bytes);
+    })
+    .expect("validated bounded record header");
+    hash.update(commitment);
+    *hash.finalize().as_bytes()
+}
+pub fn read_parts(
+    header: &RecordHeader,
+    payload: &[u8],
+    opening: &Hash,
+    decision: ReadDecision,
+) -> ReadBlock {
+    let disclosure = match decision {
+        ReadDecision::Original => Disclosure::Original {
+            payload: payload.to_vec(),
+            opening: *opening,
+        },
+        ReadDecision::Redacted(payload) => Disclosure::Redacted { payload },
+        ReadDecision::Restricted => Disclosure::Restricted,
+    };
+    ReadBlock {
+        header: header.clone(),
+        payload_commitment: payload_commitment(payload, opening),
+        disclosure,
+    }
+}
+impl Block {
+    pub fn validate(&self) -> Result<(), String> {
+        validate_parts(&self.header, &self.payload, &self.opening)
+    }
+    pub fn payload_commitment(&self) -> Hash {
+        payload_commitment(&self.payload, &self.opening)
+    }
+    pub fn hash(&self) -> Hash {
+        header_hash(&self.header, &self.payload_commitment())
+    }
+    pub fn read_view(&self, decision: ReadDecision) -> ReadBlock {
+        read_parts(&self.header, &self.payload, &self.opening, decision)
+    }
+}
+impl ReadBlock {
+    pub fn hash(&self) -> Hash {
+        header_hash(&self.header, &self.payload_commitment)
+    }
+    pub fn into_original(self) -> Result<Block, String> {
+        let Disclosure::Original { payload, opening } = self.disclosure else {
+            return Err("record is not disclosed for replay".into());
+        };
+        let block = Block {
+            header: self.header,
+            payload,
+            opening,
+        };
+        block.validate()?;
+        if block.payload_commitment() != self.payload_commitment {
+            return Err("record opening does not match commitment".into());
+        }
+        Ok(block)
+    }
+}
 pub fn encode<T: serde::Serialize>(action: &T) -> Result<Vec<u8>, String> {
     cdk_rsx_wire::encode(action, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).map_err(|e| e.to_string())
 }
 pub fn decode<T: serde::de::DeserializeOwned>(payload: &[u8]) -> Result<T, String> {
     cdk_rsx_wire::decode(payload, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).map_err(|e| e.to_string())
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn payload(len: usize) -> Vec<u8> {
-        (0..len).map(|i| (i % 251) as u8).collect()
-    }
-
-    // Independently generated by @noble/hashes 1.8.0 over one concatenated
-    // frame. Sizes cross BLAKE3's 64-byte blocks and 1024-byte chunks after
-    // the 3-byte or 35-byte header; production updates borrow each fragment.
-    #[test]
-    fn independent_blake3_parent_payload_vectors() {
-        let parent = std::array::from_fn(|i| i as u8);
-        for (has_parent, len, expected) in [
-            (
-                false,
-                0,
-                "14c225197bfe7953d77da389ecfda90fd1c2d168cb447def90420bce49ca7c65",
-            ),
-            (
-                false,
-                61,
-                "8e24e262cf2e55501343ed48acff676d850f19019ec2ed5eb91a4dc59d203b64",
-            ),
-            (
-                false,
-                62,
-                "5bb979d23423a4b8dc69181f44574d49a7d61cb71441b4a0397b73bd4428e00e",
-            ),
-            (
-                false,
-                1021,
-                "82b68d8cf6535e34fd74836dcb2d9a2d5011f591ca15d4f0540a44e87289e0fd",
-            ),
-            (
-                false,
-                1022,
-                "f7b9c0fd1e25da2ec04ec7338d063a6a55781c8d584a83753c39fef3ca7bd240",
-            ),
-            (
-                true,
-                0,
-                "e9e6b7078aff60278aa8faaa92670394324d56f095bff6d2ee13ab0e86cf8040",
-            ),
-            (
-                true,
-                29,
-                "d092baee4da11fce7645400b924d5c31f0a48fb14554410cc27826ff5e9996d5",
-            ),
-            (
-                true,
-                30,
-                "008a5bb3c1c526f9006899f0f9a039dcbd0f8e604c71a40e927de033fb85a057",
-            ),
-            (
-                true,
-                989,
-                "70f3f7a71f62928487aca4bafcc02c7a3a7800b5c4c13f0f5224e3c0e12c53ff",
-            ),
-            (
-                true,
-                990,
-                "a11f3eaf20ae761b4145d808b9ab4d96b84accd62fd92baac5278322dd37bbfd",
-            ),
-            (
-                true,
-                4097,
-                "9fee898cf90b150d8a10af2032bdd5921c4230320711ff81b855216166713f6c",
-            ),
-        ] {
-            let block = Block {
-                payload: payload(len),
-                phash: has_parent.then_some(parent),
-            };
-            assert_eq!(
-                hex::encode(block.hash()),
-                expected,
-                "parent={has_parent}, bytes={len}"
-            );
+    fn block() -> Block {
+        Block {
+            header: RecordHeader {
+                format: RECORD_FORMAT,
+                context: RecordContext {
+                    source: cdk_rsx::Principal::anonymous(),
+                    genesis: [7; 32],
+                    chain: 0,
+                    index: 0,
+                    phash: None,
+                    committed_at_ns: 10,
+                    contract: RecordContract::IDENTITY,
+                    blinding_epoch: 0,
+                },
+                read_policy: Vec::new(),
+            },
+            payload: vec![1, 2, 3],
+            opening: [0; 32],
         }
-        assert_eq!(crate::wire::format().block_hash, "blake3-parent-payload-v2");
     }
-
     #[test]
-    fn independent_blake3_chain_uses_the_previous_digest() {
-        let mut parent = None;
-        for (len, expected) in [
-            (
-                0,
-                "14c225197bfe7953d77da389ecfda90fd1c2d168cb447def90420bce49ca7c65",
-            ),
-            (
-                65,
-                "3217f01db2c48e97fdd4d96141075324a622cb85faedd60484a83223d14fdb42",
-            ),
-            (
-                1025,
-                "4bf9ce582e94ade98d05f6dd34c695e60756258ae09542e9bf9481d23534d692",
-            ),
+    fn restricted_and_redacted_views_keep_verifiable_original_header_hash() {
+        let original = block();
+        for decision in [
+            ReadDecision::Original,
+            ReadDecision::Redacted(vec![9]),
+            ReadDecision::Restricted,
         ] {
-            let hash = Block {
-                payload: payload(len),
-                phash: parent,
+            let view = original.read_view(decision.clone());
+            assert_eq!(view.hash(), original.hash());
+            if decision == ReadDecision::Original {
+                assert_eq!(view.into_original().unwrap(), original);
+            } else {
+                assert!(view.into_original().is_err());
             }
-            .hash();
-            assert_eq!(hex::encode(hash), expected);
-            parent = Some(hash);
         }
+    }
+    #[test]
+    fn body_opening_and_header_context_are_bound() {
+        let original = block();
+        let mut view = original.read_view(ReadDecision::Original);
+        if let Disclosure::Original { payload, .. } = &mut view.disclosure {
+            payload[0] ^= 1;
+        }
+        assert!(view.into_original().is_err());
+        let mut other = original.clone();
+        other.header.context.committed_at_ns += 1;
+        assert_ne!(other.hash(), original.hash());
+        other = original.clone();
+        other.header.read_policy.push(1);
+        assert_ne!(other.hash(), original.hash());
+        other = original.clone();
+        other.header.context.genesis[0] ^= 1;
+        assert_ne!(other.hash(), original.hash());
+    }
+    #[test]
+    fn v3_hash_framing_is_explicit_and_restricted_tail_is_verifiable() {
+        let original = block();
+        let mut body = Vec::from(b"rechain/body-commitment/v3\0".as_slice());
+        body.extend_from_slice(&original.opening);
+        body.extend_from_slice(&(original.payload.len() as u64).to_le_bytes());
+        body.extend_from_slice(&original.payload);
+        let expected_commitment = *blake3::hash(&body).as_bytes();
+        let mut public = Vec::from(b"rechain/header-chain/v3\0".as_slice());
+        public.extend_from_slice(&encode(&original.header).unwrap());
+        public.extend_from_slice(&expected_commitment);
+        let expected_hash = *blake3::hash(&public).as_bytes();
+        let restricted = original.read_view(ReadDecision::Restricted);
+        assert_eq!(restricted.payload_commitment, expected_commitment);
+        assert_eq!(restricted.hash(), expected_hash);
+        assert_eq!(original.hash(), expected_hash);
     }
 }

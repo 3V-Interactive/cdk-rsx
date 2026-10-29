@@ -1,8 +1,8 @@
 //! Internal peer and block DTOs use ic-wire; public counters share bounded Wire.
 use cdk_rsx::Principal;
 use cdk_rsx::wire::{Int, Nat};
-use serde::{Deserialize, Serialize};
 pub use cdk_rsx_rechain::idempotency::Metadata;
+use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Kind {
     Open,
@@ -62,6 +62,9 @@ pub enum LibraryError {
         max_bytes: Nat,
     },
     PayloadEncodingFailed(String),
+    RecordTransformFailed(String),
+    ReadTransformFailed(String),
+    BlindingKeyUnavailable,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DispatchError {

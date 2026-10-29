@@ -34,13 +34,22 @@ pub struct Pending {
 }
 #[repr(C, u8)]
 #[derive(NyxusData, cdk_rsx_memory_abi::Tagged)]
-pub enum PendingSlot { Empty = 0, Pending(Pending) = 1 }
+pub enum PendingSlot {
+    Empty = 0,
+    Pending(Pending) = 1,
+}
 impl PendingSlot {
     pub(in crate::archive::coordinator) fn as_ref(&self) -> Option<&Pending> {
-        match self { Self::Empty => None, Self::Pending(value) => Some(value) }
+        match self {
+            Self::Empty => None,
+            Self::Pending(value) => Some(value),
+        }
     }
     pub(in crate::archive::coordinator) fn take(&mut self) -> Option<Pending> {
-        match std::mem::replace(self, Self::Empty) { Self::Empty => None, Self::Pending(value) => Some(value) }
+        match std::mem::replace(self, Self::Empty) {
+            Self::Empty => None,
+            Self::Pending(value) => Some(value),
+        }
     }
 }
 #[repr(C)]

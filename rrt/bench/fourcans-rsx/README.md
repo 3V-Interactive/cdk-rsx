@@ -5,10 +5,14 @@ The production application is `rrt/bench/fourcans`, package
 exact-work assertions, typed block/certificate checks and trace collection.
 The current public endpoints, Reactor messages and Rechain blocks use bounded
 IC Wire. A native verifier checks sampled block payloads against the actual
-application contract; JavaScript checks BLAKE3 parent hashes independently with
+application contract; JavaScript checks V3 BLAKE3 body commitments and header chains independently with
 pinned `@noble/hashes` 1.8.0 and verifies protocol SHA-256 certificate trees with
-the IC agent. Rechain advertises `blake3-parent-payload-v2`; source and artifact
-integrity receipts keep SHA-256.
+the IC agent. RRT Rechain advertises `blake3-header-body-v3`; its canonical header
+encoder comes from each selected artifact's generated Wire interface. Source and
+artifact integrity receipts keep SHA-256. The
+[V3 qualification](../../../research/benchmarks/heavy16/bench-2026-10-29-rechain-record-hooks.md)
+records +3.22% replicated instructions and unchanged simulated latency/capacity
+for its pinned artifact. Later source changes require fresh qualification.
 
 Build and run from the repository root with a qualified PocketIC executable:
 
@@ -44,7 +48,9 @@ latency/memory totals. See the committed
 The maintained runner and auditor also accept current HRRT heap artifacts. Their
 exact-work, certificate, graph and full-trace checks match the persistent runs;
 heap results explicitly have no Store reclamation or upgrade contract. Select a
-frozen benchmark checkout with `--source-root`. The runner pins its own auditor
+frozen benchmark checkout with `--source-root`; an exported copy uses
+`--source-revision <40hex>` for explicit provenance, without invented Git metadata.
+Source and byte guards still bind the actual inputs. The runner pins its own auditor
 and helper alongside that checkout's host, so baseline and candidate can use
 their respective block-hash verifiers without modifying either source tree.
 

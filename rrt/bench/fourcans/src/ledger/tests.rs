@@ -1,5 +1,5 @@
 use super::*;
-use cdk_rsx_store::{Actor, ChildSlot, Store, MemoryKey, ModuleMemory, Scope};
+use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, Scope, Store};
 use cdk_rsx_takt::coordination;
 struct Root;
 cdk_rsx_store::module_children! {struct Children{
@@ -10,12 +10,15 @@ cdk_rsx_store::module_children! {struct Children{
     reactor:ChildSlot<cdk_rsx_reactor::memory::ReactorMemory>,
 }}
 const KEY: MemoryKey<Root> = unsafe { MemoryKey::new() };
-const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
+const ABI: cdk_rsx_memory_abi::Physical =
+    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
 unsafe impl ModuleMemory for Root {
     type Data = ();
     type Children = Children;
-    const CONTRACT: [u8; 32] =
-        cdk_rsx_memory_abi::semantic_source("fourcans/ledger-test-root/v1", &[include_str!("tests.rs")]);
+    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+        "fourcans/ledger-test-root/v1",
+        &[include_str!("tests.rs")],
+    );
     fn physical_contract() -> [u8; 32] {
         ABI.digest()
     }
@@ -239,4 +242,29 @@ fn oversized_wire_units_keep_the_reducer_domain_rejection() -> Result<()> {
         assert_eq!(select.total()?, cdk_rsx::wire::Nat::from(0u64));
         Ok(())
     })
+}
+
+#[test]
+fn native_record_errors_preserve_their_distinct_wire_outcomes() {
+    use crate::wire::{DispatchError as E, LibraryError as W};
+    use cdk_rsx_rechain::{DispatchError as D, LibraryError as L};
+    for (native, expected) in [
+        (
+            L::RecordTransformFailed("refused record".into()),
+            W::RecordTransformFailed("refused record".into()),
+        ),
+        (
+            L::ReadTransformFailed("refused disclosure".into()),
+            W::ReadTransformFailed("refused disclosure".into()),
+        ),
+        (L::BlindingKeyUnavailable, W::BlindingKeyUnavailable),
+    ] {
+        let actual = convert(Err(D::Rechain(native)));
+        assert_eq!(actual, Err(E::Rechain(expected)));
+        let bytes = cdk_rsx_rechain::block::encode(&actual).unwrap();
+        assert_eq!(
+            cdk_rsx_rechain::block::decode::<crate::wire::DispatchResult>(&bytes).unwrap(),
+            actual
+        );
+    }
 }
