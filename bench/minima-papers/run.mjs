@@ -37,7 +37,7 @@ export async function loadArtifact(path,label,validateInterface=checkInterface) 
   return {wasm,iface,init:encodeWireInit(iface,[]),receipt:{label,manifestPath:manifest,manifestSha256:sha(await readFile(manifest)),wasmPath,wasmSha256:sha(wasm),interfacePath:ifacePath,interfaceSha256:sha(wireBytes),filesChecked:checked.filesChecked,commit:parsed.commit,features:parsed.features}};
 }
 async function sourceReceipt() {
-  const names=['run.mjs','oracles.mjs','oracles.test.mjs','profile.mjs','profile.test.mjs','README.md','../minima/measurement.mjs','../minima/run.mjs','../minima/pic-http.mjs','../../tests/pocketic/wire-client.mjs','../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
+  const names=['run.mjs','oracles.mjs','oracles.test.mjs','profile.mjs','profile.test.mjs','README.md','../minima/measurement.mjs','../minima/run.mjs','../minima/pic-http.mjs','../../tests/pocketic/wire-client.mjs','../../tests/pocketic/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-codec.mjs','../../tests/pocketic/verify-build.mjs','../../tests/pocketic/package-lock.json'];
   return Object.fromEntries(await Promise.all(names.map(async name=>{const path=resolve(HERE,name),bytes=await readFile(path);return[name,{path,bytes:bytes.length,sha256:sha(bytes)}];})));
 }
 function checkInstalled(info,artifact) {

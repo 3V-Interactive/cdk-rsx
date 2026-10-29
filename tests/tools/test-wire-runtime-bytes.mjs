@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../pocketic/wire-runtime.mjs';
 
 const u8={k:'u',bits:8};
-const codec=(request,limits={},types={},checks={})=>createPayloadCodec({request,response:{k:'unit'},requestBytes:1024,responseBytes:1,requestNodes:4096,responseNodes:1,requestDepth:8,responseDepth:1,...limits},types,checks);
+const codec=(request,limits={},types={},checks={})=>createMethodCodec({request,response:{k:'unit'},requestBytes:1024,responseBytes:1,requestNodes:4096,responseNodes:1,requestDepth:8,responseDepth:1,...limits},types,checks);
 const code=(fn,expected)=>assert.throws(fn,error=>error.code===expected);
 
 test('u8 list and fixed-array paths retain canonical Postcard and owned ordinary arrays',()=>{

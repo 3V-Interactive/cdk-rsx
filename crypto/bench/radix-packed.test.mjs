@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../../tests/pocketic/wire-runtime.mjs';
 import {sha} from './artifacts.mjs';
 import {makeRadixCorpus, prepareCorpus, parameters, recordIdentity, repeatedPublicYCase} from './radix-vectors.mjs';
 import {createProofOracle} from './radix-proof-oracle.mjs';
@@ -79,7 +79,7 @@ test('bounded byte-buffer Wire carries exact105 query records and an identical f
   const params = parameters(20, 128, 6), oracle = createProofOracle(population.accepted);
   const proof = checkpointProof(oracle.expectedProof(20), 20), incoming = packRadixRecords(population.incoming, 105);
   const queryPacket = encodeWireArgs(iface, names.query, [incoming, 20, 128, 6, false, 2]);
-  const queryCodec = createPayloadCodec(iface.methods[0], iface.types), decodedArgs = queryCodec.decodeRequest(queryPacket);
+  const queryCodec = createMethodCodec(iface.methods[0], iface.types), decodedArgs = queryCodec.decodeRequest(queryPacket);
   assert.ok(queryPacket.length < 32768); assert.deepEqual(decodedArgs[0], incoming);
   const raw = decodeWireResponse(iface, names.query, queryCodec.encodeResponse({accepted: packRadixRecords(population.accepted, 100), proof}));
   const originalAccepted = Uint8Array.from(raw.accepted), view = checkpointQueryView(raw, 'packed');

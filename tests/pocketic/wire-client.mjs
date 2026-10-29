@@ -1,5 +1,5 @@
 // PocketIC transport for the SDK's generated Wire interface; codec stays shared.
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from './wire-runtime.mjs';
 
 const interfaces = new WeakMap();
 
@@ -12,7 +12,7 @@ function contracts(iface) {
   const types = iface.types, methods = new Map();
   for (const method of iface.methods) {
     if (methods.has(method.name)) throw new TypeError(`Duplicate Wire method: ${method.name}`);
-    methods.set(method.name, {method, codec: createPayloadCodec(method, types)});
+    methods.set(method.name, {method, codec: createMethodCodec(method, types)});
   }
   cached = {types, methods};
   interfaces.set(iface, cached);
@@ -95,7 +95,7 @@ export function encodeWireInit(iface, args) {
   }
   // Constructors have no response; the shared codec's unused response contract
   // is unit. This does not add a frame or any bytes to the request.
-  const codec = createPayloadCodec({...init, response: {k: 'unit'},
+  const codec = createMethodCodec({...init, response: {k: 'unit'},
     responseBytes: 1, responseNodes: 1, responseDepth: 1}, types);
   return codec.encodeRequest(hostValue(init.request, args.length ? args : null,
     types, false, 1, init.requestDepth));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {blake3} from '@noble/hashes/blake3';
 import {execFileSync} from 'node:child_process';
 import {isAbsolute} from 'node:path';
-import {createPayloadCodec} from '../../../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../../../../tests/pocketic/wire-runtime.mjs';
 import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
 
 export const formatV3 = {
@@ -46,7 +46,7 @@ export function bindRechainInterface(actor, iface) {
   assert.equal(blocks.k, 'list');
   const readBlock = field(blocks.item, 'block', iface.types);
   const header = field(readBlock, 'header', iface.types);
-  const codec = createPayloadCodec({request: header, response: {k:'unit'},
+  const codec = createMethodCodec({request: header, response: {k:'unit'},
     requestBytes: 16_384, requestNodes: 16_384, requestDepth: 32,
     responseBytes: 1, responseNodes: 1, responseDepth: 1}, iface.types);
   const encodeHeader = value => {

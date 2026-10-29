@@ -9,7 +9,7 @@ import {gzipSync} from 'node:zlib';
 import {secp256k1, schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {createSession, traceCall, inspectCanister, Principal} from '../../bench/minima-graph/measurement.mjs';
 import {encodeWireArgs, decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../../tests/pocketic/wire-runtime.mjs';
 import {loadArtifact, sha} from './artifacts.mjs';
 import {execution} from './profile.mjs';
 import {FIELD, ORDER} from './schnorr-wire-vectors.mjs';
@@ -173,7 +173,7 @@ export function encodeSecurityCase(iface, row) {
   const descriptor = iface.methods.find(value => value.name === method);
   assert.equal(descriptor?.mode, 'update', `${method}: actual update descriptor`);
   const args = securityCaseArgs(row), request = encodeWireArgs(iface, method, args);
-  const decoded = createPayloadCodec(descriptor, iface.types).decodeRequest(request);
+  const decoded = createMethodCodec(descriptor, iface.types).decodeRequest(request);
   assert.deepEqual(encodeWireArgs(iface, method, decoded), request, 'Schema-encoded exact packet roundtrip');
   assert.notEqual(Buffer.from(request.subarray(0, 4)).toString(), 'DIDL', 'Wire, not Candid');
   if (row.wireMutation === 'truncate-envelope') return {method, request: request.slice(0, -1), decoded: null};
@@ -422,7 +422,7 @@ export async function main(argv = process.argv.slice(2)) {
     const sources = Object.fromEntries(await Promise.all(['radix-security.mjs', 'radix-security.test.mjs', 'radix-checkpoints.mjs',
       'radix-proof-oracle.mjs', 'radix-packed.mjs', 'radix-vectors.mjs', 'schnorr-wire-vectors.mjs', 'radix.mjs', 'profile.mjs', 'artifacts.mjs',
       '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs', '../../bench/minima/pic-http.mjs',
-      '../../tests/pocketic/wire-client.mjs', '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs',
+      '../../tests/pocketic/wire-client.mjs', '../../tests/pocketic/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-codec.mjs',
       '../../tests/pocketic/node_modules/@dfinity/pic/dist/pocket-ic-client.js',
       '../../tests/pocketic/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js',
       '../../tests/pocketic/package.json', '../../tests/pocketic/package-lock.json', '../../tests/pocketic/binary.mjs',

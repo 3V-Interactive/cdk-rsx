@@ -325,7 +325,7 @@ export async function loadArtifact({artifact, wasm, iface, manifest}, label) {
 
 async function sourceReceipt() {
   const files = ['run.mjs', 'README.md', 'measurement.mjs', 'pic-http.mjs',
-    '../../tests/pocketic/wire-client.mjs', '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs',
+    '../../tests/pocketic/wire-client.mjs', '../../tests/pocketic/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-codec.mjs',
     '../../tests/pocketic/verify-build.mjs', '../../tests/pocketic/package-lock.json',
     'src/lib.rs', 'src/api.rs', 'src/tables/mod.rs'];
   return Object.fromEntries(await Promise.all(files.map(async name => {

@@ -186,6 +186,37 @@ else: raise SystemExit("unexpected compiler invocation")
         self.assertIn('"rsa"',captured.getvalue())
         self.assertFalse(output.exists())
 
+    def test_successful_build_prepares_runtime_from_its_frozen_tool_before_evidence(self):
+        compiler,_=self.compiler()
+        build=BUILD.plan(self.args(),{"PATH":str(compiler.parent)})
+        events=[]
+        def run(command,**kwargs):
+            events.append("canonical" if command==build["command"] else "runtime")
+            return mock.Mock(returncode=0)
+        def evidence(actual):
+            self.assertIs(actual,build)
+            self.assertEqual(events,["canonical","runtime"])
+            return build["output"] / "companion.json"
+        with mock.patch.object(BUILD,"plan",return_value=build), \
+             mock.patch.object(BUILD.subprocess,"run",side_effect=run) as execute, \
+             mock.patch.object(BUILD,"write_evidence",side_effect=evidence), \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(BUILD.main([]),0)
+        self.assertEqual(execute.call_args_list,[
+            mock.call(build["command"],cwd=self.root,env=build["env"]),
+            mock.call([sys.executable,str(self.sdk / "tools/wire_runtime.py"),
+                       "--wasm-tool",str(build["output"] / "crypto-bench.wasm-tool"),
+                       "--out-dir",str(self.root / "tests/pocketic/.generated")],cwd=self.root,env=build["env"])])
+
+    def test_failed_runtime_preparation_does_not_publish_companion_evidence(self):
+        compiler,_=self.compiler()
+        build=BUILD.plan(self.args(),{"PATH":str(compiler.parent)})
+        with mock.patch.object(BUILD,"plan",return_value=build), \
+             mock.patch.object(BUILD.subprocess,"run",side_effect=[mock.Mock(returncode=0),mock.Mock(returncode=7)]), \
+             mock.patch.object(BUILD,"write_evidence") as evidence:
+            self.assertEqual(BUILD.main([]),7)
+        evidence.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

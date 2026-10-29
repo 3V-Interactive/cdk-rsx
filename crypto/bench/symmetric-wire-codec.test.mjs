@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {encodeWireArgs,decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../../tests/pocketic/wire-runtime.mjs';
 import {population,request,validate} from './symmetric-wire-vectors.mjs';
 // The fixture is native-derived DTO reflection. IDs17/18 are test identities,
 // never installed IDs: actual runs always load the canonical artifact interface.
@@ -13,7 +13,7 @@ test('Actual byte schemas admit500×2048 ciphertexts with bounded traversal',()=
     const method=packed?'fresh_open_symmetric_packed':'fresh_open_symmetric';
     const bytes=encodeWireArgs(iface,method,[request(corpus,{packed})]);
     assert.ok(bytes.length>1_000_000&&bytes.length<2*1024*1024);
-    const meta=iface.methods.find(m=>m.name===method),codec=createPayloadCodec(meta,iface.types);
+    const meta=iface.methods.find(m=>m.name===method),codec=createMethodCodec(meta,iface.types);
     const [decoded]=codec.decodeRequest(bytes);
     assert.deepEqual(Buffer.from(decoded.keys),request(corpus,{packed}).keys);
     if(packed)assert.equal(decoded.bodies.length,500*2048);else assert.equal(decoded.records[499].body.length,2048);
@@ -23,7 +23,7 @@ test('Actual byte schemas admit500×2048 ciphertexts with bounded traversal',()=
 test('Returned byte schemas preserve every plaintext and complete invalid wipe',()=>{
   const corpus=population(0,100,32,true),pattern='mixed';
   for(const packed of [false,true]){
-    const method=packed?'fresh_open_symmetric_packed':'fresh_open_symmetric',meta=iface.methods.find(m=>m.name===method),codec=createPayloadCodec(meta,iface.types);
+    const method=packed?'fresh_open_symmetric_packed':'fresh_open_symmetric',meta=iface.methods.find(m=>m.name===method),codec=createMethodCodec(meta,iface.types);
     const stats={ok:true,error:'',config:{algorithm:0,backend:1,buffer_mode:0,control:false},logical_operations:100,key_contexts_built:1,key_contexts_dropped:1,within_call_key_reuses:99,
       cohort_calls:0,cohort_key_inputs:0,cohort_workspace_allocations:0,cohort_workspace_bytes:0n,cohort_uniform_groups:0,scratch_allocations:0,scratch_bytes:0n,copied_body_bytes:0n,ciphertext_bytes:3200n,aad_bytes:3200n,body_instructions:1n};
     const bodies=corpus.rows.map((r,i)=>i%2?Buffer.alloc(32):Buffer.from(r.plain,'hex'));

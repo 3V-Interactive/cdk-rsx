@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../pocketic/wire-runtime.mjs';
 
 const ref=name=>({k:'ref',name});
-const codec=(request,types,checks={},limits={})=>createPayloadCodec({request,response:{k:'unit'},requestBytes:1024,responseBytes:1,requestNodes:1024,responseNodes:1,requestDepth:16,responseDepth:1,...limits},types,checks);
+const codec=(request,types,checks={},limits={})=>createMethodCodec({request,response:{k:'unit'},requestBytes:1024,responseBytes:1,requestNodes:1024,responseNodes:1,requestDepth:16,responseDepth:1,...limits},types,checks);
 const invalid=fn=>assert.throws(fn,error=>error.code==='value');
 
 test('acyclic alias resolution preserves all scalar validators and their order',()=>{
@@ -15,7 +15,8 @@ test('acyclic alias resolution preserves all scalar validators and their order',
 
 test('alias cycles, missing names and inherited or undefined targets are rejected',()=>{
  for(const types of[{A:ref('A')},{A:ref('B'),B:ref('A')},{},{A:undefined},Object.assign(Object.create({A:{k:'u',bits:8}}),{})]){
-  const c=codec(ref('A'),types);invalid(()=>c.encodeRequest(1));invalid(()=>c.decodeRequest(Uint8Array.of(1)));
+  // Invalid static metadata is rejected when the payload codec is constructed.
+  invalid(()=>codec(ref('A'),types));
  }
 });
 
@@ -27,8 +28,10 @@ test('recursive concrete nodes and repeated sibling references use independent a
  const shallow=codec(schema,types,{}, {requestDepth:2});assert.throws(()=>shallow.encodeRequest([root,leaf]),error=>error.code==='limit');
 });
 
-test('the same reference can resolve differently in separate registries and later calls',()=>{
+test('each codec freezes its metadata while separate registries define separate contracts',()=>{
  const request=ref('Scalar'),types={Scalar:{k:'u',bits:8}},a=codec(request,types),b=codec(request,{Scalar:{k:'u',bits:32}});
  assert.deepEqual(a.encodeRequest(128),Uint8Array.of(128));assert.deepEqual(b.encodeRequest(128),Uint8Array.of(128,1));
- types.Scalar={k:'u',bits:32};assert.deepEqual(a.encodeRequest(128),Uint8Array.of(128,1));
+ assert.throws(()=>{types.Scalar={k:'u',bits:32}},TypeError);
+ assert.throws(()=>{types.Scalar.bits=32},TypeError);
+ assert.deepEqual(a.encodeRequest(128),Uint8Array.of(128));
 });

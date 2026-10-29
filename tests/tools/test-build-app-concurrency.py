@@ -73,6 +73,7 @@ def write_executable(path, contents):
 def app_package():
     cfg = config()
     return {"id": "path+file://" + cfg["manifest"] + "#" + cfg["package"], "name": cfg["package"],
+            "version": "0.1.0", "source": None,
             "manifest_path": cfg["manifest"], "targets": [{"name": cfg["library"],
             "kind": ["cdylib", "rlib"], "crate_types": ["cdylib", "rlib"]}]}
 
@@ -83,12 +84,15 @@ def tool_package():
     if os.environ["FAKE_WORKER"] == "b":
         targets.reverse()
     return {"id": "path+file://sdk#cdk-rsx-wasm", "name": "cdk-rsx-wasm",
+            "version": "0.1.0", "source": None,
             "manifest_path": str(root() / "sdk/Cargo.toml"), "targets": targets}
 
 
 def metadata(package):
     return {"packages": [package], "workspace_members": [package["id"]],
-            "workspace_default_members": [package["id"]]}
+            "workspace_default_members": [package["id"]],
+            "workspace_root": str(Path(package["manifest_path"]).parent),
+            "resolve": {"nodes": [{"id": package["id"], "features": [], "dependencies": []}]}}
 
 
 def inherited_locks():
@@ -136,7 +140,8 @@ def fake_cargo(arguments):
         if cfg.get("fail") == stage:
             return 101
         methods = ["value", *(["set_summary"] if cfg.get("extra") and cfg["revision"] == "v2" else [])]
-        contents = json.dumps({"revision": cfg["revision"], "methods": methods})
+        contents = json.dumps({"revision": cfg["revision"], "methods": methods,
+                               **({"context": os.environ["CDK_RSX_COMPAT_CONTEXT"]} if stage == "wasm" else {})})
         if target == HOST:
             rlib = target_dir / HOST / "release" / f"lib{cfg['library']}.rlib"
             rmeta = rlib.parent / "build" / cfg["package"] / cfg["revision"] / "out" / rlib.with_suffix(".rmeta").name
@@ -192,20 +197,43 @@ def fake_tool(arguments, version):
         }))
     elif action == "inspect":
         print(json.dumps({"revision": json.loads(wasm.read_text())["revision"]}))
+    elif action == "compatibility":
+        print(json.dumps({"format": "cdk-rsx-policy-inputs-v1", "entries": [
+            {"context": json.loads(wasm.read_text())["context"], "scope": scope,
+             "raw": "a" * 64, "identity": "a" * 64}
+            for scope in (f"compiler/{builder.WASM_TARGET}", "recipe/cdk-rsx-source-policy")]}))
     elif action == "wire-bindings":
         output = Path(arguments[2])
         output.write_text("// generated test bindings")
-        output.with_name(output.stem + ".runtime.ts").write_text("// runtime")
-        output.with_name(output.stem + ".runtime.mjs").write_text("// runtime")
+        output.with_name(output.stem + ".runtime.mts").write_text("// SDK semantic adapter")
+        output.with_name(output.stem + ".codec.mts").write_text("// published upstream codec")
     elif action == "check-wire":
         if json.loads(wasm.read_text())["methods"] != json.loads(Path(arguments[2]).read_text())["methods"]:
             raise ValueError("Wire methods/modes differ")
     return 0
 
 
+def fake_node_identity(executable=None):
+    path = root() / "sdk/bin/node"
+    return {"path": str(path), "version": "v24.11.1", "bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def fake_transform_runtime(sources, node):
+    if node != fake_node_identity():
+        raise ValueError("unexpected Node fixture identity")
+    outputs = []
+    for source in sources:
+        output = source.with_suffix(".mjs")
+        output.write_bytes(b"// transformed fixture\n" + source.read_bytes())
+        outputs.append(output)
+    return outputs
+
+
 def worker():
     cfg = config()
     builder.SDK = root() / "sdk"
+    builder.node_identity = fake_node_identity
+    builder.transform_wire_runtime = fake_transform_runtime
     original = builder.locked
     count = 0
 
@@ -271,6 +299,15 @@ class ConcurrencyTests(unittest.TestCase):
         for relative in ("rust-toolchain.toml", ".cargo/config.toml"):
             (self.root / "sdk" / relative).write_bytes((builder.SDK / relative).read_bytes())
         (self.root / "sdk/Cargo.toml").write_text("[workspace]\n")
+        (self.root / "sdk/Cargo.lock").write_text("version = 4\n")
+        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh",
+                         "compatibility/resolve.rs"):
+            path = self.root / "sdk" / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture production helper: " + relative)
+        (self.root / "sdk/compatibility/approved.json").write_text(json.dumps({
+            "format": "cdk-rsx-compat-registry-v1", "qualifications": []}))
+        (self.root / "sdk/bin/node").write_bytes(b"Node identity fixture; never executed")
         for tool in ("rustup", "rustc", "cargo"):
             write_executable(self.root / "sdk/bin" / tool, stub(tool))
         self.addCleanup(self.reap)
@@ -308,6 +345,7 @@ class ConcurrencyTests(unittest.TestCase):
         app.mkdir(parents=True, exist_ok=True)
         manifest = app / "Cargo.toml"
         manifest.write_text("[workspace]\n")
+        manifest.with_name("Cargo.lock").write_text("version = 4\n")
         cfg = dict(manifest=str(manifest), package="package-" + identifier, library=library,
                    output=str(self.root / "output"), name=name or identifier, revision=revision,
                    pause=pause, fail=fail, extra=extra, fresh=fresh, tool_version=tool_version,
@@ -352,8 +390,13 @@ class ConcurrencyTests(unittest.TestCase):
         receipt = json.loads((output / f"{name}.build.json").read_text())
         self.assertEqual(receipt["features"], ["revision-two"] if cfg["revision"] == "v2" else [])
         self.assertEqual(receipt["wasm_tool_sha256"], hashlib.sha256(stub("tool", tool_version).encode()).hexdigest())
+        self.assertEqual(receipt["wire_runtime_transform"], {
+            "implementation": "node:module.stripTypeScriptTypes", "version": "v24.11.1",
+            "path": str(self.root / "sdk/bin/node"),
+            "bytes": (self.root / "sdk/bin/node").stat().st_size,
+            "sha256": hashlib.sha256((self.root / "sdk/bin/node").read_bytes()).hexdigest()})
         lines = (output / f"{name}.SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(lines), 15)
+        self.assertEqual(len(lines), 19)
         for line in lines:
             digest, filename = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((output / filename).read_bytes()).hexdigest(), digest)

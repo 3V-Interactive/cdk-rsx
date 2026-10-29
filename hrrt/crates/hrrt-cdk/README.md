@@ -9,7 +9,7 @@ Upgrades are unsupported and discard heap state; reinstall starts fresh.
 
 Public application and internal interfaces use the shared bounded Wire contract.
 Fixed external IC protocols retain their required encoding; see the
-[Wire guide](https://github.com/Neutrinomic/cdk-rsx/blob/84bfeb47f509230d073338d75b64bf7e91497359/docs/wire.md). Shared macro/executor/sys/timer/Wire
+[Wire guide](https://github.com/Neutrinomic/cdk-rsx/blob/752637b4f8db93287b2abaa742e3036bb0360acd/docs/wire.md). Shared macro/executor/sys/timer/Wire
 components are path dependencies, not copied persistent services. There is one
 executor and timer instance. The `codec-locality` feature selects the ordinary
 32 KiB System-backed pool for codec allocations, with normal ownership, free,

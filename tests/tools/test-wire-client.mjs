@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../pocketic/wire-runtime.mjs';
 import {createWireActor, decodeWireResponse, encodeWireArgs, encodeWireInit} from '../pocketic/wire-client.mjs';
 
 const unit = {k: 'unit'}, u8 = {k: 'u', bits: 8}, u64 = {k: 'u', bits: 64};
@@ -42,7 +42,7 @@ test('schema-directed host conversions preserve records, principal identities an
     ['__proto__', principal], ['body', Uint8Array.of(9, 10)], ['raw', Uint8Array.of(3, 5)],
     ['route', {some: {ok: {tag: 'Peer', value: [principal, principal]}}}],
   ]);
-  const codec = createPayloadCodec(schema.methods[0], schema.types);
+  const codec = createMethodCodec(schema.methods[0], schema.types);
   const raw = codec.decodeRequest(encodeWireArgs(schema, 'roundtrip', [value]))[0];
   assert.equal(Object.getPrototypeOf(raw), null);
   const decoded = decodeWireResponse(schema, 'roundtrip', codec.encodeResponse(raw));

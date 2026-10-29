@@ -120,8 +120,10 @@ def main():
                      "tests/pocketic/package.json",
                      "tests/pocketic/package-lock.json"):
         pinned[str(source / relative)] = digest(source / relative)
-    codec = sdk / "crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs"
-    pinned[str(codec)] = digest(codec)
+    for relative in ("tests/pocketic/wire-runtime.mjs",
+                     "tests/pocketic/.generated/wire-runtime.mjs",
+                     "tests/pocketic/.generated/wire-codec.mjs"):
+        pinned[str(source / relative)] = digest(source / relative)
     pinned[str(Path(__file__).resolve())] = digest(Path(__file__))
     audit = Path(__file__).with_name("audit-heavy.mjs").resolve()
     for path in (audit, audit.with_name("heavy-artifact.mjs")):

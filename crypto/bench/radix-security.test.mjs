@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {secp256k1, schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../../tests/pocketic/wire-runtime.mjs';
 import {encodeWireArgs} from '../../tests/pocketic/wire-client.mjs';
 import {sha} from './artifacts.mjs';
 import {FIELD, ORDER} from './schnorr-wire-vectors.mjs';
@@ -232,7 +232,7 @@ test('malformed point/bitmap/length cases are precise and every other hostile pa
   assert.throws(() => decodePointSlots(byId('bitmap-base-spare-bit-b20').proof.slice(0, b20.baseProofBytes), b20.columns), /Unused identity bits/);
   for (const row of [...plan.valid, ...plan.rejects]) {
     const encoded = encodeSecurityCase(iface, row), descriptor = iface.methods.find(method => method.name === encoded.method);
-    const codec = createPayloadCodec(descriptor, iface.types);
+    const codec = createMethodCodec(descriptor, iface.types);
     if (row.wireMutation) {
       assert.throws(() => codec.decodeRequest(encoded.request), 'Only explicit envelope cases violate the Wire schema');
       const canonical = encodeWireArgs(iface, encoded.method, securityCaseArgs(row));
