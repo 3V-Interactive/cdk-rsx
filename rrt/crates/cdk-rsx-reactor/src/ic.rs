@@ -467,7 +467,7 @@ impl Driver for TransportDriver {
                         let result = call
                             .with_response_limits(crate::wire::ACK_LIMITS)
                             .into_future_with_response_buffer::<{
-                                crate::tripwire::AckPacket::HEADER_LEN
+                                crate::tripwire::AckPacket::FIXED_LEN
                                     + 3 * (1 + std::mem::size_of::<u64>())
                             }>()
                             .await;

@@ -521,7 +521,7 @@ fn payload_fields(frame: &super::SharedFrame) -> (u8, u64, &str, &[u8], Option<u
     }
 }
 pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
-    const { assert!(BatchPacket::HEADER_LEN == 57) };
+    const { assert!(BatchPacket::FIXED_LEN == 17) };
     let count: usize = batch.segments.iter().map(|s| s.frames.len()).sum();
     let segments_len = batch.segments.len() * 9;
     assert!(segments_len <= 27);
@@ -538,15 +538,16 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
                 .checked_add(body.len())
         })
         .expect("bounded Tripwire payload size");
-    let total = BatchPacket::HEADER_LEN
+    let total = BatchPacket::FIXED_LEN
         .checked_add(segments_len)
         .and_then(|length| length.checked_add(rows_len))
         .and_then(|length| length.checked_add(data_len))
         .expect("bounded Tripwire peer size");
     assert!(total <= MAX);
     let mut output = cdk_rsx::tripwire::allocate(total).expect("bounded Tripwire peer allocation");
-    // Generate the frozen schema/header in place, then fill its three byte
-    // fields directly. No temporary segment, row or payload owner is needed.
+    // Generate the compiled fixed fields in place, then fill the cumulative
+    // payload boundaries. The final data boundary comes from the message length.
+    // No temporary segment, row or payload owner is needed.
     BatchPacketArgs {
         version: batch.version,
         segment_count: batch.segments.len() as u8,
@@ -555,22 +556,11 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
         frames: &[],
         data: &[],
     }
-    .encode_into(&mut output[..BatchPacket::HEADER_LEN])
-    .expect("compiled Tripwire peer header");
-    put_span(&mut output, 33, BatchPacket::HEADER_LEN, segments_len);
-    put_span(
-        &mut output,
-        41,
-        BatchPacket::HEADER_LEN + segments_len,
-        rows_len,
-    );
-    put_span(
-        &mut output,
-        49,
-        BatchPacket::HEADER_LEN + segments_len + rows_len,
-        data_len,
-    );
-    let (_, fields) = output.split_at_mut(BatchPacket::HEADER_LEN);
+    .encode_into(&mut output[..BatchPacket::FIXED_LEN])
+    .expect("compiled Tripwire peer fixed fields");
+    output[9..13].copy_from_slice(&(segments_len as u32).to_le_bytes());
+    output[13..17].copy_from_slice(&((segments_len + rows_len) as u32).to_le_bytes());
+    let (_, fields) = output.split_at_mut(BatchPacket::FIXED_LEN);
     let (segments, fields) = fields.split_at_mut(segments_len);
     let (rows, data) = fields.split_at_mut(rows_len);
     let mut index = 0usize;
@@ -632,7 +622,7 @@ pub fn decode_ack(bytes: &[u8]) -> Option<Acknowledgement> {
     AckPacket::with_slice(bytes, 1024, |packet| {
         let kind = packet.kind();
         let prefixes = packet.prefixes().ok()?;
-        if bytes.len() != AckPacket::HEADER_LEN + prefixes.len() {
+        if bytes.len() != AckPacket::FIXED_LEN + prefixes.len() {
             return None;
         }
         if kind != 0 {
@@ -667,7 +657,7 @@ pub fn encode_turn() -> Vec<u8> {
     TurnPacketArgs {}.encode().expect("fixed Tripwire turn")
 }
 pub fn decode_turn(bytes: &[u8]) -> bool {
-    if bytes.len() != TurnPacket::HEADER_LEN {
+    if bytes.len() != TurnPacket::FIXED_LEN {
         return false;
     }
     TurnPacket::with_slice(bytes, 64, |_| ()).is_ok()
@@ -678,7 +668,7 @@ pub fn encode_turn_reply(ready: bool) -> Vec<u8> {
         .expect("fixed Tripwire turn reply")
 }
 pub fn decode_turn_reply(bytes: &[u8]) -> Option<bool> {
-    if bytes.len() != TurnReply::HEADER_LEN {
+    if bytes.len() != TurnReply::FIXED_LEN {
         return None;
     }
     TurnReply::with_slice(bytes, 64, |p| p.ready().ok())
@@ -861,13 +851,31 @@ mod tests {
         }
         .encode()
         .unwrap();
-        assert_eq!(encode_batch(&batch), expected);
+        let actual = encode_batch(&batch);
+        assert_eq!(actual, expected);
+        assert_eq!(
+            &actual[..17],
+            &[255, 255, 255, 255, 3, 6, 0, 0, 0, 27, 0, 0, 0, 199, 2, 0, 0]
+        );
+        assert_eq!(actual.len(), 17 + 27 + 6 * 114 + data.len());
+        let first_row = &actual[17 + 27..17 + 27 + 114];
+        assert_eq!(first_row[8], 29);
+        assert_eq!(&first_row[9..38], &[1; 29]);
+        assert_eq!(first_row[38], 1);
+        assert_eq!(first_row[39], 2);
+        assert_eq!(&first_row[40..68], &[0; 28]);
+        assert_eq!(u32_at(first_row, 68), u32::MAX);
+        assert_eq!(first_row[72], 0);
+        assert_eq!(first_row[81], 1);
+        assert_eq!(u64_at(first_row, 82), u64::MAX);
         let empty = SharedBatch {
             version: 1,
             segments: Vec::new(),
         };
+        let empty_bytes = encode_batch(&empty);
+        assert_eq!(empty_bytes.len(), 17);
         assert_eq!(
-            encode_batch(&empty),
+            empty_bytes,
             BatchPacketArgs {
                 version: 1,
                 segment_count: 0,
@@ -926,7 +934,7 @@ mod tests {
         }
         .encode()
         .unwrap();
-        let data_start = BatchPacket::HEADER_LEN + segments.len() + rows.len();
+        let data_start = BatchPacket::FIXED_LEN + segments.len() + rows.len();
         let spy = Spy {
             bytes: &bytes,
             reads: RefCell::new(Vec::new()),
@@ -1063,37 +1071,40 @@ mod tests {
             reads: RefCell::new(Vec::new()),
             destinations: RefCell::new(Vec::new()),
         };
-        let saved =
-            BatchPacket::with_source(&spy, MAX, |packet| {
-                BatchRef::from_packet(packet)
-                    .unwrap()
-                    .with_materialized(|batch| {
-                        assert!(spy.reads.borrow().iter().all(
-                            |range| range.end <= BatchPacket::HEADER_LEN + segments.len() + ROW
-                        ));
-                        let frame = batch
-                            .segments
-                            .into_iter()
-                            .next()
-                            .unwrap()
-                            .frames
-                            .into_iter()
-                            .next()
-                            .unwrap();
-                        let PayloadRef::Event { body, .. } = frame.payload else {
-                            panic!("event")
-                        };
-                        let saved = body.into_bytes();
-                        assert_eq!(
-                            saved.as_ptr() as usize,
-                            *spy.destinations.borrow().last().unwrap(),
-                            "the source filled the final retained allocation"
-                        );
-                        Ok(saved)
-                    })
-                    .unwrap()
-            })
-            .unwrap();
+        let saved = BatchPacket::with_source(&spy, MAX, |packet| {
+            BatchRef::from_packet(packet)
+                .unwrap()
+                .with_materialized(|batch| {
+                    let payload_start = BatchPacket::FIXED_LEN + segments.len() + ROW;
+                    assert!(
+                        spy.reads
+                            .borrow()
+                            .iter()
+                            .all(|range| range.end <= payload_start)
+                    );
+                    let frame = batch
+                        .segments
+                        .into_iter()
+                        .next()
+                        .unwrap()
+                        .frames
+                        .into_iter()
+                        .next()
+                        .unwrap();
+                    let PayloadRef::Event { body, .. } = frame.payload else {
+                        panic!("event")
+                    };
+                    let saved = body.into_bytes();
+                    assert_eq!(
+                        saved.as_ptr() as usize,
+                        *spy.destinations.borrow().last().unwrap(),
+                        "the source filled the final retained allocation"
+                    );
+                    Ok(saved)
+                })
+                .unwrap()
+        })
+        .unwrap();
         assert_eq!(saved.as_slice(), body);
         assert_eq!(spy.reads.borrow().last().unwrap().len(), body.len());
     }
@@ -1182,7 +1193,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             spy.reads.borrow().len(),
-            2,
+            1,
             "row validation fetched no data"
         );
     }
@@ -1239,7 +1250,7 @@ mod tests {
                 spy.reads
                     .borrow()
                     .iter()
-                    .all(|range| range.end <= BatchPacket::HEADER_LEN + segments.len() + rows.len())
+                    .all(|range| range.end <= BatchPacket::FIXED_LEN + segments.len() + rows.len())
             );
         }
     }
@@ -1290,12 +1301,15 @@ mod tests {
                     .unwrap();
             })
             .unwrap();
-            assert_eq!(spy.reads.borrow().len(), 4);
+            assert_eq!(spy.reads.borrow().len(), 3);
             assert_eq!(spy.reads.borrow().last().unwrap().len(), rows.len());
         }
     }
     #[test]
-    fn ack_and_turn_contracts_reject_cross_schema_and_trailing_bytes() {
+    fn ack_and_turn_contracts_keep_compact_sizes_and_reject_malformed_bytes() {
+        assert_eq!(AckPacket::FIXED_LEN, 1);
+        assert_eq!(TurnPacket::FIXED_LEN, 0);
+        assert_eq!(TurnReply::FIXED_LEN, 1);
         let ack = Acknowledgement::Accepted(vec![Prefix {
             priority: Priority::Interactive,
             accepted: u64::MAX,
@@ -1305,14 +1319,21 @@ mod tests {
         let mut trailing = bytes;
         trailing.push(0);
         assert_eq!(decode_ack(&trailing), None);
-        assert_eq!(decode_ack(&encode_turn_reply(true)), None);
+        assert_eq!(decode_ack(&[255]), None);
+        assert_eq!(decode_ack(&[1, 0]), None);
+        assert_eq!(encode_turn(), []);
         assert!(decode_turn(&encode_turn()));
+        assert!(!decode_turn(&[0]));
+        assert_eq!(encode_turn_reply(false), [0]);
+        assert_eq!(encode_turn_reply(true), [1]);
         assert_eq!(decode_turn_reply(&encode_turn_reply(false)), Some(false));
+        assert_eq!(decode_turn_reply(&[2]), None);
+        assert_eq!(decode_turn_reply(&[0, 0]), None);
     }
 
     #[test]
     fn acknowledgement_response_capacity_covers_every_prefix_count() {
-        let capacity = AckPacket::HEADER_LEN + 3 * (1 + std::mem::size_of::<u64>());
+        let capacity = AckPacket::FIXED_LEN + 3 * (1 + std::mem::size_of::<u64>());
         for count in 0..=3 {
             let prefixes = Priority::ALL
                 .into_iter()

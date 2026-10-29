@@ -268,7 +268,7 @@ impl Encode for ActionRef<'_> {
 /// the independent Action encoder and permanent record bytes remain unchanged.
 pub(crate) fn encode_prepared_action(value: &ActionRef<'_>, identity: &[u8]) -> Result<Vec<u8>> {
     let command = identity
-        .get(OptionalCommandMessage::HEADER_LEN..)
+        .get(OptionalCommandMessage::FIXED_LEN..)
         .ok_or(Error::Codec("prepared command identity"))?;
     let bytes = encode_action_command(
         value,
@@ -788,9 +788,9 @@ pub(crate) fn with_workflow_memo<R>(
     consume: impl FnOnce(&[u8]) -> R,
 ) -> Result<R> {
     // All three compiled memo headers plus their bounded workflow text fit.
-    const _: () = assert!(MemoMessage::HEADER_LEN + 256 <= 512);
-    const _: () = assert!(FanoutMemoMessage::HEADER_LEN + 256 <= 512);
-    const _: () = assert!(RelayMemoMessage::HEADER_LEN + 256 <= 512);
+    const _: () = assert!(MemoMessage::FIXED_LEN + 256 <= 512);
+    const _: () = assert!(FanoutMemoMessage::FIXED_LEN + 256 <= 512);
+    const _: () = assert!(RelayMemoMessage::FIXED_LEN + 256 <= 512);
     let mut scratch = [0; 512];
     let bytes = match workflow {
         "fanout" => {
@@ -894,7 +894,7 @@ impl Decode for ScheduledRequest {
         ScheduledRequestMessage::with_slice(input, MAX_MESSAGE, |v| {
             let topic = v.topic()?;
             let block_view = v.blocks()?;
-            if input.len() != ScheduledRequestMessage::HEADER_LEN + topic.len() + block_view.len() {
+            if input.len() != ScheduledRequestMessage::FIXED_LEN + topic.len() + block_view.len() {
                 return Err(Error::Codec("scheduled request framing"));
             }
             let raw = block_view

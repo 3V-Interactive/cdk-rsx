@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test bench/runtime-metrics.test.mjs && node --test bench/run-io.test.mjs bench/page-profile.test.mjs bench/admission.test.mjs bench/maintenance-tail.test.mjs bench/rechain-client.test.mjs",
+    "test": "bun test bench/runtime-metrics.test.mjs && node --test bench/run-io.test.mjs bench/page-profile.test.mjs bench/admission.test.mjs bench/maintenance-tail.test.mjs bench/rechain-client.test.mjs bench/tripwire-client.test.mjs",
     "correctness": "bun test bench/workload.test.mjs",
     "bench": "bun bench/benchmark.mjs"
   },
