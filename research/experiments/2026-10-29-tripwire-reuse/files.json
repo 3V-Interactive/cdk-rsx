@@ -3,13 +3,18 @@
   "files": [
     {
       "path": "README.md",
-      "size": 2474,
-      "sha256": "e617a5ffbcd3a594b60b8743b245508bfad6efc01b48d21b28f719cc0162e0fb"
+      "size": 3698,
+      "sha256": "f28f181e536b4838ea7bde7ac2288cfc5a9c665ecea27a5cf0dcb4a74e0bc043"
+    },
+    {
+      "path": "comparison.json",
+      "size": 7878,
+      "sha256": "f1baf79c43199352b89c8aeabebd0fe20a3e0d70f35784ad032b82ade23e6645"
     },
     {
       "path": "local-raw-traces.json",
-      "size": 7720,
-      "sha256": "0029e5075173346182fdca1b5b5542d75bf7d047fb99dac29224a4da21263f01"
+      "size": 7994,
+      "sha256": "b3dec38da2825e1c83ad2efdb7927dc1464618ab40c1f419fc6e1ca2c7e7fadd"
     },
     {
       "path": "optimization-observe-prepared.json",
@@ -22,9 +27,104 @@
       "sha256": "831d83ce7afeb04559b85b7b14d1ef4ef2749c1436676de694a8d350f31d88c9"
     },
     {
+      "path": "optimization-outcome.json",
+      "size": 3020,
+      "sha256": "8723f7e1683931c9367a76eb65600b6c75d8837118b93a255fb1a368a19fcfe3"
+    },
+    {
       "path": "optimization-plan.md",
       "size": 4630,
       "sha256": "d7ebc10496856014697d2e341bc603ef9dcb0c7c5e6440580322a4de5792834d"
+    },
+    {
+      "path": "optimized/heavy-burst-1mixes-4can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-6807abf0-pic6a9a75ad-rounddefault-nddefault.json.gz",
+      "size": 144254,
+      "sha256": "0732b0b00555ae3ed8429b3d777929094a5aea8c26f9904ab7e7729d509ff52e"
+    },
+    {
+      "path": "optimized/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-6807abf0-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json.gz",
+      "size": 532252,
+      "sha256": "7e52340ef63b3604c664bd482433c5a797ee0196e95f29e05c29c6a817952512"
+    },
+    {
+      "path": "optimized/heavy16-audit.json",
+      "size": 5410,
+      "sha256": "5708cdf10fdb073724a3132271f3aeec963426571073d280653e7f388a5a764b"
+    },
+    {
+      "path": "optimized/launch.json",
+      "size": 222486,
+      "sha256": "568cf4d83cc8620dc02d43a30bb3f04772411cb5f3be3d6385a7a8e74c319e86"
+    },
+    {
+      "path": "optimized/manifest.json",
+      "size": 552064,
+      "sha256": "4484e459ff14fa50ddf72f550c7231abeae14b15cb56a4845168ae200cba1f1c"
+    },
+    {
+      "path": "optimized/memory-trace/1000load-1024batch/completed/index.json",
+      "size": 2607345,
+      "sha256": "9d0dff836474e52e0bd2344c7101f4babd577bab7324215279b9704aadbee37d"
+    },
+    {
+      "path": "optimized/memory-trace/1000load-1024batch/primary/index.json",
+      "size": 1555075,
+      "sha256": "33b1b1db79ba66bade9244c9ddd73846cafacb830a2c3859661588a431e9eb37"
+    },
+    {
+      "path": "optimized/process-receipt.json",
+      "size": 206,
+      "sha256": "b65b2379e9c34b1fcd720a441ea5ae30460dd2fdd981682256ef4652226035fd"
+    },
+    {
+      "path": "optimized/process.log",
+      "size": 3664,
+      "sha256": "61b1d551dbb969a1fefd2de54a5aa8788c64fd83384cfc6b7e292d1747f3f935"
+    },
+    {
+      "path": "optimized/reactor_cell.manifest.json",
+      "size": 548804,
+      "sha256": "75a2605f49b377c3921e990e51a2ca05658281129a808087ee581ad0855781ad"
+    },
+    {
+      "path": "optimized/reactor_cell.source-archive.json.gz",
+      "size": 3130552,
+      "sha256": "a301b3d2ab000443b5abdb09dd3089442a9c505f606b3f9fab09a3c6af437e70"
+    },
+    {
+      "path": "optimized/reactor_cell.source-before.json",
+      "size": 242326,
+      "sha256": "4958e5dac55b8b03c0713f9a338d4a1fc8b60e0fad5d0237d45a597a4a6c2370"
+    },
+    {
+      "path": "optimized/small-launch.json",
+      "size": 208390,
+      "sha256": "119b579e569933f474e6e3529843b83e80ee3e845e46b85934ee4b769ac8e8dd"
+    },
+    {
+      "path": "optimized/small-process-receipt.json",
+      "size": 112,
+      "sha256": "4fdbf24b538a1eb2510a83a608e51ada45fb18b2a85eefc5e2b8b04a4de458e7"
+    },
+    {
+      "path": "optimized/tripwire-header.json",
+      "size": 1172,
+      "sha256": "46b25329966d9978269bcef642455143af9b1b313e573b5f7e892a3fe6698046"
+    },
+    {
+      "path": "optimized/tripwire-ingress.json",
+      "size": 1426,
+      "sha256": "e5c139ac2d8dbba42e4fae3942c59d0845898b95b357ec7fcce59ced29fda9df"
+    },
+    {
+      "path": "optimized-local-references.json",
+      "size": 1037,
+      "sha256": "f2df2dbe642dce2c8abac429674022d78ffd7a2e7b1e272d0b62d12175aa7d6e"
+    },
+    {
+      "path": "optimized-schema-sites.json",
+      "size": 41125,
+      "sha256": "c95bbeff9858e51cc55e27edea2773c0b9a0ac24dc118f3df304a8ca5af173e2"
     },
     {
       "path": "profiling/ack-selected-wasm-sites.json",
@@ -67,6 +167,16 @@
       "sha256": "26cb9fe4ed464174a18d5cbd6d95845ba8f4c5f2f87182aa70f42d6e4e03ff39"
     },
     {
+      "path": "profiling/optimized-start-only/receipt.json",
+      "size": 4379,
+      "sha256": "9becbd172cf1d19a1800c8cced6e58e189ebef1b0cb203b4a8fbf1fd6706232a"
+    },
+    {
+      "path": "profiling/optimized-start-only/review.md",
+      "size": 3613,
+      "sha256": "8ed6cd3b47b4e2eb5e1a41b852d4c184643b715dc0d161aee5b265575815ea83"
+    },
+    {
       "path": "profiling/pocket-ic-explain-current.receipt.json",
       "size": 601,
       "sha256": "66bcf4690c13e4787b28e5b2f9b8a300d51a5c4ab0c67ead6778e8f7b9ba973a"
@@ -75,6 +185,11 @@
       "path": "profiling/pocket-ic-explain-frozen6a.receipt.json",
       "size": 543,
       "sha256": "bd89388d62e394c01d85a5011117afd8fb4c5ad613608902c6b84027b9a156bb"
+    },
+    {
+      "path": "profiling/rrt-reuse-review.md",
+      "size": 5188,
+      "sha256": "0bf28eb619148cc31c53d6b943b915167d5e4aecf1605f7222495ca76d066996"
     },
     {
       "path": "profiling/sdk-api-review.md",
@@ -90,6 +205,31 @@
       "path": "profiling/start-selected-wasm-sites.json",
       "size": 5266,
       "sha256": "6427ba6d3bc2953566eec07ee51532356389b1dc3792d1582e97cbe343f20cf6"
+    },
+    {
+      "path": "recovery/RECOVERY-NOTES.txt",
+      "size": 3684,
+      "sha256": "41392a40f330d85acda68354b39da5281a724976360abe5b46364b4ac335df41"
+    },
+    {
+      "path": "recovery/missing-target-pins.json",
+      "size": 2874,
+      "sha256": "0f7931d83f58488bef3a326f838a010efe16da7ee988a685e6e486ffc24048b0"
+    },
+    {
+      "path": "recovery/restoration-receipt.json",
+      "size": 117,
+      "sha256": "f95d8e2cb81c7bc11ab44a1407d222424dfe0f404917d45c2cf6d251f82feaaa"
+    },
+    {
+      "path": "recovery/verified-recovery-manifest.json",
+      "size": 93559,
+      "sha256": "eee5912316ed964ff8c6362286d38ff1d46833fcc542084a54c8a42d20b1b5a9"
+    },
+    {
+      "path": "rrt-reuse.patch",
+      "size": 26801,
+      "sha256": "3a7966b9ee8812aa9b25a8ae08c9d95b7536e05c03be36055af2d4dd1fd93a86"
     },
     {
       "path": "schema-codegen-evidence/probe.objdump.txt",

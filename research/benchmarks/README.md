@@ -7,7 +7,7 @@ qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
-| RRT Heavy16, Tripwire experiment | [Matched control and rejected port](../experiments/2026-10-29-tripwire-heavy16/README.md) | Same complete work and latency; Tripwire costs 7.34% more instructions, retained in its experiment branch |
+| RRT Heavy16, Tripwire experiment | [Explicit byte reuse and schema emission](heavy16/bench-2026-10-29-tripwire-reuse.md) | −4.71% versus first port; same work/latency, still +2.28% versus Wire, full port remains isolated |
 | Input preparation and persistent uploads | [Direct Tripwire initialization](bench-2026-10-29-tripwire-path.md) | 768 checksum-free input calls and 180 Nyxus/Hylix uploads; before/after zeroing, exact readback, same-artifact KEEP and rollback |
 | Twenty argument/return scenarios | [Tripwire, IC Wire and SDK Candid](bench-2026-10-29-tripwire-20.md) | 540 complete physical updates, full response checks, selective/full reads and replies; four separately built Wasm images and preserved failed host runs |
 | Large-request selective reads | [Tripwire first qualification](bench-2026-10-29-tripwire.md) | Same 1 MiB payload; 63 complete physical calls, exact source-copy proof, malformed inputs and scope tests; explicit tiny-read regression |

@@ -32,7 +32,9 @@ Use bounded Wire for application and peer protocols; Candid belongs only to
 fixed external IC protocols that require it. Preserve exact saved retry bytes.
 
 Source `tools/env.sh` for the SDK's pinned compiler and content freshness.
-Use one owner per target/cache and fresh artifact/result directories. Record
+Use one owner per target/cache and fresh artifact/result directories. Before changing sparse-checkout or resetting a
+worktree, verify that `git rev-parse --show-toplevel` equals its intended root;
+a failed `git worktree add` can leave a directory that resolves to the parent repo. Record
 both Newstack and SDK source identities; never reinterpret an old absolute-path
 receipt as a fresh build. Source relocations require metadata/import/build
 checks, not claims of unchanged measured performance.

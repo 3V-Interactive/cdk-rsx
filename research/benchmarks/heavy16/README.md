@@ -3,6 +3,11 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
+The [Tripwire byte-reuse experiment](bench-2026-10-29-tripwire-reuse.md)
+retains the original Wire control and both port iterations. SDK reuse APIs and
+scalar schema emission are kept; the full port remains separate because its
+complete instruction cost still exceeds Wire.
+
 The [Rechain V3 record-hook qualification](bench-2026-10-29-rechain-record-hooks.md)
 records +3.22% replicated instructions with unchanged exact work, simulated
 latency, calls and grown capacity. Queries are separate; the owned RAM world

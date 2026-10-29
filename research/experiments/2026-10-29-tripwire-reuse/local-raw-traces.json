@@ -140,6 +140,11 @@
       "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/candidate-small-05/round2-xp3jw-ot777-77777-aaaaa-cai.json.gz",
       "size": 20784947,
       "sha256": "cd34da442db0c661af8c8fd91f1bb86181053545af4552ec67b5e84cdd255785"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/optimized-start-only/round1-xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "size": 20354849,
+      "sha256": "a51000684f2a3e97a4177f1d491758ebfc3a172a8d9ab4c75713ed93fab3903d"
     }
   ]
 }

@@ -1,0 +1,90 @@
+[
+  {
+    "path": "crypto/bench/results/ecdsa-simd-firstwave-fallback-20261026/results.json",
+    "sha256s": []
+  },
+  {
+    "path": "crypto/bench/results/ecdsa-simd-firstwave-preflight-20261026/preflight.json",
+    "sha256s": []
+  },
+  {
+    "path": "crypto/bench/results/ecdsa-simd-firstwave-tails-20261026/results.json",
+    "sha256s": []
+  },
+  {
+    "path": "crypto/bench/results/ecdsa-simd-firstwave100-matrix-20261026/comparison.csv",
+    "sha256s": []
+  },
+  {
+    "path": "crypto/bench/results/ecdsa-simd-firstwave100-matrix-20261026/qualification-summary.json",
+    "sha256s": [
+      "eded41024a302af886b95ace1b25c74120d92baec679f74a46baf155bdd84596"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/ecdsa-simd-firstwave500-matrix-20261026/results.json",
+    "sha256s": [
+      "85c806d490f82bf4a8c94d13c460bead7c6fbcfe1dec7c3d2670d77d7eca1854"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026/results.json",
+    "sha256s": [
+      "1408f2ca12c6012aa9b6c14f0390925ef07a35f483c039ce1fae0cfe92dca66b"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/r4-ed25519-simd-tails-m256-20261026/results.json",
+    "sha256s": [
+      "3977ec24fefc8e18002c71a6b6f4e908376237db67e08b8c3da5fc8d84639f7b"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/results.json",
+    "sha256s": [
+      "63493a2cab57c8524c9d37166976f9de6e747a94507647c55514f1c53847294c"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/simd128-proof.json",
+    "sha256s": [
+      "7048b1626f8bd352398234cdbb1b48f67a41abd746f001c93fad0d153c04c2c0"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/simd128-stack-proof.json",
+    "sha256s": [
+      "d9a6fce4c17ba01c3c39f95af5e31ffdb5542e1d92b939ba2e0eee715a895bdb"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/schnorr-simd-r4-malformed-points-20261026-msm-06/audit.json",
+    "sha256s": [
+      "b01171ec45bbf42941ff1ea71e01bad8fb3019c6411c7a786a9b192aeef3004c"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/audit.json",
+    "sha256s": [
+      "75f902f5c548f1a9f3e06da52f1cafbf8159cc38a115d9688e8bb97873976a07"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/simd-stack-prologues.json",
+    "sha256s": [
+      "1abf21a4253ba8d974dbeac8633c05e8c91f230b6272b86c945b42b5b410c344"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/audit.json",
+    "sha256s": [
+      "9e54bb58944102f6ef0427b36158422a3808d8fc9f48894f27327cf1ca1a9784"
+    ]
+  },
+  {
+    "path": "crypto/bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/audit.json",
+    "sha256s": [
+      "931e5c65b76060eceb319a8573487918c14865dbdd17fa16f3c7982290d10bc6"
+    ]
+  }
+]
