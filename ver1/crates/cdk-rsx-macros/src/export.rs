@@ -11,6 +11,7 @@ struct ExportAttributes {
     manual_reply: bool,
     composite: bool,
     raw: bool,
+    tripwire: bool,
     max_arg_bytes: Option<syn::Expr>,
     request_limits: Option<syn::Expr>,
     response_limits: Option<syn::Expr>,
@@ -27,7 +28,7 @@ impl syn::parse::Parse for ExportAttributes {
                 return Err(Error::new(key.span(), "duplicate endpoint option"));
             }
             match name.as_str() {
-                "manual_reply" | "composite" | "raw" => {
+                "manual_reply" | "composite" | "raw" | "tripwire" => {
                     let value = if input.peek(syn::Token![=]) {
                         input.parse::<syn::Token![=]>()?;
                         input.parse::<syn::LitBool>()?.value()
@@ -38,6 +39,8 @@ impl syn::parse::Parse for ExportAttributes {
                         out.manual_reply = value;
                     } else if name == "raw" {
                         out.raw = value;
+                    } else if name == "tripwire" {
+                        out.tripwire = value;
                     } else {
                         out.composite = value;
                     }
@@ -149,7 +152,11 @@ fn dfn_macro(
 ) -> Result<TokenStream, Error> {
     let attr_span = attr.span();
     let attrs: ExportAttributes = syn::parse2(attr)?;
-    if (attrs.raw || method.is_lifecycle())
+    let raw_protocol = attrs.raw || attrs.tripwire;
+    if attrs.raw && attrs.tripwire {
+        return Err(Error::new(attr_span, "raw and tripwire are mutually exclusive"));
+    }
+    if (raw_protocol || method.is_lifecycle())
         && (attrs.request_limits.is_some() || attrs.response_limits.is_some())
     {
         return Err(Error::new(
@@ -166,16 +173,16 @@ fn dfn_macro(
             "manual_reply cannot be combined with lifecycle hooks",
         ));
     }
-    if attrs.raw && (method.is_lifecycle() || attrs.manual_reply) {
+    if raw_protocol && (method.is_lifecycle() || attrs.manual_reply) {
         return Err(Error::new(
             attr_span,
-            "raw endpoints cannot use lifecycle, manual_reply or typed codec options",
+            "raw and tripwire endpoints cannot use lifecycle, manual_reply or typed codec options",
         ));
     }
-    if attrs.raw != attrs.max_arg_bytes.is_some() {
+    if raw_protocol != attrs.max_arg_bytes.is_some() {
         return Err(Error::new(
             attr_span,
-            "raw endpoints require max_arg_bytes; max_arg_bytes is only valid with raw",
+            "raw and tripwire endpoints require max_arg_bytes; max_arg_bytes is only valid with raw or tripwire",
         ));
     }
 
@@ -186,7 +193,13 @@ fn dfn_macro(
         )
     })?;
     let signature = &fun.sig;
-    if attrs.raw {
+    if attrs.tripwire && signature.asyncness.is_some() {
+        return Err(Error::new(
+            signature.span(),
+            "tripwire endpoints must be synchronous; request handles cannot cross await",
+        ));
+    }
+    if raw_protocol {
         let args = get_args(method, signature)?;
         let byte_vec = |ty: &Type| {
             match ty {
@@ -197,14 +210,28 @@ fn dfn_macro(
             _ => false,
         }
         };
-        if args.len() != 1
-            || !byte_vec(&args[0].1)
-            || !matches!(&signature.output, ReturnType::Type(_, ty) if byte_vec(ty))
-        {
+        let output_bytes = matches!(&signature.output, ReturnType::Type(_, ty) if byte_vec(ty));
+        if attrs.raw && (args.len() != 1 || !byte_vec(&args[0].1) || !output_bytes) {
             return Err(Error::new(
                 signature.span(),
                 "raw endpoint signature must be exactly one Vec<u8> argument and a Vec<u8> return",
             ));
+        }
+        if attrs.tripwire {
+            let message = args.first().is_some_and(|(_, ty)| match ty.as_ref() {
+                Type::Path(path) if path.qself.is_none() => path.path.segments.last().is_some_and(|segment| {
+                    matches!(&segment.arguments, syn::PathArguments::AngleBracketed(arguments)
+                        if arguments.args.len() == 1
+                        && matches!(arguments.args.first(), Some(syn::GenericArgument::Lifetime(lifetime)) if lifetime.ident == "_"))
+                }),
+                _ => false,
+            });
+            if args.len() != 1 || !message || matches!(&signature.output, ReturnType::Default) {
+                return Err(Error::new(
+                    signature.span(),
+                    "tripwire endpoints require one Message<'_> argument and an explicit return type implementing AsRef<[u8]>",
+                ));
+            }
         }
     }
     let generics = &signature.generics;
@@ -244,7 +271,7 @@ fn dfn_macro(
     } else {
         format!("canister_{method} {function_name}")
     };
-    if attrs.raw && (function_name.contains(['\t', '\n', '\r']) || function_name.is_empty()) {
+    if raw_protocol && (function_name.contains(['\t', '\n', '\r']) || function_name.is_empty()) {
         return Err(Error::new(
             attr_span,
             "raw method names must be nonempty and contain no line separators",
@@ -287,7 +314,7 @@ fn dfn_macro(
         .map(|x| quote!(#x))
         .unwrap_or_else(|| quote!(#cratename::wire::DEFAULT_LIMITS));
     // 3. decode arguments
-    let (arg_tuple, _): (Vec<Ident>, Vec<Box<Type>>) =
+    let (arg_tuple, arg_types): (Vec<Ident>, Vec<Box<Type>>) =
         get_args(method, signature)?.iter().cloned().unzip();
     if !method.can_have_args() {
         if !arg_tuple.is_empty() {
@@ -304,7 +331,7 @@ fn dfn_macro(
             const __CDK_RSX_MAX_ARG_BYTES: usize = #max;
             let #arg = #cratename::argument_bytes_with_limit(__CDK_RSX_MAX_ARG_BYTES);
         }
-    } else if method.is_lifecycle() {
+    } else if attrs.tripwire || method.is_lifecycle() {
         quote! {}
     } else {
         quote! {
@@ -314,7 +341,20 @@ fn dfn_macro(
     };
 
     // 4. function call
-    let function_call = if signature.asyncness.is_some() {
+    let function_call = if attrs.tripwire {
+        let arg = &arg_tuple[0];
+        let request = &arg_types[0];
+        let max = attrs.max_arg_bytes.as_ref().unwrap();
+        quote! {{
+            const __CDK_RSX_MAX_ARG_BYTES: usize = {
+                let max: usize = #max;
+                assert!(max > 0, "Tripwire byte limit must be positive");
+                max
+            };
+            <#request>::with_current(__CDK_RSX_MAX_ARG_BYTES, |#arg| #name(#arg))
+                .unwrap_or_else(|error| #cratename::api::trap(format!("Tripwire request rejected: {error}")))
+        }}
+    } else if signature.asyncness.is_some() {
         quote! { #name ( #(#arg_tuple),* ) .await }
     } else {
         quote! { #name ( #(#arg_tuple),* ) }
@@ -336,7 +376,7 @@ fn dfn_macro(
             ));
         }
     }
-    let return_encode = if attrs.raw {
+    let return_encode = if raw_protocol {
         quote! { #cratename::api::msg_reply(result); }
     } else if method.is_lifecycle() || attrs.manual_reply {
         quote! {}
@@ -382,7 +422,7 @@ fn dfn_macro(
         .iter()
         .filter(|a| a.path().is_ident("cfg") || a.path().is_ident("cfg_attr"))
         .collect();
-    let descriptor = if attrs.raw {
+    let descriptor = if raw_protocol {
         let section_ident = format_ident!("__CDK_RSX_RAW_METHOD_{name}");
         let mode = if method == MethodType::Query && attrs.composite {
             "composite_query"
@@ -618,6 +658,66 @@ mod tests {
                 )
             )
             .is_err()
+        );
+    }
+
+    #[test]
+    fn tripwire_keeps_executor_guards_and_raw_metadata_without_copying_arguments() {
+        let expanded = ic_update(
+            quote!(tripwire, max_arg_bytes = crate::MAX, guard = crate::guard),
+            quote!(
+                fn submit(request: crate::Submit<'_>) -> [u8; 8] {
+                    request.reply()
+                }
+            ),
+        )
+        .unwrap()
+        .to_string();
+        assert!(expanded.contains("in_executor_context"));
+        assert!(expanded.contains(":: guard ()"));
+        assert!(expanded.contains(":: with_current (__CDK_RSX_MAX_ARG_BYTES"));
+        assert!(expanded.contains("| request | submit (request)"));
+        assert!(expanded.contains("msg_reply (result)"));
+        assert!(expanded.contains("assert ! (max > 0"));
+        assert!(expanded.contains("cdk-rsx:raw-methods"));
+        assert!(!expanded.contains("argument_bytes"));
+        assert!(!expanded.contains("argument_with_limits"));
+        assert!(!expanded.contains("inventory"));
+        assert!(!expanded.contains("spawn"));
+        assert!(expanded.find(":: guard ()").unwrap() < expanded.find(":: with_current").unwrap());
+    }
+
+    #[test]
+    fn tripwire_rejects_async_owned_or_unbounded_request_contracts() {
+        let valid = quote!(
+            fn submit(request: Submit<'_>) -> Vec<u8> {
+                vec![]
+            }
+        );
+        for options in [
+            quote!(tripwire),
+            quote!(tripwire, raw, max_arg_bytes = 128),
+            quote!(tripwire, manual_reply, max_arg_bytes = 128),
+            quote!(tripwire, request_limits = LIMITS, max_arg_bytes = 128),
+            quote!(tripwire, response_limits = LIMITS, max_arg_bytes = 128),
+            quote!(tripwire, tripwire, max_arg_bytes = 128),
+        ] {
+            assert!(ic_update(options, valid.clone()).is_err());
+        }
+        for item in [
+            quote!(async fn submit(request: Submit<'_>) -> Vec<u8> { vec![] }),
+            quote!(fn submit(request: Submit<'static>) -> Vec<u8> { vec![] }),
+            quote!(fn submit(request: Vec<u8>) -> Vec<u8> { request }),
+            quote!(fn submit(request: &Submit<'_>) -> Vec<u8> { vec![] }),
+            quote!(fn submit() -> Vec<u8> { vec![] }),
+            quote!(fn submit(request: Submit<'_>, other: u8) -> Vec<u8> { vec![] }),
+            quote!(fn submit(request: Submit<'_>) {}),
+        ] {
+            assert!(ic_update(quote!(tripwire, max_arg_bytes = 128), item).is_err());
+        }
+        assert!(
+            ic_heartbeat(quote!(tripwire, max_arg_bytes = 128), quote!(fn tick() {}))
+                .is_err()
         );
     }
 }

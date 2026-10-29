@@ -97,6 +97,10 @@ lifetimes and may allocate. Serializer calls use the ordinary runtime allocator
 directly. Nyxus priority hints do not change ordinary serializer buffers or
 reserve codec capacity.
 
+[Tripwire](tripwire.md) endpoints keep only a small fixed header on the stack;
+selected payload ranges use caller-owned buffers. They do not create the
+ordinary full encoded-input buffer or an owned decoded request.
+
 Returned values have normal ownership and may outlive a function or cross await.
 Drop frees owned backing; `Vec::clear` keeps capacity. The allocator cannot reclaim
 live capacity underneath a container. Neither serializer return nor message

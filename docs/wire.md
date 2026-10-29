@@ -169,6 +169,10 @@ Custom validators remain trusted consumer code.
 
 ## Explicit controlled frames
 
+[Tripwire](tripwire.md) is a separate explicit endpoint format for fixed headers
+and lazy IC argument reads. Choose it when admission checks or processing should
+access only selected parts of a large message. It does not use Wire decoding.
+
 `wire::encode`/`decode` are unframed and accept explicit `Limits`.
 `encode_request`/`decode_request` and response counterparts add/check the existing
 11-byte `IW`, method ID, direction envelope for controlled peer protocols.

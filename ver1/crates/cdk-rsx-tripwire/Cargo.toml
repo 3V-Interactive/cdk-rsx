@@ -1,0 +1,14 @@
+[package]
+name = "cdk-rsx-tripwire"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+cdk-rsx-sys = { path = "../cdk-rsx-sys" }
+cdk-rsx-tripwire-derive = { path = "../cdk-rsx-tripwire-derive" }
+
+[package.metadata.docs.rs]
+default-target = "wasm64-unknown-unknown"
