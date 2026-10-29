@@ -1,6 +1,8 @@
 //! Finite Heavy16 Tripwire contracts. Every nested byte value below has its own
 //! explicit Tripwire schema; none contains a Serde/Wire serialization.
 use crate::wire::*;
+#[cfg(not(target_family = "wasm"))]
+use cdk_rsx::wire::serde_json;
 use cdk_rsx::{
     Principal,
     tripwire::{Bytes, Text},
@@ -444,81 +446,171 @@ fn decode_result(input: &[u8]) -> Result<DispatchResult> {
         })
     })?
 }
+// These two variants carry one exact tail: caller bytes followed by the value.
+// Only Some has metric slots; the single variable tail has no directory word.
 #[cdk_rsx::tripwire::message]
-struct DispatchOutputMessage {
-    result: Bytes<1_000_000>,
-    caller: [u8; 30],
-    has_metrics: bool,
+struct OutputWithoutMetricsMessage {
+    caller_len: u8,
+    tail: Bytes<1_000_029>,
+}
+#[cdk_rsx::tripwire::message]
+struct OutputWithMetricsMessage {
+    caller_len: u8,
     instructions: u64,
     elapsed_nanos: u64,
+    tail: Bytes<1_000_029>,
 }
-impl Encode for DispatchOutput {
-    fn tripwire_encode(&self) -> Result<Vec<u8>> {
-        let result = encode_result(&self.result)?;
-        Ok(DispatchOutputMessageArgs {
-            result: &result,
-            caller: codec::principal(self.caller),
-            has_metrics: self.metrics.is_some(),
-            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
-            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
+#[cdk_rsx::tripwire::message]
+struct DispatchOutputMessage {
+    has_metrics: bool,
+    output: Bytes<1_000_046>,
+}
+
+/// Fill the generated fixed prefixes and exact tail in the final output buffer.
+/// A sole variable field has an implicit end, so its empty-tail prefix is the
+/// same prefix as the completed frame. No temporary joined tail is constructed.
+fn encode_output(value: &[u8], caller: Principal, metrics: Option<&Metrics>) -> Result<Vec<u8>> {
+    if value.len() > 1_000_000 {
+        return Err(Error::Codec("Tripwire reply value"));
+    }
+    let caller = caller.as_slice();
+    let fixed = if metrics.is_some() {
+        OutputWithMetricsMessage::FIXED_LEN
+    } else {
+        OutputWithoutMetricsMessage::FIXED_LEN
+    };
+    let mut output = cdk_rsx::tripwire::allocate(1 + fixed + caller.len() + value.len())?;
+    output[0] = u8::from(metrics.is_some());
+    let prefix = &mut output[1..1 + fixed];
+    if let Some(metrics) = metrics {
+        OutputWithMetricsMessageArgs {
+            caller_len: caller.len() as u8,
+            instructions: metrics.instructions,
+            elapsed_nanos: metrics.elapsed_nanos,
+            tail: &[],
         }
-        .encode()?)
+        .encode_into(prefix)?;
+    } else {
+        OutputWithoutMetricsMessageArgs {
+            caller_len: caller.len() as u8,
+            tail: &[],
+        }
+        .encode_into(prefix)?;
+    }
+    output[1 + fixed..1 + fixed + caller.len()].copy_from_slice(caller);
+    output[1 + fixed + caller.len()..].copy_from_slice(value);
+    Ok(output)
+}
+
+struct OutputParts<'message> {
+    caller_len: u8,
+    tail: cdk_rsx::tripwire::BytesView<'message, 1_000_029>,
+    metrics: Option<Metrics>,
+}
+impl<'message> OutputParts<'message> {
+    fn value(&self) -> Result<cdk_rsx::tripwire::BytesView<'message, 1_000_029>> {
+        let value = self
+            .tail
+            .slice(usize::from(self.caller_len)..self.tail.len())?;
+        if value.len() > 1_000_000 {
+            return Err(Error::Codec("Tripwire reply value"));
+        }
+        Ok(value)
+    }
+    fn caller(&self) -> Result<Principal> {
+        let length = usize::from(self.caller_len);
+        if length > 29 || length > self.tail.len() {
+            return Err(Error::Codec("Tripwire Principal"));
+        }
+        let caller = self.tail.slice(0..length)?;
+        if let Some(bytes) = caller.as_slice() {
+            return Ok(Principal::from_slice(bytes));
+        }
+        let mut bytes = [0; 29];
+        caller.read_into(&mut bytes)?;
+        Ok(Principal::from_slice(&bytes[..length]))
     }
 }
-impl Decode for DispatchOutput {
-    fn tripwire_decode(input: &[u8]) -> Result<Self> {
-        DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |v| {
-            Ok(Self {
-                result: decode_result(
-                    v.result()?
-                        .as_slice()
-                        .ok_or(Error::Codec("Tripwire field"))?,
-                )?,
-                caller: codec::read_principal(v.caller())?,
-                metrics: if v.has_metrics()? {
-                    Some(Metrics {
-                        instructions: v.instructions(),
-                        elapsed_nanos: v.elapsed_nanos(),
-                    })
-                } else {
-                    None
-                },
+fn with_output<R>(
+    has_metrics: bool,
+    output: cdk_rsx::tripwire::BytesView<'_, 1_000_046>,
+    consume: impl for<'message> FnOnce(OutputParts<'message>) -> Result<R>,
+) -> Result<R> {
+    if has_metrics {
+        OutputWithMetricsMessage::with_source(&output, MAX_MESSAGE, |value| {
+            consume(OutputParts {
+                caller_len: value.caller_len(),
+                tail: value.tail()?,
+                metrics: Some(Metrics {
+                    instructions: value.instructions(),
+                    elapsed_nanos: value.elapsed_nanos(),
+                }),
+            })
+        })?
+    } else {
+        OutputWithoutMetricsMessage::with_source(&output, MAX_MESSAGE, |value| {
+            consume(OutputParts {
+                caller_len: value.caller_len(),
+                tail: value.tail()?,
+                metrics: None,
             })
         })?
     }
 }
-/// Successful workflow replies consume their nested magnitude in the retained
-/// packet. Only an actual error constructs its public error value.
+impl Encode for DispatchOutput {
+    fn tripwire_encode(&self) -> Result<Vec<u8>> {
+        let result = encode_result(&self.result)?;
+        encode_output(&result, self.caller, self.metrics.as_ref())
+    }
+}
+impl Decode for DispatchOutput {
+    fn tripwire_decode(input: &[u8]) -> Result<Self> {
+        DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
+            with_output(value.has_metrics()?, value.output()?, |parts| {
+                Ok(Self {
+                    result: decode_result(
+                        parts
+                            .value()?
+                            .as_slice()
+                            .ok_or(Error::Codec("Tripwire field"))?,
+                    )?,
+                    caller: parts.caller()?,
+                    metrics: parts.metrics,
+                })
+            })
+        })?
+    }
+}
+/// Consume the original nested magnitude; only actual errors own an error value.
 pub(crate) fn dispatch_reply_numbers(
     input: &[u8],
 ) -> Result<(core::result::Result<u64, DispatchError>, Principal)> {
     DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
-        let result = value.result()?;
-        let result =
-            DispatchResultMessage::with_source(&result, MAX_MESSAGE, |value| -> Result<_> {
-                if value.ok()? {
-                    let block = value.block()?;
-                    Ok(Ok(NatRef::from_le_bytes(
-                        block.as_slice().ok_or(Error::Codec("Tripwire field"))?,
-                    )?
-                    .try_to_u64()))
-                } else {
-                    Ok(Err(decode_error(
-                        value
-                            .error()?
-                            .as_slice()
-                            .ok_or(Error::Codec("Tripwire field"))?,
-                    )?))
-                }
-            })??;
-        let caller = codec::read_principal(value.caller())?;
-        // The optional metrics are two all-bit-valid u64s in this already
-        // admitted fixed header; only their presence flag can be malformed.
-        let _ = value.has_metrics()?;
-        Ok((
-            result.map(|block| block.expect("benchmark counters fit u64")),
-            caller,
-        ))
+        with_output(value.has_metrics()?, value.output()?, |parts| {
+            let result = parts.value()?;
+            let result =
+                DispatchResultMessage::with_source(&result, MAX_MESSAGE, |value| -> Result<_> {
+                    if value.ok()? {
+                        let block = value.block()?;
+                        Ok(Ok(NatRef::from_le_bytes(
+                            block.as_slice().ok_or(Error::Codec("Tripwire field"))?,
+                        )?
+                        .try_to_u64()))
+                    } else {
+                        Ok(Err(decode_error(
+                            value
+                                .error()?
+                                .as_slice()
+                                .ok_or(Error::Codec("Tripwire field"))?,
+                        )?))
+                    }
+                })??;
+            let caller = parts.caller()?;
+            Ok((
+                result.map(|block| block.expect("benchmark counters fit u64")),
+                caller,
+            ))
+        })
     })?
 }
 #[cdk_rsx::tripwire::message]
@@ -603,12 +695,15 @@ impl Decode for ObserveAdmission {
 }
 #[cdk_rsx::tripwire::message]
 struct ObserveOutputMessage {
-    total: Bytes<1_000_000>,
-    caller: [u8; 30],
     has_metrics: bool,
-    instructions: u64,
-    elapsed_nanos: u64,
+    output: Bytes<1_000_046>,
 }
+const _: () = {
+    assert!(ObserveOutputMessage::FIXED_LEN == 1);
+    assert!(DispatchOutputMessage::FIXED_LEN == 1);
+    assert!(OutputWithoutMetricsMessage::FIXED_LEN == 1);
+    assert!(OutputWithMetricsMessage::FIXED_LEN == 17);
+};
 pub(crate) struct ObserveOutputNumbers {
     pub total: u64,
     pub caller: Principal,
@@ -617,71 +712,66 @@ pub(crate) struct ObserveOutputNumbers {
 impl Encode for ObserveOutputNumbers {
     fn tripwire_encode(&self) -> Result<Vec<u8>> {
         let total = NatBytes::new(self.total);
-        Ok(ObserveOutputMessageArgs {
-            total: total.as_ref().as_le_bytes(),
-            caller: codec::principal(self.caller),
-            has_metrics: self.metrics.is_some(),
-            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
-            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
-        }
-        .encode()?)
+        encode_output(
+            total.as_ref().as_le_bytes(),
+            self.caller,
+            self.metrics.as_ref(),
+        )
     }
 }
 impl Encode for ObserveOutput {
     fn tripwire_encode(&self) -> Result<Vec<u8>> {
-        Ok(ObserveOutputMessageArgs {
-            total: self.total.as_le_bytes(),
-            caller: codec::principal(self.caller),
-            has_metrics: self.metrics.is_some(),
-            instructions: self.metrics.as_ref().map_or(0, |m| m.instructions),
-            elapsed_nanos: self.metrics.as_ref().map_or(0, |m| m.elapsed_nanos),
-        }
-        .encode()?)
+        encode_output(self.total.as_le_bytes(), self.caller, self.metrics.as_ref())
     }
 }
 impl Decode for ObserveOutput {
     fn tripwire_decode(input: &[u8]) -> Result<Self> {
-        ObserveOutputMessage::with_slice(input, MAX_MESSAGE, |v| {
-            Ok(Self {
-                total: read_nat(v.total()?)?,
-                caller: codec::read_principal(v.caller())?,
-                metrics: if v.has_metrics()? {
-                    Some(Metrics {
-                        instructions: v.instructions(),
-                        elapsed_nanos: v.elapsed_nanos(),
-                    })
-                } else {
-                    None
-                },
+        ObserveOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
+            with_output(value.has_metrics()?, value.output()?, |parts| {
+                Ok(Self {
+                    total: read_nat(parts.value()?)?,
+                    caller: parts.caller()?,
+                    metrics: parts.metrics,
+                })
             })
         })?
     }
 }
-
-/// Fanout consumes a u64 total immediately. Preserve the existing decode order,
-/// including caller/optional-metrics validation, without a temporary Nat owner.
+/// Preserve arbitrary Nat validation and caller checks before the u64 assertion.
 pub(crate) fn observe_reply_numbers(input: &[u8]) -> Result<(u64, Principal)> {
     ObserveOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
-        let total = value.total()?;
-        let number = if total.len() <= 8 {
-            let mut magnitude = [0; 8];
-            total.read_into(&mut magnitude)?;
-            if total.len() != 0 && magnitude[total.len() - 1] == 0 {
-                return Err(Error::Codec("Tripwire Nat"));
-            }
-            Some(u64::from_le_bytes(magnitude))
-        } else {
-            validate_magnitude(total)?;
-            None
-        };
-        let caller = codec::read_principal(value.caller())?;
-        // All metrics values are fixed all-bit-valid u64s in the copied header;
-        // only the optional flag needs value validation even when not consumed.
-        let _ = value.has_metrics()?;
-        Ok((number.expect("benchmark counters fit u64"), caller))
+        with_output(value.has_metrics()?, value.output()?, |parts| {
+            let total = parts.value()?;
+            let number = if total.len() <= 8 {
+                let mut magnitude = [0; 8];
+                total.read_into(&mut magnitude)?;
+                if total.len() != 0 && magnitude[total.len() - 1] == 0 {
+                    return Err(Error::Codec("Tripwire Nat"));
+                }
+                Some(u64::from_le_bytes(magnitude))
+            } else {
+                validate_magnitude(total)?;
+                None
+            };
+            let caller = parts.caller()?;
+            Ok((number.expect("benchmark counters fit u64"), caller))
+        })
     })?
 }
 
+#[cfg(not(target_family = "wasm"))]
+pub fn output_layout_manifest() -> serde_json::Value {
+    macro_rules! record {
+        ($name:ident) => { serde_json::json!({"descriptor": $name::DESCRIPTOR, "schema": $name::SCHEMA}) };
+    }
+    serde_json::json!({
+        "format": "fourcans-tripwire-output-v1",
+        "dispatch": record!(DispatchOutputMessage),
+        "observe": record!(ObserveOutputMessage),
+        "without_metrics": record!(OutputWithoutMetricsMessage),
+        "with_metrics": record!(OutputWithMetricsMessage),
+    })
+}
 #[cdk_rsx::tripwire::message]
 struct MemoMessage {
     workflow: Text<256>,

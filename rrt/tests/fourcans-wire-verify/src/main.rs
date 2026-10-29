@@ -35,6 +35,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("{}", serde_json::to_string(&encoded)?);
         return Ok(());
     }
+    #[cfg(feature = "tripwire-workload")]
+    if arguments == ["--output-layout"] {
+        println!(
+            "{}",
+            rrt_fourcans_canister::protocol::output_layout_manifest()
+        );
+        return Ok(());
+    }
     let relay_memos = arguments == ["--relay-memos"];
     if !arguments.is_empty() && !relay_memos {
         return Err("usage: fourcans-wire-verify [--relay-memos]".into());

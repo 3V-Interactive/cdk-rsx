@@ -83,3 +83,35 @@ export function ingressCodec(manifest){
  decode(raw){const result=decodeTripwire(response,raw);if(result.accepted)return{tag:'ok',value:naturalValue(result.receipt)};assert.ok(result.problem<manifest.problems.length);return{tag:'err',value:{tag:manifest.problems[result.problem],value:null}};}};
 }
 export function headerCodec(record){const layout=contract(record);return value=>{const c=value.context,k=c.contract;return encodeTripwire(layout,{format:value.format,source:principal(c.source),genesis:Uint8Array.from(c.genesis),chain:c.chain,index:c.index,has_parent:c.phash!==null,parent:c.phash===null?new Uint8Array(32):Uint8Array.from(c.phash.some),committed_at_ns:c.committed_at_ns,schema_id:Uint8Array.from(k.schema_id),record_hook_id:Uint8Array.from(k.record_hook_id),read_hook_id:Uint8Array.from(k.read_hook_id),commitment:k.commitment.tag==='Public'?0:1,blinding_epoch:c.blinding_epoch,read_policy:Uint8Array.from(value.read_policy)});};}
+
+/** App output variants: one tag, exact principal bytes, and no absent metrics. */
+export function outputCodec(manifest) {
+  assert.equal(manifest.format, 'fourcans-tripwire-output-v1');
+  const outer = {observe: contract(manifest.observe), dispatch: contract(manifest.dispatch)};
+  const absent = contract(manifest.without_metrics), present = contract(manifest.with_metrics);
+  assert.equal(outer.observe.fixed_len, 1); assert.equal(outer.dispatch.fixed_len, 1);
+  assert.equal(absent.fixed_len, 1); assert.equal(present.fixed_len, 17);
+  return {
+    encode(kind, value) {
+      assert.ok(Object.hasOwn(outer, kind));
+      const caller = value.caller?.toUint8Array ? value.caller.toUint8Array() : bytes(value.caller);
+      const payload = bytes(value.value); assert.ok(caller.length <= 29 && payload.length <= 1_000_000);
+      const tail = new Uint8Array(caller.length + payload.length); tail.set(caller); tail.set(payload, caller.length);
+      const has_metrics = value.metrics !== null;
+      const fields = {caller_len: caller.length, tail};
+      if (has_metrics) {
+        for (const name of ['instructions', 'elapsed_nanos']) {const n = value.metrics[name]; assert.equal(typeof n, 'bigint'); assert.ok(n >= 0n && n <= 0xffffffffffffffffn); fields[name] = n;}
+      }
+      const output = encodeTripwire(has_metrics ? present : absent, fields);
+      return encodeTripwire(outer[kind], {has_metrics, output});
+    },
+    decode(kind, raw) {
+      assert.ok(Object.hasOwn(outer, kind));
+      const frame = decodeTripwire(outer[kind], raw), fields = decodeTripwire(frame.has_metrics ? present : absent, frame.output);
+      assert.ok(fields.caller_len <= 29 && fields.caller_len <= fields.tail.length);
+      const caller = fields.tail.subarray(0, fields.caller_len), value = fields.tail.subarray(fields.caller_len);
+      assert.ok(value.length <= 1_000_000);
+      return {caller, value, metrics: frame.has_metrics ? {instructions: fields.instructions, elapsed_nanos: fields.elapsed_nanos} : null};
+    },
+  };
+}

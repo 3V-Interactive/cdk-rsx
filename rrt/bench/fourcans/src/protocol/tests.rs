@@ -315,28 +315,12 @@ fn observe_reply_stack_conversion_preserves_validation_and_values() {
     assert!(decode::<ObserveOutput>(&bytes).is_err());
     assert!(observe_reply_numbers(&bytes).is_err());
     let oversized = [1; 9];
-    let malformed_caller = [255; 30];
-    let bytes = ObserveOutputMessageArgs {
-        total: &oversized,
-        caller: malformed_caller,
-        has_metrics: false,
-        instructions: 0,
-        elapsed_nanos: 0,
-    }
-    .encode()
-    .unwrap();
-    // Validation errors still win over the original consumer's u64-domain panic.
+    let mut bytes = encode_output(&oversized, Principal::anonymous(), None).unwrap();
+    bytes[1] = 30;
+    // Validation errors still win over the consumer's u64-domain panic.
     assert!(decode::<ObserveOutput>(&bytes).is_err());
     assert!(observe_reply_numbers(&bytes).is_err());
-    let bytes = ObserveOutputMessageArgs {
-        total: &oversized,
-        caller: codec::principal(Principal::anonymous()),
-        has_metrics: false,
-        instructions: 0,
-        elapsed_nanos: 0,
-    }
-    .encode()
-    .unwrap();
+    let bytes = encode_output(&oversized, Principal::anonymous(), None).unwrap();
     assert!(
         decode::<ObserveOutput>(&bytes)
             .unwrap()
@@ -552,4 +536,241 @@ fn observe_stack_reply_keeps_exact_owned_output_contract_bytes() {
             assert_eq!(observe_reply_numbers(&bytes).unwrap(), (total, caller));
         }
     }
+}
+
+#[test]
+fn output_variants_preserve_every_principal_width_and_metric_extreme() {
+    for length in 0..=29 {
+        let raw = (0..length).map(|n| (n * 17) as u8).collect::<Vec<_>>();
+        let caller = Principal::from_slice(&raw);
+        for (instructions, elapsed_nanos) in
+            [(0, 0), (0, u64::MAX), (u64::MAX, 0), (u64::MAX, u64::MAX)]
+        {
+            for metrics in [
+                None,
+                Some(Metrics {
+                    instructions,
+                    elapsed_nanos,
+                }),
+            ] {
+                for total in [
+                    Nat::from(0u64),
+                    Nat::from(u64::MAX),
+                    Nat::from_le_bytes(vec![255; 80]).unwrap(),
+                ] {
+                    let value = ObserveOutput {
+                        total,
+                        caller,
+                        metrics: metrics.clone(),
+                    };
+                    let encoded = encode(&value).unwrap();
+                    let mut tail = raw.clone();
+                    tail.extend_from_slice(value.total.as_le_bytes());
+                    let body = if let Some(m) = &metrics {
+                        OutputWithMetricsMessageArgs {
+                            caller_len: length as u8,
+                            instructions: m.instructions,
+                            elapsed_nanos: m.elapsed_nanos,
+                            tail: &tail,
+                        }
+                        .encode()
+                        .unwrap()
+                    } else {
+                        OutputWithoutMetricsMessageArgs {
+                            caller_len: length as u8,
+                            tail: &tail,
+                        }
+                        .encode()
+                        .unwrap()
+                    };
+                    let reference = ObserveOutputMessageArgs {
+                        has_metrics: metrics.is_some(),
+                        output: &body,
+                    }
+                    .encode()
+                    .unwrap();
+                    assert_eq!(encoded, reference);
+                    assert_eq!(
+                        encoded.len(),
+                        2 + length
+                            + value.total.as_le_bytes().len()
+                            + usize::from(metrics.is_some()) * 16
+                    );
+                    let decoded: ObserveOutput = decode(&encoded).unwrap();
+                    assert_eq!(decoded.total, value.total);
+                    assert_eq!(decoded.caller, caller);
+                    assert_eq!(
+                        decoded
+                            .metrics
+                            .as_ref()
+                            .map(|m| (m.instructions, m.elapsed_nanos)),
+                        metrics.as_ref().map(|m| (m.instructions, m.elapsed_nanos))
+                    );
+                    ObserveOutputMessage::with_slice(&encoded, MAX_MESSAGE, |outer| {
+                        with_output(outer.has_metrics()?, outer.output()?, |parts| {
+                            assert_eq!(
+                                parts.tail.as_slice().unwrap().as_ptr(),
+                                encoded[2 + usize::from(metrics.is_some()) * 16..].as_ptr()
+                            );
+                            assert_eq!(
+                                parts.value()?.as_slice().unwrap().as_ptr(),
+                                encoded[2 + length + usize::from(metrics.is_some()) * 16..]
+                                    .as_ptr()
+                            );
+                            assert_eq!(parts.caller()?, caller);
+                            Ok(())
+                        })
+                    })
+                    .unwrap()
+                    .unwrap();
+                }
+            }
+        }
+    }
+    assert_eq!(
+        encode(&ObserveOutput {
+            total: 0u64.into(),
+            caller: Principal::management_canister(),
+            metrics: None
+        })
+        .unwrap(),
+        [0, 0]
+    );
+    let none = encode(&ObserveOutput {
+        total: 0u64.into(),
+        caller: Principal::management_canister(),
+        metrics: None,
+    })
+    .unwrap();
+    let some = encode(&ObserveOutput {
+        total: 0u64.into(),
+        caller: Principal::management_canister(),
+        metrics: Some(Metrics {
+            instructions: 0,
+            elapsed_nanos: 0,
+        }),
+    })
+    .unwrap();
+    assert_eq!(some, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    assert_ne!(none, some);
+}
+
+#[test]
+fn output_headers_copy_only_the_selected_variant_and_borrow_the_tail() {
+    use cdk_rsx::tripwire::{Error as SourceError, Source};
+    use std::cell::RefCell;
+    struct Spy<'a> {
+        bytes: &'a [u8],
+        copies: RefCell<Vec<(usize, usize)>>,
+    }
+    impl Source for Spy<'_> {
+        fn len(&self) -> usize {
+            self.bytes.len()
+        }
+        fn copy_range(
+            &self,
+            at: usize,
+            destination: &mut [u8],
+        ) -> core::result::Result<(), SourceError> {
+            let end = at
+                .checked_add(destination.len())
+                .ok_or(SourceError::Bounds)?;
+            destination.copy_from_slice(self.bytes.get(at..end).ok_or(SourceError::Bounds)?);
+            self.copies.borrow_mut().push((at, destination.len()));
+            Ok(())
+        }
+        fn borrow_range(&self, at: usize, length: usize) -> Option<&[u8]> {
+            self.bytes.get(at..at.checked_add(length)?)
+        }
+    }
+    for metrics in [
+        None,
+        Some(Metrics {
+            instructions: u64::MAX,
+            elapsed_nanos: 0,
+        }),
+    ] {
+        let data = encode(&ObserveOutput {
+            total: u64::MAX.into(),
+            caller: Principal::from_slice(&[1, 2]),
+            metrics: metrics.clone(),
+        })
+        .unwrap();
+        let spy = Spy {
+            bytes: &data,
+            copies: RefCell::new(vec![]),
+        };
+        ObserveOutputMessage::with_source(&spy, MAX_MESSAGE, |outer| {
+            with_output(outer.has_metrics()?, outer.output()?, |parts| {
+                assert_eq!(parts.caller()?, Principal::from_slice(&[1, 2]));
+                assert_eq!(parts.value()?.as_slice().unwrap(), &u64::MAX.to_le_bytes());
+                Ok(())
+            })
+        })
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            *spy.copies.borrow(),
+            [(0, 1), (1, if metrics.is_some() { 17 } else { 1 })]
+        );
+    }
+}
+
+#[test]
+fn output_variants_reject_bad_tags_callers_lengths_and_nested_utf8() {
+    for metrics in [
+        None,
+        Some(Metrics {
+            instructions: 0,
+            elapsed_nanos: u64::MAX,
+        }),
+    ] {
+        let value = ObserveOutput {
+            total: u64::MAX.into(),
+            caller: Principal::from_slice(&[7; 29]),
+            metrics,
+        };
+        let encoded = encode(&value).unwrap();
+        let minimum = 2 + usize::from(value.metrics.is_some()) * 16 + 29;
+        for length in 0..minimum {
+            assert!(decode::<ObserveOutput>(&encoded[..length]).is_err());
+            assert!(observe_reply_numbers(&encoded[..length]).is_err());
+        }
+        for at in [0, 1] {
+            let mut malformed = encoded.clone();
+            malformed[at] = 255;
+            assert!(decode::<ObserveOutput>(&malformed).is_err());
+            assert!(observe_reply_numbers(&malformed).is_err());
+        }
+    }
+    let oversized = vec![255; 1_000_001];
+    let body = OutputWithoutMetricsMessageArgs {
+        caller_len: 0,
+        tail: &oversized,
+    }
+    .encode()
+    .unwrap();
+    let packet = ObserveOutputMessageArgs {
+        has_metrics: false,
+        output: &body,
+    }
+    .encode()
+    .unwrap();
+    assert!(decode::<ObserveOutput>(&packet).is_err());
+    assert!(observe_reply_numbers(&packet).is_err());
+    let value = DispatchOutput {
+        result: Err(DispatchError::Rechain(LibraryError::PayloadEncodingFailed(
+            "reason".into(),
+        ))),
+        caller: Principal::anonymous(),
+        metrics: None,
+    };
+    let mut packet = encode(&value).unwrap();
+    let at = packet
+        .windows(6)
+        .position(|bytes| bytes == b"reason")
+        .unwrap();
+    packet[at] = 255;
+    assert!(decode::<DispatchOutput>(&packet).is_err());
+    assert!(dispatch_reply_numbers(&packet).is_err());
 }
