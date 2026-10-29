@@ -136,11 +136,11 @@ fn five_actions_replay_rejection_and_cleanup_preserve_owner_boundary() -> Result
         .enumerate()
         {
             assert_eq!(
-                commands.dispatch(Principal::anonymous(), 100, command(kind))?,
+                commands.dispatch(Principal::anonymous(), 100, command(kind).as_ref())?,
                 Ok((n as u64).into())
             );
             assert_eq!(
-                commands.dispatch(Principal::anonymous(), 1001, command(kind))?,
+                commands.dispatch(Principal::anonymous(), 1001, command(kind).as_ref())?,
                 Ok((n as u64).into())
             );
         }
@@ -161,14 +161,14 @@ fn five_actions_replay_rejection_and_cleanup_preserve_owner_boundary() -> Result
             commands.dispatch(
                 Principal::management_canister(),
                 100,
-                command(wire::Kind::Open)
+                command(wire::Kind::Open).as_ref()
             )?,
             Err(wire::DispatchError::App(wire::BusinessError::Unauthorized))
         );
         let mut invalid = command(wire::Kind::Open);
         invalid.units = 0u32.into();
         assert_eq!(
-            commands.dispatch(Principal::anonymous(), 100, invalid)?,
+            commands.dispatch(Principal::anonymous(), 100, invalid.as_ref())?,
             Err(wire::DispatchError::App(wire::BusinessError::InvalidUnits))
         );
         assert_eq!(commands.retained()?, cdk_rsx::wire::Nat::from(5u32));
@@ -194,7 +194,7 @@ fn prepared_identity_is_not_an_extra_canonical_action_field() {
     };
     let expected = cdk_rsx_rechain::block::encode(&action).unwrap();
     let prepared = Envelope {
-        action,
+        action: action.as_ref(),
         now: 999,
         identity: vec![9; 100],
     };
@@ -234,9 +234,9 @@ fn oversized_wire_units_keep_the_reducer_domain_rejection() -> Result<()> {
         let mut command = command(wire::Kind::Open);
         command.units = cdk_rsx::wire::Nat::from_le_bytes(vec![255; 33]).unwrap();
         let bytes = cdk_rsx_takt::encode_message(&command).unwrap();
-        let decoded = cdk_rsx_takt::decode_message(&bytes).unwrap();
+        let decoded: wire::Command = cdk_rsx_takt::decode_message(&bytes).unwrap();
         assert_eq!(
-            commands.dispatch(Principal::anonymous(), 100, decoded)?,
+            commands.dispatch(Principal::anonymous(), 100, decoded.as_ref())?,
             Err(wire::DispatchError::App(wire::BusinessError::InvalidUnits))
         );
         assert_eq!(select.total()?, cdk_rsx::wire::Nat::from(0u64));

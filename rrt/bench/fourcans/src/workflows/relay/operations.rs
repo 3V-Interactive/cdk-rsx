@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
         r: &M::Request,
         kind: wire::Kind,
     ) -> flow::Known<M::Request, M::Error> {
-        match self
-            .services
-            .dispatch(r.caller, context.now, command(r, kind))
+        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
             .expect("business storage failure")
         {
             Ok(block) => {
@@ -53,7 +51,7 @@ impl From<Seed> for M::Request {
         }
     }
 }
-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
+fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
     shared::command(
         "relay",
         r.run,
@@ -125,14 +123,14 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
         bytes: &[u8],
         _: &flow::Context,
     ) -> flow::Reply<M::Request, M::Error> {
-        let Ok(reply) = flow::decode_message::<wire::DispatchOutput>(bytes) else {
+        let Ok((result, _caller)) = shared::dispatch_reply(bytes) else {
             return flow::Reply::Unknown;
         };
-        match reply.result {
+        match result {
             Ok(block) => flow::Reply::Ok({
                 let mut r = b.request.clone();
                 assert!(r.blocks.len() < 32, "bounded graph block references");
-                r.blocks.push(shared::number(&block));
+                r.blocks.push(block);
                 r.hop += 1;
                 r
             }),

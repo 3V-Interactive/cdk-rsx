@@ -33,7 +33,10 @@ impl<A: Access> View<'_, A> {
         })
     }
     pub fn total(&self) -> Result<cdk_rsx::wire::Nat> {
-        Ok(self.owner.work.view(self.access).state.read()?.total.into())
+        Ok(self.total_value()?.into())
+    }
+    pub(crate) fn total_value(&self) -> Result<u64> {
+        Ok(self.owner.work.view(self.access).state.read()?.total)
     }
     pub fn last_caller(&self) -> Result<Option<cdk_rsx::Principal>> {
         let data = self.owner.work.view(self.access).state.read()?;

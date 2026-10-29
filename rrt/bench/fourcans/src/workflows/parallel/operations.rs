@@ -18,9 +18,7 @@ impl<S: Services> Operations<S> {
         r: &M::Request,
         kind: wire::Kind,
     ) -> flow::Known<M::Request, M::Error> {
-        match self
-            .services
-            .dispatch(r.caller, context.now, command(r, kind))
+        match shared::dispatch(&self.services, r.caller, context.now, command(r, kind))
             .expect("business storage failure")
         {
             Ok(block) => {
@@ -51,7 +49,7 @@ impl From<Seed> for M::Request {
         }
     }
 }
-fn command(r: &M::Request, kind: wire::Kind) -> wire::Command {
+fn command(r: &M::Request, kind: wire::Kind) -> shared::CommandInput<'_> {
     shared::command(
         "parallel",
         r.run,
@@ -132,13 +130,13 @@ impl<S: Services> flow::RemoteOperation<M::Progress, M::Error> for Remote<'_, S>
         bytes: &[u8],
         _: &flow::Context,
     ) -> flow::Reply<M::Reply, M::Error> {
-        let Ok(reply) = flow::decode_message::<wire::DispatchOutput>(bytes) else {
+        let Ok((result, _caller)) = shared::dispatch_reply(bytes) else {
             return flow::Reply::Unknown;
         };
-        match reply.result {
+        match result {
             Ok(block) => flow::Reply::Ok(M::Reply {
-                block: shared::number(&block),
-                caller: reply.caller,
+                block: block,
+                caller: _caller,
             }),
             Err(e) if shared::is_too_old(&e) => flow::Reply::Unknown,
             Err(e) => flow::Reply::Resolved(flow::Known::Err(classify(&e))),

@@ -36,60 +36,137 @@ pub trait Services {
         &self,
         caller: Principal,
         now: u64,
-        command: wire::Command,
+        command: wire::CommandRef<'_>,
     ) -> cdk_rsx_common::Result<wire::DispatchResult>;
     fn accepts_peer(&self, peer: Principal) -> bool;
 }
+#[cfg(not(feature = "tripwire-workload"))]
 use crate::wire::{FanoutMemo, Memo, RelayMemo};
-fn command(
-    workflow: &str,
+fn command<'a>(
+    workflow: &'a str,
     run: u64,
     job: u64,
     units: u64,
-    topic: &[u8],
+    topic: &'a [u8],
     created_at: u64,
     expires_at: u64,
     kind: wire::Kind,
     detail: Option<(u64, u64)>,
-) -> wire::Command {
-    let memo = match workflow {
-        "fanout" => {
-            let (observations, observed_total) = detail.unwrap();
-            flow::encode_message(&FanoutMemo {
-                workflow: "fanout".into(),
-                run: run.into(),
-                job: job.into(),
-                slot: 12u64.into(),
-                observations: observations.into(),
-                observed_total: observed_total.into(),
-            })
-        }
-        "relay" => flow::encode_message(&RelayMemo {
-            workflow: "relay".into(),
-            run: run.into(),
-            job: job.into(),
-            hop: detail.unwrap().0.into(),
-        }),
-        _ => flow::encode_message(&Memo {
-            workflow: workflow.into(),
-            run: run.into(),
-            job: job.into(),
-            kind,
-        }),
-    }
-    .expect("typed benchmark memo");
-    wire::Command {
+) -> CommandInput<'a> {
+    CommandInput {
+        workflow,
+        run,
+        job,
+        units,
+        topic,
+        created_at,
+        expires_at,
         kind,
-        run: run.into(),
-        job: job.into(),
-        units: units.into(),
-        topic: topic.to_vec(),
-        metadata: wire::Metadata {
-            memo: Some(memo),
-            created_at_time: Some(created_at),
-            expire_at: Some(expires_at),
-        },
+        detail,
     }
+}
+/// The workflow's native fields remain typed until their one final encoding.
+/// Local dispatch borrows stack magnitudes/memo and the immutable saved topic.
+pub(crate) struct CommandInput<'a> {
+    workflow: &'a str,
+    run: u64,
+    job: u64,
+    units: u64,
+    topic: &'a [u8],
+    created_at: u64,
+    expires_at: u64,
+    kind: wire::Kind,
+    detail: Option<(u64, u64)>,
+}
+impl CommandInput<'_> {
+    fn with_ref<R>(&self, consume: impl FnOnce(wire::CommandRef<'_>) -> R) -> R {
+        let run = wire::NatBytes::new(self.run);
+        let job = wire::NatBytes::new(self.job);
+        let units = wire::NatBytes::new(self.units);
+        let command = |memo: &[u8]| {
+            consume(wire::CommandRef {
+                kind: self.kind,
+                run: run.as_ref(),
+                job: job.as_ref(),
+                units: units.as_ref(),
+                topic: self.topic,
+                metadata: cdk_rsx_rechain::idempotency::MetadataRef {
+                    memo: Some(memo),
+                    created_at_time: Some(self.created_at),
+                    expire_at: Some(self.expires_at),
+                },
+            })
+        };
+        #[cfg(feature = "tripwire-workload")]
+        {
+            crate::protocol::with_workflow_memo(
+                self.workflow,
+                self.run,
+                self.job,
+                self.kind,
+                self.detail,
+                command,
+            )
+            .expect("typed benchmark memo")
+        }
+        #[cfg(not(feature = "tripwire-workload"))]
+        {
+            let Self {
+                workflow,
+                run,
+                job,
+                kind,
+                detail,
+                ..
+            } = *self;
+            let memo = match workflow {
+                "fanout" => {
+                    let (observations, observed_total) = detail.unwrap();
+                    flow::encode_message(&FanoutMemo {
+                        workflow: "fanout".into(),
+                        run: run.into(),
+                        job: job.into(),
+                        slot: 12u64.into(),
+                        observations: observations.into(),
+                        observed_total: observed_total.into(),
+                    })
+                }
+                "relay" => flow::encode_message(&RelayMemo {
+                    workflow: "relay".into(),
+                    run: run.into(),
+                    job: job.into(),
+                    hop: detail.unwrap().0.into(),
+                }),
+                _ => flow::encode_message(&Memo {
+                    workflow: workflow.into(),
+                    run: run.into(),
+                    job: job.into(),
+                    kind,
+                }),
+            }
+            .expect("typed benchmark memo");
+            command(&memo)
+        }
+    }
+}
+impl serde::Serialize for CommandInput<'_> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.with_ref(|command| serde::Serialize::serialize(&command, serializer))
+    }
+}
+#[cfg(feature = "tripwire-workload")]
+impl crate::protocol::Encode for CommandInput<'_> {
+    fn tripwire_encode(&self) -> cdk_rsx_common::Result<Vec<u8>> {
+        self.with_ref(|command| crate::protocol::encode(&command))
+    }
+}
+fn dispatch<S: Services>(
+    services: &S,
+    caller: Principal,
+    now: u64,
+    command: CommandInput<'_>,
+) -> cdk_rsx_common::Result<wire::DispatchResult> {
+    command.with_ref(|command| services.dispatch(caller, now, command))
 }
 fn saved_request<T: flow::coordination::MessageEncode>(
     context: flow::ReactorContext,
@@ -112,6 +189,20 @@ fn saved_request<T: flow::coordination::MessageEncode>(
 }
 fn number(n: &Nat) -> u64 {
     n.try_to_u64().expect("benchmark counters fit u64")
+}
+fn dispatch_reply(
+    bytes: &[u8],
+) -> cdk_rsx_common::Result<(core::result::Result<u64, wire::DispatchError>, Principal)> {
+    #[cfg(feature = "tripwire-workload")]
+    {
+        crate::protocol::dispatch_reply_numbers(bytes)
+    }
+    #[cfg(not(feature = "tripwire-workload"))]
+    {
+        let reply: wire::DispatchOutput = flow::decode_message(bytes)
+            .map_err(|_| cdk_rsx_common::Error::Codec("dispatch reply"))?;
+        Ok((reply.result.map(|block| number(&block)), reply.caller))
+    }
 }
 fn is_unavailable(error: &wire::DispatchError) -> bool {
     matches!(
@@ -143,7 +234,7 @@ impl<T: Services + ?Sized> Services for &T {
         &self,
         caller: Principal,
         now: u64,
-        command: wire::Command,
+        command: wire::CommandRef<'_>,
     ) -> cdk_rsx_common::Result<wire::DispatchResult> {
         (**self).dispatch(caller, now, command)
     }

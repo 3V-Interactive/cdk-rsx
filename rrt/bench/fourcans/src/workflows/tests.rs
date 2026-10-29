@@ -180,11 +180,11 @@ impl Services for Host {
         &self,
         _: Principal,
         _: u64,
-        command: wire::Command,
+        command: wire::CommandRef<'_>,
     ) -> cdk_rsx_common::Result<wire::DispatchResult> {
         let mut s = self.state.borrow_mut();
         s.effects.push((self.canister, command.kind));
-        *s.totals.entry(self.canister).or_default() += number(&command.units);
+        *s.totals.entry(self.canister).or_default() += command.units.try_to_u64().unwrap();
         let block = s.blocks.entry(self.canister).or_default();
         let id = *block;
         *block += 1;
@@ -215,7 +215,7 @@ fn participant(host: &Host, ticket: &flow::CallTicket) -> Vec<u8> {
     if request.route() == "work.dispatch" {
         let command: wire::Command = flow::decode_message(request.args()).unwrap();
         let result = remote
-            .dispatch(request.caller(), ticket.context.now, command)
+            .dispatch(request.caller(), ticket.context.now, command.as_ref())
             .unwrap();
         flow::encode_message(&wire::DispatchOutput {
             result,
@@ -457,4 +457,88 @@ fn source_framed_payload_sizes_match_exact_admission_boundaries() {
         caller: Principal::anonymous(),
     };
     assert_eq!(reply.payload_bytes(), 66);
+}
+
+#[test]
+fn native_command_producers_keep_all_three_exact_memo_contracts() {
+    for workflow in [
+        "local",
+        "parallel",
+        "sequence",
+        "scheduled",
+        "child",
+        "fanout",
+        "relay",
+    ] {
+        for (run, job, units) in [
+            (0, 0, 1),
+            (128, 256, 1_000_000),
+            (u64::MAX, u64::MAX, u64::MAX),
+        ] {
+            let kind = wire::Kind::Audit;
+            let detail = match workflow {
+                "fanout" => Some((12, u64::MAX)),
+                "relay" => Some((7, 0)),
+                _ => None,
+            };
+            let memo = match workflow {
+                "fanout" => flow::encode_message(&wire::FanoutMemo {
+                    workflow: workflow.into(),
+                    run,
+                    job,
+                    slot: 12,
+                    observations: detail.unwrap().0,
+                    observed_total: detail.unwrap().1,
+                }),
+                "relay" => flow::encode_message(&wire::RelayMemo {
+                    workflow: workflow.into(),
+                    run,
+                    job,
+                    hop: detail.unwrap().0,
+                }),
+                _ => flow::encode_message(&wire::Memo {
+                    workflow: workflow.into(),
+                    run,
+                    job,
+                    kind,
+                }),
+            }
+            .unwrap();
+            let expected = wire::Command {
+                kind,
+                run: run.into(),
+                job: job.into(),
+                units: units.into(),
+                topic: vec![7; 256],
+                metadata: wire::Metadata {
+                    memo: Some(memo),
+                    created_at_time: Some(0),
+                    expire_at: Some(u64::MAX),
+                },
+            };
+            let input = command(
+                workflow,
+                run,
+                job,
+                units,
+                &expected.topic,
+                0,
+                u64::MAX,
+                kind,
+                detail,
+            );
+            assert_eq!(
+                flow::encode_message(&input).unwrap(),
+                flow::encode_message(&expected).unwrap()
+            );
+            assert_eq!(
+                cdk_rsx::wire::encode(&input, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap(),
+                cdk_rsx::wire::encode(&expected, cdk_rsx_reactor::wire::PAYLOAD_LIMITS).unwrap(),
+            );
+            input.with_ref(|value| {
+                assert_eq!(value.topic.as_ptr(), expected.topic.as_ptr());
+                assert_eq!(value.metadata, expected.metadata.as_ref());
+            });
+        }
+    }
 }

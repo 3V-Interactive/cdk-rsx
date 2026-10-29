@@ -1,9 +1,9 @@
 //! Frozen replay-key interpretation: framed exact selected request bytes.
-use super::Metadata;
+use super::MetadataRef;
 use blake3::Hasher;
 use cdk_rsx::Principal;
 pub const FINGERPRINT_FORMAT: &str = "rechain:idempotency:blake3:v1";
-pub fn fingerprint(caller: Principal, metadata: &Metadata, identity: &[u8]) -> [u8; 32] {
+pub fn fingerprint(caller: Principal, metadata: MetadataRef<'_>, identity: &[u8]) -> [u8; 32] {
     fn framed(hash: &mut Hasher, bytes: &[u8]) {
         hash.update(&(bytes.len() as u64).to_be_bytes());
         hash.update(bytes);
@@ -18,7 +18,7 @@ pub fn fingerprint(caller: Principal, metadata: &Metadata, identity: &[u8]) -> [
     hash.update(FINGERPRINT_FORMAT.as_bytes());
     framed(&mut hash, caller.as_slice());
     hash.update(&[u8::from(metadata.memo.is_some())]);
-    if let Some(memo) = &metadata.memo {
+    if let Some(memo) = metadata.memo {
         framed(&mut hash, memo)
     }
     number(&mut hash, metadata.created_at_time);
@@ -30,6 +30,7 @@ pub fn fingerprint(caller: Principal, metadata: &Metadata, identity: &[u8]) -> [
 #[cfg(test)]
 mod hash_tests {
     use super::*;
+    use crate::idempotency::Metadata;
 
     // @noble/hashes 1.8.0 vectors use a separately concatenated literal domain,
     // length-prefixed caller/memo/identity and BE-u64 option values.
@@ -68,7 +69,7 @@ mod hash_tests {
                 expire_at,
             };
             assert_eq!(
-                hex::encode(fingerprint(Principal::anonymous(), &metadata, &[])),
+                hex::encode(fingerprint(Principal::anonymous(), metadata.as_ref(), &[])),
                 expected
             );
         }
@@ -80,7 +81,7 @@ mod hash_tests {
             expire_at: Some(u64::MAX),
         };
         assert_eq!(
-            hex::encode(fingerprint(caller, &metadata, &identity)),
+            hex::encode(fingerprint(caller, metadata.as_ref(), &identity)),
             "f3fe8b8c4e6f9cf231fd378eaaae15259b81f51889134e3b9b70976fee2828e0"
         );
         let metadata = Metadata {
@@ -89,7 +90,7 @@ mod hash_tests {
             expire_at: None,
         };
         assert_eq!(
-            hex::encode(fingerprint(caller, &metadata, &[])),
+            hex::encode(fingerprint(caller, metadata.as_ref(), &[])),
             "3b2e8bb3eba7fde93ae47dd34758768653a441f1c01893fcdba50189aca0024d"
         );
     }

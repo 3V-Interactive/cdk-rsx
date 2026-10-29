@@ -351,7 +351,7 @@ impl Identify for Envelope {
         Request {
             caller: cdk_rsx::Principal::anonymous(),
             now: self.now,
-            metadata: Some(&self.metadata),
+            metadata: Some(self.metadata.as_ref()),
             identity: &self.identity,
         }
     }
@@ -445,12 +445,24 @@ fn replay_fingerprint_ignores_receipt_time_but_preserves_identity() {
     let a = envelope(10);
     let b = envelope(11);
     assert_eq!(
-        fingerprint(cdk_rsx::Principal::anonymous(), &a.metadata, &a.identity),
-        fingerprint(cdk_rsx::Principal::anonymous(), &b.metadata, &b.identity)
+        fingerprint(
+            cdk_rsx::Principal::anonymous(),
+            a.metadata.as_ref(),
+            &a.identity
+        ),
+        fingerprint(
+            cdk_rsx::Principal::anonymous(),
+            b.metadata.as_ref(),
+            &b.identity
+        )
     );
     assert_ne!(
-        fingerprint(cdk_rsx::Principal::anonymous(), &a.metadata, &a.identity),
-        fingerprint(cdk_rsx::Principal::anonymous(), &a.metadata, &[8])
+        fingerprint(
+            cdk_rsx::Principal::anonymous(),
+            a.metadata.as_ref(),
+            &a.identity
+        ),
+        fingerprint(cdk_rsx::Principal::anonymous(), a.metadata.as_ref(), &[8])
     );
 }
 #[test]

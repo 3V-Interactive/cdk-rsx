@@ -1,11 +1,11 @@
 //! Persisted benchmark controls, exact retry evidence and admission counters.
 pub mod memory;
-use memory::v1::Faults;
 use cdk_rsx_common::Result;
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory as Binding, MemoryView},
 };
+use memory::v1::Faults;
 pub struct Config {
     memory: Binding<memory::Memory>,
 }
@@ -59,13 +59,13 @@ impl View<'_, Scope<'_>> {
         };
         Ok(())
     }
-    pub fn should_reject(&self, command: &crate::wire::Command) -> Result<bool> {
+    pub fn should_reject(&self, command: crate::wire::CommandRef<'_>) -> Result<bool> {
         let mut data = self.memory.write()?;
         let faults = &mut data.faults;
         if faults.remaining == 0 && !faults.has_rejected {
             return Ok(false);
         }
-        let bytes = cdk_rsx_takt::encode_message(command).expect("typed fault probe");
+        let bytes = cdk_rsx_takt::encode_message(&command).expect("typed fault probe");
         if faults.has_rejected {
             faults.mismatch |= faults.rejected.as_slice() != bytes.as_slice();
             if faults.remaining == 0 {
@@ -86,7 +86,7 @@ impl View<'_, Scope<'_>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cdk_rsx_store::{Store, MemoryKey};
+    use cdk_rsx_store::{MemoryKey, Store};
     const KEY: MemoryKey<memory::Memory> = unsafe { MemoryKey::new() };
     fn command(job: u64) -> crate::wire::Command {
         crate::wire::Command {
@@ -113,8 +113,8 @@ mod tests {
             view.record_admission(true).unwrap();
             view.record_admission(false).unwrap();
             view.reject_next(2).unwrap();
-            assert!(view.should_reject(&command(7)).unwrap());
-            assert!(view.should_reject(&command(7)).unwrap());
+            assert!(view.should_reject(command(7).as_ref()).unwrap());
+            assert!(view.should_reject(command(7).as_ref()).unwrap());
             let data = view.memory.read()?;
             let bytes = &data.faults.rejected;
             let start = bytes.as_ptr() as usize;
@@ -134,11 +134,11 @@ mod tests {
         })?;
         actor.with(|cx, _| {
             let view = config.view(cx);
-            assert!(!view.should_reject(&command(7)).unwrap());
+            assert!(!view.should_reject(command(7).as_ref()).unwrap());
             assert!(view.retry_bytes_match().unwrap());
             view.reject_next(1).unwrap();
-            assert!(view.should_reject(&command(7)).unwrap());
-            assert!(!view.should_reject(&command(8)).unwrap());
+            assert!(view.should_reject(command(7).as_ref()).unwrap());
+            assert!(!view.should_reject(command(8).as_ref()).unwrap());
             assert!(!view.retry_bytes_match().unwrap());
             Ok(())
         })?;

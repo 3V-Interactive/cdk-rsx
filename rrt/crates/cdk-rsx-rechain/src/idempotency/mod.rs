@@ -2,13 +2,13 @@
 pub mod memory;
 use crate::{Commit, CommitToken, Prepare};
 use cdk_rsx::Principal;
-use memory::v1::{ExpiryKey, Record};
-use serde::Serialize;
 use cdk_rsx_common::Result;
 use cdk_rsx_store::{
     Access, ModuleRef, Scope,
     binding::{Memory as Binding, MemoryView},
 };
+use memory::v1::{ExpiryKey, Record};
+use serde::Serialize;
 use std::rc::Rc;
 pub const WINDOW_NANOS: u64 = 86_400_000_000_000;
 pub const MAX_PRUNE: usize = 1000;
@@ -21,6 +21,24 @@ pub struct Metadata {
     pub created_at_time: Option<u64>,
     #[serde(rename = "expireAt")]
     pub expire_at: Option<u64>,
+}
+/// Scoped replay metadata. Exact memo bytes stay with the admitted request owner.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct MetadataRef<'a> {
+    #[serde(with = "cdk_rsx::wire::bytes")]
+    pub memo: Option<&'a [u8]>,
+    pub created_at_time: Option<u64>,
+    #[serde(rename = "expireAt")]
+    pub expire_at: Option<u64>,
+}
+impl Metadata {
+    pub fn as_ref(&self) -> MetadataRef<'_> {
+        MetadataRef {
+            memo: self.memo.as_deref(),
+            created_at_time: self.created_at_time,
+            expire_at: self.expire_at,
+        }
+    }
 }
 #[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, Serialize, serde::Deserialize)]
 pub enum Error {
@@ -37,11 +55,11 @@ pub enum ReplayError<E> {
     App(E),
 }
 
-/// Owned action fields; never includes receipt time in the fingerprint.
+/// Scoped action fields; never includes receipt time in the fingerprint.
 pub struct Request<'a> {
     pub caller: Principal,
     pub now: u64,
-    pub metadata: Option<&'a Metadata>,
+    pub metadata: Option<MetadataRef<'a>>,
     pub identity: &'a [u8],
 }
 pub trait Identify {

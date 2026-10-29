@@ -14,13 +14,13 @@ use cdk_rsx_rechain::{
     idempotency::{Idempotency, Identify, ReplayError, Request},
 };
 use std::rc::Rc;
-pub struct Business;
-impl cdk_rsx_rechain::Chain for Business {
+pub struct Business<'a>(std::marker::PhantomData<&'a ()>);
+impl<'a> cdk_rsx_rechain::Chain for Business<'a> {
     const ID: u8 = 0;
-    type Action = Envelope;
+    type Action = Envelope<'a>;
     #[cfg(feature = "tripwire-workload")]
     fn record(
-        action: &Envelope,
+        action: &Envelope<'a>,
         _: &cdk_rsx_rechain::RecordContext,
         _: &[u8],
     ) -> core::result::Result<cdk_rsx_rechain::RecordedPayload, String> {
@@ -50,14 +50,14 @@ impl Identify for MaintenanceAction {
     }
 }
 /// Prepared transport identity is transient and absent from canonical payload.
-pub struct Envelope {
-    action: wire::Action,
+pub struct Envelope<'a> {
+    action: wire::ActionRef<'a>,
     now: u64,
     identity: Vec<u8>,
 }
 // Only the action is canonical; receipt time and prepared transport identity
 // remain transient, exactly as the source dispatch contract requires.
-impl serde::Serialize for Envelope {
+impl serde::Serialize for Envelope<'_> {
     fn serialize<S: serde::Serializer>(
         &self,
         serializer: S,
@@ -65,12 +65,12 @@ impl serde::Serialize for Envelope {
         serde::Serialize::serialize(&self.action, serializer)
     }
 }
-impl Identify for Envelope {
+impl Identify for Envelope<'_> {
     fn request(&self) -> Request<'_> {
         Request {
             caller: self.action.caller,
             now: self.now,
-            metadata: self.action.command.as_ref().map(|c| &c.metadata),
+            metadata: self.action.command.as_ref().map(|c| c.metadata),
             identity: &self.identity,
         }
     }
@@ -101,12 +101,13 @@ pub struct Plan {
     total: u64,
     caller: Principal,
 }
-impl<A: Access> Prepare<Envelope> for WorkView<'_, A> {
+impl<A: Access> Prepare<Envelope<'_>> for WorkView<'_, A> {
     type Error = wire::BusinessError;
     type Plan = Plan;
-    fn prepare(&self, e: &Envelope) -> Result<core::result::Result<Plan, Self::Error>> {
+    fn prepare(&self, e: &Envelope<'_>) -> Result<core::result::Result<Plan, Self::Error>> {
         use wire::BusinessError as Error;
-        if e.action.caller != self.state.read()?.owner {
+        let state = self.state.read()?;
+        if e.action.caller != state.owner {
             return Ok(Err(Error::Unauthorized));
         }
         let Some(command) = &e.action.command else {
@@ -118,10 +119,10 @@ impl<A: Access> Prepare<Envelope> for WorkView<'_, A> {
         if !(1..=1_000_000).contains(&units) {
             return Ok(Err(Error::InvalidUnits));
         }
-        let Some(total) = self.state.read()?.total.checked_add(units) else {
+        let Some(total) = state.total.checked_add(units) else {
             return Ok(Err(Error::InvalidUnits));
         };
-        let mut counts = self.state.read()?.counts;
+        let mut counts = state.counts;
         let index = match command.kind {
             wire::Kind::Open => 0,
             wire::Kind::Reserve => 1,
@@ -140,7 +141,7 @@ impl<A: Access> Prepare<Envelope> for WorkView<'_, A> {
         }))
     }
 }
-impl Commit<Envelope> for WorkView<'_, Scope<'_>> {
+impl Commit<Envelope<'_>> for WorkView<'_, Scope<'_>> {
     fn commit(&self, plan: Plan, _: u64, _: &CommitToken) -> Result<()> {
         let mut state = self.state.write()?;
         state.counts = plan.counts;
@@ -216,11 +217,12 @@ impl CommandsView<'_, Scope<'_>> {
         &self,
         caller: Principal,
         now: u64,
-        command: wire::Command,
+        command: wire::CommandRef<'_>,
     ) -> Result<wire::DispatchResult> {
-        let action = wire::Action {
+        let timestamp = wire::NatBytes::new(now);
+        let action = wire::ActionRef {
             caller,
-            timestamp: now.into(),
+            timestamp: wire::IntRef(false, timestamp.as_ref()),
             command: Some(command),
         };
         #[cfg(feature = "tripwire-workload")]
@@ -256,7 +258,7 @@ impl CommandsView<'_, Scope<'_>> {
                             0,
                             block,
                             [cdk_rsx_takt::coordination::Publication {
-                                key: command.topic.clone(),
+                                key: command.topic.to_vec(),
                                 payload,
                             }],
                             self.commands
