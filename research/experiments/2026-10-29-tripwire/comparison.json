@@ -1,0 +1,72 @@
+[
+  {
+    "case": "reject-user-id",
+    "wire": 7870134,
+    "tripwire": 167905,
+    "change_percent": -97.86655474989371,
+    "wire_page": 5760000,
+    "tripwire_page": 160000,
+    "source_copies": "2",
+    "source_bytes": "57"
+  },
+  {
+    "case": "accept-header-only",
+    "wire": 7870133,
+    "tripwire": 167908,
+    "change_percent": -97.86651636001578,
+    "wire_page": 5760000,
+    "tripwire_page": 160000,
+    "source_copies": "2",
+    "source_bytes": "57"
+  },
+  {
+    "case": "read-small-32",
+    "wire": 7870486,
+    "tripwire": 168908,
+    "change_percent": -97.85390635343231,
+    "wire_page": 5760000,
+    "tripwire_page": 160000,
+    "source_copies": "3",
+    "source_bytes": "89"
+  },
+  {
+    "case": "partial-body-reuse-4096",
+    "wire": 7944248,
+    "tripwire": 255316,
+    "change_percent": -96.78615269815343,
+    "wire_page": 5760000,
+    "tripwire_page": 160000,
+    "source_copies": "4",
+    "source_bytes": "8249"
+  },
+  {
+    "case": "whole-body-buffer",
+    "wire": 17307740,
+    "tripwire": 14424025,
+    "change_percent": -16.661418532980043,
+    "wire_page": 5760000,
+    "tripwire_page": 2880000,
+    "source_copies": "3",
+    "source_bytes": "1048633"
+  },
+  {
+    "case": "whole-body-chunks-4096",
+    "wire": 17325877,
+    "tripwire": 10824585,
+    "change_percent": -37.52359548668157,
+    "wire_page": 5760000,
+    "tripwire_page": 160000,
+    "source_copies": "258",
+    "source_bytes": "1048633"
+  },
+  {
+    "case": "whole-body-scalars-8",
+    "wire": 26613813,
+    "tripwire": 95981604,
+    "change_percent": 260.6458195223661,
+    "wire_page": 5760000,
+    "tripwire_page": 160000,
+    "source_copies": "131074",
+    "source_bytes": "1048633"
+  }
+]

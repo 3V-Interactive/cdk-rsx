@@ -8,4 +8,4 @@ recorded source checkout; it intentionally rejects a mismatching current tree.
 The [original workload guide](../../research/archive/docs/bench/app-scenarios/README.md)
 describes those saved endpoint comparisons. Results live in the
 [historical report catalog](../../research/archive/benchmarks/reports/README.md).
-Use [current benchmarks](https://github.com/Neutrinomic/cdk-rsx/blob/752637b4f8db93287b2abaa742e3036bb0360acd/docs/benchmarks.md) for new qualification.
+Use [current benchmarks](https://github.com/Neutrinomic/cdk-rsx/blob/2b4884840bb97e8851d8d8a4b4a3203848e83606/docs/benchmarks.md) for new qualification.

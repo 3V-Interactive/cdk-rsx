@@ -119,3 +119,5 @@ credentials.json
 
 # Local generated-to-source descriptors include checkout-specific paths.
 *.rs.source.json
+
+!/research/experiments/2026-10-29-tripwire/evidence/*.tar.xz

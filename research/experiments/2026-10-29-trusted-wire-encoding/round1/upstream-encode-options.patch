@@ -1,0 +1,1953 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 23563dd..26d0a21 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,25 @@
+ # Changelog
+ 
++## [0.7.22] - Unreleased
++
++### ➕ Added
++
++- Add explicit native encoding options to independently skip preflight and
++  accounting for already-live trusted input. Existing APIs retain their defaults;
++  Postcard bytes, framing and decoding are unchanged. All choices retain byte,
++  node and depth bounds and the configured output reservation.
++- Support single-pass encoding with fallible bounded output growth, including
++  scoped scratch spill without restarting serialization. Owned input still drops
++  before consumption. Single-pass caller slices may be modified on failure;
++  publish only successful output. Explicit measurements honor the selected input
++  ledger and always perform one sizing traversal.
++
++### 🧪 Testing
++
++- Cover all four option combinations, frozen payload/frame bytes, traversal
++  counts, admission boundaries, scratch/spill behavior and input destruction
++  before consumption. Consumer performance qualification remains separate.
++
+ ## [0.7.21] - 2026-10-28
+ 
+ ### ✨ Added
+diff --git a/README.md b/README.md
+index 61893ee..5c5cb1f 100644
+--- a/README.md
++++ b/README.md
+@@ -11,6 +11,10 @@ and custom-visitor normalization is consumer-owned. Keep original bytes for retr
+ Bounded byte/text/list and finite-float fields remain optional Serde types.
+ Runtime traversal supplies byte, allocation, node and depth admission; host-only
+ `Wire` metadata generates matching TypeScript without field IDs.
++Explicit encoding options can independently skip preflight and accounting for
++already-live trusted input, retaining byte/node/depth bounds and the output
++reservation. Existing APIs keep their defaults; Postcard bytes and decoding are
++unchanged. See the [runtime guide](docs/runtime.md) for the full contract.
+ The former finite API is retired; `Wire` now generates metadata only. Alternative strategies
+ remain research rather than selectable production modes.
+ 
+diff --git a/crates/ic-wire/README.md b/crates/ic-wire/README.md
+index 67e357e..e9ad9da 100644
+--- a/crates/ic-wire/README.md
++++ b/crates/ic-wire/README.md
+@@ -273,8 +273,8 @@ println!("{text}");
+ 
+ Limits are explicit per operation. Native `bytes` bounds the payload or full
+ frame, respectively. `allocation` reserves that entire byte allowance for output
+-scratch before admitting value storage. The remaining allowance charges eight
+-times visited value sizes and text/byte lengths; node and depth accounting follows
++scratch in every mode. By default, the remaining allowance charges eight times
++visited value sizes and text/byte lengths; node and depth accounting follows
+ Serde traversal, including seeds and enum wrappers. It is deliberately conservative,
+ not an allocator/peak-memory measurement. It follows actual values. Different borrowed/owned representations may require
+ different traversal allowances. Native decoding suppresses collection size hints
+@@ -295,8 +295,9 @@ while 1,024 admits both. Setting `bytes: 22` lowers those thresholds to 790 and
+ 662. Qualify limits with the actual types, Serde implementations and target;
+ frame length alone does not determine admission or peak memory use.
+ 
+-Custom Serde code is trusted: work and allocations outside these visited boundaries
+-must be bounded by its owner. Standard/custom Deserialize allocations may abort on
++Custom Serde code is trusted: implementations must serialize deterministically,
++propagate serializer failures, and bound work and allocations outside these visited
++boundaries. Standard/custom Deserialize allocations may abort on
+ allocator exhaustion; the adapter does not make arbitrary Serde allocation fallible.
+ The codec's own output reserve is fallible. Resource refusals are `Error::Limit`;
+ invalid primitive representations (including overlong integers) are
+@@ -307,6 +308,72 @@ The traversal adapters are adapted from IcyDB's native admission implementation;
+ its MIT notice is retained in `src/native/LICENSE-MIT`. IcyDB's numeric policies,
+ SQL semantics, endpoint roster and storage encodings are not imported.
+ 
++### Explicit encoding work controls
++
++For already-live trusted values, the `*_with_options` encoding APIs accept
++`native::EncodeOptions` immediately after `limits`, before any output storage or
++callback. Two independent fields select the work to perform:
++
++| Option | `true` | `false` |
++| --- | --- | --- |
++| `preflight` | Size and admit the value, then serialize into bounded output | Serialize once, checking bounds as output is written |
++| `account_input_memory` | Charge the existing eightfold visited-input allocation ledger | Skip charges for already-live value geometry and text/byte lengths |
++
++`EncodeOptions::DEFAULT` and `Default::default()` set both fields to `true`.
++Every existing API retains those defaults and its admission and failure rules.
++`EncodeOptions::TRUSTED` sets both to `false`; either field can also be chosen
++independently. This changes encoding work and optional input-memory admission,
++not the codec: u64 128 remains `80 01`, and the 11-byte request/response envelope
++is unchanged. Consumers need no schema migration or client regeneration.
++Decoding accepts no encoding options and retains all existing admission,
++primitive validation, identity, direction and trailing-input checks.
++
++All four combinations retain byte, node and depth limits. The complete configured
++byte allowance remains reserved for output: `allocation < bytes` returns
++`Error::Limit` even with input-memory accounting disabled. The byte cap includes
++the header for framed APIs and cannot be relaxed by spare caller capacity.
++Without preflight, owned output grows fallibly and geometrically as needed;
++every new capacity request is capped by the configured byte allowance. Allocators
++may return more capacity than requested. This remains an admission ledger rather
++than a bound on peak or cumulative heap usage. Allocation failure returns
++`Error::Allocation`; byte, node, depth and reservation failures return
++`Error::Limit`.
++
++The option forms cover payload and request/response encoding into an owned Vec,
++a reusable Vec or a caller slice. Explicit measurements
++`encoded_len_with_options` and `encoded_frame_len_with_options` always perform
++one sizing traversal, regardless of `preflight`; they honor input-memory
++accounting and all measurement limits. Measuring and later encoding are separate
++operations and do not retain bytes for delivery.
++
++`with_encoded_with_options` uses scratch directly when preflight is disabled.
++If it runs out of scratch, it copies only the emitted prefix into fallibly
++allocated owned storage and continues the same serialization. Even with spill,
++the value is serialized only once. Owned input is dropped before the synchronous
++consumer; encoding failure or a panicking input destructor never invokes it.
++Callback bytes must be copied if they need to survive the callback.
++
++For `encode_to_slice_with_options` and its framed forms, disabling preflight
++permits partial storage modification even when a short buffer returns
++`Error::Limit`. Publish only a successful returned slice. The existing default
++preflight still rejects a short buffer before writing.
++
++```rust
++use ic_wire::{Limits, native::{self, EncodeOptions}};
++let limits = Limits { bytes: 64, allocation: 64, nodes: 64, depth: 16 };
++let mut scratch = [0; 32];
++native::with_encoded_with_options(
++    128_u64, limits, EncodeOptions::TRUSTED, &mut scratch,
++    |bytes| assert_eq!(bytes, [0x80, 1]),
++)?;
++// Keep input-memory accounting while independently skipping preflight.
++let accounted = EncodeOptions { preflight: false, account_input_memory: true };
++let limits = Limits { allocation: 1024, ..limits };
++let bytes = native::encode_with_options(&128_u64, limits, accounted)?;
++assert_eq!(bytes, [0x80, 1]);
++# Ok::<(), ic_wire::Error>(())
++```
++
+ ## Consumer integration qualification
+ 
+ ### Caller-owned output
+diff --git a/crates/ic-wire/src/native/encode/mod.rs b/crates/ic-wire/src/native/encode/mod.rs
+index 36f74f5..605a2d0 100644
+--- a/crates/ic-wire/src/native/encode/mod.rs
++++ b/crates/ic-wire/src/native/encode/mod.rs
+@@ -4,26 +4,34 @@
+ use super::Budget;
+ use serde::{Serialize, Serializer, ser};
+ 
+-pub(super) struct Bounded<'a, T: ?Sized> {
++pub(super) struct Bounded<'a, T: ?Sized, const ACCOUNT: bool> {
+     pub(super) value: &'a T,
+     pub(super) budget: &'a Budget,
+     pub(super) depth: usize,
+ }
+ 
+-impl<T: Serialize + ?Sized> Serialize for Bounded<'_, T> {
++impl<T: Serialize + ?Sized, const ACCOUNT: bool> Serialize for Bounded<'_, T, ACCOUNT> {
+     #[cfg_attr(target_arch = "wasm32", inline(always))]
+     fn serialize<S: Serializer>(&self, inner: S) -> Result<S::Ok, S::Error> {
+         if self.depth.saturating_add(2) > self.budget.depth
+             // Preserve four node charges and two value-size charges, but admit
+             // them together. Refusal is sticky; no serializer runs on failure.
+-            || !size_of_val(self.value)
+-                .checked_mul(2)
+-                .is_some_and(|size| self.budget.enter_many(self.depth, size, 4))
++            || !if ACCOUNT {
++                size_of_val(self.value)
++                    .checked_mul(2)
++                    .is_some_and(|size| self.budget.enter_many(self.depth, size, 4))
++            } else {
++                // Trusted encoding skips already-live input geometry, but keeps
++                // the same four nodes and depth checks. The const parameter
++                // removes this choice from each visited value's machine code;
++                // Postcard bytes and default admission remain unchanged.
++                self.budget.enter_nodes(self.depth, 4)
++            }
+         {
+             self.budget.refused.set(true);
+             return Err(ser::Error::custom("payload resource allowance exceeded"));
+         }
+-        self.value.serialize(Checked {
++        self.value.serialize(Checked::<_, ACCOUNT> {
+             inner,
+             budget: self.budget,
+             depth: self.depth,
+@@ -31,12 +39,12 @@ impl<T: Serialize + ?Sized> Serialize for Bounded<'_, T> {
+     }
+ }
+ 
+-struct Checked<'a, S> {
++struct Checked<'a, S, const ACCOUNT: bool> {
+     inner: S,
+     budget: &'a Budget,
+     depth: usize,
+ }
+-struct Compound<'a, S> {
++struct Compound<'a, S, const ACCOUNT: bool> {
+     inner: S,
+     budget: &'a Budget,
+     depth: usize,
+@@ -51,16 +59,16 @@ macro_rules! forward_scalar {
+     )*};
+ }
+ 
+-impl<'a, S: Serializer> Serializer for Checked<'a, S> {
++impl<'a, S: Serializer, const ACCOUNT: bool> Serializer for Checked<'a, S, ACCOUNT> {
+     type Ok = S::Ok;
+     type Error = S::Error;
+-    type SerializeSeq = Compound<'a, S::SerializeSeq>;
+-    type SerializeTuple = Compound<'a, S::SerializeTuple>;
+-    type SerializeTupleStruct = Compound<'a, S::SerializeTupleStruct>;
+-    type SerializeTupleVariant = Compound<'a, S::SerializeTupleVariant>;
+-    type SerializeMap = Compound<'a, S::SerializeMap>;
+-    type SerializeStruct = Compound<'a, S::SerializeStruct>;
+-    type SerializeStructVariant = Compound<'a, S::SerializeStructVariant>;
++    type SerializeSeq = Compound<'a, S::SerializeSeq, ACCOUNT>;
++    type SerializeTuple = Compound<'a, S::SerializeTuple, ACCOUNT>;
++    type SerializeTupleStruct = Compound<'a, S::SerializeTupleStruct, ACCOUNT>;
++    type SerializeTupleVariant = Compound<'a, S::SerializeTupleVariant, ACCOUNT>;
++    type SerializeMap = Compound<'a, S::SerializeMap, ACCOUNT>;
++    type SerializeStruct = Compound<'a, S::SerializeStruct, ACCOUNT>;
++    type SerializeStructVariant = Compound<'a, S::SerializeStructVariant, ACCOUNT>;
+     forward_scalar! {
+         serialize_bool: bool,
+         serialize_i8: i8,
+@@ -133,13 +141,13 @@ impl<'a, S: Serializer> Serializer for Checked<'a, S> {
+         }
+     }
+     fn serialize_str(self, value: &str) -> Result<Self::Ok, Self::Error> {
+-        if !self.budget.bytes(value.len()) {
++        if ACCOUNT && !self.budget.bytes(value.len()) {
+             return Err(ser::Error::custom("payload allocation allowance exceeded"));
+         }
+         self.inner.serialize_str(value)
+     }
+     fn serialize_bytes(self, value: &[u8]) -> Result<Self::Ok, Self::Error> {
+-        if !self.budget.bytes(value.len()) {
++        if ACCOUNT && !self.budget.bytes(value.len()) {
+             return Err(ser::Error::custom("payload allocation allowance exceeded"));
+         }
+         self.inner.serialize_bytes(value)
+@@ -162,7 +170,7 @@ impl<'a, S: Serializer> Serializer for Checked<'a, S> {
+         self.inner.serialize_unit_variant(name, index, variant)
+     }
+     fn serialize_some<T: Serialize + ?Sized>(self, value: &T) -> Result<Self::Ok, Self::Error> {
+-        self.inner.serialize_some(&Bounded {
++        self.inner.serialize_some(&Bounded::<_, ACCOUNT> {
+             value,
+             budget: self.budget,
+             depth: self.depth + 1,
+@@ -175,7 +183,7 @@ impl<'a, S: Serializer> Serializer for Checked<'a, S> {
+     ) -> Result<Self::Ok, Self::Error> {
+         self.inner.serialize_newtype_struct(
+             name,
+-            &Bounded {
++            &Bounded::<_, ACCOUNT> {
+                 value,
+                 budget: self.budget,
+                 depth: self.depth + 1,
+@@ -193,7 +201,7 @@ impl<'a, S: Serializer> Serializer for Checked<'a, S> {
+             name,
+             index,
+             variant,
+-            &Bounded {
++            &Bounded::<_, ACCOUNT> {
+                 value,
+                 budget: self.budget,
+                 depth: self.depth + 1,
+@@ -280,7 +288,7 @@ impl<'a, S: Serializer> Serializer for Checked<'a, S> {
+ // Each compound keeps its existing depth; child values own their admission.
+ macro_rules! compound {
+     ($trait:ident, $($method:ident $(($key:ident))?),+ $(,)?) => {
+-        impl<S: ser::$trait> ser::$trait for Compound<'_, S> {
++        impl<S: ser::$trait, const ACCOUNT: bool> ser::$trait for Compound<'_, S, ACCOUNT> {
+             type Ok = S::Ok;
+             type Error = S::Error;
+             $(#[cfg_attr(target_arch = "wasm32", inline(always))]
+@@ -291,7 +299,7 @@ macro_rules! compound {
+             ) -> Result<(), Self::Error> {
+                 self.inner.$method(
+                     $($key,)?
+-                    &Bounded {
++                    &Bounded::<_, ACCOUNT> {
+                         value,
+                         budget: self.budget,
+                         depth: self.depth,
+diff --git a/crates/ic-wire/src/native/mod.rs b/crates/ic-wire/src/native/mod.rs
+index c984945..48f161b 100644
+--- a/crates/ic-wire/src/native/mod.rs
++++ b/crates/ic-wire/src/native/mod.rs
+@@ -9,13 +9,50 @@ mod tests;
+ 
+ mod decode;
+ mod encode;
++mod output;
+ mod parser;
+ 
+ use crate::{Error, Limits, contract};
+ use alloc::vec::Vec;
+ use core::cell::Cell;
++use postcard::ser_flavors::Flavor;
+ use serde::{Deserialize, Serialize};
+ 
++/// Independent encoding work controls for already-live, trusted values.
++///
++/// These options never alter Postcard bytes or disable byte, node or depth
++/// limits. Decoding always retains its existing admission and validation.
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub struct EncodeOptions {
++    /// Size and admit the value before writing, using a separate traversal.
++    /// When false, output is bounded while the value is serialized once.
++    pub preflight: bool,
++    /// Charge visited input geometry and text/byte lengths to `allocation`.
++    /// When false, `allocation >= bytes` is still required for output, but
++    /// already-live input is not charged to the traversal allocation ledger.
++    pub account_input_memory: bool,
++}
++
++impl EncodeOptions {
++    /// Existing two-pass sizing and conservative input-memory admission.
++    pub const DEFAULT: Self = Self {
++        preflight: true,
++        account_input_memory: true,
++    };
++
++    /// Serialize trusted input once, without charging its already-live memory.
++    pub const TRUSTED: Self = Self {
++        preflight: false,
++        account_input_memory: false,
++    };
++}
++
++impl Default for EncodeOptions {
++    fn default() -> Self {
++        Self::DEFAULT
++    }
++}
++
+ struct Budget {
+     nodes: Cell<usize>,
+     heap_units: Cell<usize>,
+@@ -64,6 +101,21 @@ impl Budget {
+         self.heap_units.set(heap);
+         true
+     }
++    fn enter_nodes(&self, depth: usize, count: usize) -> bool {
++        if self.refused.get() {
++            return false;
++        }
++        let Some(nodes) = self.nodes.get().checked_sub(count) else {
++            self.refused.set(true);
++            return false;
++        };
++        if depth > self.depth {
++            self.refused.set(true);
++            return false;
++        }
++        self.nodes.set(nodes);
++        true
++    }
+     fn error(&self) -> Error {
+         if self.refused.get() {
+             Error::Limit
+@@ -75,8 +127,31 @@ impl Budget {
+ 
+ /// Measure one native payload with no output allocation; `bytes` excludes a frame.
+ pub fn encoded_len<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<usize, Error> {
++    encoded_len_mode::<_, true>(value, limits)
++}
++
++/// Measure a payload with selectable input-memory accounting.
++///
++/// Measurement always performs one sizing traversal, regardless of `preflight`.
++/// Byte, node, depth and output-allocation reservation limits remain enforced.
++pub fn encoded_len_with_options<T: Serialize + ?Sized>(
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++) -> Result<usize, Error> {
++    if options.account_input_memory {
++        encoded_len_mode::<_, true>(value, limits)
++    } else {
++        encoded_len_mode::<_, false>(value, limits)
++    }
++}
++
++fn encoded_len_mode<T: Serialize + ?Sized, const ACCOUNT: bool>(
++    value: &T,
++    limits: Limits,
++) -> Result<usize, Error> {
+     let budget = Budget::new(limits);
+-    let size = postcard::experimental::serialized_size(&encode::Bounded {
++    let size = postcard::experimental::serialized_size(&encode::Bounded::<_, ACCOUNT> {
+         value,
+         budget: &budget,
+         depth: 1,
+@@ -90,15 +165,29 @@ pub fn encoded_len<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<u
+ 
+ /// Encode an owned or borrowed native payload under explicit traversal allowances.
+ pub fn encode<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<Vec<u8>, Error> {
+-    encode_prefixed(value, limits, &[])
++    encode_with_options(value, limits, EncodeOptions::DEFAULT)
++}
++
++/// Encode a payload with explicit sizing and input-memory accounting choices.
++///
++/// Only completed bytes are returned. Without preflight, owned output grows
++/// fallibly within `limits.bytes`; allocation failure returns [`Error::Allocation`].
++pub fn encode_with_options<T: Serialize + ?Sized>(
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++) -> Result<Vec<u8>, Error> {
++    encode_prefixed(value, limits, options, &[])
+ }
++
+ fn encode_prefixed<T: Serialize + ?Sized>(
+     value: &T,
+     limits: Limits,
++    options: EncodeOptions,
+     prefix: &[u8],
+ ) -> Result<Vec<u8>, Error> {
+     let mut bytes = Vec::new();
+-    encode_prefixed_into(value, limits, prefix, &mut bytes)?;
++    encode_prefixed_into(value, limits, options, prefix, &mut bytes)?;
+     Ok(bytes)
+ }
+ 
+@@ -110,7 +199,18 @@ pub fn encode_into<T: Serialize + ?Sized>(
+     limits: Limits,
+     bytes: &mut Vec<u8>,
+ ) -> Result<(), Error> {
+-    encode_prefixed_into(value, limits, &[], bytes)
++    encode_into_with_options(value, limits, EncodeOptions::DEFAULT, bytes)
++}
++
++/// Encode into reusable storage with explicit encoding options.
++/// Follows [`encode_into`]'s clearing and capacity semantics.
++pub fn encode_into_with_options<T: Serialize + ?Sized>(
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++    bytes: &mut Vec<u8>,
++) -> Result<(), Error> {
++    encode_prefixed_into(value, limits, options, &[], bytes)
+ }
+ 
+ /// Encode a payload into caller-owned storage without allocating codec output.
+@@ -125,7 +225,21 @@ pub fn encode_to_slice<'a, T: Serialize + ?Sized>(
+     limits: Limits,
+     storage: &'a mut [u8],
+ ) -> Result<&'a mut [u8], Error> {
+-    encode_prefixed_to_slice(value, limits, &[], storage)
++    encode_to_slice_with_options(value, limits, EncodeOptions::DEFAULT, storage)
++}
++
++/// Encode into caller storage with explicit encoding options.
++///
++/// Only a successful returned slice may be published. Without preflight, even
++/// a short-buffer [`Error::Limit`] may leave storage partially written. With
++/// preflight, the unchanged default checks a short buffer before writing.
++pub fn encode_to_slice_with_options<'a, T: Serialize + ?Sized>(
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++    storage: &'a mut [u8],
++) -> Result<&'a mut [u8], Error> {
++    encode_prefixed_to_slice(value, limits, options, &[], storage)
+ }
+ 
+ /// Encode a payload using scratch storage or owned fallback, then consume its bytes.
+@@ -169,9 +283,59 @@ pub fn with_encoded<T: Serialize, R>(
+     scratch: &mut [u8],
+     consume: impl FnOnce(&[u8]) -> R,
+ ) -> Result<R, Error> {
+-    let size = encoded_len(&value, limits)?;
++    with_encoded_with_options(value, limits, EncodeOptions::DEFAULT, scratch, consume)
++}
++
++/// Encode and consume a payload with explicit encoding options.
++///
++/// Without preflight, serialization writes directly to `scratch`, spilling its
++/// emitted prefix into fallibly allocated, geometrically grown storage only if
++/// needed. It never restarts serialization. Only complete bytes reach `consume`;
++/// the owned value is dropped first, including when its destructor panics.
++/// Scratch contents on any error are unspecified and must not be published.
++pub fn with_encoded_with_options<T: Serialize, R>(
++    value: T,
++    limits: Limits,
++    options: EncodeOptions,
++    scratch: &mut [u8],
++    consume: impl FnOnce(&[u8]) -> R,
++) -> Result<R, Error> {
++    match (options.preflight, options.account_input_memory) {
++        (true, true) => with_encoded_mode::<_, _, true, true>(value, limits, scratch, consume),
++        (true, false) => with_encoded_mode::<_, _, true, false>(value, limits, scratch, consume),
++        (false, true) => with_encoded_mode::<_, _, false, true>(value, limits, scratch, consume),
++        (false, false) => with_encoded_mode::<_, _, false, false>(value, limits, scratch, consume),
++    }
++}
++
++fn with_encoded_mode<T: Serialize, R, const PREFLIGHT: bool, const ACCOUNT: bool>(
++    value: T,
++    limits: Limits,
++    scratch: &mut [u8],
++    consume: impl FnOnce(&[u8]) -> R,
++) -> Result<R, Error> {
++    if !PREFLIGHT {
++        if limits.allocation < limits.bytes {
++            return Err(Error::Limit);
++        }
++        let budget = Budget::new(limits);
++        let failure = Cell::new(None);
++        let bytes = postcard::serialize_with_flavor(
++            &encode::Bounded::<_, ACCOUNT> {
++                value: &value,
++                budget: &budget,
++                depth: 1,
++            },
++            output::Scoped::new(scratch, limits.bytes, &failure),
++        )
++        .map_err(|_| failure.get().unwrap_or_else(|| budget.error()))?;
++        drop(value);
++        return Ok(consume(bytes.as_slice()));
++    }
++
++    let size = encoded_len_mode::<_, ACCOUNT>(&value, limits)?;
+     let budget = Budget::new(limits);
+-    let bounded = encode::Bounded {
++    let bounded = encode::Bounded::<_, ACCOUNT> {
+         value: &value,
+         budget: &budget,
+         depth: 1,
+@@ -203,7 +367,19 @@ pub fn encode_request_to_slice<'a, T: Serialize + ?Sized>(
+     limits: Limits,
+     storage: &'a mut [u8],
+ ) -> Result<&'a mut [u8], Error> {
+-    encode_prefixed_to_slice(value, limits, &contract::header(id, 0), storage)
++    encode_request_to_slice_with_options(id, value, limits, EncodeOptions::DEFAULT, storage)
++}
++
++/// Encode a request into caller storage with explicit encoding options.
++/// Follows [`encode_to_slice_with_options`]'s publication and error rules.
++pub fn encode_request_to_slice_with_options<'a, T: Serialize + ?Sized>(
++    id: u64,
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++    storage: &'a mut [u8],
++) -> Result<&'a mut [u8], Error> {
++    encode_prefixed_to_slice(value, limits, options, &contract::header(id, 0), storage)
+ }
+ 
+ /// Encode a complete response into caller storage; follows [`encode_to_slice`].
+@@ -213,51 +389,152 @@ pub fn encode_response_to_slice<'a, T: Serialize + ?Sized>(
+     limits: Limits,
+     storage: &'a mut [u8],
+ ) -> Result<&'a mut [u8], Error> {
+-    encode_prefixed_to_slice(value, limits, &contract::header(id, 1), storage)
++    encode_response_to_slice_with_options(id, value, limits, EncodeOptions::DEFAULT, storage)
++}
++
++/// Encode a response into caller storage with explicit encoding options.
++/// Follows [`encode_to_slice_with_options`]'s publication and error rules.
++pub fn encode_response_to_slice_with_options<'a, T: Serialize + ?Sized>(
++    id: u64,
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++    storage: &'a mut [u8],
++) -> Result<&'a mut [u8], Error> {
++    encode_prefixed_to_slice(value, limits, options, &contract::header(id, 1), storage)
+ }
+ 
+ fn encode_prefixed_to_slice<'a, T: Serialize + ?Sized>(
+     value: &T,
+     limits: Limits,
++    options: EncodeOptions,
+     prefix: &[u8],
+     storage: &'a mut [u8],
+ ) -> Result<&'a mut [u8], Error> {
+-    let size = encoded_len(value, payload_limits(limits, prefix.len())?)?;
+-    let output = storage.get_mut(..size + prefix.len()).ok_or(Error::Limit)?;
++    match (options.preflight, options.account_input_memory) {
++        (true, true) => {
++            encode_prefixed_to_slice_mode::<_, true, true>(value, limits, prefix, storage)
++        }
++        (true, false) => {
++            encode_prefixed_to_slice_mode::<_, true, false>(value, limits, prefix, storage)
++        }
++        (false, true) => {
++            encode_prefixed_to_slice_mode::<_, false, true>(value, limits, prefix, storage)
++        }
++        (false, false) => {
++            encode_prefixed_to_slice_mode::<_, false, false>(value, limits, prefix, storage)
++        }
++    }
++}
++
++fn encode_prefixed_to_slice_mode<
++    'a,
++    T: Serialize + ?Sized,
++    const PREFLIGHT: bool,
++    const ACCOUNT: bool,
++>(
++    value: &T,
++    limits: Limits,
++    prefix: &[u8],
++    storage: &'a mut [u8],
++) -> Result<&'a mut [u8], Error> {
++    let payload_limits = payload_limits(limits, prefix.len())?;
++    let length = if PREFLIGHT {
++        encoded_len_mode::<_, ACCOUNT>(value, payload_limits)? + prefix.len()
++    } else {
++        if limits.allocation < limits.bytes {
++            return Err(Error::Limit);
++        }
++        storage.len().min(limits.bytes)
++    };
++    let output = storage.get_mut(..length).ok_or(Error::Limit)?;
++    if output.len() < prefix.len() {
++        return Err(Error::Limit);
++    }
+     output[..prefix.len()].copy_from_slice(prefix);
+     let budget = Budget::new(limits);
+-    // New storage API, same Postcard bytes and admission as Vec output. The
+-    // slice flavor bounds every write, including inconsistent custom Serialize
+-    // passes. Only Ok publishes a completed prefix; no inline/spill policy or
+-    // framing change is introduced, and existing consumers need no migration.
++    // Default sizing/admission and bytes stay unchanged. Opting out of preflight
++    // writes once into the byte-capped slice, so a short buffer can be modified
++    // before returning Limit. Only Ok publishes a completed encoding; consumers
++    // choosing this mode must honor that boundary. Frames retain the same bytes.
+     let payload = postcard::to_slice(
+-        &encode::Bounded {
++        &encode::Bounded::<_, ACCOUNT> {
+             value,
+             budget: &budget,
+             depth: 1,
+         },
+         &mut output[prefix.len()..],
+     )
+-    .map_err(|_| budget.error())?;
++    .map_err(|error| {
++        if !PREFLIGHT && matches!(error, postcard::Error::SerializeBufferFull) {
++            Error::Limit
++        } else {
++            budget.error()
++        }
++    })?;
+     let written = prefix.len() + payload.len();
+     Ok(&mut output[..written])
+ }
+ 
+ fn encode_prefixed_into<T: Serialize + ?Sized>(
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++    prefix: &[u8],
++    bytes: &mut Vec<u8>,
++) -> Result<(), Error> {
++    match (options.preflight, options.account_input_memory) {
++        (true, true) => encode_prefixed_into_mode::<_, true, true>(value, limits, prefix, bytes),
++        (true, false) => encode_prefixed_into_mode::<_, true, false>(value, limits, prefix, bytes),
++        (false, true) => encode_prefixed_into_mode::<_, false, true>(value, limits, prefix, bytes),
++        (false, false) => {
++            encode_prefixed_into_mode::<_, false, false>(value, limits, prefix, bytes)
++        }
++    }
++}
++
++fn encode_prefixed_into_mode<T: Serialize + ?Sized, const PREFLIGHT: bool, const ACCOUNT: bool>(
+     value: &T,
+     limits: Limits,
+     prefix: &[u8],
+     bytes: &mut Vec<u8>,
+ ) -> Result<(), Error> {
+     bytes.clear();
+-    let size = encoded_len(value, payload_limits(limits, prefix.len())?)?;
++    let payload_limits = payload_limits(limits, prefix.len())?;
++    if !PREFLIGHT {
++        if limits.allocation < limits.bytes {
++            return Err(Error::Limit);
++        }
++        let budget = Budget::new(limits);
++        let failure = Cell::new(None);
++        let mut output = output::Growing {
++            bytes: core::mem::take(bytes),
++            limit: limits.bytes,
++            failure: &failure,
++        };
++        output
++            .try_extend(prefix)
++            .map_err(|_| failure.get().unwrap_or_else(|| budget.error()))?;
++        *bytes = postcard::serialize_with_flavor(
++            &encode::Bounded::<_, ACCOUNT> {
++                value,
++                budget: &budget,
++                depth: 1,
++            },
++            output,
++        )
++        .map_err(|_| failure.get().unwrap_or_else(|| budget.error()))?;
++        return Ok(());
++    }
++
++    let size = encoded_len_mode::<_, ACCOUNT>(value, payload_limits)?;
+     bytes
+         .try_reserve_exact(size + prefix.len())
+         .map_err(|_| Error::Allocation)?;
+     bytes.extend_from_slice(prefix);
+     let budget = Budget::new(limits);
+     *bytes = postcard::serialize_with_flavor(
+-        &encode::Bounded {
++        &encode::Bounded::<_, ACCOUNT> {
+             value,
+             budget: &budget,
+             depth: 1,
+@@ -278,7 +555,19 @@ pub fn encode_request_into<T: Serialize + ?Sized>(
+     limits: Limits,
+     bytes: &mut Vec<u8>,
+ ) -> Result<(), Error> {
+-    encode_prefixed_into(value, limits, &contract::header(id, 0), bytes)
++    encode_request_into_with_options(id, value, limits, EncodeOptions::DEFAULT, bytes)
++}
++
++/// Encode a request into reusable storage with explicit encoding options.
++/// Follows [`encode_into_with_options`]'s failure semantics.
++pub fn encode_request_into_with_options<T: Serialize + ?Sized>(
++    id: u64,
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++    bytes: &mut Vec<u8>,
++) -> Result<(), Error> {
++    encode_prefixed_into(value, limits, options, &contract::header(id, 0), bytes)
+ }
+ 
+ /// Encode a response into reusable storage; follows [`encode_into`] failure semantics.
+@@ -288,7 +577,19 @@ pub fn encode_response_into<T: Serialize + ?Sized>(
+     limits: Limits,
+     bytes: &mut Vec<u8>,
+ ) -> Result<(), Error> {
+-    encode_prefixed_into(value, limits, &contract::header(id, 1), bytes)
++    encode_response_into_with_options(id, value, limits, EncodeOptions::DEFAULT, bytes)
++}
++
++/// Encode a response into reusable storage with explicit encoding options.
++/// Follows [`encode_into_with_options`]'s failure semantics.
++pub fn encode_response_into_with_options<T: Serialize + ?Sized>(
++    id: u64,
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++    bytes: &mut Vec<u8>,
++) -> Result<(), Error> {
++    encode_prefixed_into(value, limits, options, &contract::header(id, 1), bytes)
+ }
+ 
+ /// Decode a complete Postcard payload; allocation admission precedes visitor calls.
+@@ -322,7 +623,18 @@ pub fn encode_request<T: Serialize + ?Sized>(
+     value: &T,
+     limits: Limits,
+ ) -> Result<Vec<u8>, Error> {
+-    encode_prefixed(value, limits, &contract::header(id, 0))
++    encode_request_with_options(id, value, limits, EncodeOptions::DEFAULT)
++}
++
++/// Encode a complete request with explicit encoding options.
++/// The byte allowance includes the unchanged canonical frame header.
++pub fn encode_request_with_options<T: Serialize + ?Sized>(
++    id: u64,
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++) -> Result<Vec<u8>, Error> {
++    encode_prefixed(value, limits, options, &contract::header(id, 0))
+ }
+ /// Encode a complete response, including borrowed response projections.
+ pub fn encode_response<T: Serialize + ?Sized>(
+@@ -330,13 +642,36 @@ pub fn encode_response<T: Serialize + ?Sized>(
+     value: &T,
+     limits: Limits,
+ ) -> Result<Vec<u8>, Error> {
+-    encode_prefixed(value, limits, &contract::header(id, 1))
++    encode_response_with_options(id, value, limits, EncodeOptions::DEFAULT)
++}
++
++/// Encode a complete response with explicit encoding options.
++/// The byte allowance includes the unchanged canonical frame header.
++pub fn encode_response_with_options<T: Serialize + ?Sized>(
++    id: u64,
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++) -> Result<Vec<u8>, Error> {
++    encode_prefixed(value, limits, options, &contract::header(id, 1))
+ }
+ /// Measure a request or response frame; both directions have equal header length.
+ pub fn encoded_frame_len<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<usize, Error> {
+     encoded_len(value, payload_limits(limits, contract::HEADER)?)
+         .map(|size| size + contract::HEADER)
+ }
++
++/// Measure a frame with selectable input-memory accounting.
++/// Performs one sizing traversal regardless of `preflight`; framing and all
++/// other measurement limits match [`encoded_frame_len`].
++pub fn encoded_frame_len_with_options<T: Serialize + ?Sized>(
++    value: &T,
++    limits: Limits,
++    options: EncodeOptions,
++) -> Result<usize, Error> {
++    encoded_len_with_options(value, payload_limits(limits, contract::HEADER)?, options)
++        .map(|size| size + contract::HEADER)
++}
+ /// Check request identity and direction before decoding its bounded native value.
+ pub fn decode_request<'de, T: Deserialize<'de>>(
+     id: u64,
+diff --git a/docs/design.md b/docs/design.md
+index 055b60a..4c97544 100644
+--- a/docs/design.md
++++ b/docs/design.md
+@@ -44,6 +44,13 @@ are retired; Wire now names the metadata-only derive.
+ Bounded owned/borrowed field wrappers share Serde representations; borrowing
+ changes custody, not framing. Alternative serializers remain research only.
+ 
++Explicit encoding options control sizing and accounting for already-live trusted
++input within that same codec. They preserve existing defaults and wire bytes,
++and retain byte/node/depth bounds plus the configured output reservation. A
++single-pass output writer reserves fallibly before growth; scoped output can
++spill from scratch without restarting serialization. Decoding and schema
++contracts are unaffected. The runtime guide owns the option and failure details.
++
+ ## Field selection
+ 
+ New contracts should use byte-oriented fields for binary data and `Packed<T>`
+diff --git a/docs/sdk-integration.md b/docs/sdk-integration.md
+index 8d1852b..2bf2e7b 100644
+--- a/docs/sdk-integration.md
++++ b/docs/sdk-integration.md
+@@ -90,6 +90,26 @@ and rollback policy stay in the SDK. See the
+ [caller-storage study](evidence/caller-storage-0719/README.md) for matched
+ instruction, allocation and uncompressed Wasm measurements and their limits.
+ 
++### Explicit encoding options
++
++An SDK can deliberately choose `native::EncodeOptions` for its trusted encoding
++boundary. The `*_with_options` forms take options after `limits`, before storage
++or the synchronous consumer. `DEFAULT` retains the existing two-pass sizing and
++input allocation ledger. `TRUSTED` skips both; the two fields are independently
++selectable. Byte/node/depth bounds and `allocation >= bytes` remain enforced,
++including framed headers. These choices change no Postcard bytes, method identity,
++schema, decoding or endpoint validation.
++
++With preflight disabled, `with_encoded_with_options` serializes directly into
++scratch and spills fallibly only when needed, continuing the same serialization.
++It drops owned input before the consumer and never invokes it on encoding failure
++or input-destructor panic. A single-pass slice may be modified on short-buffer
++failure; publish only successful output. Explicit length measurements still run
++one sizing traversal and honor the selected input ledger. See the
++[runtime guide](runtime.md) for all option and failure rules. Qualify actual
++consumer inputs and limits; fewer traversals alone establish no measured IC,
++allocation, latency or cycle improvement.
++
+ ## Custom scalar values and public client types
+ 
+ Implement the scalar's Serde representation and verified `Wire` metadata in the
+diff --git a/docs/status/current.md b/docs/status/current.md
+index d3122a8..220b7a7 100644
+--- a/docs/status/current.md
++++ b/docs/status/current.md
+@@ -1,121 +1,93 @@
+ # Current handoff
+ 
+-## Released 0.7.20; pending 0.7.21 SDK helpers, parallel CI and IC adoption
+-
+-Baseline HEAD is `1608df0661137003c7126040e8656598b98d5bd8` / release 0.7.20.
+-Own versions remain 0.7.20; the 0.7.21 changelog is a draft. Leave staging,
+-commits, releases, publication and pushes to the maintainer. The pending batch
+-preserves existing APIs, generated clients, protocol bytes, identities and
+-admission rules; no consumer migration is required.
+-
+-## Hosted CI groups
+-
+-The workflow now runs `ci-core`, `ci-typescript` and `ci-benchmarks` independently
+-on each supported OS: nine validation jobs with separate checkouts/targets/tools
+-and unique failure artifacts. Node/npm preparation belongs to TypeScript only.
+-Existing `scaffold (OS)` status names remain lightweight final gates: all must
+-refuse unless every validation job succeeds. Public rulesets were empty at
+-inspection; classic branch-protection reads were forbidden, so existing status
+-names were preserved without changing remote rules.
+-
+-One fixed Make roster owns the full gate list. Core filters out the two specialist
+-targets; both specialist groups admit tools before their owning target. The full
+-local/release `make ci` roster and order remain sequential and unchanged. No
+-shared snapshot runner was modified. Performance/allocation studies stay outside
+-ordinary CI. The TypeScript command now actually executes feature-enabled native
+-tests, including schema validation, alongside runtime/borrowed tests.
+-
+-Actionlint and the disposable Make fixture pass actual group routing, complete
+-partition coverage, fail-fast/tool admission arguments, CLI roster-override
+-refusal, failure propagation and workflow final-gate refusal for failed/cancelled/
+-skipped results. The existing formatting/release-routing fixture also passes.
+-Logs: `target/parallel-ci-0721/`. Before this split, concurrent execution of the
+-three correctness binaries with eight threads each passed 75 tests (53 native,
+-16 runtime, six borrowed); logs: `target/parallel-suite-audit/`. Hosted execution
+-is pending delivery. No measured CI wall-time saving or full CI pass is claimed.
+-
+-## Synthetic warning flood
+-
+-The TypeScript host benchmark printed bulk advice on every iteration/control:
+-141,804 synthetic warnings per run. It now black-boxes the computed report;
+-all 36 normal warnings stay visible. The CI wrapper retains stderr in
+-`target/typescript-conformance/generation.log`, refuses synthetic Page warnings
+-before replay and preserves ordinary diagnostics/failure status.
+-
+-The [warning study](../evidence/generator-warnings-0721/README.md) records all
+-settings/samples. All 229 generated files match; only host timings differ.
+-Seven-sample medians fall 60.90–66.69% from removing diagnostic output, not codec
+-or production generator work. Strict Clippy/TypeScript compilation, 165 vectors,
+-35,228 mutations, native/payload/admission controls and 54 simulated-endian cases
+-pass. Shell routing covers warning refusal/replay and generator exit 101.
+-Local source/logs: `target/warning-output-0721/`.
+-
+-## Scoped payload output
+-
+-`native::with_encoded(value, limits, scratch, consume)` selects scratch or owned
+-fallback once after preflight, using existing bounded Postcard writers. Owned
+-input is dropped before the synchronous callback, which never runs on encoding
+-failure. Borrow/future escape is rejected. Existing payload/generator/slice APIs
+-and framing are unchanged.
+-
+-The [output study](../evidence/with-encoded-0721/README.md) retains raw settings,
+-samples and reproduction; local artifacts: `target/with-encoded-0721/`.
+-Existing owned Wasm is byte-identical to 0.7.20. Scoped u64 instructions:
+-opt-z 842 → 425 (-49.52%); opt-3 586 → 289 (-50.68%). Scratch-fitting output
+-allocates zero; large fallback allocates once. Scoped fixture total/code costs
+-+722/+704 bytes at opt-z, +2,490/+2,495 at opt-3. Regressions: opt-3 unit
+-+16 instructions (+6.27%); native unit +7.53%, native large vector +0.51%.
+-Query returns may reuse execution; native timings compare paths in one executable.
+-Four integration tests, three slice tests, one executable/two compile-fail
+-doctests, strict runtime/fixture Clippy and Rust 1.91 pass. Native allocation/heap
+-and focused IC studies pass; local server binding required sandbox escalation.
+-
+-## Standalone schema validation
+-
+-Host-only `typescript::validate_payload_schema` validates a root and complete
+-registry with existing generator checks, including unused definitions, alias
+-cycles and shared work/depth limits, without emitting a module. Three tests,
+-the existing payload control, strict Clippy, a doctest and Rust 1.91 pass.
+-The [validator study](../evidence/schema-validator-0721/README.md) records one/100-type
+-medians of 1,414/83,863 ns versus 5,178/158,205 ns for generating a disposable
+-module (-72.69%/-46.99%). All 229 generated files match. Transient generation
+-regressions and repeats remain in evidence; no IC/Wasm cost change applies.
++## Released 0.7.21; pending explicit native encoding options
++
++Baseline is `15c8b7ac881c008b2af0bd2c3d79502605a36d0d`, release 0.7.21.
++Package versions remain 0.7.21. The changelog selects pending 0.7.22 for this
++compatible addition: existing APIs, defaults, Postcard bytes, framing and decoding
++are preserved. No schema migration or client regeneration is required. Leave
++staging, commits, own versions, releases, publication and pushes to the maintainer.
++
++## Encoding options
++
++`native::EncodeOptions` independently selects `preflight` and
++`account_input_memory`. `DEFAULT` is true/true; `TRUSTED` is false/false.
++All existing APIs retain `DEFAULT`. Option forms cover payload and framed owned,
++reusable and slice output, scoped consumption and explicit length measurement.
++Options follow `limits`, before storage/callback. Explicit length measurement
++always performs one sizing traversal regardless of `preflight`.
++
++Disabling preflight serializes once. Owned output grows fallibly and geometrically
++within the configured byte allowance; scoped output writes directly into scratch
++and, if needed, spills the emitted prefix without restarting serialization.
++Owned input drops before consumption; encoding error or a panicking destructor
++never invokes the consumer. Single-pass caller slices may be modified even on a
++short-buffer error; publish only successful output. Default preflight behavior
++still checks short storage before writing.
++
++Disabling input accounting skips already-live visited geometry and text/byte
++charges only. Every mode retains byte/node/depth bounds and requires
++`allocation >= bytes`. Allocator refusal is `Allocation`; resource refusal is
++`Limit`. No unsafe code, dependency, alternate wire format or decoder change was
++introduced. Custom Serde remains trusted, including deterministic serialization,
++error propagation and bounding independent work/allocations. See the
++[runtime guide](../runtime.md) and [SDK integration](../sdk-integration.md).
++
++## Current evidence and remaining qualification
++
++The exact runtime source copied into an isolated manifest passes 87 focused
++tests: two library, six borrowed, ten option, 53 native and 16 runtime tests.
++The experiment SDK's three focused packages pass 111 tests/doctests in 21 groups,
++including five allocator-failure/no-allocation option fixtures. They cover all four modes,
++frozen bytes, traversal counts, output reservation, byte/node/depth refusals,
++127/128/129-byte output, scratch/spill and input destruction before consumption.
++Logs are `../runtime-tests.log` and `../sdk-tests.log` relative to the isolated
++upstream checkout in `playground/ic-wire-trusted-20261029/`.
++
++This is focused source-copy/consumer evidence, not an upstream workspace pass:
++the isolated manifest omits IC tooling. Static review found no new cap,
++fallible-growth, lifetime or mode-isolation defect; decoder/parser/frame source
++remains unchanged. Rustfmt and whitespace checks passed for the native batch.
++No full upstream suite, release, publication or native macOS pass is claimed.
++
++Matched consumer Heavy16 and fresh IC boundary qualification are pending. Keep
++the identified 0.7.21 baseline, identical inputs/settings and complete source,
++artifact and result joins. Report native timing, IC instructions, cycle charges,
++page components, latency and uncompressed Wasm separately. Fewer traversals or
++allocator calls alone do not establish performance savings. Historical studies
++below do not qualify these new modes; no new speed or memory win is claimed.
++
++## Retained 0.7.21 evidence
++
++Hosted CI uses independent core, TypeScript and benchmark groups on three hosts,
++preserving final status names and the complete sequential local/release roster.
++Actionlint and disposable routing/release fixtures passed at release preparation;
++logs: `target/parallel-ci-0721/`. Hosted status was not rechecked here. No measured
++CI wall-time improvement or new full CI pass is claimed.
++
++The [warning study](../evidence/generator-warnings-0721/README.md) records removal
++of synthetic warning output, identical generated files and seven-sample host
++medians 60.90–66.69% lower. This is host diagnostic-output cost, not codec work.
++It retains strict compilation, conformance and diagnostic-routing evidence.
++
++The [scoped-output study](../evidence/with-encoded-0721/README.md) freezes default
++two-pass output: existing owned Wasm was byte-identical to 0.7.20, scratch-fitting
++output allocated zero, and fallback allocated once. It records u64 instruction
++wins with size costs and regressions, including opt-3 unit +6.27% instructions,
++native unit +7.53% and native large vector +0.51%. These are historical controls.
++The [schema-validator study](../evidence/schema-validator-0721/README.md) records
++standalone metadata validation, unchanged generated files and host timing gains;
++neither study is a new qualification of optional encoding work controls.
+ 
+ ## Dependency and consumer boundaries
+ 
+-The root now requires Build/Testkit 0.69.8 and Platform 0.7.4; the managed
+-release editor selects Build 0.69.8 with `cli`. The incoming lock already selected
+-these packages and host companions, plus AWS-LC updates; it is preserved exactly
+-against `target/ic-adoption-0698/incoming.Cargo.lock`. Shared Tooling stays 0.27.3
+-at `7ee5c83744aa822ecd070703dbf0a7d95076d5f6`; no snapshot files changed.
+-
+-Published Tooling source is `cc9e544d1236c23c78d2732cfd04080e7e38052a`; Platform
+-source is `ca2ac1eb3b65a4e3adec2eb64f06bf942ca22af9`. Tooling changes retain public
+-APIs/recovery formats while simplifying custody and liveness handling. Platform's
+-new external-protocol capabilities stay disabled. Existing Candid/PocketIC/ic0
+-selections remain qualification-only; published Wire runtime has no SDK dependency.
+-
+-`target/ic-adoption-0698/` records passing strict diagnostic/Testkit caller Clippy,
+-nine compiler-fail cases plus control, two standard Wire/Candid roundtrip tests,
+-Rust 1.91 Build/Testkit native and scoped-output Wasm checks, pin/boundary checks,
+-managed editor admission and the disposable real release-adapter fixture. Setup
+-reused a verified editor cache after an escalation for its managed-store lock.
+-Managed PocketIC startup/calls/stop/delete passes with the new host graph against
+-eight retained known guest modules. This tests host lifecycle integration, not
+-fresh guest builds or a new performance matrix. Retained IC replies/counters
+-match the prior study. Local binding required sandbox escalation.
+-
+-Earlier performance studies above freeze Build/Testkit 0.69.6 and Platform 0.7.3;
+-their results were not relabelled or rerun for this adoption. No runtime/generator
+-implementation changed and no new speed/Wasm saving is claimed.
+-[#29](https://github.com/dragginzgame/ic-wire/issues/29) and
+-[#30](https://github.com/dragginzgame/ic-wire/issues/30) landed in 0.7.19;
+-registry-consumer evidence: `/tmp/ic-wire-0719-acceptance.pyWIBU/`. Native hosted
+-qualification was their remaining producer closure gate at the previous check;
+-issue/hosted status was not rechecked here. The [SDK recipe](../sdk-integration.md)
+-retains transport, copying, rollback, retries and consumer adoption ownership.
+-Allocation admission retains its eightfold ledger. Historical
+-[caller-storage](../evidence/caller-storage-0719/README.md),
++Build/Testkit remains 0.69.8, Platform 0.7.4 and Shared Tooling 0.27.3 at
++`7ee5c83744aa822ecd070703dbf0a7d95076d5f6`. Runtime remains independent of endpoint
++SDKs. The incoming lockfile and snapshot-owned files are unchanged. Prior
++dependency/managed-lifecycle evidence remains in `target/ic-adoption-0698/`.
++Earlier performance studies freeze Build/Testkit 0.69.6 and Platform 0.7.3 and
++were not relabelled or rerun for this patch. Consumers retain authentication,
++transport copying/limits, rollback, semantic validation and exact retry bytes.
++Historical [caller-storage](../evidence/caller-storage-0719/README.md),
+ [runtime](../evidence/runtime-0716/README.md) and
+-[encoder](../evidence/encoder-followup-0716/README.md) studies keep their frozen inputs.
+-No full Candid matrix, installed SDK or native macOS qualification ran locally.
++[encoder](../evidence/encoder-followup-0716/README.md) studies retain frozen inputs.
+diff --git a/crates/ic-wire/src/native/output/mod.rs b/crates/ic-wire/src/native/output/mod.rs
+new file mode 100644
+index 0000000..a4f0b60
+--- /dev/null
++++ b/crates/ic-wire/src/native/output/mod.rs
+@@ -0,0 +1,177 @@
++//! Fallible, byte-capped output for encoding without a sizing pass.
++//! Input traversal admission remains with the native serializer.
++
++use crate::Error;
++use alloc::vec::Vec;
++use core::cell::Cell;
++use postcard::ser_flavors::Flavor;
++
++fn refuse(failure: &Cell<Option<Error>>, error: Error) -> postcard::Error {
++    if failure.get().is_none() {
++        failure.set(Some(error));
++    }
++    postcard::Error::SerializeBufferFull
++}
++
++fn required(
++    length: usize,
++    additional: usize,
++    limit: usize,
++    failure: &Cell<Option<Error>>,
++) -> postcard::Result<usize> {
++    length
++        .checked_add(additional)
++        .filter(|needed| *needed <= limit)
++        .ok_or_else(|| refuse(failure, Error::Limit))
++}
++
++fn growth(capacity: usize, needed: usize, limit: usize) -> usize {
++    capacity.saturating_mul(2).max(64).max(needed).min(limit)
++}
++
++fn reserve(
++    bytes: &mut Vec<u8>,
++    needed: usize,
++    limit: usize,
++    failure: &Cell<Option<Error>>,
++) -> postcard::Result<()> {
++    if needed > bytes.capacity() {
++        let target = growth(bytes.capacity(), needed, limit);
++        // Without preflight the old preallocated writer could allocate through
++        // infallible Vec growth. Reserve first, geometrically and fallibly, with
++        // every requested capacity capped by the configured byte allowance.
++        // Allocation failure is distinct from the byte limit; emitted Postcard
++        // bytes are unchanged (u64 128 remains 80 01), with no consumer migration.
++        bytes
++            .try_reserve_exact(target - bytes.len())
++            .map_err(|_| refuse(failure, Error::Allocation))?;
++    }
++    Ok(())
++}
++
++pub(super) struct Growing<'a> {
++    pub(super) bytes: Vec<u8>,
++    pub(super) limit: usize,
++    pub(super) failure: &'a Cell<Option<Error>>,
++}
++
++impl Flavor for Growing<'_> {
++    type Output = Vec<u8>;
++
++    fn try_push(&mut self, byte: u8) -> postcard::Result<()> {
++        let needed = required(self.bytes.len(), 1, self.limit, self.failure)?;
++        reserve(&mut self.bytes, needed, self.limit, self.failure)?;
++        self.bytes.push(byte);
++        Ok(())
++    }
++
++    fn try_extend(&mut self, bytes: &[u8]) -> postcard::Result<()> {
++        let needed = required(self.bytes.len(), bytes.len(), self.limit, self.failure)?;
++        reserve(&mut self.bytes, needed, self.limit, self.failure)?;
++        self.bytes.extend_from_slice(bytes);
++        Ok(())
++    }
++
++    fn finalize(self) -> postcard::Result<Self::Output> {
++        if self.failure.get().is_some() {
++            return Err(postcard::Error::SerializeBufferFull);
++        }
++        Ok(self.bytes)
++    }
++}
++
++enum Destination<'a> {
++    Scratch {
++        storage: &'a mut [u8],
++        written: usize,
++    },
++    Owned(Vec<u8>),
++}
++
++pub(super) enum ScopedBytes<'a> {
++    Scratch(&'a [u8]),
++    Owned(Vec<u8>),
++}
++
++impl ScopedBytes<'_> {
++    pub(super) fn as_slice(&self) -> &[u8] {
++        match self {
++            Self::Scratch(bytes) => bytes,
++            Self::Owned(bytes) => bytes,
++        }
++    }
++}
++
++pub(super) struct Scoped<'a, 'f> {
++    destination: Destination<'a>,
++    limit: usize,
++    failure: &'f Cell<Option<Error>>,
++}
++
++impl<'a, 'f> Scoped<'a, 'f> {
++    pub(super) fn new(
++        scratch: &'a mut [u8],
++        limit: usize,
++        failure: &'f Cell<Option<Error>>,
++    ) -> Self {
++        Self {
++            destination: Destination::Scratch {
++                storage: scratch,
++                written: 0,
++            },
++            limit,
++            failure,
++        }
++    }
++
++    fn extend(&mut self, bytes: &[u8]) -> postcard::Result<()> {
++        match &mut self.destination {
++            Destination::Owned(output) => {
++                let needed = required(output.len(), bytes.len(), self.limit, self.failure)?;
++                reserve(output, needed, self.limit, self.failure)?;
++                output.extend_from_slice(bytes);
++            }
++            Destination::Scratch { storage, written } => {
++                let needed = required(*written, bytes.len(), self.limit, self.failure)?;
++                if needed <= storage.len() {
++                    storage[*written..needed].copy_from_slice(bytes);
++                    *written = needed;
++                } else {
++                    // Keep one serialization: copy the emitted scratch prefix
++                    // only when it no longer fits, then continue in capped owned
++                    // storage. No retry/sizing walk or new encoding is involved.
++                    let mut output = Vec::new();
++                    output
++                        .try_reserve_exact(growth(storage.len(), needed, self.limit))
++                        .map_err(|_| refuse(self.failure, Error::Allocation))?;
++                    output.extend_from_slice(&storage[..*written]);
++                    output.extend_from_slice(bytes);
++                    self.destination = Destination::Owned(output);
++                }
++            }
++        }
++        Ok(())
++    }
++}
++
++impl<'a> Flavor for Scoped<'a, '_> {
++    type Output = ScopedBytes<'a>;
++
++    fn try_push(&mut self, byte: u8) -> postcard::Result<()> {
++        self.extend(core::slice::from_ref(&byte))
++    }
++
++    fn try_extend(&mut self, bytes: &[u8]) -> postcard::Result<()> {
++        self.extend(bytes)
++    }
++
++    fn finalize(self) -> postcard::Result<Self::Output> {
++        if self.failure.get().is_some() {
++            return Err(postcard::Error::SerializeBufferFull);
++        }
++        Ok(match self.destination {
++            Destination::Scratch { storage, written } => ScopedBytes::Scratch(&storage[..written]),
++            Destination::Owned(bytes) => ScopedBytes::Owned(bytes),
++        })
++    }
++}
+diff --git a/crates/ic-wire/tests/encode_options.rs b/crates/ic-wire/tests/encode_options.rs
+new file mode 100644
+index 0000000..36e7e48
+--- /dev/null
++++ b/crates/ic-wire/tests/encode_options.rs
+@@ -0,0 +1,679 @@
++//! Public encode policy controls preserve the wire contract and hard limits.
++use ic_wire::{Error, Limits, native};
++use native::EncodeOptions;
++use serde::{Serialize, ser::SerializeTuple};
++use std::{cell::Cell, panic::AssertUnwindSafe};
++
++const LIMITS: Limits = Limits {
++    bytes: 65536,
++    allocation: 4 * 1024 * 1024,
++    nodes: 65536,
++    depth: 64,
++};
++const MODES: [EncodeOptions; 4] = [
++    EncodeOptions::DEFAULT,
++    EncodeOptions {
++        preflight: true,
++        account_input_memory: false,
++    },
++    EncodeOptions {
++        preflight: false,
++        account_input_memory: true,
++    },
++    EncodeOptions::TRUSTED,
++];
++
++fn compare_outputs<T: Serialize + ?Sized>(value: &T) {
++    let expected = postcard::to_allocvec(value).unwrap();
++    assert_eq!(native::encode(value, LIMITS).unwrap(), expected);
++    for options in MODES {
++        assert_eq!(
++            native::encode_with_options(value, LIMITS, options).unwrap(),
++            expected
++        );
++        let mut reused = vec![0xa5; 17];
++        native::encode_into_with_options(value, LIMITS, options, &mut reused).unwrap();
++        assert_eq!(reused, expected);
++        let mut storage = vec![0xa5; expected.len() + 5];
++        assert_eq!(
++            native::encode_to_slice_with_options(value, LIMITS, options, &mut storage).unwrap(),
++            expected
++        );
++        assert_eq!(&storage[expected.len()..], &[0xa5; 5]);
++        for capacity in [0, expected.len().saturating_sub(1), expected.len() + 5] {
++            let mut scratch = vec![0xa5; capacity];
++            native::with_encoded_with_options(value, LIMITS, options, &mut scratch, |bytes| {
++                assert_eq!(bytes, expected);
++            })
++            .unwrap();
++        }
++        assert_eq!(
++            native::encoded_len_with_options(value, LIMITS, options),
++            Ok(expected.len())
++        );
++        for id in [0, 7, 0x0123_4567_89ab_cdef, u64::MAX] {
++            for direction in [0, 1] {
++                let mut frame = b"IW".to_vec();
++                frame.extend_from_slice(&id.to_le_bytes());
++                frame.push(direction);
++                frame.extend_from_slice(&expected);
++                let encoded = if direction == 0 {
++                    native::encode_request_with_options(id, value, LIMITS, options)
++                } else {
++                    native::encode_response_with_options(id, value, LIMITS, options)
++                }
++                .unwrap();
++                assert_eq!(encoded, frame);
++                if direction == 0 {
++                    native::encode_request_into_with_options(
++                        id,
++                        value,
++                        LIMITS,
++                        options,
++                        &mut reused,
++                    )
++                } else {
++                    native::encode_response_into_with_options(
++                        id,
++                        value,
++                        LIMITS,
++                        options,
++                        &mut reused,
++                    )
++                }
++                .unwrap();
++                assert_eq!(reused, frame);
++                storage.resize(frame.len() + 5, 0xa5);
++                storage.fill(0xa5);
++                let encoded = if direction == 0 {
++                    native::encode_request_to_slice_with_options(
++                        id,
++                        value,
++                        LIMITS,
++                        options,
++                        &mut storage,
++                    )
++                } else {
++                    native::encode_response_to_slice_with_options(
++                        id,
++                        value,
++                        LIMITS,
++                        options,
++                        &mut storage,
++                    )
++                }
++                .unwrap();
++                assert_eq!(encoded, frame);
++                assert_eq!(&storage[frame.len()..], &[0xa5; 5]);
++                assert_eq!(
++                    native::encoded_frame_len_with_options(value, LIMITS, options),
++                    Ok(frame.len())
++                );
++            }
++        }
++    }
++}
++
++#[test]
++fn all_four_modes_match_postcard_across_public_output_shapes() {
++    #[derive(Serialize)]
++    enum Choice {
++        Empty,
++        Numbers(Vec<i64>),
++        Named {
++            text: String,
++            bytes: ic_wire::ByteBuf,
++        },
++    }
++    compare_outputs(&());
++    compare_outputs(&false);
++    compare_outputs(&'🦀');
++    compare_outputs(&(-1_i8, i16::MIN, i128::MIN, u128::MAX));
++    compare_outputs(&(-0.0_f64, f32::from_bits(1), f64::MAX));
++    compare_outputs(&Choice::Empty);
++    compare_outputs(&Choice::Numbers(vec![
++        i64::MIN,
++        -65,
++        -64,
++        0,
++        63,
++        64,
++        i64::MAX,
++    ]));
++    compare_outputs(&Choice::Named {
++        text: "é🦀\0".into(),
++        bytes: ic_wire::ByteBuf::from(vec![0, 127, 128, 255]),
++    });
++    for count in [0, 1, 7, 127, 128, 257] {
++        let values: Vec<_> = (0..count)
++            .map(|index| (index as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15))
++            .collect();
++        compare_outputs(&(Some(values), Option::<u8>::None));
++    }
++}
++
++#[test]
++fn frozen_payload_and_frame_bytes_do_not_depend_on_options() {
++    let value = (128_u64, -64_i64, "é");
++    let payload = [0x80, 1, 0x7f, 2, 0xc3, 0xa9];
++    for options in MODES {
++        assert_eq!(
++            native::encode_with_options(&value, LIMITS, options).unwrap(),
++            payload
++        );
++        assert_eq!(
++            native::encode_request_with_options(0x0807_0605_0403_0201, &value, LIMITS, options)
++                .unwrap(),
++            [
++                0x49, 0x57, 1, 2, 3, 4, 5, 6, 7, 8, 0, 0x80, 1, 0x7f, 2, 0xc3, 0xa9
++            ]
++        );
++        assert_eq!(
++            native::encode_response_with_options(0x0807_0605_0403_0201, &value, LIMITS, options)
++                .unwrap(),
++            [
++                0x49, 0x57, 1, 2, 3, 4, 5, 6, 7, 8, 1, 0x80, 1, 0x7f, 2, 0xc3, 0xa9
++            ]
++        );
++    }
++    let defaults = EncodeOptions::default();
++    assert!(defaults.preflight && defaults.account_input_memory);
++    assert!(EncodeOptions::DEFAULT.preflight && EncodeOptions::DEFAULT.account_input_memory);
++    assert!(!EncodeOptions::TRUSTED.preflight && !EncodeOptions::TRUSTED.account_input_memory);
++    for length in [127, 128, 129] {
++        let value = RepeatedBytes(length);
++        compare_outputs(&value);
++        for options in MODES {
++            let mut scratch = [0; 128];
++            let scratch_address = scratch.as_ptr();
++            native::with_encoded_with_options(value, LIMITS, options, &mut scratch, |bytes| {
++                assert_eq!(bytes, vec![7; length]);
++                assert_eq!(bytes.as_ptr() == scratch_address, length <= 128);
++            })
++            .unwrap();
++        }
++    }
++}
++
++#[derive(Clone, Copy)]
++struct RepeatedBytes(usize);
++impl Serialize for RepeatedBytes {
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        let mut tuple = serializer.serialize_tuple(self.0)?;
++        for _ in 0..self.0 {
++            tuple.serialize_element(&7_u8)?;
++        }
++        tuple.end()
++    }
++}
++
++struct Counted<'a> {
++    calls: &'a Cell<usize>,
++    payload: &'a [u8],
++}
++impl Serialize for Counted<'_> {
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        self.calls.set(self.calls.get() + 1);
++        serializer.serialize_bytes(self.payload)
++    }
++}
++
++#[test]
++fn preflight_alone_controls_the_number_of_serialization_walks() {
++    let payload = [0x95; 4096];
++    for options in MODES {
++        let calls = Cell::new(0);
++        let value = Counted {
++            calls: &calls,
++            payload: &payload,
++        };
++        let expected = if options.preflight { 2 } else { 1 };
++        let mut reused = Vec::new();
++        let mut storage = [0; 8192];
++        for output in 0..9 {
++            calls.set(0);
++            match output {
++                0 => {
++                    native::encode_with_options(&value, LIMITS, options).unwrap();
++                }
++                1 => {
++                    native::encode_into_with_options(&value, LIMITS, options, &mut reused).unwrap();
++                }
++                2 => {
++                    native::encode_to_slice_with_options(&value, LIMITS, options, &mut storage)
++                        .unwrap();
++                }
++                3 => {
++                    native::encode_request_with_options(7, &value, LIMITS, options).unwrap();
++                }
++                4 => {
++                    native::encode_response_with_options(7, &value, LIMITS, options).unwrap();
++                }
++                5 => {
++                    native::encode_request_into_with_options(
++                        7,
++                        &value,
++                        LIMITS,
++                        options,
++                        &mut reused,
++                    )
++                    .unwrap();
++                }
++                6 => {
++                    native::encode_response_into_with_options(
++                        7,
++                        &value,
++                        LIMITS,
++                        options,
++                        &mut reused,
++                    )
++                    .unwrap();
++                }
++                7 => {
++                    native::encode_request_to_slice_with_options(
++                        7,
++                        &value,
++                        LIMITS,
++                        options,
++                        &mut storage,
++                    )
++                    .unwrap();
++                }
++                _ => {
++                    native::encode_response_to_slice_with_options(
++                        7,
++                        &value,
++                        LIMITS,
++                        options,
++                        &mut storage,
++                    )
++                    .unwrap();
++                }
++            }
++            assert_eq!(calls.get(), expected, "output {output}");
++        }
++        for capacity in [0, 1, 32, 127, 128, 129, 4097, 8192] {
++            calls.set(0);
++            native::with_encoded_with_options(
++                &value,
++                LIMITS,
++                options,
++                &mut storage[..capacity],
++                |bytes| {
++                    assert_eq!(bytes.len(), 4098);
++                    assert_eq!(calls.get(), expected);
++                },
++            )
++            .unwrap();
++            assert_eq!(calls.get(), expected);
++        }
++        calls.set(0);
++        assert_eq!(
++            native::encoded_len_with_options(&value, LIMITS, options),
++            Ok(4098)
++        );
++        assert_eq!(calls.get(), 1);
++        calls.set(0);
++        assert_eq!(
++            native::encoded_frame_len_with_options(&value, LIMITS, options),
++            Ok(4109)
++        );
++        assert_eq!(calls.get(), 1);
++    }
++}
++
++#[test]
++fn input_memory_accounting_is_independent_of_preflight_and_output_reservation() {
++    for options in MODES {
++        let exact = Limits {
++            bytes: 10,
++            allocation: 138,
++            nodes: 4,
++            depth: 3,
++        };
++        assert_eq!(
++            native::encode_with_options(&u64::MAX, exact, options)
++                .unwrap()
++                .len(),
++            10
++        );
++        let input_short = Limits {
++            allocation: 137,
++            ..exact
++        };
++        let result = native::encode_with_options(&u64::MAX, input_short, options);
++        assert_eq!(result.is_ok(), !options.account_input_memory);
++        if options.account_input_memory {
++            assert_eq!(result, Err(Error::Limit));
++        }
++        let only_output = Limits {
++            allocation: 10,
++            ..exact
++        };
++        assert_eq!(
++            native::encoded_len_with_options(&u64::MAX, only_output, options).is_ok(),
++            !options.account_input_memory
++        );
++        assert_eq!(
++            native::encode_with_options(&u64::MAX, only_output, options).is_ok(),
++            !options.account_input_memory
++        );
++        assert_eq!(
++            native::encode_with_options(
++                &u64::MAX,
++                Limits {
++                    allocation: 9,
++                    ..exact
++                },
++                options
++            ),
++            Err(Error::Limit)
++        );
++        for value in ["", "é🦀", "a longer borrowed text value"] {
++            let limits = Limits {
++                bytes: 64,
++                allocation: 64,
++                ..LIMITS
++            };
++            assert_eq!(
++                native::encode_with_options(&value, limits, options).is_ok(),
++                !options.account_input_memory
++            );
++            let value = ic_wire::ByteBuf::from(value.as_bytes().to_vec());
++            assert_eq!(
++                native::encode_with_options(&value, limits, options).is_ok(),
++                !options.account_input_memory
++            );
++        }
++    }
++    // Encoding policy never relaxes the independent decoder's admission or parser.
++    let only_output = Limits {
++        bytes: 10,
++        allocation: 10,
++        ..LIMITS
++    };
++    let encoded =
++        native::encode_with_options(&u64::MAX, only_output, EncodeOptions::TRUSTED).unwrap();
++    assert_eq!(
++        native::decode::<u64>(&encoded, only_output),
++        Err(Error::Limit)
++    );
++    assert_eq!(
++        native::decode::<u64>(&[0x80, 0], LIMITS),
++        Err(Error::Malformed)
++    );
++}
++
++#[test]
++fn byte_node_and_depth_limits_remain_hard_in_every_mode() {
++    for options in MODES {
++        for limits in [
++            Limits { bytes: 0, ..LIMITS },
++            Limits {
++                allocation: LIMITS.bytes - 1,
++                ..LIMITS
++            },
++            Limits { nodes: 3, ..LIMITS },
++            Limits { depth: 2, ..LIMITS },
++        ] {
++            assert_eq!(
++                native::encode_with_options(&7_u64, limits, options),
++                Err(Error::Limit)
++            );
++            let mut output = vec![0xa5; 32];
++            assert_eq!(
++                native::encode_into_with_options(&7_u64, limits, options, &mut output),
++                Err(Error::Limit)
++            );
++            assert!(output.is_empty());
++            for capacity in [0, 32] {
++                assert_eq!(
++                    native::with_encoded_with_options(
++                        7_u64,
++                        limits,
++                        options,
++                        &mut [0; 32][..capacity],
++                        |_| panic!("refused output")
++                    ),
++                    Err::<(), _>(Error::Limit)
++                );
++            }
++        }
++        for bytes in 0..11 {
++            let limits = Limits { bytes, ..LIMITS };
++            assert_eq!(
++                native::encode_request_with_options(7, &(), limits, options),
++                Err(Error::Limit)
++            );
++            assert_eq!(
++                native::encode_response_with_options(7, &(), limits, options),
++                Err(Error::Limit)
++            );
++        }
++        let units = vec![(); 4096];
++        // Zero-sized elements produce only a two-byte sequence length, but still consume nodes.
++        let limits = Limits {
++            bytes: 2,
++            nodes: 32,
++            ..LIMITS
++        };
++        assert_eq!(
++            native::encode_with_options(&units, limits, options),
++            Err(Error::Limit)
++        );
++    }
++}
++
++struct Nested<'a> {
++    remaining: usize,
++    visits: &'a Cell<usize>,
++}
++impl Serialize for Nested<'_> {
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        self.visits.set(self.visits.get() + 1);
++        if self.remaining == 0 {
++            serializer.serialize_unit()
++        } else {
++            serializer.serialize_some(&Self {
++                remaining: self.remaining - 1,
++                visits: self.visits,
++            })
++        }
++    }
++}
++
++#[test]
++fn deep_recursive_serialization_is_stopped_before_reaching_the_leaf() {
++    for options in MODES {
++        let visits = Cell::new(0);
++        let value = Nested {
++            remaining: 128,
++            visits: &visits,
++        };
++        assert_eq!(
++            native::encode_with_options(&value, Limits { depth: 8, ..LIMITS }, options),
++            Err(Error::Limit)
++        );
++        assert!(visits.get() > 0 && visits.get() < 128);
++    }
++}
++
++#[test]
++fn short_slices_return_no_encoding_and_preflight_preserves_the_storage() {
++    for options in MODES {
++        let mut storage = [0xa5; 32];
++        assert_eq!(
++            native::encode_to_slice_with_options(&u64::MAX, LIMITS, options, &mut storage[..9]),
++            Err(Error::Limit)
++        );
++        if options.preflight {
++            assert_eq!(storage, [0xa5; 32]);
++        }
++        storage.fill(0xa5);
++        assert_eq!(
++            native::encode_request_to_slice_with_options(
++                7,
++                &u64::MAX,
++                LIMITS,
++                options,
++                &mut storage[..20]
++            ),
++            Err(Error::Limit)
++        );
++        if options.preflight {
++            assert_eq!(storage, [0xa5; 32]);
++        }
++        storage.fill(0xa5);
++        assert_eq!(
++            native::encode_response_to_slice_with_options(
++                7,
++                &u64::MAX,
++                LIMITS,
++                options,
++                &mut storage[..20]
++            ),
++            Err(Error::Limit)
++        );
++        if options.preflight {
++            assert_eq!(storage, [0xa5; 32]);
++        }
++    }
++    let mut storage = [0xa5; 9];
++    assert_eq!(
++        native::encode_to_slice(&u64::MAX, LIMITS, &mut storage),
++        Err(Error::Limit)
++    );
++    assert_eq!(storage, [0xa5; 9]);
++}
++
++struct FailsAfterWrite {
++    calls: Cell<usize>,
++    fail_at: usize,
++}
++impl Serialize for FailsAfterWrite {
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        let pass = self.calls.get() + 1;
++        self.calls.set(pass);
++        let mut tuple = serializer.serialize_tuple(2)?;
++        tuple.serialize_element(&[7_u8; 256][..])?;
++        if pass == self.fail_at {
++            return Err(serde::ser::Error::custom("serializer refused"));
++        }
++        tuple.serialize_element(&8_u8)?;
++        tuple.end()
++    }
++}
++
++#[test]
++fn serializer_failures_clear_reused_output_and_never_publish_a_callback() {
++    for options in MODES {
++        let fail_at = if options.preflight { 2 } else { 1 };
++        for shape in 0..3 {
++            let value = FailsAfterWrite {
++                calls: Cell::new(0),
++                fail_at,
++            };
++            let mut output = vec![0xa5; 32];
++            let result = match shape {
++                0 => native::encode_into_with_options(&value, LIMITS, options, &mut output),
++                1 => native::encode_request_into_with_options(
++                    7,
++                    &value,
++                    LIMITS,
++                    options,
++                    &mut output,
++                ),
++                _ => native::encode_response_into_with_options(
++                    7,
++                    &value,
++                    LIMITS,
++                    options,
++                    &mut output,
++                ),
++            };
++            assert_eq!(result, Err(Error::Malformed));
++            assert!(output.is_empty());
++            native::encode_into_with_options(&42_u64, LIMITS, options, &mut output).unwrap();
++            assert_eq!(output, [42]);
++        }
++        for capacity in [0, 1, 32] {
++            let value = FailsAfterWrite {
++                calls: Cell::new(0),
++                fail_at,
++            };
++            assert_eq!(
++                native::with_encoded_with_options(
++                    value,
++                    LIMITS,
++                    options,
++                    &mut [0; 32][..capacity],
++                    |_| panic!("partial output")
++                ),
++                Err::<(), _>(Error::Malformed)
++            );
++        }
++    }
++}
++
++struct Tracked<'a> {
++    payload: Vec<u8>,
++    dropped: &'a Cell<bool>,
++    panic_on_drop: bool,
++}
++impl Serialize for Tracked<'_> {
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        serializer.serialize_bytes(&self.payload)
++    }
++}
++impl Drop for Tracked<'_> {
++    fn drop(&mut self) {
++        self.dropped.set(true);
++        assert!(!self.panic_on_drop, "owned input drop failed");
++    }
++}
++
++#[test]
++fn owned_input_is_dropped_before_consume_on_scratch_and_spill() {
++    for options in MODES {
++        for capacity in [0, 1, 8192] {
++            let dropped = Cell::new(false);
++            let value = Tracked {
++                payload: vec![0x95; 4096],
++                dropped: &dropped,
++                panic_on_drop: false,
++            };
++            let mut scratch = vec![0; capacity];
++            native::with_encoded_with_options(value, LIMITS, options, &mut scratch, |bytes| {
++                assert!(dropped.get());
++                assert_eq!(&bytes[..2], &[0x80, 0x20]);
++                assert_eq!(&bytes[2..], &[0x95; 4096]);
++            })
++            .unwrap();
++            assert!(dropped.get());
++        }
++    }
++}
++
++#[test]
++fn panicking_input_drop_prevents_consume_on_scratch_and_spill() {
++    for options in MODES {
++        for capacity in [0, 1, 8192] {
++            let dropped = Cell::new(false);
++            let consumed = Cell::new(false);
++            let value = Tracked {
++                payload: vec![0x95; 4096],
++                dropped: &dropped,
++                panic_on_drop: true,
++            };
++            let mut scratch = vec![0; capacity];
++            let result = std::panic::catch_unwind(AssertUnwindSafe(|| {
++                native::with_encoded_with_options(value, LIMITS, options, &mut scratch, |_| {
++                    consumed.set(true)
++                })
++            }));
++            assert!(result.is_err());
++            assert!(dropped.get());
++            assert!(!consumed.get());
++        }
++    }
++}
