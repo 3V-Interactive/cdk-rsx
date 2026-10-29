@@ -263,7 +263,17 @@ fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {
     .expect("callback fixture Tripwire receive");
     match mode {
         0 => ack,
-        1 => vec![0],
+        1 => {
+            // Compact kind 0 is a valid Accepted([]); kind 255 is invalid.
+            #[cfg(feature = "tripwire")]
+            {
+                vec![u8::MAX]
+            }
+            #[cfg(not(feature = "tripwire"))]
+            {
+                vec![0]
+            }
+        }
         2 => vec![0; cdk_rsx_reactor::wire::ACK_LIMITS.bytes + 1],
         _ => unreachable!(),
     }
