@@ -7,10 +7,11 @@ touched. It is a source map, without per-call cost claims. Use
 installed artifact; [runtime memory](runtime-memory.md) defines allocation and
 control placement.
 
-This path uses the published `ic-wire =0.7.21` codec. Earlier measured baselines
-remain historical evidence for their pinned SDK and codec revisions; their
-instruction and page costs do not describe this implementation. No current
-codec cost is asserted here.
+Wire endpoints use the published `ic-wire =0.7.21` codec; explicit Tripwire
+endpoints follow the scoped source path below. Earlier measured baselines remain
+historical evidence for their pinned SDK and codec revisions; their instruction
+and page costs do not describe this implementation. No current codec cost is
+asserted here.
 
 [Persistence qualification](compatibility.md) resolves SDK implementation
 identities during the build. Its compiler-emitted inventory stays in Wasm custom
@@ -42,8 +43,13 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    generated request handle. They copy the 24-byte prefix and compiled header
    suffix, without allocating or decoding a complete input buffer. Scalar
    accessors use that header; selected payload ranges are copied only when the
-   handler asks. These synchronous endpoints reply with explicit bytes and use
-   raw-method metadata, without the Wire decode/encode stages described here.
+   handler asks. `BytesView::read_in(allocator)` allocates the final owned field
+   buffer using the selected allocator, initializes it to zero and copies into
+   it once. It introduces no intermediate encoded or decoded payload Vec, but
+   retains the zeroing pass. The IC source cannot supply a native Rust pointer;
+   reconstructing an application object from its bytes remains explicit work.
+   These synchronous endpoints reply with explicit bytes and use raw-method
+   metadata, without the Wire decode/encode stages described here.
 
    Root initialization follows the same argument path with its compiled
    `request_limits` constructor budget. The generated native descriptor carries
@@ -78,6 +84,17 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    result allocation are caller or collection work, not free endpoint overhead.
    See [collections](collections.md) and [Minima](minima.md).
 
+   A Tripwire byte field can select `nyxus::Nyxus` with `read_in`, then move the
+   resulting buffer through `nyxus::Vec::from_std` into the owner's Data without
+   another payload copy. `read_in(std::alloc::Global)` instead supplies ordinary
+   owned bytes for computation. Validate expected business rejection before
+   allocating or publishing a replacement. Hylix
+   [`Blob::from_reader`](../ver1/crates/cdk-rsx-collections/src/hylix/shared.rs)
+   streams selected argument ranges through reusable 4 KiB linear-memory scratch
+   into stable writes; IC argument copies cannot target stable memory directly.
+   The stable engine's bounded heap cache is additional space. Source, frame,
+   guard and scratch loans remain inside this synchronous operation.
+
 6. The handler produces its result and releases memory guards, service views and
    the actor frame. [Frame finalization](../ver1/crates/cdk-rsx-store/src/scope.rs)
    checks loans, retires pending detached ownership and publishes write-frame
@@ -86,7 +103,9 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    Its [provider finalization](../ver1/crates/cdk-rsx-engine-hylix/src/context.rs)
    traps on failure after the callback; pre-entry provider rejection may return
    an error. Queries discard without flushing. Returning a business error does
-   not undo mutations; expected rejections must precede writes.
+   not undo mutations; expected rejections must precede writes. A streamed Blob
+   is published only after all spans succeed. Failures after stable allocation,
+   including source fill or later publication failures, must trap for IC rollback.
 
 7. [Reply handling](../ver1/crates/cdk-rsx/src/wasm.rs) encodes the declared return
    value under the response budget before appending bytes and replying. The

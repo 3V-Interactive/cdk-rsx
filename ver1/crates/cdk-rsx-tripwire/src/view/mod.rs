@@ -1,4 +1,5 @@
 use crate::{Error, Source};
+use alloc::{alloc::Allocator, vec::Vec};
 use core::{fmt, ops::Range, str};
 
 /// A validated byte range in the original message, without copied payload data.
@@ -32,6 +33,28 @@ impl<'message, const MAX: usize> BytesView<'message, MAX> {
     /// A short buffer fails before copying; only `Ok` returns a valid slice.
     pub fn read_into<'output>(&self, storage: &'output mut [u8]) -> Result<&'output [u8], Error> {
         self.read_range_into(0..self.length, storage)
+    }
+
+    /// Copy the complete field into an owned buffer using the chosen allocator.
+    ///
+    /// The field is copied directly into its final allocation; there is no
+    /// intermediate payload buffer. Storage is initialized to zero before the
+    /// source copy because [`Source`] accepts initialized slices. This adds a
+    /// zeroing pass, not another payload copy. Allocation failure returns
+    /// [`Error::Allocation`], and a failed source copy drops the unpublished
+    /// buffer. The returned bytes do not borrow this request or its source.
+    ///
+    /// A retained allocator can select the final persistent allocation without
+    /// making Tripwire depend on a storage engine. Text owners can separately
+    /// validate these bytes with their own UTF-8 constructor.
+    pub fn read_in<A: Allocator>(&self, allocator: A) -> Result<Vec<u8, A>, Error> {
+        let mut bytes = Vec::new_in(allocator);
+        bytes
+            .try_reserve_exact(self.length)
+            .map_err(|_| Error::Allocation)?;
+        bytes.resize(self.length, 0);
+        self.read_into(&mut bytes)?;
+        Ok(bytes)
     }
 
     /// Copy exactly one field-relative byte range into caller storage.

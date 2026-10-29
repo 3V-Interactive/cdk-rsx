@@ -410,6 +410,45 @@ impl Blob {
             len: bytes.len() as u64,
         }
     }
+    /// Construct a complete immutable blob using reusable bounded scratch.
+    ///
+    /// `fill` initializes the requested chunk at its blob-relative byte offset.
+    /// It runs without an active provider borrow; each subsequent write takes
+    /// its own short borrow. No complete transient payload is assembled here.
+    /// The blob is published only after every byte has been written. Its stable
+    /// carrier and stored bytes match [`Self::from_slice`].
+    ///
+    /// Validate normal business rejection before calling this constructor.
+    ///
+    /// # Panics
+    /// Panics if nonempty input has empty scratch, the write frame is unavailable,
+    /// allocation/write fails, or `fill` returns an error. Failure after allocation
+    /// aborts the execution; native hosts must restore their complete snapshot
+    /// before reuse. Returned errors are not a local rollback mechanism.
+    pub fn from_reader(
+        len: usize,
+        scratch: &mut [u8],
+        mut fill: impl FnMut(usize, &mut [u8]) -> Result<()>,
+    ) -> Self {
+        if len == 0 {
+            return Self::new();
+        }
+        assert!(!scratch.is_empty(), "nonempty stable blob requires scratch");
+        let block = must(with_storage(|storage| storage.allocate(len as u64)));
+        let mut at = 0;
+        while at < len {
+            let count = (len - at).min(scratch.len());
+            must(fill(at, &mut scratch[..count]));
+            must(with_storage(|storage| {
+                storage.write(block, at as u64, &scratch[..count])
+            }));
+            at += count;
+        }
+        Self {
+            block,
+            len: len as u64,
+        }
+    }
     pub fn len(&self) -> usize {
         usize::try_from(self.len).expect("stable blob length exceeds usize")
     }

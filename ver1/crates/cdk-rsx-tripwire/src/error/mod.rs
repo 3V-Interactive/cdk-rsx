@@ -21,7 +21,7 @@ pub enum Error {
     InvalidBool,
     /// Fetched text is not valid UTF-8.
     Utf8,
-    /// Fallible allocation of an encoded message failed.
+    /// Fallible allocation of an encoded message or owned field buffer failed.
     Allocation,
     /// The source could not supply bytes, or no IC message is available.
     Source,

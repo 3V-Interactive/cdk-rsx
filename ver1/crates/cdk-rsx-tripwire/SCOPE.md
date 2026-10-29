@@ -74,6 +74,32 @@ drop(future);
 Use caller-owned buffers for selected payload copies that must survive this
 scope. Generated `NameArgs` borrows text and bytes, checks declared bounds before
 writing, and provides `encoded_len`, `encode_into`, and fallible `encode`.
+
+`BytesView::read_in` selects the allocator of an owned field buffer. This copies
+the selected bytes into their final allocation and lets that allocation leave
+the request scope. The safe implementation initializes output to zero before
+copying, so it retains a zeroing pass. It creates no intermediate payload buffer.
+
+```rust
+# #![feature(allocator_ext)]
+use cdk_rsx_tripwire::{message, Error, SliceSource};
+use std::alloc::Global;
+#[message]
+struct Submit { body: Bytes<1024> }
+let bytes = SubmitArgs { body: b"owned bytes" }.encode()?;
+let owned = Submit::with_source(&SliceSource::new(&bytes), 2048, |request| {
+    request.body()?.read_in(Global)
+})??;
+drop(bytes);
+assert_eq!(owned, b"owned bytes");
+# Ok::<(), Error>(())
+```
+
+Applications may instead select their retained allocator and move the resulting
+buffer into its storage carrier. Tripwire does not depend on storage engines.
+Text owners validate UTF-8 separately when adopting bytes; `read_in` itself is
+only a byte-field operation.
+
 `Name::SCHEMA` is the first 128 bits of SHA-256 over the domain
 `cdk-rsx-tripwire-message-v1\0` followed by `Name::DESCRIPTOR`'s exact UTF-8 JSON.
 The proc macro computes that identity at build time. The native-only descriptor
