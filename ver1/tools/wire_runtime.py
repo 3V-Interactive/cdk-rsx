@@ -30,8 +30,9 @@ def node_identity(executable="node"):
     version = subprocess.check_output([path, "--version"], text=True).strip()
     if int(version.removeprefix("v").split(".")[0]) < 24:
         raise ValueError("Wire client generation requires Node.js 24 or newer")
-    return {"path": str(path), "version": version,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    binary = path.read_bytes()
+    return {"path": str(path), "version": version, "bytes": len(binary),
+            "sha256": hashlib.sha256(binary).hexdigest()}
 
 
 def transform(sources, node):
