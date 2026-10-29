@@ -6,9 +6,9 @@ const bytes = value => value instanceof Uint8Array ? value : Uint8Array.from(val
 const variable = field => field.kind === 'text' || field.kind === 'bytes';
 
 function width(field) {
-  if (field.kind === 'bool' || field.kind === 'u8') return 1;
-  if (field.kind === 'u32') return 4;
-  if (field.kind === 'u64') return 8;
+  if (field.kind === 'bool') return 1;
+  const integer = /^[ui](8|16|32|64|128)$/.exec(field.kind);
+  if (integer) return Number(integer[1]) / 8;
   assert.match(field.kind, /^\[u8;\d+\]$/);
   return Number(field.kind.slice(4, -1));
 }
@@ -61,11 +61,16 @@ export function encodeTripwire(contract, value) {
       output.set(data, tail);
       tail += data.length;
       if (field.boundary_offset !== null) view.setUint32(field.boundary_offset, tail - contract.fixed_len, true);
-    } else if (field.kind === 'u64') view.setBigUint64(offset, item, true);
-    else if (field.kind === 'u32') view.setUint32(offset, item, true);
-    else if (field.kind === 'u8') view.setUint8(offset, item);
-    else if (field.kind === 'bool') {assert.equal(typeof item, 'boolean'); view.setUint8(offset, Number(item));}
-    else {assert.equal(item.length, width(field)); output.set(item, offset);}
+    } else if (field.kind === 'bool') {assert.equal(typeof item, 'boolean'); view.setUint8(offset, Number(item));}
+    else if (/^[ui]/.test(field.kind)) {
+      const bits = width(field) * 8, signed = field.kind.startsWith('i');
+      assert.equal(typeof item, bits > 32 ? 'bigint' : 'number');
+      const integer = BigInt(item), minimum = signed ? -(1n << BigInt(bits - 1)) : 0n;
+      const maximum = (1n << BigInt(bits - Number(signed))) - 1n;
+      assert.ok(integer >= minimum && integer <= maximum);
+      let value = BigInt.asUintN(bits, integer);
+      for (let at = 0; at < bits / 8; at++) {output[offset + at] = Number(value & 255n); value >>= 8n;}
+    } else {assert.equal(item.length, width(field)); output.set(item, offset);}
   }
   return output;
 }
@@ -83,11 +88,14 @@ export function decodeTripwire(contract, raw) {
       const selected = data.slice(contract.fixed_len + tail, contract.fixed_len + end);
       tail = end;
       result[field.name] = field.kind === 'text' ? dec.decode(selected) : selected;
-    } else if (field.kind === 'u64') result[field.name] = view.getBigUint64(offset, true);
-    else if (field.kind === 'u32') result[field.name] = view.getUint32(offset, true);
-    else if (field.kind === 'u8') result[field.name] = view.getUint8(offset);
-    else if (field.kind === 'bool') {const item = view.getUint8(offset); assert.ok(item <= 1); result[field.name] = item === 1;}
-    else result[field.name] = data.slice(offset, offset + width(field));
+    } else if (field.kind === 'bool') {const item = view.getUint8(offset); assert.ok(item <= 1); result[field.name] = item === 1;}
+    else if (/^[ui]/.test(field.kind)) {
+      const size = width(field);
+      let value = 0n;
+      for (let at = size - 1; at >= 0; at--) value = (value << 8n) | BigInt(data[offset + at]);
+      if (field.kind.startsWith('i')) value = BigInt.asIntN(size * 8, value);
+      result[field.name] = size > 4 ? value : Number(value);
+    } else result[field.name] = data.slice(offset, offset + width(field));
   }
   assert.equal(tail, payloadLength, 'Unexpected trailing Tripwire response bytes');
   return result;
