@@ -18,7 +18,7 @@ Serde byte adapter for the body. The host verifies every reply field.
 ## Profiles
 
 - `compute`: Wire copies the encoded IC argument into ordinary SDK input storage,
-  then decodes an owned body Vec. Tripwire reads its fixed header and copies the
+  then decodes an owned body Vec. Tripwire reads its fixed area and copies the
   complete body directly into one final transient Vec using
   `BytesView::read_in(std::alloc::Global)`. The IC source initializes reserved
   capacity directly; its exact initialized destination span is checked before
@@ -30,7 +30,7 @@ Serde byte adapter for the body. The host verifies every reply field.
   preparation followed by three selected accesses, not a full application
   algorithm. Native SourceSpy tests verify all copied bytes outside timed calls.
 - `reject`: `user_id=0` returns `accepted=false` and zero length/sample bytes.
-  Tripwire rejects from the fixed header without selecting or copying the body.
+  Tripwire rejects from the fixed area without selecting or copying the body.
   Ordinary Wire still admits and decodes the complete typed request first.
 - `prefix16`: accepted requests inspect only the first `min(body.len,16)` bytes.
   Wire operates on its decoded body; Tripwire reads this selected range into a
@@ -48,7 +48,9 @@ No additional warmups or synthetic checks run on installed canisters.
 
 Native fixture tests compare the complete copied Tripwire body to independently
 supplied source bytes for every size, verify SourceSpy ranges, and reject
-malformed header/schema/selected bounds. These are outside the timed path.
+truncated fixed areas, request limits and selected payload bounds. These are
+outside the timed path. The single body uses the exact remaining message bytes,
+without an offset/length pair or a format prefix.
 Wire native tests check complete byte-adapter encode/decode and input truncation.
 Timed responses deliberately contain only the minimal consumer's selected bytes.
 

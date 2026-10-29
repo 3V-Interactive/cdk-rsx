@@ -4,8 +4,8 @@ use cdk_rsx::tripwire::BytesView;
 
 const REQUEST_BYTES: usize = 2 * 1024 * 1024;
 
-fn ack_reply(value: model::Ack) -> [u8; AckReply::HEADER_LEN] {
-    let mut output = [0; AckReply::HEADER_LEN];
+fn ack_reply(value: model::Ack) -> [u8; AckReply::FIXED_LEN] {
+    let mut output = [0; AckReply::FIXED_LEN];
     AckReplyArgs {
         accepted: value.accepted,
         id: value.id,
@@ -16,8 +16,8 @@ fn ack_reply(value: model::Ack) -> [u8; AckReply::HEADER_LEN] {
     output
 }
 
-fn stats_reply(value: model::Stats) -> [u8; StatsReply::HEADER_LEN] {
-    let mut output = [0; StatsReply::HEADER_LEN];
+fn stats_reply(value: model::Stats) -> [u8; StatsReply::FIXED_LEN] {
+    let mut output = [0; StatsReply::FIXED_LEN];
     StatsReplyArgs {
         len: value.len,
         checksum: value.checksum,
@@ -63,8 +63,8 @@ fn blob_reply(value: model::Blob) -> Vec<u8> {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case01(request: ScalarReq<'_>) -> [u8; ScalarReply::HEADER_LEN] {
-    let mut output = [0; ScalarReply::HEADER_LEN];
+fn case01(request: ScalarReq<'_>) -> [u8; ScalarReply::FIXED_LEN] {
+    let mut output = [0; ScalarReply::FIXED_LEN];
     ScalarReplyArgs {
         value: model::increment(request.value()),
     }
@@ -74,7 +74,7 @@ fn case01(request: ScalarReq<'_>) -> [u8; ScalarReply::HEADER_LEN] {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case02(request: TransferReq<'_>) -> [u8; AckReply::HEADER_LEN] {
+fn case02(request: TransferReq<'_>) -> [u8; AckReply::FIXED_LEN] {
     ack_reply(model::transfer(
         request.from(),
         request.to(),
@@ -84,9 +84,9 @@ fn case02(request: TransferReq<'_>) -> [u8; AckReply::HEADER_LEN] {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case03(request: HashReq<'_>) -> [u8; HashReply::HEADER_LEN] {
+fn case03(request: HashReq<'_>) -> [u8; HashReply::FIXED_LEN] {
     let digest = model::hash_digest(request.nonce(), request.digest());
-    let mut output = [0; HashReply::HEADER_LEN];
+    let mut output = [0; HashReply::FIXED_LEN];
     HashReplyArgs { digest }
         .encode_into(&mut output)
         .expect("fixed hash reply");
@@ -108,7 +108,7 @@ fn case04(request: ShortTextReq<'_>) -> Vec<u8> {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case05(request: LongTextReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
+fn case05(request: LongTextReq<'_>) -> [u8; StatsReply::FIXED_LEN] {
     let mut scratch = [0; 8192];
     let value = request
         .value()
@@ -123,7 +123,7 @@ fn case05(request: LongTextReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case06(request: BlobReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
+fn case06(request: BlobReq<'_>) -> [u8; StatsReply::FIXED_LEN] {
     stats_reply(scan_bytes(
         request.data().expect("data field"),
         request.nonce(),
@@ -131,7 +131,7 @@ fn case06(request: BlobReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case07(request: BlobReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
+fn case07(request: BlobReq<'_>) -> [u8; StatsReply::FIXED_LEN] {
     stats_reply(scan_bytes(
         request.data().expect("data field"),
         request.nonce(),
@@ -139,12 +139,12 @@ fn case07(request: BlobReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case08(request: BlobReq<'_>) -> [u8; AckReply::HEADER_LEN] {
+fn case08(request: BlobReq<'_>) -> [u8; AckReply::FIXED_LEN] {
     ack_reply(model::admit_user(request.user_id(), request.nonce()))
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case09(request: BlobReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
+fn case09(request: BlobReq<'_>) -> [u8; StatsReply::FIXED_LEN] {
     let mut scratch = [0; 256];
     let field = request.data().expect("data field");
     let bytes = field
@@ -158,7 +158,7 @@ fn case09(request: BlobReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case10(request: TripleReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
+fn case10(request: TripleReq<'_>) -> [u8; StatsReply::FIXED_LEN] {
     let mut scratch = [0; 4096];
     let field = request.middle().expect("middle field");
     let bytes = field
@@ -198,12 +198,12 @@ fn case11(request: ProfileReq<'_>) -> Vec<u8> {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case12(request: ProfileReq<'_>) -> [u8; AckReply::HEADER_LEN] {
+fn case12(request: ProfileReq<'_>) -> [u8; AckReply::FIXED_LEN] {
     ack_reply(model::admit_profile(request.user_id(), request.flags()))
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case13(request: RowsReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
+fn case13(request: RowsReq<'_>) -> [u8; StatsReply::FIXED_LEN] {
     let field = request.rows().expect("packed rows field");
     assert_eq!(
         field.len(),
@@ -227,7 +227,7 @@ fn case13(request: RowsReq<'_>) -> [u8; StatsReply::HEADER_LEN] {
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
-fn case14(request: RowsReq<'_>) -> [u8; AckReply::HEADER_LEN] {
+fn case14(request: RowsReq<'_>) -> [u8; AckReply::FIXED_LEN] {
     ack_reply(model::admit_rows(request.nonce(), request.count()))
 }
 
@@ -319,12 +319,12 @@ mod tests {
     }
 
     #[test]
-    fn fixed_replies_are_generated_frames_matching_shared_model() {
+    fn fixed_replies_are_compact_generated_bytes_matching_shared_model() {
         let input = ScalarReqArgs { value: u64::MAX }.encode().unwrap();
         let output =
             ScalarReq::with_source(&SliceSource::new(&input), REQUEST_BYTES, case01).unwrap();
-        assert_eq!(&output[..4], b"TPW1");
-        assert_eq!(output.len(), ScalarReply::HEADER_LEN);
+        assert_eq!(output.as_slice(), &model::increment(u64::MAX).to_le_bytes());
+        assert_eq!(output.len(), ScalarReply::FIXED_LEN);
         assert_eq!(
             ScalarReply::with_source(&SliceSource::new(&output), REQUEST_BYTES, |reply| reply
                 .value()),
@@ -364,7 +364,7 @@ mod tests {
     }
 
     #[test]
-    fn early_rejection_reads_only_fixed_headers() {
+    fn early_rejection_reads_only_fixed_areas() {
         let body = model::pattern_bytes(1048576, 7);
         let bytes = BlobReqArgs {
             user_id: 0,
@@ -379,10 +379,7 @@ mod tests {
         };
         let output = BlobReq::with_source(&source, REQUEST_BYTES, case08).unwrap();
         assert_eq!(ack(&output), (false, 99, 0));
-        assert_eq!(
-            source.reads.borrow().as_slice(),
-            &[0..24, 24..BlobReq::HEADER_LEN]
-        );
+        assert_eq!(source.reads.borrow().as_slice(), &[0..BlobReq::FIXED_LEN]);
 
         let bytes = ProfileReqArgs {
             user_id: 42,
@@ -401,7 +398,7 @@ mod tests {
         assert_eq!(ack(&output), (false, 42, 0));
         assert_eq!(
             source.reads.borrow().as_slice(),
-            &[0..24, 24..ProfileReq::HEADER_LEN]
+            &[0..ProfileReq::FIXED_LEN]
         );
 
         let bytes = RowsReqArgs {
@@ -417,10 +414,7 @@ mod tests {
         };
         let output = RowsReq::with_source(&source, REQUEST_BYTES, case14).unwrap();
         assert_eq!(ack(&output), (false, 17, 0));
-        assert_eq!(
-            source.reads.borrow().as_slice(),
-            &[0..24, 24..RowsReq::HEADER_LEN]
-        );
+        assert_eq!(source.reads.borrow().as_slice(), &[0..RowsReq::FIXED_LEN]);
     }
 
     #[test]
@@ -449,9 +443,8 @@ mod tests {
         assert_eq!(
             source.reads.borrow().as_slice(),
             &[
-                0..24,
-                24..BlobReq::HEADER_LEN,
-                BlobReq::HEADER_LEN..BlobReq::HEADER_LEN + 256
+                0..BlobReq::FIXED_LEN,
+                BlobReq::FIXED_LEN..BlobReq::FIXED_LEN + 256
             ]
         );
 
@@ -468,10 +461,10 @@ mod tests {
             reads: RefCell::new(Vec::new()),
         };
         let output = TripleReq::with_source(&source, REQUEST_BYTES, case10).unwrap();
-        let start = TripleReq::HEADER_LEN + 262144 + 131071;
+        let start = TripleReq::FIXED_LEN + 262144 + 131071;
         assert_eq!(
             source.reads.borrow().as_slice(),
-            &[0..24, 24..TripleReq::HEADER_LEN, start..start + 4096]
+            &[0..TripleReq::FIXED_LEN, start..start + 4096]
         );
         assert_eq!(
             stats(&output),
@@ -484,6 +477,47 @@ mod tests {
                 0
             )
         );
+    }
+
+    #[test]
+    fn malformed_selected_boundaries_and_admission_reject_before_payload_reads() {
+        let bytes = TripleReqArgs {
+            nonce: 29,
+            first: b"a",
+            middle: b"bc",
+            last: b"def",
+        }
+        .encode()
+        .unwrap();
+        let first_boundary = TripleReq::FIELDS[1].3.unwrap() as usize;
+        let middle_boundary = TripleReq::FIELDS[2].3.unwrap() as usize;
+        for (offset, end) in [(first_boundary, 4_u32), (middle_boundary, u32::MAX)] {
+            let mut invalid = bytes.clone();
+            invalid[offset..offset + 4].copy_from_slice(&end.to_le_bytes());
+            let source = Observed {
+                bytes: &invalid,
+                reads: RefCell::new(Vec::new()),
+            };
+            assert!(
+                TripleReq::with_source(&source, REQUEST_BYTES, |request| {
+                    request.middle().map(|_| ())
+                })
+                .unwrap()
+                .is_err()
+            );
+            assert_eq!(source.reads.borrow().as_slice(), &[0..TripleReq::FIXED_LEN]);
+        }
+        for (data, limit) in [
+            (&bytes[..TripleReq::FIXED_LEN - 1], REQUEST_BYTES),
+            (bytes.as_slice(), bytes.len() - 1),
+        ] {
+            let source = Observed {
+                bytes: data,
+                reads: RefCell::new(Vec::new()),
+            };
+            assert!(TripleReq::with_source(&source, limit, |_| ()).is_err());
+            assert!(source.reads.borrow().is_empty());
+        }
     }
 
     #[test]
@@ -518,8 +552,8 @@ mod tests {
                 )
             );
             let reads = source.reads.borrow();
-            assert_eq!(reads.len(), 2 + length / 4096);
-            assert!(reads[2..].iter().all(|range| range.len() == 4096));
+            assert_eq!(reads.len(), 1 + length / 4096);
+            assert!(reads[1..].iter().all(|range| range.len() == 4096));
         }
         let mut rows = Vec::new();
         for row in 0..512_u64 {
@@ -547,7 +581,7 @@ mod tests {
                 model::row_amount_sum(&rows)
             )
         );
-        assert_eq!(source.reads.borrow().len(), 6);
+        assert_eq!(source.reads.borrow().len(), 5);
     }
 
     #[test]
@@ -602,12 +636,12 @@ mod tests {
             assert_eq!(reply.checksum(), expected.checksum);
         })
         .unwrap();
-        assert_eq!(source.reads.borrow().len(), 4);
+        assert_eq!(source.reads.borrow().len(), 3);
         assert_eq!(
             source.reads.borrow().last(),
             Some(
-                &(ProfileReq::HEADER_LEN + text.len()
-                    ..ProfileReq::HEADER_LEN + text.len() + bio.len())
+                &(ProfileReq::FIXED_LEN + text.len()
+                    ..ProfileReq::FIXED_LEN + text.len() + bio.len())
             )
         );
 
@@ -642,6 +676,12 @@ mod tests {
 
     #[test]
     fn whole_owned_echoes_match_model_bytes() {
+        assert_eq!(BlobReply::FIXED_LEN, 0);
+        assert_eq!(
+            BlobReplyArgs { data: b"payload" }.encode().unwrap(),
+            b"payload"
+        );
+        assert!(BlobReplyArgs { data: b"" }.encode().unwrap().is_empty());
         for (length, larger) in [(32768, false), (262144, true)] {
             let data = model::pattern_bytes(length, 29);
             let input = BlobReqArgs {
@@ -671,7 +711,8 @@ mod tests {
                 assert_eq!(case[direction]["schema"].as_array().unwrap().len(), 16);
                 let descriptor: serde_json::Value =
                     serde_json::from_str(case[direction]["descriptor"].as_str().unwrap()).unwrap();
-                assert!(descriptor["header_len"].as_u64().unwrap() >= 24);
+                assert_eq!(descriptor["format"], "tripwire-compact-1");
+                assert!(descriptor["fixed_len"].as_u64().unwrap() <= 2048);
             }
         }
     }

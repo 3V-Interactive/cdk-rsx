@@ -16,8 +16,8 @@ pub struct UploadAck {
     len: u64,
 }
 
-fn response(ack: Ack) -> [u8; UploadAck::HEADER_LEN] {
-    let mut bytes = [0; UploadAck::HEADER_LEN];
+fn response(ack: Ack) -> [u8; UploadAck::FIXED_LEN] {
+    let mut bytes = [0; UploadAck::FIXED_LEN];
     UploadAckArgs {
         accepted: ack.accepted,
         request_id: ack.request_id,
@@ -58,20 +58,20 @@ fn store_hylix(request: UploadRequest<'_>) -> Ack {
     Ack::stored(id, body.len())
 }
 #[cdk_rsx::update(tripwire, max_arg_bytes = MAX_REQUEST)]
-fn upload_nyxus(request: UploadRequest<'_>) -> [u8; UploadAck::HEADER_LEN] {
+fn upload_nyxus(request: UploadRequest<'_>) -> [u8; UploadAck::FIXED_LEN] {
     response(store_nyxus(request))
 }
 #[cdk_rsx::update(tripwire, max_arg_bytes = MAX_REQUEST)]
-fn upload_hylix(request: UploadRequest<'_>) -> [u8; UploadAck::HEADER_LEN] {
+fn upload_hylix(request: UploadRequest<'_>) -> [u8; UploadAck::FIXED_LEN] {
     response(store_hylix(request))
 }
 #[cdk_rsx::update(tripwire, max_arg_bytes = MAX_REQUEST)]
-fn upload_nyxus_trap(request: UploadRequest<'_>) -> [u8; UploadAck::HEADER_LEN] {
+fn upload_nyxus_trap(request: UploadRequest<'_>) -> [u8; UploadAck::FIXED_LEN] {
     let _ = store_nyxus(request);
     cdk_rsx::trap("intentional storage rollback")
 }
 #[cdk_rsx::update(tripwire, max_arg_bytes = MAX_REQUEST)]
-fn upload_hylix_trap(request: UploadRequest<'_>) -> [u8; UploadAck::HEADER_LEN] {
+fn upload_hylix_trap(request: UploadRequest<'_>) -> [u8; UploadAck::FIXED_LEN] {
     let _ = store_hylix(request);
     cdk_rsx::trap("intentional storage rollback")
 }
