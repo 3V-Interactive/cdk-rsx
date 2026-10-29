@@ -5,39 +5,44 @@ const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
 const bytes=value=>value instanceof Uint8Array?new Uint8Array(value.buffer,value.byteOffset,value.byteLength):Uint8Array.from(value);
 export function contract(record){
  const descriptor=JSON.parse(record.descriptor),schema=bytes(record.schema);
- assert.equal(descriptor.format,'tripwire-1');assert.ok(descriptor.header_len>=24&&descriptor.header_len<=2048);assert.equal(schema.length,16);
- const hash=createHash('sha256').update('cdk-rsx-tripwire-message-v1\0').update(record.descriptor).digest().subarray(0,16);assert.deepEqual(schema,new Uint8Array(hash));
+ assert.equal(descriptor.format,'tripwire-compact-1');assert.ok(Number.isInteger(descriptor.fixed_len)&&descriptor.fixed_len>=0&&descriptor.fixed_len<=2048);assert.equal(schema.length,16);
+ const hash=createHash('sha256').update('cdk-rsx-tripwire-compact-message-v1\0').update(record.descriptor).digest().subarray(0,16);assert.deepEqual(schema,new Uint8Array(hash));
+ let offset=0,variable=0;const variables=descriptor.fields.filter(isVariable).length;
+ assert.equal(new Set(descriptor.fields.map(field=>field.name)).size,descriptor.fields.length);
+ for(const field of descriptor.fields){
+  if(isVariable(field)){
+   assert.ok(Number.isInteger(field.bound)&&field.bound>=0);
+   assert.equal(field.boundary_offset,++variable===variables?null:offset);
+   if(field.boundary_offset!==null)offset+=4;
+  }else{assert.equal(field.offset,offset);offset+=width(field);}
+ }
+ assert.equal(offset,descriptor.fixed_len);
  return{...descriptor,schema};
 }
+function isVariable(field){return field.kind==='text'||field.kind==='bytes';}
 function width(field) {
   if (field.kind === 'bool' || field.kind === 'u8') return 1;
   if (field.kind === 'u16') return 2;
   if (field.kind === 'u32') return 4;
-  if (field.kind === 'u64' || field.kind === 'text' || field.kind === 'bytes') return 8;
+  if (field.kind === 'u64') return 8;
   assert.match(field.kind, /^\[u8;\d+\]$/);
   return Number(field.kind.slice(4, -1));
 }
-function checkedField(contract, field) {
-  assert.ok(Number.isInteger(field.offset) && field.offset >= 24);
-  assert.ok(field.offset + width(field) <= contract.header_len);
-}
 export function encodeTripwire(contract, value) {
-  const fields = contract.fields, payloads = new Map(); let length = contract.header_len;
+  const fields = contract.fields, payloads = new Map(); let length = contract.fixed_len;
   assert.deepEqual(Object.keys(value).sort(), fields.map(field => field.name).sort());
   for (const field of fields) {
-    checkedField(contract, field);
-    if (field.kind === 'text' || field.kind === 'bytes') {
+    if (isVariable(field)) {
       const data = field.kind === 'text' ? enc.encode(value[field.name]) : bytes(value[field.name]);
       assert.ok(data.length <= field.bound); payloads.set(field.name, data); length += data.length;
     }
   }
   assert.ok(length <= 2 * 1024 * 1024);
   const out = new Uint8Array(length), view = new DataView(out.buffer);
-  out.set([84, 80, 87, 49]); view.setUint32(4, contract.header_len, true); out.set(contract.schema, 8);
-  let tail = contract.header_len;
+  let tail = 0;
   for (const field of fields) {
     const offset = field.offset, item = value[field.name];
-    if (field.kind === 'text' || field.kind === 'bytes') {const data = payloads.get(field.name); view.setUint32(offset, tail, true); view.setUint32(offset + 4, data.length, true); out.set(data, tail); tail += data.length;}
+    if (isVariable(field)) {const data = payloads.get(field.name);out.set(data,contract.fixed_len+tail);tail+=data.length;if(field.boundary_offset!==null)view.setUint32(field.boundary_offset,tail,true);}
     else if (field.kind === 'u64') view.setBigUint64(offset, item, true);
     else if (field.kind === 'u16') view.setUint16(offset, item, true);
     else if (field.kind === 'u32') view.setUint32(offset, item, true);
@@ -49,15 +54,14 @@ export function encodeTripwire(contract, value) {
 }
 export function decodeTripwire(contract, raw) {
   const data = bytes(raw), view = new DataView(data.buffer, data.byteOffset, data.byteLength), result = {};
-  assert.ok(data.length >= contract.header_len); assert.deepEqual(Array.from(data.subarray(0, 4)), [84, 80, 87, 49]);
-  assert.equal(view.getUint32(4, true), contract.header_len); assert.deepEqual(data.subarray(8, 24), contract.schema);
-  let tail = contract.header_len;
+  assert.ok(data.length >= contract.fixed_len);
+  const payloadLength=data.length-contract.fixed_len;let tail=0;
   for (const field of contract.fields) {
-    checkedField(contract, field); const offset = field.offset;
-    if (field.kind === 'bytes' || field.kind === 'text') {
-      const start = view.getUint32(offset, true), length = view.getUint32(offset + 4, true);
-      assert.equal(start, tail); assert.ok(length <= field.bound && start + length <= data.length);
-      const selected = data.slice(start, start + length); tail += length;
+    const offset = field.offset;
+    if (isVariable(field)) {
+      const end=field.boundary_offset===null?payloadLength:view.getUint32(field.boundary_offset,true);
+      assert.ok(end>=tail&&end<=payloadLength&&end-tail<=field.bound);
+      const selected = data.slice(contract.fixed_len+tail,contract.fixed_len+end);tail=end;
       result[field.name] = field.kind === 'text' ? dec.decode(selected) : selected;
     } else if (field.kind === 'u64') result[field.name] = view.getBigUint64(offset, true);
     else if (field.kind === 'u16') result[field.name] = view.getUint16(offset, true);
@@ -66,7 +70,7 @@ export function decodeTripwire(contract, raw) {
     else if (field.kind === 'bool') {const item = view.getUint8(offset); assert.ok(item <= 1); result[field.name] = item === 1;}
     else result[field.name] = data.slice(offset, offset + width(field));
   }
-  assert.equal(tail, data.length, 'Unexpected trailing Tripwire response bytes');
+  assert.equal(tail,payloadLength,'Unexpected trailing Tripwire response bytes');
   return result;
 }
 

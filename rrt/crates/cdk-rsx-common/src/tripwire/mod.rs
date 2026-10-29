@@ -172,7 +172,7 @@ mod tests {
             output: &mut [u8],
         ) -> core::result::Result<(), SourceError> {
             self.reads.borrow_mut().push((offset, output.len()));
-            if self.fail_payload && offset >= Envelope::HEADER_LEN {
+            if self.fail_payload && offset >= Envelope::FIXED_LEN {
                 return Err(SourceError::Source);
             }
             let end = offset
@@ -196,7 +196,7 @@ mod tests {
         })
         .unwrap()
         .unwrap();
-        assert_eq!(address.0, bytes[Envelope::HEADER_LEN..].as_ptr() as usize);
+        assert_eq!(address.0, bytes[Envelope::FIXED_LEN..].as_ptr() as usize);
     }
 
     #[test]
@@ -222,10 +222,28 @@ mod tests {
             } else {
                 assert_ne!(
                     result.unwrap().0,
-                    bytes[Envelope::HEADER_LEN..].as_ptr() as usize
+                    bytes[Envelope::FIXED_LEN..].as_ptr() as usize
                 );
             }
-            assert_eq!(*source.reads.borrow(), [(0, 24), (24, 16), (40, 8)]);
+            assert_eq!(
+                *source.reads.borrow(),
+                [(0, Envelope::FIXED_LEN), (Envelope::FIXED_LEN, 8)]
+            );
         }
+    }
+
+    #[test]
+    fn natural_contract_is_the_exact_canonical_magnitude() {
+        assert_eq!(NaturalValue::FIXED_LEN, 0);
+        for magnitude in [vec![], vec![1], vec![255; 80], vec![255; 256]] {
+            let value = Nat::from_le_bytes(magnitude.clone()).unwrap();
+            assert_eq!(encode(&value).unwrap(), magnitude);
+            assert_eq!(decode::<Nat>(&magnitude).unwrap(), value);
+        }
+        for magnitude in [vec![0], vec![1, 0], vec![255, 0]] {
+            assert!(decode::<Nat>(&magnitude).is_err());
+        }
+        assert_eq!(encode(&()).unwrap(), [0]);
+        assert_eq!(encode(&u64::MAX).unwrap(), u64::MAX.to_le_bytes());
     }
 }

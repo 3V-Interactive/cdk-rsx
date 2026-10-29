@@ -18,7 +18,17 @@ fn command() -> Command {
 fn command_action_and_memos_preserve_concrete_values() {
     let original = command();
     let bytes = encode(&original).unwrap();
-    assert_eq!(&bytes[..4], b"TPW1");
+    assert_eq!(CommandMessage::FIXED_LEN, 36);
+    assert_eq!(bytes[0], 4);
+    assert_eq!(
+        bytes.len(),
+        CommandMessage::FIXED_LEN
+            + original.run.as_le_bytes().len()
+            + original.job.as_le_bytes().len()
+            + original.units.as_le_bytes().len()
+            + original.topic.len()
+            + original.metadata.memo.as_ref().unwrap().len()
+    );
     let decoded: Command = decode(&bytes).unwrap();
     assert_eq!(decoded.run, original.run);
     assert_eq!(decoded.metadata, original.metadata);
@@ -142,7 +152,8 @@ fn record_header_matches_storage_hash_bytes() {
         read_policy: vec![],
     };
     let bytes = block::encode_header(&value).unwrap();
-    assert_eq!(&bytes[..4], b"TPW1");
+    assert_eq!(bytes.len(), 219);
+    assert_eq!(&bytes[..2], &block::RECORD_FORMAT.to_le_bytes());
     assert_eq!(block::decode_header(&bytes).unwrap(), value);
     let commitment = [9; 32];
     let mut hash = blake3::Hasher::new();
@@ -192,7 +203,7 @@ fn observe_admission_preserves_nat_validation_without_narrowing_values() {
                 decode::<ObserveAdmission>(&raw).is_ok(),
                 decode::<ObserveInput>(&raw).is_ok()
             );
-            for length in 0..ObserveInputMessage::HEADER_LEN {
+            for length in 0..ObserveInputMessage::FIXED_LEN {
                 assert!(decode::<ObserveAdmission>(&raw[..length]).is_err());
             }
         }
@@ -250,19 +261,19 @@ fn observe_admission_reads_only_header_and_magnitude_end_bytes() {
             .iter()
             .map(|(_, len)| len)
             .sum::<usize>(),
-        ObserveInputMessage::HEADER_LEN + 2
+        ObserveInputMessage::FIXED_LEN + 2
     );
     assert_eq!(
-        &source.reads.borrow()[2..],
+        &source.reads.borrow()[1..],
         &[
-            (ObserveInputMessage::HEADER_LEN + first.len() - 1, 1),
+            (ObserveInputMessage::FIXED_LEN + first.len() - 1, 1),
             (source.data.len() - 1, 1)
         ]
     );
     let source = Spy {
         data: source.data,
         reads: RefCell::new(vec![]),
-        fail_at: Some(ObserveInputMessage::HEADER_LEN + first.len() - 1),
+        fail_at: Some(ObserveInputMessage::FIXED_LEN + first.len() - 1),
     };
     assert!(observe_admission(&source).is_err());
 }
@@ -298,7 +309,8 @@ fn observe_reply_stack_conversion_preserves_validation_and_values() {
         .iter()
         .find(|field| field.0 == "has_metrics")
         .unwrap()
-        .2 as usize;
+        .2
+        .expect("scalar offset") as usize;
     bytes[offset] = 2;
     assert!(decode::<ObserveOutput>(&bytes).is_err());
     assert!(observe_reply_numbers(&bytes).is_err());
@@ -426,7 +438,7 @@ fn borrowed_command_admission_keeps_arbitrary_nat_widths_and_malformed_rejection
                 with_command(&raw, |_| Ok(())).is_ok(),
                 decode::<Command>(&raw).is_ok()
             );
-            for length in 0..CommandMessage::HEADER_LEN {
+            for length in 0..CommandMessage::FIXED_LEN {
                 assert!(with_command(&raw[..length], |_| Ok(())).is_err());
             }
         }
@@ -437,7 +449,8 @@ fn borrowed_command_admission_keeps_arbitrary_nat_widths_and_malformed_rejection
             .iter()
             .find(|field| field.0 == name)
             .unwrap()
-            .2 as usize;
+            .2
+            .expect("scalar offset") as usize;
         let mut malformed = packet.clone();
         malformed[offset] = 255;
         assert_eq!(
@@ -481,14 +494,15 @@ fn borrowed_dispatch_reply_keeps_full_header_admission_and_outcomes() {
                     reply.caller
                 )
             );
-            for length in 0..DispatchOutputMessage::HEADER_LEN {
+            for length in 0..DispatchOutputMessage::FIXED_LEN {
                 assert!(dispatch_reply_numbers(&packet[..length]).is_err());
             }
             let offset = DispatchOutputMessage::FIELDS
                 .iter()
                 .find(|field| field.0 == "has_metrics")
                 .unwrap()
-                .2 as usize;
+                .2
+                .expect("scalar offset") as usize;
             let mut malformed = packet;
             malformed[offset] = 2;
             assert!(dispatch_reply_numbers(&malformed).is_err());
