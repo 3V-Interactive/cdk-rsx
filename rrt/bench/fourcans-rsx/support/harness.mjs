@@ -18,20 +18,20 @@ export async function artifact(name) {
     const definitions = JSON.parse(await readFile(new URL(`${name}.wire.json`, buildDirectory), 'utf8'));
     let ingress=null,header=null;
     const manifest=JSON.parse(await readFile(new URL('manifest.json',buildDirectory),'utf8'));
-    if(manifest.features.includes('tripwire-workload')){
+    if(manifest.features?.includes('tripwire-workload')){
       ingress=ingressCodec(JSON.parse(await readFile(new URL('tripwire-ingress.json',buildDirectory),'utf8')));
       header=headerCodec(JSON.parse(await readFile(new URL('tripwire-header.json',buildDirectory),'utf8')));
     }
-    artifacts.set(name, {definitions, ingress, header, wasm: gzipSync(await readFile(new URL(`${name}.wasm`, buildDirectory)))});
+    artifacts.set(name, {definitions, manifest, ingress, header, wasm: gzipSync(await readFile(new URL(`${name}.wasm`, buildDirectory)))});
   }
   return artifacts.get(name);
 }
 export async function install(pic, name, args = [], canisterOptions = {}) {
-  const {definitions, wasm, ingress, header} = await artifact(name);
+  const {definitions, manifest, wasm, ingress, header} = await artifact(name);
   const canisterId = await pic.createCanister(canisterOptions);
   await pic.installCode({canisterId, wasm, arg: encodeWireInit(definitions, args)});
   const actor = createWireActor({pic, canisterId, interface: definitions, sender: owner});
-  bindRechainInterface(actor, definitions, header);
+  bindRechainInterface(actor, definitions, manifest, header);
   actor.setPrincipal(owner);
   if(ingress){let sender=owner;const set=actor.setPrincipal;actor.setPrincipal=value=>{sender=value;set(value);};actor.start=async(kind,input)=>ingress.decode(await pic.updateCall({canisterId,sender,method:'start',arg:ingress.encode(kind,input)}));}
   return {name, args, canisterId, actor, ingress};

@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {resolve,join,basename} from 'node:path';
 import {heavyArtifact} from './heavy-artifact.mjs';
+import {rechainFormat} from '../bench/fourcans-rsx/support/rechain-client.mjs';
 const [runArg,buildArg,mode]=process.argv.slice(2);
 assert.ok(runArg&&buildArg,'usage: node rrt/tools/audit-heavy.mjs RUN_DIR ARTIFACT_DIR [--archived-metadata]');
 assert.ok(mode===undefined||mode==='--archived-metadata');
@@ -33,7 +34,7 @@ for(const row of packet.manifest.harness){
 const {summarizeTrace,normalizeExecution,traceInteger}=await import(`data:text/javascript;base64,${Buffer.from(recordedLoader.source).toString('base64')}`);
 const manifestBytes=await readFile(join(buildDir,'manifest.json')),manifest=JSON.parse(manifestBytes);
 const {heap,family:graphFamily,sourceRoot:graphSourceRoot,wasmSha256,rawWasmSha256}=heavyArtifact(manifest);
-const blockHashContract=manifest.features?.includes('tripwire-workload')?'blake3-tripwire-header-body-v3':'blake3-header-body-v3';
+const blockHashContract=rechainFormat(manifest).block_hash;
 assert.ok(declaredHashContracts.includes(blockHashContract),'The archived verifier must declare the selected block hash contract');
 assert.equal(sha(manifestBytes),launch.manifest_sha256);assert.equal(wasmSha256,launch.wasm_sha256);
 assert.equal(packet.manifest.wasmSha256,launch.wasm_sha256);assert.equal(manifest.server.sha256,launch.server_sha256);
