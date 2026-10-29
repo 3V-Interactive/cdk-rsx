@@ -7,6 +7,7 @@ qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
+| Twenty argument/return scenarios | [Tripwire, IC Wire and SDK Candid](bench-2026-10-29-tripwire-20.md) | 540 complete physical updates, full response checks, selective/full reads and replies; four separately built Wasm images and preserved failed host runs |
 | Large-request selective reads | [Tripwire first qualification](bench-2026-10-29-tripwire.md) | Same 1 MiB payload; 63 complete physical calls, exact source-copy proof, malformed inputs and scope tests; explicit tiny-read regression |
 | Exact Minima stable graphs | [Layout and scratch refinements](graphs/minima-2026-10-23.md) | Three mutable layouts and frozen CSR/CSC; complete normal lifecycle checks, bounded large screens, exact per-artifact costs and rejected paths |
 | Native Nyxus exact graph | [Three optimization rounds](graphs/nyxus-2026-10-23.md) | Exact useful-work comparisons at 10k vertices/100k edges, population tradeoffs and actual KEEP/rollback checks; frozen SDK source |

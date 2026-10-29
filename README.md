@@ -41,7 +41,7 @@ git submodule update --init --recursive
 ```
 
 The factory gitlink selects SDK revision
-`752637b4f8db93287b2abaa742e3036bb0360acd`. Each factory commit records the exact
+`2b4884840bb97e8851d8d8a4b4a3203848e83606`. Each factory commit records the exact
 SDK source it uses. To update it, publish and review the SDK commit first, then
 select that exact commit and stage the new gitlink:
 

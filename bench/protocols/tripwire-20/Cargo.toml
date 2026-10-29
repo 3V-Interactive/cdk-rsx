@@ -1,0 +1,38 @@
+[package]
+name = "tripwire-20"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "layout"
+path = "src/bin/layout.rs"
+required-features = ["tripwire"]
+
+[features]
+default = []
+wire = []
+tripwire = []
+candid = ["dep:candid"]
+
+[dependencies]
+cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+serde = { version = "1", features = ["derive"] }
+serde_bytes = "0.11"
+candid = { package = "cdk-rsx-candid", path = "../../../cdk-rsx/ver1/crates/cdk-rsx-candid", optional = true, default-features = false, features = ["serde_bytes"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+serde_json = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

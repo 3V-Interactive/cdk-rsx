@@ -1,0 +1,47 @@
+[
+  {
+    "codec": "tripwire",
+    "method": "case01",
+    "numericBoundary": "73",
+    "request": {
+      "bytes": 32,
+      "sha256": "9d2bf2f7bd2e78b09fa223d2124d5bdf07b4c9c2cc3ceba4b28874a5083c2912"
+    },
+    "reply": {
+      "bytes": 32,
+      "sha256": "84f531efa233e2583d8812eb045f3c526d0efd9438908e8b189c52196a75689d"
+    },
+    "includedInMeasurements": false,
+    "scope": "Exactly one physical startup update before tracing; this does not make later shared shapes globally cold."
+  },
+  {
+    "codec": "wire",
+    "method": "case01",
+    "numericBoundary": "73",
+    "request": {
+      "bytes": 1,
+      "sha256": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c"
+    },
+    "reply": {
+      "bytes": 1,
+      "sha256": "6da43b944e494e885e69af021f93c6d9331c78aa228084711429160a5bbd15b5"
+    },
+    "includedInMeasurements": false,
+    "scope": "Exactly one physical startup update before tracing; this does not make later shared shapes globally cold."
+  },
+  {
+    "codec": "candid",
+    "method": "case01",
+    "numericBoundary": "73",
+    "request": {
+      "bytes": 15,
+      "sha256": "5c8d73226445bc225f87c07f314de7a9f087ff733696d5072f3584105bd85f28"
+    },
+    "reply": {
+      "bytes": 15,
+      "sha256": "d3ed2f1d8c0040478d24d36ecfb4ee836912d99c8dfe954c888408a774d3d93e"
+    },
+    "includedInMeasurements": false,
+    "scope": "Exactly one physical startup update before tracing; this does not make later shared shapes globally cold."
+  }
+]
