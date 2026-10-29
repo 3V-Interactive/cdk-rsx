@@ -23,6 +23,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "bytemuck"
+version = "1.25.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
+
+[[package]]
 name = "cdk-rsx"
 version = "0.1.0"
 dependencies = [
@@ -112,17 +118,6 @@ dependencies = [
  "cdk-rsx-sys",
  "slotmap",
  "smallvec",
-]
-
-[[package]]
-name = "cdk-rsx-ic-wire"
-version = "0.5.0"
-dependencies = [
- "ic-wire-derive",
- "postcard",
- "serde",
- "serde_derive",
- "serde_json",
 ]
 
 [[package]]
@@ -221,8 +216,8 @@ dependencies = [
 name = "cdk-rsx-wire"
 version = "0.1.0"
 dependencies = [
- "cdk-rsx-ic-wire",
  "cdk-rsx-macros",
+ "ic-wire",
  "ic_principal",
  "serde",
  "serde_bytes",
@@ -330,10 +325,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "ic-wire-derive"
-version = "0.5.0"
+name = "ic-wire"
+version = "0.7.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4130f546bdba41fba60506d50fa4eed3d8885bf863569a271cf9b7beb75ce61e"
+checksum = "7d9d4dbea25193bd0b891080e44a0fb8a4538d1d7f695423499fe4d8110a40e3"
+dependencies = [
+ "bytemuck",
+ "ic-wire-derive",
+ "postcard",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+]
+
+[[package]]
+name = "ic-wire-derive"
+version = "0.7.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "26896f2c980e27ce375eefd8846fce6d1c5924a96eed0c252b779f5f7af5e12a"
 dependencies = [
  "proc-macro2",
  "quote",

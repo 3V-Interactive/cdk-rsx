@@ -274,6 +274,12 @@ def main(argv=None) -> int:
         result = subprocess.run(build["command"], cwd=REPOSITORY, env=build["env"])
         if result.returncode:
             return result.returncode
+        result = subprocess.run([sys.executable, str(build["sdk"] / "tools/wire_runtime.py"),
+                                 "--wasm-tool", str(build["output"] / (NAME + ".wasm-tool")),
+                                 "--out-dir", str(REPOSITORY / "tests/pocketic/.generated")],
+                                cwd=REPOSITORY, env=build["env"])
+        if result.returncode:
+            return result.returncode
         evidence = write_evidence(build)
         print(f"C toolchains: {evidence}")
         return 0

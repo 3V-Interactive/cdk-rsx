@@ -112,6 +112,7 @@ credentials.json
 !/research/experiments/2026-10-22-minima-access-scratch/evidence/*.tar.xz
 !/research/experiments/2026-10-23-nyxus-graph/evidence/*.tar.gz
 !/research/experiments/2026-10-23-minima-graph/evidence/*.tar.xz
+!/research/experiments/2026-10-29-published-ic-wire/evidence/*.tar.xz
 
 /bench/target
 /bench/tmp

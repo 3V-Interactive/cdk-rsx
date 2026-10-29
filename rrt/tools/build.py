@@ -62,6 +62,9 @@ def main():
     if args.debug_artifacts:
         command.append("--debug-artifacts")
     subprocess.run(command, cwd=ROOT, env=env, check=True)
+    subprocess.run([sys.executable, str(SDK / "tools/wire_runtime.py"),
+                    "--wasm-tool", str(output / "reactor_cell.wasm-tool"),
+                    "--out-dir", str(ROOT / "tests/pocketic/.generated")], cwd=ROOT, env=env, check=True)
     publish(args, builder, env, command, server_before, reference, reference_before)
 
 

@@ -39,7 +39,7 @@ async function bundle(directory) {
   const sources=Object.entries(contents).map(([path,text])=>({path:sourceRoot+path,bytes:Buffer.byteLength(text),sha256:sha(text)}));
   const archive={format:'cdk-rsx-exact-source-v1',recorded_build_root:sourceRoot,commit:'freeze',files:Object.entries(contents).map(([path,text])=>({path,bytes:Buffer.byteLength(text),sha256:sha(text),contents_base64:Buffer.from(text).toString('base64')}))};
   const stem=join(directory,'graph'),canonicalBuild={features:[]};
-  const payloads={'.wasm':Buffer.from('prepared wasm'),'.raw.wasm':Buffer.from('raw wasm'),'.wire.json':Buffer.from('{}'),'.wire.ts':Buffer.from('generated'),'.memory.json':Buffer.from('{}'),'.inspect.json':Buffer.from('{}'),'.toolchain.txt':Buffer.from('pinned'),'.build.json':Buffer.from(JSON.stringify(canonicalBuild)),'.metadata.json.gz':gzipSync('{}'),'.source-before.json':Buffer.from(JSON.stringify(sources)),'.source-archive.json.gz':gzipSync(JSON.stringify(archive)),'.wasm-tool':Buffer.from('canonical tool'),'.wire.runtime.ts':Buffer.from('generated runtime'),'.wire.runtime.mjs':Buffer.from('generated runtime')};
+  const payloads={'.wasm':Buffer.from('prepared wasm'),'.raw.wasm':Buffer.from('raw wasm'),'.wire.json':Buffer.from('{}'),'.wire.ts':Buffer.from('generated'),'.memory.json':Buffer.from('{}'),'.inspect.json':Buffer.from('{}'),'.toolchain.txt':Buffer.from('pinned'),'.build.json':Buffer.from(JSON.stringify(canonicalBuild)),'.metadata.json.gz':gzipSync('{}'),'.source-before.json':Buffer.from(JSON.stringify(sources)),'.source-archive.json.gz':gzipSync(JSON.stringify(archive)),'.wasm-tool':Buffer.from('canonical tool'),'.wire.runtime.mts':Buffer.from('generated adapter'),'.wire.codec.mts':Buffer.from('published codec'),'.wire.runtime.mjs':Buffer.from('transformed adapter'),'.wire.codec.mjs':Buffer.from('transformed codec')};
   const outputs=[];
   for(const [suffix,bytes] of Object.entries(payloads)){const path=stem+suffix;await writeFile(path,bytes);outputs.push({path,bytes:bytes.length,sha256:sha(bytes)});}
   const manifest={format:'cdk-rsx-typed-root-artifacts-v1',sourceUnchangedDuringBuild:true,wasmSha256:sha(payloads['.wasm']),sources,outputs,commit:'freeze',features:[],canonicalBuild};
@@ -52,7 +52,13 @@ test('immutable artifact verification rejects changed outputs and a missing arch
     for(const verify of [verifyFrozenArtifact,verifyNyxusArtifact]){const checked=await verify(stem+'.manifest.json');assert.equal(checked.sourceFiles,2);}
     const original=await readFile(stem+'.wasm');await writeFile(stem+'.wasm',Buffer.from('tampered wasm'));
     for(const verify of [verifyFrozenArtifact,verifyNyxusArtifact])await assert.rejects(()=>verify(stem+'.manifest.json'),/changed/);
-    await writeFile(stem+'.wasm',original);manifest.outputs=manifest.outputs.filter(record=>!record.path.endsWith('.source-archive.json.gz'));
+    await writeFile(stem+'.wasm',original);
+    for(const suffix of ['.wire.runtime.mts','.wire.codec.mts','.wire.runtime.mjs','.wire.codec.mjs']) {
+      const missing={...manifest,outputs:manifest.outputs.filter(record=>!record.path.endsWith(suffix))};
+      await writeFile(stem+'.manifest.json',JSON.stringify(missing));
+      for(const verify of [verifyFrozenArtifact,verifyNyxusArtifact])await assert.rejects(()=>verify(stem+'.manifest.json'),/Missing canonical output/);
+    }
+    manifest.outputs=manifest.outputs.filter(record=>!record.path.endsWith('.source-archive.json.gz'));
     await writeFile(stem+'.manifest.json',JSON.stringify(manifest));for(const verify of [verifyFrozenArtifact,verifyNyxusArtifact])await assert.rejects(()=>verify(stem+'.manifest.json'),/Missing canonical output/);
   } finally {await rm(directory,{recursive:true,force:true});}
 });

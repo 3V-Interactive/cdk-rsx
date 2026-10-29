@@ -34,7 +34,11 @@ for name in ('cdk-rsx', 'cdk-rsx-wire'):
     assert not {'candid', 'cdk-rsx-candid', 'candid_parser'} & runtime_dependencies(name), (name, 'public runtime must use Wire')
 assert 'cdk-rsx-candid' in runtime_dependencies('cdk-rsx-management'), 'fixed management protocol owns its Candid codec'
 wire = runtime_dependencies('cdk-rsx-wire')
-assert 'cdk-rsx-ic-wire' in wire and 'ic-wire' not in wire, 'one controlled Wire decoder is required'
+assert 'ic-wire' in wire and 'cdk-rsx-ic-wire' not in wire, 'the published IC Wire decoder is required'
+wire_packages = [package for package in packages.values() if package['name'] == 'ic-wire']
+assert len(wire_packages) == 1, ('one published IC Wire version is required', wire_packages)
+assert wire_packages[0]['version'] == '0.7.21' and (wire_packages[0]['source'] or '').startswith('registry+'), 'IC Wire must resolve to the published 0.7.21 crate'
+assert not (ROOT / 'crates/cdk-rsx-ic-wire').exists(), 'the local IC Wire fork must be removed'
 for package in packages.values():
     name = package['name']
     assert name != 'ic0' and not name.startswith(('ic-cdk', 'icrustmem', 'srrt')), ('obsolete runtime dependency', name)
@@ -74,8 +78,8 @@ for package in ('cdk-rsx', 'cdk-rsx-macros', 'cdk-rsx-executor', 'cdk-rsx-sys', 
         source = path.read_text()
         for removed in ('spawn_017_compat', 'pub mod stable;', 'pub mod storage;', 'pub fn export_candid', 'get_candid_pointer'):
             assert removed not in source, (path, removed)
-for package in ('cdk-rsx-candid', 'cdk-rsx-candid-derive', 'cdk-rsx-management-types', 'cdk-rsx-ic-wire'):
+for package in ('cdk-rsx-candid', 'cdk-rsx-candid-derive', 'cdk-rsx-management-types'):
     folder = ROOT / 'crates' / package
-    for filename in ('LICENSE', 'UPSTREAM.json', 'UPSTREAM-README.md' if package == 'cdk-rsx-ic-wire' else 'UPSTREAM.md'):
+    for filename in ('LICENSE', 'UPSTREAM.json', 'UPSTREAM.md'):
         assert (folder / filename).is_file(), (package, filename)
 print('PASS: wasm64-default/explicit-wasm32 SDK, Store/Collections boundary, bounded Wire runtime, production namespaces and upstream licenses')

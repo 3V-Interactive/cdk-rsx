@@ -1,0 +1,58 @@
+[
+  {
+    "engine": "Nyxus",
+    "old_instructions": 91443118419,
+    "new_instructions": 91522889570,
+    "old_page": 47635120000,
+    "new_page": 47527440000,
+    "old_duration_ms": 29400,
+    "new_duration_ms": 29400,
+    "old_root_p95": 12600,
+    "new_root_p95": 12600,
+    "old_workflow_p95": 11400,
+    "new_workflow_p95": 11400,
+    "memory_old": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    },
+    "memory_new": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    },
+    "old_calls": 2434,
+    "new_calls": 2434,
+    "old_cycles": 364593148838,
+    "new_cycles": 364752691140,
+    "new_status": "PASS",
+    "exact_work_same": true,
+    "instructions_delta_percent": 0.08723581651544077
+  },
+  {
+    "engine": "Hylix",
+    "old_instructions": 368554918082,
+    "new_instructions": 370092109319,
+    "old_page": 53246880000,
+    "new_page": 52755120000,
+    "old_duration_ms": 36600,
+    "new_duration_ms": 39600,
+    "old_root_p95": 26400,
+    "new_root_p95": 27600,
+    "old_workflow_p95": 25200,
+    "new_workflow_p95": 27000,
+    "memory_old": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 245039104
+    },
+    "memory_new": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 239403008
+    },
+    "old_calls": 2160,
+    "new_calls": 2080,
+    "old_cycles": 914959914759,
+    "new_cycles": 917787254905,
+    "new_status": "PASS",
+    "exact_work_same": true,
+    "instructions_delta_percent": 0.4170860736304238
+  }
+]

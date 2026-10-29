@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {createPayloadCodec} from '../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
+import {createMethodCodec} from '../../tests/pocketic/wire-runtime.mjs';
 import {encodeWireArgs,decodeWireResponse} from '../../tests/pocketic/wire-client.mjs';
 import {apiKey,option,scalar} from './oracles.mjs';
 
@@ -12,7 +12,7 @@ const raw=await readFile(new URL('./fixtures/wire.json',import.meta.url));
 const provenance=JSON.parse(await readFile(new URL('./fixtures/wire-source.json',import.meta.url),'utf8'));
 assert.equal(createHash('sha256').update(raw).digest('hex'),provenance.wireSha256);
 const iface=JSON.parse(process.env.MINIMA_GRAPH_WIRE_INTERFACE?await readFile(process.env.MINIMA_GRAPH_WIRE_INTERFACE,'utf8'):raw);
-const codec=name=>createPayloadCodec(iface.methods.find(method=>method.name===name),iface.types);
+const codec=name=>createMethodCodec(iface.methods.find(method=>method.name===name),iface.types);
 const measurement={body_instructions:0n,reads:0n,writes:0n,read_bytes:0n,write_bytes:0n};
 const plain=value=>Array.isArray(value)?value.map(plain):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([key,item])=>[key,plain(item)])):value;
 

@@ -32,7 +32,8 @@ async function fixture(directory, extraEndpoints = [], extraOverrides = {}) {
     'inspect.json': Buffer.from('{}'), 'toolchain.txt': Buffer.from('pinned'),
     'build.json': Buffer.from(JSON.stringify(canonicalBuild)), 'metadata.json.gz': gzipSync('{}'),
     'source-before.json': Buffer.from(JSON.stringify(sources)), 'source-archive.json.gz': gzipSync(JSON.stringify(archive)),
-    'wasm-tool': Buffer.from('tool'), 'wire.runtime.ts': Buffer.from('runtime'), 'wire.runtime.mjs': Buffer.from('runtime')};
+    'wasm-tool': Buffer.from('tool'), 'wire.runtime.mts': Buffer.from('adapter'), 'wire.codec.mts': Buffer.from('codec'),
+    'wire.runtime.mjs': Buffer.from('transformed adapter'), 'wire.codec.mjs': Buffer.from('transformed codec')};
   const outputs = [];
   for (const [suffix, bytes] of Object.entries(texts)) {
     const path = join(directory, `${stem}.${suffix}`); await writeFile(path, bytes);
@@ -104,6 +105,12 @@ test('omitted canonical artifacts and a different memory profile cannot qualify'
   try {
     const {path, manifest} = await fixture(directory);
     const complete = await readFile(path);
+    for (const suffix of ['wire.runtime.mts', 'wire.codec.mts', 'wire.runtime.mjs', 'wire.codec.mjs']) {
+      const missing = JSON.parse(complete);
+      missing.outputs = missing.outputs.filter(row => !row.path.endsWith(`.${suffix}`));
+      await writeFile(path, JSON.stringify(missing));
+      await assert.rejects(() => loadArtifact(path), error => error.message.includes(`Missing ${suffix}`));
+    }
     manifest.outputs = manifest.outputs.filter(row => !row.path.endsWith('.raw.wasm'));
     await writeFile(path, JSON.stringify(manifest));
     await assert.rejects(() => loadArtifact(path), /Missing raw.wasm/);

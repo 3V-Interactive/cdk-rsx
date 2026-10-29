@@ -1,7 +1,7 @@
 # Factory test sources
 
 These standalone fixtures and host tools qualify the nested
-[cdk-rsx product](https://github.com/Neutrinomic/cdk-rsx/blob/84bfeb47f509230d073338d75b64bf7e91497359/README.md). Crate-local and inline SDK tests remain
+[cdk-rsx product](https://github.com/Neutrinomic/cdk-rsx/blob/752637b4f8db93287b2abaa742e3036bb0360acd/README.md). Crate-local and inline SDK tests remain
 inside the product beside their owners.
 
 | Source | Owns |
@@ -19,3 +19,12 @@ Run commands from the factory root using `source tools/env.sh`. The
 [testing guide](../docs/testing.md) owns commands and qualification scope.
 Use fresh output directories under `tests/tmp`; preserve failed captures and
 keep native, actual IC and performance results distinct.
+
+Factory build scripts prepare the ignored generic Wire runtime automatically.
+Before running Node-only suites, prepare it from an already-built SDK tool:
+
+```sh
+python3 cdk-rsx/ver1/tools/wire_runtime.py \
+  --wasm-tool tests/tmp/sdk-apps/artifacts/async-probe.wasm-tool \
+  --out-dir tests/pocketic/.generated
+```

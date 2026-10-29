@@ -4,7 +4,7 @@
 Run after sourcing tools/env.sh. CARGO_TARGET_DIR must name an exclusively
 leased target. This deliberately does not invoke build-app.py or prepare.
 """
-import argparse, hashlib, json, os, pathlib, shutil, subprocess, time
+import argparse, hashlib, json, os, pathlib, shutil, subprocess, sys, time
 p=argparse.ArgumentParser()
 p.add_argument('--app',required=True,choices=['fourcans','chat'])
 p.add_argument('--output',required=True,type=pathlib.Path)
@@ -21,6 +21,8 @@ if a.page_profile and 'page-profile' not in requested_features:
     a.features=','.join(filter(None,[a.features,'page-profile']))
 root=pathlib.Path(__file__).resolve().parents[2]
 sdk=root/'cdk-rsx/ver1'
+sys.path.insert(0,str(sdk/'tools'))
+from wire_runtime import node_identity, transform as transform_wire_runtime
 hrrt=root/'hrrt'
 app_package=f'hrrt-{a.app}-canister'
 stem='reactor_cell' if a.app=='fourcans' else 'chat'
@@ -39,6 +41,7 @@ assert os.environ.get('CARGO_BUILD_FINGERPRINT')=='content'
 env={**os.environ,'CARGO_TARGET_DIR':str(target)}
 env.pop('RUSTFLAGS',None)
 env.pop('CARGO_ENCODED_RUSTFLAGS',None)
+runtime_node=node_identity()
 def run(args,**kwargs):return subprocess.run(args,cwd=hrrt,env=env,check=True,**kwargs)
 def record(path):
     data=path.read_bytes();return {'path':str(path),'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
@@ -68,7 +71,7 @@ def source_records():
                 paths.add(path)
     for relative in ['hrrt/Cargo.toml','hrrt/Cargo.lock','hrrt/.cargo/config.toml','rrt/Cargo.toml','rrt/Cargo.lock','hrrt/tools/build.py','tools/env.sh']:
         paths.add(root/relative)
-    for relative in ['rust-toolchain.toml','tools/env.sh','Cargo.toml','Cargo.lock','.cargo/config.toml']:
+    for relative in ['rust-toolchain.toml','tools/env.sh','tools/wire_runtime.py','Cargo.toml','Cargo.lock','.cargo/config.toml']:
         paths.add(sdk/relative)
     return [record(path) for path in sorted(paths)]
 before=source_records();started=time.monotonic();commands=[]
@@ -82,6 +85,12 @@ raw=target/f'wasm64-unknown-unknown/release/{app_package.replace("-","_")}.wasm'
 shutil.copyfile(raw,output/f'{stem}.raw.wasm')
 logged(['cargo','run','--manifest-path',str(hrrt/'tools/wasm/Cargo.toml'),'--locked','--offline','--',str(raw),str(output/f'{stem}.wire.json'),str(output/f'{stem}.wasm'),*(['--page-profile'] if a.page_profile else [])])
 logged(['cargo','run','--manifest-path',str(sdk/'crates/cdk-rsx-wasm/Cargo.toml'),'--locked','--offline','--','wire-bindings',str(output/f'{stem}.wire.json'),str(output/f'{stem}.wire.ts')])
+runtime_sources=[output/f'{stem}.wire.runtime.mts',output/f'{stem}.wire.codec.mts']
+runtime_javascript=transform_wire_runtime(runtime_sources,runtime_node)
+assert node_identity(runtime_node['path'])==runtime_node,'Node changed during Wire client generation'
+wire_tool=output/f'{stem}.wasm-tool'
+shutil.copy2(target/env.get('CARGO_BUILD_TARGET','')/'release/cdk-rsx-wasm',wire_tool)
+logged([sys.executable,str(sdk/'tools/wire_runtime.py'),'--wasm-tool',str(wire_tool),'--out-dir',str(root/'tests/pocketic/.generated')])
 after=source_records();assert before==after,'Source changed during heap build; do not publish this artifact'
 block_verifier=None
 if a.block_verifier:
@@ -93,8 +102,10 @@ manifest={'format':'hrrt-heap-artifacts-v1','app':a.app,'implementation':'hrrt-o
     'commands':commands,'buildSeconds':time.monotonic()-started,'sourceUnchangedDuringBuild':True,'sources':before,
     'compiler':subprocess.check_output([os.environ.get('RUSTC','rustc'),'-vV'],text=True),
     'outputs':[record(output/name) for name in [f'{stem}.{suffix}' for suffix in ['wasm','raw.wasm','wire.json','wire.ts']]],
-    'server':record(a.pocket_ic.resolve()),'tools':{'wireMetadata':'cdk-rsx-wire-v1'}}
-manifest['outputs'].extend(record(output/f'{stem}.{suffix}') for suffix in ['wire.runtime.ts','wire.runtime.mjs'])
+    'server':record(a.pocket_ic.resolve()),'tools':{'wireMetadata':'cdk-rsx-wire-v1',
+        'wireRuntimeTransform':{'implementation':'node:module.stripTypeScriptTypes',**runtime_node}}}
+manifest['outputs'].extend(record(path) for path in runtime_sources+runtime_javascript)
+manifest['outputs'].append(record(wire_tool))
 if block_verifier:
     manifest['blockVerifier']=block_verifier
     manifest['outputs'].append(block_verifier)

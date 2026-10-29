@@ -30,6 +30,8 @@ def package(name, manifest, *, library="public_api", crate_types=None):
     return {
         "id": f"path+file://{manifest.parent}#{name}@0.1.0",
         "name": name,
+        "version": "0.1.0",
+        "source": None,
         "manifest_path": str(manifest),
         "targets": [{"name": library, "kind": crate_types or ["cdylib", "rlib"],
                      "crate_types": crate_types or ["cdylib", "rlib"],
@@ -42,6 +44,8 @@ def metadata(*packages, defaults=None):
         "packages": list(packages),
         "workspace_members": [p["id"] for p in packages],
         "workspace_default_members": [p["id"] for p in packages] if defaults is None else defaults,
+        "workspace_root": str(Path(packages[0]["manifest_path"]).parent),
+        "resolve": {"nodes": [{"id": p["id"], "features": [], "dependencies": []} for p in packages]},
     }
 
 
@@ -175,11 +179,21 @@ class BuildTests(unittest.TestCase):
         (self.sdk / ".cargo").mkdir(parents=True)
         for relative in ("rust-toolchain.toml", ".cargo/config.toml"):
             (self.sdk / relative).write_text((builder.SDK / relative).read_text())
+        for relative in ("tools/build-app.py", "tools/wire_runtime.py", "tools/compatibility.py", "tools/env.sh",
+                         "compatibility/resolve.rs"):
+            path = self.sdk / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture production helper: " + relative)
+        (self.sdk / "compatibility/approved.json").write_text(json.dumps({
+            "format": "cdk-rsx-compat-registry-v1", "qualifications": []}))
+        (self.sdk / "Cargo.toml").write_text("[workspace]\n")
+        (self.sdk / "Cargo.lock").write_text("version = 4\n")
         self.profile = tomllib.loads((self.sdk / ".cargo/config.toml").read_text())["target"][builder.WASM_TARGET]["rustflags"]
         self.toolchain = tomllib.loads((self.sdk / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
         self.manifest = self.root / "app ; $literal 'space'" / "Cargo.toml"
         self.manifest.parent.mkdir()
         self.manifest.write_text("[workspace]\n")
+        self.manifest.with_name("Cargo.lock").write_text("version = 4\n")
         self.app = package("hyphenated-app", self.manifest, library="unrelated_library")
         self.output = self.root / "checked artifacts"
         self.host = "x86_64-unknown-linux-gnu"
@@ -202,6 +216,12 @@ class BuildTests(unittest.TestCase):
         self.drivers = []
         self.fail_driver = False
         self.fail_tool_action = None
+        self.compat_context = None
+        node_path = self.root / "node bin/node"
+        node_path.parent.mkdir()
+        node_path.write_bytes(b"Node identity fixture; never executed")
+        self.node = {"path": str(node_path), "version": "v24.11.1", "bytes": node_path.stat().st_size,
+                     "sha256": hashlib.sha256(node_path.read_bytes()).hexdigest()}
         self.args = argparse.Namespace(
             manifest_path=str(self.manifest), out_dir=str(self.output), package=None,
             name="named artifact ; $literal", features=["alpha,beta", "gamma delta"],
@@ -227,6 +247,8 @@ class BuildTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, self.environment, clear=True))
         self.enterContext(patch.object(builder, "run", side_effect=self.run_process))
         self.enterContext(patch.object(builder, "cargo_build", side_effect=self.cargo_build))
+        self.node_identity = self.enterContext(patch.object(builder, "node_identity", return_value=self.node))
+        self.transform_runtime = self.enterContext(patch.object(builder, "transform_wire_runtime", side_effect=self.transform_wire_runtime))
         self.enterContext(redirect_stdout(io.StringIO()))
 
     def cargo_build(self, cargo, arguments, *, cwd, env, pass_fds=()):
@@ -237,12 +259,24 @@ class BuildTests(unittest.TestCase):
             return [{"reason": "compiler-artifact", "package_id": self.tool_package["id"],
                      "target": {"name": "cdk-rsx-wasm"}, "executable": self.tool}]
         if arguments[arguments.index("--target") + 1] in builder.WASM_TARGETS:
+            self.compat_context = env["CDK_RSX_COMPAT_CONTEXT"]
             return [artifact_message(self.app, self.raw_wasm, features=self.wasm_features)]
         return [
             artifact_message(self.app, self.rlib, self.rlib.with_suffix(".rmeta"), features=self.native_features),
             artifact_message(package("derive", Path("/macro/Cargo.toml")), "/proc macro output/libderive.so"),
             {"reason": "build-script-executed", "linked_paths": ["native=/native library path"]},
         ]
+
+    def transform_wire_runtime(self, sources, node):
+        self.assertEqual(node, self.node)
+        self.assertEqual([source.name for source in sources],
+                         [f"{self.args.name}.wire.{part}.mts" for part in ("runtime", "codec")])
+        outputs = []
+        for source in sources:
+            output = source.with_suffix(".mjs")
+            output.write_bytes(b"// transformed fixture\n" + source.read_bytes())
+            outputs.append(output)
+        return outputs
 
     def test_worktree_toolchain_symlink_uses_physical_compiler_paths(self):
         shared = self.root / "shared compiler"
@@ -316,11 +350,16 @@ class BuildTests(unittest.TestCase):
                 return None
             if argv[1] == "inspect":
                 return '{"memory64": true}\n'
+            if argv[1] == "compatibility":
+                return json.dumps({"format": "cdk-rsx-policy-inputs-v1", "entries": [
+                    {"context": self.compat_context, "scope": scope, "raw": "a" * 64, "identity": "a" * 64}
+                    for scope in (f"compiler/{getattr(self.args, 'wasm_target', builder.WASM_TARGET)}",
+                                  "recipe/cdk-rsx-source-policy")]})
             if argv[1] == "wire-bindings":
                 output = Path(argv[3])
                 output.write_text("// generated bindings")
-                output.with_name(output.stem + ".runtime.ts").write_text("// runtime")
-                output.with_name(output.stem + ".runtime.mjs").write_text("// runtime")
+                output.with_name(output.stem + ".runtime.mts").write_text("// SDK semantic adapter")
+                output.with_name(output.stem + ".codec.mts").write_text("// published upstream codec")
                 return None
             if argv[1] == "check-wire":
                 return None
@@ -394,11 +433,36 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(report["raw_wasm"], str(self.raw_wasm))
         self.assertEqual(report["raw_wasm_sha256"], hashlib.sha256(self.raw_wasm.read_bytes()).hexdigest())
         self.assertEqual(report["wasm_tool_sha256"], hashlib.sha256(Path(self.tool).read_bytes()).hexdigest())
+        self.assertEqual(report["wire_runtime_transform"],
+                         {"implementation": "node:module.stripTypeScriptTypes", **self.node})
+        self.assertEqual(self.node_identity.call_args_list, [unittest.mock.call(), unittest.mock.call(self.node["path"])])
+        self.transform_runtime.assert_called_once()
+        for part in ("runtime", "codec"):
+            source = self.output / f"{self.args.name}.wire.{part}.mts"
+            javascript = source.with_suffix(".mjs")
+            self.assertEqual(javascript.read_bytes(), b"// transformed fixture\n" + source.read_bytes())
         checksums = (self.output / f"{self.args.name}.SHA256SUMS").read_text().splitlines()
-        self.assertEqual(len(checksums), 15)
+        self.assertEqual(len(checksums), 19)
         for line in checksums:
             digest, filename = line.split("  ", 1)
             self.assertEqual(digest, hashlib.sha256((self.output / filename).read_bytes()).hexdigest())
+
+    def test_node_identity_change_rejects_publication(self):
+        self.node_identity.side_effect = [self.node, {**self.node, "sha256": "f" * 64}]
+        with self.assertRaisesRegex(ValueError, "Node executable changed"):
+            builder.build(self.args)
+        self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
+        self.assertFalse((self.output / f"{self.args.name}.wasm").exists())
+
+    def test_runtime_transform_failure_preserves_previous_outputs_without_completion_marker(self):
+        builder.build(self.args)
+        previous = {path.name: path.read_bytes() for path in self.output.iterdir()
+                    if path.is_file() and path.suffix != ".SHA256SUMS"}
+        self.transform_runtime.side_effect = ValueError("injected runtime transform failure")
+        with self.assertRaisesRegex(ValueError, "injected runtime transform failure"):
+            builder.build(self.args)
+        self.assertFalse((self.output / f"{self.args.name}.SHA256SUMS").exists())
+        self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir() if path.is_file()}, previous)
 
     def test_memory32_selects_only_the_wasm_profile_and_receipts(self):
         self.args.wasm_target = "wasm32-unknown-unknown"

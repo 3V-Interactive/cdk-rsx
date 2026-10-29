@@ -120,9 +120,14 @@ pub fn payload_commitment(payload: &[u8], opening: &Hash) -> Hash {
 pub fn header_hash(header: &RecordHeader, commitment: &Hash) -> Hash {
     let mut hash = Hasher::new();
     hash.update(b"rechain/header-chain/v3\0");
-    cdk_rsx_wire::with_encoded(header, cdk_rsx_reactor::wire::PAYLOAD_LIMITS, |bytes| {
-        hash.update(bytes);
-    })
+    cdk_rsx_wire::with_encoded(
+        header,
+        cdk_rsx_reactor::wire::PAYLOAD_LIMITS,
+        &mut [0; 128],
+        |bytes| {
+            hash.update(bytes);
+        },
+    )
     .expect("validated bounded record header");
     hash.update(commitment);
     *hash.finalize().as_bytes()

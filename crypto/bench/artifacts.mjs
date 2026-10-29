@@ -35,7 +35,7 @@ export async function loadArtifact(path) {
   const required = suffix => {const value = outputs.get(`${stem}.${suffix}`); assert.ok(value, `Missing ${suffix}`); return value;};
   for (const suffix of ['wasm', 'raw.wasm', 'wire.json', 'wire.ts', 'memory.json', 'inspect.json',
     'toolchain.txt', 'build.json', 'metadata.json.gz', 'source-before.json', 'source-archive.json.gz',
-    'wasm-tool', 'wire.runtime.ts', 'wire.runtime.mjs']) required(suffix);
+    'wasm-tool', 'wire.runtime.mts', 'wire.codec.mts', 'wire.runtime.mjs', 'wire.codec.mjs']) required(suffix);
   if (manifest.canonicalBuild.debug_artifacts) {
     for (const suffix of ['stripped.raw.wasm', 'origin.json', 'debug-sources.json.gz']) required(suffix);
   }

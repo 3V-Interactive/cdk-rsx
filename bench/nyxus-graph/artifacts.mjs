@@ -57,7 +57,7 @@ export async function verifyFrozenArtifact(manifestPath) {
   }
   const stem=resolve(manifestPath).slice(0,-'.manifest.json'.length);
   const needed=suffix=>{const bytes=outputs.get(stem+suffix);assert.ok(bytes,`Missing canonical output ${suffix}`);return bytes;};
-  for(const suffix of ['.wasm','.raw.wasm','.wire.json','.wire.ts','.memory.json','.inspect.json','.toolchain.txt','.build.json','.metadata.json.gz','.source-before.json','.source-archive.json.gz','.wasm-tool','.wire.runtime.ts','.wire.runtime.mjs'])needed(suffix);
+  for(const suffix of ['.wasm','.raw.wasm','.wire.json','.wire.ts','.memory.json','.inspect.json','.toolchain.txt','.build.json','.metadata.json.gz','.source-before.json','.source-archive.json.gz','.wasm-tool','.wire.runtime.mts','.wire.codec.mts','.wire.runtime.mjs','.wire.codec.mjs'])needed(suffix);
   assert.equal(sha(needed('.wasm')),manifest.wasmSha256);
   assert.deepEqual(JSON.parse(needed('.source-before.json')),manifest.sources);
   const archive=JSON.parse(gunzipSync(needed('.source-archive.json.gz')));
