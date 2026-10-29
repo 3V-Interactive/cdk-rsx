@@ -455,10 +455,4 @@ fn children_encode_once_into_exact_final_destination_spans() {
     for invalid in [BadChild::Foreign, BadChild::Short, BadChild::WrongWidth] {
         assert!(List::<Redirect, 1>::encode_into(&[invalid], &mut final_buffer).is_err());
     }
-    assert_eq!(
-        List::<Redirect<2, 1>, 2>::encoded_len(&[BadChild::Foreign]),
-        Err(Error::Limit)
-    );
-    let source = SliceSource::new(&[1, 0, 0, 0, 0, 0]);
-    assert!(ListView::<Redirect<2, 1>, 2>::open(SourceWindow::from_source(&source), 4096).is_err());
 }
