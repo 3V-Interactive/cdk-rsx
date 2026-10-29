@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {contract, decodeTripwire, encodeTripwire, headerCodec, ingressCodec, principal} from '../support/tripwire-client.mjs';
+import {contract, decodeTripwire, encodeTripwire, headerCodec, ingressCodec, principal, outputCodec} from '../support/tripwire-client.mjs';
 
 function metadata(name, fixed_len, fields) {
   const descriptor = JSON.stringify({format: 'tripwire-compact-1', name, fixed_len, fields});
@@ -114,4 +114,35 @@ test('Rechain header client matches the compact record hash input', () => {
   expected.fill(5, 114, 146); expected.fill(4, 146, 178); expected.fill(3, 178, 210); expected[210] = 1;
   view.setBigUint64(211, 987n, true); expected.set([0, 255, 17], 219);
   assert.deepEqual(headerCodec(record)(value), expected);
+});
+
+function outputManifest() {
+  return {format: 'fourcans-tripwire-output-v1',
+    observe: metadata('ObserveOutputMessage', 1, [scalar('has_metrics', 'bool', 0), variable('output', 'bytes', null, 1_000_046)]),
+    dispatch: metadata('DispatchOutputMessage', 1, [scalar('has_metrics', 'bool', 0), variable('output', 'bytes', null, 1_000_046)]),
+    without_metrics: metadata('OutputWithoutMetricsMessage', 1, [scalar('caller_len', 'u8', 0), variable('tail', 'bytes', null, 1_000_029)]),
+    with_metrics: metadata('OutputWithMetricsMessage', 17, [scalar('caller_len', 'u8', 0), scalar('instructions', 'u64', 1), scalar('elapsed_nanos', 'u64', 9), variable('tail', 'bytes', null, 1_000_029)]),
+  };
+}
+test('output variants preserve principal0..29 and all metric u64 extremes', () => {
+  const selected = outputCodec(outputManifest());
+  for (const kind of ['observe', 'dispatch']) for (let width = 0; width <= 29; width++) {
+    const caller = Uint8Array.from({length: width}, (_, i) => i * 17 & 255), value = Uint8Array.of(0, 127, 255);
+    for (const metrics of [null, {instructions: 0n, elapsed_nanos: 0n}, {instructions: 0xffffffffffffffffn, elapsed_nanos: 0xffffffffffffffffn}]) {
+      const input = {caller, value, metrics}, encoded = selected.encode(kind, input);
+      assert.equal(encoded.length, 2 + width + value.length + (metrics === null ? 0 : 16));
+      assert.deepEqual(selected.decode(kind, encoded), input);
+    }
+  }
+  assert.deepEqual(selected.encode('observe', {caller: [], value: [], metrics: null}), Uint8Array.of(0, 0));
+  assert.deepEqual(selected.encode('observe', {caller: [], value: [], metrics: {instructions: 0n, elapsed_nanos: 0n}}), Uint8Array.from([1, ...new Uint8Array(17)]));
+  assert.throws(() => selected.encode('observe', {caller: [], value: [], metrics: {instructions: -1n, elapsed_nanos: 0n}}));
+});
+test('output variants reject unknown tags, truncated fixed bodies and overlong tails', () => {
+  const selected = outputCodec(outputManifest());
+  for (const raw of [[], [2], [255, 0], [0], [0, 30], [0, 1], [1, ...new Uint8Array(16)]]) {
+    assert.throws(() => selected.decode('observe', Uint8Array.from(raw)));
+  }
+  const huge = new Uint8Array(1_000_003); huge[0] = 0; huge[1] = 0;
+  assert.throws(() => selected.decode('observe', huge));
 });
