@@ -137,9 +137,9 @@ fn origin(id: Principal) -> Origin {
 fn frame(id: Principal, sequence: u64, value: u8) -> Frame {
     Frame {
         sequence,
-        origin: origin(id),
         required_reader: 1,
         payload: Payload::Notify {
+            origin: origin(id),
             route: "count".into(),
             body: vec![value],
         },
@@ -434,9 +434,8 @@ fn early_event_fence_producer_check_and_distinct_completion_block() -> Result<()
     b.peer(a)?;
     b.peer(other)?;
     let address = update!(b, |r| r.open(a, CompletionKind::Event))?;
-    let event = |sender, sequence, value| Frame {
+    let event = |sequence, value| Frame {
         sequence,
-        origin: origin(sender),
         required_reader: 1,
         payload: Payload::Event {
             id: address.id,
@@ -445,7 +444,7 @@ fn early_event_fence_producer_check_and_distinct_completion_block() -> Result<()
     };
     update!(b, |r| r.receive_fixture(
         other,
-        packet(Priority::Control, vec![event(other, 1, 8)]),
+        packet(Priority::Control, vec![event(1, 8)]),
         0,
         || 0
     ))?;
@@ -457,7 +456,7 @@ fn early_event_fence_producer_check_and_distinct_completion_block() -> Result<()
     assert!(read!(b, |r| r.result(address))?.is_none());
     update!(b, |r| r.receive_fixture(
         a,
-        packet(Priority::Control, vec![event(a, 1, 7)]),
+        packet(Priority::Control, vec![event(1, 7)]),
         0,
         || 0
     ))?;
@@ -475,7 +474,7 @@ fn early_event_fence_producer_check_and_distinct_completion_block() -> Result<()
     assert_eq!(count.get(), 1);
     update!(b, |r| r.receive_fixture(
         a,
-        packet(Priority::Control, vec![event(a, 2, 6)]),
+        packet(Priority::Control, vec![event(2, 6)]),
         0,
         || 0
     ))?;
@@ -494,7 +493,6 @@ fn early_event_fence_producer_check_and_distinct_completion_block() -> Result<()
     update!(b, |r| r.fence(late))?;
     let f = Frame {
         sequence: 3,
-        origin: origin(a),
         required_reader: 1,
         payload: Payload::Event {
             id: late.id,
@@ -525,7 +523,7 @@ fn subscriptions_capture_detached_bucket_and_fanout_incrementally() -> Result<()
     update!(p, |r| r.subscribe(b"topic", address))?;
     update!(p, |r| r.subscribe(b"topic", address))?;
     assert_eq!(read!(p, |r| r.stats())?.subscriptions, 1);
-    update!(p, |r| r.publish(origin(p.id), b"topic", vec![7]))?;
+    update!(p, |r| r.publish(b"topic", vec![7]))?;
     let later = Address { canister: a, id: 1 };
     update!(p, |r| r.subscribe(b"topic", later))?;
     update!(p, |r| r.unsubscribe(b"topic", address))?;
@@ -909,6 +907,7 @@ fn maximum_wire_envelope_and_1024_frames_use_the_actual_sdk_decoder() -> Result<
     let a = principal(1);
     let mut f = frame(a, 1, 1);
     f.payload = Payload::Notify {
+        origin: origin(principal(1)),
         route: "large".into(),
         body: vec![7; 1_899_000],
     };
@@ -936,12 +935,20 @@ fn shared_and_owned_wire_batches_preserve_every_payload_case_and_exact_values() 
     let bodies = vec![7; 65_537];
     let payloads = vec![
         Payload::Request {
+            origin: Origin {
+                operation: vec![0, 255, 128, 1],
+                ..origin(principal(1))
+            },
             id: u64::MAX,
             route: "request.λ".into(),
             body: bodies.clone(),
             expires_at: Some(u64::MAX),
         },
         Payload::Request {
+            origin: Origin {
+                operation: vec![0, 255, 128, 1],
+                ..origin(principal(1))
+            },
             id: 0,
             route: String::new(),
             body: Vec::new(),
@@ -958,6 +965,10 @@ fn shared_and_owned_wire_batches_preserve_every_payload_case_and_exact_values() 
             outcome: Outcome::Expired,
         },
         Payload::Notify {
+            origin: Origin {
+                operation: vec![0, 255, 128, 1],
+                ..origin(principal(1))
+            },
             route: "notify".into(),
             body: bodies.clone(),
         },
@@ -973,10 +984,6 @@ fn shared_and_owned_wire_batches_preserve_every_payload_case_and_exact_values() 
             .enumerate()
             .map(|(sequence, payload)| Frame {
                 sequence: sequence as u64 + 1,
-                origin: Origin {
-                    operation: vec![0, 255, 128, 1],
-                    ..origin(principal(1))
-                },
                 required_reader: u32::MAX,
                 payload,
             })
@@ -1280,7 +1287,6 @@ fn borrowed_event_body_outlives_raw_buffer_and_completion_is_consumed_once() -> 
         Priority::Control,
         vec![Frame {
             sequence: 1,
-            origin: origin(a),
             required_reader: 1,
             payload: Payload::Event {
                 id: address.id,
@@ -1478,5 +1484,115 @@ fn routing_frame_survives_reentrant_incoming_growth_and_block_resume() -> Result
         std::mem::size_of::<crate::transport::memory::v1::Incoming>(),
         std::mem::size_of::<crate::transport::memory::v1::Lane>(),
     );
+    Ok(())
+}
+
+#[test]
+fn origin_free_controls_keep_peer_id_kind_and_response_route_authority() -> Result<()> {
+    let mut host = Harness::new(1, Settings::default())?;
+    let producer = principal(2);
+    let other = principal(3);
+    host.peer(producer)?;
+    host.peer(other)?;
+    let response = update!(host, |r| r.request_encoded_until(
+        producer,
+        WorkPriority::Interactive,
+        origin(host.id),
+        "expected",
+        1,
+        vec![7],
+        None,
+        0
+    ))?
+    .unwrap();
+    let event = update!(host, |r| r.open(producer, CompletionKind::Event))?;
+    let deliver = |sender, sequence, payload| -> Result<()> {
+        let bytes = receive_fixture_bytes(&packet(
+            Priority::Control,
+            vec![Frame {
+                sequence,
+                required_reader: 1,
+                payload,
+            }],
+        ));
+        let ack = with_receive_fixture(&bytes, |batch| {
+            update!(host, |r| r.receive(sender, batch, 0, &mut || 0))
+        })?;
+        assert_eq!(
+            ack,
+            Acknowledgement::Accepted(vec![Prefix {
+                priority: Priority::Control,
+                accepted: sequence
+            }])
+        );
+        assert!(update!(host, |r| r.process_one(
+            Priority::Control,
+            0,
+            |_, _, _| panic!("control entered business router")
+        ))?);
+        Ok(())
+    };
+    deliver(
+        other,
+        1,
+        Payload::Response {
+            id: response.id,
+            route: "expected".into(),
+            outcome: Outcome::Reply(vec![99]),
+        },
+    )?;
+    assert_eq!(read!(host, |r| r.result(response))?, None);
+    let invalid = [
+        Payload::Response {
+            id: response.id + 99,
+            route: "expected".into(),
+            outcome: Outcome::Reply(vec![98]),
+        },
+        Payload::Response {
+            id: event.id,
+            route: "expected".into(),
+            outcome: Outcome::Reply(vec![97]),
+        },
+        Payload::Event {
+            id: response.id,
+            body: vec![96],
+        },
+        Payload::Response {
+            id: response.id,
+            route: "wrong".into(),
+            outcome: Outcome::Reply(vec![95]),
+        },
+    ];
+    for (index, payload) in invalid.into_iter().enumerate() {
+        deliver(producer, index as u64 + 1, payload)?;
+        assert_eq!(read!(host, |r| r.result(response))?, None);
+        assert_eq!(read!(host, |r| r.result(event))?, None);
+    }
+    deliver(
+        producer,
+        5,
+        Payload::Response {
+            id: response.id,
+            route: "expected".into(),
+            outcome: Outcome::Reply(vec![8]),
+        },
+    )?;
+    deliver(
+        producer,
+        6,
+        Payload::Event {
+            id: event.id,
+            body: vec![9],
+        },
+    )?;
+    assert_eq!(
+        update!(host, |r| r.take_result(response))?,
+        Some(Outcome::Reply(vec![8]))
+    );
+    assert_eq!(
+        update!(host, |r| r.take_result(event))?,
+        Some(Outcome::Reply(vec![9]))
+    );
+    assert_eq!(update!(host, |r| r.take_result(response))?, None);
     Ok(())
 }

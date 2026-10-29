@@ -8,7 +8,7 @@ use cdk_rsx_reactor::{
     ReactorView,
     memory::v1::{ReactorMemory, RuntimeMemory as TransportMemory},
 };
-use cdk_rsx_store::{Actor, ChildSlot, Store, MemoryKey, ModuleMemory, ReadScope, Scope};
+use cdk_rsx_store::{Actor, ChildSlot, MemoryKey, ModuleMemory, ReadScope, Scope, Store};
 use cdk_rsx_takt::*;
 use cdk_rsx_takt::{
     memory::v1::{RuntimeMemory, Workflow},
@@ -26,7 +26,8 @@ cdk_rsx_store::module_children! { struct Children {
     reactor: ChildSlot<ReactorMemory>,
 } }
 const ROOT: MemoryKey<Root> = unsafe { MemoryKey::new() };
-const PHYSICAL: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
+const PHYSICAL: cdk_rsx_memory_abi::Physical =
+    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Root>>();
 unsafe impl ModuleMemory for Root {
     type Data = ();
     type Children = Children;
@@ -248,16 +249,17 @@ fn newly_prepared_coordinated_request_is_saved_and_addressed_during_admission() 
             key.visit.to_le_bytes().as_slice(),
         ]
         .concat();
-        assert_eq!(frame.origin.operation, operation);
-        assert_eq!(frame.origin.caller, Principal::from_slice(&[7, 1]));
         assert_eq!(frame.required_reader, 1);
         match &frame.payload {
             Payload::Request {
+                origin,
                 id,
                 route,
                 body,
                 expires_at,
             } => {
+                assert_eq!(origin.operation, operation);
+                assert_eq!(origin.caller, Principal::from_slice(&[7, 1]));
                 assert_eq!(*id, external.id);
                 assert_eq!(route, "effect");
                 assert_eq!(body, &42u64.to_le_bytes());

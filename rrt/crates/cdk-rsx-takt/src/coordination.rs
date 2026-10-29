@@ -517,7 +517,6 @@ impl CoordinatorView<'_, Scope<'_>> {
         chain: u8,
         block: u64,
         publications: impl IntoIterator<Item = Publication>,
-        origin: Origin,
     ) -> Result<()> {
         for p in publications {
             let topic = encode(Topic {
@@ -530,7 +529,7 @@ impl CoordinatorView<'_, Scope<'_>> {
                 topic: p.key,
                 payload: p.payload,
             })?;
-            self.reactor.publish(origin.clone(), &topic, notice)?;
+            self.reactor.publish(&topic, notice)?;
         }
         Ok(())
     }

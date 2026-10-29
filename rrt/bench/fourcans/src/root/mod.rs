@@ -171,7 +171,6 @@ impl Bindings {
             replay,
             work,
             coordinator.clone(),
-            reactor.clone(),
             Rc::new(cdk_rsx_rechain::cleanup::Cleanup::default()),
             saved.canister,
         ));

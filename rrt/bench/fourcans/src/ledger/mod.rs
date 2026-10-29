@@ -156,7 +156,6 @@ pub struct Commands {
     replay: Rc<Idempotency>,
     work: Rc<Work>,
     coordinator: Rc<cdk_rsx_takt::coordination::Coordinator>,
-    reactor: Rc<cdk_rsx_reactor::Reactor>,
     cleanup: Rc<cleanup::Cleanup>,
     canister: Principal,
 }
@@ -166,7 +165,6 @@ impl Commands {
         replay: Rc<Idempotency>,
         work: Rc<Work>,
         coordinator: Rc<cdk_rsx_takt::coordination::Coordinator>,
-        reactor: Rc<cdk_rsx_reactor::Reactor>,
         cleanup: Rc<cleanup::Cleanup>,
         canister: Principal,
     ) -> Self {
@@ -175,7 +173,6 @@ impl Commands {
             replay,
             work,
             coordinator,
-            reactor,
             cleanup,
             canister,
         }
@@ -261,10 +258,6 @@ impl CommandsView<'_, Scope<'_>> {
                                 key: command.topic.to_vec(),
                                 payload,
                             }],
-                            self.commands
-                                .reactor
-                                .view(self.access)
-                                .origin(caller, envelope.identity.clone()),
                         )?;
                     }
                     Ok(())

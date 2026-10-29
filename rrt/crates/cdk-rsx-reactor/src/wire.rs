@@ -63,6 +63,7 @@ pub enum Outcome {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Payload {
     Request {
+        origin: Origin,
         id: u64,
         route: String,
         #[serde(with = "cdk_rsx::wire::bytes")]
@@ -75,6 +76,7 @@ pub enum Payload {
         outcome: Outcome,
     },
     Notify {
+        origin: Origin,
         route: String,
         #[serde(with = "cdk_rsx::wire::bytes")]
         body: Vec<u8>,
@@ -88,20 +90,27 @@ pub enum Payload {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Frame {
     pub sequence: u64,
-    pub origin: Origin,
     pub required_reader: u32,
     pub payload: Payload,
 }
 impl Frame {
     pub fn wire_bound(&self) -> u64 {
-        frame_bound(&self.origin, &self.payload)
+        frame_bound(&self.payload)
     }
 }
-pub fn frame_bound(origin: &Origin, payload: &Payload) -> u64 {
+pub fn frame_bound(payload: &Payload) -> u64 {
     let size = match payload {
-        Payload::Request { route, body, .. } | Payload::Notify { route, body } => {
-            route.len() + body.len()
+        Payload::Request {
+            origin,
+            route,
+            body,
+            ..
         }
+        | Payload::Notify {
+            origin,
+            route,
+            body,
+        } => origin.operation.len() + route.len() + body.len(),
         Payload::Response { route, outcome, .. } => {
             route.len()
                 + match outcome {
@@ -111,7 +120,7 @@ pub fn frame_bound(origin: &Origin, payload: &Payload) -> u64 {
         }
         Payload::Event { body, .. } => body.len(),
     };
-    512 + size as u64 + origin.operation.len() as u64
+    512 + size as u64
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Segment {
