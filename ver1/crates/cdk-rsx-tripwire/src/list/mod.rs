@@ -194,6 +194,12 @@ impl<M: Message + 'static, const MAX: usize> Message for List<M, MAX> {
     };
     #[cfg(not(target_family = "wasm"))]
     const SCHEMA: [u8; 16] = schema::<M, MAX>();
+    #[cfg(not(target_family = "wasm"))]
+    fn visit_schemas(visitor: &mut impl FnMut([u8; 16], &'static str)) {
+        if MAX != 0 {
+            M::visit_schemas(visitor);
+        }
+    }
     fn open_window<'msg>(
         window: SourceWindow<'msg>,
         max_bytes: usize,
