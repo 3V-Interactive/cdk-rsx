@@ -1,0 +1,257 @@
+{
+  "format": "rechain-record-hooks-heavy16-comparison-v1",
+  "status": "PASS",
+  "baseline": {
+    "format": "showtime-rechain-heavy16-baseline-v1",
+    "status": "historical-qualified-baseline",
+    "audit": {
+      "path": "/srv/shared/code/newstack/research/benchmarks/heavy16/evidence/2026-10-28-compatibility-tooling/rrt/heavy16-audit.json",
+      "sha256": "d83ec2b2e4bf096104be6eaef36f7e40b7df24cc3818ffe488ad1889206fcafe"
+    },
+    "manifest": {
+      "path": "/srv/shared/code/newstack/research/benchmarks/heavy16/evidence/2026-10-28-compatibility-tooling/rrt/manifest.json",
+      "sha256": "45798255973119c45f89a93a5bf5d1fbe2bdaae42d26e7f9d89fbf1656e62cad"
+    },
+    "compressedResult": {
+      "path": "/srv/shared/code/newstack/research/benchmarks/heavy16/evidence/2026-10-28-compatibility-tooling/rrt/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-870bd05c-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json.gz",
+      "sha256": "ab4c9c1748b0a049fc490602632cf6db477125746367e36665ac4de86fc1adc5",
+      "decompressedSha256": "d9969be10b6621318938618ab2f9bef7e7477e71f9fc0ee9df59d016f6a4afb9"
+    },
+    "server": {
+      "path": "/dev/shm/newstack-schnorr-radix-r4-20261027/frozen/pocket-ic",
+      "bytes": 320847376,
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+    },
+    "artifact_sha256": "870bd05c00d98bb29c09634be687e2d2a381c9d6ea7c7882a2f3ba9a580ab4c3",
+    "block_hash_contract": "blake3-parent-payload-v2",
+    "exact_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": 202800,
+      "processedEndpointMessages": 180000,
+      "dispatches": 27600,
+      "wireItems": 360000,
+      "reofferedFrames": 0,
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    },
+    "primary": {
+      "replicated": {
+        "executions": 25088,
+        "instructions": 91441063299,
+        "pageAccessInstructions": 47633440000,
+        "access64": 318830,
+        "dirty64": 276588,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 762,
+        "instructions": 377155310,
+        "pageAccessInstructions": 322880000,
+        "access64": 4036,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "complete": {
+      "replicated": {
+        "executions": 25091,
+        "instructions": 91443118419,
+        "pageAccessInstructions": 47635120000,
+        "access64": 318842,
+        "dirty64": 276597,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19181,
+        "instructions": 8719716313,
+        "pageAccessInstructions": 7898480000,
+        "access64": 98731,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "primary_rounds": 48,
+    "complete_rounds": 49,
+    "primary_millis": 28800,
+    "complete_millis": 29400,
+    "root_latency_millis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 4800,
+      "p95": 12600,
+      "maximum": 19200
+    },
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 11400,
+      "maximum": 18600
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    },
+    "simulated_throughput": {
+      "primary_steps_per_second": 20625,
+      "primary_endpoints_per_second": 6250,
+      "primary_dispatches_per_second": 958.3333333333333,
+      "complete_steps_per_second": 20204.081632653062,
+      "complete_workflows_per_second": 653.0612244897959
+    },
+    "process_host_seconds": 478.96894892002456,
+    "storageMode": "Not established from compact historical receipt; no paired RAM speedup claim",
+    "comparisonScope": "Matched work/instructions/simulated latency/logical memory; V2 baseline remains its own pinned artifact and parser. New V3 run will not establish isolated causal improvement or Showtime20k/s qualification."
+  },
+  "candidate": {
+    "audit_path": "/srv/shared/code/showtime/.runtime/rechain-hooks-20261028/heavy16-r1/result/heavy16-audit.json",
+    "audit_sha256": "a1db7241aa4285e72aa1ee5e4601a5f8855931ab03fdeb23e5598dce8a655531",
+    "artifact_sha256": "e43ac3a97b15cec41e0aeb2a741bb2e9aafcf671903d42ee3c3d9680ddce9abd",
+    "source_closure_sha256": "f65f90d61ed8451db76526e17957a97544069b808f756d42d6ab36b7fb5d752d",
+    "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "copy_receipt": "/srv/shared/code/showtime/.runtime/rechain-hooks-20261028/rrt-frozen-source.json"
+  },
+  "matched_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "configuration": {
+    "mode": "sustained",
+    "workloadName": "heavy",
+    "selectedKinds": [
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Relay",
+      "Scheduled",
+      "Child"
+    ],
+    "canisters": 16,
+    "mixSize": 240,
+    "roundMillis": 600,
+    "crossSubnet": false,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "loads": [
+      1,
+      8,
+      32
+    ],
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "tailMaxRounds": 100,
+    "tailRegionStats": false,
+    "pageProfiling": false,
+    "nativeMemoryTracing": true,
+    "nativeTraceWindow": null,
+    "nativeTraceScope": "complete",
+    "replicaProfiling": true,
+    "replicaRoundInstructions": null,
+    "replicaNonDtsInstructions": null,
+    "dts": true,
+    "benchmarkingInstructionLimits": false
+  },
+  "metrics": {
+    "complete_instructions": {
+      "before": 91443118419,
+      "after": 94384309408,
+      "delta": 2941190989,
+      "delta_percent": 3.216415887659485
+    },
+    "heap_page_instructions": {
+      "before": 47635120000,
+      "after": 47464000000,
+      "delta": -171120000,
+      "delta_percent": -0.35923075243643465
+    },
+    "cycles": {
+      "before": 364593148838,
+      "after": 370475530816,
+      "delta": 5882381978,
+      "delta_percent": 1.6134099054652573
+    },
+    "simulated_millis": {
+      "before": 29400,
+      "after": 29400,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    "root_p95_millis": {
+      "before": 12600,
+      "after": 12600,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    "workflow_p95_millis": {
+      "before": 11400,
+      "after": 11400,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    "physical_calls": {
+      "before": 2434,
+      "after": 2434,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    "grown_wasm_bytes": {
+      "before": 269484032,
+      "after": 269484032,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    "grown_stable_bytes": {
+      "before": 0,
+      "after": 0,
+      "delta": 0,
+      "delta_percent": 0
+    },
+    "query_instructions": {
+      "before": 8719716313,
+      "after": 8871033289,
+      "delta": 151316976,
+      "delta_percent": 1.7353428777769464
+    }
+  },
+  "primary_mean_replica_entry_instructions_per_round": 1966298631.0,
+  "per_business_block_instructions": 3419721.355362319,
+  "primary_rounds": 48,
+  "complete_rounds": 49,
+  "inspect_executions_recorded": 0,
+  "scope": "One actual matched generic RRT workload. Identity/public V3 records; not high-volume private-hook, archive/Reader actual-IC, end-to-end Showtime20k/s, mainnet throughput, or2s latency qualification. Source set changed as documented; no isolated causal speedup is claimed. Host RAM+HTTP journal/proxy/build contention differ from the archived host run; host timing is not a speed comparison."
+}

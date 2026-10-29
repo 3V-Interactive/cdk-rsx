@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -76,7 +77,10 @@ def main():
     parser.add_argument("--artifact", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--source-root", default=ROOT, type=Path)
+    parser.add_argument("--source-revision", help="40-hex provenance revision for an independently pinned frozen source copy")
     args = parser.parse_args()
+    if args.source_revision is not None and not re.fullmatch(r"[0-9a-f]{40}", args.source_revision):
+        parser.error("--source-revision must be a full lowercase 40-hex revision")
     source, artifact, output = args.source_root.resolve(), args.artifact.resolve(), args.output.resolve()
     sdk = source / "cdk-rsx/ver1"
     manifest_path = artifact / "manifest.json"
@@ -136,7 +140,8 @@ def main():
         "wasm_sha256": wasm_sha256, "server_sha256": server["sha256"], "source_before": pinned,
         "server_url": os.environ.get("RRT_PIC_SERVER_URL"), "runner_sha256": digest(Path(__file__)),
         "host_dependencies": dependencies, "source_root": str(source),
-        "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip(),
+        "source_commit": args.source_revision or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip(),
+        "source_revision_origin": "explicit-frozen-source" if args.source_revision else "git-head",
         "auditor": {"path": str(audit), "sha256": digest(audit)}}
     (output / "launch.json").write_text(json.dumps(launch, indent=2) + "\n")
     started = time.monotonic()

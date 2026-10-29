@@ -16,10 +16,13 @@ pub mod reducer;
 pub mod settings;
 pub mod wire;
 
-use memory::v1::{ParentHash, StoredBlock};
-pub use reducer::{Commit, CommitToken, Prepare};
-pub use settings::{ChainConfig, Limits};
+pub use block::{
+    Disclosure, ReadBlock, ReadContext, ReadDecision, RecordContext, RecordHeader, RecordedPayload,
+};
 use cdk_rsx_common::{Error, Result};
+use memory::v1::ParentHash;
+pub use reducer::{Commit, CommitToken, Prepare};
+pub use settings::{ChainConfig, ChainReadConfig, CommitmentMode, Limits, RecordContract};
 use std::rc::Rc;
 pub type BlockId = u64;
 pub type ChainId = u8;
@@ -27,6 +30,21 @@ pub type ChainId = u8;
 pub trait Chain {
     const ID: u8;
     type Action: serde::Serialize;
+    const CONTRACT: RecordContract = RecordContract::IDENTITY;
+    fn record(
+        action: &Self::Action,
+        _: &RecordContext,
+        _: &[u8],
+    ) -> core::result::Result<RecordedPayload, String> {
+        block::encode(action).map(RecordedPayload::new)
+    }
+    fn read(
+        _: &RecordHeader,
+        _: &[u8],
+        _: &ReadContext,
+    ) -> core::result::Result<ReadDecision, String> {
+        Ok(ReadDecision::Original)
+    }
 }
 impl<'a> ChainConfig<'a> {
     pub fn of<C: Chain>(name: &'a str, description: &'a str, limits: Limits) -> Self {
@@ -35,6 +53,11 @@ impl<'a> ChainConfig<'a> {
             name,
             description,
             limits,
+            source: default_source(),
+            genesis: [0; 32],
+            contract: C::CONTRACT,
+            hook_data: Vec::new(),
+            read: C::read,
         }
     }
 }
@@ -44,6 +67,9 @@ pub enum LibraryError {
     StorageFull,
     TransactionTooLarge { actual_bytes: u64, max_bytes: u64 },
     PayloadEncodingFailed(String),
+    RecordTransformFailed(String),
+    ReadTransformFailed(String),
+    BlindingKeyUnavailable,
 }
 #[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub enum DispatchError<E> {
@@ -62,6 +88,11 @@ pub struct GetBlocksResult {
     pub log_length: u64,
     pub blocks: Vec<block::ServiceBlock>,
 }
+pub(crate) struct OriginalBlocksResult {
+    pub chain: u8,
+    pub log_length: u64,
+    pub blocks: Vec<block::OriginalServiceBlock>,
+}
 #[derive(Clone, Debug, PartialEq, Eq, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
 pub struct Stats {
     pub chain: u8,
@@ -77,6 +108,11 @@ struct Registered {
     name: String,
     description: String,
     limits: Limits,
+    source: cdk_rsx::Principal,
+    genesis: block::Hash,
+    contract: RecordContract,
+    hook_data: Vec<u8>,
+    read: settings::ReadHook,
 }
 /// Process-local configuration and a nonowning module binding. The actor root
 /// owns persistent history; dropping this service changes no data lifetime.
@@ -123,6 +159,7 @@ impl Runtime {
                         s.name.as_str() != c.name
                             || s.description.as_str() != c.description
                             || s.limits != memory::limits(c.limits)
+                            || !memory::same_contract(s, c)
                     })
                 })
             {
@@ -137,6 +174,11 @@ impl Runtime {
                 name: c.name.into(),
                 description: c.description.into(),
                 limits: c.limits,
+                source: c.source,
+                genesis: c.genesis,
+                contract: c.contract,
+                hook_data: c.hook_data.clone(),
+                read: c.read,
             });
         }
         Ok(Rc::new(Self { chains, state }))
@@ -157,6 +199,7 @@ pub(crate) fn validate_configs(configs: &[ChainConfig<'_>]) -> Result<()> {
             || c.name.is_empty()
             || c.name.len() > 128
             || c.description.len() > 2048
+            || c.hook_data.len() > settings::MAX_HOOK_DATA_BYTES
             || (c.limits.record
                 && (c.limits.max_payload_bytes == 0
                     || c.limits.max_payload_bytes > 1_000_000
@@ -203,7 +246,85 @@ impl<A: Access> View<'_, A> {
         &self,
         id: u8,
         requests: &[TransactionRange],
+        context: &ReadContext,
     ) -> Result<core::result::Result<GetBlocksResult, LibraryError>> {
+        let Some(config) = self.runtime.chains[id as usize].as_ref() else {
+            return Ok(Err(LibraryError::UnknownChain(id)));
+        };
+        let read = ChainReadConfig {
+            id,
+            contract: config.contract,
+            read: config.read,
+        };
+        let saved = self.state.read()?;
+        let state = saved
+            .chains
+            .get(&id)
+            .ok_or(Error::Corrupt("missing Rechain chain"))?;
+        let next = if config.limits.record { state.next } else { 0 };
+        let mut blocks = Vec::new();
+        let mut bytes = 512u64;
+        let mut scanned = 512u64;
+        'requests: for request in requests {
+            let end = request.start.saturating_add(request.length).min(next);
+            for index in request.start.max(state.first)..end {
+                if blocks.len() == 1000 {
+                    break 'requests;
+                }
+                let Some(record) = state.history.get((index - state.first) as usize) else {
+                    break;
+                };
+                // A restricted response is small, but computing its original
+                // commitment still reads/hashes the retained body. Bound both.
+                let original_cost = memory::stored_bytes(record);
+                if scanned + original_cost > 1_450_000 {
+                    break 'requests;
+                }
+                scanned += original_cost;
+                let header: RecordHeader = block::decode(record.header.as_slice())
+                    .map_err(|_| Error::Corrupt("retained record header"))?;
+                if header.context.source != config.source
+                    || header.context.genesis != config.genesis
+                    || header.context.index != index
+                {
+                    return Err(Error::Corrupt("retained record domain differs"));
+                }
+                let view = match read.read_parts(
+                    &header,
+                    record.payload.as_slice(),
+                    &record.opening,
+                    context,
+                ) {
+                    Ok(value) => value,
+                    Err(error) => return Ok(Err(LibraryError::ReadTransformFailed(error))),
+                };
+                let cost = block::encode(&view)
+                    .map_err(|_| Error::Corrupt("bounded record read encoding"))?
+                    .len() as u64
+                    + 16;
+                if bytes + cost > 1_450_000 {
+                    break 'requests;
+                }
+                bytes += cost;
+                blocks.push(block::ServiceBlock {
+                    id: index,
+                    block: view,
+                });
+            }
+        }
+        Ok(Ok(GetBlocksResult {
+            chain: id,
+            log_length: next,
+            blocks,
+        }))
+    }
+
+    /// Internal original-record transfer. Never expose as a public query.
+    pub(crate) fn original_blocks(
+        &self,
+        id: u8,
+        requests: &[TransactionRange],
+    ) -> Result<core::result::Result<OriginalBlocksResult, LibraryError>> {
         let Some(c) = &self.runtime.chains[id as usize] else {
             return Ok(Err(LibraryError::UnknownChain(id)));
         };
@@ -224,24 +345,19 @@ impl<A: Access> View<'_, A> {
                 let Some(saved) = state.history.get((index - state.first) as usize) else {
                     break;
                 };
-                let cost = saved.payload.len() as u64
-                    + 40
-                    + leb_size(saved.payload.len() as u64)
-                    + leb_size(index);
+                let block = memory::load_block(saved)?;
+                let cost = block::encode(&block)
+                    .map_err(|_| Error::Corrupt("bounded retained record"))?
+                    .len() as u64
+                    + 16;
                 if bytes + cost > 1_450_000 {
                     break 'requests;
                 }
-                blocks.push(block::ServiceBlock {
-                    id: index,
-                    block: block::Block {
-                        payload: saved.payload.as_slice().to_vec(),
-                        phash: saved.phash.get(),
-                    },
-                });
+                blocks.push(block::OriginalServiceBlock { id: index, block });
                 bytes += cost;
             }
         }
-        Ok(Ok(GetBlocksResult {
+        Ok(Ok(OriginalBlocksResult {
             chain: id,
             log_length: next,
             blocks,
@@ -249,24 +365,65 @@ impl<A: Access> View<'_, A> {
     }
 }
 impl View<'_, Scope<'_>> {
+    /// Install an owner-private per-chain commitment key. No key is a record,
+    /// configuration DTO, query response or Debug value. Installation is once-only.
+    pub fn install_blinding_key(&self, chain: u8, epoch: u64, seed: [u8; 32]) -> Result<()> {
+        if epoch == 0 || seed == [0; 32] {
+            return Err(Error::InvalidInput("invalid record blinding key"));
+        }
+        let Some(config) = &self.runtime.chains[chain as usize] else {
+            return Err(Error::InvalidInput("unknown blinding chain"));
+        };
+        if config.contract.commitment != CommitmentMode::Blinded {
+            return Err(Error::InvalidInput("public chain has no blinding key"));
+        }
+        let mut saved = self.state.write()?;
+        let state = saved
+            .chains
+            .get_mut(&chain)
+            .ok_or(Error::Corrupt("missing blinding chain"))?;
+        if state.blinding.ready {
+            if state.blinding.epoch == epoch && state.blinding.seed == seed {
+                return Ok(());
+            }
+            return Err(Error::InvalidInput("record blinding key already installed"));
+        }
+        state.blinding.seed = seed;
+        state.blinding.epoch = epoch;
+        state.blinding.ready = true;
+        Ok(())
+    }
     // Only the archive coordinator can release a retained prefix after a
     // source/chain/range/hash-bound acknowledgement. The business tip and next
     // counter are permanent and do not change when local storage is reclaimed.
-    pub(crate) fn release_archived_prefix(&self, id: u8, start: u64, count: u64,
-        hash: Option<block::Hash>) -> Result<()> {
+    pub(crate) fn release_archived_prefix(
+        &self,
+        id: u8,
+        start: u64,
+        count: u64,
+        hash: Option<block::Hash>,
+    ) -> Result<()> {
         let mut saved = self.state.write()?;
-        let state = saved.chains.get_mut(&id).ok_or(Error::Corrupt("missing Rechain chain"))?;
+        let state = saved
+            .chains
+            .get_mut(&id)
+            .ok_or(Error::Corrupt("missing Rechain chain"))?;
         if state.first != start || count > state.history.len() as u64 {
             return Err(Error::Corrupt("archive prefix changed during transfer"));
         }
         if count > 0 {
-            let tail = state.history.get(count as usize - 1).expect("checked archive prefix");
-            let block = block::Block { payload: tail.payload.as_slice().to_vec(), phash: tail.phash.get() };
-            if hash != Some(block.hash()) { return Err(Error::Corrupt("archive prefix hash differs")); }
+            let tail = state
+                .history
+                .get(count as usize - 1)
+                .expect("checked archive prefix");
+            let block = memory::load_block(tail)?;
+            if hash != Some(block.hash()) {
+                return Err(Error::Corrupt("archive prefix hash differs"));
+            }
         }
         for _ in 0..count {
             let block = state.history.pop_front().expect("checked archive prefix");
-            state.local_bytes -= block.payload.len() as u64;
+            state.local_bytes -= memory::stored_bytes(&block);
         }
         state.first += count;
         Ok(())
@@ -296,50 +453,118 @@ impl View<'_, Scope<'_>> {
             (s.next, s.phash.get(), s.history.len() as u64, s.local_bytes)
         };
         let next = block_id.checked_add(1).ok_or(Error::Overflow)?;
-        let payload = if c.limits.record {
-            let payload = match block::encode(action) {
-                Ok(bytes) => bytes,
-                Err(reason) => {
+        if c.contract != C::CONTRACT {
+            return Err(Error::InvalidInput(
+                "dispatch record contract differs from registered chain",
+            ));
+        }
+        let committed_at_ns = record_time(timestamp);
+        let prepared_record = if c.limits.record {
+            let blinding_epoch = {
+                let saved = self.state.read()?;
+                let state = saved
+                    .chains
+                    .get(&id)
+                    .ok_or(Error::Corrupt("missing chain"))?;
+                match c.contract.commitment {
+                    CommitmentMode::Public => 0,
+                    CommitmentMode::Blinded if state.blinding.ready => state.blinding.epoch,
+                    CommitmentMode::Blinded => {
+                        return Ok(Err(DispatchError::Rechain(
+                            LibraryError::BlindingKeyUnavailable,
+                        )));
+                    }
+                }
+            };
+            let context = RecordContext {
+                source: c.source,
+                genesis: c.genesis,
+                chain: id,
+                index: block_id,
+                phash,
+                committed_at_ns,
+                contract: c.contract,
+                blinding_epoch,
+            };
+            let record = match C::record(action, &context, &c.hook_data) {
+                Ok(value) => value,
+                Err(error) => {
                     return Ok(Err(DispatchError::Rechain(
-                        LibraryError::PayloadEncodingFailed(reason),
+                        LibraryError::RecordTransformFailed(error),
                     )));
                 }
             };
-            if payload.len() > c.limits.max_payload_bytes as usize {
+            if record.bytes.len() > c.limits.max_payload_bytes as usize
+                || record.read_policy.len() > settings::MAX_READ_POLICY_BYTES
+            {
                 return Ok(Err(DispatchError::Rechain(
                     LibraryError::TransactionTooLarge {
-                        actual_bytes: payload.len() as u64,
+                        actual_bytes: record.bytes.len() as u64,
                         max_bytes: c.limits.max_payload_bytes as u64,
                     },
                 )));
             }
+            let header = RecordHeader {
+                format: block::RECORD_FORMAT,
+                context,
+                read_policy: record.read_policy,
+            };
+            let opening = match c.contract.commitment {
+                CommitmentMode::Public => [0; 32],
+                CommitmentMode::Blinded => {
+                    let saved = self.state.read()?;
+                    let state = saved
+                        .chains
+                        .get(&id)
+                        .ok_or(Error::Corrupt("missing chain"))?;
+                    let mut h = blake3::Hasher::new_keyed(&state.blinding.seed);
+                    h.update(b"rechain/private-opening/v3\0");
+                    let encoded = block::encode(&header)
+                        .map_err(|_| Error::Corrupt("bounded record header"))?;
+                    h.update(&(encoded.len() as u64).to_le_bytes());
+                    h.update(&encoded);
+                    h.update(blake3::hash(&record.bytes).as_bytes());
+                    *h.finalize().as_bytes()
+                }
+            };
+            let block = block::Block {
+                header,
+                payload: record.bytes,
+                opening,
+            };
+            if let Err(error) = block.validate() {
+                return Ok(Err(DispatchError::Rechain(
+                    LibraryError::RecordTransformFailed(error),
+                )));
+            }
+            let size = (block::encode(&block.header)
+                .map_err(|_| Error::Corrupt("record header"))?
+                .len()
+                + block.payload.len()
+                + 32) as u64;
             if local_records >= c.limits.max_local_records
-                || payload.len() as u64 > c.limits.max_local_bytes.saturating_sub(local_bytes)
+                || size > c.limits.max_local_bytes.saturating_sub(local_bytes)
             {
                 return Ok(Err(DispatchError::Rechain(LibraryError::StorageFull)));
             }
-            Some(payload)
+            Some((block, size))
         } else {
             None
         };
         // Rejections are complete. An invariant failure after this point traps
         // so IC rollback covers the history and every reducer synchronously.
         let committed = (|| -> Result<()> {
-            let recorded_hash = if let Some(payload) = payload {
-                let block = block::Block { payload, phash };
+            let recorded_hash = if let Some((block, size)) = prepared_record {
                 let hash = block.hash();
-                let payload = cdk_rsx_collections::nyxus::Vec::from_transient(block.payload);
+                let stored = memory::save_block(block)?;
                 let mut saved = self.state.write()?;
                 let state = saved
                     .chains
                     .get_mut(&id)
                     .ok_or(Error::Corrupt("missing Rechain chain"))?;
-                state.local_bytes += payload.len() as u64;
+                state.local_bytes += size;
                 state.phash = ParentHash::from_option(Some(hash));
-                state.history.push_back(StoredBlock {
-                    payload,
-                    phash: ParentHash::from_option(block.phash),
-                });
+                state.history.push_back(stored);
                 Some(hash)
             } else {
                 None
@@ -360,7 +585,7 @@ impl View<'_, Scope<'_>> {
                         index: block_id,
                         hash,
                     },
-                    timestamp,
+                    committed_at_ns,
                 );
             }
             listener(action, block_id)?;
@@ -374,6 +599,27 @@ pub(crate) fn abort_on_commit_error<T>(result: Result<T>) -> T {
     result.unwrap_or_else(|error| {
         cdk_rsx::trap(format!("Rechain committed mutation failed: {error:?}"))
     })
+}
+fn default_source() -> cdk_rsx::Principal {
+    #[cfg(target_family = "wasm")]
+    {
+        cdk_rsx::api::canister_self()
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        cdk_rsx::Principal::anonymous()
+    }
+}
+fn record_time(timestamp: u64) -> u64 {
+    #[cfg(target_family = "wasm")]
+    {
+        let _ = timestamp;
+        cdk_rsx::api::time()
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        timestamp
+    }
 }
 fn leb_size(mut n: u64) -> u64 {
     let mut b = 1;

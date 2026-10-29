@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {blake3} from '@noble/hashes/blake3';
 import {execFileSync} from 'node:child_process';
 import {isAbsolute} from 'node:path';
+import {createPayloadCodec} from '../../../../cdk-rsx/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
 import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
 
-export const formatV2 = {
-  version: 2n, payload_encoding: 'ic-wire', payload_profile: 'native-0.4', block_hash: 'blake3-parent-payload-v2',
+export const formatV3 = {
+  version: 3n, payload_encoding: 'ic-wire', payload_profile: 'native-0.4', block_hash: 'blake3-header-body-v3',
 };
 
 export function queryOk(result) {
@@ -15,28 +16,95 @@ export function queryOk(result) {
   return result.ok;
 }
 
-// This independent BLAKE3 oracle uses the stored canonical payload directly.
-// IC certificate-tree reconstruction below retains its mandated SHA-256.
-export function hashBlock(block) {
-  assert.ok(block.phash === null || Object.hasOwn(block.phash, 'some'));
-  const digest = blake3.create().update(Uint8Array.of(0x72, 0x63))
-    .update(Uint8Array.of(block.phash === null ? 0 : 1));
-  if (block.phash !== null) {
-    assert.equal(block.phash.some.length, 32);
-    digest.update(Uint8Array.from(block.phash.some));
+// The generated artifact describes the canonical header schema. This helper
+// adapts host byte-array values only; the SDK owns every byte of serialization.
+const actorHeaders = new WeakMap(), blockHeaders = new WeakMap();
+const bodyDomain = new TextEncoder().encode('rechain/body-commitment/v3\0');
+const headerDomain = new TextEncoder().encode('rechain/header-chain/v3\0');
+function shape(schema, types) {
+  let left = Object.keys(types).length + 1;
+  while (schema?.k === 'ref') {
+    assert.ok(--left > 0 && Object.hasOwn(types, schema.name), 'Invalid generated Wire reference');
+    schema = types[schema.name];
   }
-  return new Uint8Array(digest.update(Uint8Array.from(block.payload)).digest());
+  return schema;
+}
+function field(schema, name, types) {
+  const value = shape(schema, types);
+  assert.equal(value.k, 'record');
+  const found = value.fields.find(item => item.name === name);
+  assert.ok(found, `Generated Wire record omits ${name}`);
+  return found.value;
+}
+export function bindRechainInterface(actor, iface) {
+  assert.equal(iface.format, 'cdk-rsx-wire-v1');
+  const method = iface.methods.find(item => item.name === 'get_blocks');
+  assert.ok(method, 'Generated get_blocks contract required');
+  const result = shape(method.response, iface.types);
+  assert.equal(result.k, 'result');
+  const blocks = shape(field(result.ok, 'blocks', iface.types), iface.types);
+  assert.equal(blocks.k, 'list');
+  const readBlock = field(blocks.item, 'block', iface.types);
+  const header = field(readBlock, 'header', iface.types);
+  const codec = createPayloadCodec({request: header, response: {k:'unit'},
+    requestBytes: 16_384, requestNodes: 16_384, requestDepth: 32,
+    responseBytes: 1, responseNodes: 1, responseDepth: 1}, iface.types);
+  const encodeHeader = value => {
+    const context = value.context, contract = context.contract;
+    return codec.encodeRequest({...value, read_policy: Uint8Array.from(value.read_policy), context: {...context,
+      source: context.source?.toUint8Array ? context.source.toUint8Array() : Uint8Array.from(context.source),
+      genesis: Array.from(context.genesis), phash: context.phash === null ? null : {some: Array.from(context.phash.some)},
+      contract: {...contract, schema_id: Array.from(contract.schema_id), record_hook_id: Array.from(contract.record_hook_id),
+        read_hook_id: Array.from(contract.read_hook_id)}}});
+  };
+  actorHeaders.set(actor, encodeHeader);
+  return encodeHeader;
+}
+export function bodyCommitment(payload, opening) {
+  const bytes = Uint8Array.from(payload), blind = Uint8Array.from(opening);
+  assert.equal(blind.length, 32);
+  const length = new Uint8Array(8);
+  new DataView(length.buffer).setBigUint64(0, BigInt(bytes.length), true);
+  return new Uint8Array(blake3.create().update(bodyDomain).update(blind).update(length).update(bytes).digest());
+}
+function originalPayload(block) {
+  assert.equal(block.disclosure.tag, 'Original', 'Typed action checks require original disclosed bytes');
+  return Uint8Array.from(block.disclosure.value.payload);
+}
+// BLAKE3 body/header reconstruction is independent of Rust. Certificate trees
+// below retain IC-mandated SHA-256. Redacted bytes never replace committed bytes.
+export function hashBlock(block, encodeHeader = blockHeaders.get(block)) {
+  assert.equal(block.header.format, 3);
+  assert.ok(typeof encodeHeader === 'function', 'Bind the actor generated Wire header codec before verification');
+  const context = block.header.context;
+  assert.equal(context.phash === null, context.index === 0n);
+  if (context.phash !== null) assert.equal(context.phash.some.length, 32);
+  assert.equal(block.payload_commitment.length, 32);
+  assert.ok(['Original', 'Redacted', 'Restricted'].includes(block.disclosure.tag));
+  if (block.disclosure.tag === 'Original') {
+    const {payload, opening} = block.disclosure.value;
+    assert.deepEqual(bodyCommitment(payload, opening), Uint8Array.from(block.payload_commitment), 'Original body/opening commitment mismatch');
+    if (context.contract.commitment.tag === 'Public') {
+      assert.equal(context.blinding_epoch, 0n);
+      assert.deepEqual(Uint8Array.from(opening), new Uint8Array(32));
+    } else {assert.equal(context.contract.commitment.tag, 'Blinded'); assert.ok(context.blinding_epoch > 0n);}
+  } else if (block.disclosure.tag === 'Restricted') {
+    assert.equal(block.disclosure.value, null);
+  } else {assert.deepEqual(Object.keys(block.disclosure.value), ['payload']);}
+  return new Uint8Array(blake3.create().update(headerDomain).update(encodeHeader(block.header))
+    .update(Uint8Array.from(block.payload_commitment)).digest());
 }
 
-function assertBlocks(result) {
+function assertBlocks(result, encodeHeader) {
   let previous;
   for (const item of result.blocks) {
-    assert.deepEqual(Object.keys(item.block).sort(), ['payload', 'phash']);
-    assert.equal(item.block.phash === null, item.id === 0n);
-    if (item.id !== 0n) assert.equal(item.block.phash.some.length, 32);
-    if (item.id === 0n) assert.equal(item.block.phash, null);
+    assert.deepEqual(Object.keys(item.block).sort(), ['disclosure', 'header', 'payload_commitment']);
+    blockHeaders.set(item.block, encodeHeader);
+    assert.equal(item.block.header.context.index, item.id);
+    assert.equal(item.block.header.context.chain, result.chain);
+    hashBlock(item.block);
     if (previous && item.id === previous.id + 1n) {
-      assert.deepEqual(item.block.phash, {some: hashBlock(previous.block)}, `Block ${item.id} parent hash changed`);
+      assert.deepEqual(item.block.header.context.phash, {some: hashBlock(previous.block)}, `Block ${item.id} parent hash changed`);
     }
     previous = item;
   }
@@ -47,7 +115,7 @@ function assertBlocks(result) {
     // The typed Rust decoder uses the shared action contract and IC Wire's
     // canonical check. Hashes and certificate verification stay independent here.
     const checked = JSON.parse(execFileSync(verifier, [], {
-      input: JSON.stringify(result.blocks.map(item => Array.from(item.block.payload))),
+      input: JSON.stringify(result.blocks.map(item => Array.from(originalPayload(item.block)))),
       encoding: 'utf8', timeout: 30_000,
     }));
     assert.equal(checked.checked, result.blocks.length, 'Every sampled block must be checked');
@@ -58,7 +126,7 @@ export function relayMemos(blocks) {
   const verifier = process.env.RRT_BLOCK_VERIFIER;
   assert.ok(verifier && isAbsolute(verifier), 'Typed Wire block verifier is required');
   return JSON.parse(execFileSync(verifier, ['--relay-memos'], {
-    input: JSON.stringify(blocks.map(block => Array.from(block.payload))),
+    input: JSON.stringify(blocks.map(block => Array.from(originalPayload(block)))),
     encoding: 'utf8', timeout: 30_000,
   }));
 }
@@ -66,14 +134,16 @@ export function relayMemos(blocks) {
 export async function getBlocks(actor, args = [{start: 0n, length: 100n}], chain = null) {
   const result = queryOk(await actor.get_blocks(args, chain));
   assert.equal(result.chain, chain?.some ?? 0);
-  assertBlocks(result);
+  const encodeHeader = actorHeaders.get(actor);
+  assert.ok(encodeHeader, 'Harness must bind this actor to its generated Rechain Wire interface');
+  assertBlocks(result, encodeHeader);
   return result;
 }
 
 export async function getChainInfo(actor, args = {from: null}, chain = null) {
   const result = queryOk(await actor.get_chain_info(args, chain));
   assert.equal(result.chain.id, chain?.some ?? 0);
-  assert.deepEqual(result.format, formatV2);
+  assert.deepEqual(result.format, formatV3);
   return result;
 }
 

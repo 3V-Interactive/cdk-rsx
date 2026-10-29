@@ -43,12 +43,23 @@ fn source_rejections_independent_owners_canonical_actions_and_reopen() -> Result
                     start: 0,
                     length: 10,
                 }],
+                &cdk_rsx_rechain::ReadContext {
+                    caller: cdk_rsx::Principal::anonymous(),
+                    now_ns: 0,
+                },
             )?
             .unwrap();
         assert_eq!(result.log_length, 4);
         assert_eq!(result.blocks.len(), 4);
-        let decoded: Action =
-            cdk_rsx_rechain::block::decode(&result.blocks[1].block.payload).unwrap();
+        let decoded: Action = cdk_rsx_rechain::block::decode(
+            &result.blocks[1]
+                .block
+                .clone()
+                .into_original()
+                .unwrap()
+                .payload,
+        )
+        .unwrap();
         assert!(
             matches!(decoded, Action::Create {id,name} if id == first.id.clone() && name == "first")
         );

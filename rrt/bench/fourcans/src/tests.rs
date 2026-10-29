@@ -84,10 +84,19 @@ fn composed_root_rebind_preserves_history_replay_reducer_and_peer_state() {
                         start: 0,
                         length: 1,
                     }],
+                    &cdk_rsx_rechain::ReadContext {
+                        caller: Principal::anonymous(),
+                        now_ns: 0,
+                    },
                 )
                 .unwrap()
                 .unwrap();
-            Ok(blocks.blocks[0].block.payload.clone())
+            Ok(blocks.blocks[0]
+                .block
+                .clone()
+                .into_original()
+                .unwrap()
+                .payload)
         })
         .unwrap();
     drop(app);
@@ -110,12 +119,19 @@ fn composed_root_rebind_preserves_history_replay_reducer_and_peer_state() {
                     &[cdk_rsx_rechain::TransactionRange {
                         start: 0,
                         length: 1
-                    }]
+                    }],
+                    &cdk_rsx_rechain::ReadContext {
+                        caller: Principal::anonymous(),
+                        now_ns: 0
+                    },
                 )
                 .unwrap()
                 .unwrap()
                 .blocks[0]
                 .block
+                .clone()
+                .into_original()
+                .unwrap()
                 .payload,
             saved
         );

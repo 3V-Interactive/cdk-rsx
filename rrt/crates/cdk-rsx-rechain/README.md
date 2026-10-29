@@ -1,89 +1,112 @@
 # cdk-rsx-rechain
 
-Typed synchronous reducer dispatch, canonical local history, replay identities
-and certification through the shared Reactor scheduler.
+Rechain dispatches an action through synchronous reducers and retains a bounded,
+canonical history in its owner-private Nyxus module. The original action is
+prepared once. Recording, admission checks and all expected rejections finish
+before the original prepared plan is committed. A failure after persistent
+mutation traps so IC rollback covers history, reducers and synchronous listener.
+No Store view crosses an await. Services are transient, nonowning bindings.
 
-Each reducer owns a versioned module. Its `Prepare` callback reads only its action,
-immutable configuration and own memory. Rechain completes validation and storage
-admission before invoking `Commit` with its private authority. A failure after
-persistent mutation traps so IC rollback restores history and all reducers.
-Listeners run synchronously after commit and may queue durable notifications.
+## Record and read hooks
 
-`Runtime::bind` checks saved chain configuration once. `view(access)` borrows the
-caller's existing Store frame; read views cannot dispatch. Histories and replay
-indexes use native retained containers; services are transient nonowning bindings.
-Internal actions, blocks, identities and public application interfaces use bounded
-Wire. Blocks use BLAKE3 with the `blake3-parent-payload-v2` framing: `rc`,
-a parent-presence byte, the optional 32-byte parent and the exact payload.
-Replay keys use BLAKE3 over the `rechain:idempotency:blake3:v1` domain and
-length-framed selected identity, caller and metadata bytes; receipt time is
-excluded. IC certification trees retain protocol-mandated SHA-256 through the
-optimized `cdk-rsx-crypto-hash` backend. These are fresh prototype contracts,
-with no previous-hash reader or replay-key conversion.
+A chain declares `Action`, `CONTRACT`, `record` and `read`. The defaults record the
+canonical ICWire action and allow original reads. Custom hooks declare explicit
+schema, record-hook and read-hook identifiers in `RecordContract`. These are
+application-selected semantic identities; they are not automatic source hashes.
+`ChainConfig::with_domain(source, genesis)` binds a deployment and
+`with_hook_data(bytes)` supplies bounded immutable, nonsecret record configuration.
+Saved configuration is checked when binding. After the first action or key
+installation, startup configuration cannot change that chain's domain, hook data
+or contract. Admission capacities may grow, and new chains may be added.
 
-Recorded chains have bounded local histories, replay-index cleanup and adaptive
-certification. Optional `reader` and `archive` owners add source-bound replay
-and acknowledged archive transfer without participating in dispatch. Local-only
-hosts attach neither owner. Local queries report their local ranges; hosts with
-archives compose the coordinator's query methods to expose remote callbacks.
-The IC publisher can compose one complete application subtree with its Rechain
-branch, keeping both witnesses under one certified root. See the canonical
-[composition contract](../../../docs/rrt.md#composed-certification).
-See [RRT](../../README.md), [source provenance](UPSTREAM.md) and the native/actual
-IC tests for the separately qualified lifecycle boundaries.
+`record(action, context, hook_data)` returns `RecordedPayload { bytes,
+read_policy }`. It runs before history or business mutation and receives trusted
+commit metadata, including deployment, chain, index, previous hash and time.
+On the IC the time comes from the system API; the native dispatch time is a test
+clock. The returned bytes are the one stored representation. A transformation
+must retain everything its replay reducer needs. Omitting secrets is safe only
+when replay can reconstruct the intended business state without those secrets;
+Rechain does not infer this property or recreate a private keystore.
 
-The optional `reader::Reader` binds one persisted cursor to one source and chain.
-Create its `reader::memory` attachment only in consumers that replay history.
-`begin` returns an owned poll; the host executes `next_request` plans using its
-shared Reactor callback permits, passes every completion to `accept` or `fail`,
-then calls `apply` in a fresh Store write frame. No Store view crosses an await.
-The Reader checks chains, bounded archive redirects, duplicate identities and
-contiguous parent hashes before decoding the entire prefix. Its synchronous
-application callback acknowledges a leading prefix, including partial failure;
-the saved cursor and hash advance by exactly that acknowledgement. A newer poll
-supersedes older continuations before their callbacks can run. Hosts supply
-polling/backoff and physical-call drain on upgrade; this primitive does not
-create a private scheduler, timer or detached future. Native tests are separate
-from actual IC lifecycle qualification.
+`read(header, original_bytes, context)` returns `Original`, `Redacted(bytes)` or
+`Restricted`. Hosts construct `ReadContext::from_system()` at the query boundary;
+caller and current time must not come from user arguments. The per-record policy
+bytes are committed with the record, so a host can implement authorized readers
+and delayed publication without recomputing old deadlines. These are hooks,
+not a built-in global access-control framework or reveal scheduler.
 
-Unserved archive routes persist in Reader memory, bounded to twice the poll's
-request limit plus one. Polls prioritize the earliest, deepest continuation, so
-small request budgets still traverse nested archives. Reply assembly keeps the
-earliest IDs within its byte budget and refetches a deferred suffix after
-progress; several individually valid large replies cannot stall the cursor.
+Read responses identify their disclosure explicitly. Only `Original` carries
+the exact bytes and opening needed by `ReadBlock::into_original`; redactions and
+restrictions cannot replay as originals. Local and archive reads use the same
+configured hook. Restricted and redacted responses do not copy the original
+payload into the response. Read hooks are still trusted application code and
+must not leak secrets through their redactions, policy bytes or errors.
 
-`archive::Store` binds an archive to its source and frozen count/payload-byte
-capacity. Its normal append method authenticates the caller, validates the
-complete request before mutation, and accepts a capacity-bounded leading prefix.
-Retries compare exact permanent payload and parent bytes. Physical allocation
-belongs to Store; these capacities do not claim a physical page quota.
+## V3 commitments and replay
 
-`archive::Coordinator` is a separate optional memory attachment. Authorized host
-code explicitly provisions empty archives and registers their frozen capacities.
-`prepare_retention` freezes a count-based settle target; `prepare_prefix` supports
-an explicit maintenance target. `pending`/`prepare` return the exact persisted
-normal-method Wire tuple, including after reopen. `Transfer::call` supplies them
-verbatim through `with_raw_args` to an ordinary typed SDK `append_blocks` endpoint.
-The SDK's ordinary request/reply contract is unframed Wire; Reactor's explicit
-raw method-ID framing does not apply here. Poll the call under the shared
-Reactor's physical permits, decode `AppendResponse` with `response.wire()`, then
-call `finish` in a new Store write frame.
-Only a validated acknowledgement releases the accepted local prefix. A missing,
-rejected or invalid acknowledgement leaves the same request and source blocks
-intact. Reclaimed history uses a retained queue; retirement touches the accepted
-prefix, while block IDs, the permanent tip and parent hashes remain unchanged.
-Use coordinator `get_blocks` and `chain_info` to expose acknowledged ranges.
+The fresh V3 format separates a body commitment from the public header chain:
 
-The primitive does not create, fund, monitor or upgrade archive canisters, or
-install maintenance timers. Hosts must drain physical calls on upgrade. Count
-retention is explicit maintenance; automatic age/byte triggers, backoff and fleet
-lifecycle remain outside this implementation. The
-[parity experiment](../../../research/experiments/2026-10-27-rrt-parity/rechain/README.md)
-records these limits and the qualification status.
+```text
+C = BLAKE3("rechain/body-commitment/v3\0" || opening32 || len_u64_le || payload)
+H = BLAKE3("rechain/header-chain/v3\0" || canonical_ICWire_header || C)
+```
 
-For a startup configuration transition, call `memory::configure` before binding
-the actor's one Runtime. It preserves blocks and counters, permits new chains and
-limits at least as large as retained usage, and rejects removing a chain or
-changing recording after its first transaction. A previously bound live Runtime
-must not be reused after this startup operation. This is configuration of the
-fresh development memory contract, without a historical-format converter.
+The header commits the source, genesis, chain, index, parent, commit time, contract,
+blinding epoch and read policy. A public chain uses the all-zero opening. A
+`Blinded` chain requires `install_blinding_key` before its first recorded dispatch.
+This private native key is retained separately from actions and DTOs. Each
+opening is derived with keyed BLAKE3 from that seed, the complete header and a
+payload digest. There is no public or zero-key fallback. Installation accepts
+an exact repeat but rejects replacement. Key rotation is not implemented.
+
+Every read supplies the original `C`, so even a restricted newest tail has a
+verifiable header hash. Original disclosure supplies its opening and body;
+clients verify `C` and then `H`. Redactions retain the original commitment and
+are not certified replacement bodies. Hiding payload bytes does not hide public
+header metadata, sizes, policy data or traffic. Confidential plaintext storage
+requires a host whose private memory and archive storage meet its threat model.
+A public unblinded commitment does not hide low-entropy payloads.
+
+`reader::Reader` pins source, genesis, chain and record contract in its own
+persistent module. It assembles and validates a contiguous original prefix before
+running its application callback; `Restricted` or `Redacted` records do not advance
+its cursor. The application decodes the stored record schema and uses reducers
+that can replay it without external authentication or omitted private material.
+A callback acknowledges a leading prefix, and cursor/hash advance by exactly that
+acknowledgement. Hosts own polling, backoff, authenticated transports and draining
+physical calls on upgrade. Reader does not create a scheduler or detached future.
+
+## Retention, archives and certification
+
+Payloads, headers, openings, counters and private commitment material use retained
+Nyxus containers. Limits count records and the logical retained header, payload
+and opening bytes; they are not physical page quotas. Read responses are bounded
+by their actual encoded metadata and disclosed body, with a bounded record count.
+
+An optional `archive::Store` independently pins source, genesis and each chain's
+read contract. Authenticated append retains original immutable records and checks
+complete metadata and exact retries. The coordinator's internal original accessor
+is for authenticated retention transfer, not a public query. Public local and
+archive reads both apply their registered read hooks. Archive deployment must
+install the same policy implementation and satisfy the private-storage contract.
+
+`archive::Coordinator` retains exact request bytes until a source/range/hash-bound
+acknowledgement releases a local prefix. Missing or rejected replies preserve
+source records and uncertain work. Hosts explicitly provision archives, execute
+calls through the shared Reactor and finish transfers in a fresh write frame.
+Archive canister lifecycle, key provisioning, automatic age/byte maintenance and
+physical-call draining remain host responsibilities.
+
+Certified tips publish V3 chain hashes through the shared Reactor scheduler.
+Public fingerprints do not prove payload availability or that a redaction is
+complete. Certification trees retain IC-mandated SHA-256; application hashes and
+replay identities use BLAKE3. See [composition](../../../docs/rrt.md#composed-certification),
+[source provenance](UPSTREAM.md), and current native and actual-IC qualification
+results. Unit tests or narrow models do not establish whole-application replay or
+production confidentiality. There is no previous-format decoder or migration.
+
+The [V3 Heavy16 qualification](../../../research/benchmarks/heavy16/bench-2026-10-29-rechain-record-hooks.md)
+measures the ordinary identity/public path against its pinned V2 control:
++3.22% replicated instructions, unchanged exact work, simulated latency and
+grown capacity. This does not qualify high-volume private policies or actual-IC
+archive/Reader lifecycle.

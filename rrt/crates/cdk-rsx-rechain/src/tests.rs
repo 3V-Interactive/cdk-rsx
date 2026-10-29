@@ -59,6 +59,9 @@ fn configs(limits: Limits) -> [ChainConfig<'static>; 1] {
     [ChainConfig::of::<Business>("work", "test", limits)]
 }
 fn runtime(limits: Limits) -> TestRuntime {
+    runtime_with_configs(&configs(limits))
+}
+fn runtime_with_configs(configs: &[ChainConfig<'_>]) -> TestRuntime {
     let store = cdk_rsx_store::Store::default();
     let actor = store
         .install(&ROOT_KEY, |scope| {
@@ -66,7 +69,7 @@ fn runtime(limits: Limits) -> TestRuntime {
             root.reference()
                 .children(scope, &ROOT_KEY)?
                 .history
-                .attach(scope, memory::new(scope, &configs(limits)).unwrap())?;
+                .attach(scope, memory::new(scope, configs).unwrap())?;
             Ok(root)
         })
         .unwrap();
@@ -77,7 +80,7 @@ fn runtime(limits: Limits) -> TestRuntime {
                 .history
                 .reference(cx)?
                 .unwrap();
-            Ok(Runtime::bind(cx, reference, &configs(limits)).unwrap())
+            Ok(Runtime::bind(cx, reference, configs).unwrap())
         })
         .unwrap();
     TestRuntime { actor, service }
@@ -94,7 +97,12 @@ impl TestRuntime {
         requests: &[TransactionRange],
     ) -> Result<core::result::Result<GetBlocksResult, LibraryError>> {
         self.actor
-            .read(|cx, _| Ok(self.service.view(cx).get_blocks(id, requests)))
+            .read(|cx, _| {
+                Ok(self
+                    .service
+                    .view(cx)
+                    .get_blocks(id, requests, &read_context()))
+            })
             .unwrap()
     }
     fn wire_get_blocks(
@@ -103,7 +111,12 @@ impl TestRuntime {
         selected: Option<u8>,
     ) -> Result<wire::GetBlocksResponse> {
         self.actor
-            .read(|cx, _| Ok(self.service.view(cx).wire_get_blocks(requests, selected)))
+            .read(|cx, _| {
+                Ok(self
+                    .service
+                    .view(cx)
+                    .wire_get_blocks(requests, selected, &read_context()))
+            })
             .unwrap()
     }
     fn dispatch<C: Chain, R: Commit<C::Action>>(
@@ -178,7 +191,12 @@ fn all_reducers_prepare_before_any_commit_and_listener() {
         .unwrap();
     assert_eq!(blocks.blocks.len(), 1);
     assert_eq!(
-        blocks.blocks[0].block.payload,
+        blocks.blocks[0]
+            .block
+            .clone()
+            .into_original()
+            .unwrap()
+            .payload,
         block::encode(&Action(7)).unwrap()
     );
     assert_eq!(
@@ -532,7 +550,9 @@ fn root_reopen_preserves_history_hashes_and_nyxus_payload_addresses() {
             ));
             for saved in &state.history {
                 let start = saved.payload.as_ptr() as usize;
-                assert!(cdk_rsx_engine_nyxus::contains(start..start + saved.payload.len()));
+                assert!(cdk_rsx_engine_nyxus::contains(
+                    start..start + saved.payload.len()
+                ));
             }
             Ok((history, payload))
         })
@@ -567,28 +587,30 @@ fn root_reopen_preserves_history_hashes_and_nyxus_payload_addresses() {
                         start: 0,
                         length: 200,
                     }],
+                    &read_context(),
                 )
                 .unwrap()
                 .unwrap();
             assert_eq!(reply.blocks.len(), 96);
             let mut parent = None;
-            for (n, saved) in reply.blocks.iter().enumerate() {
-                assert_eq!(
-                    saved.block.payload,
-                    block::encode(&Action(n as u64)).unwrap()
-                );
-                assert_eq!(saved.block.phash, parent);
-                parent = Some(saved.block.hash());
-                let start = saved.block.payload.as_ptr() as usize;
+            for (n, item) in reply.blocks.iter().enumerate() {
+                let saved = item.block.clone().into_original().unwrap();
+                assert_eq!(saved.payload, block::encode(&Action(n as u64)).unwrap());
+                assert_eq!(saved.header.context.phash, parent);
+                parent = Some(saved.hash());
+                let start = saved.payload.as_ptr() as usize;
                 assert!(
-                    !cdk_rsx_engine_nyxus::contains(start..start + saved.block.payload.len()),
+                    !cdk_rsx_engine_nyxus::contains(start..start + saved.payload.len()),
                     "reply buffers are transient"
                 );
             }
             assert_eq!(view.stats(0).unwrap().unwrap().phash, parent);
             let binding = service.state.view(cx);
             let state = binding.read()?;
-            assert_eq!(state.chains[&0].history.as_slices().0.as_ptr() as usize, history);
+            assert_eq!(
+                state.chains[&0].history.as_slices().0.as_ptr() as usize,
+                history
+            );
             assert_eq!(
                 state.chains[&0].history[0].payload.as_ptr() as usize,
                 payload
@@ -731,39 +753,465 @@ fn service_binding_does_not_pin_detached_history_module() {
 
 #[test]
 fn startup_configuration_can_raise_capacity_and_add_a_chain_without_rewriting_history() {
-    let chain = runtime(Limits { max_local_records: 1, ..Default::default() });
-    chain.dispatch::<Business, _>(&Action(3), &(), 0, |_, _| Ok(())).unwrap().unwrap();
+    let chain = runtime(Limits {
+        max_local_records: 1,
+        ..Default::default()
+    });
+    chain
+        .dispatch::<Business, _>(&Action(3), &(), 0, |_, _| Ok(()))
+        .unwrap()
+        .unwrap();
     let tip = chain.stats(0).unwrap().unwrap().phash;
     let configs = [
-        ChainConfig::of::<Business>("renamed", "updated admission", Limits { max_local_records: 8, ..Default::default() }),
-        ChainConfig { id: 4, name: "new", description: "new chain", limits: Limits::default() },
+        ChainConfig::of::<Business>(
+            "renamed",
+            "updated admission",
+            Limits {
+                max_local_records: 8,
+                ..Default::default()
+            },
+        ),
+        ChainConfig::of::<AddedBusiness>("new", "new chain", Limits::default()),
     ];
     let store = chain.actor.store().clone();
     drop(chain);
     let actor = store.open(&ROOT_KEY).unwrap();
-    actor.with(|cx, root| {
-        let module = root.children(cx, &ROOT_KEY)?.history.reference(cx)?.unwrap();
-        memory::configure(cx, module, &configs).unwrap();
-        let runtime = Runtime::bind(cx, module, &configs).unwrap();
-        assert_eq!(runtime.view(cx).stats(0).unwrap().unwrap().phash, tip);
-        assert_eq!(runtime.view(cx).stats(4).unwrap().unwrap().next_index, 0);
-        assert_eq!(runtime.view(cx).dispatch::<Business, _>(&Action(4), &(), 1, |_, _| Ok(())).unwrap(), Ok(1));
-        let blocks = runtime.view(cx).get_blocks(0, &[TransactionRange { start: 0, length: 2 }]).unwrap().unwrap();
-        assert_eq!(blocks.blocks[1].block.phash, tip);
-        Ok(())
-    }).unwrap();
+    actor
+        .with(|cx, root| {
+            let module = root
+                .children(cx, &ROOT_KEY)?
+                .history
+                .reference(cx)?
+                .unwrap();
+            memory::configure(cx, module, &configs).unwrap();
+            let runtime = Runtime::bind(cx, module, &configs).unwrap();
+            assert_eq!(runtime.view(cx).stats(0).unwrap().unwrap().phash, tip);
+            assert_eq!(runtime.view(cx).stats(4).unwrap().unwrap().next_index, 0);
+            assert_eq!(
+                runtime
+                    .view(cx)
+                    .dispatch::<Business, _>(&Action(4), &(), 1, |_, _| Ok(()))
+                    .unwrap(),
+                Ok(1)
+            );
+            let blocks = runtime
+                .view(cx)
+                .get_blocks(
+                    0,
+                    &[TransactionRange {
+                        start: 0,
+                        length: 2,
+                    }],
+                    &read_context(),
+                )
+                .unwrap()
+                .unwrap();
+            assert_eq!(blocks.blocks[1].block.header.context.phash, tip);
+            Ok(())
+        })
+        .unwrap();
 }
 
 #[test]
 fn configuration_rejections_precede_all_mutation_and_keep_permanent_recording_contract() {
     let chain = runtime(Limits::default());
-    chain.dispatch::<Business, _>(&Action(1), &(), 0, |_, _| Ok(())).unwrap().unwrap();
-    chain.actor.with(|cx, root| {
-        let module = root.children(cx, &ROOT_KEY)?.history.reference(cx)?.unwrap();
-        let invalid = [ChainConfig::of::<Business>("changed", "changed", Limits { record: false, ..Default::default() })];
-        assert!(memory::configure(cx, module, &invalid).is_err());
-        assert!(memory::configure(cx, module, &[]).is_err());
-        assert!(Runtime::bind(cx, module, &configs(Limits::default())).is_ok());
+    chain
+        .dispatch::<Business, _>(&Action(1), &(), 0, |_, _| Ok(()))
+        .unwrap()
+        .unwrap();
+    chain
+        .actor
+        .with(|cx, root| {
+            let module = root
+                .children(cx, &ROOT_KEY)?
+                .history
+                .reference(cx)?
+                .unwrap();
+            let invalid = [ChainConfig::of::<Business>(
+                "changed",
+                "changed",
+                Limits {
+                    record: false,
+                    ..Default::default()
+                },
+            )];
+            assert!(memory::configure(cx, module, &invalid).is_err());
+            assert!(memory::configure(cx, module, &[]).is_err());
+            assert!(Runtime::bind(cx, module, &configs(Limits::default())).is_ok());
+            Ok(())
+        })
+        .unwrap();
+}
+
+fn read_context() -> ReadContext {
+    ReadContext {
+        caller: cdk_rsx::Principal::anonymous(),
+        now_ns: 0,
+    }
+}
+struct AddedBusiness;
+impl Chain for AddedBusiness {
+    const ID: u8 = 4;
+    type Action = Action;
+}
+
+#[derive(serde::Serialize)]
+struct PrivateAction {
+    amount: u64,
+    secret: Vec<u8>,
+    fail: bool,
+}
+struct PrivateBusiness;
+impl Chain for PrivateBusiness {
+    const ID: u8 = 0;
+    type Action = PrivateAction;
+    const CONTRACT: RecordContract = RecordContract {
+        schema_id: [11; 32],
+        record_hook_id: [12; 32],
+        read_hook_id: [13; 32],
+        commitment: CommitmentMode::Blinded,
+    };
+    fn record(
+        action: &PrivateAction,
+        context: &RecordContext,
+        data: &[u8],
+    ) -> core::result::Result<RecordedPayload, String> {
+        if action.fail {
+            return Err("deliberate record refusal".into());
+        }
+        let delay: u64 = block::decode(data)?;
+        let reveal_at = context
+            .committed_at_ns
+            .checked_add(delay)
+            .ok_or("reveal deadline overflow")?;
+        Ok(RecordedPayload {
+            bytes: block::encode(&action.amount)?,
+            read_policy: block::encode(&reveal_at)?,
+        })
+    }
+    fn read(
+        header: &RecordHeader,
+        _: &[u8],
+        context: &ReadContext,
+    ) -> core::result::Result<ReadDecision, String> {
+        let reveal_at: u64 = block::decode(&header.read_policy)?;
+        Ok(
+            if context.caller == private_owner() || context.now_ns >= reveal_at {
+                ReadDecision::Original
+            } else if context.caller == cdk_rsx::Principal::from_slice(&[8]) {
+                ReadDecision::Redacted(vec![42])
+            } else {
+                ReadDecision::Restricted
+            },
+        )
+    }
+}
+fn private_owner() -> cdk_rsx::Principal {
+    cdk_rsx::Principal::from_slice(&[9])
+}
+fn private_configs(delay: u64) -> [ChainConfig<'static>; 1] {
+    [
+        ChainConfig::of::<PrivateBusiness>(
+            "private",
+            "typed transformed record",
+            Limits::default(),
+        )
+        .with_domain(cdk_rsx::Principal::from_slice(&[3]), [19; 32])
+        .with_hook_data(block::encode(&delay).unwrap()),
+    ]
+}
+struct PrivateReducer<'a> {
+    value: &'a Cell<u64>,
+    prepares: &'a Cell<u64>,
+    commits: &'a Cell<u64>,
+}
+impl Prepare<PrivateAction> for PrivateReducer<'_> {
+    type Error = ();
+    type Plan = u64;
+    fn prepare(&self, a: &PrivateAction) -> Result<core::result::Result<u64, ()>> {
+        self.prepares.set(self.prepares.get() + 1);
+        Ok(Ok(self.value.get() + a.amount))
+    }
+}
+impl Commit<PrivateAction> for PrivateReducer<'_> {
+    fn commit(&self, plan: u64, _: u64, _: &CommitToken) -> Result<()> {
+        self.commits.set(self.commits.get() + 1);
+        self.value.set(plan);
         Ok(())
-    }).unwrap();
+    }
+}
+#[test]
+fn write_hook_is_atomic_prepares_once_and_private_disclosure_has_exact_deadline() {
+    let configs = private_configs(100);
+    let r = runtime_with_configs(&configs);
+    let value = Cell::new(0);
+    let prepares = Cell::new(0);
+    let commits = Cell::new(0);
+    let reducer = PrivateReducer {
+        value: &value,
+        prepares: &prepares,
+        commits: &commits,
+    };
+    let action = PrivateAction {
+        amount: 7,
+        secret: vec![91; 128],
+        fail: false,
+    };
+    assert_eq!(
+        r.dispatch::<PrivateBusiness, _>(&action, &reducer, 10, |_, _| panic!(
+            "key missing listener"
+        ))
+        .unwrap(),
+        Err(DispatchError::Rechain(LibraryError::BlindingKeyUnavailable))
+    );
+    assert_eq!(
+        (
+            value.get(),
+            commits.get(),
+            r.stats(0).unwrap().unwrap().next_index
+        ),
+        (0, 0, 0)
+    );
+    r.actor
+        .with(|cx, _| {
+            r.service
+                .view(cx)
+                .install_blinding_key(0, 1, [5; 32])
+                .unwrap();
+            Ok(())
+        })
+        .unwrap();
+    let fail = PrivateAction {
+        amount: 7,
+        secret: vec![],
+        fail: true,
+    };
+    assert!(matches!(
+        r.dispatch::<PrivateBusiness, _>(&fail, &reducer, 10, |_, _| panic!(
+            "failed hook listener"
+        ))
+        .unwrap(),
+        Err(DispatchError::Rechain(LibraryError::RecordTransformFailed(
+            _
+        )))
+    ));
+    assert_eq!(
+        (
+            value.get(),
+            commits.get(),
+            r.stats(0).unwrap().unwrap().local_records
+        ),
+        (0, 0, 0)
+    );
+    let before = prepares.get();
+    assert_eq!(
+        r.dispatch::<PrivateBusiness, _>(&action, &reducer, 10, |original, id| {
+            assert_eq!(id, 0);
+            assert_eq!(original.secret, action.secret);
+            Ok(())
+        })
+        .unwrap(),
+        Ok(0)
+    );
+    assert_eq!(
+        (value.get(), commits.get(), prepares.get() - before),
+        (7, 1, 1)
+    );
+    let ranges = [TransactionRange {
+        start: 0,
+        length: 1,
+    }];
+    r.actor
+        .read(|cx, _| {
+            let view = r.service.view(cx);
+            let get = |caller, now_ns| {
+                view.get_blocks(0, &ranges, &ReadContext { caller, now_ns })
+                    .unwrap()
+                    .unwrap()
+                    .blocks
+                    .remove(0)
+                    .block
+            };
+            let hidden = get(cdk_rsx::Principal::anonymous(), 109);
+            assert!(matches!(hidden.disclosure, Disclosure::Restricted));
+            let redacted = get(cdk_rsx::Principal::from_slice(&[8]), 109);
+            assert!(
+                matches!(&redacted.disclosure,Disclosure::Redacted{payload} if payload==&vec![42])
+            );
+            assert!(redacted.clone().into_original().is_err());
+            let owner = get(private_owner(), 10);
+            let mature = get(cdk_rsx::Principal::anonymous(), 110);
+            assert_eq!(owner, mature);
+            assert_eq!(owner.hash(), hidden.hash());
+            assert_eq!(owner.hash(), redacted.hash());
+            let original = owner.into_original().unwrap();
+            assert_eq!(block::decode::<u64>(&original.payload).unwrap(), 7);
+            assert_ne!(original.opening, [0; 32]);
+            assert_ne!(
+                block::payload_commitment(&original.payload, &[0; 32]),
+                hidden.payload_commitment
+            );
+            assert_eq!(original.header.context.committed_at_ns, 10);
+            assert_eq!(original.header.context.contract, PrivateBusiness::CONTRACT);
+            let stats = view.stats(0).unwrap().unwrap();
+            assert_eq!(
+                stats.local_bytes,
+                (block::encode(&original.header).unwrap().len() + original.payload.len() + 32)
+                    as u64
+            );
+            Ok(())
+        })
+        .unwrap();
+    let store = r.actor.store().clone();
+    drop(r);
+    let actor = store.open(&ROOT_KEY).unwrap();
+    actor
+        .with(|cx, root| {
+            let reference = root
+                .children(cx, &ROOT_KEY)?
+                .history
+                .reference(cx)?
+                .unwrap();
+            let service = Runtime::bind(cx, reference, &configs).unwrap();
+            service
+                .view(cx)
+                .install_blinding_key(0, 1, [5; 32])
+                .unwrap();
+            assert!(
+                service
+                    .view(cx)
+                    .install_blinding_key(0, 2, [6; 32])
+                    .is_err()
+            );
+            assert!(Runtime::bind(cx, reference, &private_configs(101)).is_err());
+            assert!(memory::configure(cx, reference, &private_configs(101)).is_err());
+            let original = service
+                .view(cx)
+                .get_blocks(
+                    0,
+                    &ranges,
+                    &ReadContext {
+                        caller: private_owner(),
+                        now_ns: 0,
+                    },
+                )
+                .unwrap()
+                .unwrap()
+                .blocks
+                .remove(0)
+                .block
+                .into_original()
+                .unwrap();
+            assert_eq!(block::decode::<u64>(&original.payload).unwrap(), 7);
+            assert_eq!(original.header.context.blinding_epoch, 1);
+            Ok(())
+        })
+        .unwrap();
+}
+struct LargePolicyBusiness;
+impl Chain for LargePolicyBusiness {
+    const ID: u8 = 0;
+    type Action = Action;
+    const CONTRACT: RecordContract = RecordContract {
+        schema_id: [21; 32],
+        record_hook_id: [22; 32],
+        read_hook_id: [23; 32],
+        commitment: CommitmentMode::Public,
+    };
+    fn record(
+        a: &Action,
+        _: &RecordContext,
+        _: &[u8],
+    ) -> core::result::Result<RecordedPayload, String> {
+        Ok(RecordedPayload {
+            bytes: block::encode(a)?,
+            read_policy: vec![1; settings::MAX_READ_POLICY_BYTES],
+        })
+    }
+}
+#[test]
+fn reply_budget_counts_large_headers_not_only_small_action_payloads() {
+    let configs = [ChainConfig::of::<LargePolicyBusiness>(
+        "headers",
+        "bounded metadata",
+        Limits::default(),
+    )];
+    let r = runtime_with_configs(&configs);
+    for n in 0..400 {
+        r.dispatch::<LargePolicyBusiness, _>(&Action(n), &(), n, |_, _| Ok(()))
+            .unwrap()
+            .unwrap();
+    }
+    let reply = r
+        .get_blocks(
+            0,
+            &[TransactionRange {
+                start: 0,
+                length: 400,
+            }],
+        )
+        .unwrap()
+        .unwrap();
+    assert!(!reply.blocks.is_empty());
+    assert!(reply.blocks.len() < 400);
+    assert!(block::encode(&reply).unwrap().len() < 1_450_000);
+}
+
+struct ScanBoundBusiness;
+impl Chain for ScanBoundBusiness {
+    const ID: u8 = 0;
+    type Action = Action;
+    const CONTRACT: RecordContract = RecordContract {
+        schema_id: [31; 32],
+        record_hook_id: [32; 32],
+        read_hook_id: [33; 32],
+        commitment: CommitmentMode::Public,
+    };
+    fn record(
+        a: &Action,
+        _: &RecordContext,
+        _: &[u8],
+    ) -> core::result::Result<RecordedPayload, String> {
+        Ok(RecordedPayload::new(vec![a.0 as u8; 600_000]))
+    }
+    fn read(
+        _: &RecordHeader,
+        _: &[u8],
+        _: &ReadContext,
+    ) -> core::result::Result<ReadDecision, String> {
+        Ok(ReadDecision::Restricted)
+    }
+}
+#[test]
+fn restricted_read_bounds_original_hash_work_even_when_disclosures_are_tiny() {
+    let configs = [ChainConfig::of::<ScanBoundBusiness>(
+        "bounded scan",
+        "private body scan work",
+        Limits::default(),
+    )];
+    let r = runtime_with_configs(&configs);
+    for n in 0..3 {
+        r.dispatch::<ScanBoundBusiness, _>(&Action(n), &(), n, |_, _| Ok(()))
+            .unwrap()
+            .unwrap();
+    }
+    let reply = r
+        .get_blocks(
+            0,
+            &[TransactionRange {
+                start: 0,
+                length: 3,
+            }],
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(reply.log_length, 3);
+    assert_eq!(reply.blocks.len(), 2);
+    assert!(
+        reply
+            .blocks
+            .iter()
+            .all(|row| matches!(row.block.disclosure, Disclosure::Restricted))
+    );
+    assert!(block::encode(&reply).unwrap().len() < 1024);
 }
