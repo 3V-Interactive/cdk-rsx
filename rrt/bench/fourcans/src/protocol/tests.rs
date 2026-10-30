@@ -319,12 +319,26 @@ fn observe_reply_stack_conversion_preserves_validation_and_values() {
     assert!(decode::<ObserveOutput>(&bytes).is_err());
     assert!(observe_reply_numbers(&bytes).is_err());
     let oversized = [1; 9];
-    let mut bytes = encode_output(&oversized, Principal::anonymous(), None).unwrap();
+    let mut bytes = encode_output::<codec::NaturalValue>(
+        &codec::NaturalValueArgs {
+            magnitude: &oversized,
+        },
+        Principal::anonymous(),
+        None,
+    )
+    .unwrap();
     bytes[1] = 30;
     // Validation errors still win over the consumer's u64-domain panic.
     assert!(decode::<ObserveOutput>(&bytes).is_err());
     assert!(observe_reply_numbers(&bytes).is_err());
-    let bytes = encode_output(&oversized, Principal::anonymous(), None).unwrap();
+    let bytes = encode_output::<codec::NaturalValue>(
+        &codec::NaturalValueArgs {
+            magnitude: &oversized,
+        },
+        Principal::anonymous(),
+        None,
+    )
+    .unwrap();
     assert!(
         decode::<ObserveOutput>(&bytes)
             .unwrap()
@@ -857,3 +871,57 @@ fn output_variants_reject_bad_tags_callers_lengths_and_nested_utf8() {
 }
 
 mod golden;
+
+#[test]
+fn typed_present_children_preserve_the_existing_parent_byte_caps() {
+    for extra in [0, 1] {
+        let mut command = command();
+        command.run =
+            Nat::from_le_bytes(vec![255; 1_000_000 - CommandMessage::FIXED_LEN + extra]).unwrap();
+        command.job = 0u64.into();
+        command.units = 0u64.into();
+        command.topic.clear();
+        command.metadata = Metadata {
+            memo: None,
+            created_at_time: None,
+            expire_at: None,
+        };
+        assert_eq!(encode(&command).unwrap().len(), 1_000_000 + extra);
+        assert_eq!(
+            encode_command_option(&Some(command.as_ref())).is_ok(),
+            extra == 0
+        );
+        let action = Action {
+            caller: Principal::anonymous(),
+            timestamp: 0i64.into(),
+            command: Some(command),
+        };
+        assert_eq!(encode(&action).is_ok(), extra == 0);
+        if extra != 0 {
+            let args = ActionWithCommandMessageArgs {
+                caller: codec::principal(action.caller),
+                negative: false,
+                timestamp: &[],
+                has_command: true,
+                command: command_args(action.command.as_ref().unwrap().as_ref()),
+            };
+            let mut output = [0xaa; 64];
+            assert_eq!(
+                args.encode_into(&mut output),
+                Err(cdk_rsx::tripwire::Error::Limit)
+            );
+            assert_eq!(output, [0xaa; 64]);
+        }
+    }
+    // A field-sized error still exceeds the existing whole reply-value cap.
+    let error = DispatchError::Rechain(LibraryError::PayloadEncodingFailed(
+        "x".repeat(1_000_000 - DispatchErrorMessage::FIXED_LEN),
+    ));
+    assert_eq!(error_args(&error).encoded_len().unwrap(), 1_000_000);
+    let oversized = DispatchOutput {
+        result: Err(error),
+        caller: Principal::management_canister(),
+        metrics: None,
+    };
+    assert!(encode(&oversized).is_err());
+}

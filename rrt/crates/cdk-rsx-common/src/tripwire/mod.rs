@@ -2,7 +2,7 @@
 use crate::{Error, Result};
 use cdk_rsx::{
     Principal,
-    tripwire::{Bytes, BytesView, TextView},
+    tripwire::{BytesView, TextView},
     wire::Nat,
 };
 
@@ -25,15 +25,6 @@ pub fn decode<T: Decode>(bytes: &[u8]) -> Result<T> {
         return Err(Error::Bounds);
     }
     T::tripwire_decode(bytes)
-}
-/// Decode a selected message directly from explicitly borrowed backing bytes.
-/// IC and custom sources still fetch exactly this selected field before decode.
-pub fn nested<T: Decode, const MAX: usize>(view: BytesView<'_, MAX>) -> Result<T> {
-    if let Some(input) = view.as_slice() {
-        decode(input)
-    } else {
-        decode(&bytes(view)?)
-    }
 }
 impl<T: Encode + ?Sized> Encode for &T {
     fn tripwire_encode(&self) -> Result<Vec<u8>> {
@@ -82,7 +73,9 @@ pub fn nat(value: Vec<u8>) -> Result<Nat> {
 }
 
 #[cdk_rsx::tripwire::message]
-struct NaturalValue {
+/// Magnitude-only frame reusable by direct parent encoders. Producers supply a
+/// canonical magnitude; consumers still validate the natural-number domain.
+pub struct NaturalValue {
     magnitude: Bytes<1_000_000>,
 }
 impl Encode for Nat {
@@ -143,20 +136,18 @@ mod tests {
     use std::cell::RefCell;
 
     #[cdk_rsx::tripwire::message]
+    struct Selected {
+        tag: u32,
+        body: Bytes<64>,
+    }
+    #[cdk_rsx::tripwire::message]
     struct Envelope {
-        selected: Bytes<64>,
+        selected: Nested<Selected>,
         ignored: Bytes<64>,
     }
 
     #[derive(Debug, PartialEq)]
     struct InputAddress(usize);
-    impl Decode for InputAddress {
-        fn tripwire_decode(input: &[u8]) -> Result<Self> {
-            assert_eq!(input, b"selected");
-            Ok(Self(input.as_ptr() as usize))
-        }
-    }
-
     struct Spy<'a> {
         bytes: &'a [u8],
         reads: RefCell<Vec<(usize, usize)>>,
@@ -172,7 +163,7 @@ mod tests {
             output: &mut [u8],
         ) -> core::result::Result<(), SourceError> {
             self.reads.borrow_mut().push((offset, output.len()));
-            if self.fail_payload && offset >= Envelope::FIXED_LEN {
+            if self.fail_payload && offset >= Envelope::FIXED_LEN + Selected::FIXED_LEN {
                 return Err(SourceError::Source);
             }
             let end = offset
@@ -184,25 +175,41 @@ mod tests {
     }
 
     #[test]
-    fn nested_decode_borrows_the_explicit_original_field() {
+    fn typed_child_borrows_original_payload_after_its_header_handle_drops() {
         let bytes = EnvelopeArgs {
-            selected: b"selected",
+            selected: SelectedArgs {
+                tag: 77,
+                body: b"selected",
+            },
             ignored: b"unread",
         }
         .encode()
         .unwrap();
         let address = Envelope::with_slice(&bytes, MAX_MESSAGE, |packet| {
-            nested::<InputAddress, 64>(packet.selected()?)
+            let body = {
+                let selected = packet.selected()?;
+                assert_eq!(selected.tag(), 77);
+                selected.body()?
+            };
+            let input = body.as_slice().ok_or(Error::Codec("Tripwire field"))?;
+            assert_eq!(input, b"selected");
+            Ok::<_, Error>(InputAddress(input.as_ptr() as usize))
         })
         .unwrap()
         .unwrap();
-        assert_eq!(address.0, bytes[Envelope::FIXED_LEN..].as_ptr() as usize);
+        assert_eq!(
+            address.0,
+            bytes[Envelope::FIXED_LEN + Selected::FIXED_LEN..].as_ptr() as usize
+        );
     }
 
     #[test]
-    fn nested_custom_source_fetches_only_the_selected_field_and_propagates_copy_failure() {
+    fn nested_custom_source_fetches_only_selected_headers_and_range_and_propagates_failure() {
         let bytes = EnvelopeArgs {
-            selected: b"selected",
+            selected: SelectedArgs {
+                tag: 77,
+                body: b"selected",
+            },
             ignored: b"unread",
         }
         .encode()
@@ -214,20 +221,25 @@ mod tests {
                 fail_payload,
             };
             let result = Envelope::with_source(&source, MAX_MESSAGE, |packet| {
-                nested::<InputAddress, 64>(packet.selected()?)
+                let selected = packet.selected()?;
+                assert_eq!(selected.tag(), 77);
+                let mut bytes = [0; 3];
+                selected.body()?.read_range_into(1..4, &mut bytes)?;
+                Ok::<_, Error>(bytes)
             })
             .unwrap();
             if fail_payload {
                 assert_eq!(result, Err(Error::Codec("Tripwire field")));
             } else {
-                assert_ne!(
-                    result.unwrap().0,
-                    bytes[Envelope::FIXED_LEN..].as_ptr() as usize
-                );
+                assert_eq!(result.unwrap(), *b"ele");
             }
             assert_eq!(
                 *source.reads.borrow(),
-                [(0, Envelope::FIXED_LEN), (Envelope::FIXED_LEN, 8)]
+                [
+                    (0, Envelope::FIXED_LEN),
+                    (Envelope::FIXED_LEN, Selected::FIXED_LEN),
+                    (Envelope::FIXED_LEN + Selected::FIXED_LEN + 1, 3),
+                ]
             );
         }
     }
