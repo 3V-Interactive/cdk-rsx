@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 
 export const METHODS = Object.freeze(Array.from({length: 20}, (_, i) => `case${String(i + 1).padStart(2, '0')}`));
 export const BOUNDARIES = Object.freeze([0n, 1n, 127n, 128n, 255n, 256n, 0xffff_ffffn, 0x8000_0000_0000_0000n, 0xffff_ffff_ffff_ffffn]);
+export const ROW_COUNTS = Object.freeze([0, 1, 512, 1024, 4096]);
 const MASK = (1n << 64n) - 1n;
 const encoder = new TextEncoder();
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -32,6 +33,27 @@ export function packedRows(count) {
 }
 export function rowEntries(count) {
   return Array.from({length:count},(_,row)=>({id:BigInt(row),amount:BigInt(row*7+11),sequence:BigInt(row+100),flags:BigInt(row%4)}));
+}
+
+/** Additional row cohorts keep the guest schemas and ordinary controls intact. */
+export function rowScenario(method, count, repetition) {
+  assert.ok(['case13','case14'].includes(method)); assert.ok(ROW_COUNTS.includes(count));
+  assert.ok(Number.isInteger(repetition) && repetition >= 0 && repetition < BOUNDARIES.length);
+  const nonce=BOUNDARIES[repetition], salt=nonce^0xd6e8_feb8_6659_fd93n;
+  const entries=Array.from({length:count},(_,index)=>{
+    const row=BigInt(index);
+    return {id:u64(salt+row),amount:u64((row*7n+11n)^salt),sequence:u64((row+100n)^salt),flags:u64(salt+row%4n)};
+  });
+  const rows=new Uint8Array(count*32),view=new DataView(rows.buffer);
+  let total=0n;
+  for(const [index,row] of entries.entries()) {
+    for(const [field,key] of ['id','amount','sequence','flags'].entries()) view.setBigUint64(index*32+field*8,row[key],true);
+    total=u64(total+row.amount);
+  }
+  const input={nonce,count,rows};
+  const expected=method==='case13'?stats(rows,nonce,total):{accepted:count<=1024,id:nonce,total:0n};
+  return {method,repetition,rowCount:count,rowValueRecipe:'boundary-xor-d6e8feb86659fd93-v1',numericBoundary:nonce.toString(),
+    seed:repetition,seeds:{rowSalt:salt.toString()},input,tripwireInput:{nonce,rows:entries},expected};
 }
 const stats = (bytes, nonce = 0n, extra = 0n) => ({len: BigInt(bytes.length), checksum: fnv(bytes, nonce), extra});
 

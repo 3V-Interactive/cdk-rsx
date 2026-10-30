@@ -74,7 +74,7 @@ encode typed children directly into the final destination. Valid request bytes
 remain nonce8 + count4 +32N, exactly matching the original packed Tripwire shape.
 Wire and Candid keep their packed-byte DTOs and complete logical work. Case13
 now reads each Tripwire row header and feeds its four exact little-endian words
-to FNV; it does not use the former4096-byte chunks. Case14 admits the list's
+to FNV; it does not use the former 4096-byte chunks. Case14 admits the list's
 count/stride metadata before rejecting count>1024, without reading row headers.
 Malformed list caps/strides are rejected structurally. All Stats checksums use
 FNV over the same selected bytes; '^nonce' above denotes initialization, not an extra final XOR.
@@ -93,7 +93,23 @@ trace helpers, pinned server6a9a75ad..., short RAM state path, exact source/arti
 and raw trace receipts. Record first-pass and steady separately. Avoid caching
 whole replies or identical-input verification. Exclude observer queries.
 
+The optional `--row-matrix` schedule uses the same guest methods and three
+codec images. One excluded scalar startup per codec precedes all recorded work:
+twenty smoke methods once, then cases13/14 for counts 0, 1, 512, 1024 and 4096
+and all nine nonce boundaries. For row j and nonce v,
+salt = v XOR 0xd6e8feb86659fd93; id = salt+j; amount = (7j+11) XOR salt;
+sequence = (j+100) XOR salt; flags = salt+(j modulo 4), all modulo 2^64.
+Every word is supplied unchanged to the typed Tripwire list and the packed
+Wire/Candid controls. Total wraps modulo 2^64. Case14 accepts counts through
+1024 and rejects 4096 after structural admission. The matrix records 330 complete
+physical updates, including page fees and actual cycle debit. It never
+substitutes a body counter and makes no claim that typed per-row access is
+cheaper than the packed 4096-byte control loop.
+
 Report prepared and raw uncompressed Wasm sizes for each 20-endpoint image and
 an otherwise identical empty control; code-section bytes if official parser/tool
 is available. No mixed-codec image as the size comparison. No handwritten Wasm
 parser. One Cargo/build/server owner (root), no nested agents, max5 active inclroot.
+
+Size inspection requires the optional `--empty` artifact; instruction matrix
+runs omit it. The default initial-suite/eight-steady schedule is unchanged.
