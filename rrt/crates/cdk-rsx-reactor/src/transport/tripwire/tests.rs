@@ -896,3 +896,135 @@ fn invalid_width_codes_reject_before_row_or_payload_reads() {
         assert_eq!(*source.reads.borrow(), [0..BatchPacket::FIXED_LEN]);
     }
 }
+
+#[test]
+fn validated_iteration_preserves_nonminimal_widths_and_boundary_principal_lengths() {
+    for code in 0..=u8::MAX {
+        let Some(layout) = Layout::from_byte(code) else {
+            continue;
+        };
+        for caller_length in [0, 29] {
+            for issuer_length in [0, 29] {
+                let mut original = batch(payloads());
+                let frames = &mut original.segments[0].frames;
+                for frame in frames.iter_mut() {
+                    frame.sequence = 17;
+                    frame.required_reader = 23;
+                    match &mut frame.payload {
+                        Payload::Request { origin, id, .. } => {
+                            origin.caller = Principal::from_slice(&[7; 29][..caller_length]);
+                            origin.issuer = Principal::from_slice(&[8; 29][..issuer_length]);
+                            *id = 31;
+                        }
+                        Payload::Notify { origin, .. } => {
+                            origin.caller = Principal::from_slice(&[7; 29][..caller_length]);
+                            origin.issuer = Principal::from_slice(&[8; 29][..issuer_length]);
+                        }
+                        Payload::Response { id, .. } | Payload::Event { id, .. } => *id = 31,
+                    }
+                }
+                let shared = SharedBatch::from(original.clone());
+                let frames = &shared.segments[0].frames;
+                let rows_len: usize = frames.iter().map(|f| row_len(f, layout)).sum();
+                let data_len: usize = frames.iter().map(payload_len).sum();
+                let mut rows = vec![0; rows_len];
+                let mut data = vec![0; data_len];
+                let mut cursor = 0;
+                let mut data_cursor = 0;
+                for frame in frames {
+                    let end = cursor + row_len(frame, layout);
+                    encode_row(
+                        frame,
+                        &mut rows[cursor..end],
+                        &mut data,
+                        &mut data_cursor,
+                        layout,
+                    );
+                    cursor = end;
+                }
+                let raw = packet(&rows, frames.len() as u32, &data, layout);
+                let source = spy(&raw);
+                let decoded = BatchPacket::with_source(&source, MAX, |packet| {
+                    BatchRef::from_packet(packet)
+                        .unwrap()
+                        .with_materialized(|batch| {
+                            let mut retained = RetainedPacket::new();
+                            let mut remaining = data_len;
+                            Ok(batch
+                                .segments
+                                .into_iter()
+                                .next()
+                                .unwrap()
+                                .frames
+                                .into_iter()
+                                .map(|frame| {
+                                    let bound = frame.wire_bound();
+                                    let saved = retained.frame(frame, bound, remaining).to_owned();
+                                    remaining -= bound as usize - 512;
+                                    saved
+                                })
+                                .collect::<Vec<_>>())
+                        })
+                        .unwrap()
+                })
+                .unwrap();
+                assert_eq!(
+                    decoded, original.segments[0].frames,
+                    "width code {code}, principals {caller_length}/{issuer_length}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn malformed_suffix_and_cross_row_data_reversal_reject_before_consuming_any_frame() {
+    let original = batch(vec![
+        Payload::Event {
+            id: 1,
+            body: vec![1, 2, 3],
+        },
+        Payload::Notify {
+            origin: origin(),
+            route: "r".into(),
+            body: vec![4, 5],
+        },
+    ]);
+    let shared = SharedBatch::from(original);
+    let layout = layout(&shared);
+    let valid = encode_batch(&shared);
+    let first_width = row_len(&shared.segments[0].frames[0], layout);
+    let second_start = 27 + first_width;
+    let second_fixed = second_start + layout.prefix(3);
+    let rows_end = 18 + u32_at(&valid, 14) as usize;
+    let reject = |raw: Vec<u8>| {
+        let source = spy(&raw);
+        let result = BatchPacket::with_source(&source, MAX, |packet| {
+            BatchRef::from_packet(packet)
+                .unwrap()
+                .with_materialized::<()>(|_| panic!("invalid suffix admitted"))
+        })
+        .unwrap();
+        assert!(result.is_err());
+        assert!(source.reads.borrow().iter().all(|r| r.end <= rows_end));
+    };
+    // The second row's operation end is monotone within its own fields, but
+    // precedes the first row's final data end. Validate the whole wire order.
+    let mut reversed = valid.clone();
+    let operation_at = second_fixed + NotifyRow::SCALAR_OFFSETS[2].unwrap();
+    reversed[operation_at..operation_at + 4].copy_from_slice(&2u32.to_le_bytes());
+    reject(reversed);
+    // A later malformed principal cannot expose an earlier valid descriptor.
+    let mut bad_principal = valid.clone();
+    bad_principal[second_fixed + NotifyRow::SCALAR_OFFSETS[1].unwrap()] = 30;
+    reject(bad_principal);
+    // Removing each possible byte of the final fixed area or principal tail
+    // must fail before a consumer can observe the valid first frame.
+    for removed in 1..=rows_end - second_start {
+        let mut truncated = valid.clone();
+        truncated.drain(rows_end - removed..rows_end);
+        let shortened_rows_end = u32_at(&valid, 14) - removed as u32;
+        truncated[14..18].copy_from_slice(&shortened_rows_end.to_le_bytes());
+        reject(truncated);
+    }
+}
