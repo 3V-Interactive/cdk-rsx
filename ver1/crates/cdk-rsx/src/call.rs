@@ -53,7 +53,6 @@ use crate::Principal;
 use crate::wire::{DEFAULT_LIMITS, Limits};
 use cdk_rsx_executor::{MethodHandle, TaskHandle};
 use serde::{Serialize, de::DeserializeOwned};
-use std::borrow::Cow;
 mod raw_args;
 use raw_args::RawArgs;
 pub use raw_args::{RawArgParts, RawArgPartsTooLarge};
@@ -200,7 +199,7 @@ impl<'m> Call<'m, '_> {
             // Default to 300-second timeout.
             timeout_seconds: Some(300),
             // Bytes for empty arguments.
-            encoded_args: RawArgs::Bytes(Cow::Borrowed(&[])),
+            encoded_args: RawArgs::Borrowed(&[]),
             response_limits: DEFAULT_LIMITS,
         }
     }
@@ -216,7 +215,7 @@ impl<'m> Call<'m, '_> {
             cycles: 0,
             timeout_seconds: None,
             // Bytes for empty arguments.
-            encoded_args: RawArgs::Bytes(Cow::Borrowed(&[])),
+            encoded_args: RawArgs::Borrowed(&[]),
             response_limits: DEFAULT_LIMITS,
         }
     }
@@ -242,9 +241,9 @@ impl<'a> Call<'_, 'a> {
     #[must_use]
     pub fn with_args_with_limits<A: Serialize + ?Sized>(self, args: &A, limits: Limits) -> Self {
         Self {
-            encoded_args: RawArgs::Bytes(Cow::Owned(
+            encoded_args: RawArgs::Owned(
                 crate::wire::encode(args, limits).unwrap_or_else(panic_when_encode_fails),
-            )),
+            ),
             ..self
         }
     }
@@ -278,7 +277,7 @@ impl<'a> Call<'_, 'a> {
     #[must_use]
     pub fn with_raw_args(self, raw_args: &'a [u8]) -> Self {
         Self {
-            encoded_args: RawArgs::Bytes(Cow::Borrowed(raw_args)),
+            encoded_args: RawArgs::Borrowed(raw_args),
             ..self
         }
     }
@@ -295,7 +294,7 @@ impl<'a> Call<'_, 'a> {
     #[must_use]
     pub fn take_raw_args(self, raw_args: Vec<u8>) -> Self {
         Self {
-            encoded_args: RawArgs::Bytes(Cow::Owned(raw_args)),
+            encoded_args: RawArgs::Owned(raw_args),
             ..self
         }
     }
@@ -310,7 +309,7 @@ impl<'a> Call<'_, 'a> {
     #[must_use]
     pub fn with_raw_arg_parts(self, raw_args: RawArgParts<'a>) -> Self {
         Self {
-            encoded_args: RawArgs::Parts(raw_args),
+            encoded_args: RawArgs::Parts(Box::new(raw_args)),
             ..self
         }
     }

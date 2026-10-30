@@ -199,6 +199,10 @@ cap before opening the IC builder. First-poll submission appends large slices
 directly and coalesces pieces up to 256 bytes through 4 KiB of stack scratch.
 Only the initialized scratch prefix reaches `call_data_append`; the IC copies
 each append synchronously. Neither scratch nor its loans enter callback state.
+The parts carrier has its own small boxed header; contiguous borrowed/owned
+arguments remain direct enum variants. Multipart append is a separate function
+so its scratch frame is entered only for parts. Compiled layouts and allocator
+costs still need qualification on the selected target.
 The first poll releases Call's prepared owned prefix and argument descriptors
 on successful or failed `call_perform`. Borrowed owners remain in the task
 until its continuation. Store scopes and guards still end before awaiting a call. This

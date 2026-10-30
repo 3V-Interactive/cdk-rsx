@@ -1,4 +1,4 @@
-use std::{borrow::Cow, mem::MaybeUninit};
+use std::mem::MaybeUninit;
 
 /// Raw argument slices whose concatenation has passed an explicit byte cap.
 ///
@@ -66,6 +66,9 @@ impl<'a> RawArgParts<'a> {
             .chain(self.slices.iter().copied())
     }
 
+    // Keep the scratch frame exclusive to multipart submission, including when
+    // LTO inlines the ordinary Call/RawArgs path into its first poll.
+    #[inline(never)]
     fn append_to(&self, mut append: impl FnMut(&[u8])) {
         // A contiguous argument needs no scratch or additional append.
         if self.slices.len() + usize::from(!self.prefix.is_empty()) <= 1 {
@@ -125,22 +128,25 @@ fn flush(scratch: &[MaybeUninit<u8>], used: &mut usize, append: &mut impl FnMut(
 
 #[derive(Clone, Debug)]
 pub(super) enum RawArgs<'a> {
-    Bytes(Cow<'a, [u8]>),
-    Parts(RawArgParts<'a>),
+    Borrowed(&'a [u8]),
+    Owned(Vec<u8>),
+    Parts(Box<RawArgParts<'a>>),
 }
 
 impl RawArgs<'_> {
     pub fn len(&self) -> usize {
         match self {
-            Self::Bytes(bytes) => bytes.len(),
+            Self::Borrowed(bytes) => bytes.len(),
+            Self::Owned(bytes) => bytes.len(),
             Self::Parts(parts) => parts.len(),
         }
     }
 
     pub fn append_to(&self, mut append: impl FnMut(&[u8])) {
         match self {
-            Self::Bytes(bytes) if !bytes.is_empty() => append(bytes),
-            Self::Bytes(_) => (),
+            Self::Borrowed(bytes) if !bytes.is_empty() => append(bytes),
+            Self::Owned(bytes) if !bytes.is_empty() => append(bytes),
+            Self::Borrowed(_) | Self::Owned(_) => (),
             Self::Parts(parts) => parts.append_to(append),
         }
     }
@@ -254,7 +260,7 @@ mod tests {
         // codes after appending the full request, without changing retry bytes.
         for perform_code in [1, 2, u32::MAX, 0] {
             let request = std::cell::RefCell::new(Vec::new());
-            let result = RawArgs::Parts(parts.clone()).submit_with(
+            let result = RawArgs::Parts(Box::new(parts.clone())).submit_with(
                 |slice| request.borrow_mut().extend_from_slice(slice),
                 || {
                     assert_eq!(*request.borrow(), expected);
