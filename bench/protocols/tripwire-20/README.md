@@ -1,7 +1,7 @@
 # Twenty-case protocol comparison
 
 [CONTRACT.md](CONTRACT.md) fixes the exact logical work and measurement scope.
-The SDK source stays frozen at `2b4884840bb97e8851d8d8a4b4a3203848e83606`.
+The build owner pins the SDK source in each canonical artifact receipt.
 The three separately built images expose the same twenty updates, with Wire,
 SDK Candid 0.10.38 (optimized cache), or Tripwire. An otherwise identical empty
 feature build supplies the Wasm size control. This is a benchmark fixture, not a
@@ -28,6 +28,10 @@ prepared Wasm path. The host Candid package is pinned to `@dfinity/candid 3.4.3`
 Wire serialization uses the official runtime exported with the selected Wire
 artifact. Tripwire serialization uses the actual native generated descriptors;
 its host codec verifies the descriptor/schema hash before constructing bytes.
+The row cases use `List<Row,4096>` and parent `RowsReqArgs` directly. Native
+descriptor collection supplies child schemas to the same generic host codec.
+Other blob fields remain intentionally opaque bytes. Historical reports retain
+their original source and API; the typed row cases need fresh qualification.
 Pure host checks can run as `node .../run.mjs --self-test --layout layout.json`.
 These checks start no server and compile no Rust.
 

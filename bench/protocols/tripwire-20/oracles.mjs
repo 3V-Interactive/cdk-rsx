@@ -30,6 +30,9 @@ export function packedRows(count) {
   }
   return out;
 }
+export function rowEntries(count) {
+  return Array.from({length:count},(_,row)=>({id:BigInt(row),amount:BigInt(row*7+11),sequence:BigInt(row+100),flags:BigInt(row%4)}));
+}
 const stats = (bytes, nonce = 0n, extra = 0n) => ({len: BigInt(bytes.length), checksum: fnv(bytes, nonce), extra});
 
 /** One independent logical input/result, reused identically across all codecs. */
@@ -79,7 +82,8 @@ export function scenario(method, repetition) {
   const seeds = index === 10 ? {first: 10 + repetition, middle: 11 + repetition, last: 12 + repetition} :
     index === 11 || index === 12 ? {bio: 11 + repetition, avatar: 12 + repetition} :
     index >= 15 && index <= 18 ? {reply: Number(value & 255n)} : {body: seed};
-  return {method, repetition, seed, seeds, numericBoundary: value.toString(), input, expected};
+  return {method, repetition, seed, seeds, numericBoundary: value.toString(), input, expected,
+    ...([13,14].includes(index)?{tripwireInput:{nonce:input.nonce,rows:rowEntries(input.count)}}:{})};
 }
 
 /** Compact audit data; large byte/text content is represented by size and SHA. */

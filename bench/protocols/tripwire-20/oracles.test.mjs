@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {normalizeRecordPrototypes, scenario, validateResponse} from './oracles.mjs';
+import {normalizeRecordPrototypes, packedRows, rowEntries, scenario, validateResponse} from './oracles.mjs';
 
 test('complete null-prototype Ack and Profile replies match their values', () => {
   for (const method of ['case02', 'case11', 'case15']) {
@@ -31,4 +31,16 @@ test('nested records retain all keys, arrays, BigInts and byte values', () => {
   const normalized = normalizeRecordPrototypes(large);
   assert.equal(normalized.buffer, large.buffer);
   assert.equal(normalized.byteLength, large.byteLength);
+});
+
+test('typed row producer preserves every packed control word and logical scenario',()=>{
+  for(const count of [0,1,512,1024,4096]) {
+    const entries=rowEntries(count),raw=packedRows(count),view=new DataView(raw.buffer);
+    for(const [index,row] of entries.entries()) for(const [field,key] of ['id','amount','sequence','flags'].entries())
+      assert.equal(row[key],view.getBigUint64(index*32+field*8,true));
+  }
+  for(const method of ['case13','case14']) {
+    const test=scenario(method,8); assert.equal(test.tripwireInput.rows.length,test.input.count);
+    assert.equal(test.tripwireInput.nonce,test.input.nonce); validateResponse(test,test.expected);
+  }
 });
