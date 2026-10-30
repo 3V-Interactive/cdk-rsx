@@ -1,0 +1,19 @@
+{
+  "command": [
+    "node",
+    "rrt/tools/fourcans-lifecycle.mjs",
+    "--source-root=/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast",
+    "--artifact=/dev/shm/tripwire-r4-20261030/workspace-artifacts",
+    "--output=/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/rrt/tmp/r4-final-lifecycle"
+  ],
+  "cwd": "/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast",
+  "started_at": "2026-10-30T07:21:39.669841+00:00",
+  "private_state_root": "/dev/shm/r4final-life",
+  "external_server_url_unset": true,
+  "artifact_sha256": "494ffe07483c4ad1d8103a264f6c63ea18dde47390ba7a504e0d496938a54d9b",
+  "factory": "b4cc74d1dc2839d5d9b0fc696b29db0bfd5010e8",
+  "selection": "PENDING performance/root decision; qualification of this provisional candidate only",
+  "finished_at": "2026-10-30T07:22:33.284060+00:00",
+  "elapsed_seconds": 53.61401011701673,
+  "exit": 0
+}

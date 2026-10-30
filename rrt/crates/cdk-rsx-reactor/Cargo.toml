@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 
 [features]
-tripwire = []
+tripwire = ["dep:lz4_flex"]
 page-profile = ["cdk-rsx/page-profile"]
 instruction-profile = []
 
@@ -18,3 +18,4 @@ cdk-rsx-timers.workspace = true
 serde.workspace = true
 cdk-rsx-collections = { workspace = true }
 cdk-rsx-memory-abi = { workspace = true }
+lz4_flex = { version = "=0.14.0", optional = true, default-features = false, features = ["safe-encode", "safe-decode", "checked-decode"] }

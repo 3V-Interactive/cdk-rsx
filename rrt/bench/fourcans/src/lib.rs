@@ -369,8 +369,8 @@ fn reactor_turn(bytes: Vec<u8>) -> Vec<u8> {
     cdk_rsx_reactor::ic::turn_wire(&bytes)
 }
 #[cfg(feature = "tripwire")]
-#[cdk_rsx::update(tripwire, max_arg_bytes=cdk_rsx_reactor::wire::MAX_WIRE_BYTES)]
-fn reactor_receive(packet: cdk_rsx_reactor::tripwire::BatchPacket<'_>) -> Vec<u8> {
+#[cdk_rsx::update(tripwire, max_arg_bytes=cdk_rsx_reactor::tripwire::MAX_ENVELOPE_BYTES)]
+fn reactor_receive(packet: cdk_rsx_reactor::tripwire::EnvelopePacket<'_>) -> Vec<u8> {
     cdk_rsx_reactor::ic::receive_tripwire(cdk_rsx::api::msg_caller(), packet)
 }
 #[cfg(feature = "tripwire")]

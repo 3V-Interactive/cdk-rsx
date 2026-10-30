@@ -1,0 +1,9 @@
+lz4_flex v0.14.0
+├── lz4_flex feature "checked-decode"
+│   └── cdk-rsx-reactor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression/rrt/crates/cdk-rsx-reactor)
+│       ├── cdk-rsx-reactor feature "default" (command-line)
+│       └── cdk-rsx-reactor feature "tripwire" (command-line)
+├── lz4_flex feature "safe-decode"
+│   └── cdk-rsx-reactor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression/rrt/crates/cdk-rsx-reactor) (*)
+└── lz4_flex feature "safe-encode"
+    └── cdk-rsx-reactor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression/rrt/crates/cdk-rsx-reactor) (*)

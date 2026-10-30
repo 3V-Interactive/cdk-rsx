@@ -1,0 +1,20 @@
+{
+  "command": [
+    "node",
+    "rrt/tools/callback-safety-logs.mjs",
+    "/dev/shm/tripwire-r4-20261030/workspace-callback-artifacts",
+    "/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/rrt/tmp/r4-final-callback",
+    "/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast"
+  ],
+  "cwd": "/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast",
+  "started_at": "2026-10-30T07:25:33.639394+00:00",
+  "private_state_root": "/dev/shm/r4final-cb",
+  "external_server_url_unset": true,
+  "artifact_sha256": "5e61e0d2afa59f34285966c7d56f207aa4d19d5a0fd8524dab3b606ce1d7c5b8",
+  "artifact_bytes": 1651712,
+  "factory": "b4cc74d1dc2839d5d9b0fc696b29db0bfd5010e8",
+  "selection": "PENDING performance/root decision; qualification of this provisional candidate only",
+  "finished_at": "2026-10-30T07:25:57.305026+00:00",
+  "elapsed_seconds": 23.665440201060846,
+  "exit": 0
+}

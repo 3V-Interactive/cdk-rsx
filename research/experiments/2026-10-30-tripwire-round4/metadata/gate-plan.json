@@ -1,0 +1,80 @@
+{
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "lease": "required from root before any Cargo invocation",
+  "native_commands": [
+    [
+      "cargo",
+      "metadata",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--format-version=1"
+    ],
+    [
+      "cargo",
+      "metadata",
+      "--manifest-path",
+      "cdk-rsx/ver1/Cargo.toml",
+      "--locked",
+      "--offline",
+      "--format-version=1"
+    ],
+    [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "-p",
+      "cdk-rsx-reactor",
+      "--features",
+      "tripwire",
+      "--locked",
+      "--offline"
+    ],
+    [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "-p",
+      "cdk-rsx-reactor",
+      "--locked",
+      "--offline"
+    ],
+    [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "-p",
+      "rrt-fourcans-canister",
+      "--features",
+      "tripwire-workload",
+      "--locked",
+      "--offline"
+    ],
+    [
+      "cargo",
+      "check",
+      "--manifest-path",
+      "rrt/Cargo.toml",
+      "-p",
+      "rrt-callback-probe-canister",
+      "--features",
+      "tripwire",
+      "--locked",
+      "--offline"
+    ]
+  ],
+  "root_gates": [
+    "canonical Wasm transformation and fresh source receipts",
+    "matched complete Heavy16 lower instructions and cycles",
+    "exact work, endpoint/frame/block counts, simulation latency and memory",
+    "Wasm within approximately 2% of 3,659,913 bytes",
+    "matched Fourcans lifecycle and callback qualification"
+  ],
+  "frozen_application_corpus": "rrt/bench/fourcans/src/protocol/tests/producer-bytes.json",
+  "persisted_memory_field_changes": false,
+  "sdk_changes": false
+}

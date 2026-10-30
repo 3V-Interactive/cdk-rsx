@@ -1,0 +1,53 @@
+{
+  "status": "RECORDED_NATIVE_PASS",
+  "scope": "Independent inspection/hashing of saved focused native logs and receipt for the exact reviewed combined source. Reviewer ran no Cargo/build/test. Actual IC lifecycle/callback behavior remains separate.",
+  "factory_commit": "485c80a095c769328be7d47b83152f95f9c8e224",
+  "worktree_clean": true,
+  "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "native_receipt": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/combined-envelope/native-receipt.json",
+    "bytes": 1194,
+    "sha256": "75e125f8e30695c924157700f47f3c4b6f6bacd612b839c82c1d974198a032d7"
+  },
+  "source_unchanged_per_receipt": true,
+  "logs": [
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/combined-envelope/reactor.log",
+      "bytes": 14679,
+      "sha256": "92b537557c3f5dc24f9842bb8c9847005d08c67c3d40b70528b8f9f5ef89f423",
+      "name": "reactor",
+      "recorded_exit": 0,
+      "test_results": [
+        "test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s"
+      ],
+      "corpus_passed": false,
+      "results_ok": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/combined-envelope/fourcans.log",
+      "bytes": 16358,
+      "sha256": "f5efd9b03aff41948566d59896c17ef5d976d6ab0b6e1179f0770986716e03b9",
+      "name": "fourcans",
+      "recorded_exit": 0,
+      "test_results": [
+        "test result: ok. 44 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "corpus_passed": true,
+      "results_ok": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/combined-envelope/callback-check.log",
+      "bytes": 5180,
+      "sha256": "7212f28fde275acfa6c37b41df320259fd5c9061c3c0f15e20e52834a7d72528",
+      "name": "callback-check",
+      "recorded_exit": 0,
+      "test_results": [],
+      "corpus_passed": false,
+      "results_ok": true
+    }
+  ]
+}

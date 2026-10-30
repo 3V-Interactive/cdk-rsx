@@ -1,0 +1,1187 @@
+diff --git a/docs/rrt.md b/docs/rrt.md
+index fdf7d89f..80c992b4 100644
+--- a/docs/rrt.md
++++ b/docs/rrt.md
+@@ -68,7 +68,17 @@ readers. Packed Reactor batches select one little-endian width for each of
+ sequence, reader generation and response/request ID. Sequence and ID support
+ 1/2/4/8-byte widths and the reader supports 1/2/4 bytes; a single checked batch
+ byte owns those choices. Full integer domains, exact principal tails, expiry
+-fields and cumulative payload ends remain available. Consumed entries release their owners, while
++fields and cumulative payload ends remain available. When all route-bearing
++frames in the actual selected batch have the same complete route bytes, a mode
++bit selects a common-route row contract: the batch stores that full route once
++and omits each row's route boundary. Mixed routes, a single route occurrence and
++route-free batches use the ordinary row contract. No frames are regrouped or
++delayed. Empty routes and arbitrary valid UTF-8 retain their full values.
++Receive keeps the common route lazy until frame admission and includes its full
++length in each frame's unchanged logical byte bound. Accepted frames reuse its
++immutable retained span within their bounded chunk; changing chunks resets that
++cache. These modes form one fresh-install compiled peer contract, without an
++old-format reader or negotiation. Consumed entries release their owners, while
+ pending retries retain exact bytes. A small surviving span pins its whole chunk;
+ copy small business fields that need an independent long lifetime. Takt progress
+ remains native typed state. See the
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport.rs b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+index 5375f91b..4d014721 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+@@ -2054,7 +2054,8 @@ mod heap_tests {
+         let first_bytes = payload_bytes / 2;
+         let bytes = tripwire::encode_batch(&SharedBatch::from(batch));
+         let source = Copies {
+-            payload_start: bytes.len() - payload_bytes,
++            payload_start: tripwire::BatchPacket::FIXED_LEN
++                + u32::from_le_bytes(bytes[14..18].try_into().unwrap()) as usize,
+             bytes: &bytes,
+             reads: RefCell::new(vec![]),
+         };
+@@ -2117,13 +2118,9 @@ mod heap_tests {
+                 .sum::<usize>(),
+             first_bytes
+         );
+-        assert!(
+-            source
+-                .reads
+-                .borrow()
+-                .iter()
+-                .all(|range| range.start >= source.payload_start + first_bytes)
+-        );
++        assert!(source.reads.borrow().iter().all(|range| range
++            == &(source.payload_start..source.payload_start + "route".len())
++            || range.start >= source.payload_start + first_bytes));
+         source.reads.borrow_mut().clear();
+         receive(&mut || panic!("duplicates never consume the admission budget"))?;
+         assert!(source.reads.borrow().is_empty());
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index 83609226..4019e9a6 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -48,28 +48,33 @@ pub struct TurnReply {
+ pub(crate) enum ByteRef<'a> {
+     Slice(&'a [u8]),
+     Lazy(BytesView<'a, MAX>),
++    CommonRoute(BytesView<'a, MAX>),
+ }
+ impl ByteRef<'_> {
+     pub fn len(&self) -> usize {
+         match self {
+             Self::Slice(v) => v.len(),
+-            Self::Lazy(v) => v.len(),
++            Self::Lazy(v) | Self::CommonRoute(v) => v.len(),
+         }
+     }
+     pub fn shared(self) -> PayloadBytes {
+         match self {
+             Self::Slice(bytes) => PayloadBytes::copy_from_slice(bytes),
+-            Self::Lazy(view) => PayloadBytes::from_reader(view.len(), |destination| {
+-                Source::copy_range_uninit(&view, 0, destination).expect("validated peer bytes")
+-            }),
++            Self::Lazy(view) | Self::CommonRoute(view) => {
++                PayloadBytes::from_reader(view.len(), |destination| {
++                    Source::copy_range_uninit(&view, 0, destination).expect("validated peer bytes")
++                })
++            }
+         }
+     }
+     fn append(self, chunk: &mut SharedBytesBuilder) -> PayloadBytes {
+         match self {
+             Self::Slice(bytes) => chunk.append_copy(bytes),
+-            Self::Lazy(view) => chunk.append_from_reader(view.len(), |destination| {
+-                Source::copy_range_uninit(&view, 0, destination).expect("validated peer bytes")
+-            }),
++            Self::Lazy(view) | Self::CommonRoute(view) => {
++                chunk.append_from_reader(view.len(), |destination| {
++                    Source::copy_range_uninit(&view, 0, destination).expect("validated peer bytes")
++                })
++            }
+         }
+         .expect("admitted peer frame fits retained chunk")
+     }
+@@ -86,10 +91,14 @@ impl IntoBytes for ByteRef<'_> {
+ /// owning queue entry; the unused tail never contains an unaccepted payload.
+ pub(super) struct RetainedPacket {
+     chunk: Option<SharedBytesBuilder>,
++    common_route: Option<SharedText>,
+ }
+ impl RetainedPacket {
+     pub fn new() -> Self {
+-        Self { chunk: None }
++        Self {
++            chunk: None,
++            common_route: None,
++        }
+     }
+     pub fn frame(
+         &mut self,
+@@ -105,6 +114,7 @@ impl RetainedPacket {
+         {
+             let capacity = remaining_bytes.min(CHUNK_BYTES).max(frame_bytes);
+             self.chunk = Some(SharedBytesBuilder::new(capacity));
++            self.common_route = None;
+         }
+         let chunk = self.chunk.as_mut().expect("retained peer chunk");
+         let payload = match frame.payload {
+@@ -121,13 +131,13 @@ impl RetainedPacket {
+                     operation: origin.operation.append(chunk),
+                 }),
+                 id,
+-                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
++                route: retained_route(route, chunk, &mut self.common_route),
+                 body: body.append(chunk),
+                 expires_at: expires_at.into(),
+             },
+             PayloadRef::Response { id, route, outcome } => SharedPayload::Response {
+                 id,
+-                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
++                route: retained_route(route, chunk, &mut self.common_route),
+                 outcome: match outcome {
+                     OutcomeRef::Reply(body) => SharedOutcome::Reply(body.append(chunk)),
+                     OutcomeRef::Expired => SharedOutcome::Expired,
+@@ -143,7 +153,7 @@ impl RetainedPacket {
+                     issuer: origin.issuer,
+                     operation: origin.operation.append(chunk),
+                 }),
+-                route: SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8"),
++                route: retained_route(route, chunk, &mut self.common_route),
+                 body: body.append(chunk),
+             },
+             PayloadRef::Event { id, body } => SharedPayload::Event {
+@@ -159,6 +169,22 @@ impl RetainedPacket {
+         }
+     }
+ }
++fn retained_route(
++    route: ByteRef<'_>,
++    chunk: &mut SharedBytesBuilder,
++    common: &mut Option<SharedText>,
++) -> SharedText {
++    if matches!(route, ByteRef::CommonRoute(_)) {
++        if let Some(route) = common {
++            return route.clone();
++        }
++        let route = SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8");
++        *common = Some(route.clone());
++        route
++    } else {
++        SharedText::from_utf8(route.append(chunk)).expect("typed peer route UTF-8")
++    }
++}
+ #[derive(Clone, Copy, Debug)]
+ pub(crate) struct OriginRef<'a> {
+     pub caller: Principal,
+@@ -332,7 +358,7 @@ fn u64_at(bytes: &[u8], at: usize) -> u64 {
+     u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap())
+ }
+ fn fixed_len(kind: u8, layout: Layout) -> Option<usize> {
+-    Some(layout.prefix(kind) + rows::length(kind)?)
++    Some(layout.prefix(kind) + rows::length(kind, layout.common_route())?)
+ }
+ 
+ fn put_span(header: &mut [u8], at: usize, start: usize, length: usize) {
+@@ -386,11 +412,12 @@ fn row_tail_len(frame: &SharedFrame, kind: u8) -> usize {
+         }
+         _ => 0,
+     };
+-    rows::length(kind).expect("compiled peer row kind") + tails
++    rows::length(kind, false).expect("compiled peer row kind") + tails
+ }
+ fn row_len(frame: &SharedFrame, layout: Layout) -> usize {
+     let (kind, _) = row_tag_id(frame);
+     layout.prefix(kind) + row_tail_len(frame, kind)
++        - usize::from(layout.common_route() && kind != 4) * 4
+ }
+ fn append_field(data: &mut [u8], next: &mut usize, bytes: &[u8]) -> u32 {
+     let end = *next + bytes.len();
+@@ -425,18 +452,34 @@ fn encode_row(
+             ..
+         } => {
+             let operation_end = append_field(data, next, &origin.operation);
+-            let route_end = append_field(data, next, route.as_bytes());
++            let route_end = if layout.common_route() {
++                0
++            } else {
++                append_field(data, next, route.as_bytes())
++            };
+             let body_end = append_field(data, next, body);
+-            RequestRowArgs {
+-                has_expiry: expires_at.as_ref().is_some(),
+-                expires_at: expires_at.as_ref().copied().unwrap_or(0),
+-                caller_length: origin.caller.as_slice().len() as u8,
+-                issuer_length: origin.issuer.as_slice().len() as u8,
+-                operation_end,
+-                route_end,
+-                body_end,
++            if layout.common_route() {
++                CommonRequestRowArgs {
++                    has_expiry: expires_at.as_ref().is_some(),
++                    expires_at: expires_at.as_ref().copied().unwrap_or(0),
++                    caller_length: origin.caller.as_slice().len() as u8,
++                    issuer_length: origin.issuer.as_slice().len() as u8,
++                    operation_end,
++                    body_end,
++                }
++                .encode_into(&mut row[prefix..fixed])
++            } else {
++                RequestRowArgs {
++                    has_expiry: expires_at.as_ref().is_some(),
++                    expires_at: expires_at.as_ref().copied().unwrap_or(0),
++                    caller_length: origin.caller.as_slice().len() as u8,
++                    issuer_length: origin.issuer.as_slice().len() as u8,
++                    operation_end,
++                    route_end,
++                    body_end,
++                }
++                .encode_into(&mut row[prefix..fixed])
+             }
+-            .encode_into(&mut row[prefix..fixed])
+             .expect("compiled request row");
+             put_principal_tails(row, fixed, origin.caller, origin.issuer);
+         }
+@@ -445,13 +488,21 @@ fn encode_row(
+             outcome: SharedOutcome::Reply(body),
+             ..
+         } => {
+-            let route_end = append_field(data, next, route.as_bytes());
++            let route_end = if layout.common_route() {
++                0
++            } else {
++                append_field(data, next, route.as_bytes())
++            };
+             let body_end = append_field(data, next, body);
+-            ReplyRowArgs {
+-                route_end,
+-                body_end,
++            if layout.common_route() {
++                CommonReplyRowArgs { body_end }.encode_into(&mut row[prefix..fixed])
++            } else {
++                ReplyRowArgs {
++                    route_end,
++                    body_end,
++                }
++                .encode_into(&mut row[prefix..fixed])
+             }
+-            .encode_into(&mut row[prefix..fixed])
+             .expect("compiled reply row");
+         }
+         SharedPayload::Response {
+@@ -459,10 +510,13 @@ fn encode_row(
+             outcome: SharedOutcome::Expired,
+             ..
+         } => {
+-            let route_end = append_field(data, next, route.as_bytes());
+-            ExpiredRowArgs { route_end }
+-                .encode_into(&mut row[prefix..fixed])
+-                .expect("compiled expired row");
++            if layout.common_route() {
++                CommonExpiredRowArgs {}.encode_into(&mut row[prefix..fixed])
++            } else {
++                let route_end = append_field(data, next, route.as_bytes());
++                ExpiredRowArgs { route_end }.encode_into(&mut row[prefix..fixed])
++            }
++            .expect("compiled expired row");
+         }
+         SharedPayload::Notify {
+             origin,
+@@ -470,16 +524,30 @@ fn encode_row(
+             body,
+         } => {
+             let operation_end = append_field(data, next, &origin.operation);
+-            let route_end = append_field(data, next, route.as_bytes());
++            let route_end = if layout.common_route() {
++                0
++            } else {
++                append_field(data, next, route.as_bytes())
++            };
+             let body_end = append_field(data, next, body);
+-            NotifyRowArgs {
+-                caller_length: origin.caller.as_slice().len() as u8,
+-                issuer_length: origin.issuer.as_slice().len() as u8,
+-                operation_end,
+-                route_end,
+-                body_end,
++            if layout.common_route() {
++                CommonNotifyRowArgs {
++                    caller_length: origin.caller.as_slice().len() as u8,
++                    issuer_length: origin.issuer.as_slice().len() as u8,
++                    operation_end,
++                    body_end,
++                }
++                .encode_into(&mut row[prefix..fixed])
++            } else {
++                NotifyRowArgs {
++                    caller_length: origin.caller.as_slice().len() as u8,
++                    issuer_length: origin.issuer.as_slice().len() as u8,
++                    operation_end,
++                    route_end,
++                    body_end,
++                }
++                .encode_into(&mut row[prefix..fixed])
+             }
+-            .encode_into(&mut row[prefix..fixed])
+             .expect("compiled notify row");
+             put_principal_tails(row, fixed, origin.caller, origin.issuer);
+         }
+@@ -503,6 +571,9 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+     assert!(segments_len <= 27);
+     // Aggregate width requirements during the existing bounded sizing pass.
+     // OR has the same leading-bit width as the maximum, without narrowing IDs.
++    let mut route = None;
++    let mut route_count = 0usize;
++    let mut common_route = true;
+     let (tail_len, data_len, sequence, reader, id, ids) = batch
+         .segments
+         .iter()
+@@ -511,6 +582,22 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+             (0usize, 0usize, 0u64, 0u32, 0u64, 0usize),
+             |(rows, data, sequence, reader, ids_bits, ids), frame| {
+                 let (kind, id) = row_tag_id(frame);
++                let candidate = match &frame.payload {
++                    SharedPayload::Request { route, .. }
++                    | SharedPayload::Response { route, .. }
++                    | SharedPayload::Notify { route, .. } => Some(route.as_bytes()),
++                    SharedPayload::Event { .. } => None,
++                };
++                if let Some(candidate) = candidate {
++                    route_count += 1;
++                    if let Some(route) = route {
++                        if common_route {
++                            common_route = route == candidate;
++                        }
++                    } else {
++                        route = Some(candidate);
++                    }
++                }
+                 Some((
+                     rows.checked_add(row_tail_len(frame, kind))?,
+                     data.checked_add(payload_len(frame))?,
+@@ -522,9 +609,14 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+             },
+         )
+         .expect("bounded peer rows/payload");
+-    let layout = Layout::new(sequence, reader, id);
++    let route = route.filter(|_| common_route && route_count > 1);
++    let layout = Layout::new(sequence, reader, id).with_common_route(route.is_some());
++    let common_header = usize::from(layout.common_route()) * 4;
++    let data_len = data_len - route.map_or(0, |route| (route_count - 1) * route.len());
++    let tail_len = tail_len - usize::from(layout.common_route()) * route_count * 4;
+     let rows_len = tail_len
+-        .checked_add(count * (layout.kind_at() + 1))
++        .checked_add(common_header)
++        .and_then(|length| length.checked_add(count * (layout.kind_at() + 1)))
+         .and_then(|length| length.checked_add(ids * (layout.prefix(0) - layout.kind_at() - 1)))
+         .expect("bounded peer rows");
+     let total = BatchPacket::FIXED_LEN
+@@ -551,8 +643,12 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+     let (segments, fields) = fields.split_at_mut(segments_len);
+     let (rows, data) = fields.split_at_mut(rows_len);
+     let mut index = 0;
+-    let mut cursor = 0;
++    let mut cursor = common_header;
+     let mut next = 0;
++    if let Some(route) = route {
++        rows[..4].copy_from_slice(&(route.len() as u32).to_le_bytes());
++        append_field(data, &mut next, route);
++    }
+     for (segment, header) in batch.segments.iter().zip(segments.chunks_exact_mut(9)) {
+         header[0] = segment.priority.rank() as u8;
+         put_span(header, 1, index, segment.frames.len());
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs
+index c151bfc5..c97749e7 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs
+@@ -24,6 +24,19 @@ const NOTIFY_OPERATION: usize = NotifyRow::SCALAR_OFFSETS[2].unwrap();
+ const NOTIFY_ROUTE: usize = NotifyRow::SCALAR_OFFSETS[3].unwrap();
+ const NOTIFY_BODY: usize = NotifyRow::SCALAR_OFFSETS[4].unwrap();
+ const EVENT_BODY: usize = EventRow::SCALAR_OFFSETS[0].unwrap();
++const COMMON_REQUEST_BODY: usize = CommonRequestRow::SCALAR_OFFSETS[5].unwrap();
++const COMMON_REPLY_BODY: usize = CommonReplyRow::SCALAR_OFFSETS[0].unwrap();
++const COMMON_NOTIFY_BODY: usize = CommonNotifyRow::SCALAR_OFFSETS[3].unwrap();
++const _: () = {
++    assert!(CommonRequestRow::SCALAR_OFFSETS[0].unwrap() == REQUEST_EXPIRY);
++    assert!(CommonRequestRow::SCALAR_OFFSETS[1].unwrap() == REQUEST_EXPIRES_AT);
++    assert!(CommonRequestRow::SCALAR_OFFSETS[2].unwrap() == REQUEST_CALLER);
++    assert!(CommonRequestRow::SCALAR_OFFSETS[3].unwrap() == REQUEST_ISSUER);
++    assert!(CommonRequestRow::SCALAR_OFFSETS[4].unwrap() == REQUEST_OPERATION);
++    assert!(CommonNotifyRow::SCALAR_OFFSETS[0].unwrap() == NOTIFY_CALLER);
++    assert!(CommonNotifyRow::SCALAR_OFFSETS[1].unwrap() == NOTIFY_ISSUER);
++    assert!(CommonNotifyRow::SCALAR_OFFSETS[2].unwrap() == NOTIFY_OPERATION);
++};
+ 
+ /// A segment whose complete descriptor and data geometry has been checked.
+ /// Private fields prevent other transport code from manufacturing this proof.
+@@ -32,6 +45,7 @@ pub(crate) struct ValidatedRows<'a> {
+     rows: &'a [u8],
+     layout: Layout,
+     data: BytesView<'a, MAX>,
++    common_route: Option<BytesView<'a, MAX>>,
+     data_start: usize,
+     wire_bytes: u64,
+     count: usize,
+@@ -53,6 +67,7 @@ pub(crate) struct RowsIter<'a> {
+     rows: &'a [u8],
+     layout: Layout,
+     data: BytesView<'a, MAX>,
++    common_route: Option<BytesView<'a, MAX>>,
+     cursor: usize,
+ }
+ impl<'a> IntoIterator for ValidatedRows<'a> {
+@@ -63,6 +78,7 @@ impl<'a> IntoIterator for ValidatedRows<'a> {
+             rows: self.rows,
+             layout: self.layout,
+             data: self.data,
++            common_route: self.common_route,
+             cursor: self.data_start,
+         }
+     }
+@@ -85,9 +101,20 @@ impl<'a> Iterator for RowsIter<'a> {
+                 let caller = fields[REQUEST_CALLER];
+                 let issuer = fields[REQUEST_ISSUER];
+                 let operation = u32_at(fields, REQUEST_OPERATION);
+-                let route = u32_at(fields, REQUEST_ROUTE);
+-                let body = u32_at(fields, REQUEST_BODY);
+-                let fixed = prefix + RequestRow::FIXED_LEN;
++                let route = if layout.common_route() {
++                    operation
++                } else {
++                    u32_at(fields, REQUEST_ROUTE)
++                };
++                let body = u32_at(
++                    fields,
++                    if layout.common_route() {
++                        COMMON_REQUEST_BODY
++                    } else {
++                        REQUEST_BODY
++                    },
++                );
++                let fixed = fixed_len(kind, layout).expect("validated request row");
+                 (
+                     PayloadRef::Request {
+                         origin: row_origin(
+@@ -98,7 +125,7 @@ impl<'a> Iterator for RowsIter<'a> {
+                             data_field(data, start, operation),
+                         ),
+                         id: layout.id(row),
+-                        route: data_field(data, operation as usize, route),
++                        route: route_field(self.common_route, data, operation as usize, route),
+                         body: data_field(data, route as usize, body),
+                         // Validation proved this byte has the boolean domain.
+                         expires_at: (fields[REQUEST_EXPIRY] != 0)
+@@ -109,37 +136,63 @@ impl<'a> Iterator for RowsIter<'a> {
+                 )
+             }
+             1 => {
+-                let route = u32_at(fields, REPLY_ROUTE);
+-                let body = u32_at(fields, REPLY_BODY);
++                let route = if layout.common_route() {
++                    start as u32
++                } else {
++                    u32_at(fields, REPLY_ROUTE)
++                };
++                let body = u32_at(
++                    fields,
++                    if layout.common_route() {
++                        COMMON_REPLY_BODY
++                    } else {
++                        REPLY_BODY
++                    },
++                );
+                 (
+                     PayloadRef::Response {
+                         id: layout.id(row),
+-                        route: data_field(data, start, route),
++                        route: route_field(self.common_route, data, start, route),
+                         outcome: OutcomeRef::Reply(data_field(data, route as usize, body)),
+                     },
+                     body,
+-                    prefix + ReplyRow::FIXED_LEN,
++                    fixed_len(kind, layout).expect("validated reply row"),
+                 )
+             }
+             2 => {
+-                let route = u32_at(fields, EXPIRED_ROUTE);
++                let route = if layout.common_route() {
++                    start as u32
++                } else {
++                    u32_at(fields, EXPIRED_ROUTE)
++                };
+                 (
+                     PayloadRef::Response {
+                         id: layout.id(row),
+-                        route: data_field(data, start, route),
++                        route: route_field(self.common_route, data, start, route),
+                         outcome: OutcomeRef::Expired,
+                     },
+                     route,
+-                    prefix + ExpiredRow::FIXED_LEN,
++                    fixed_len(kind, layout).expect("validated expired row"),
+                 )
+             }
+             3 => {
+                 let caller = fields[NOTIFY_CALLER];
+                 let issuer = fields[NOTIFY_ISSUER];
+                 let operation = u32_at(fields, NOTIFY_OPERATION);
+-                let route = u32_at(fields, NOTIFY_ROUTE);
+-                let body = u32_at(fields, NOTIFY_BODY);
+-                let fixed = prefix + NotifyRow::FIXED_LEN;
++                let route = if layout.common_route() {
++                    operation
++                } else {
++                    u32_at(fields, NOTIFY_ROUTE)
++                };
++                let body = u32_at(
++                    fields,
++                    if layout.common_route() {
++                        COMMON_NOTIFY_BODY
++                    } else {
++                        NOTIFY_BODY
++                    },
++                );
++                let fixed = fixed_len(kind, layout).expect("validated notify row");
+                 (
+                     PayloadRef::Notify {
+                         origin: row_origin(
+@@ -149,7 +202,7 @@ impl<'a> Iterator for RowsIter<'a> {
+                             issuer,
+                             data_field(data, start, operation),
+                         ),
+-                        route: data_field(data, operation as usize, route),
++                        route: route_field(self.common_route, data, operation as usize, route),
+                         body: data_field(data, route as usize, body),
+                     },
+                     body,
+@@ -179,6 +232,18 @@ impl<'a> Iterator for RowsIter<'a> {
+     }
+ }
+ 
++fn route_field<'a>(
++    common: Option<BytesView<'a, MAX>>,
++    data: BytesView<'a, MAX>,
++    start: usize,
++    end: u32,
++) -> ByteRef<'a> {
++    match common {
++        Some(route) => ByteRef::CommonRoute(route),
++        None => data_field(data, start, end),
++    }
++}
++
+ fn data_field<'a>(data: BytesView<'a, MAX>, start: usize, end: u32) -> ByteRef<'a> {
+     // Source-window selection retains its checked public boundary. The private
+     // row capability already proved the external cumulative-end ordering.
+@@ -236,10 +301,17 @@ pub(super) fn validate_row_fields(
+             if fields[REQUEST_EXPIRY] > 1 {
+                 return Err(Error::Bounds);
+             }
+-            &[REQUEST_OPERATION, REQUEST_ROUTE, REQUEST_BODY]
++            if layout.common_route() {
++                &[REQUEST_OPERATION, COMMON_REQUEST_BODY]
++            } else {
++                &[REQUEST_OPERATION, REQUEST_ROUTE, REQUEST_BODY]
++            }
+         }
++        1 if layout.common_route() => &[COMMON_REPLY_BODY],
+         1 => &[REPLY_ROUTE, REPLY_BODY],
++        2 if layout.common_route() => &[],
+         2 => &[EXPIRED_ROUTE],
++        3 if layout.common_route() => &[NOTIFY_OPERATION, COMMON_NOTIFY_BODY],
+         3 => &[NOTIFY_OPERATION, NOTIFY_ROUTE, NOTIFY_BODY],
+         4 => &[EVENT_BODY],
+         _ => return Err(Error::Bounds),
+@@ -281,8 +353,17 @@ impl BatchRef<'_> {
+         };
+         let mut segments = Vec::with_capacity(usize::from(p.segments));
+         let mut next = 0usize;
+-        let mut cursor = 0usize;
+-        let mut data_cursor = 0usize;
++        let (mut cursor, mut data_cursor, common_route) = if p.layout.common_route() {
++            let length = rows
++                .get(..4)
++                .map(|header| u32_at(header, 0) as usize)
++                .ok_or_else(fail)?;
++            let route = p.data.slice(0..length).map_err(|_| fail())?;
++            (4usize, length, Some(route))
++        } else {
++            (0, 0, None)
++        };
++        let mut has_route = false;
+         for header in table.chunks_exact(9) {
+             let priority = priority(header[0]).ok_or_else(fail)?;
+             let first = u32_at(header, 1) as usize;
+@@ -312,6 +393,13 @@ impl BatchRef<'_> {
+                 let (bound, data_end) =
+                     validate_row_fields(row, kind, data_cursor, p.data.len(), p.layout)
+                         .map_err(|_| fail())?;
++                has_route |= kind != 4;
++                let bound = bound
++                    + if kind != 4 {
++                        common_route.map_or(0, |route| route.len() as u64)
++                    } else {
++                        0
++                    };
+                 wire_bytes = wire_bytes.saturating_add(bound);
+                 data_cursor = data_end;
+                 last_row = Some(row);
+@@ -324,6 +412,7 @@ impl BatchRef<'_> {
+                     rows,
+                     layout: p.layout,
+                     data: p.data,
++                    common_route,
+                     data_start,
+                     wire_bytes,
+                     count,
+@@ -332,7 +421,11 @@ impl BatchRef<'_> {
+             });
+             next += count;
+         }
+-        if next != p.count as usize || cursor != rows.len() || data_cursor != p.data.len() {
++        if next != p.count as usize
++            || cursor != rows.len()
++            || data_cursor != p.data.len()
++            || (p.layout.common_route() && !has_route)
++        {
+             return Err(fail());
+         }
+         // The single row owner stays inside this synchronous call. Frame views
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
+index 25c28fe3..87af7d4e 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
+@@ -6,6 +6,7 @@ pub(crate) struct Layout {
+     sequence: usize,
+     reader: usize,
+     id: usize,
++    common_route: bool,
+ }
+ impl Layout {
+     pub fn new(sequence: u64, reader: u32, id: u64) -> Self {
+@@ -21,22 +22,32 @@ impl Layout {
+             sequence: width(sequence),
+             reader: width(u64::from(reader)),
+             id: width(id),
++            common_route: false,
+         }
+     }
+     pub fn from_byte(code: u8) -> Option<Self> {
+-        if code & 0xc0 != 0 || (code >> 2) & 3 == 3 {
++        if code & 0x80 != 0 || (code >> 2) & 3 == 3 {
+             return None;
+         }
+         Some(Self {
+             sequence: 1 << (code & 3),
+             reader: 1 << ((code >> 2) & 3),
+             id: 1 << ((code >> 4) & 3),
++            common_route: code & 0x40 != 0,
+         })
+     }
+     pub fn to_byte(self) -> u8 {
+         self.sequence.trailing_zeros() as u8
+             | (self.reader.trailing_zeros() as u8) << 2
+             | (self.id.trailing_zeros() as u8) << 4
++            | u8::from(self.common_route) << 6
++    }
++    pub fn with_common_route(mut self, common_route: bool) -> Self {
++        self.common_route = common_route;
++        self
++    }
++    pub fn common_route(self) -> bool {
++        self.common_route
+     }
+     pub fn kind_at(self) -> usize {
+         self.sequence + self.reader
+@@ -110,15 +121,47 @@ pub(super) struct EventRow {
+ }
+ const _: () = assert!(EventRow::FIXED_LEN == 4);
+ 
+-pub(super) fn length(kind: u8) -> Option<usize> {
+-    Some(match kind {
++// A common-route batch carries the exact full route once. These distinct row
++// contracts have no route boundary; every other field keeps its full domain.
++#[cdk_rsx::tripwire::message]
++pub(super) struct CommonRequestRow {
++    has_expiry: bool,
++    expires_at: u64,
++    caller_length: u8,
++    issuer_length: u8,
++    operation_end: u32,
++    body_end: u32,
++}
++#[cdk_rsx::tripwire::message]
++pub(super) struct CommonReplyRow {
++    body_end: u32,
++}
++#[cdk_rsx::tripwire::message]
++pub(super) struct CommonExpiredRow {}
++#[cdk_rsx::tripwire::message]
++pub(super) struct CommonNotifyRow {
++    caller_length: u8,
++    issuer_length: u8,
++    operation_end: u32,
++    body_end: u32,
++}
++const _: () = {
++    assert!(CommonRequestRow::FIXED_LEN == RequestRow::FIXED_LEN - 4);
++    assert!(CommonReplyRow::FIXED_LEN == ReplyRow::FIXED_LEN - 4);
++    assert!(CommonExpiredRow::FIXED_LEN == ExpiredRow::FIXED_LEN - 4);
++    assert!(CommonNotifyRow::FIXED_LEN == NotifyRow::FIXED_LEN - 4);
++};
++
++pub(super) fn length(kind: u8, common_route: bool) -> Option<usize> {
++    let length = match kind {
+         0 => RequestRow::FIXED_LEN,
+         1 => ReplyRow::FIXED_LEN,
+         2 => ExpiredRow::FIXED_LEN,
+         3 => NotifyRow::FIXED_LEN,
+         4 => EventRow::FIXED_LEN,
+         _ => return None,
+-    })
++    };
++    Some(length - usize::from(common_route && kind != 4) * 4)
+ }
+ 
+ #[cfg(test)]
+@@ -137,7 +180,7 @@ mod tests {
+             assert!([1, 2, 4].contains(&layout.reader));
+             assert!([1, 2, 4, 8].contains(&layout.id));
+         }
+-        assert_eq!(admitted, 4 * 3 * 4);
++        assert_eq!(admitted, 2 * 4 * 3 * 4);
+     }
+     #[test]
+     fn typed_variant_contracts_pin_every_raw_validation_position() {
+@@ -198,5 +241,37 @@ mod tests {
+             &EventRow::SCALAR_OFFSETS,
+             &[("body_end", 0)],
+         );
++        offsets(
++            CommonRequestRow::FIELDS,
++            &CommonRequestRow::SCALAR_OFFSETS,
++            &[
++                ("has_expiry", 0),
++                ("expires_at", 1),
++                ("caller_length", 9),
++                ("issuer_length", 10),
++                ("operation_end", 11),
++                ("body_end", 15),
++            ],
++        );
++        offsets(
++            CommonReplyRow::FIELDS,
++            &CommonReplyRow::SCALAR_OFFSETS,
++            &[("body_end", 0)],
++        );
++        offsets(
++            CommonExpiredRow::FIELDS,
++            &CommonExpiredRow::SCALAR_OFFSETS,
++            &[],
++        );
++        offsets(
++            CommonNotifyRow::FIELDS,
++            &CommonNotifyRow::SCALAR_OFFSETS,
++            &[
++                ("caller_length", 0),
++                ("issuer_length", 1),
++                ("operation_end", 2),
++                ("body_end", 6),
++            ],
++        );
+     }
+ }
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+index 58810452..f612243c 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+@@ -320,7 +320,13 @@ fn admitted_notify_fields_share_final_chunk_without_fetching_unaccepted_suffix()
+     let raw = encode_batch(&shared);
+     let source = spy(&raw);
+     let accepted = payload_len(&shared.segments[0].frames[0]);
+-    let start = 18 + 9 + 2 * row_len(&shared.segments[0].frames[0], layout(&shared));
++    let start = 18
++        + 9
++        + 4
++        + 2 * row_len(
++            &shared.segments[0].frames[0],
++            layout(&shared).with_common_route(true),
++        );
+     let saved = BatchPacket::with_source(&source, MAX, |packet| {
+         BatchRef::from_packet(packet)
+             .unwrap()
+@@ -361,8 +367,8 @@ fn admitted_notify_fields_share_final_chunk_without_fetching_unaccepted_suffix()
+     assert_eq!(
+         reads,
+         [
+-            start..start + 3,
+-            start + 3..start + 11,
++            start + 8..start + 11,
++            start..start + 8,
+             start + 11..start + accepted
+         ]
+     );
+@@ -845,7 +851,12 @@ fn batch_widths_preserve_every_integer_boundary_across_all_row_kinds() {
+                 };
+                 let shared = SharedBatch::from(original.clone());
+                 let raw = encode_batch(&shared);
+-                assert_eq!(raw[9], Layout::new(sequence, reader, id).to_byte());
++                assert_eq!(
++                    raw[9],
++                    Layout::new(sequence, reader, id)
++                        .with_common_route(true)
++                        .to_byte()
++                );
+                 let decoded = BatchPacket::with_slice(&raw, MAX, |packet| {
+                     BatchRef::from_packet(packet)
+                         .unwrap()
+@@ -903,6 +914,9 @@ fn validated_iteration_preserves_nonminimal_widths_and_boundary_principal_length
+         let Some(layout) = Layout::from_byte(code) else {
+             continue;
+         };
++        if layout.common_route() {
++            continue;
++        }
+         for caller_length in [0, 29] {
+             for issuer_length in [0, 29] {
+                 let mut original = batch(payloads());
+@@ -1028,3 +1042,344 @@ fn malformed_suffix_and_cross_row_data_reversal_reject_before_consuming_any_fram
+         reject(truncated);
+     }
+ }
++
++fn set_route(payload: &mut Payload, value: &str) {
++    match payload {
++        Payload::Request { route, .. }
++        | Payload::Response { route, .. }
++        | Payload::Notify { route, .. } => *route = value.into(),
++        Payload::Event { .. } => (),
++    }
++}
++
++#[test]
++fn common_route_request_batch_matches_an_independent_full_byte_vector() {
++    let frames = [1, 4]
++        .into_iter()
++        .map(|sequence| Frame {
++            sequence,
++            required_reader: 2,
++            payload: Payload::Request {
++                origin: Origin {
++                    caller: Principal::from_slice(&[17, 18]),
++                    issuer: Principal::from_slice(&[19]),
++                    operation: vec![20, 21],
++                },
++                id: 3,
++                route: "r".into(),
++                body: vec![22, 23],
++                expires_at: Some(u64::MAX),
++            },
++        })
++        .collect();
++    let raw = encode_batch(&SharedBatch::from(Batch {
++        version: 1,
++        segments: vec![Segment {
++            priority: Priority::Interactive,
++            frames,
++        }],
++    }));
++    let mut expected = vec![
++        1, 0, 0, 0, 1, 2, 0, 0, 0, 0x40, 9, 0, 0, 0, 65, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0,
++        0, 0,
++    ];
++    for (sequence, operation_end, body_end) in [(1, 3u32, 5u32), (4, 7, 9)] {
++        expected.extend_from_slice(&[sequence, 2, 0, 3, 1]);
++        expected.extend_from_slice(&u64::MAX.to_le_bytes());
++        expected.extend_from_slice(&[2, 1]);
++        expected.extend_from_slice(&operation_end.to_le_bytes());
++        expected.extend_from_slice(&body_end.to_le_bytes());
++        expected.extend_from_slice(&[17, 18, 19]);
++    }
++    expected.extend_from_slice(&[114, 20, 21, 22, 23, 20, 21, 22, 23]);
++    assert_eq!(raw, expected);
++    assert_eq!(raw.len(), 92);
++}
++
++#[test]
++fn common_full_routes_preserve_all_variants_empty_and_large_values_and_segment_order() {
++    for route in [String::new(), "é.\0route❤".into(), "λ".repeat(35_000)] {
++        let mut values = payloads();
++        for value in &mut values {
++            set_route(value, &route);
++        }
++        let mut original = batch(values);
++        let mut frames = std::mem::take(&mut original.segments[0].frames);
++        let mut last = frames.split_off(2);
++        let tail = last.split_off(2);
++        original.segments = vec![
++            Segment {
++                priority: Priority::Maintenance,
++                frames,
++            },
++            Segment {
++                priority: Priority::Control,
++                frames: last,
++            },
++            Segment {
++                priority: Priority::Interactive,
++                frames: tail,
++            },
++        ];
++        let shared = SharedBatch::from(original.clone());
++        let ordinary_layout = layout(&shared);
++        let ordinary_length = 18
++            + 27
++            + shared
++                .segments
++                .iter()
++                .flat_map(|s| &s.frames)
++                .map(|frame| row_len(frame, ordinary_layout) + payload_len(frame))
++                .sum::<usize>();
++        let raw = encode_batch(&shared);
++        assert_eq!(raw[9], ordinary_layout.with_common_route(true).to_byte());
++        assert_eq!(raw.len(), ordinary_length - 4 * route.len() - 5 * 4 + 4);
++        let data_start = 18 + u32_at(&raw, 14) as usize;
++        assert_eq!(&raw[data_start..data_start + route.len()], route.as_bytes());
++        assert_eq!(u32_at(&raw, 45) as usize, route.len());
++        let source = spy(&raw);
++        let saved = BatchPacket::with_source(&source, MAX, |packet| {
++            BatchRef::from_packet(packet)
++                .unwrap()
++                .with_materialized(|decoded| {
++                    assert!(
++                        source
++                            .reads
++                            .borrow()
++                            .iter()
++                            .all(|range| range.end <= data_start)
++                    );
++                    let mut retained = RetainedPacket::new();
++                    let mut remaining: usize = shared
++                        .segments
++                        .iter()
++                        .flat_map(|s| &s.frames)
++                        .map(payload_len)
++                        .sum();
++                    let mut result = Vec::new();
++                    for (segment, expected) in decoded.segments.into_iter().zip(&original.segments)
++                    {
++                        assert_eq!(segment.priority, expected.priority);
++                        assert_eq!(segment.frames.len(), expected.frames.len());
++                        assert_eq!(
++                            segment.frames.last_sequence(),
++                            expected.frames.last().map(|f| f.sequence)
++                        );
++                        assert_eq!(
++                            segment.frames.wire_bound(),
++                            expected.frames.iter().map(Frame::wire_bound).sum::<u64>()
++                        );
++                        for (frame, expected) in segment.frames.into_iter().zip(&expected.frames) {
++                            let bound = frame.wire_bound();
++                            assert_eq!(bound, expected.wire_bound());
++                            result.push(retained.frame(frame, bound, remaining).to_owned());
++                            remaining -= bound as usize - 512;
++                        }
++                    }
++                    assert_eq!(remaining, 0);
++                    Ok(result)
++                })
++                .unwrap()
++        })
++        .unwrap();
++        assert_eq!(
++            saved,
++            original
++                .segments
++                .into_iter()
++                .flat_map(|s| s.frames)
++                .collect::<Vec<_>>()
++        );
++    }
++}
++
++#[test]
++fn mixed_no_route_and_single_route_batches_use_the_ordinary_mode_without_regrouping() {
++    let mut equal = payloads();
++    for value in &mut equal {
++        set_route(value, "é.\0route❤");
++    }
++    for changed in ["", "é.\0route♥", "é.\0route💙", "entirely unrelated"] {
++        let mut mixed = equal.clone();
++        set_route(&mut mixed[3], changed);
++        let shared = SharedBatch::from(batch(mixed));
++        let raw = encode_batch(&shared);
++        assert_eq!(raw[9], layout(&shared).to_byte());
++        assert_eq!(
++            raw.len(),
++            27 + shared.segments[0]
++                .frames
++                .iter()
++                .map(|frame| row_len(frame, layout(&shared)) + payload_len(frame))
++                .sum::<usize>()
++        );
++    }
++    for values in [vec![], vec![equal[0].clone()], vec![equal[5].clone(); 16]] {
++        let shared = SharedBatch::from(batch(values));
++        assert_eq!(encode_batch(&shared)[9], layout(&shared).to_byte());
++    }
++}
++
++#[test]
++fn common_route_is_copied_only_after_admission_once_per_retained_chunk() {
++    let original = batch(
++        [CHUNK_BYTES - 100, 300, 1]
++            .into_iter()
++            .map(|size| Payload::Notify {
++                origin: origin(),
++                route: "é.route".into(),
++                body: vec![17; size],
++            })
++            .collect(),
++    );
++    let raw = encode_batch(&SharedBatch::from(original.clone()));
++    let data_start = 18 + u32_at(&raw, 14) as usize;
++    let source = spy(&raw);
++    let saved = BatchPacket::with_source(&source, MAX, |packet| {
++        BatchRef::from_packet(packet)
++            .unwrap()
++            .with_materialized(|decoded| {
++                assert!(source.reads.borrow().iter().all(|r| r.end <= data_start));
++                let mut retained = RetainedPacket::new();
++                let mut remaining: usize = original.segments[0]
++                    .frames
++                    .iter()
++                    .map(|f| f.wire_bound() as usize - 512)
++                    .sum();
++                let mut result = Vec::new();
++                for frame in decoded.segments.into_iter().next().unwrap().frames {
++                    let bound = frame.wire_bound();
++                    result.push(retained.frame(frame, bound, remaining));
++                    remaining -= bound as usize - 512;
++                    assert!(retained.chunk.as_ref().unwrap().capacity() <= CHUNK_BYTES);
++                }
++                Ok(result)
++            })
++            .unwrap()
++    })
++    .unwrap();
++    assert_eq!(
++        source
++            .reads
++            .borrow()
++            .iter()
++            .filter(|r| **r == (data_start..data_start + 8))
++            .count(),
++        2
++    );
++    let fields: Vec<_> = saved
++        .iter()
++        .map(|frame| match &frame.payload {
++            SharedPayload::Notify { route, body, .. } => (route, body),
++            _ => panic!("notify"),
++        })
++        .collect();
++    assert!(!SharedText::shares_owner(fields[0].0, fields[1].0));
++    assert!(SharedText::shares_owner(fields[1].0, fields[2].0));
++    assert!(!PayloadBytes::shares_owner(fields[0].1, fields[1].1));
++    assert_eq!(
++        fields[1].0.as_bytes().as_ptr(),
++        fields[2].0.as_bytes().as_ptr()
++    );
++    assert!(PayloadBytes::shares_owner(fields[1].1, fields[2].1));
++    assert_eq!(
++        saved.iter().map(SharedFrame::to_owned).collect::<Vec<_>>(),
++        original.segments[0].frames
++    );
++}
++
++#[test]
++fn common_route_metadata_and_each_variant_reject_malformed_geometry_before_payload_reads() {
++    for mut value in payloads() {
++        if matches!(value, Payload::Event { .. }) {
++            continue;
++        }
++        set_route(&mut value, "route");
++        let raw = encode_batch(&SharedBatch::from(batch(vec![value.clone(), value])));
++        let layout = Layout::from_byte(raw[9]).unwrap();
++        assert!(layout.common_route());
++        let data_start = 18 + u32_at(&raw, 14) as usize;
++        let rows = &raw[27..data_start];
++        let data = &raw[data_start..];
++        let width = (rows.len() - 4) / 2;
++        let kind = rows[4 + layout.kind_at()];
++        let mut cases = Vec::new();
++        let mut invalid = rows.to_vec();
++        invalid[..4].copy_from_slice(&u32::MAX.to_le_bytes());
++        cases.push((invalid, 2));
++        for length in 0..4 {
++            cases.push((rows[..length].to_vec(), 2));
++        }
++        cases.push((rows.to_vec(), 1));
++        cases.push((rows.to_vec(), 3));
++        for removed in 1..=width {
++            cases.push((rows[..rows.len() - removed].to_vec(), 2));
++        }
++        let mut invalid = rows.to_vec();
++        invalid[4 + width + layout.kind_at()] = 255;
++        cases.push((invalid, 2));
++        let fields = 4 + layout.prefix(kind);
++        let ends: &[usize] = match kind {
++            0 => &[11, 15],
++            1 => &[0],
++            2 => &[],
++            3 => &[2, 6],
++            _ => unreachable!(),
++        };
++        for &end in ends {
++            for value in [0u32, u32::MAX] {
++                let mut invalid = rows.to_vec();
++                invalid[fields + end..fields + end + 4].copy_from_slice(&value.to_le_bytes());
++                cases.push((invalid, 2));
++            }
++        }
++        if kind == 0 || kind == 3 {
++            for field in if kind == 0 { [9, 10] } else { [0, 1] } {
++                let mut invalid = rows.to_vec();
++                invalid[fields + field] = 30;
++                cases.push((invalid, 2));
++            }
++        }
++        if kind == 0 {
++            let mut invalid = rows.to_vec();
++            invalid[fields] = 2;
++            cases.push((invalid, 2));
++        }
++        for (rows, count) in cases {
++            let invalid = packet(&rows, count, data, layout);
++            let source = spy(&invalid);
++            assert!(
++                BatchPacket::with_source(&source, MAX, |packet| {
++                    BatchRef::from_packet(packet)
++                        .unwrap()
++                        .with_materialized::<()>(|_| panic!("malformed common route admitted"))
++                })
++                .unwrap()
++                .is_err()
++            );
++            assert!(
++                source
++                    .reads
++                    .borrow()
++                    .iter()
++                    .all(|r| r.end <= 27 + rows.len())
++            );
++        }
++    }
++    // A common-route header must be consumed by a route-bearing row.
++    let raw = packet(
++        &0u32.to_le_bytes(),
++        0,
++        &[],
++        Layout::new(0, 0, 0).with_common_route(true),
++    );
++    assert!(
++        BatchPacket::with_slice(&raw, MAX, |packet| {
++            BatchRef::from_packet(packet)
++                .unwrap()
++                .with_materialized::<()>(|_| panic!("unused common route admitted"))
++        })
++        .unwrap()
++        .is_err()
++    );
++}

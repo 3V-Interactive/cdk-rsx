@@ -1,0 +1,142 @@
+warning: unused workspace dependency `candid`
+  --> Cargo.toml:46:1
+   |
+46 | candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `candid`
+warning: workspace (manifest) generated 1 warning
+   Compiling cdk-rsx-page-profile v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-page-profile)
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-executor)
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-const-sha256)
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-sys)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-engine-hylix-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive)
+   Compiling cdk-rsx-engine-nyxus-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive)
+   Compiling cdk-rsx-memory-abi-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive)
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-macros)
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-collections-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-collections-derive)
+   Compiling cdk-rsx-source-policy v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-source-policy)
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-tripwire-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive)
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-tripwire)
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/cdk-rsx/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-common v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/rrt/crates/cdk-rsx-common)
+   Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/metadata/rrt/crates/cdk-rsx-reactor)
+warning: unused imports: `FrameRef`, `OutcomeRef`, and `PayloadRef`
+  --> crates/cdk-rsx-reactor/src/wire.rs:12:27
+   |
+12 | pub(crate) use borrowed::{FrameRef, OutcomeRef, PayloadRef};
+   |                           ^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0689]: can't call method `checked_add` on ambiguous numeric type `{integer}`
+   --> crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs:385:33
+    |
+356 |         let (mut cursor, mut data_cursor, common_route) = if p.layout.common_route() {
+    |              ---------- you must specify a type for this binding, like `i32`
+...
+385 |                     .get(cursor.checked_add(p.layout.kind_at()).ok_or_else(fail)?)
+    |                                 ^^^^^^^^^^^
+
+error[E0689]: can't call method `checked_add` on ambiguous numeric type `{integer}`
+   --> crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs:388:40
+    |
+356 |         let (mut cursor, mut data_cursor, common_route) = if p.layout.common_route() {
+    |              ---------- you must specify a type for this binding, like `i32`
+...
+388 |                 let fixed_end = cursor.checked_add(fixed).ok_or_else(fail)?;
+    |                                        ^^^^^^^^^^^
+
+error[E0283]: type annotations needed
+    --> crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs:1170:75
+     |
+1170 | ...                   expected.frames.iter().map(Frame::wire_bound).sum()
+     |                                                                     ^^^ cannot infer type of the type parameter `S` declared on the method `sum`
+     |
+     = note: the type must implement `Sum<u64>`
+help: the trait `Sum` is implemented for `u64`
+    --> /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/accum.rs:50:9
+     |
+  50 |         impl Sum for $a {
+     |         ^^^^^^^^^^^^^^^
+...
+ 206 | integer_sum_product! { i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize }
+     | ---------------------------------------------------------------------------- in this macro invocation
+note: required by a bound in `std::iter::Iterator::sum`
+    --> /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/iter/traits/iterator.rs:3692:12
+     |
+  42 | pub const trait Iterator {
+...
+3689 |     fn sum<S>(self) -> S
+...
+3692 |         S: [const] Sum<Self::Item>,
+     |            ^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Iterator::sum`
+     = note: this error originates in the macro `integer_sum_product` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider specifying a concrete type for the type parameter `S`
+     |
+1170 |                             expected.frames.iter().map(Frame::wire_bound).sum::</* Type */>()
+     |                                                                              ++++++++++++++
+
+error[E0283]: type annotations needed
+    --> crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs:1170:75
+     |
+1168 | /                         assert_eq!(
+1169 | |                             segment.frames.wire_bound(),
+1170 | |                             expected.frames.iter().map(Frame::wire_bound).sum()
+     | |                                                                           ^^^ cannot infer type of the type parameter `S` declared on the method `sum`
+1171 | |                         );
+     | |_________________________- type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u64: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u64;
+             - impl PartialEq<Value> for u64;
+help: consider specifying a concrete type for the type parameter `S`
+     |
+1170 |                             expected.frames.iter().map(Frame::wire_bound).sum::</* Type */>()
+     |                                                                              ++++++++++++++
+
+For more information about this error, try `rustc --explain E0689`.
+warning: `cdk-rsx-reactor` (lib) generated 1 warning
+error: could not compile `cdk-rsx-reactor` (lib) due to 2 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0283, E0689.
+For more information about an error, try `rustc --explain E0283`.
+warning: `cdk-rsx-reactor` (lib test) generated 1 warning (1 duplicate)
+error: could not compile `cdk-rsx-reactor` (lib test) due to 4 previous errors; 1 warning emitted

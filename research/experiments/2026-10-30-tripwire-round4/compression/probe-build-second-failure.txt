@@ -1,0 +1,49 @@
+error[E0432]: unresolved import `cdk_rsx_reactor::tripwire`
+ --> /srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/compression/probe.rs:2:36
+  |
+2 | use cdk_rsx_reactor::{SharedBatch, tripwire, wire::{Batch, Frame, Origin, Payload, Priority, Segment}};
+  |                                    ^^^^^^^^ no `tripwire` in the root
+  |
+  = help: consider importing this module instead:
+          cdk_rsx::tripwire
+
+error[E0308]: mismatched types
+  --> /srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/compression/probe.rs:64:46
+   |
+64 | ...   origin: Origin { caller: Principal::from_slice(&[1, 2]), issuer: Principal::from_slice(&[3, 4]), operation: body[..body.len()....
+   |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ic_principal::Principal`, found `Principal`
+   |
+note: there are multiple different versions of crate `ic_principal` in the dependency graph
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic_principal-0.1.5/src/lib.rs:99:1
+   |
+99 | pub struct Principal {
+   | -------------------- this is the found type
+   |
+  ::: /srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic_principal-0.1.5/src/lib.rs:99:1
+   |
+99 | pub struct Principal {
+   | ^^^^^^^^^^^^^^^^^^^^ this is the expected type
+   = help: you can use `cargo tree` to explore your dependency tree
+
+error[E0308]: mismatched types
+  --> /srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/compression/probe.rs:64:86
+   |
+64 | ...ice(&[1, 2]), issuer: Principal::from_slice(&[3, 4]), operation: body[..body.len().min(12)].to_vec() },
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ic_principal::Principal`, found `Principal`
+   |
+note: there are multiple different versions of crate `ic_principal` in the dependency graph
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic_principal-0.1.5/src/lib.rs:99:1
+   |
+99 | pub struct Principal {
+   | -------------------- this is the found type
+   |
+  ::: /srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ic_principal-0.1.5/src/lib.rs:99:1
+   |
+99 | pub struct Principal {
+   | ^^^^^^^^^^^^^^^^^^^^ this is the expected type
+   = help: you can use `cargo tree` to explore your dependency tree
+
+error: aborting due to 3 previous errors
+
+Some errors have detailed explanations: E0308, E0432.
+For more information about an error, try `rustc --explain E0308`.

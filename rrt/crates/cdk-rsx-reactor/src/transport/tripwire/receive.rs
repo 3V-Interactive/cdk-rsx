@@ -256,7 +256,7 @@ pub(super) fn validate_row_fields(
 }
 
 impl BatchRef<'_> {
-    pub(crate) fn with_materialized<R>(
+    pub(super) fn with_rows_materialized<R>(
         mut self,
         consume: impl for<'rows> FnOnce(BatchRef<'rows>) -> Result<R>,
     ) -> Result<R> {
@@ -343,6 +343,7 @@ impl BatchRef<'_> {
             segment_count: self.segment_count,
             segments,
             pending: None,
+            envelope: None,
         })
     }
 }

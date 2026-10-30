@@ -1,0 +1,10 @@
+warning: unused workspace dependency `candid`
+  --> Cargo.toml:46:1
+   |
+46 | candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `candid`
+warning: workspace (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 0.19s

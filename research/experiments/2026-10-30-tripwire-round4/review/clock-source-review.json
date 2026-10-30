@@ -1,0 +1,75 @@
+{
+  "status": "SOURCE_AND_RECORDED_NATIVE_PASS_HEAVY_PENDING",
+  "scope": "Independent source review and saved-log inspection. Reviewer ran no build/test/server. Actual canonical Wasm, IC lifecycle and matched Heavy are separate pending gates.",
+  "factory_base": "bb17d9535865f9c5b9f2e041a273812997bcc693",
+  "factory_commit": "5802b666cec70ce47aef4e30684a7e84d9d907fe",
+  "worktree": "/srv/shared/code/newstack/playground/tripwire-r4-20261030/clock",
+  "worktree_clean": true,
+  "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "changed_files": [
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+    "rrt/crates/cdk-rsx-reactor/src/tests.rs"
+  ],
+  "source_receipts": [
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-r4-20261030/clock/rrt/crates/cdk-rsx-reactor/src/ic.rs",
+      "bytes": 23393,
+      "sha256": "e1a4223368201a423de6e0e80e1a8b0ec537be319e4ab6948b2cb98f08af60df"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/tripwire-r4-20261030/clock/rrt/crates/cdk-rsx-reactor/src/tests.rs",
+      "bytes": 56449,
+      "sha256": "7d3a99ba7b8dd2769017f2d830c1e0ba76a254e4d0b3dd4a63ec048a5598d3e5"
+    }
+  ],
+  "native_logs": [
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/native-default.log",
+      "bytes": 11066,
+      "sha256": "4331198a76f9355599ebb447bcb8106ba4da5751bf93874c03ce8682466703e9",
+      "test_results": [
+        "test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s"
+      ],
+      "focused_clock_tests": [
+        "test tests::ic_turn_clock_is_lazy_and_refreshes_for_each_physical_turn ... ok",
+        "test tests::ic_turn_clock_preserves_protocol_phases_absolute_deadlines_and_outcomes ... ok"
+      ],
+      "observed_all_results_ok": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/native-tripwire.log",
+      "bytes": 10261,
+      "sha256": "9b5e693869b80e70eedf1b859c2f4808b305ab68b2e10dd514250109db851dcc",
+      "test_results": [
+        "test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s"
+      ],
+      "focused_clock_tests": [
+        "test tests::ic_turn_clock_is_lazy_and_refreshes_for_each_physical_turn ... ok",
+        "test tests::ic_turn_clock_preserves_protocol_phases_absolute_deadlines_and_outcomes ... ok"
+      ],
+      "observed_all_results_ok": true
+    }
+  ],
+  "boundary_findings": [
+    "Only runtime edit is private lazy turn_clock helper passed at Controller::run_turn synchronous Scheduler::run call.",
+    "Option<u64> is closure-local and constructed fresh on every call; no global, SDK, retained-memory, logical-method or async cache exists.",
+    "Construction and scheduler early-return remain lazy; zero and full u64 time are represented without a sentinel.",
+    "Scheduler public injectable FnMut clock and all scheduler source remain unchanged.",
+    "performance_counter(0) remains live for all scheduler instruction-budget checks. Start, receive, arm, finish and async pump paths are unchanged.",
+    "No application graph, data carrier, memory contract, operation request, retry identity, frame ordering, callback guard or logical/physical accounting change exists.",
+    "Focused saved native tests compare exact encoded request envelopes, readiness/step/router timestamps, WakePlan, absolute nanosecond deadlines and expired/reply/Later outcomes over three fresh turns, and exercise reentrant early-return without either API read."
+  ],
+  "time_contract": {
+    "published_spec_url": "https://legacy.internetcomputer.org/docs/references/ic-interface-spec#system-time",
+    "read_date": "2026-10-30",
+    "paraphrase": "IC time is fixed within one entry-point invocation.",
+    "local_current_source": "Current modified IC 49a947 returns stored ApiType timestamp, preserving OriginalContext across update/task, response and cleanup DTS continuations. All 13 previously hashed proof files match.",
+    "frozen_evidence": "Frozen 6a9 explain confirms 500 I/time tariff; no claim that current modified source built that frozen binary.",
+    "previous_proof": "research/experiments/2026-10-30-tripwire-round3/review/time-reuse-source-proofs.json"
+  },
+  "qualification_limit": "Reducing API instructions can change work completed before the live instruction budget. Exact workload, latency, memory, instruction and cycle gates remain necessary; source review is not a performance claim."
+}

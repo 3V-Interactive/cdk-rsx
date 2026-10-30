@@ -1,0 +1,95 @@
+{
+  "format": "tripwire-r4-final-qualification-v1",
+  "selection": "PENDING full Heavy result and root decision; actual fixture qualification only",
+  "factory": "b4cc74d1dc2839d5d9b0fc696b29db0bfd5010e8",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "source_sha256": "524598dce0aa2dde9f9237ce3ea7db046c397f2a7d62416037dd37549955262a",
+  "source_counts": {
+    "factory": 1883,
+    "sdk": 429
+  },
+  "source_unchanged": true,
+  "generated_host_runtime_unchanged": true,
+  "fixture_files_unchanged": true,
+  "started_at": "2026-10-30T07:21:39.669841+00:00",
+  "finished_at": "2026-10-30T07:25:57.305026+00:00",
+  "fourcans_lifecycle": {
+    "exit": 0,
+    "elapsed_seconds": 53.61401011701673,
+    "artifact_sha256": "494ffe07483c4ad1d8103a264f6c63ea18dde47390ba7a504e0d496938a54d9b",
+    "checks": {
+      "heavy_graphs_and_typed_block_bytes": true,
+      "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+      "fresh_heavy_work_after_keep": true,
+      "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+      "original_wait_continues_then_drained_keep_succeeds": true
+    },
+    "manifest_records_verified": 1026,
+    "result": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/final-qualification/fourcans-lifecycle/result.json",
+      "bytes": 7323,
+      "sha256": "05143d04e20510a4b994378b425d791d262900a7b4bda465641762e929729b36"
+    },
+    "command_receipt": "fourcans-lifecycle-command.json"
+  },
+  "callback_safety": {
+    "exit": 0,
+    "elapsed_seconds": 23.665440201060846,
+    "artifact_sha256": "5e61e0d2afa59f34285966c7d56f207aa4d19d5a0fd8524dab3b606ce1d7c5b8",
+    "artifact_bytes": 1651712,
+    "different_image_from_heavy": true,
+    "checks": 15,
+    "trap_counts": {
+      "intentional real Reactor finalization callback trap": 1,
+      "intentional real native mapper callback trap": 1,
+      "intentional real handler callback trap": 2
+    },
+    "manifest_records_verified": 1023,
+    "result": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/final-qualification/callback-safety/actual-ic.json",
+      "bytes": 18426,
+      "sha256": "1b90c4ea43635a012da16e133ccc37aadbeff14dd2c47692e765d4c08159dcf1"
+    },
+    "trap_log": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/final-qualification/callback-safety/callback-trap-logs.json",
+      "bytes": 4866,
+      "sha256": "8e52dfb2c7cd2ec081c148cba8afb50a4ce48233dbcf2f3820e19be6cb4b8673"
+    },
+    "command_receipt": "callback-safety-command.json",
+    "scope": "Actual RRT reply/reject callbacks, trap cleanup, ACK validation/retry, and CDK response-cap/cycle-preflight classification; excludes SYS_UNKNOWN timing, call_perform failure, pre-first-poll cancellation, delivery-tail bounds and application financial accounting"
+  },
+  "owned_cleanup": [
+    {
+      "path": "/dev/shm/r4final-life",
+      "private_server_absent": true,
+      "removed_empty_state_parent": true,
+      "session_shutdown_removed_private_state_children": true
+    },
+    {
+      "path": "/dev/shm/r4final-cb",
+      "private_server_absent": true,
+      "removed_empty_state_parent": true,
+      "session_shutdown_removed_private_state_children": true
+    }
+  ],
+  "guards": {
+    "inputs-before.json": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/final-qualification/inputs-before.json",
+      "bytes": 454346,
+      "sha256": "90acf09fe4c982dbc0da1aa6cf63cbbcd117f89279338590d5b305b476603a15"
+    },
+    "inputs-after-callback-build.json": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/final-qualification/inputs-after-callback-build.json",
+      "bytes": 454346,
+      "sha256": "9524e20e57cfd83e950ee8920d820fa3d85107a1fd2d06fc1b608085a28e24e6"
+    },
+    "inputs-after.json": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/final-qualification/inputs-after.json",
+      "bytes": 454346,
+      "sha256": "af45c4db8d88d7ca774c748d0cfa1cb0531b6f850d76a37f8482e1db2883bb99"
+    }
+  },
+  "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "upgrade_scope": "Fresh installs and same current image drained KEEP; no old-contract cross-upgrade claim.",
+  "performance_scope": "Root matched Heavy run and independent IC audit remain separate. No instruction/cycle/page/latency claim inferred from these fixtures."
+}

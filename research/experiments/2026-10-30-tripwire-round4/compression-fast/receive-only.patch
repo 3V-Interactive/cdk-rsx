@@ -1,0 +1,270 @@
+diff --git a/docs/rrt.md b/docs/rrt.md
+index 2f933038..5aac7108 100644
+--- a/docs/rrt.md
++++ b/docs/rrt.md
+@@ -89,8 +89,11 @@ there is no earlier-format reader or codec negotiation. Every communicating peer
+ must install the same contract. Existing receive authorization and version checks
+ precede decompression. The original length is bounded at 2,000,000 bytes before
+ allocation, and the decompressed header must agree with the admitted outer
+-header. Temporary decoded bytes stay inside synchronous receive; accepted fields
+-still copy into the bounded retained chunks above. No queued field retains the
++header. For IC sources, compressed input and decoded output occupy disjoint
++spans in one bounded ordinary allocation. Already-owned slice sources keep their
++borrowed input and allocate only decoded output. The workspace stays inside
++synchronous receive; accepted fields still copy into the bounded retained chunks
++above. No queued field retains the
+ whole temporary decoded packet. Application payloads and saved operation bytes
+ remain exact.
+ 
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport.rs b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+index 9a20ceaa..d5d3bce7 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+@@ -2199,6 +2199,27 @@ mod heap_tests {
+     #[cfg(feature = "tripwire")]
+     #[test]
+     fn compressed_prefix_copies_only_admitted_frames_and_retries_remaining_bytes() -> Result<()> {
++        struct NoSliceSource<'a>(&'a [u8]);
++        impl cdk_rsx::tripwire::Source for NoSliceSource<'_> {
++            fn len(&self) -> usize {
++                self.0.len()
++            }
++            fn copy_range(
++                &self,
++                offset: usize,
++                output: &mut [u8],
++            ) -> std::result::Result<(), cdk_rsx::tripwire::Error> {
++                let end = offset
++                    .checked_add(output.len())
++                    .ok_or(cdk_rsx::tripwire::Error::Bounds)?;
++                output.copy_from_slice(
++                    self.0
++                        .get(offset..end)
++                        .ok_or(cdk_rsx::tripwire::Error::Bounds)?,
++                );
++                Ok(())
++            }
++        }
+         let h = actor(1);
+         let peer = Principal::from_slice(&[2]);
+         let input = h.with(|r| {
+@@ -2225,12 +2246,16 @@ mod heap_tests {
+         let exact_retry = bytes.clone();
+         let mut checks = 0;
+         let ack = h.with(|r| {
+-            tripwire::EnvelopePacket::with_slice(&bytes, tripwire::MAX_ENVELOPE_BYTES, |packet| {
+-                r.receive(peer, BatchRef::from_envelope(packet).unwrap(), 0, || {
+-                    checks += 1;
+-                    if checks == 1 { 0 } else { u64::MAX }
+-                })
+-            })
++            tripwire::EnvelopePacket::with_source(
++                &NoSliceSource(&bytes),
++                tripwire::MAX_ENVELOPE_BYTES,
++                |packet| {
++                    r.receive(peer, BatchRef::from_envelope(packet).unwrap(), 0, || {
++                        checks += 1;
++                        if checks == 1 { 0 } else { u64::MAX }
++                    })
++                },
++            )
+             .unwrap()
+         })?;
+         assert_eq!(
+@@ -2243,7 +2268,7 @@ mod heap_tests {
+         assert_eq!(checks, 2);
+         bytes.fill(255);
+         bytes.clear();
+-        // Both compressed and decompressed temporary buffers have been dropped.
++        // The joint compressed/decoded temporary workspace has been dropped.
+         // The surviving small frame owns only RetainedPacket's admitted copy.
+         let saved = h.with(|r| {
+             assert_eq!(r.stats()?.incoming, 1);
+@@ -2268,8 +2293,8 @@ mod heap_tests {
+         })?;
+         assert_eq!(PayloadBytes::strong_count(&saved), 1);
+         let ack = h.with(|r| {
+-            tripwire::EnvelopePacket::with_slice(
+-                &exact_retry,
++            tripwire::EnvelopePacket::with_source(
++                &NoSliceSource(&exact_retry),
+                 tripwire::MAX_ENVELOPE_BYTES,
+                 |packet| r.receive(peer, BatchRef::from_envelope(packet).unwrap(), 0, || 0),
+             )
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/envelope.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/envelope.rs
+index c32434b0..bbb661b6 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/envelope.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/envelope.rs
+@@ -111,24 +111,32 @@ impl<'a> BatchRef<'a> {
+                 if encoded.data.len() >= encoded.uncompressed_len {
+                     return Err(invalid());
+                 }
+-                let owned;
+-                let compressed = if let Some(bytes) = encoded.data.as_slice() {
++                let borrowed = encoded.data.as_slice();
++                let workspace_len = encoded
++                    .uncompressed_len
++                    .checked_add(if borrowed.is_none() {
++                        encoded.data.len()
++                    } else {
++                        0
++                    })
++                    .ok_or_else(invalid)?;
++                // IC bytes have no native borrow. Keep their copied input and
++                // decoded output in disjoint spans of one ordinary allocation.
++                // A slice-backed source needs only the output span.
++                let mut workspace =
++                    cdk_rsx::tripwire::allocate(workspace_len).map_err(|_| invalid())?;
++                let (decoded, input) = workspace.split_at_mut(encoded.uncompressed_len);
++                let compressed = if let Some(bytes) = borrowed {
+                     bytes
+                 } else {
+-                    owned = encoded
+-                        .data
+-                        .read_in(std::alloc::Global)
+-                        .map_err(|_| invalid())?;
+-                    owned.as_slice()
++                    encoded.data.read_into(input).map_err(|_| invalid())?
+                 };
+-                let mut decoded =
+-                    cdk_rsx::tripwire::allocate(encoded.uncompressed_len).map_err(|_| invalid())?;
+-                let length = lz4_flex::block::decompress_into(compressed, &mut decoded)
+-                    .map_err(|_| invalid())?;
++                let length =
++                    lz4_flex::block::decompress_into(compressed, decoded).map_err(|_| invalid())?;
+                 if length != encoded.uncompressed_len {
+                     return Err(invalid());
+                 }
+-                BatchPacket::with_slice(&decoded, MAX, |packet| {
++                BatchPacket::with_slice(decoded, MAX, |packet| {
+                     with_inner(packet, version, segment_count, consume)
+                 })
+                 .map_err(|_| invalid())?
+@@ -158,10 +166,14 @@ fn invalid() -> CommonError {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use std::cell::Cell;
++    use std::cell::{Cell, RefCell};
+ 
+     fn open(bytes: &[u8]) -> Result<Vec<Frame>> {
+-        EnvelopePacket::with_slice(bytes, MAX_ENVELOPE_BYTES, |packet| {
++        open_source(&cdk_rsx::tripwire::SliceSource::new(bytes))
++    }
++
++    fn open_source(source: &impl Source) -> Result<Vec<Frame>> {
++        EnvelopePacket::with_source(source, MAX_ENVELOPE_BYTES, |packet| {
+             BatchRef::from_envelope(packet)
+                 .map_err(|_| invalid())?
+                 .with_materialized(|batch| {
+@@ -241,6 +253,92 @@ mod tests {
+         }
+     }
+ 
++    struct NoSliceSource<'a> {
++        bytes: &'a [u8],
++        copies: RefCell<Vec<(usize, usize)>>,
++    }
++    impl Source for NoSliceSource<'_> {
++        fn len(&self) -> usize {
++            self.bytes.len()
++        }
++        fn copy_range(&self, offset: usize, output: &mut [u8]) -> std::result::Result<(), Error> {
++            let end = offset.checked_add(output.len()).ok_or(Error::Bounds)?;
++            output.copy_from_slice(self.bytes.get(offset..end).ok_or(Error::Bounds)?);
++            self.copies.borrow_mut().push((offset, output.len()));
++            Ok(())
++        }
++    }
++
++    #[test]
++    fn nonborrowing_source_roundtrips_variants_and_exact_maximum_inner_frame() {
++        let mut maximum = super::super::tests::batch(vec![Payload::Event {
++            id: 0,
++            body: vec![],
++        }]);
++        let overhead = encode_batch(&SharedBatch::from(maximum.clone())).len();
++        let Payload::Event { body, .. } = &mut maximum.segments[0].frames[0].payload else {
++            unreachable!()
++        };
++        *body = vec![0; MAX - overhead];
++        for input in [
++            super::super::tests::batch(super::super::tests::payloads()),
++            maximum,
++        ] {
++            let bytes = encode_envelope(&SharedBatch::from(input.clone()));
++            EnvelopePacket::with_slice(&bytes, MAX_ENVELOPE_BYTES, |packet| {
++                assert_eq!(packet.codec(), LZ4);
++                assert!(packet.uncompressed_len() as usize <= MAX);
++                if input.segments[0].frames.len() == 1 {
++                    assert_eq!(packet.uncompressed_len() as usize, MAX);
++                }
++            })
++            .unwrap();
++            let source = NoSliceSource {
++                bytes: &bytes,
++                copies: RefCell::new(Vec::new()),
++            };
++            assert_eq!(open_source(&source).unwrap(), input.segments[0].frames);
++            assert_eq!(
++                *source.copies.borrow(),
++                [
++                    (0, EnvelopePacket::FIXED_LEN),
++                    (
++                        EnvelopePacket::FIXED_LEN,
++                        bytes.len() - EnvelopePacket::FIXED_LEN
++                    ),
++                ]
++            );
++        }
++    }
++
++    #[test]
++    fn nonborrowing_source_preserves_raw_incompressible_and_malformed_contracts() {
++        let input = super::super::tests::batch(vec![Payload::Event {
++            id: 0,
++            body: pseudorandom(65_536),
++        }]);
++        let bytes = encode_envelope(&SharedBatch::from(input.clone()));
++        EnvelopePacket::with_slice(&bytes, MAX_ENVELOPE_BYTES, |packet| {
++            assert_eq!(packet.codec(), RAW);
++        })
++        .unwrap();
++        let source = NoSliceSource {
++            bytes: &bytes,
++            copies: RefCell::new(Vec::new()),
++        };
++        assert_eq!(open_source(&source).unwrap(), input.segments[0].frames);
++        for bytes in [
++            envelope(LZ4, MAX, &[255; 128]),
++            envelope(LZ4, MAX + 1, &[0]),
++        ] {
++            let source = NoSliceSource {
++                bytes: &bytes,
++                copies: RefCell::new(Vec::new()),
++            };
++            assert!(open_source(&source).is_err());
++        }
++    }
++
+     #[test]
+     fn empty_batch_raw_mode_and_compressed_mode_preserve_exact_inner_bytes() {
+         for input in [
+@@ -285,8 +383,15 @@ mod tests {
+ 
+     #[test]
+     fn bounded_lz4_roundtrips_empty_incompressible_and_maximum_values() {
+-        for length in [0, 1, 4, 5, 12, 13, 255, 256, 4095, 4096, 65535, 65536, MAX] {
+-            for input in [vec![0; length], vec![255; length], pseudorandom(length)] {
++        let mut lengths = (0..=25).collect::<Vec<_>>();
++        lengths.extend([255, 256, 4095, 4096, 65534, 65535, 65536, MAX]);
++        for length in lengths {
++            for input in [
++                vec![0; length],
++                vec![255; length],
++                pseudorandom(length),
++                (0..length).map(|index| b"ababaa"[index % 6]).collect(),
++            ] {
+                 let mut encoded = vec![0; lz4_flex::block::get_maximum_output_size(length)];
+                 let encoded_len = lz4_flex::block::compress_into(&input, &mut encoded).unwrap();
+                 let mut decoded = vec![0; length];

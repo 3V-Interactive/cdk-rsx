@@ -1,0 +1,408 @@
+{
+  "status": "PASS",
+  "scope": "Independent receipt/source/artifact rehash against preserved Round 3 full raw audit. Trace shards are not reread in Round 4. No build, server, canister call or benchmark was run.",
+  "failures": [],
+  "factory_head_at_read": "bb17d9535865f9c5b9f2e041a273812997bcc693",
+  "sdk_head_at_read": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "prior_raw_audit": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round3/review/combined-raw-audit.json",
+    "bytes": 80770,
+    "sha256": "2016226fdb58697632861495dd87856483f80b1664f05c3238746971327f1326"
+  },
+  "result": {
+    "path": "/dev/shm/tripwire-r3-20261030/combined-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-12f01f91-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+    "bytes": 6135420,
+    "sha256": "6f05f447af8a7880d7b3df31be45077093c883b0508040500d3789f0e36ba5f1"
+  },
+  "outer_manifest": {
+    "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/manifest.json",
+    "bytes": 553534,
+    "sha256": "e6848e5e1cf3189fcb50ca127a2fc84df8e24ba7c5b8c14028a9d9e9d624a11e"
+  },
+  "source_archive": {
+    "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.source-archive.json.gz",
+    "bytes": 3234281,
+    "sha256": "af66af11825b6f5ba3211072694355e2518b98ef33a887529d3f10bdbb45b69d"
+  },
+  "installed_wasm": {
+    "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wasm",
+    "bytes": 3659913,
+    "sha256": "12f01f912ba783fd001a8644b2d5a657cdf496f911b3d869cd8f24f5cf842e7a"
+  },
+  "raw_wasm": {
+    "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.raw.wasm",
+    "bytes": 3548892,
+    "sha256": "b10e6927ffa96f8df60f3caf8f63bfaffccba1852d3c7f08d05e2c7d9fcdb395"
+  },
+  "checked_outputs": [
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wasm",
+      "bytes": 3659913,
+      "sha256": "12f01f912ba783fd001a8644b2d5a657cdf496f911b3d869cd8f24f5cf842e7a"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.raw.wasm",
+      "bytes": 3548892,
+      "sha256": "b10e6927ffa96f8df60f3caf8f63bfaffccba1852d3c7f08d05e2c7d9fcdb395"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wire.json",
+      "bytes": 109260,
+      "sha256": "3d62b8bf552e00111a0225a3f52f6caf0c920850dae9810dbbe913f669254030"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wire.ts",
+      "bytes": 90745,
+      "sha256": "7f2beb195aaf7346cf0e0034cd83fe7eee4779b33e1fb1a4edd7ce1cb1a2b080"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.memory.json",
+      "bytes": 1355,
+      "sha256": "cb864832a0a4fb3ce0ad87597326166ba263ffeb8a0d9461838f6d6677b3a544"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.inspect.json",
+      "bytes": 224,
+      "sha256": "81a0aae503309906ec9ae3ad66ea2e77e0960a48f9d4925f764f5b08fbdbf53e"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.build.json",
+      "bytes": 276034,
+      "sha256": "215889d9b67518c0a2cf84eeb977725c92b51c201f78356291fe7d5af5e01411"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.metadata.json.gz",
+      "bytes": 113370,
+      "sha256": "1520f37adfe69643e65cc0f2f34ca055ac6f28984874f4f8ae42dbb314d07014"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.source-before.json",
+      "bytes": 243096,
+      "sha256": "7bb69f37b61dd7f246af8676d65c7b6198e3c6d4398ac0805e511be9a50eaf26"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.source-archive.json.gz",
+      "bytes": 3234281,
+      "sha256": "af66af11825b6f5ba3211072694355e2518b98ef33a887529d3f10bdbb45b69d"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wasm-tool",
+      "bytes": 4566120,
+      "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.raw.policies.json",
+      "bytes": 6342,
+      "sha256": "6d894b928857ddd7b579d2cc242da368702f08291faae5dc97f86f878a1ac0b7"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.policies.json",
+      "bytes": 6342,
+      "sha256": "6d894b928857ddd7b579d2cc242da368702f08291faae5dc97f86f878a1ac0b7"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wire.runtime.mts",
+      "bytes": 13999,
+      "sha256": "8f47ad5226d6022d7b508e4164adbb2d5c86385c0eb46130ae1bce4e9beb0321"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wire.codec.mts",
+      "bytes": 20992,
+      "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wire.runtime.mjs",
+      "bytes": 16352,
+      "sha256": "19632931ee3975384dca6c55814ba05db42ef495338eb5cea9c35cec8a142814"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wire.codec.mjs",
+      "bytes": 20610,
+      "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/cdk-rsx-wasm",
+      "bytes": 4566120,
+      "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.manifest.json",
+      "bytes": 550347,
+      "sha256": "a0ee174c707493e1e93e6187f19b77dcbabd3d78514db7a8a84cfb24f1080ea7"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.SHA256SUMS",
+      "bytes": 1762,
+      "sha256": "54503b0906948f2f1b96da5d458f1ff90734ea2a41d9a1ddb8adf98c1acd7b12"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/rrt-fourcans-wire-verify",
+      "bytes": 1858304,
+      "sha256": "e7e2c4de1fc21a535674df7252a33f409df0608d40d0fcb923d682eadc5c529a"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/tripwire-header.json",
+      "bytes": 1189,
+      "sha256": "d9c0fee7fcac61b201aaeeffc77c11c3eceaffb7d11b0ae46bb26ec9facb5896"
+    },
+    {
+      "path": "/dev/shm/tripwire-r3-20261030/combined-artifacts/tripwire-ingress.json",
+      "bytes": 1477,
+      "sha256": "4505bb8f8dfee09ae01bd21022af06d955aec896d93ef7c6432d6cd2dc0bc94a"
+    }
+  ],
+  "checked_source_archive_files": 999,
+  "source_manifest_receipts_equal": true,
+  "prior_raw_audit_summary": {
+    "status": "PASS",
+    "indexed_shards": 1648,
+    "checked_execution_rows": 44252,
+    "source_archive_files": 999,
+    "charge_rule_digests": [
+      "ffec8c270decaaf9e2d47ddd6c0e671011a5a5ccd4aaa7328e0487f6faae79cf"
+    ],
+    "cycle_balance": 343267008864,
+    "cycle_residual": 0,
+    "request_bytes": {
+      "<cdk-rsx internal> timer_executor": 42704,
+      "reactor_receive": 23367143
+    },
+    "request_calls": {
+      "<cdk-rsx internal> timer_executor": 856,
+      "reactor_receive": 2428
+    },
+    "actual_reply_bytes": {
+      "all": 33696
+    },
+    "exact_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": "202800",
+      "processedEndpointMessages": "180000",
+      "dispatches": 27600,
+      "wireItems": "360000",
+      "reofferedFrames": "0",
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    },
+    "totals": {
+      "replicated": {
+        "executions": 25073,
+        "instructions": 81740424932,
+        "pageAccessInstructions": 42200160000,
+        "access64": 285438,
+        "dirty64": 242064,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19179,
+        "instructions": 8833694682,
+        "pageAccessInstructions": 7964480000,
+        "access64": 99556,
+        "dirty64": 0,
+        "errors": 0
+      }
+    }
+  },
+  "latency": {
+    "rootLatencyMillis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 4800,
+      "p95": 12600,
+      "maximum": 19800
+    },
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 11400,
+      "maximum": 18600
+    },
+    "queueDelayMillis": {
+      "scope": "durable request receipt to workflow start",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 600,
+      "p95": 600,
+      "maximum": 1200
+    }
+  },
+  "model_millis": 29400,
+  "memory_after_drain": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  },
+  "frozen_binary": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "frozen_explain": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-heavy16-20261029/profiling/pocket-ic-explain-frozen6a.json",
+    "bytes": 694423,
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  "frozen_api_tariffs": {
+    "time": {
+      "configured_overhead": "500",
+      "rule_ids": [
+        "ic.api.base.v1",
+        "ic.api.bytes.v1",
+        "ic.api.direct.v1",
+        "ic.stable.api.v1"
+      ],
+      "source": {
+        "code": "    pub const TIME: NumInstructions = NumInstructions::new(500);",
+        "file": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+        "line": 96,
+        "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43",
+        "symbol": "TIME"
+      },
+      "unit": "execution_instructions",
+      "value_kind": "compiled_constant",
+      "variable_model": "Configured base; API-specific direct/byte charges, early failures and execution context are defined by the linked implementation and measured api_calls."
+    },
+    "performance_counter": {
+      "configured_overhead": "200",
+      "rule_ids": [
+        "ic.api.base.v1",
+        "ic.api.bytes.v1",
+        "ic.api.direct.v1",
+        "ic.stable.api.v1"
+      ],
+      "source": {
+        "code": "    pub const PERFORMANCE_COUNTER: NumInstructions = NumInstructions::new(200);",
+        "file": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+        "line": 78,
+        "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43",
+        "symbol": "PERFORMANCE_COUNTER"
+      },
+      "unit": "execution_instructions",
+      "value_kind": "compiled_constant",
+      "variable_model": "Configured base; API-specific direct/byte charges, early failures and execution context are defined by the linked implementation and measured api_calls."
+    },
+    "call_data_append": {
+      "configured_overhead": "500",
+      "rule_ids": [
+        "ic.api.base.v1",
+        "ic.api.bytes.v1",
+        "ic.api.direct.v1",
+        "ic.stable.api.v1"
+      ],
+      "source": {
+        "code": "    pub const CALL_DATA_APPEND: NumInstructions = NumInstructions::new(500);",
+        "file": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+        "line": 23,
+        "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43",
+        "symbol": "CALL_DATA_APPEND"
+      },
+      "unit": "execution_instructions",
+      "value_kind": "compiled_constant",
+      "variable_model": "Configured base + 50 * input bytes."
+    }
+  },
+  "frozen_cycle_formulas": {
+    "ic.cycles.execution.v1": "Normal reference-13 application: 5,000,000 cycles per execution + 1 \u00d7 Wasm32 charged instructions or 2 \u00d7 Wasm64 charged instructions.",
+    "ic.cycles.transmission.v1": "Normal reference-13 application: 260,000 cycles per request/response pair + 1,000 \u00d7 request bytes. Request bytes = UTF-8 method name + arguments.",
+    "ic.cycles.response_transmission.v1": "Normal reference-13 application: 1,000 cycles/byte; reserve 2,097,152,000 cycles for the 2 MiB maximum response, then refund unused bytes."
+  },
+  "current_ic_head": "49a94778d9aff90139cadc4f9c14b98b2aae42a4",
+  "previous_time_proof": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round3/review/time-reuse-source-proofs.json",
+    "bytes": 3529,
+    "sha256": "a791a6e8098f78e6c731d3065700272d8c282b6ac1b57cbef1f015ddcdaa0e11"
+  },
+  "current_source_checks": [
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/system_api.rs",
+      "bytes": 187572,
+      "sha256": "8cfc7686c1aee18c052fc8eff10ed34a08644fd7ce2a243e2c43aed0f0cbe698",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/linker.rs",
+      "bytes": 78324,
+      "sha256": "503c1924b2f577924467342abad86dd173c2f2bc6b539ae39582ecb297f85dbf",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/execution/call_or_task.rs",
+      "bytes": 41691,
+      "sha256": "1bff39a27ba3249b06ee65f7e43a7a2d40d9617d68afc83bee3cf79f723091d2",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/execution/response.rs",
+      "bytes": 72804,
+      "sha256": "66ca92fd68c4edab37667663446d87256f37c73ab0a9a6e26b2fd45d4a2f6466",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/tests/hypervisor.rs",
+      "bytes": 415171,
+      "sha256": "08c51ae3bacd36ce11e4a800c2b8a53c95edd999639c83f4691fef2eaf24f392",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx/src/api.rs",
+      "bytes": 25690,
+      "sha256": "3ae3bd641bd64e98203d753f66055e9b86e853dd7a84299b87fa802209ffbf77",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+      "bytes": 25345,
+      "sha256": "8fff2f45c6eeb5b7d80ec552410ee11e1d624a42d3616dbb9fe7f6f3c5256dda",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-executor/src/hot_control.rs",
+      "bytes": 6046,
+      "sha256": "80e18d9a14eed2fce4ab70ac56faaf55a5e1befa1307534fc26d97d552e824d9",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx/src/call.rs",
+      "bytes": 51462,
+      "sha256": "565b373931ba2a9aae2ead10f203a31d5941205dd0ede29b8be91873944b3ce8",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-reactor/src/ic.rs",
+      "bytes": 22939,
+      "sha256": "1fae2239db2de8f4eb0e15691be5ec615fd7249b6ebce867785b7ecb922662e8",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-reactor/src/scheduler.rs",
+      "bytes": 33091,
+      "sha256": "e89facaff1398d4266b056cb8f1ffe190633fde6f140cdc2d59fa6cd1d73fc7e",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/execution/install.rs",
+      "bytes": 23122,
+      "sha256": "0ed26f5f36fea8b9f108d8e05985f4d0aca659cbd1dd6be0012409bd667d3bf0",
+      "matches_previous_source_proof": true
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/execution/upgrade.rs",
+      "bytes": 39507,
+      "sha256": "cd2c70caeb97d391c9b11f08b94dd8269ec33de5a260959656364922752b1fb3",
+      "matches_previous_source_proof": true
+    }
+  ],
+  "time_evidence_limit": "Frozen explain confirms tariff only; current dirty IC source confirms ic0_time semantics and is not asserted to have built the frozen binary."
+}

@@ -1,0 +1,124 @@
+{
+  "format": "tripwire-r4-compression-native-v1",
+  "factory": "82128a673d5e6ab219042b817abd6c259907299e",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "source_sha256": "ca9dab437d54a6239768da51d70330474021ef15ae50566c7b14b5e60fb3c0b9",
+  "source_counts": {
+    "factory": 1883,
+    "sdk": 429
+  },
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/r4-compression-native-tmp-20261030",
+  "freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "metadata": {
+    "command": "cargo metadata --manifest-path rrt/Cargo.toml --locked --offline --format-version=1",
+    "exit": 0,
+    "workspace_members": 16,
+    "packages": 202,
+    "sha256": "5ca0173e63aa165b6f6f27032dabe1d6e1c3b1cb70c9c8318646a0221bf89e92"
+  },
+  "tests": [
+    {
+      "name": "reactor",
+      "passed": 77,
+      "failed": 0,
+      "ignored": 0,
+      "exit": 0,
+      "log_sha256": "93d24f62c5392a5f568e128496bd8e1cf30b772c34be0fc8eb407f5ccb0f2330",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --features tripwire --locked --offline"
+    },
+    {
+      "name": "fourcans",
+      "passed": 44,
+      "failed": 0,
+      "ignored": 1,
+      "exit": 0,
+      "log_sha256": "6cb2b9960cd1af52201879b562a0a09ba8c418d0504c697605b7609f352aa40a",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p rrt-fourcans-canister --features tripwire-workload --locked --offline"
+    },
+    {
+      "name": "callback",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "exit": 0,
+      "log_sha256": "8d55d29406389fa62729d88bcc9afa833dad0cfcbf4d203632567c53e7f5300f",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p rrt-callback-probe-canister --features tripwire --locked --offline"
+    },
+    {
+      "name": "takt",
+      "passed": 72,
+      "failed": 0,
+      "ignored": 0,
+      "exit": 0,
+      "log_sha256": "b633df2c193127b87f772457d837edafaaf4f15229782447309ec90dc9ffe919",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-takt --features tripwire-workload --locked --offline"
+    }
+  ],
+  "tests_passed": 193,
+  "tests_ignored": 1,
+  "source_changes_since_initial_native_snapshot": [
+    "factory/rrt/tests/callback-probe/src/probe.rs"
+  ],
+  "source_change_scope": "Only callback-probe/src/probe.rs changed after the first Reactor/Fourcans runs: its retry packet assertion now uses the public outer encoder. Final callback and Takt gates ran afterward; Reactor/Fourcans production and tested files are unchanged.",
+  "dependency": {
+    "name": "lz4_flex",
+    "version": "0.14.0",
+    "checksum": "ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226",
+    "features": [
+      "safe-encode",
+      "safe-decode",
+      "checked-decode"
+    ],
+    "default_features": false,
+    "transitive_dependencies": [],
+    "network_fetch_required": true
+  },
+  "corpus": {
+    "roundtrips": 150,
+    "source": "rrt/bench/fourcans/src/protocol/tests/producer-bytes.json",
+    "source_sha256": "6018091a16aabd1d171cd8575969875e13418f65f96c7a4dbb8c383ad55b0bba",
+    "probe_source_sha256": "37f201110ac6aae7d3ce448af9c69ab3a49ff8917f15383cd91c74f4a7eec952",
+    "groups": [
+      {
+        "frames": 1,
+        "cases": 75,
+        "inner_bytes": 10821,
+        "lz4_bytes": 7173,
+        "pack16_bytes": 8103,
+        "lz4_ratio": 0.6628777377321874,
+        "pack16_ratio": 0.7488217355142778,
+        "current_lz4_envelope_bytes": 7923,
+        "raw_lz4_cases": 0,
+        "hypothetical_pack16_envelope_bytes": 8831,
+        "lz4_codec_native_ns": 32290,
+        "pack16_codec_native_ns": 26075
+      },
+      {
+        "frames": 32,
+        "cases": 75,
+        "inner_bytes": 283497,
+        "lz4_bytes": 54322,
+        "pack16_bytes": 239387,
+        "lz4_ratio": 0.19161402060692,
+        "pack16_ratio": 0.8444075245946165,
+        "current_lz4_envelope_bytes": 55072,
+        "raw_lz4_cases": 0,
+        "hypothetical_pack16_envelope_bytes": 236563,
+        "lz4_codec_native_ns": 187384,
+        "pack16_codec_native_ns": 550390
+      }
+    ],
+    "native_profile": "LZ4 codec recompiled from checksum-verified registry0.14.0 with rustc-O and the exact selected safe flags; scalar pack16 compiled-O in the probe. envelope_encode_native_ns uses the test-profile Reactor bridge and is excluded from comparative CPU conclusions. The initial debug-dependency probe is preserved separately; its mixed optimization timing is not used.",
+    "recommendation": "First IC candidate: safe LZ4. Its32-frame corpus reduces bytes substantially more than pack16 and its optimized native total codec time is lower. Small packets have relatively more table/zeroing cost; no threshold added without matched IC evidence."
+  },
+  "scope": "Native validation and preliminary algorithm selection only. Actual canonical Wasm size, matched Heavy16 instructions/cycles/pages/latency/work and IC lifecycle remain root-owned qualification.",
+  "failures_preserved": [
+    "callback-first-failure.txt",
+    "probe-build-first-failure.txt",
+    "probe-build-second-failure.txt"
+  ]
+}

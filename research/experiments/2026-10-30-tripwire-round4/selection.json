@@ -1,0 +1,112 @@
+{
+  "format": "tripwire-round4-selection-v1",
+  "decision": "ACCEPT",
+  "decided_at": "2026-10-30T07:36:27.657285+00:00",
+  "selected_factory": "b4cc74d1dc2839d5d9b0fc696b29db0bfd5010e8",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "installed_wasm_sha256": "494ffe07483c4ad1d8103a264f6c63ea18dde47390ba7a504e0d496938a54d9b",
+  "complete_replicated": {
+    "executions": 25073,
+    "instructions": 81295083464,
+    "pageAccessInstructions": 42588960000,
+    "access64": 287868,
+    "dirty64": 244494,
+    "errors": 0
+  },
+  "complete_cycles": 327750805928,
+  "comparison": {
+    "path": "research/experiments/2026-10-30-tripwire-round4/review/workspace-matched-comparison.json",
+    "bytes": 5818,
+    "sha256": "8be5d7599c78d3c85e9abd9cd4c19f4363d712c26c231c92fcc523fb93cbd4cc"
+  },
+  "raw_audit": {
+    "path": "research/experiments/2026-10-30-tripwire-round4/review/workspace-raw-audit.json",
+    "bytes": 80856,
+    "sha256": "15d336eec6f128bffa1c3c2ea633f3c8d0a421596996ae11d4ad74c7f14dacfc"
+  },
+  "actual_ic_qualification": {
+    "path": "research/experiments/2026-10-30-tripwire-round4/final-qualification/qualification.json",
+    "bytes": 4523,
+    "sha256": "4f5473bf1c89a77ef6f224ffae8ec9182497c8eccb7ebff757334d2fc5bcfbef"
+  },
+  "actual_ic_review": {
+    "path": "research/experiments/2026-10-30-tripwire-round4/review/final-qualification-review.json",
+    "bytes": 7742,
+    "sha256": "1b4f1babba5abe89a615d2e30a36dd5835314739455ff503d4b0564c124fecee"
+  },
+  "runtime_source_files_match_selected": {
+    "rrt/Cargo.lock": {
+      "bytes": 45496,
+      "sha256": "e7beee7f8081f71b228c55467fd8d09ede38fb0a4f655ad8282c09daae4470af"
+    },
+    "rrt/bench/fourcans/src/lib.rs": {
+      "bytes": 15398,
+      "sha256": "b2e0a3e4df43d3a58cb16ff663110dd2c0513abb19dba46ed18c0985a0bd0e3a"
+    },
+    "rrt/crates/cdk-rsx-reactor/Cargo.toml": {
+      "bytes": 648,
+      "sha256": "64c8b26ea6842856c97a47eaf60445b79928e14a6304614a18c337fa451cc8d3"
+    },
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs": {
+      "bytes": 23400,
+      "sha256": "10134b29bc6fa381cba2c746c51d7280e8725bf2633d8bba09671a17cf491ebe"
+    },
+    "rrt/crates/cdk-rsx-reactor/src/tests.rs": {
+      "bytes": 56449,
+      "sha256": "7d3a99ba7b8dd2769017f2d830c1e0ba76a254e4d0b3dd4a63ec048a5598d3e5"
+    },
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": {
+      "bytes": 99913,
+      "sha256": "aa5bd2ea9af06a3cc8da5966621cc8ce6b791ace8e831629f00bda3dba204075"
+    },
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/envelope.rs": {
+      "bytes": 19011,
+      "sha256": "9519d114965c7ed81183af1e64fdb9e5146ce6e488cf596b1bc2f4ae058ea99f"
+    },
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs": {
+      "bytes": 24574,
+      "sha256": "4d8b6acd163a096ab59ee80a09926084744067fa5059781ef5d6ab32297f8ffb"
+    },
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs": {
+      "bytes": 13437,
+      "sha256": "4db80b025bd437612b354fc5b38f2bbe2be4b9df5630d39c683ab06ad1fa3896"
+    },
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs": {
+      "bytes": 37815,
+      "sha256": "517331c12fe11839730a2d189e2e789872aa144119e37f4c6f16490d2df4b691"
+    },
+    "rrt/tests/callback-probe/src/lib.rs": {
+      "bytes": 13099,
+      "sha256": "54c15d2b9a8f3f235769b3f81837ede3cb0a46ba6c83205dc91ca793abbca318"
+    },
+    "rrt/tests/callback-probe/src/probe.rs": {
+      "bytes": 5077,
+      "sha256": "28c52cc3fa9b9c5fb2a49ce94c9d1acea262a39c4b545b3c80a6a0f5b42f2ebe"
+    }
+  },
+  "original_user_files_preserved": 44,
+  "selected_components": [
+    "lazy time reuse within each synchronous IC scheduler turn",
+    "bounded safe LZ4 peer envelope",
+    "single copied-input/decoded-output receive allocation; borrow slice input"
+  ],
+  "tradeoffs": [
+    "Clock alone uses fewer instructions; selected combination has lowest measured cycles and peer bytes.",
+    "Page charges remain higher than control; workspace removes only 38 access/dirty pairs versus the two-buffer combination.",
+    "Common-route rows excluded for marginal standalone gain and complexity; union with LZ4 not measured."
+  ],
+  "compiler_boundary": {
+    "reason": "Adding resolved registry dependency lz4_flex 0.14.0 conservatively changes compiler class. SDK source remains unchanged.",
+    "control_compiler_class": "e30c07314b08e1c0d7ca297dfc94c86adb2ee9736eebf1b6c6eeca2e3f5800e6",
+    "selected_compiler_class": "4339d64d55c12695a01d7bfc3a2616f053d955936e6cec28995791c8ae3ed6c4",
+    "compatibility_aliases_added": false,
+    "qualified_scope": "Fresh installs and selected current-image drained KEEP; no control-to-selected class compatibility claim.",
+    "control_context": "c3b161303d922815ce03aeb55163f8b18f6cde1054ba0703715c30a11ff2d27c",
+    "selected_context": "f7937c631fc27ffb44f0522511364f2412dfb357dcd4180261ce6aed8032f0df"
+  },
+  "other_experiments": [
+    "Pack16 native compression insufficient; not included.",
+    "Official unsafe output encoder source-researched only; not included."
+  ],
+  "performance_scope": "Matched complete Nyxus RRT Heavy16 plus ordinary maintenance under frozen PocketIC6a9a75ad; queries discarded; page fees included; simulated time, not wall/mainnet throughput."
+}

@@ -1,0 +1,43 @@
+{
+  "artifact": "/dev/shm/tripwire-r4-20261030/workspace-artifacts",
+  "copied": [
+    {
+      "name": "manifest.json",
+      "bytes": 562548,
+      "sha256": "004dbb1daa86fe02bfe425020926037b70e0d52cb1dd91853906c10091941a14"
+    },
+    {
+      "name": "reactor_cell.manifest.json",
+      "bytes": 559313,
+      "sha256": "afd959e51ca31cef9b326760e1e265b17a08525c6f87d868a4600149e8f95ff8"
+    },
+    {
+      "name": "reactor_cell.build.json",
+      "bytes": 276675,
+      "sha256": "ca065330961f4362b72c968be9f43e4a464080d3de1389e4701ca0539a863234"
+    },
+    {
+      "name": "reactor_cell.SHA256SUMS",
+      "bytes": 1762,
+      "sha256": "519f441bb41469c0c78929e2a04a50ac59e9da2fe1117663030f1e4902613e62"
+    },
+    {
+      "name": "reactor_cell.inspect.json",
+      "bytes": 224,
+      "sha256": "e7e22f48200ae71ae81b9e5481baf33855553b2d5821c8d1b8ed445ab53028d0"
+    },
+    {
+      "name": "reactor_cell.memory.json",
+      "bytes": 1355,
+      "sha256": "3c44e56c82f2b5bd6399da6aba00e66de70d7abd79e48c11bdc74c33a94014d0"
+    },
+    {
+      "name": "reactor_cell.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    }
+  ],
+  "published_manifest_records_verified": 1026,
+  "wasm_sha256": "494ffe07483c4ad1d8103a264f6c63ea18dde47390ba7a504e0d496938a54d9b",
+  "scope": "Actual provisional Heavy image used by lifecycle; selection pending root performance decision."
+}
