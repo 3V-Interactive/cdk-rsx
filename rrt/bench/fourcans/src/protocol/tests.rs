@@ -56,12 +56,11 @@ fn command_action_and_memos_preserve_concrete_values() {
     assert_eq!(decoded.job, memo.job);
     assert_eq!(decoded.hop, memo.hop);
 }
-#[test]
-fn every_dispatch_outcome_survives_its_tag_and_payload() {
+fn dispatch_errors() -> [DispatchError; 17] {
     use BusinessError as B;
     use LibraryError as L;
     use TransactionError as T;
-    let errors = [
+    [
         DispatchError::App(B::Unauthorized),
         DispatchError::App(B::InvalidUnits),
         DispatchError::App(B::Unavailable),
@@ -88,8 +87,13 @@ fn every_dispatch_outcome_survives_its_tag_and_payload() {
         DispatchError::Rechain(L::RecordTransformFailed("record".into())),
         DispatchError::Rechain(L::ReadTransformFailed("read".into())),
         DispatchError::Rechain(L::BlindingKeyUnavailable),
-    ];
-    for result in std::iter::once(Ok(Nat::from(u64::MAX))).chain(errors.into_iter().map(Err)) {
+    ]
+}
+#[test]
+fn every_dispatch_outcome_survives_its_tag_and_payload() {
+    for result in
+        std::iter::once(Ok(Nat::from(u64::MAX))).chain(dispatch_errors().into_iter().map(Err))
+    {
         let value = DispatchOutput {
             result,
             caller: Principal::anonymous(),
@@ -851,3 +855,5 @@ fn output_variants_reject_bad_tags_callers_lengths_and_nested_utf8() {
     assert!(decode::<DispatchOutput>(&packet).is_err());
     assert!(dispatch_reply_numbers(&packet).is_err());
 }
+
+mod golden;
