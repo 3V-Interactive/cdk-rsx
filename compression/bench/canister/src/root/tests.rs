@@ -42,3 +42,36 @@ fn staged_cohort_checks_exact_batch_and_refuses_replacement() {
     super::with(|app| app.bench().clear());
     assert!(!super::read(|app| app.bench().footprint()).active_fixture);
 }
+
+#[test]
+fn gzip_levels_use_staged_cohorts_for_compression_and_decompression() {
+    use std::io::Write;
+    super::install(()).unwrap();
+    let raw = b"text and JSON benchmark payload {\"status\":\"ready\"}\n".repeat(41);
+    for level in [1, 6] {
+        let mut reference = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::new(level));
+        reference.write_all(&raw).unwrap();
+        let reference = reference.finish().unwrap();
+        for batch in [1, 32] {
+            for direction in if level == 1 { [2, 3] } else { [4, 5] } {
+                let setup = super::with(|app| app.bench().setup(raw.clone(), batch, direction, 15, 15, false));
+                assert!(setup.ok, "{}", setup.error);
+                assert_eq!(setup.output_slots, batch);
+                if direction % 2 == 1 {
+                    assert!(super::with(|app| app.bench().reference(setup.fixture_id, reference.clone())));
+                }
+                let report = super::with(|app| app.bench().run(setup.fixture_id, false, 0));
+                assert!(report.ok, "{}", report.error);
+                assert_eq!(report.verified_outputs, batch);
+                assert!(report.full_cohort_checked);
+                let sample = super::read(|app| app.bench().sample(setup.fixture_id));
+                if direction % 2 == 1 {
+                    assert_eq!(&*sample, &raw);
+                } else {
+                    assert_eq!(&sample[..2], &[0x1f, 0x8b]);
+                }
+                super::with(|app| app.bench().clear());
+            }
+        }
+    }
+}

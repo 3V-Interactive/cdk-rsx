@@ -32,7 +32,7 @@ const LARGE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     depth: 16,
 };
 
-/// direction0 compresses; direction1 decodes an independently produced block.
+/// Direction pairs compress/decompress: 0/1 LZ4, 2/3 gzip level1, 4/5 gzip level6.
 /// single_output is a separately labelled diagnostic checking only the last output.
 #[cdk_rsx::update(request_limits=LARGE,response_limits=SMALL)]
 fn setup(

@@ -5,8 +5,8 @@ import {createHash} from 'node:crypto';
 import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {gzipSync} from 'node:zlib';
-import {matrix, options, synthetic} from './matrix.mjs';
+import {gunzipSync, gzipSync} from 'node:zlib';
+import {directionCode, matrix, options, synthetic} from './matrix.mjs';
 import {oracle, runCorrectness} from './correctness.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, '../..');
@@ -17,12 +17,15 @@ const HELP = `Usage: node compression/bench/run.mjs --artifact DIR --oracle EXEC
   --suite screen|full|correctness  Default screen:128/2048/65536B x32, repeat/random,
                                   compression/decompression plus5 real packed-frame sizes.
   --sizes 32,128,512,2048,16384,65536,262144,1900000
+                                  Use none for custom corpus inputs only
   --batches 1,8,32,128,500         Actual logical operations;64MiB admission bound
+  --codecs lz4,gzip-1,gzip-6        Default all three; gzip levels1 and6
   --patterns repeat,random         --directions compress,decompress
   --buffers cohort,single          Single-output diagnostic checks only final output
   --samples 1..8                   --profiles 0..8 (default0 bounded matched pairs)
   --correctness 1|0                Actual Wasm bidirectional gate (default1)
-  --corpus MANIFEST                Reuse exact packed producer corpus; otherwise create it
+  --corpus MANIFEST                JSON array of {name,raw}, optional LZ4 encoded path
+                                  Otherwise create exact packed producer corpus
   --symbolize auto|none|PATH        --dry-run --help
 Full retains rejected dimensions. No extrapolation, page subtraction or loop subtraction.
 Setup, reference, control, warmup and measured updates each have separate complete traces.
@@ -45,7 +48,9 @@ async function sources(executable) {
   };
   const bytes = await readFile(executable);
   return {factoryCommit: commit(ROOT), sdkCommit: commit(join(ROOT, 'cdk-rsx')), files: records,
-    oracle: {path: executable, bytes: bytes.length, sha256: sha(bytes), reference: 'registry lz4_flex0.14.0 (bench only)'}};
+    oracle: {path: executable, bytes: bytes.length, sha256: sha(bytes), reference: 'registry lz4_flex0.14.0 (bench only)'},
+    gzip: {canister: 'flate2 1.1.10 rust_backend; gzip levels 1 and 6 (bench only)',
+      independentHost: `Node ${process.version} zlib ${process.versions.zlib}`}};
 }
 
 function compact(measurement, method, execution) {
@@ -135,55 +140,89 @@ export async function main(argv = process.argv.slice(2)) {
     }
     const corpusPath = opt.corpus ? resolve(opt.corpus) : join(output, 'inputs', 'rrt', 'manifest.json');
     if (!opt.corpus) oracle(executable, ['produce', dirname(corpusPath)]);
-    const packed = JSON.parse(await readFile(corpusPath, 'utf8'));
+    const corpus = JSON.parse(await readFile(corpusPath, 'utf8'));
+    assert.ok(Array.isArray(corpus), 'Corpus must be an array');
     const inputs = new Map();
-    for (const item of packed) {
+    for (const item of corpus) {
+      assert.ok(typeof item.name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(item.name), 'Invalid corpus input name');
+      assert.ok(!inputs.has(item.name), `Duplicate input: ${item.name}`);
       const raw = await readFile(resolve(dirname(corpusPath), item.raw));
-      const encoded = await readFile(resolve(dirname(corpusPath), item.encoded));
-      inputs.set(item.name, {raw, encoded, metadata: {...item, rawSha256: sha(raw), encodedSha256: sha(encoded)}});
+      assert.ok(raw.length <= 2_000_000, `Input ${item.name} exceeds 2000000 bytes`);
+      if (item.rawBytes !== undefined) assert.equal(item.rawBytes, raw.length, item.name);
+      const references = new Map();
+      if (item.encoded && opt.codecs.includes('lz4')) {
+        const bytes = await readFile(resolve(dirname(corpusPath), item.encoded));
+        references.set('lz4', {bytes, origin: 'supplied LZ4 corpus block'});
+      }
+      inputs.set(item.name, {raw, references, wasmEncoded: new Map(), metadata: {...item, rawSha256: sha(raw)}});
     }
     plan = matrix(opt, [...inputs].map(([name, item]) => ({name, length: item.raw.length, packed_frames: item.metadata.frames})));
     await save(join(output, 'plan.json'), {rows: plan, count: plan.length, sourceCorpus: corpusPath,
       packedInputs: [...inputs.values()].map(item => item.metadata)});
     // Freeze exact input bytes even when an external corpus was selected.
-    for (const row of plan) if (!inputs.has(row.name)) inputs.set(row.name, {raw: synthetic(row.length, row.pattern)});
+    for (const row of plan) if (!inputs.has(row.name)) {
+      inputs.set(row.name, {raw: synthetic(row.length, row.pattern), references: new Map(), wasmEncoded: new Map()});
+    }
     for (const [name, item] of inputs) {
       item.rawPath = join(output, 'inputs', `${name}.raw`);
-      item.encodedPath = join(output, 'inputs', `${name}.lz4`);
       await writeFile(item.rawPath, item.raw, {flag: 'wx'});
-      if (!item.encoded) {oracle(executable, ['encode', item.rawPath, item.encodedPath]); item.encoded = await readFile(item.encodedPath);}
-      else await writeFile(item.encodedPath, item.encoded, {flag: 'wx'});
+      for (const codec of opt.codecs) {
+        const path = join(output, 'inputs', `${name}.${codec === 'lz4' ? 'lz4' : `${codec}.gz`}`);
+        let reference = item.references.get(codec);
+        if (codec === 'lz4' && !reference) {
+          oracle(executable, ['encode', item.rawPath, path]);
+          reference = {bytes: await readFile(path), origin: 'independent registry lz4_flex 0.14.0'};
+        } else {
+          reference ??= {bytes: gzipSync(item.raw, {level: Number(codec.slice(5)), mtime: 0}),
+            origin: `independent Node zlib ${process.versions.zlib} gzip level ${codec.slice(5)}`};
+          await writeFile(path, reference.bytes, {flag: 'wx'});
+        }
+        item.references.set(codec, {...reference, path, sha256: sha(reference.bytes)});
+      }
     }
+    await save(join(output, 'input-references.json'), [...inputs].map(([name, item]) => ({name,
+      raw: {path: item.rawPath, bytes: item.raw.length, sha256: sha(item.raw)},
+      references: Object.fromEntries([...item.references].map(([codec, {bytes, ...record}]) =>
+        [codec, {...record, bytes: bytes.length}]))})));
     await writeFile(join(output, 'rows.jsonl'), '', {flag: 'wx'});
     const summary = captured => ({ok: captured.ok, endpoint: captured.endpoint,
       reply: captured.measured.value ?? null, error: captured.error ?? null});
     async function stage(row, prefix) {
       await actor.clear();
       const input = inputs.get(row.name);
-      const args = [input.raw, row.batch, row.direction === 'decompress' ? 1 : 0, 0, 0, row.buffer === 'single'];
+      const args = [input.raw, row.batch, directionCode(row.codec, row.direction), 0, 0, row.buffer === 'single'];
       await writeFile(join(output, 'inputs', `${prefix}-setup.wire`), encodeWireArgs(artifact.iface, 'setup', args), {flag: 'wx'});
       const staged = await capture(`${prefix}-setup`, 'setup', () => actor.setup(...args));
       const fixture = staged.measured.value;
-      let reference = null;
+      let reference = null, encodedInput = null;
       if (staged.ok && fixture.ok && row.direction === 'decompress') {
-        const args = [fixture.fixture_id, input.encoded];
+        const selected = input.wasmEncoded.get(row.codec) ?? input.references.get(row.codec);
+        encodedInput = {path: selected.path, bytes: selected.bytes.length, sha256: selected.sha256, origin: selected.origin};
+        const args = [fixture.fixture_id, selected.bytes];
         await writeFile(join(output, 'inputs', `${prefix}-reference.wire`), encodeWireArgs(artifact.iface, 'reference', args), {flag: 'wx'});
         reference = await capture(`${prefix}-reference`, 'reference', () => actor.reference(...args));
         assert.ok(reference.ok && reference.measured.value === true, reference.error);
       }
-      return {fixture, setup: summary(staged), reference: reference ? summary(reference) : null};
+      return {fixture, setup: summary(staged), reference: reference ? summary(reference) : null, encodedInput};
     }
     async function checkSample(row, fixture, label) {
       const bytes = Buffer.from(await actor.sample(fixture.fixture_id));
-      const path = join(output, 'outputs', `${label}.${row.direction === 'compress' ? 'lz4' : 'raw'}`);
+      const extension = row.direction === 'decompress' ? 'raw' : row.codec === 'lz4' ? 'lz4' : `${row.codec}.gz`;
+      const path = join(output, 'outputs', `${label}.${extension}`);
       await writeFile(path, bytes, {flag: 'wx'});
       const input = inputs.get(row.name);
       if (row.direction === 'compress') {
         const decoded = join(output, 'outputs', `${label}.upstream.raw`);
-        oracle(executable, ['decode', path, decoded, String(row.length)]);
+        if (row.codec === 'lz4') oracle(executable, ['decode', path, decoded, String(row.length)]);
+        else await writeFile(decoded, gunzipSync(bytes), {flag: 'wx'});
         assert.deepEqual(await readFile(decoded), input.raw);
+        if (!input.wasmEncoded.has(row.codec)) {
+          input.wasmEncoded.set(row.codec, {bytes, path, sha256: sha(bytes), origin: `independently verified Wasm ${row.codec} encoder output`});
+        }
       } else assert.deepEqual(bytes, input.raw);
-      return {path, bytes: bytes.length, sha256: sha(bytes), independent: row.direction === 'compress' ? 'registry upstream decode' : 'bytewise exact original',
+      return {path, bytes: bytes.length, sha256: sha(bytes), codec: row.codec,
+        ...(row.direction === 'compress' ? {compressedBytes: bytes.length, rawBytes: row.length} : {}),
+        independent: row.direction === 'decompress' ? 'bytewise exact original' : row.codec === 'lz4' ? 'registry upstream decode' : `Node zlib ${process.versions.zlib} gunzipSync`,
         scope: 'Observer sample query after complete measured update; sample serialization is not part of that update.'};
     }
     for (const row of plan) {

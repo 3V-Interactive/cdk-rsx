@@ -47,7 +47,7 @@ node compression/bench/run.mjs \
   --out /absolute/fresh-results --pocket-ic /absolute/qualified-pocket-ic
 ```
 
-The compact screen measures compression/decompression of repeated and
+The compact screen compares LZ4 with gzip levels 1 (fast) and 6 (default), measuring compression/decompression of repeated and
 reproducible random 128/2048/65536-byte inputs at exactly 32 logical operations
 per update, plus production-packed mixed Reactor batches with 1/8/32/128/500
 frames. Its producer uses `tripwire::encode_envelope(SharedBatch::from(Batch))`;
@@ -59,10 +59,21 @@ the same producer corpus for matched candidates.
 `--suite full` selects sizes 32/128/512/2048/16384/65536/262144/1900000 and
 batches 1/8/32/128/500, both patterns and directions. Dimensions exceeding the
 64 MiB logical-input or initialized-output bound remain explicit rejected rows.
-Other filters are `--sizes`, `--batches`, `--patterns repeat,random`,
+Other filters are `--sizes`, `--batches`, `--codecs lz4,gzip-1,gzip-6`, `--patterns repeat,random`,
 `--directions compress,decompress`, `--buffers cohort,single` and `--samples`.
 `--dry-run` prints synthetic dimensions without an artifact or server; the five
 actual producer sizes are added when its corpus is loaded. `--help` lists options.
+
+For generic corpora, `--corpus MANIFEST` accepts a JSON array of
+`{"name":"module-wasm","raw":"module.wasm"}` records, with paths relative to the
+manifest; `encoded` may supply an independent LZ4 block. Names must be unique
+file-safe strings. Each raw input is bounded at 2,000,000 bytes. Use
+`--sizes none --batches 1,32 --codecs lz4,gzip-1,gzip-6` to measure only those
+exact files, including text, JSON and real Wasm. The host generates and archives
+independent gzip references with Node zlib at the selected levels. Default
+compression-before-decompression ordering reuses the first verified actual
+Wasm output for the corresponding input and codec; decompression-only runs use
+the independent reference. Every decompression row records its input origin.
 
 Each scenario has separate traced updates for raw setup, upstream block staging
 (decompression), loop control, one full warmup and every measured sample. Raw
@@ -75,11 +86,20 @@ The default cohort retains one initialized output slot per logical operation and
 reuses those slots across warmup and measurement. Every output is checked after
 the ending counter, including canaries around its exact destination span.
 Compression reuses a decoding scratch buffer for its local check; the host also
-decodes the actual Wasm block with registry upstream. Every decoded byte is
+decodes actual Wasm output with registry upstream LZ4 or Node zlib `gunzipSync`.
+Reported compressed sizes are actual Wasm output lengths. Every decoded byte is
 compared to the original. The labelled `single` diagnostic reuses one slot
 within the loop and checks only its final output. Both layouts black-box full
 inputs/outputs and returned lengths. The body executes exactly `batch` codec
 calls, never `batch * batch`.
+
+All compressors use the same initialized destination bound of
+`floor(rawBytes * 110 / 100) + 64`; decoders receive an exact raw-sized output
+span. Gzip is benchmark-only `flate2` 1.1.10 with its pure Rust backend. Each
+gzip operation constructs its own encoder/decoder inside the body and includes
+internal allocations, stream completion and destruction. Gzip decoding requires
+one complete member, consumes the exact input, validates CRC/ISIZE and fills the
+exact output span. The reusable LZ4 algorithm is unchanged.
 
 Counter 0 covers the loop, codec, result writes, ending probe and faults between
 probes. Borrowing, report-vector allocation/zeroing, checks, reply and cleanup
