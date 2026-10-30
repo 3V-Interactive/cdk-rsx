@@ -66,6 +66,11 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    errors use one shared cold rejection helper in the SDK facade; successful
    calls bypass its formatting and trap path.
 
+   Generated Args can encode an owned `StackEncoded<CAPACITY>` reply through the
+   same checked encoder. Its initialized inline array owns the bytes after Args
+   and source borrows end; `AsRef<[u8]>` exposes only the completed prefix to the
+   ordinary raw reply call. Construction allocates no heap output buffer.
+
    Generated `with_slice` entry points lend explicitly supplied owned bytes
    through the ordinary scoped `SliceSource`. Selected `BytesView` ranges can
    borrow original bytes through the source's optional `borrow_range` hook.

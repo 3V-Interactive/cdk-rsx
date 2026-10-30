@@ -801,6 +801,15 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 #(#writes)*
                 #finish
             }
+            /// Own an exact encoded prefix without allocating heap output.
+            /// The capacity must fit the compiled fixed area; dynamic payloads
+            /// exceeding it return BufferTooSmall through the checked encoder.
+            pub fn encode_stack<const CAPACITY: ::core::primitive::usize>(&self) -> ::core::result::Result<#runtime::StackEncoded<CAPACITY>, #runtime::Error> {
+                const {
+                    ::core::assert!(CAPACITY >= #fixed_len, "Tripwire stack capacity is smaller than its fixed area");
+                }
+                #runtime::StackEncoded::encode_with(|output| self.encode_into(output))
+            }
             /// Allocate a complete message fallibly, borrowing every input field.
             pub fn encode(&self) -> ::core::result::Result<#runtime::Encoded, #runtime::Error> {
                 let mut output = #runtime::allocate(self.encoded_len()?)?;

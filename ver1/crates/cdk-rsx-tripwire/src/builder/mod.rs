@@ -1,6 +1,60 @@
 use crate::{Encoded, Error, MAX_FIXED_LEN, Scalar};
 use alloc::vec::Vec;
 
+/// Owned encoded bytes in a caller-sized inline buffer.
+///
+/// Generated Args construct this with `encode_stack::<CAPACITY>()`, using their
+/// existing checked encoder. Only the completed prefix is exposed or replied;
+/// spare capacity is private. Construction initializes the complete capacity
+/// and allocates no heap storage.
+pub struct StackEncoded<const CAPACITY: usize> {
+    bytes: [u8; CAPACITY],
+    length: usize,
+}
+
+impl<const CAPACITY: usize> StackEncoded<CAPACITY> {
+    /// Encode once into owned inline storage and publish its exact prefix.
+    ///
+    /// An encoder error publishes no output. The successful slice must begin at
+    /// this destination and fit its capacity; a foreign or shifted slice fails
+    /// with [`Error::Bounds`]. Generated Args retain all their ordinary field,
+    /// child and output-size checks through `encode_into`.
+    pub fn encode_with(
+        encode: impl for<'output> FnOnce(&'output mut [u8]) -> Result<&'output [u8], Error>,
+    ) -> Result<Self, Error> {
+        let mut bytes = [0; CAPACITY];
+        let pointer = bytes.as_ptr();
+        let length = {
+            let written = encode(&mut bytes)?;
+            if written.as_ptr() != pointer || written.len() > CAPACITY {
+                return Err(Error::Bounds);
+            }
+            written.len()
+        };
+        Ok(Self { bytes, length })
+    }
+
+    /// Completed encoded length, excluding unused capacity.
+    pub const fn len(&self) -> usize {
+        self.length
+    }
+
+    pub const fn is_empty(&self) -> bool {
+        self.length == 0
+    }
+
+    /// Borrow only the completed encoded prefix.
+    pub fn as_slice(&self) -> &[u8] {
+        &self.bytes[..self.length]
+    }
+}
+
+impl<const CAPACITY: usize> AsRef<[u8]> for StackEncoded<CAPACITY> {
+    fn as_ref(&self) -> &[u8] {
+        self.as_slice()
+    }
+}
+
 /// Allocate zeroed message output fallibly for generated client builders.
 /// Request opening and lazy reads do not use this helper or allocate output.
 pub fn allocate(length: usize) -> Result<Encoded, Error> {
