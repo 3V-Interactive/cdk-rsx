@@ -155,7 +155,7 @@ fn start(kind: api::Workflow, args: api::Start) -> api::Admission {
 }
 #[cfg(feature = "tripwire-workload")]
 #[cdk_rsx::update(tripwire, max_arg_bytes=2*1024*1024)]
-fn start(packet: ingress::StartPacket<'_>) -> ingress::AdmissionReply {
+fn start(packet: ingress::StartPacket<'_>) -> cdk_rsx::tripwire::StackEncoded<10> {
     let (kind, args) = ingress::request(packet)
         .unwrap_or_else(|error| cdk_rsx::trap(format!("Tripwire admission: {error}")));
     ingress::response(start_workflow(kind, args))
@@ -173,7 +173,7 @@ fn start_workflow(
                 page_scopes::START_ADMISSION,
                 app.admissions().enqueue(caller, kind, args, now)
             )?;
-            cdk_rsx::page_profile::scope_block!(page_scopes::START_REPLY, { Ok(result) })
+            cdk_rsx::page_profile::scope_block!(page_scopes::START_REPLY, Ok(result))
         })
     })
 }

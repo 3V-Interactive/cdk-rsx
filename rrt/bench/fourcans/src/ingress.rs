@@ -1,6 +1,6 @@
 //! Explicit Heavy16 admission framing; observer/control endpoints remain Wire.
 use crate::{admissions, flows::Workflow, wire::NatBytes};
-use cdk_rsx::tripwire::{Bytes, BytesView};
+use cdk_rsx::tripwire::{Bytes, BytesView, StackEncoded};
 #[cfg(not(target_family = "wasm"))]
 use cdk_rsx::wire::serde_json;
 use cdk_rsx_common::tripwire as codec;
@@ -67,34 +67,18 @@ pub(crate) fn request(packet: StartPacket<'_>) -> Result<(Workflow, admissions::
         },
     ))
 }
-/// Exact generated response bytes, owned by the synchronous endpoint's stack.
-pub(crate) struct AdmissionReply {
-    bytes: [u8; AdmissionPacket::FIXED_LEN + 8],
-    length: usize,
-}
-impl AsRef<[u8]> for AdmissionReply {
-    fn as_ref(&self) -> &[u8] {
-        &self.bytes[..self.length]
-    }
-}
-pub(crate) fn response(value: std::result::Result<u64, cdk_rsx_takt::Problem>) -> AdmissionReply {
+pub(crate) fn response(value: std::result::Result<u64, cdk_rsx_takt::Problem>) -> StackEncoded<10> {
     let (accepted, receipt, problem) = match value {
         Ok(id) => (true, NatBytes::new(id), 0),
         Err(problem) => (false, NatBytes::new(0), problem_tag(&problem)),
     };
-    let mut reply = AdmissionReply {
-        bytes: [0; AdmissionPacket::FIXED_LEN + 8],
-        length: 0,
-    };
-    reply.length = AdmissionPacketArgs {
+    AdmissionPacketArgs {
         accepted,
         receipt: receipt.as_ref().as_le_bytes(),
         problem,
     }
-    .encode_into(&mut reply.bytes)
+    .encode_stack::<10>()
     .expect("bounded admission reply")
-    .len();
-    reply
 }
 fn problem_tag(value: &cdk_rsx_takt::Problem) -> u8 {
     use cdk_rsx_takt::Problem::*;
