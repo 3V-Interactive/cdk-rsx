@@ -1,0 +1,108 @@
+{
+  "status": "SOURCE_REVIEW_PASS",
+  "factory": "403ef79ba754e7dafc195b920303b6d772cf9348",
+  "sdk": "8758691374c3769e37ada878a44fd965e064154a",
+  "base_factory": "4305fc0f4b72a99c82d071a4467fb4a1f4048ccb",
+  "base_sdk": "6f9b0805bc1d8e0440730e31c5e31b0fd7033084",
+  "rrt_source_unchanged_from_base": true,
+  "parts_algorithm_unchanged_excluding_noinline_attribute": true,
+  "future_callback_cleanup_source_unchanged_from_base": true,
+  "native_or_build_run_by_reviewer": false,
+  "performance_qualification": false,
+  "actual_flat_layout": "Measured x86_64 RawArgs24B, Call/state128B, RwLock144B, ArcInner160B, Parts56B, future handle8B; exact deployed Wasm separately audited.",
+  "files": [
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx/src/call.rs",
+      "bytes": 53778,
+      "sha256": "44c796171b70e57f513751b14eeb29a1b9de5d5787be3f26fc52e561186b578c"
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx/src/call/raw_args.rs",
+      "bytes": 10224,
+      "sha256": "4be28d3c7124a0b8c9ddbfba20569a863b30f57215645ad697aa245c01749576"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+      "bytes": 23361,
+      "sha256": "ada8929894c1cf4b3031dc9dcecba14699e2318d87f5910dfc2ee72ca9cc5630"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+      "bytes": 36066,
+      "sha256": "c96ac7851ecb5c925ec9356b3fa6472b4f02e4808c175201cadeea23edbd4dc3"
+    }
+  ],
+  "proofs": [
+    "Borrowed and Owned carry their exact existing immutable slice/owned Vec directly. Parts owns a Box containing the same RawArgParts value, with no self-reference or extended borrow.",
+    "The one additional Box allocation occurs in with_raw_arg_parts before an IC builder opens; allocation failure cannot submit this call.",
+    "Unchanged first-poll Prepared destruction releases Box, metadata prefix and descriptors after successful/failed perform, or insufficient-cycle return. Executing and callbacks retain no argument or scratch reference.",
+    "Derived Box Clone deep-copies owned prefix/descriptors; borrowed payload owners retain their original lifetime. Derived Drop releases each allocation once.",
+    "Checked byte total/overflow cap, removal of empty pieces, concatenation order, <=256-byte coalescing, 4096-byte scratch initialization proof and exact call cost length are unchanged.",
+    "The noinline attribute targets only multipart append. It expresses separation of the scratch frame from default Borrowed/Owned submission; deployed compiler output must establish actual stack behavior.",
+    "All RRT source and byte-equivalence fixtures are unchanged from the first streaming candidate. Public APIs, callbacks, cleanup, transport identity, admission, outcome certainty and retry semantics are unchanged."
+  ],
+  "remaining_gates": [
+    "Root-leased fresh native tests and measured private native layout",
+    "Exact canonical Wasm parts-helper/default-path stack and allocation inspection",
+    "Matched complete Heavy16 and callback/retry/recovery qualification",
+    "Default ordinary Wire/RRts cost guard if selected; restored representation alone cannot prove unchanged cost"
+  ],
+  "native_followup": {
+    "scope": "Reviewer rehashed exact flat native executable, parsed12 saved DWARF types and rechecked frozen source hashes; no Cargo/tests run by reviewer.",
+    "summary_sha256": "8bf7deb3c9ffb02399d3037dab6ae86e46d0f9cacbec3acafffca8fd135d64e4",
+    "executable_sha256": "9fff5c102436edb589c8565cf173f0e5875a0d74c94d5ffbda4ae07f12379c2f",
+    "native_tests_reported_passed": 181,
+    "native_tests_ignored": 1,
+    "measured_x86_64_sizes": {
+      "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>": {
+        "bytes": 144,
+        "alignment": 16
+      },
+      "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>": {
+        "bytes": 144,
+        "alignment": 16
+      },
+      "CallFutureState<cdk_rsx::call::BufferedResponse<60>>": {
+        "bytes": 128,
+        "alignment": 16
+      },
+      "Call": {
+        "bytes": 128,
+        "alignment": 16
+      },
+      "RawArgs": {
+        "bytes": 24,
+        "alignment": 8
+      },
+      "RawArgParts": {
+        "bytes": 56,
+        "alignment": 8
+      },
+      "CallFutureState<cdk_rsx::call::Response>": {
+        "bytes": 128,
+        "alignment": 16
+      },
+      "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>": {
+        "bytes": 160,
+        "alignment": 16
+      },
+      "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>": {
+        "bytes": 160,
+        "alignment": 16
+      },
+      "CallFuture<cdk_rsx::call::BufferedResponse<60>>": {
+        "bytes": 8,
+        "alignment": 8
+      },
+      "CallFuture<cdk_rsx::call::Response>": {
+        "bytes": 8,
+        "alignment": 8
+      },
+      "Cow<[u8]>": {
+        "bytes": 24,
+        "alignment": 8
+      }
+    },
+    "qualification": "Native layout is measured; deployed Wasm allocation/stack proof is separate and does not establish complete costs."
+  }
+}

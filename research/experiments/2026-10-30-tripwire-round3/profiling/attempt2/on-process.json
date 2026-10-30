@@ -1,0 +1,17 @@
+{
+  "command": [
+    "bun",
+    "rrt/tools/profile-heavy-slice.mjs",
+    "--mode=on",
+    "--build-dir=/dev/shm/tripwire-opt-20261030/combined-artifacts",
+    "--pocket-ic=/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "--warmup-rounds=4",
+    "--capture-rounds=1",
+    "--capture-arrivals=false",
+    "--profile-count=8",
+    "--output=/srv/shared/code/newstack/playground/tripwire-r3-20261030/profiling/on2"
+  ],
+  "cwd": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/combined",
+  "exit_code": -15,
+  "output": "/srv/shared/code/newstack/playground/tripwire-r3-20261030/profiling/on2"
+}

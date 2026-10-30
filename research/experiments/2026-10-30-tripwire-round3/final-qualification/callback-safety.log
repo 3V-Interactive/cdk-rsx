@@ -1,0 +1,17 @@
+{"owned_instance":"/instances/0"}
+real reject reports DefiniteReject; retry reports ReplyReceived with a decoded ACK and dispatches the exact saved packet once
+real Reactor callback trap rolls back mutation; cleanup reports UnknownOrAbandoned in a fresh frame and returns permits once
+pending transport KEEP rejects atomically; original retry later drains without duplicate dispatch
+real malformed ACK reports ReplyReceived without an ACK, releases permits, retains exact bytes and retries without duplicate dispatch
+real ACK byte limit reports ReplyReceived without an ACK, releases permits, retains exact bytes and retries without duplicate dispatch
+real cycle preflight reports NotDispatched and sends no native request
+real eight-byte native reply exceeds the four-byte CDK cap and still reports ReplyReceived
+live native callback KEEP rejects and preserves exact original Calling/request/deadline
+native mapper callback trap rolls back sentinel; cleanup reports uncertainty and releases logical/physical slots once
+capacity-one native slot is reusable while original uncertain request remains unchanged and unretried
+explicit original-operation reconciliation permits drained KEEP and preserved state
+real handler callback trap drops owned future in recovery, opens a fresh frame and finalizes Unknown once
+early handler sink ends logical work; callback trap retains result and releases only physical lifetime
+normal handler return without sink reports Unknown and releases physical slot without trap cleanup
+drained KEEP after callback recovery rebinds services and accepts a fresh real native operation
+IC canister logs prove all four intentional awaited callback trap branches executed

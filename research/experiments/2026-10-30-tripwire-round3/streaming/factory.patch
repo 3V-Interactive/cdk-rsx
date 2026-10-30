@@ -1,0 +1,634 @@
+From 4305fc0f4b72a99c82d071a4467fb4a1f4048ccb Mon Sep 17 00:00:00 2001
+From: Anvil <vtsukev@gmail.com>
+Date: Fri, 30 Oct 2026 04:33:17 +0000
+Subject: [PATCH] Stream Tripwire batches from owned metadata and saved payload
+ spans
+
+---
+ cdk-rsx                                       |   2 +-
+ rrt/crates/cdk-rsx-reactor/src/ic.rs          |  33 +-
+ .../src/transport/tripwire/mod.rs             |  56 +--
+ .../src/transport/tripwire/tests.rs           | 328 ++++++++++++++++++
+ rrt/tests/callback-probe/src/probe.rs         |   5 +-
+ 5 files changed, 382 insertions(+), 42 deletions(-)
+
+diff --git a/cdk-rsx b/cdk-rsx
+index ca57c291..6f9b0805 160000
+--- a/cdk-rsx
++++ b/cdk-rsx
+@@ -1 +1 @@
+-Subproject commit ca57c29142bb71a427f379d04dbde19eabb5be72
++Subproject commit 6f9b0805bc1d8e0440730e31c5e31b0fd7033084
+diff --git a/rrt/crates/cdk-rsx-reactor/src/ic.rs b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+index 88e54675..0126ce5b 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/ic.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+@@ -222,20 +222,14 @@ fn decode_turn_response(bytes: &[u8]) -> bool {
+         .unwrap_or(false)
+     }
+ }
++#[cfg(not(feature = "tripwire"))]
+ fn encode_batch_request(batch: &crate::SharedBatch) -> Vec<u8> {
+-    #[cfg(feature = "tripwire")]
+-    {
+-        crate::tripwire::encode_batch(batch)
+-    }
+-    #[cfg(not(feature = "tripwire"))]
+-    {
+-        cdk_rsx::wire::encode_request(
+-            crate::wire::RECEIVE_METHOD_ID,
+-            batch,
+-            crate::wire::PAYLOAD_LIMITS,
+-        )
+-        .expect("bounded Reactor Wire batch")
+-    }
++    cdk_rsx::wire::encode_request(
++        crate::wire::RECEIVE_METHOD_ID,
++        batch,
++        crate::wire::PAYLOAD_LIMITS,
++    )
++    .expect("bounded Reactor Wire batch")
+ }
+ /// Only the installed controller's guarded self-call endpoint invokes this.
+ pub fn turn() -> bool {
+@@ -453,16 +447,25 @@ impl Driver for TransportDriver {
+                             exchange: Some(exchange),
+                         };
+                         let exchange = guard.exchange.as_ref().unwrap();
++                        #[cfg(not(feature = "tripwire"))]
+                         let packet =
+                             crate::profile::measure(crate::profile::Phase::WireEncode, || {
+                                 encode_batch_request(&exchange.batch)
+                             });
++                        #[cfg(feature = "tripwire")]
++                        let packet =
++                            crate::profile::measure(crate::profile::Phase::WireEncode, || {
++                                crate::tripwire::encode_batch_parts(&exchange.batch)
++                            });
+                         let call = cdk_rsx::call::Call::bounded_wait(
+                             exchange.destination,
+                             "reactor_receive",
+                         )
+-                        .change_timeout(exchange.timeout_millis.div_ceil(1000))
+-                        .take_raw_args(packet);
++                        .change_timeout(exchange.timeout_millis.div_ceil(1000));
++                        #[cfg(not(feature = "tripwire"))]
++                        let call = call.take_raw_args(packet);
++                        #[cfg(feature = "tripwire")]
++                        let call = call.with_raw_arg_parts(packet);
+                         #[cfg(feature = "tripwire")]
+                         let result = call
+                             .with_response_limits(crate::wire::ACK_LIMITS)
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index 63c71ed9..68f01324 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -710,12 +710,6 @@ fn row_len(frame: &SharedFrame, layout: Layout) -> usize {
+     let (kind, _) = row_tag_id(frame);
+     layout.prefix(kind) + row_tail_len(frame, kind)
+ }
+-fn append_field(data: &mut [u8], next: &mut usize, bytes: &[u8]) -> u32 {
+-    let end = *next + bytes.len();
+-    data[*next..end].copy_from_slice(bytes);
+-    *next = end;
+-    end as u32
+-}
+ fn put_principal_tails(row: &mut [u8], fixed: usize, caller: Principal, issuer: Principal) {
+     let caller = caller.as_slice();
+     let issuer = issuer.as_slice();
+@@ -723,12 +717,11 @@ fn put_principal_tails(row: &mut [u8], fixed: usize, caller: Principal, issuer:
+     row[fixed..caller_end].copy_from_slice(caller);
+     row[caller_end..caller_end + issuer.len()].copy_from_slice(issuer);
+ }
+-fn encode_row(
+-    frame: &SharedFrame,
++fn encode_row_fields<'a>(
++    frame: &'a SharedFrame,
+     row: &mut [u8],
+-    data: &mut [u8],
+-    next: &mut usize,
+     layout: Layout,
++    mut field_end: impl FnMut(&'a [u8]) -> u32,
+ ) {
+     let (kind, id) = row_tag_id(frame);
+     layout.write(row, frame.sequence, frame.required_reader, kind, id);
+@@ -742,9 +735,9 @@ fn encode_row(
+             expires_at,
+             ..
+         } => {
+-            let operation_end = append_field(data, next, &origin.operation);
+-            let route_end = append_field(data, next, route.as_bytes());
+-            let body_end = append_field(data, next, body);
++            let operation_end = field_end(&origin.operation);
++            let route_end = field_end(route.as_bytes());
++            let body_end = field_end(body);
+             RequestRowArgs {
+                 has_expiry: expires_at.as_ref().is_some(),
+                 expires_at: expires_at.as_ref().copied().unwrap_or(0),
+@@ -763,8 +756,8 @@ fn encode_row(
+             outcome: SharedOutcome::Reply(body),
+             ..
+         } => {
+-            let route_end = append_field(data, next, route.as_bytes());
+-            let body_end = append_field(data, next, body);
++            let route_end = field_end(route.as_bytes());
++            let body_end = field_end(body);
+             ReplyRowArgs {
+                 route_end,
+                 body_end,
+@@ -777,7 +770,7 @@ fn encode_row(
+             outcome: SharedOutcome::Expired,
+             ..
+         } => {
+-            let route_end = append_field(data, next, route.as_bytes());
++            let route_end = field_end(route.as_bytes());
+             ExpiredRowArgs { route_end }
+                 .encode_into(&mut row[prefix..fixed])
+                 .expect("compiled expired row");
+@@ -787,9 +780,9 @@ fn encode_row(
+             route,
+             body,
+         } => {
+-            let operation_end = append_field(data, next, &origin.operation);
+-            let route_end = append_field(data, next, route.as_bytes());
+-            let body_end = append_field(data, next, body);
++            let operation_end = field_end(&origin.operation);
++            let route_end = field_end(route.as_bytes());
++            let body_end = field_end(body);
+             NotifyRowArgs {
+                 caller_length: origin.caller.as_slice().len() as u8,
+                 issuer_length: origin.issuer.as_slice().len() as u8,
+@@ -802,7 +795,7 @@ fn encode_row(
+             put_principal_tails(row, fixed, origin.caller, origin.issuer);
+         }
+         SharedPayload::Event { body, .. } => {
+-            let body_end = append_field(data, next, body);
++            let body_end = field_end(body);
+             EventRowArgs { body_end }
+                 .encode_into(&mut row[prefix..fixed])
+                 .expect("compiled event row");
+@@ -810,7 +803,9 @@ fn encode_row(
+     }
+ }
+ 
+-pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
++/// Encode only metadata; move it into the call alongside borrowed immutable
++/// Exchange-owned payloads. No complete outgoing payload destination is built.
++pub fn encode_batch_parts(batch: &SharedBatch) -> cdk_rsx::call::RawArgParts<'_> {
+     const { assert!(BatchPacket::FIXED_LEN == 18) };
+     let count: usize = batch
+         .segments
+@@ -851,7 +846,8 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+         .and_then(|length| length.checked_add(data_len))
+         .expect("bounded Tripwire peer size");
+     assert!(total <= MAX);
+-    let mut output = cdk_rsx::tripwire::allocate(total).expect("bounded Tripwire peer allocation");
++    let mut output =
++        cdk_rsx::tripwire::allocate(total - data_len).expect("bounded Tripwire peer allocation");
+     BatchPacketArgs {
+         version: batch.version,
+         segment_count: batch.segments.len() as u8,
+@@ -867,22 +863,30 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+     output[14..18].copy_from_slice(&((segments_len + rows_len) as u32).to_le_bytes());
+     let (_, fields) = output.split_at_mut(BatchPacket::FIXED_LEN);
+     let (segments, fields) = fields.split_at_mut(segments_len);
+-    let (rows, data) = fields.split_at_mut(rows_len);
++    let rows = fields;
+     let mut index = 0;
+     let mut cursor = 0;
+     let mut next = 0;
++    let mut parts = Vec::with_capacity(count * 3);
+     for (segment, header) in batch.segments.iter().zip(segments.chunks_exact_mut(9)) {
+         header[0] = segment.priority.rank() as u8;
+         put_span(header, 1, index, segment.frames.len());
+         for frame in &segment.frames {
+             let end = cursor + row_len(frame, layout);
+-            encode_row(frame, &mut rows[cursor..end], data, &mut next, layout);
++            encode_row_fields(frame, &mut rows[cursor..end], layout, |bytes| {
++                if !bytes.is_empty() {
++                    parts.push(bytes);
++                }
++                next += bytes.len();
++                next as u32
++            });
+             cursor = end;
+             index += 1;
+         }
+     }
+     debug_assert_eq!((cursor, next), (rows_len, data_len));
+-    output
++    cdk_rsx::call::RawArgParts::with_prefix(output, parts, MAX)
++        .expect("bounded Tripwire peer parts")
+ }
+ 
+ pub fn encode_ack(ack: &Acknowledgement) -> Vec<u8> {
+@@ -1047,3 +1051,5 @@ impl<'a> From<&'a Frame> for FrameRef<'a> {
+ 
+ #[cfg(test)]
+ mod tests;
++#[cfg(test)]
++pub(crate) use tests::encode_batch;
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+index 5b1ee74b..95193e60 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+@@ -125,6 +125,7 @@ fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
+     let original = batch(payloads());
+     let shared = SharedBatch::from(original.clone());
+     let raw = encode_batch(&shared);
++    assert_parts_equal(&shared, &raw);
+     let layout = layout(&shared);
+     let widths = [74, 74, 29, 25, 57, 25];
+     let data_len: usize = shared.segments[0].frames.iter().map(payload_len).sum();
+@@ -179,6 +180,7 @@ fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
+         version: 1,
+         segments: vec![],
+     };
++    assert_parts_equal(&empty, &encode_batch(&empty));
+     assert_eq!(
+         encode_batch(&empty),
+         BatchPacketArgs {
+@@ -318,6 +320,7 @@ fn admitted_notify_fields_share_final_chunk_without_fetching_unaccepted_suffix()
+     };
+     let shared = SharedBatch::from(batch(vec![notify(), notify()]));
+     let raw = encode_batch(&shared);
++    assert_parts_equal(&shared, &raw);
+     let source = spy(&raw);
+     let accepted = payload_len(&shared.segments[0].frames[0]);
+     let start = 18 + 9 + 2 * row_len(&shared.segments[0].frames[0], layout(&shared));
+@@ -393,6 +396,7 @@ fn control_retention_reads_only_route_and_body_and_constructs_no_origin() {
+         let original = batch(vec![payload]);
+         let shared = SharedBatch::from(original.clone());
+         let raw = encode_batch(&shared);
++        assert_parts_equal(&shared, &raw);
+         let source = spy(&raw);
+         let start = 27 + row_len(&shared.segments[0].frames[0], layout(&shared));
+         let length = payload_len(&shared.segments[0].frames[0]);
+@@ -464,6 +468,7 @@ fn variable_rows_keep_segment_counts_last_sequences_empty_segments_and_scratch_o
+             .map(|frame| row_len(frame, batch_layout))
+             .sum();
+         let raw = encode_batch(&shared);
++        assert_parts_equal(&shared, &raw);
+         let source = spy(&raw);
+         BatchPacket::with_source(&source, MAX, |packet| BatchRef::from_packet(packet).unwrap().with_materialized(|value| {
+             assert_eq!(value.segments[0].frames.len(), 0); assert_eq!(value.segments[0].frames.last_sequence(), None);
+@@ -724,6 +729,7 @@ fn backward_cross_row_ends_and_unconsumed_data_reject_before_any_admission() {
+         },
+     ]));
+     let raw = encode_batch(&shared);
++    assert_parts_equal(&shared, &raw);
+     let layout = layout(&shared);
+     let row_len = row_len(&shared.segments[0].frames[0], layout);
+     for case in 0..2 {
+@@ -845,6 +851,7 @@ fn batch_widths_preserve_every_integer_boundary_across_all_row_kinds() {
+                 };
+                 let shared = SharedBatch::from(original.clone());
+                 let raw = encode_batch(&shared);
++                assert_parts_equal(&shared, &raw);
+                 assert_eq!(raw[9], Layout::new(sequence, reader, id).to_byte());
+                 let decoded = BatchPacket::with_slice(&raw, MAX, |packet| {
+                     BatchRef::from_packet(packet)
+@@ -896,3 +903,324 @@ fn invalid_width_codes_reject_before_row_or_payload_reads() {
+         assert_eq!(*source.reads.borrow(), [0..BatchPacket::FIXED_LEN]);
+     }
+ }
++
++// Original contiguous encoders retained only for exact-byte equivalence tests.
++fn append_field(data: &mut [u8], next: &mut usize, bytes: &[u8]) -> u32 {
++    let end = *next + bytes.len();
++    data[*next..end].copy_from_slice(bytes);
++    *next = end;
++    end as u32
++}
++fn encode_row(
++    frame: &SharedFrame,
++    row: &mut [u8],
++    data: &mut [u8],
++    next: &mut usize,
++    layout: Layout,
++) {
++    let (kind, id) = row_tag_id(frame);
++    layout.write(row, frame.sequence, frame.required_reader, kind, id);
++    let prefix = layout.prefix(kind);
++    let fixed = fixed_len(kind, layout).expect("compiled peer row kind");
++    match &frame.payload {
++        SharedPayload::Request {
++            origin,
++            route,
++            body,
++            expires_at,
++            ..
++        } => {
++            let operation_end = append_field(data, next, &origin.operation);
++            let route_end = append_field(data, next, route.as_bytes());
++            let body_end = append_field(data, next, body);
++            RequestRowArgs {
++                has_expiry: expires_at.as_ref().is_some(),
++                expires_at: expires_at.as_ref().copied().unwrap_or(0),
++                caller_length: origin.caller.as_slice().len() as u8,
++                issuer_length: origin.issuer.as_slice().len() as u8,
++                operation_end,
++                route_end,
++                body_end,
++            }
++            .encode_into(&mut row[prefix..fixed])
++            .expect("compiled request row");
++            put_principal_tails(row, fixed, origin.caller, origin.issuer);
++        }
++        SharedPayload::Response {
++            route,
++            outcome: SharedOutcome::Reply(body),
++            ..
++        } => {
++            let route_end = append_field(data, next, route.as_bytes());
++            let body_end = append_field(data, next, body);
++            ReplyRowArgs {
++                route_end,
++                body_end,
++            }
++            .encode_into(&mut row[prefix..fixed])
++            .expect("compiled reply row");
++        }
++        SharedPayload::Response {
++            route,
++            outcome: SharedOutcome::Expired,
++            ..
++        } => {
++            let route_end = append_field(data, next, route.as_bytes());
++            ExpiredRowArgs { route_end }
++                .encode_into(&mut row[prefix..fixed])
++                .expect("compiled expired row");
++        }
++        SharedPayload::Notify {
++            origin,
++            route,
++            body,
++        } => {
++            let operation_end = append_field(data, next, &origin.operation);
++            let route_end = append_field(data, next, route.as_bytes());
++            let body_end = append_field(data, next, body);
++            NotifyRowArgs {
++                caller_length: origin.caller.as_slice().len() as u8,
++                issuer_length: origin.issuer.as_slice().len() as u8,
++                operation_end,
++                route_end,
++                body_end,
++            }
++            .encode_into(&mut row[prefix..fixed])
++            .expect("compiled notify row");
++            put_principal_tails(row, fixed, origin.caller, origin.issuer);
++        }
++        SharedPayload::Event { body, .. } => {
++            let body_end = append_field(data, next, body);
++            EventRowArgs { body_end }
++                .encode_into(&mut row[prefix..fixed])
++                .expect("compiled event row");
++        }
++    }
++}
++
++pub(crate) fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
++    const { assert!(BatchPacket::FIXED_LEN == 18) };
++    let count: usize = batch
++        .segments
++        .iter()
++        .map(|segment| segment.frames.len())
++        .sum();
++    let segments_len = batch.segments.len() * 9;
++    assert!(segments_len <= 27);
++    // Aggregate width requirements during the existing bounded sizing pass.
++    // OR has the same leading-bit width as the maximum, without narrowing IDs.
++    let (tail_len, data_len, sequence, reader, id, ids) = batch
++        .segments
++        .iter()
++        .flat_map(|segment| &segment.frames)
++        .try_fold(
++            (0usize, 0usize, 0u64, 0u32, 0u64, 0usize),
++            |(rows, data, sequence, reader, ids_bits, ids), frame| {
++                let (kind, id) = row_tag_id(frame);
++                Some((
++                    rows.checked_add(row_tail_len(frame, kind))?,
++                    data.checked_add(payload_len(frame))?,
++                    sequence | frame.sequence,
++                    reader | frame.required_reader,
++                    ids_bits | id,
++                    ids + usize::from(kind != 3),
++                ))
++            },
++        )
++        .expect("bounded peer rows/payload");
++    let layout = Layout::new(sequence, reader, id);
++    let rows_len = tail_len
++        .checked_add(count * (layout.kind_at() + 1))
++        .and_then(|length| length.checked_add(ids * (layout.prefix(0) - layout.kind_at() - 1)))
++        .expect("bounded peer rows");
++    let total = BatchPacket::FIXED_LEN
++        .checked_add(segments_len)
++        .and_then(|length| length.checked_add(rows_len))
++        .and_then(|length| length.checked_add(data_len))
++        .expect("bounded Tripwire peer size");
++    assert!(total <= MAX);
++    let mut output = cdk_rsx::tripwire::allocate(total).expect("bounded Tripwire peer allocation");
++    BatchPacketArgs {
++        version: batch.version,
++        segment_count: batch.segments.len() as u8,
++        frame_count: count as u32,
++        integer_widths: layout.to_byte(),
++        segments: &[],
++        frames: &[],
++        data: &[],
++    }
++    .encode_into(&mut output[..BatchPacket::FIXED_LEN])
++    .expect("compiled Tripwire peer fixed fields");
++    output[10..14].copy_from_slice(&(segments_len as u32).to_le_bytes());
++    output[14..18].copy_from_slice(&((segments_len + rows_len) as u32).to_le_bytes());
++    let (_, fields) = output.split_at_mut(BatchPacket::FIXED_LEN);
++    let (segments, fields) = fields.split_at_mut(segments_len);
++    let (rows, data) = fields.split_at_mut(rows_len);
++    let mut index = 0;
++    let mut cursor = 0;
++    let mut next = 0;
++    for (segment, header) in batch.segments.iter().zip(segments.chunks_exact_mut(9)) {
++        header[0] = segment.priority.rank() as u8;
++        put_span(header, 1, index, segment.frames.len());
++        for frame in &segment.frames {
++            let end = cursor + row_len(frame, layout);
++            encode_row(frame, &mut rows[cursor..end], data, &mut next, layout);
++            cursor = end;
++            index += 1;
++        }
++    }
++    debug_assert_eq!((cursor, next), (rows_len, data_len));
++    output
++}
++
++fn assert_parts_equal(batch: &SharedBatch, expected: &[u8]) {
++    let args = encode_batch_parts(batch);
++    let parts: Vec<_> = args.parts().collect();
++    assert_eq!(args.len(), expected.len());
++    assert_eq!(parts.concat(), expected);
++    let data_len: usize = batch
++        .segments
++        .iter()
++        .flat_map(|segment| &segment.frames)
++        .map(payload_len)
++        .sum();
++    assert_eq!(parts[0].len(), expected.len() - data_len);
++}
++
++#[test]
++fn outgoing_parts_borrow_saved_payloads_without_copying_or_changing_retry_bytes() {
++    let shared = SharedBatch::from(batch(payloads()));
++    let saved = shared.to_batch();
++    let args = encode_batch_parts(&shared);
++    let parts: Vec<_> = args.parts().collect();
++    let mut expected = Vec::new();
++    for frame in shared.segments.iter().flat_map(|segment| &segment.frames) {
++        match &frame.payload {
++            SharedPayload::Request {
++                origin,
++                route,
++                body,
++                ..
++            }
++            | SharedPayload::Notify {
++                origin,
++                route,
++                body,
++            } => {
++                expected.extend([
++                    origin.operation.as_slice(),
++                    route.as_bytes(),
++                    body.as_slice(),
++                ]);
++            }
++            SharedPayload::Response { route, outcome, .. } => {
++                expected.push(route.as_bytes());
++                if let SharedOutcome::Reply(body) = outcome {
++                    expected.push(body.as_slice());
++                }
++            }
++            SharedPayload::Event { body, .. } => expected.push(body.as_slice()),
++        }
++    }
++    expected.retain(|bytes| !bytes.is_empty());
++    assert_eq!(parts.len(), 1 + expected.len());
++    for (part, source) in parts[1..].iter().zip(expected) {
++        assert_eq!((part.as_ptr(), part.len()), (source.as_ptr(), source.len()));
++    }
++    drop(parts);
++    drop(args);
++    assert_eq!(shared.to_batch(), saved);
++    assert_parts_equal(&shared, &encode_batch(&shared));
++}
++
++#[test]
++fn outgoing_parts_preserve_empty_segments_orders_principal_tails_and_max_admitted_count() {
++    let priorities = Priority::ALL;
++    for order in [
++        [0, 1, 2],
++        [0, 2, 1],
++        [1, 0, 2],
++        [1, 2, 0],
++        [2, 0, 1],
++        [2, 1, 0],
++    ] {
++        for count in [0, 1, 16, 128, (MAX - 256) / 512] {
++            let mut segments = Vec::new();
++            for (index, priority) in order.into_iter().enumerate() {
++                let mut frames = Vec::new();
++                for sequence in (index..count).step_by(3) {
++                    frames.push(Frame {
++                        sequence: sequence as u64,
++                        required_reader: u32::MAX,
++                        payload: Payload::Event {
++                            id: u64::MAX,
++                            body: vec![],
++                        },
++                    });
++                }
++                segments.push(Segment {
++                    priority: priorities[priority],
++                    frames,
++                });
++            }
++            let shared = SharedBatch::from(Batch {
++                version: u32::MAX,
++                segments,
++            });
++            assert_parts_equal(&shared, &encode_batch(&shared));
++        }
++    }
++    for caller in 0..=29 {
++        for issuer in [0, 1, 29] {
++            let shared = SharedBatch::from(batch(vec![Payload::Request {
++                origin: Origin {
++                    caller: Principal::from_slice(&[1; 29][..caller]),
++                    issuer: Principal::from_slice(&[2; 29][..issuer]),
++                    operation: vec![],
++                },
++                id: u64::MAX,
++                route: String::new(),
++                body: vec![],
++                expires_at: Some(u64::MAX),
++            }]));
++            assert_parts_equal(&shared, &encode_batch(&shared));
++        }
++    }
++}
++
++#[test]
++fn outgoing_parts_accept_exact_two_million_bytes_and_reject_one_more_before_allocation() {
++    // One full-width event row is 25 bytes, after the 18-byte fixed area and
++    // 9-byte segment. The transport's existing total cap is unchanged.
++    let payload = |length| Payload::Event {
++        id: u64::MAX,
++        body: vec![23; length],
++    };
++    let shared = SharedBatch::from(batch(vec![payload(MAX - 52)]));
++    let expected = encode_batch(&shared);
++    assert_eq!(expected.len(), MAX);
++    assert_parts_equal(&shared, &expected);
++    let oversized = SharedBatch::from(batch(vec![payload(MAX - 51)]));
++    assert!(
++        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            encode_batch_parts(&oversized);
++        }))
++        .is_err()
++    );
++    let too_many_segments = SharedBatch::from(Batch {
++        version: 1,
++        segments: vec![
++            Segment {
++                priority: Priority::Control,
++                frames: vec![]
++            };
++            4
++        ],
++    });
++    assert!(
++        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            encode_batch_parts(&too_many_segments);
++        }))
++        .is_err()
++    );
++}
+diff --git a/rrt/tests/callback-probe/src/probe.rs b/rrt/tests/callback-probe/src/probe.rs
+index 94e4501d..7c153bd3 100644
+--- a/rrt/tests/callback-probe/src/probe.rs
++++ b/rrt/tests/callback-probe/src/probe.rs
+@@ -70,7 +70,10 @@ impl cdk_rsx_reactor::ic::Host for Adapter {
+         let exchange = self.reactor.view(scope).prepare_exchange(priority, now)?;
+         if let Some(exchange) = &exchange {
+             #[cfg(feature = "tripwire")]
+-            let packet = cdk_rsx_reactor::tripwire::encode_batch(&exchange.batch);
++            let packet = cdk_rsx_reactor::tripwire::encode_batch_parts(&exchange.batch)
++                .parts()
++                .collect::<Vec<_>>()
++                .concat();
+             #[cfg(not(feature = "tripwire"))]
+             let packet = cdk_rsx::wire::encode_request(
+                 cdk_rsx_reactor::wire::RECEIVE_METHOD_ID,
+-- 
+2.50.1
+

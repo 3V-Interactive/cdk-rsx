@@ -1,0 +1,107 @@
+{
+  "checked_at": "2026-10-30T05:48:30.058186+00:00",
+  "factory": "4851c0849387d9cd8a1d151bc5707a93398c2498",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "source_sha256": "54e2c03b3bac646b1dbc1608fc33831163269cc5435323abe6ec561baa8b141f",
+  "source_unchanged": true,
+  "generated_host_runtime": [
+    {
+      "path": "tests/pocketic/.generated/wire-codec.mjs",
+      "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+    },
+    {
+      "path": "tests/pocketic/.generated/wire-codec.mts",
+      "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+    },
+    {
+      "path": "tests/pocketic/.generated/wire-runtime.mjs",
+      "sha256": "f5e47cb1b7bff118f235140e2a3b49d8f3402268eba1e7c9d224c5a05e1f793e"
+    },
+    {
+      "path": "tests/pocketic/.generated/wire-runtime.mts",
+      "sha256": "7d28670f5688d548ad0ab9935bee4988e2db9c4f42fe7ab64566f06379859ff7"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "rrt/tools/fourcans-lifecycle.mjs",
+      "sha256": "b5301ac70c6129916d38709e6337c89be85746246e4e58e6d86f54fdc0a31d60"
+    },
+    {
+      "path": "rrt/tools/callback-safety-logs.mjs",
+      "sha256": "922e64f2333f95e963c4ad94d7a340b8f1d057619d799243525168219f0e135c"
+    },
+    {
+      "path": "rrt/tools/callback-safety.mjs",
+      "sha256": "205dea364764a3017c897d84e54db8ea7631b244e6f76b0defc3d172e1877e1f"
+    },
+    {
+      "path": "tests/pocketic/session.mjs",
+      "sha256": "40ddc2dd27cceada99487e572479c17f287faeeaed11d53d76943e3990b311ae"
+    },
+    {
+      "path": "rrt/tests/callback-probe/Cargo.toml",
+      "sha256": "7ecbe09e812a798f7261836e8a5eadc549d16990b208f208cba674babd993e28"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/admission.rs",
+      "sha256": "577e989c3eebd36ec0602a2ab03f63c1901855017a63ae85faa3eb69560dbecd"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/bin/wire.rs",
+      "sha256": "ae3e4049971bfae3de8a8803d34ce38a078cee513e40704e4b7c4c1e30bf37f1"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/flow.rs",
+      "sha256": "e6852b69d27d6b9b27c91476b9302b44fa2e9ceac77493f773cd60ce87c7b7eb"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/lib.rs",
+      "sha256": "989d8e283868606672d651ced8efe773724d86e00ef8a883258229c7d320912b"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/memory/v1.rs",
+      "sha256": "d69ca72897a3dde710b101ba1d145b57b527209cd721d93c7ef6446bb47d526a"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/probe.rs",
+      "sha256": "67aa3d4b4b107a9fed2f37d3a44d9da08432732485fa61af66ded6f8f72ab346"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/root/memory/v1.rs",
+      "sha256": "32ded69d7eb1098d60fa6b01f8aa68fbf3a020b65f31e45a2cf353e24638cb84"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/root/mod.rs",
+      "sha256": "e07b73cd36f964c3cce4fa45db2e8ce237cb18abac99c8a3de5bdc298300b62a"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/runtime.rs",
+      "sha256": "704505727cc98561abf31724b3e72e0bfe21be8d03d076fbe699fc9ffcac9691"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/timers.rs",
+      "sha256": "00d642c4e7ae781c5ca8246d11f6a8f5e9b24b7d4a18fddf282b95b791645013"
+    }
+  ],
+  "owned_cleanup": [
+    {
+      "path": "/dev/shm/r3life",
+      "private_server_absent": true,
+      "removed_empty_state_parent": true
+    },
+    {
+      "path": "/dev/shm/r3cb",
+      "private_server_absent": true,
+      "removed_empty_state_parent": true
+    }
+  ]
+}

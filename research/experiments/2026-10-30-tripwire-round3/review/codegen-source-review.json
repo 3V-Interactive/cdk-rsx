@@ -1,0 +1,52 @@
+{
+  "status": "SOURCE_REVIEW_PASS",
+  "factory": "f60ed8b8a8cee4d1dc0fe9bfcfabd9722d942add",
+  "sdk": "08d687941f23e18a9ecdf1961cf7f6af170d5e50",
+  "reviewed_against_sdk": "ca57c29142bb71a427f379d04dbde19eabb5be72",
+  "native_source_manifest_rehashed": true,
+  "sdk_files_rehashed": 429,
+  "sdk_source_manifest_sha256": "b66772488c0f3d35406455f1693e2cfd96767befbb9f0b818c45c6fb274958cb",
+  "native_or_build_run_by_reviewer": false,
+  "performance_qualification": false,
+  "files": [
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs",
+      "bytes": 43197,
+      "sha256": "b7d78766d0a1dfe470d39fb284336ecf650fde8b9e7f8d8a9a5be02c7b12d615"
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/builder/mod.rs",
+      "bytes": 8962,
+      "sha256": "bf19f0323c854146be76c09d8180129542105dce0ca30be5100ae2deba8afefb"
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/message.rs",
+      "bytes": 13979,
+      "sha256": "c40d4b437230dd34967f7a74257b5f90ca51a0870693e608fdb8060c608396f0"
+    },
+    {
+      "path": "cdk-rsx/docs/initpath.md",
+      "bytes": 14016,
+      "sha256": "9658468a837a156b1b8e9bd961b505bdd0942e7420d57dfd1228948108124a37"
+    },
+    {
+      "path": "cdk-rsx/docs/tripwire.md",
+      "bytes": 22088,
+      "sha256": "4ea7197146da30f0ccb1d27ed54afbc074f0929e7f7cc3f7a455cc3ce8e9d13c"
+    }
+  ],
+  "proofs": [
+    "Compile layout is a packed partition: each scalar owns its exact width, every nonfinal payload owns4 boundary bytes, final payload owns0 boundary bytes; no padding or overlap exists.",
+    "encoded_len performs all existing complete-size/field/child-cap checks before output prefix selection or writes. first_chunk_mut proves the complete fixed array extent before compile-known scalar writes.",
+    "Supported sealed scalar types are canonical primitives or normalized[u8;N]; bool asu8, integer.to_le_bytes and inline-array copy preserve existing encodings.",
+    "Successful payload appends write every generated nonfinal boundary, including empty fields; final payload has no boundary. Scalar-only and empty messages return the exact preflight prefix.",
+    "Builder::from_initialized accepts initialized&mut[u8], retains fixed-area cap and range checks, and adds no unsafe or lifetime escape. Builder::new retains its existing explicit clearing API.",
+    "Typed children remain bounded by existing declared caps, child encoded_len, exact output region, returned pointer+length checks and final whole-message length check.",
+    "Native tests cover interleaved scalar/payload layout, nonzero reused storage, empty payloads and untouched spare storage. Prior adversarial child/lifetime tests remain unchanged."
+  ],
+  "remaining_gates": [
+    "Root-owned canonical artifact and archived-source receipt audit",
+    "Exact WABT confirmation of generated zero-store/check elimination",
+    "Matched complete Heavy16 work/instructions/cycles/latency/memory/artifact size"
+  ]
+}

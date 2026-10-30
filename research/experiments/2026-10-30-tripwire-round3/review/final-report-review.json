@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "report": "research/benchmarks/heavy16/bench-2026-10-30-tripwire-round3.md",
+  "report_sha256": "f442b319ae75d043d359629176c8627f2c1ff55f3abc2938dc38bfe53310dd51",
+  "checked_complete_cost_rows": [
+    {
+      "row": "Accepted round-two control / fresh control",
+      "audit": "fresh-control-raw-audit.json"
+    },
+    {
+      "row": "Direct fixed-write codegen",
+      "audit": "codegen-raw-audit.json"
+    },
+    {
+      "row": "Validated receive iteration",
+      "audit": "receive-raw-audit.json"
+    },
+    {
+      "row": "Detached-row publication",
+      "audit": "state-copy-raw-audit.json"
+    },
+    {
+      "row": "Initial multipart streaming",
+      "audit": "streaming-raw-audit.json"
+    },
+    {
+      "row": "Flat multipart streaming",
+      "audit": "streaming-flat-raw-audit.json"
+    },
+    {
+      "row": "Selected receive + publication",
+      "audit": "combined-raw-audit.json"
+    }
+  ],
+  "checked_candidate_canonical_rows": [
+    {
+      "row": "Codegen",
+      "audit": "codegen-canonical-review.json"
+    },
+    {
+      "row": "Receive",
+      "audit": "receive-canonical-review.json"
+    },
+    {
+      "row": "Publication",
+      "audit": "state-copy-canonical-review.json"
+    },
+    {
+      "row": "Streaming",
+      "audit": "streaming-canonical-review.json"
+    },
+    {
+      "row": "Flat streaming",
+      "audit": "streaming-flat-canonical-review.json"
+    },
+    {
+      "row": "Combined",
+      "audit": "combined-canonical-review.json"
+    }
+  ],
+  "checked_relative_links": 25,
+  "manual_factual_review": [
+    "Control identity/relocated repeat and exact cost/work comparison",
+    "Work, bytes, latency, capacity and page instructions included rather than added",
+    "Independent composition measurement; no addition of standalone savings presented as measured union",
+    "Native186 and same Heavy image lifecycle5 distinct from separately built callback15",
+    "Both streaming variants and generated direct fixed writes rejected/excluded",
+    "Catalog tooling/compiler-class change and preserved old-class rejection; no old cross-KEEP claim",
+    "Bounded profile origin/stack truncation explicit, no full source-line attribution claim",
+    "Frozen PocketIC versus local IC source scope separated"
+  ],
+  "final_qualification_review": "final-qualification-review.json"
+}

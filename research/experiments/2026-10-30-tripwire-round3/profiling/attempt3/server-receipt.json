@@ -1,0 +1,9 @@
+{
+  "binary": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+  "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "pid": 2689254,
+  "server": "http://127.0.0.1:33909",
+  "origin_limit": 1048576,
+  "trace_limit_mib": 256,
+  "scope": "Owned bounded diagnostic server; original selected89c6 image. Excludes population and warms4 canonical rounds; paired on/off diagnostic only."
+}

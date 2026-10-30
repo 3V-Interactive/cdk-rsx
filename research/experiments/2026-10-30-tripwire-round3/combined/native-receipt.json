@@ -1,0 +1,56 @@
+{
+  "format": "tripwire-r3-combined-native-v1",
+  "factory": "4851c0849387d9cd8a1d151bc5707a93398c2498",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "source_sha256": "54e2c03b3bac646b1dbc1608fc33831163269cc5435323abe6ec561baa8b141f",
+  "source_unchanged": true,
+  "source_counts": {
+    "factory": 1882,
+    "sdk": 429
+  },
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/r3c-tmp-20261030",
+  "freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "metadata": {
+    "command": "cargo metadata --manifest-path rrt/Cargo.toml --locked --offline --format-version=1",
+    "exit": 0,
+    "workspace_members": 16,
+    "packages": 202,
+    "sha256": "bb2bd8ea64680ba5f0d17403c1e1b858a85956067e04bf1b5bf305a10cbffc72"
+  },
+  "tests": [
+    {
+      "name": "takt-tripwire",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-takt --features tripwire-workload --locked --offline",
+      "exit": 0,
+      "passed": 72,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "3872d3fb883c109378a97f7707076ea01661eb6ae048776016f340709887a2d8"
+    },
+    {
+      "name": "fourcans-tripwire",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p rrt-fourcans-canister --features tripwire-workload --locked --offline",
+      "exit": 0,
+      "passed": 44,
+      "failed": 0,
+      "ignored": 1,
+      "log_sha256": "b05c920c62eac48ea65a621f8f3921fd79363fa1787f8d12cf24f4951ccc2f98"
+    },
+    {
+      "name": "reactor-tripwire",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --features tripwire --locked --offline",
+      "exit": 0,
+      "passed": 70,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "21dd5b9830a0cf38c3a5550796efa02bd6e063cc9ed932a2a6c75ecdfadc6013"
+    }
+  ],
+  "tests_passed": 186,
+  "tests_ignored": 1,
+  "scope": "Fresh native checks in the combined source tree. Takt recovery/Drop/migration, Fourcans composed history/replay/seven graphs and Reactor Tripwire validation/retention/scheduling. No IC lifecycle or combined Heavy16 claim."
+}

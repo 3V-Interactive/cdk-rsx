@@ -1,0 +1,2 @@
+# Preserve bounded test/build diagnostic output for this experiment.
+!*.log

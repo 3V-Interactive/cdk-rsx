@@ -1,0 +1,3473 @@
+{
+  "scope": "Bounded Heavy16 prefix diagnostic only; no complete-workload performance qualification.",
+  "on": {
+    "directory": "playground/tripwire-r3-20261030/profiling/on4",
+    "wasm_sha256": "89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60",
+    "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "raw_trace_sha256": "48f5e7957a52166ebf119b7b88d52a077097e2065ce5d60a24fa51105030b3bf",
+    "gzip_trace_sha256": "14f3f451719c0af0a5d67f7ea0fa6fc0eb29419d35fce1225ae3770b3c57222c",
+    "raw_bytes": 242858555,
+    "gzip_bytes": 20777434,
+    "recorded_bytes": "302429728",
+    "trace_truncated": false,
+    "modules": {
+      "89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60": {
+        "version": 2,
+        "instrumentation_version": 2,
+        "configuration_sha256": 32,
+        "instrumentation_source_sha256": 32,
+        "module_sha256": 32,
+        "code_section_offset": "10920",
+        "functions": 3966,
+        "operators": 831143,
+        "blocks": 68233,
+        "instrumented_code_section_offset": "11676",
+        "instrumented_ranges": 1048576,
+        "origin_map_truncated": true
+      }
+    },
+    "entries": [
+      {
+        "sequence_number": "0",
+        "api_type": "global timer",
+        "function": "canister_global_timer",
+        "instructions": "507914",
+        "page_access_instructions": "480000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "1",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "507914",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "507914",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "1",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "5712",
+          "dynamic_instructions": "106",
+          "api_instructions": "22096",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "480000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "507914",
+          "reported_instructions": "507914",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": false,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 238,
+          "dynamic_charges": 2,
+          "api_calls": 12
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "1",
+        "api_type": "update",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "38723579",
+        "page_access_instructions": "8480000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "2",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "38723579",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "38723579",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "2",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "24",
+            "28"
+          ],
+          [
+            "32",
+            "39"
+          ],
+          [
+            "45",
+            "47"
+          ],
+          [
+            "48",
+            "49"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "95"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "37",
+            "39"
+          ],
+          [
+            "45",
+            "47"
+          ],
+          [
+            "48",
+            "49"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "95"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "19088550",
+          "dynamic_instructions": "5170322",
+          "api_instructions": "5984707",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "8480000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "38723579",
+          "reported_instructions": "38723579",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": true,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 5368,
+          "dynamic_charges": 311,
+          "api_calls": 19
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "2",
+        "api_type": "update",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "487716",
+        "page_access_instructions": "480000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "3",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "487716",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "487716",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "3",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "3034",
+          "dynamic_instructions": "96",
+          "api_instructions": "4586",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "480000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "487716",
+          "reported_instructions": "487716",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": false,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 230,
+          "dynamic_charges": 1,
+          "api_calls": 8
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "3",
+        "api_type": "reply callback",
+        "function": "callback (table index 2379)",
+        "instructions": "482687",
+        "page_access_instructions": "480000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "4",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "482687",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "482687",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "4",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "1176",
+          "dynamic_instructions": "0",
+          "api_instructions": "1511",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "480000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "482687",
+          "reported_instructions": "482687",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": false,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 114,
+          "dynamic_charges": 0,
+          "api_calls": 3
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "4",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "1679296",
+        "page_access_instructions": "1600000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "5",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1679296",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1679296",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "5",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "76",
+            "77"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "76",
+            "77"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "58167",
+          "dynamic_instructions": "5212",
+          "api_instructions": "15917",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "1600000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "1679296",
+          "reported_instructions": "1679296",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": false,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 888,
+          "dynamic_charges": 13,
+          "api_calls": 9
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "5",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "1492950",
+        "page_access_instructions": "1440000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "6",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1492950",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1492950",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "6",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "38861",
+          "dynamic_instructions": "4136",
+          "api_instructions": "9953",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "1440000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "1492950",
+          "reported_instructions": "1492950",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": false,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 839,
+          "dynamic_charges": 13,
+          "api_calls": 8
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "6",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "7026155",
+        "page_access_instructions": "2400000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "7",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "7026155",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "7026155",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "7",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "99"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "99"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "3546278",
+          "dynamic_instructions": "468436",
+          "api_instructions": "611441",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "2400000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "7026155",
+          "reported_instructions": "7026155",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": true,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 1110,
+          "dynamic_charges": 31,
+          "api_calls": 8
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "7",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "7272507",
+        "page_access_instructions": "2560000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "8",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "7272507",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "7272507",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "8",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "97",
+            "103"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "97",
+            "103"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "ledger": {
+          "static_instructions": "3676926",
+          "dynamic_instructions": "435604",
+          "api_instructions": "599977",
+          "stable_api_instructions": "0",
+          "heap_page_instructions": "2560000",
+          "stable_page_instructions": "0",
+          "other_known_instructions": "0",
+          "raw_instructions": "7272507",
+          "reported_instructions": "7272507",
+          "adjustment": "0",
+          "adjustment_reason": "",
+          "unexplained_instructions": "0",
+          "reconciled": true
+        },
+        "profile_flags": {
+          "truncated": false,
+          "stack_details_truncated": true,
+          "page_details_truncated": false,
+          "module_origin_map_truncated": true,
+          "module_origin_map_unavailable": false
+        },
+        "limitations": [
+          "Block totals allocate prepaid IC charges; they do not count executed operators.",
+          "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+          "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+        ],
+        "retained_detail_counts": {
+          "blocks": 1022,
+          "dynamic_charges": 30,
+          "api_calls": 8
+        },
+        "retained_static_detail_matches_ledger": true
+      },
+      {
+        "sequence_number": "8",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "7310302",
+        "page_access_instructions": "2400000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "9",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "7310302",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "7310302",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "9",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "98",
+            "99"
+          ],
+          [
+            "102",
+            "106"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "98",
+            "99"
+          ],
+          [
+            "102",
+            "106"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "9",
+        "api_type": "reply callback",
+        "function": "callback (table index 2379)",
+        "instructions": "483329",
+        "page_access_instructions": "480000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "10",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "483329",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "483329",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "10",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "10",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "5599242",
+        "page_access_instructions": "4880000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "11",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "5599242",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "5599242",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "11",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "67"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "76"
+          ],
+          [
+            "77",
+            "81"
+          ],
+          [
+            "83",
+            "84"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "76"
+          ],
+          [
+            "77",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "11",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "5429683",
+        "page_access_instructions": "4720000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "12",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "5429683",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "5429683",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "12",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "68",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "88",
+            "89"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "12",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "5771578",
+        "page_access_instructions": "5040000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "13",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "5771578",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "5771578",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "13",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "67",
+            "68"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "89",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "13",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "1706898",
+        "page_access_instructions": "1680000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "14",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1706898",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1706898",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "14",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "56"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "56"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "14",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "1869523",
+        "page_access_instructions": "1840000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "15",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1869523",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1869523",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "15",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      }
+    ]
+  },
+  "off": {
+    "directory": "playground/tripwire-r3-20261030/profiling/off4",
+    "wasm_sha256": "89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60",
+    "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "raw_trace_sha256": "b9e4c1eee5cffe06fd815830aaf3dd244428e52554d8aa549a728b55f9d8d2db",
+    "gzip_trace_sha256": "2d1eef3e543c14dee0112d50b9029751dae37528c7feaa4edeca9a7bf4445d82",
+    "raw_bytes": 608298,
+    "gzip_bytes": 63460,
+    "recorded_bytes": "469812",
+    "trace_truncated": false,
+    "modules": {},
+    "entries": [
+      {
+        "sequence_number": "0",
+        "api_type": "global timer",
+        "function": "canister_global_timer",
+        "instructions": "507914",
+        "page_access_instructions": "480000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "16",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "507914",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "507914",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "1",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "1",
+        "api_type": "update",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "38723579",
+        "page_access_instructions": "8480000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "17",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "38723579",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "38723579",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "2",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "24",
+            "28"
+          ],
+          [
+            "32",
+            "39"
+          ],
+          [
+            "45",
+            "47"
+          ],
+          [
+            "48",
+            "49"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "95"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "37",
+            "39"
+          ],
+          [
+            "45",
+            "47"
+          ],
+          [
+            "48",
+            "49"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "95"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "2",
+        "api_type": "update",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "487716",
+        "page_access_instructions": "480000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "18",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "487716",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "487716",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "3",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "3",
+        "api_type": "reply callback",
+        "function": "callback (table index 2379)",
+        "instructions": "482687",
+        "page_access_instructions": "480000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "19",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "482687",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "482687",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "4",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "4",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "1679296",
+        "page_access_instructions": "1600000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "20",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1679296",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1679296",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "5",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "76",
+            "77"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "76",
+            "77"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "5",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "1492950",
+        "page_access_instructions": "1440000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "21",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1492950",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1492950",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "6",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "6",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "7026155",
+        "page_access_instructions": "2400000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "22",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "7026155",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "7026155",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "7",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "99"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "99"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "7",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "7272507",
+        "page_access_instructions": "2560000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "23",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "7272507",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "7272507",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "8",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "97",
+            "103"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "97",
+            "103"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "8",
+        "api_type": "update",
+        "function": "canister_update reactor_receive",
+        "instructions": "7310302",
+        "page_access_instructions": "2400000",
+        "outcome": "reply",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "24",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "7310302",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "7310302",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "9",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "26",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "98",
+            "99"
+          ],
+          [
+            "102",
+            "106"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "94",
+            "95"
+          ],
+          [
+            "98",
+            "99"
+          ],
+          [
+            "102",
+            "106"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "9",
+        "api_type": "reply callback",
+        "function": "callback (table index 2379)",
+        "instructions": "483329",
+        "page_access_instructions": "480000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "25",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "483329",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "483329",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "10",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "34",
+            "35"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "10",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "5599242",
+        "page_access_instructions": "4880000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "26",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "5599242",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "5599242",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "11",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "67"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "76"
+          ],
+          [
+            "77",
+            "81"
+          ],
+          [
+            "83",
+            "84"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "76"
+          ],
+          [
+            "77",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "93",
+            "94"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "11",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "5429683",
+        "page_access_instructions": "4720000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "27",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "5429683",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "5429683",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "12",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "68",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "88",
+            "89"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "12",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "5771578",
+        "page_access_instructions": "5040000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "28",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "5771578",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "5771578",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "13",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "67",
+            "68"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "89",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "32",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "52"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "59",
+            "62"
+          ],
+          [
+            "63",
+            "66"
+          ],
+          [
+            "69",
+            "70"
+          ],
+          [
+            "71",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "13",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "1706898",
+        "page_access_instructions": "1680000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "29",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1706898",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1706898",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "14",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "56"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "56"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "90",
+            "91"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      },
+      {
+        "sequence_number": "14",
+        "api_type": "reply callback",
+        "function": "callback (table index 1930)",
+        "instructions": "1869523",
+        "page_access_instructions": "1840000",
+        "outcome": "no_response",
+        "detail_truncated": false,
+        "attempt": {
+          "attempt_id": "30",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "1869523",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "1869523",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "15",
+          "state": "committed",
+          "reason": "Response callback disposition after applying execution-environment state checks"
+        },
+        "accessed_pages": [
+          [
+            "16",
+            "18"
+          ],
+          [
+            "25",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ],
+        "dirty_pages": [
+          [
+            "16",
+            "17"
+          ],
+          [
+            "27",
+            "28"
+          ],
+          [
+            "33",
+            "35"
+          ],
+          [
+            "45",
+            "46"
+          ],
+          [
+            "50",
+            "51"
+          ],
+          [
+            "55",
+            "57"
+          ],
+          [
+            "80",
+            "81"
+          ],
+          [
+            "256",
+            "257"
+          ]
+        ]
+      }
+    ]
+  },
+  "state_matches": {
+    "before.json": true,
+    "after.json": true,
+    "admission.json": true
+  },
+  "entry_matches": [
+    {
+      "function": "canister_global_timer",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "canister_update <cdk-rsx internal> timer_executor",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "canister_update <cdk-rsx internal> timer_executor",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "callback (table index 2379)",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "canister_update reactor_receive",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "canister_update reactor_receive",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "canister_update reactor_receive",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "canister_update reactor_receive",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "canister_update reactor_receive",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "callback (table index 2379)",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "callback (table index 1930)",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "callback (table index 1930)",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "callback (table index 1930)",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "callback (table index 1930)",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    },
+    {
+      "function": "callback (table index 1930)",
+      "matches": {
+        "api_type": true,
+        "function": true,
+        "instructions": true,
+        "page_access_instructions": true,
+        "outcome": true,
+        "page_sets_available_both": true,
+        "page_sets_equal": true,
+        "attempt_metadata_equal_excluding_identity_and_slice_details": true,
+        "slice_details_available_both": true,
+        "slices_equal": true,
+        "disposition_equal": true
+      }
+    }
+  ],
+  "recorded_entry_counts": {
+    "on": 15,
+    "off": 15
+  },
+  "unmatched_recorded_entries": {
+    "on": 0,
+    "off": 0
+  },
+  "pairing_scope": "Recorded common prefix only; truncated capture cannot prove full execution coverage.",
+  "status": "DETAIL_AVAILABLE_REVIEW_FLAGS"
+}

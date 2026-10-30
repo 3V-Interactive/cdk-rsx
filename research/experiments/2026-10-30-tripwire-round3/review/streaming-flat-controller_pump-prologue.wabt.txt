@@ -1,0 +1,25 @@
+1a1690 func[3162] <_RNCNvMs_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB6_10Controller4pump0B8_>:
+ 1a1691: 02 7e                      | local[2..3] type=i64
+ 1a1693: 02 7f                      | local[4..5] type=i32
+ 1a1695: 05 7e                      | local[6..10] type=i64
+ 1a1697: 02 7f                      | local[11..12] type=i32
+ 1a1699: 04 7e                      | local[13..16] type=i64
+ 1a169b: 02 7f                      | local[17..18] type=i32
+ 1a169d: 01 7e                      | local[19] type=i64
+ 1a169f: 02 7f                      | local[20..21] type=i32
+ 1a16a1: 02 7b                      | local[22..23] type=v128
+ 1a16a3: 01 7e                      | local[24] type=i64
+ 1a16a5: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 1a16ab: 42 e0 02                   | i64.const 352
+ 1a16ae: 7d                         | i64.sub
+ 1a16af: 22 02                      | local.tee 2
+ 1a16b1: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1a16b7: 02 40                      | block
+ 1a16b9: 02 40                      |   block
+ 1a16bb: 02 40                      |     block
+ 1a16bd: 02 40                      |       block
+ 1a16bf: 02 40                      |         block
+ 1a16c1: 02 40                      |           block
+ 1a16c3: 20 00                      |             local.get 0
+ 1a16c5: 31 00 40                   |             i64.load8_u 0 64
+ 1a16c8: a7                         |             i32.wrap_i64

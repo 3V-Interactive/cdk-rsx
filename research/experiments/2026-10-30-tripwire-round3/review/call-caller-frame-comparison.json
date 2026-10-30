@@ -1,0 +1,44 @@
+{
+  "control": {
+    "takt_driver": {
+      "header": "175ce7 func[2869] <_RNCNvMs2_NtCsh2O5obr82cr_12cdk_rsx_takt6driverNtB7_6Driver4step0B9_>:",
+      "initial_stack_frame": 432
+    },
+    "controller_pump": {
+      "header": "1a14dc func[3161] <_RNCNvMs_NtCsdbveJRsxwEZ_15cdk_rsx_reactor2icNtB6_10Controller4pump0B8_>:",
+      "initial_stack_frame": 352
+    },
+    "transport_driver": {
+      "header": "1a2afc func[3166] <_RNCNvXs2_NtCsdbveJRsxwEZ_15cdk_rsx_reactor2icNtB7_15TransportDriverNtNtB9_9scheduler6Driver4step0B9_>:",
+      "initial_stack_frame": 512
+    }
+  },
+  "streaming": {
+    "takt_driver": {
+      "header": "175d30 func[2869] <_RNCNvMs2_NtCs6GAx4EerL6S_12cdk_rsx_takt6driverNtB7_6Driver4step0B9_>:",
+      "initial_stack_frame": 4432
+    },
+    "controller_pump": {
+      "header": "1a1921 func[3163] <_RNCNvMs_NtCs82H8dT8CXhI_15cdk_rsx_reactor2icNtB6_10Controller4pump0B8_>:",
+      "initial_stack_frame": 416
+    },
+    "transport_driver": {
+      "header": "1a2f59 func[3168] <_RNCNvXs2_NtCs82H8dT8CXhI_15cdk_rsx_reactor2icNtB7_15TransportDriverNtNtB9_9scheduler6Driver4step0B9_>:",
+      "initial_stack_frame": 800
+    }
+  },
+  "streaming-flat": {
+    "takt_driver": {
+      "header": "175d43 func[2869] <_RNCNvMs2_NtCs8LgudZUiMIL_12cdk_rsx_takt6driverNtB7_6Driver4step0B9_>:",
+      "initial_stack_frame": 432
+    },
+    "controller_pump": {
+      "header": "1a1690 func[3162] <_RNCNvMs_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB6_10Controller4pump0B8_>:",
+      "initial_stack_frame": 352
+    },
+    "transport_driver": {
+      "header": "1a2d75 func[3167] <_RNCNvXs2_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB7_15TransportDriverNtNtB9_9scheduler6Driver4step0B9_>:",
+      "initial_stack_frame": 672
+    }
+  }
+}

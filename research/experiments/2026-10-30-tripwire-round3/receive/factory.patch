@@ -1,0 +1,1025 @@
+From 49225d7fb8ce62d08006c3a9694dbb81c8c87186 Mon Sep 17 00:00:00 2001
+From: Anvil <vtsukev@gmail.com>
+Date: Fri, 30 Oct 2026 04:27:06 +0000
+Subject: [PATCH] Iterate validated Tripwire receive rows directly
+
+---
+ cdk-rsx                                       |   2 +-
+ .../receive/README.md                         |  23 ++
+ .../src/transport/tripwire/mod.rs             | 340 +----------------
+ .../src/transport/tripwire/receive.rs         | 348 ++++++++++++++++++
+ .../src/transport/tripwire/rows.rs            |  29 +-
+ .../src/transport/tripwire/tests.rs           | 132 +++++++
+ 6 files changed, 540 insertions(+), 334 deletions(-)
+ create mode 100644 research/experiments/2026-10-30-tripwire-round3/receive/README.md
+ create mode 100644 rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs
+
+diff --git a/cdk-rsx b/cdk-rsx
+index ca57c291..d0e53afc 160000
+--- a/cdk-rsx
++++ b/cdk-rsx
+@@ -1 +1 @@
+-Subproject commit ca57c29142bb71a427f379d04dbde19eabb5be72
++Subproject commit d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b
+diff --git a/research/experiments/2026-10-30-tripwire-round3/receive/README.md b/research/experiments/2026-10-30-tripwire-round3/receive/README.md
+new file mode 100644
+index 00000000..15cb4ac6
+--- /dev/null
++++ b/research/experiments/2026-10-30-tripwire-round3/receive/README.md
+@@ -0,0 +1,23 @@
++# Round 3 receive parser candidate
++
++The selected Heavy control remains `/dev/shm/tripwire-opt-20261030/combined-artifacts` and its corresponding results, artifact prefix `89c6f4fe`. Its measured source pair is Newstack `9c58a3e8` and SDK `5f59c5b`; the fresh candidate starts at Newstack `c58f99e2b32d8f8eb08455253633440dafe77adc` and SDK `ca57c29142bb71a427f379d04dbde19eabb5be72`.
++
++The fresh factory worktree is `playground/tripwire-r3-20261030/receive`; its SDK is an independent nested Git worktree at the factory pin. Only compiler/Cargo caches and the three existing host node_modules directories are linked. The factory's unrelated working changes are excluded.
++
++## Source finding and hypothesis
++
++`BatchRef::with_materialized` fetches the descriptor bytes once, then proves the exact row geometry, principal lengths, request boolean and monotonically ordered data ends before invoking its callback. `FrameListIter::next` subsequently discovers that same geometry and calls `parse_row`, which opens each already-validated fixed area through a generated typed Tripwire message and checks the same boolean and field ranges again.
++
++The candidate will put validated packed rows behind a private receive-only capability and decode the already-checked scalar bytes directly during iteration. Compiler-generated constant offsets will remain tied to the typed row declaration rather than introducing handwritten field positions or a second layout definition. This removes per-frame typed fixed-header opening/copying. It does not materialize payloads before admission or retain raw references beyond the synchronous callback. Checked source-bound payload selection, authorization/version/size ordering, queue ownership, retries, integer domains and wire bytes remain unchanged.
++
++No benchmark claim is made at the source-research stage. Native malformed-row and exact-value equivalence tests precede a frozen candidate, and the root process owns canonical build and full Heavy selection.
++
++## Candidate implementation
++
++The receive path now owns `receive.rs`. `ValidatedRows` and `RowsIter` have private fields and no public constructor; only the existing full external validation pass constructs them. Iteration reads scalars through declaration-derived offsets, constructs the same principal values and lazy byte views, and advances by the proven row width. The ordinary checked `BytesView::slice` boundary remains. Validation reads only the last row's sequence per segment because no intermediate sequence contributes to validation or metadata.
++
++The SDK dependency is the isolated scalar-offset addition, cherry-picked as `d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b` from codegen's `28c0336f13bb2bbd4468bde7976f8074eee0b189`. It exposes only a compiled `SCALAR_OFFSETS` Option array; native fixtures bind its order to named fields. It does not change encoded bytes or generated getters.
++
++Added native cases exercise all 48 accepted batch width codes, including nonminimal widths, with 0/29-byte principal tails and every row variant; compare complete retained frames to the original typed values. A second fixture rejects a reversed cross-row data boundary, a malformed later principal, and every truncation of the later row before invoking the consumer or reading payload bytes. Existing admission ordering, exact payload-copy, scratch fallback, retained chunk and all-domain integer tests remain applicable.
++
++Pinned rustfmt and `git diff --check` pass. No Cargo/build or runtime measurement has run yet; the shared target remains root-leased. The experiment pins its actual SDK gitlink; the root integrator owns the current documentation-link refresh and the canonical build/Heavy selection.
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index 63c71ed9..83609226 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -11,7 +11,11 @@ use cdk_rsx::{
+ use cdk_rsx_collections::nyxus::{Rc, SharedBytesBuilder, SharedText};
+ use cdk_rsx_common::{Error as CommonError, Result};
+ const MAX: usize = 2_000_000;
++mod receive;
+ mod rows;
++#[cfg(test)]
++use receive::validate_row_fields;
++use receive::{RowsIter, ValidatedRows};
+ use rows::*;
+ const ROW_SCRATCH_BYTES: usize = 1824;
+ // The shared owner has two native words of header. Keep an ordinary chunk's
+@@ -229,27 +233,19 @@ pub(crate) struct SegmentRef<'a> {
+ }
+ #[derive(Debug)]
+ pub(crate) enum FrameList<'a> {
+-    Packed {
+-        rows: &'a [u8],
+-        layout: Layout,
+-        data: BytesView<'a, MAX>,
+-        data_start: usize,
+-        wire_bytes: u64,
+-        count: usize,
+-        last_sequence: Option<u64>,
+-    },
++    Packed(ValidatedRows<'a>),
+     Native(&'a [Frame]),
+ }
+ impl<'a> FrameList<'a> {
+     pub fn len(&self) -> usize {
+         match self {
+-            Self::Packed { count, .. } => *count,
++            Self::Packed(rows) => rows.len(),
+             Self::Native(frames) => frames.len(),
+         }
+     }
+     pub fn wire_bound(&self) -> u64 {
+         match self {
+-            Self::Packed { wire_bytes, .. } => *wire_bytes,
++            Self::Packed(rows) => rows.wire_bound(),
+             Self::Native(frames) => frames.iter().fold(0u64, |bytes, frame| {
+                 bytes.saturating_add(frame.wire_bound())
+             }),
+@@ -257,44 +253,20 @@ impl<'a> FrameList<'a> {
+     }
+     pub fn last_sequence(&self) -> Option<u64> {
+         match self {
+-            Self::Packed { last_sequence, .. } => *last_sequence,
++            Self::Packed(rows) => rows.last_sequence(),
+             Self::Native(frames) => frames.last().map(|frame| frame.sequence),
+         }
+     }
+ }
+ pub(crate) enum FrameListIter<'a> {
+-    Packed {
+-        rows: &'a [u8],
+-        layout: Layout,
+-        data: BytesView<'a, MAX>,
+-        cursor: usize,
+-    },
++    Packed(RowsIter<'a>),
+     Native(std::slice::Iter<'a, Frame>),
+ }
+ impl<'a> Iterator for FrameListIter<'a> {
+     type Item = FrameRef<'a>;
+     fn next(&mut self) -> Option<Self::Item> {
+         match self {
+-            Self::Packed {
+-                rows,
+-                layout,
+-                data,
+-                cursor,
+-            } => {
+-                if rows.is_empty() {
+-                    return None;
+-                }
+-                let fixed =
+-                    fixed_len(rows[layout.kind_at()], *layout).expect("validated peer row kind");
+-                let width =
+-                    fixed + principal_tail_len(&rows[..fixed], rows[layout.kind_at()], *layout);
+-                let (row, rest) = rows.split_at(width);
+-                *rows = rest;
+-                let (frame, end) =
+-                    parse_row(row, *data, *cursor, *layout).expect("validated Tripwire peer row");
+-                *cursor = end;
+-                Some(frame)
+-            }
++            Self::Packed(rows) => rows.next(),
+             Self::Native(frames) => frames.next().map(FrameRef::from),
+         }
+     }
+@@ -304,18 +276,7 @@ impl<'a> IntoIterator for FrameList<'a> {
+     type IntoIter = FrameListIter<'a>;
+     fn into_iter(self) -> Self::IntoIter {
+         match self {
+-            Self::Packed {
+-                rows,
+-                layout,
+-                data,
+-                data_start,
+-                ..
+-            } => FrameListIter::Packed {
+-                rows,
+-                layout,
+-                data,
+-                cursor: data_start,
+-            },
++            Self::Packed(rows) => FrameListIter::Packed(rows.into_iter()),
+             Self::Native(frames) => FrameListIter::Native(frames.iter()),
+         }
+     }
+@@ -355,95 +316,6 @@ impl<'a> BatchRef<'a> {
+     pub(crate) fn segment_count(&self) -> usize {
+         self.segment_count
+     }
+-    pub(crate) fn with_materialized<R>(
+-        mut self,
+-        consume: impl for<'rows> FnOnce(BatchRef<'rows>) -> Result<R>,
+-    ) -> Result<R> {
+-        let Some(p) = self.pending.take() else {
+-            return consume(self);
+-        };
+-        let fail = || CommonError::InvalidInput("invalid Tripwire peer table");
+-        if p.table.len() != usize::from(p.segments) * 9 {
+-            return Err(fail());
+-        }
+-        let mut segments = [0; 27];
+-        let table = p.table.read_into(&mut segments).map_err(|_| fail())?;
+-        // Common transport batches need only this bounded synchronous scratch.
+-        // Larger configured batches still own one exact-size row buffer.
+-        let mut row_scratch = [0; ROW_SCRATCH_BYTES];
+-        let row_owner;
+-        let rows = if p.rows.len() <= row_scratch.len() {
+-            p.rows.read_into(&mut row_scratch).map_err(|_| fail())?
+-        } else {
+-            row_owner = p.rows.read_in(std::alloc::Global).map_err(|_| fail())?;
+-            row_owner.as_slice()
+-        };
+-        let mut segments = Vec::with_capacity(usize::from(p.segments));
+-        let mut next = 0usize;
+-        let mut cursor = 0usize;
+-        let mut data_cursor = 0usize;
+-        for header in table.chunks_exact(9) {
+-            let priority = priority(header[0]).ok_or_else(fail)?;
+-            let first = u32_at(header, 1) as usize;
+-            let count = u32_at(header, 5) as usize;
+-            if first != next
+-                || first
+-                    .checked_add(count)
+-                    .filter(|end| *end <= p.count as usize)
+-                    .is_none()
+-            {
+-                return Err(fail());
+-            }
+-            let start = cursor;
+-            let data_start = data_cursor;
+-            let mut wire_bytes = 0u64;
+-            let mut last_sequence = None;
+-            for _ in 0..count {
+-                let kind = *rows
+-                    .get(cursor.checked_add(p.layout.kind_at()).ok_or_else(fail)?)
+-                    .ok_or_else(fail)?;
+-                let fixed = fixed_len(kind, p.layout).ok_or_else(fail)?;
+-                let fixed_end = cursor.checked_add(fixed).ok_or_else(fail)?;
+-                let prefix = rows.get(cursor..fixed_end).ok_or_else(fail)?;
+-                let width = row_width(prefix, kind, p.layout).map_err(|_| fail())?;
+-                let end = cursor.checked_add(width).ok_or_else(fail)?;
+-                let row = rows.get(cursor..end).ok_or_else(fail)?;
+-                let (bound, data_end) =
+-                    validate_row_fields(row, kind, data_cursor, p.data.len(), p.layout)
+-                        .map_err(|_| fail())?;
+-                wire_bytes = wire_bytes.saturating_add(bound);
+-                data_cursor = data_end;
+-                last_sequence = Some(p.layout.sequence(row));
+-                cursor = end;
+-            }
+-            let rows = &rows[start..cursor];
+-            segments.push(SegmentRef {
+-                priority,
+-                frames: FrameList::Packed {
+-                    rows,
+-                    layout: p.layout,
+-                    data: p.data,
+-                    data_start,
+-                    wire_bytes,
+-                    count,
+-                    last_sequence,
+-                },
+-            });
+-            next += count;
+-        }
+-        if next != p.count as usize || cursor != rows.len() || data_cursor != p.data.len() {
+-            return Err(fail());
+-        }
+-        // The single row owner stays inside this synchronous call. Frame views
+-        // borrow its packed bytes; retained payloads still own only admitted
+-        // fields copied from the original source.
+-        consume(BatchRef {
+-            version: self.version,
+-            segment_count: self.segment_count,
+-            segments,
+-            pending: None,
+-        })
+-    }
+ }
+ fn priority(tag: u8) -> Option<Priority> {
+     match tag {
+@@ -459,199 +331,9 @@ fn u32_at(bytes: &[u8], at: usize) -> u32 {
+ fn u64_at(bytes: &[u8], at: usize) -> u64 {
+     u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap())
+ }
+-// Length bytes live in a complete, range-checked fixed prefix. Iteration uses
+-// this same geometry after the single raw validation pass proves both lengths.
+-fn principal_tail_len(prefix: &[u8], kind: u8, layout: Layout) -> usize {
+-    let prefix = &prefix[layout.prefix(kind)..];
+-    match kind {
+-        0 => usize::from(prefix[9]) + usize::from(prefix[10]),
+-        3 => usize::from(prefix[0]) + usize::from(prefix[1]),
+-        _ => 0,
+-    }
+-}
+ fn fixed_len(kind: u8, layout: Layout) -> Option<usize> {
+     Some(layout.prefix(kind) + rows::length(kind)?)
+ }
+-fn row_width(prefix: &[u8], kind: u8, layout: Layout) -> std::result::Result<usize, Error> {
+-    let fixed = prefix.len();
+-    let prefix = &prefix[layout.prefix(kind)..];
+-    let lengths = match kind {
+-        0 => Some((prefix[9], prefix[10])),
+-        3 => Some((prefix[0], prefix[1])),
+-        _ => None,
+-    };
+-    if let Some((caller, issuer)) = lengths {
+-        if caller > 29 || issuer > 29 {
+-            return Err(Error::Bounds);
+-        }
+-        Ok(fixed + usize::from(caller) + usize::from(issuer))
+-    } else {
+-        Ok(fixed)
+-    }
+-}
+-fn data_field<'a>(
+-    data: BytesView<'a, MAX>,
+-    start: usize,
+-    end: u32,
+-) -> std::result::Result<ByteRef<'a>, Error> {
+-    Ok(ByteRef::Lazy(data.slice(start..end as usize)?))
+-}
+-// The complete row (including its principal tails) is already range-checked.
+-// The data cursor is forwarded in wire order: no overlapping fields, holes or
+-// unconsumed tail are part of this fresh positional contract.
+-fn validate_row_fields(
+-    row: &[u8],
+-    kind: u8,
+-    start: usize,
+-    data_len: usize,
+-    layout: Layout,
+-) -> std::result::Result<(u64, usize), Error> {
+-    let row = &row[layout.prefix(kind)..];
+-    let ends: &[usize] = match kind {
+-        0 => {
+-            if row[0] > 1 {
+-                return Err(Error::Bounds);
+-            }
+-            &[11, 15, 19]
+-        }
+-        1 => &[0, 4],
+-        2 | 4 => &[0],
+-        3 => &[2, 6, 10],
+-        _ => return Err(Error::Bounds),
+-    };
+-    let mut previous = start;
+-    for &at in ends {
+-        let end = u32_at(row, at) as usize;
+-        if end < previous || end > data_len {
+-            return Err(Error::Bounds);
+-        }
+-        previous = end;
+-    }
+-    Ok((512 + (previous - start) as u64, previous))
+-}
+-fn row_origin<'a>(
+-    row: &[u8],
+-    fixed: usize,
+-    caller_length: u8,
+-    issuer_length: u8,
+-    operation: ByteRef<'a>,
+-) -> OriginRef<'a> {
+-    let caller_end = fixed + usize::from(caller_length);
+-    let issuer_end = caller_end + usize::from(issuer_length);
+-    OriginRef {
+-        caller: Principal::from_slice(&row[fixed..caller_end]),
+-        issuer: Principal::from_slice(&row[caller_end..issuer_end]),
+-        operation,
+-    }
+-}
+-fn parse_row<'a>(
+-    row: &[u8],
+-    data: BytesView<'a, MAX>,
+-    start: usize,
+-    layout: Layout,
+-) -> std::result::Result<(FrameRef<'a>, usize), Error> {
+-    let frame = |sequence, required_reader, payload, end| {
+-        (
+-            FrameRef {
+-                sequence,
+-                required_reader,
+-                payload,
+-            },
+-            end as usize,
+-        )
+-    };
+-    let kind = row[layout.kind_at()];
+-    let prefix = layout.prefix(kind);
+-    let fields = &row[prefix..];
+-    match kind {
+-        0 => RequestRow::with_slice(
+-            &fields[..RequestRow::FIXED_LEN],
+-            RequestRow::FIXED_LEN,
+-            |v| {
+-                Ok(frame(
+-                    layout.sequence(row),
+-                    layout.reader(row),
+-                    PayloadRef::Request {
+-                        origin: row_origin(
+-                            row,
+-                            prefix + RequestRow::FIXED_LEN,
+-                            v.caller_length(),
+-                            v.issuer_length(),
+-                            data_field(data, start, v.operation_end())?,
+-                        ),
+-                        id: layout.id(row),
+-                        route: data_field(data, v.operation_end() as usize, v.route_end())?,
+-                        body: data_field(data, v.route_end() as usize, v.body_end())?,
+-                        expires_at: if v.has_expiry()? {
+-                            Some(v.expires_at())
+-                        } else {
+-                            None
+-                        },
+-                    },
+-                    v.body_end(),
+-                ))
+-            },
+-        )?,
+-        1 => ReplyRow::with_slice(fields, ReplyRow::FIXED_LEN, |v| {
+-            Ok(frame(
+-                layout.sequence(row),
+-                layout.reader(row),
+-                PayloadRef::Response {
+-                    id: layout.id(row),
+-                    route: data_field(data, start, v.route_end())?,
+-                    outcome: OutcomeRef::Reply(data_field(
+-                        data,
+-                        v.route_end() as usize,
+-                        v.body_end(),
+-                    )?),
+-                },
+-                v.body_end(),
+-            ))
+-        })?,
+-        2 => ExpiredRow::with_slice(fields, ExpiredRow::FIXED_LEN, |v| {
+-            Ok(frame(
+-                layout.sequence(row),
+-                layout.reader(row),
+-                PayloadRef::Response {
+-                    id: layout.id(row),
+-                    route: data_field(data, start, v.route_end())?,
+-                    outcome: OutcomeRef::Expired,
+-                },
+-                v.route_end(),
+-            ))
+-        })?,
+-        3 => NotifyRow::with_slice(&fields[..NotifyRow::FIXED_LEN], NotifyRow::FIXED_LEN, |v| {
+-            Ok(frame(
+-                layout.sequence(row),
+-                layout.reader(row),
+-                PayloadRef::Notify {
+-                    origin: row_origin(
+-                        row,
+-                        prefix + NotifyRow::FIXED_LEN,
+-                        v.caller_length(),
+-                        v.issuer_length(),
+-                        data_field(data, start, v.operation_end())?,
+-                    ),
+-                    route: data_field(data, v.operation_end() as usize, v.route_end())?,
+-                    body: data_field(data, v.route_end() as usize, v.body_end())?,
+-                },
+-                v.body_end(),
+-            ))
+-        })?,
+-        4 => EventRow::with_slice(fields, EventRow::FIXED_LEN, |v| {
+-            Ok(frame(
+-                layout.sequence(row),
+-                layout.reader(row),
+-                PayloadRef::Event {
+-                    id: layout.id(row),
+-                    body: data_field(data, start, v.body_end())?,
+-                },
+-                v.body_end(),
+-            ))
+-        })?,
+-        _ => Err(Error::Bounds),
+-    }
+-}
+ 
+ fn put_span(header: &mut [u8], at: usize, start: usize, length: usize) {
+     header[at..at + 4].copy_from_slice(&(start as u32).to_le_bytes());
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs
+new file mode 100644
+index 00000000..c151bfc5
+--- /dev/null
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs
+@@ -0,0 +1,348 @@
++//! Receive-only capability for complete, validated packed descriptor rows.
++//!
++//! Construction stays in `with_materialized`: only after every external row,
++//! principal tail and data boundary has passed validation can iteration consume
++//! the bytes directly. No row owner or source-backed frame escapes its scoped
++//! synchronous callback.
++use super::*;
++
++// These positions come from the same compiled declarations as typed row
++// encoders/getters. Native fixtures pin each declaration index to its field name.
++const REQUEST_EXPIRY: usize = RequestRow::SCALAR_OFFSETS[0].unwrap();
++const REQUEST_EXPIRES_AT: usize = RequestRow::SCALAR_OFFSETS[1].unwrap();
++const REQUEST_CALLER: usize = RequestRow::SCALAR_OFFSETS[2].unwrap();
++const REQUEST_ISSUER: usize = RequestRow::SCALAR_OFFSETS[3].unwrap();
++const REQUEST_OPERATION: usize = RequestRow::SCALAR_OFFSETS[4].unwrap();
++const REQUEST_ROUTE: usize = RequestRow::SCALAR_OFFSETS[5].unwrap();
++const REQUEST_BODY: usize = RequestRow::SCALAR_OFFSETS[6].unwrap();
++const REPLY_ROUTE: usize = ReplyRow::SCALAR_OFFSETS[0].unwrap();
++const REPLY_BODY: usize = ReplyRow::SCALAR_OFFSETS[1].unwrap();
++const EXPIRED_ROUTE: usize = ExpiredRow::SCALAR_OFFSETS[0].unwrap();
++const NOTIFY_CALLER: usize = NotifyRow::SCALAR_OFFSETS[0].unwrap();
++const NOTIFY_ISSUER: usize = NotifyRow::SCALAR_OFFSETS[1].unwrap();
++const NOTIFY_OPERATION: usize = NotifyRow::SCALAR_OFFSETS[2].unwrap();
++const NOTIFY_ROUTE: usize = NotifyRow::SCALAR_OFFSETS[3].unwrap();
++const NOTIFY_BODY: usize = NotifyRow::SCALAR_OFFSETS[4].unwrap();
++const EVENT_BODY: usize = EventRow::SCALAR_OFFSETS[0].unwrap();
++
++/// A segment whose complete descriptor and data geometry has been checked.
++/// Private fields prevent other transport code from manufacturing this proof.
++#[derive(Debug)]
++pub(crate) struct ValidatedRows<'a> {
++    rows: &'a [u8],
++    layout: Layout,
++    data: BytesView<'a, MAX>,
++    data_start: usize,
++    wire_bytes: u64,
++    count: usize,
++    last_sequence: Option<u64>,
++}
++impl ValidatedRows<'_> {
++    pub(super) fn len(&self) -> usize {
++        self.count
++    }
++    pub(super) fn wire_bound(&self) -> u64 {
++        self.wire_bytes
++    }
++    pub(super) fn last_sequence(&self) -> Option<u64> {
++        self.last_sequence
++    }
++}
++
++pub(crate) struct RowsIter<'a> {
++    rows: &'a [u8],
++    layout: Layout,
++    data: BytesView<'a, MAX>,
++    cursor: usize,
++}
++impl<'a> IntoIterator for ValidatedRows<'a> {
++    type Item = FrameRef<'a>;
++    type IntoIter = RowsIter<'a>;
++    fn into_iter(self) -> Self::IntoIter {
++        RowsIter {
++            rows: self.rows,
++            layout: self.layout,
++            data: self.data,
++            cursor: self.data_start,
++        }
++    }
++}
++impl<'a> Iterator for RowsIter<'a> {
++    type Item = FrameRef<'a>;
++    fn next(&mut self) -> Option<Self::Item> {
++        if self.rows.is_empty() {
++            return None;
++        }
++        let row = self.rows;
++        let layout = self.layout;
++        let kind = row[layout.kind_at()];
++        let prefix = layout.prefix(kind);
++        let fields = &row[prefix..];
++        let data = self.data;
++        let start = self.cursor;
++        let (payload, end, width) = match kind {
++            0 => {
++                let caller = fields[REQUEST_CALLER];
++                let issuer = fields[REQUEST_ISSUER];
++                let operation = u32_at(fields, REQUEST_OPERATION);
++                let route = u32_at(fields, REQUEST_ROUTE);
++                let body = u32_at(fields, REQUEST_BODY);
++                let fixed = prefix + RequestRow::FIXED_LEN;
++                (
++                    PayloadRef::Request {
++                        origin: row_origin(
++                            row,
++                            fixed,
++                            caller,
++                            issuer,
++                            data_field(data, start, operation),
++                        ),
++                        id: layout.id(row),
++                        route: data_field(data, operation as usize, route),
++                        body: data_field(data, route as usize, body),
++                        // Validation proved this byte has the boolean domain.
++                        expires_at: (fields[REQUEST_EXPIRY] != 0)
++                            .then(|| u64_at(fields, REQUEST_EXPIRES_AT)),
++                    },
++                    body,
++                    fixed + usize::from(caller) + usize::from(issuer),
++                )
++            }
++            1 => {
++                let route = u32_at(fields, REPLY_ROUTE);
++                let body = u32_at(fields, REPLY_BODY);
++                (
++                    PayloadRef::Response {
++                        id: layout.id(row),
++                        route: data_field(data, start, route),
++                        outcome: OutcomeRef::Reply(data_field(data, route as usize, body)),
++                    },
++                    body,
++                    prefix + ReplyRow::FIXED_LEN,
++                )
++            }
++            2 => {
++                let route = u32_at(fields, EXPIRED_ROUTE);
++                (
++                    PayloadRef::Response {
++                        id: layout.id(row),
++                        route: data_field(data, start, route),
++                        outcome: OutcomeRef::Expired,
++                    },
++                    route,
++                    prefix + ExpiredRow::FIXED_LEN,
++                )
++            }
++            3 => {
++                let caller = fields[NOTIFY_CALLER];
++                let issuer = fields[NOTIFY_ISSUER];
++                let operation = u32_at(fields, NOTIFY_OPERATION);
++                let route = u32_at(fields, NOTIFY_ROUTE);
++                let body = u32_at(fields, NOTIFY_BODY);
++                let fixed = prefix + NotifyRow::FIXED_LEN;
++                (
++                    PayloadRef::Notify {
++                        origin: row_origin(
++                            row,
++                            fixed,
++                            caller,
++                            issuer,
++                            data_field(data, start, operation),
++                        ),
++                        route: data_field(data, operation as usize, route),
++                        body: data_field(data, route as usize, body),
++                    },
++                    body,
++                    fixed + usize::from(caller) + usize::from(issuer),
++                )
++            }
++            4 => {
++                let body = u32_at(fields, EVENT_BODY);
++                (
++                    PayloadRef::Event {
++                        id: layout.id(row),
++                        body: data_field(data, start, body),
++                    },
++                    body,
++                    prefix + EventRow::FIXED_LEN,
++                )
++            }
++            _ => unreachable!("validated peer row kind"),
++        };
++        self.rows = &row[width..];
++        self.cursor = end as usize;
++        Some(FrameRef {
++            sequence: layout.sequence(row),
++            required_reader: layout.reader(row),
++            payload,
++        })
++    }
++}
++
++fn data_field<'a>(data: BytesView<'a, MAX>, start: usize, end: u32) -> ByteRef<'a> {
++    // Source-window selection retains its checked public boundary. The private
++    // row capability already proved the external cumulative-end ordering.
++    ByteRef::Lazy(
++        data.slice(start..end as usize)
++            .expect("validated peer data range"),
++    )
++}
++fn row_origin<'a>(
++    row: &[u8],
++    fixed: usize,
++    caller_length: u8,
++    issuer_length: u8,
++    operation: ByteRef<'a>,
++) -> OriginRef<'a> {
++    let caller_end = fixed + usize::from(caller_length);
++    let issuer_end = caller_end + usize::from(issuer_length);
++    OriginRef {
++        caller: Principal::from_slice(&row[fixed..caller_end]),
++        issuer: Principal::from_slice(&row[caller_end..issuer_end]),
++        operation,
++    }
++}
++
++fn row_width(prefix: &[u8], kind: u8, layout: Layout) -> std::result::Result<usize, Error> {
++    let fixed = prefix.len();
++    let fields = &prefix[layout.prefix(kind)..];
++    let lengths = match kind {
++        0 => Some((fields[REQUEST_CALLER], fields[REQUEST_ISSUER])),
++        3 => Some((fields[NOTIFY_CALLER], fields[NOTIFY_ISSUER])),
++        _ => None,
++    };
++    if let Some((caller, issuer)) = lengths {
++        if caller > 29 || issuer > 29 {
++            return Err(Error::Bounds);
++        }
++        Ok(fixed + usize::from(caller) + usize::from(issuer))
++    } else {
++        Ok(fixed)
++    }
++}
++
++// The complete row (including its principal tails) is already range-checked.
++// Advance the data cursor in wire order: no overlaps, holes or unused tail.
++pub(super) fn validate_row_fields(
++    row: &[u8],
++    kind: u8,
++    start: usize,
++    data_len: usize,
++    layout: Layout,
++) -> std::result::Result<(u64, usize), Error> {
++    let fields = &row[layout.prefix(kind)..];
++    let ends: &[usize] = match kind {
++        0 => {
++            if fields[REQUEST_EXPIRY] > 1 {
++                return Err(Error::Bounds);
++            }
++            &[REQUEST_OPERATION, REQUEST_ROUTE, REQUEST_BODY]
++        }
++        1 => &[REPLY_ROUTE, REPLY_BODY],
++        2 => &[EXPIRED_ROUTE],
++        3 => &[NOTIFY_OPERATION, NOTIFY_ROUTE, NOTIFY_BODY],
++        4 => &[EVENT_BODY],
++        _ => return Err(Error::Bounds),
++    };
++    let mut previous = start;
++    for &at in ends {
++        let end = u32_at(fields, at) as usize;
++        if end < previous || end > data_len {
++            return Err(Error::Bounds);
++        }
++        previous = end;
++    }
++    Ok((512 + (previous - start) as u64, previous))
++}
++
++impl BatchRef<'_> {
++    pub(crate) fn with_materialized<R>(
++        mut self,
++        consume: impl for<'rows> FnOnce(BatchRef<'rows>) -> Result<R>,
++    ) -> Result<R> {
++        let Some(p) = self.pending.take() else {
++            return consume(self);
++        };
++        let fail = || CommonError::InvalidInput("invalid Tripwire peer table");
++        if p.table.len() != usize::from(p.segments) * 9 {
++            return Err(fail());
++        }
++        let mut segments = [0; 27];
++        let table = p.table.read_into(&mut segments).map_err(|_| fail())?;
++        // Common transport batches need only this bounded synchronous scratch.
++        // Larger configured batches still own one exact-size row buffer.
++        let mut row_scratch = [0; ROW_SCRATCH_BYTES];
++        let row_owner;
++        let rows = if p.rows.len() <= row_scratch.len() {
++            p.rows.read_into(&mut row_scratch).map_err(|_| fail())?
++        } else {
++            row_owner = p.rows.read_in(std::alloc::Global).map_err(|_| fail())?;
++            row_owner.as_slice()
++        };
++        let mut segments = Vec::with_capacity(usize::from(p.segments));
++        let mut next = 0usize;
++        let mut cursor = 0usize;
++        let mut data_cursor = 0usize;
++        for header in table.chunks_exact(9) {
++            let priority = priority(header[0]).ok_or_else(fail)?;
++            let first = u32_at(header, 1) as usize;
++            let count = u32_at(header, 5) as usize;
++            if first != next
++                || first
++                    .checked_add(count)
++                    .filter(|end| *end <= p.count as usize)
++                    .is_none()
++            {
++                return Err(fail());
++            }
++            let start = cursor;
++            let data_start = data_cursor;
++            let mut wire_bytes = 0u64;
++            let mut last_row = None;
++            for _ in 0..count {
++                let kind = *rows
++                    .get(cursor.checked_add(p.layout.kind_at()).ok_or_else(fail)?)
++                    .ok_or_else(fail)?;
++                let fixed = fixed_len(kind, p.layout).ok_or_else(fail)?;
++                let fixed_end = cursor.checked_add(fixed).ok_or_else(fail)?;
++                let prefix = rows.get(cursor..fixed_end).ok_or_else(fail)?;
++                let width = row_width(prefix, kind, p.layout).map_err(|_| fail())?;
++                let end = cursor.checked_add(width).ok_or_else(fail)?;
++                let row = rows.get(cursor..end).ok_or_else(fail)?;
++                let (bound, data_end) =
++                    validate_row_fields(row, kind, data_cursor, p.data.len(), p.layout)
++                        .map_err(|_| fail())?;
++                wire_bytes = wire_bytes.saturating_add(bound);
++                data_cursor = data_end;
++                last_row = Some(row);
++                cursor = end;
++            }
++            let rows = &rows[start..cursor];
++            segments.push(SegmentRef {
++                priority,
++                frames: FrameList::Packed(ValidatedRows {
++                    rows,
++                    layout: p.layout,
++                    data: p.data,
++                    data_start,
++                    wire_bytes,
++                    count,
++                    last_sequence: last_row.map(|row| p.layout.sequence(row)),
++                }),
++            });
++            next += count;
++        }
++        if next != p.count as usize || cursor != rows.len() || data_cursor != p.data.len() {
++            return Err(fail());
++        }
++        // The single row owner stays inside this synchronous call. Frame views
++        // borrow its packed bytes; retained payloads still own only admitted
++        // fields copied from the original source.
++        consume(BatchRef {
++            version: self.version,
++            segment_count: self.segment_count,
++            segments,
++            pending: None,
++        })
++    }
++}
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
+index a02f7d49..25c28fe3 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
+@@ -142,7 +142,7 @@ mod tests {
+     #[test]
+     fn typed_variant_contracts_pin_every_raw_validation_position() {
+         type Field = (&'static str, &'static str, Option<u32>, Option<u32>, u32);
+-        fn offsets(actual: &[Field], expected: &[(&str, u32)]) {
++        fn offsets(actual: &[Field], scalar_offsets: &[Option<usize>], expected: &[(&str, u32)]) {
+             assert_eq!(
+                 actual
+                     .iter()
+@@ -151,9 +151,17 @@ mod tests {
+                 expected
+             );
+             assert!(actual.iter().all(|f| f.3.is_none()));
++            assert_eq!(
++                scalar_offsets,
++                actual
++                    .iter()
++                    .map(|f| f.2.map(|offset| offset as usize))
++                    .collect::<Vec<_>>()
++            );
+         }
+         offsets(
+             RequestRow::FIELDS,
++            &RequestRow::SCALAR_OFFSETS,
+             &[
+                 ("has_expiry", 0),
+                 ("expires_at", 1),
+@@ -164,10 +172,19 @@ mod tests {
+                 ("body_end", 19),
+             ],
+         );
+-        offsets(ReplyRow::FIELDS, &[("route_end", 0), ("body_end", 4)]);
+-        offsets(ExpiredRow::FIELDS, &[("route_end", 0)]);
++        offsets(
++            ReplyRow::FIELDS,
++            &ReplyRow::SCALAR_OFFSETS,
++            &[("route_end", 0), ("body_end", 4)],
++        );
++        offsets(
++            ExpiredRow::FIELDS,
++            &ExpiredRow::SCALAR_OFFSETS,
++            &[("route_end", 0)],
++        );
+         offsets(
+             NotifyRow::FIELDS,
++            &NotifyRow::SCALAR_OFFSETS,
+             &[
+                 ("caller_length", 0),
+                 ("issuer_length", 1),
+@@ -176,6 +193,10 @@ mod tests {
+                 ("body_end", 10),
+             ],
+         );
+-        offsets(EventRow::FIELDS, &[("body_end", 0)]);
++        offsets(
++            EventRow::FIELDS,
++            &EventRow::SCALAR_OFFSETS,
++            &[("body_end", 0)],
++        );
+     }
+ }
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+index 5b1ee74b..58810452 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+@@ -896,3 +896,135 @@ fn invalid_width_codes_reject_before_row_or_payload_reads() {
+         assert_eq!(*source.reads.borrow(), [0..BatchPacket::FIXED_LEN]);
+     }
+ }
++
++#[test]
++fn validated_iteration_preserves_nonminimal_widths_and_boundary_principal_lengths() {
++    for code in 0..=u8::MAX {
++        let Some(layout) = Layout::from_byte(code) else {
++            continue;
++        };
++        for caller_length in [0, 29] {
++            for issuer_length in [0, 29] {
++                let mut original = batch(payloads());
++                let frames = &mut original.segments[0].frames;
++                for frame in frames.iter_mut() {
++                    frame.sequence = 17;
++                    frame.required_reader = 23;
++                    match &mut frame.payload {
++                        Payload::Request { origin, id, .. } => {
++                            origin.caller = Principal::from_slice(&[7; 29][..caller_length]);
++                            origin.issuer = Principal::from_slice(&[8; 29][..issuer_length]);
++                            *id = 31;
++                        }
++                        Payload::Notify { origin, .. } => {
++                            origin.caller = Principal::from_slice(&[7; 29][..caller_length]);
++                            origin.issuer = Principal::from_slice(&[8; 29][..issuer_length]);
++                        }
++                        Payload::Response { id, .. } | Payload::Event { id, .. } => *id = 31,
++                    }
++                }
++                let shared = SharedBatch::from(original.clone());
++                let frames = &shared.segments[0].frames;
++                let rows_len: usize = frames.iter().map(|f| row_len(f, layout)).sum();
++                let data_len: usize = frames.iter().map(payload_len).sum();
++                let mut rows = vec![0; rows_len];
++                let mut data = vec![0; data_len];
++                let mut cursor = 0;
++                let mut data_cursor = 0;
++                for frame in frames {
++                    let end = cursor + row_len(frame, layout);
++                    encode_row(
++                        frame,
++                        &mut rows[cursor..end],
++                        &mut data,
++                        &mut data_cursor,
++                        layout,
++                    );
++                    cursor = end;
++                }
++                let raw = packet(&rows, frames.len() as u32, &data, layout);
++                let source = spy(&raw);
++                let decoded = BatchPacket::with_source(&source, MAX, |packet| {
++                    BatchRef::from_packet(packet)
++                        .unwrap()
++                        .with_materialized(|batch| {
++                            let mut retained = RetainedPacket::new();
++                            let mut remaining = data_len;
++                            Ok(batch
++                                .segments
++                                .into_iter()
++                                .next()
++                                .unwrap()
++                                .frames
++                                .into_iter()
++                                .map(|frame| {
++                                    let bound = frame.wire_bound();
++                                    let saved = retained.frame(frame, bound, remaining).to_owned();
++                                    remaining -= bound as usize - 512;
++                                    saved
++                                })
++                                .collect::<Vec<_>>())
++                        })
++                        .unwrap()
++                })
++                .unwrap();
++                assert_eq!(
++                    decoded, original.segments[0].frames,
++                    "width code {code}, principals {caller_length}/{issuer_length}"
++                );
++            }
++        }
++    }
++}
++
++#[test]
++fn malformed_suffix_and_cross_row_data_reversal_reject_before_consuming_any_frame() {
++    let original = batch(vec![
++        Payload::Event {
++            id: 1,
++            body: vec![1, 2, 3],
++        },
++        Payload::Notify {
++            origin: origin(),
++            route: "r".into(),
++            body: vec![4, 5],
++        },
++    ]);
++    let shared = SharedBatch::from(original);
++    let layout = layout(&shared);
++    let valid = encode_batch(&shared);
++    let first_width = row_len(&shared.segments[0].frames[0], layout);
++    let second_start = 27 + first_width;
++    let second_fixed = second_start + layout.prefix(3);
++    let rows_end = 18 + u32_at(&valid, 14) as usize;
++    let reject = |raw: Vec<u8>| {
++        let source = spy(&raw);
++        let result = BatchPacket::with_source(&source, MAX, |packet| {
++            BatchRef::from_packet(packet)
++                .unwrap()
++                .with_materialized::<()>(|_| panic!("invalid suffix admitted"))
++        })
++        .unwrap();
++        assert!(result.is_err());
++        assert!(source.reads.borrow().iter().all(|r| r.end <= rows_end));
++    };
++    // The second row's operation end is monotone within its own fields, but
++    // precedes the first row's final data end. Validate the whole wire order.
++    let mut reversed = valid.clone();
++    let operation_at = second_fixed + NotifyRow::SCALAR_OFFSETS[2].unwrap();
++    reversed[operation_at..operation_at + 4].copy_from_slice(&2u32.to_le_bytes());
++    reject(reversed);
++    // A later malformed principal cannot expose an earlier valid descriptor.
++    let mut bad_principal = valid.clone();
++    bad_principal[second_fixed + NotifyRow::SCALAR_OFFSETS[1].unwrap()] = 30;
++    reject(bad_principal);
++    // Removing each possible byte of the final fixed area or principal tail
++    // must fail before a consumer can observe the valid first frame.
++    for removed in 1..=rows_end - second_start {
++        let mut truncated = valid.clone();
++        truncated.drain(rows_end - removed..rows_end);
++        let shortened_rows_end = u32_at(&valid, 14) - removed as u32;
++        truncated[14..18].copy_from_slice(&shortened_rows_end.to_le_bytes());
++        reject(truncated);
++    }
++}
+-- 
+2.50.1
+

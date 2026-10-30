@@ -1,7 +1,7 @@
 # Reactor, Rechain and Takt port
 
 Read the repository [instructions](../AGENTS.md) and
-[conventions](https://github.com/Neutrinomic/cdk-rsx/blob/ca57c29142bb71a427f379d04dbde19eabb5be72/docs/convention.md) first. All neighboring Motoko repositories
+[conventions](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/convention.md) first. All neighboring Motoko repositories
 are read-only. Research their actual implementation, test cases and
 workloads before replacing behavior. Follow Takt's convention.md, guide.md,
 storage.md and messaging.md for semantic requirements; use idiomatic Rust and
@@ -37,11 +37,14 @@ must match semantics, population, topology, batching, time windows and completio
 checks. Distinguish simulated IC time throughput, wall throughput, instructions,
 cycles and memory. No performance claims from unequal workloads.
 
-Internal communication, Reactor request/reply envelopes, coordination messages
-and Rechain blocks use `ic-wire`, as explicitly requested by the user. All public application endpoints also use bounded IC Wire. Candid is reserved
+Wire is the default for internal communication and public application endpoints.
+Explicit Tripwire builds use one shared compiled contract for Reactor envelopes,
+coordination, blocks and the selected workload endpoints; see the orchestration
+guide. Do not add old-byte fallback readers or mixed-peer protocol negotiation.
+Candid is reserved
 for external interfaces whose protocol requires it, such as IC management.
 This codec decision supersedes the Motoko source's Candid/CandidX byte formats;
 preserve its application semantics and workload rather than its old bytes. Keep
 retry identities and retained requests exact, block encoding deterministic and
 wire contracts shared. Remove superseded codecs and imports instead of adding
-protocol selection or compatibility readers.
+runtime format negotiation or compatibility readers.

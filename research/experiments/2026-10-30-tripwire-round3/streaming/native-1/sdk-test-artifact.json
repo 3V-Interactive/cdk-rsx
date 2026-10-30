@@ -1,0 +1,32 @@
+{
+  "reason": "compiler-artifact",
+  "package_id": "path+file:///srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming/cdk-rsx/ver1/crates/cdk-rsx#0.1.0",
+  "manifest_path": "/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming/cdk-rsx/ver1/crates/cdk-rsx/Cargo.toml",
+  "target": {
+    "kind": [
+      "lib"
+    ],
+    "crate_types": [
+      "lib"
+    ],
+    "name": "cdk_rsx",
+    "src_path": "/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming/cdk-rsx/ver1/crates/cdk-rsx/src/lib.rs",
+    "edition": "2024",
+    "doc": true,
+    "doctest": true,
+    "test": true
+  },
+  "profile": {
+    "opt_level": "0",
+    "debuginfo": 2,
+    "debug_assertions": true,
+    "overflow_checks": true,
+    "test": true
+  },
+  "features": [],
+  "filenames": [
+    "/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx/be3a06bc020bcee5/out/cdk_rsx-be3a06bc020bcee5"
+  ],
+  "executable": "/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx/be3a06bc020bcee5/out/cdk_rsx-be3a06bc020bcee5",
+  "fresh": false
+}

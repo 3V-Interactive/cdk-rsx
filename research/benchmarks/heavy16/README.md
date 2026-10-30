@@ -3,7 +3,10 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
-The [Tripwire optimization round](bench-2026-10-30-tripwire-optimization.md)
+The [validated-row and state-publication round](bench-2026-10-30-tripwire-round3.md)
+records the selected combination, rejected generated-write and packet-parts
+variants, exact complete costs and current-tooling lifecycle qualification.
+The [earlier Tripwire optimization round](bench-2026-10-30-tripwire-optimization.md)
 records compact peer integers, stack-backed admission and their measured
 combination, with rejected packet layouts retained. Its complete Tripwire
 comparison keeps raw and installed Wasm distinct; Wire's prior qualification

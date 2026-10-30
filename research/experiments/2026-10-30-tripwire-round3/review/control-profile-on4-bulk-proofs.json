@@ -1,0 +1,909 @@
+{
+  "scope": "Exclusive dynamic bulk charges in one selected timer executor; exact original installed-module operator coordinates, not inferred Rust lines or inclusive stacks.",
+  "wasm_sha256": "89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60",
+  "module_origin_map_truncated": true,
+  "stack_details_truncated": true,
+  "ledger_reconciled": true,
+  "static_detail_complete": true,
+  "sources": [
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/engine.rs",
+      "sha256": "5abccca57d986390749e82956f484f70af7686753bb69fad968173c5ecde2ccc",
+      "matches_exact_profiled_source_archive": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/v1.rs",
+      "sha256": "11d73eb67ac4c4bb1a03bda6d04a935b4e23549c28224d2eebb57fd93b16ddb7",
+      "matches_exact_profiled_source_archive": true
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs",
+      "sha256": "b7b7cde9964c7a2a9d3284722956a0aa7a547ea9f092ba678918b63962751f9e",
+      "matches_exact_profiled_source_archive": true
+    }
+  ],
+  "charges": [
+    {
+      "function_index": 3828,
+      "body_offset": "648",
+      "operator_ordinal": "342",
+      "category": "bulk_length",
+      "events": "11",
+      "instructions": "720896",
+      "name": "<cdk_rsx_platform[dddaf90f7f798f9d]::memory::page_pool::Pool<cdk_rsx_platform[dddaf90f7f798f9d]::wasm::WasmBacking>>::claim",
+      "installed_module_offset": 1923602,
+      "mean_dynamic_length": 65536.0,
+      "wabt_instruction": " 1d5a12: fc 0b 00                   |     memory.fill 0",
+      "preceding_wabt": [
+        " 1d5a08: 42 80 80 80 01             |     i64.const 2097152",
+        " 1d5a0d: 7c                         |     i64.add",
+        " 1d5a0e: 41 00                      |     i32.const 0",
+        " 1d5a10: 20 04                      |     local.get 4"
+      ]
+    },
+    {
+      "function_index": 228,
+      "body_offset": "557",
+      "operator_ordinal": "264",
+      "category": "bulk_length",
+      "events": "888",
+      "instructions": "383616",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_node",
+      "installed_module_offset": 189406,
+      "mean_dynamic_length": 432.0,
+      "wabt_instruction": " 02e3de: fc 0a 00 00                |           memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e3d6: 42 28                      |           i64.const 40",
+        " 02e3d8: 7c                         |           i64.add",
+        " 02e3d9: 20 01                      |           local.get 1",
+        " 02e3db: 42 b0 03                   |           i64.const 432"
+      ]
+    },
+    {
+      "function_index": 228,
+      "body_offset": "571",
+      "operator_ordinal": "270",
+      "category": "bulk_length",
+      "events": "888",
+      "instructions": "380064",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_node",
+      "installed_module_offset": 189420,
+      "mean_dynamic_length": 428.0,
+      "wabt_instruction": " 02e3ec: fc 0a 00 00                |           memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e3e4: 42 04                      |           i64.const 4",
+        " 02e3e6: 7c                         |           i64.add",
+        " 02e3e7: 20 07                      |           local.get 7",
+        " 02e3e9: 42 ac 03                   |           i64.const 428"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "8280",
+      "operator_ordinal": "3436",
+      "category": "bulk_length",
+      "events": "600",
+      "instructions": "259200",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 220719,
+      "mean_dynamic_length": 432.0,
+      "wabt_instruction": " 035e2f: fc 0a 00 00                |                 memory.copy 0 0",
+      "preceding_wabt": [
+        " 035e26: 20 06                      |                 local.get 6",
+        " 035e28: 42 d0 01                   |                 i64.const 208",
+        " 035e2b: 7c                         |                 i64.add",
+        " 035e2c: 42 b0 03                   |                 i64.const 432"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "701",
+      "operator_ordinal": "285",
+      "category": "bulk_length",
+      "events": "600",
+      "instructions": "240000",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 213140,
+      "mean_dynamic_length": 400.0,
+      "wabt_instruction": " 034094: fc 0a 00 00                |                                                                                         memory.copy 0 0",
+      "preceding_wabt": [
+        " 03408d: 7c                         |                                                                                         i64.add",
+        " 03408e: 42 20                      |                                                                                         i64.const 32",
+        " 034090: 7c                         |                                                                                         i64.add",
+        " 034091: 42 90 03                   |                                                                                         i64.const 400"
+      ]
+    },
+    {
+      "function_index": 235,
+      "body_offset": "226",
+      "operator_ordinal": "97",
+      "category": "bulk_length",
+      "events": "600",
+      "instructions": "182400",
+      "name": "<alloc[19cb697162c553bc]::rcs::rc::Rc<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, cdk_rsx_engine_nyxus[7a2d329755f0755]::allocator::Nyxus>>::new_in",
+      "installed_module_offset": 200908,
+      "mean_dynamic_length": 304.0,
+      "wabt_instruction": " 0310cc: fc 0a 00 00                |     memory.copy 0 0",
+      "preceding_wabt": [
+        " 0310c4: 20 01                      |     local.get 1",
+        " 0310c6: 42 18                      |     i64.const 24",
+        " 0310c8: 7c                         |     i64.add",
+        " 0310c9: 42 b0 02                   |     i64.const 304"
+      ]
+    },
+    {
+      "function_index": 235,
+      "body_offset": "45",
+      "operator_ordinal": "16",
+      "category": "bulk_length",
+      "events": "600",
+      "instructions": "172800",
+      "name": "<alloc[19cb697162c553bc]::rcs::rc::Rc<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, cdk_rsx_engine_nyxus[7a2d329755f0755]::allocator::Nyxus>>::new_in",
+      "installed_module_offset": 200727,
+      "mean_dynamic_length": 288.0,
+      "wabt_instruction": " 031017: fc 0a 00 00                | memory.copy 0 0",
+      "preceding_wabt": [
+        " 03100f: 42 28                      | i64.const 40",
+        " 031011: 7c                         | i64.add",
+        " 031012: 20 00                      | local.get 0",
+        " 031014: 42 a0 02                   | i64.const 288"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "394",
+      "operator_ordinal": "174",
+      "category": "bulk_length",
+      "events": "888",
+      "instructions": "163392",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 189946,
+      "mean_dynamic_length": 184.0,
+      "wabt_instruction": " 02e5fa: fc 0a 00 00                |                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e5f1: 42 d8 00                   |                           i64.const 88",
+        " 02e5f4: 7c                         |                           i64.add",
+        " 02e5f5: 20 08                      |                           local.get 8",
+        " 02e5f7: 42 b8 01                   |                           i64.const 184"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "405",
+      "operator_ordinal": "178",
+      "category": "bulk_length",
+      "events": "888",
+      "instructions": "163392",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 189957,
+      "mean_dynamic_length": 184.0,
+      "wabt_instruction": " 02e605: fc 0a 00 00                |                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e5fa: fc 0a 00 00                |                           memory.copy 0 0",
+        " 02e5fe: 20 08                      |                           local.get 8",
+        " 02e600: 20 03                      |                           local.get 3",
+        " 02e602: 42 b8 01                   |                           i64.const 184"
+      ]
+    },
+    {
+      "function_index": 130,
+      "body_offset": "518",
+      "operator_ordinal": "246",
+      "category": "bulk_length",
+      "events": "909",
+      "instructions": "155439",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::child::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::child::memory::v1::Error>>::execution",
+      "installed_module_offset": 72671,
+      "mean_dynamic_length": 171.0,
+      "wabt_instruction": " 011bdf: fc 0a 00 00                |       memory.copy 0 0",
+      "preceding_wabt": [
+        " 011bd7: 42 0d                      |       i64.const 13",
+        " 011bd9: 7c                         |       i64.add",
+        " 011bda: 20 09                      |       local.get 9",
+        " 011bdc: 42 ab 01                   |       i64.const 171"
+      ]
+    },
+    {
+      "function_index": 228,
+      "body_offset": "523",
+      "operator_ordinal": "248",
+      "category": "bulk_length",
+      "events": "312",
+      "instructions": "133536",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_node",
+      "installed_module_offset": 189372,
+      "mean_dynamic_length": 428.0,
+      "wabt_instruction": " 02e3bc: fc 0a 00 00                |             memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e3b4: 42 04                      |             i64.const 4",
+        " 02e3b6: 7c                         |             i64.add",
+        " 02e3b7: 20 07                      |             local.get 7",
+        " 02e3b9: 42 ac 03                   |             i64.const 428"
+      ]
+    },
+    {
+      "function_index": 227,
+      "body_offset": "2335",
+      "operator_ordinal": "963",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "124416",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::start_call::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 187888,
+      "mean_dynamic_length": 432.0,
+      "wabt_instruction": " 02ddf0: fc 0a 00 00                |                         memory.copy 0 0",
+      "preceding_wabt": [
+        " 02dde7: 20 05                      |                         local.get 5",
+        " 02dde9: 42 c0 01                   |                         i64.const 192",
+        " 02ddec: 7c                         |                         i64.add",
+        " 02dded: 42 b0 03                   |                         i64.const 432"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "6532",
+      "operator_ordinal": "2695",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "124416",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 218971,
+      "mean_dynamic_length": 432.0,
+      "wabt_instruction": " 03575b: fc 0a 00 00                |                                                                                   memory.copy 0 0",
+      "preceding_wabt": [
+        " 035752: 20 06                      |                                                                                   local.get 6",
+        " 035754: 42 c0 0c                   |                                                                                   i64.const 1600",
+        " 035757: 7c                         |                                                                                   i64.add",
+        " 035758: 42 b0 03                   |                                                                                   i64.const 432"
+      ]
+    },
+    {
+      "function_index": 227,
+      "body_offset": "406",
+      "operator_ordinal": "158",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "115200",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::start_call::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 185959,
+      "mean_dynamic_length": 400.0,
+      "wabt_instruction": " 02d667: fc 0a 00 00                |                               memory.copy 0 0",
+      "preceding_wabt": [
+        " 02d660: 7c                         |                               i64.add",
+        " 02d661: 42 20                      |                               i64.const 32",
+        " 02d663: 7c                         |                               i64.add",
+        " 02d664: 42 90 03                   |                               i64.const 400"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "8369",
+      "operator_ordinal": "3473",
+      "category": "bulk_length",
+      "events": "600",
+      "instructions": "110400",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 220808,
+      "mean_dynamic_length": 184.0,
+      "wabt_instruction": " 035e88: fc 0a 00 00                |               memory.copy 0 0",
+      "preceding_wabt": [
+        " 035e80: 20 06                      |               local.get 6",
+        " 035e82: 42 18                      |               i64.const 24",
+        " 035e84: 7c                         |               i64.add",
+        " 035e85: 42 b8 01                   |               i64.const 184"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "217",
+      "operator_ordinal": "79",
+      "category": "bulk_length",
+      "events": "600",
+      "instructions": "86400",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 212656,
+      "mean_dynamic_length": 144.0,
+      "wabt_instruction": " 033eb0: fc 0a 00 00                |   memory.copy 0 0",
+      "preceding_wabt": [
+        " 033ea9: 7c                         |   i64.add",
+        " 033eaa: 42 28                      |   i64.const 40",
+        " 033eac: 7c                         |   i64.add",
+        " 033ead: 42 90 01                   |   i64.const 144"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "3849",
+      "operator_ordinal": "1604",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "82944",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 216288,
+      "mean_dynamic_length": 288.0,
+      "wabt_instruction": " 034ce0: fc 0a 00 00                |                                                                                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 034cd7: 20 06                      |                                                                                                           local.get 6",
+        " 034cd9: 42 b0 07                   |                                                                                                           i64.const 944",
+        " 034cdc: 7c                         |                                                                                                           i64.add",
+        " 034cdd: 42 a0 02                   |                                                                                                           i64.const 288"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "6099",
+      "operator_ordinal": "2523",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "82656",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 218538,
+      "mean_dynamic_length": 287.0,
+      "wabt_instruction": " 0355aa: fc 0a 00 00                |                                                                                         memory.copy 0 0",
+      "preceding_wabt": [
+        " 0355a2: 20 03                      |                                                                                         local.get 3",
+        " 0355a4: 42 09                      |                                                                                         i64.const 9",
+        " 0355a6: 7c                         |                                                                                         i64.add",
+        " 0355a7: 42 9f 02                   |                                                                                         i64.const 287"
+      ]
+    },
+    {
+      "function_index": 227,
+      "body_offset": "2438",
+      "operator_ordinal": "1004",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "52992",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::start_call::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 187991,
+      "mean_dynamic_length": 184.0,
+      "wabt_instruction": " 02de57: fc 0a 00 00                |                         memory.copy 0 0",
+      "preceding_wabt": [
+        " 02de4f: 20 05                      |                         local.get 5",
+        " 02de51: 42 08                      |                         i64.const 8",
+        " 02de53: 7c                         |                         i64.add",
+        " 02de54: 42 b8 01                   |                         i64.const 184"
+      ]
+    },
+    {
+      "function_index": 227,
+      "body_offset": "231",
+      "operator_ordinal": "89",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "41472",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::start_call::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 185784,
+      "mean_dynamic_length": 144.0,
+      "wabt_instruction": " 02d5b8: fc 0a 00 00                |                             memory.copy 0 0",
+      "preceding_wabt": [
+        " 02d5b1: 7c                         |                             i64.add",
+        " 02d5b2: 42 28                      |                             i64.const 40",
+        " 02d5b4: 7c                         |                             i64.add",
+        " 02d5b5: 42 90 01                   |                             i64.const 144"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "3483",
+      "operator_ordinal": "1455",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "36864",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 215922,
+      "mean_dynamic_length": 128.0,
+      "wabt_instruction": " 034b72: fc 0a 00 00                |                                                                                                               memory.copy 0 0",
+      "preceding_wabt": [
+        " 034b6a: 42 10                      |                                                                                                               i64.const 16",
+        " 034b6c: 7c                         |                                                                                                               i64.add",
+        " 034b6d: 22 0e                      |                                                                                                               local.tee 14",
+        " 034b6f: 42 80 01                   |                                                                                                               i64.const 128"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "3613",
+      "operator_ordinal": "1512",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "36864",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 216052,
+      "mean_dynamic_length": 128.0,
+      "wabt_instruction": " 034bf4: fc 0a 00 00                |                                                                                                               memory.copy 0 0",
+      "preceding_wabt": [
+        " 034beb: 42 88 10                   |                                                                                                               i64.const 2056",
+        " 034bee: 7c                         |                                                                                                               i64.add",
+        " 034bef: 20 0e                      |                                                                                                               local.get 14",
+        " 034bf1: 42 80 01                   |                                                                                                               i64.const 128"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2163",
+      "operator_ordinal": "1009",
+      "category": "bulk_length",
+      "events": "1148",
+      "instructions": "32144",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720181,
+      "mean_dynamic_length": 28.0,
+      "wabt_instruction": " 1a3f75: fc 0a 00 00                |                                                                                                   memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3f6f: 7c                         |                                                                                                   i64.add",
+        " 1a3f70: 42 10                      |                                                                                                   i64.const 16",
+        " 1a3f72: 7c                         |                                                                                                   i64.add",
+        " 1a3f73: 20 28                      |                                                                                                   local.get 40"
+      ]
+    },
+    {
+      "function_index": 245,
+      "body_offset": "1106",
+      "operator_ordinal": "457",
+      "category": "bulk_length",
+      "events": "288",
+      "instructions": "19872",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::process::<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::generated::Workflow<rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::operations::Operations<rrt_fourcans_canister[2560bbc79388586e]::flows::FlowsView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope>>>>",
+      "installed_module_offset": 213545,
+      "mean_dynamic_length": 69.0,
+      "wabt_instruction": " 034229: fc 0b 00                   |                                                                                                     memory.fill 0",
+      "preceding_wabt": [
+        " 034220: 42 d0 02                   |                                                                                                     i64.const 336",
+        " 034223: 7c                         |                                                                                                     i64.add",
+        " 034224: 41 00                      |                                                                                                     i32.const 0",
+        " 034226: 42 c5 00                   |                                                                                                     i64.const 69"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2222",
+      "operator_ordinal": "1041",
+      "category": "bulk_length",
+      "events": "1148",
+      "instructions": "13776",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720240,
+      "mean_dynamic_length": 12.0,
+      "wabt_instruction": " 1a3fb0: fc 0a 00 00                |                                                                                                   memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3faa: 7c                         |                                                                                                   i64.add",
+        " 1a3fab: 42 10                      |                                                                                                   i64.const 16",
+        " 1a3fad: 7c                         |                                                                                                   i64.add",
+        " 1a3fae: 20 07                      |                                                                                                   local.get 7"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2283",
+      "operator_ordinal": "1073",
+      "category": "bulk_length",
+      "events": "1148",
+      "instructions": "12520",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720301,
+      "mean_dynamic_length": 10.905923344947736,
+      "wabt_instruction": " 1a3fed: fc 0a 00 00                |                                                                                                   memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3fe7: 7c                         |                                                                                                   i64.add",
+        " 1a3fe8: 42 10                      |                                                                                                   i64.const 16",
+        " 1a3fea: 7c                         |                                                                                                   i64.add",
+        " 1a3feb: 20 29                      |                                                                                                   local.get 41"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2721",
+      "operator_ordinal": "1266",
+      "category": "bulk_length",
+      "events": "1148",
+      "instructions": "11480",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720739,
+      "mean_dynamic_length": 10.0,
+      "wabt_instruction": " 1a41a3: fc 0a 00 00                |                                                                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a419b: 20 02                      |                                                                                           local.get 2",
+        " 1a419d: 42 e8 00                   |                                                                                           i64.const 104",
+        " 1a41a0: 7c                         |                                                                                           i64.add",
+        " 1a41a1: 20 0c                      |                                                                                           local.get 12"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "4029",
+      "operator_ordinal": "1882",
+      "category": "bulk_length",
+      "events": "21",
+      "instructions": "3864",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 193581,
+      "mean_dynamic_length": 184.0,
+      "wabt_instruction": " 02f42d: fc 0a 00 00                |               memory.copy 0 0",
+      "preceding_wabt": [
+        " 02f424: 42 e0 00                   |               i64.const 96",
+        " 02f427: 7c                         |               i64.add",
+        " 02f428: 20 03                      |               local.get 3",
+        " 02f42a: 42 b8 01                   |               i64.const 184"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "1886",
+      "operator_ordinal": "881",
+      "category": "bulk_length",
+      "events": "1159",
+      "instructions": "2307",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1719904,
+      "mean_dynamic_length": 1.990509059534081,
+      "wabt_instruction": " 1a3e60: fc 0a 00 00                |                                                                                       memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3e58: 20 02                      |                                                                                       local.get 2",
+        " 1a3e5a: 42 e8 00                   |                                                                                       i64.const 104",
+        " 1a3e5d: 7c                         |                                                                                       i64.add",
+        " 1a3e5e: 20 08                      |                                                                                       local.get 8"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2010",
+      "operator_ordinal": "945",
+      "category": "bulk_length",
+      "events": "1159",
+      "instructions": "2307",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720028,
+      "mean_dynamic_length": 1.990509059534081,
+      "wabt_instruction": " 1a3edc: fc 0a 00 00                |                                                                                                       memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3ed4: 20 02                      |                                                                                                       local.get 2",
+        " 1a3ed6: 42 e8 00                   |                                                                                                       i64.const 104",
+        " 1a3ed9: 7c                         |                                                                                                       i64.add",
+        " 1a3eda: 20 0d                      |                                                                                                       local.get 13"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2686",
+      "operator_ordinal": "1247",
+      "category": "bulk_length",
+      "events": "1148",
+      "instructions": "2296",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720704,
+      "mean_dynamic_length": 2.0,
+      "wabt_instruction": " 1a4180: fc 0a 00 00                |                                                                                             memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a4179: 20 02                      |                                                                                             local.get 2",
+        " 1a417b: 42 30                      |                                                                                             i64.const 48",
+        " 1a417d: 7c                         |                                                                                             i64.add",
+        " 1a417e: 20 27                      |                                                                                             local.get 39"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1095",
+      "operator_ordinal": "513",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "2208",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 190647,
+      "mean_dynamic_length": 736.0,
+      "wabt_instruction": " 02e8b7: fc 0a 00 00                |                                             memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e8b0: 42 b8 01                   |                                             i64.const 184",
+        " 02e8b3: 7e                         |                                             i64.mul",
+        " 02e8b4: 7c                         |                                             i64.add",
+        " 02e8b5: 20 02                      |                                             local.get 2"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "3903",
+      "operator_ordinal": "1701",
+      "category": "bulk_length",
+      "events": "5",
+      "instructions": "1865",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1721921,
+      "mean_dynamic_length": 373.0,
+      "wabt_instruction": " 1a4641: fc 0a 00 00                |                                       memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a463b: 7c                         |                                       i64.add",
+        " 1a463c: 42 10                      |                                       i64.const 16",
+        " 1a463e: 7c                         |                                       i64.add",
+        " 1a463f: 20 2a                      |                                       local.get 42"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "1925",
+      "operator_ordinal": "901",
+      "category": "bulk_length",
+      "events": "1159",
+      "instructions": "1159",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1719943,
+      "mean_dynamic_length": 1.0,
+      "wabt_instruction": " 1a3e87: fc 0a 00 00                |                                                                                       memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3e7f: 20 02                      |                                                                                       local.get 2",
+        " 1a3e81: 42 e8 00                   |                                                                                       i64.const 104",
+        " 1a3e84: 7c                         |                                                                                       i64.add",
+        " 1a3e85: 20 14                      |                                                                                       local.get 20"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1293",
+      "operator_ordinal": "608",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "552",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 190845,
+      "mean_dynamic_length": 184.0,
+      "wabt_instruction": " 02e97d: fc 0a 00 00                |                                         memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e974: 42 e0 00                   |                                         i64.const 96",
+        " 02e977: 7c                         |                                         i64.add",
+        " 02e978: 20 03                      |                                         local.get 3",
+        " 02e97a: 42 b8 01                   |                                         i64.const 184"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1015",
+      "operator_ordinal": "470",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "513",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 190567,
+      "mean_dynamic_length": 171.0,
+      "wabt_instruction": " 02e867: fc 0a 00 00                |                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e85f: 20 01                      |                                           local.get 1",
+        " 02e861: 42 0d                      |                                           i64.const 13",
+        " 02e863: 7c                         |                                           i64.add",
+        " 02e864: 42 ab 01                   |                                           i64.const 171"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1147",
+      "operator_ordinal": "533",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "513",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 190699,
+      "mean_dynamic_length": 171.0,
+      "wabt_instruction": " 02e8eb: fc 0a 00 00                |                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e8e2: 20 04                      |                                           local.get 4",
+        " 02e8e4: 42 d5 06                   |                                           i64.const 853",
+        " 02e8e7: 7c                         |                                           i64.add",
+        " 02e8e8: 42 ab 01                   |                                           i64.const 171"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1347",
+      "operator_ordinal": "629",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "513",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 190899,
+      "mean_dynamic_length": 171.0,
+      "wabt_instruction": " 02e9b3: fc 0a 00 00                |                                         memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e9aa: 20 04                      |                                         local.get 4",
+        " 02e9ac: 42 9d 05                   |                                         i64.const 669",
+        " 02e9af: 7c                         |                                         i64.add",
+        " 02e9b0: 42 ab 01                   |                                         i64.const 171"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1401",
+      "operator_ordinal": "651",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "513",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 190953,
+      "mean_dynamic_length": 171.0,
+      "wabt_instruction": " 02e9e9: fc 0a 00 00                |                                         memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e9e0: 20 04                      |                                         local.get 4",
+        " 02e9e2: 42 95 02                   |                                         i64.const 277",
+        " 02e9e5: 7c                         |                                         i64.add",
+        " 02e9e6: 42 ab 01                   |                                         i64.const 171"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1682",
+      "operator_ordinal": "794",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "513",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 191234,
+      "mean_dynamic_length": 171.0,
+      "wabt_instruction": " 02eb02: fc 0a 00 00                |                                                 memory.copy 0 0",
+      "preceding_wabt": [
+        " 02eaf9: 20 04                      |                                                 local.get 4",
+        " 02eafb: 42 cd 03                   |                                                 i64.const 461",
+        " 02eafe: 7c                         |                                                 i64.add",
+        " 02eaff: 42 ab 01                   |                                                 i64.const 171"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "3785",
+      "operator_ordinal": "1637",
+      "category": "bulk_length",
+      "events": "5",
+      "instructions": "160",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1721803,
+      "mean_dynamic_length": 32.0,
+      "wabt_instruction": " 1a45cb: fc 0a 00 00                |                                       memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a45c5: 7c                         |                                       i64.add",
+        " 1a45c6: 42 10                      |                                       i64.const 16",
+        " 1a45c8: 7c                         |                                       i64.add",
+        " 1a45c9: 20 29                      |                                       local.get 41"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2811",
+      "operator_ordinal": "1315",
+      "category": "bulk_length",
+      "events": "11",
+      "instructions": "139",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720829,
+      "mean_dynamic_length": 12.636363636363637,
+      "wabt_instruction": " 1a41fd: fc 0a 00 00                |                                                                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a41f7: 7c                         |                                                                                           i64.add",
+        " 1a41f8: 42 10                      |                                                                                           i64.const 16",
+        " 1a41fa: 7c                         |                                                                                           i64.add",
+        " 1a41fb: 20 27                      |                                                                                           local.get 39"
+      ]
+    },
+    {
+      "function_index": 229,
+      "body_offset": "1060",
+      "operator_ordinal": "495",
+      "category": "bulk_length",
+      "events": "3",
+      "instructions": "96",
+      "name": "<cdk_rsx_takt[a20244515c736a18]::engine::EngineView<cdk_rsx_store[5725a330ccc2f396]::scope::Scope, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Progress, rrt_fourcans_canister[2560bbc79388586e]::workflows::fanout::memory::v1::Error>>::save_execution",
+      "installed_module_offset": 190612,
+      "mean_dynamic_length": 32.0,
+      "wabt_instruction": " 02e894: fc 0a 00 00                |                                             memory.copy 0 0",
+      "preceding_wabt": [
+        " 02e88e: 42 03                      |                                             i64.const 3",
+        " 02e890: 86                         |                                             i64.shl",
+        " 02e891: 7c                         |                                             i64.add",
+        " 02e892: 20 0a                      |                                             local.get 10"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "2872",
+      "operator_ordinal": "1347",
+      "category": "bulk_length",
+      "events": "11",
+      "instructions": "90",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1720890,
+      "mean_dynamic_length": 8.181818181818182,
+      "wabt_instruction": " 1a423a: fc 0a 00 00                |                                                                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a4234: 7c                         |                                                                                           i64.add",
+        " 1a4235: 42 10                      |                                                                                           i64.const 16",
+        " 1a4237: 7c                         |                                                                                           i64.add",
+        " 1a4238: 20 27                      |                                                                                           local.get 39"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "3844",
+      "operator_ordinal": "1669",
+      "category": "bulk_length",
+      "events": "5",
+      "instructions": "65",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1721862,
+      "mean_dynamic_length": 13.0,
+      "wabt_instruction": " 1a4606: fc 0a 00 00                |                                       memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a4600: 7c                         |                                       i64.add",
+        " 1a4601: 42 10                      |                                       i64.const 16",
+        " 1a4603: 7c                         |                                       i64.add",
+        " 1a4604: 20 07                      |                                       local.get 7"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "4200",
+      "operator_ordinal": "1832",
+      "category": "bulk_length",
+      "events": "5",
+      "instructions": "50",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1722218,
+      "mean_dynamic_length": 10.0,
+      "wabt_instruction": " 1a476a: fc 0a 00 00                |                                     memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a4762: 20 02                      |                                     local.get 2",
+        " 1a4764: 42 e8 00                   |                                     i64.const 104",
+        " 1a4767: 7c                         |                                     i64.add",
+        " 1a4768: 20 0c                      |                                     local.get 12"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "1751",
+      "operator_ordinal": "812",
+      "category": "bulk_length",
+      "events": "5",
+      "instructions": "10",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1719769,
+      "mean_dynamic_length": 2.0,
+      "wabt_instruction": " 1a3dd9: fc 0a 00 00                |                                                                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3dd1: 20 02                      |                                                                                           local.get 2",
+        " 1a3dd3: 42 e8 00                   |                                                                                           i64.const 104",
+        " 1a3dd6: 7c                         |                                                                                           i64.add",
+        " 1a3dd7: 20 08                      |                                                                                           local.get 8"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "4165",
+      "operator_ordinal": "1813",
+      "category": "bulk_length",
+      "events": "5",
+      "instructions": "10",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1722183,
+      "mean_dynamic_length": 2.0,
+      "wabt_instruction": " 1a4747: fc 0a 00 00                |                                       memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a4740: 20 02                      |                                       local.get 2",
+        " 1a4742: 42 30                      |                                       i64.const 48",
+        " 1a4744: 7c                         |                                       i64.add",
+        " 1a4745: 20 27                      |                                       local.get 39"
+      ]
+    },
+    {
+      "function_index": 3167,
+      "body_offset": "1790",
+      "operator_ordinal": "832",
+      "category": "bulk_length",
+      "events": "5",
+      "instructions": "5",
+      "name": "cdk_rsx_reactor[4e8421a1f5dce884]::transport::tripwire::encode_batch",
+      "installed_module_offset": 1719808,
+      "mean_dynamic_length": 1.0,
+      "wabt_instruction": " 1a3e00: fc 0a 00 00                |                                                                                           memory.copy 0 0",
+      "preceding_wabt": [
+        " 1a3df8: 20 02                      |                                                                                           local.get 2",
+        " 1a3dfa: 42 e8 00                   |                                                                                           i64.const 104",
+        " 1a3dfd: 7c                         |                                                                                           i64.add",
+        " 1a3dfe: 20 14                      |                                                                                           local.get 20"
+      ]
+    }
+  ]
+}

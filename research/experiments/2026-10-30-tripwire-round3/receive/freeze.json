@@ -1,0 +1,27 @@
+{
+  "scope": "Frozen receive candidate before native compilation; not a measured artifact",
+  "factory_root": "/srv/shared/code/newstack/playground/tripwire-r3-20261030/receive",
+  "factory_revision": "49225d7fb8ce62d08006c3a9694dbb81c8c87186",
+  "sdk_root": "/srv/shared/code/newstack/playground/tripwire-r3-20261030/receive/cdk-rsx",
+  "sdk_revision": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "sdk_upstream_equivalent_offset_commit": "28c0336f13bb2bbd4468bde7976f8074eee0b189",
+  "factory_status": "",
+  "sdk_status": "",
+  "source_sha256": {
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs": "e3bf3784cd515bd30e982364efb5b71d4241c482845ed64aba65ca38418ec008",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/receive.rs": "5f1015df9cecfd4eb9e03712346db5cb6fda3a6a636e1c3414a7b4881a81cdcb",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs": "1dc688729581991770a736d428d5fd29270d20350389673b7f8dfb90c1d85d63",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs": "7f1de8be0774d2424b847229f2bfcb3c319ca8c3abc4008ac90d4d3586e1a6cf"
+  },
+  "checks_completed": [
+    "Pinned rustfmt",
+    "git diff --check"
+  ],
+  "checks_pending": [
+    "Locked offline metadata",
+    "Native Reactor tests: tripwire and default",
+    "Native SDK Tripwire offset API tests",
+    "Canonical Wasm build",
+    "Matched full Heavy qualification"
+  ]
+}

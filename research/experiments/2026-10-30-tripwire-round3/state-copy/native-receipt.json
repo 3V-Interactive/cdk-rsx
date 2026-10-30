@@ -1,0 +1,57 @@
+{
+  "format": "takt-state-copy-native-v1",
+  "factory": "8567ee73553d30f5814d0a0f2eee25a3439211bd",
+  "sdk": "ca57c29142bb71a427f379d04dbde19eabb5be72",
+  "source_sha256": "c29c2d51853a20d229a77ced0221017beb5b30f1abde839867c692fcafd37188",
+  "source_unchanged": true,
+  "source_counts": {
+    "factory": 1881,
+    "sdk": 429
+  },
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-r3-state-copy-native-20261030/tmp",
+  "freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "metadata": {
+    "command": "cargo metadata --manifest-path rrt/Cargo.toml --locked --offline --format-version=1",
+    "exit": 0,
+    "workspace_members": 16,
+    "packages": 202,
+    "sha256": "1e84717b0c9ef7f58c8f6775829392267e487eb9e87a7a59ebde51e093f7b963",
+    "compressed_evidence_sha256": "29b34836fd61b944526294d3f0d6d659a186824f1ba3a2f93af9cfa20a7b96a6"
+  },
+  "tests": [
+    {
+      "name": "takt-default",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-takt --locked --offline",
+      "exit": 0,
+      "passed": 72,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "b5e84874644f5d63f96a20dc93f228fb8f74ab1941697b7220edb09ce3dd2c2b"
+    },
+    {
+      "name": "takt-tripwire",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-takt --features tripwire-workload --locked --offline",
+      "exit": 0,
+      "passed": 72,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "0cfd35a05db26072d609ec2cef8f70a88ca7e0f90b782d550f64c27595f2eb40"
+    },
+    {
+      "name": "fourcans-tripwire",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p rrt-fourcans-canister --features tripwire-workload --locked --offline",
+      "exit": 0,
+      "passed": 44,
+      "failed": 0,
+      "ignored": 1,
+      "log_sha256": "4fc6f5d6d3e6504b182b8381f031c33e28e5fca75f685311d128905f5cef86e4"
+    }
+  ],
+  "tests_passed": 188,
+  "tests_ignored": 1,
+  "scope": "Native Takt default/Tripwire recovery, retry, migration, row-loan and Drop tests plus actual composed Fourcans Tripwire history/replay and seven-graph tests. No IC install/KEEP or workload performance claim."
+}

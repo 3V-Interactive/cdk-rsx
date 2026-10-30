@@ -1,0 +1,34 @@
+{
+  "format": "tripwire-r3-combined-canonical-v1",
+  "factory": "4851c0849387d9cd8a1d151bc5707a93398c2498",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "tracked_source_sha256": "54e2c03b3bac646b1dbc1608fc33831163269cc5435323abe6ec561baa8b141f",
+  "source_unchanged": true,
+  "source_counts": {
+    "factory": 1882,
+    "sdk": 429
+  },
+  "exit": 0,
+  "requested_features": [
+    "tripwire-workload"
+  ],
+  "normalized_features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "artifact": "/dev/shm/tripwire-r3-20261030/combined-artifacts/reactor_cell.wasm",
+  "artifact_sha256": "12f01f912ba783fd001a8644b2d5a657cdf496f911b3d869cd8f24f5cf842e7a",
+  "artifact_bytes": 3659913,
+  "control_artifact_sha256": "6160b8fb71ebe323f89cd7cd32b1ae5a95fdf4408312ed4fd404159e5db9f695",
+  "control_artifact_bytes": 3649180,
+  "artifact_bytes_delta": 10733,
+  "artifact_change_percent": 0.29412087099019507,
+  "published_outputs_verified": 24,
+  "manifest_sha256": "e6848e5e1cf3189fcb50ca127a2fc84df8e24ba7c5b8c14028a9d9e9d624a11e",
+  "build_receipt_sha256": "215889d9b67518c0a2cf84eeb977725c92b51c201f78356291fe7d5af5e01411",
+  "source_archive_sha256": "af66af11825b6f5ba3211072694355e2518b98ef33a887529d3f10bdbb45b69d",
+  "build_log_sha256": "cac1d19f33748fabc20c446051b4d05740dbe64c4d72ccc53de2a78e2bb55730",
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/r3c-tmp-20261030",
+  "scope": "Canonical wasm64 prepare/inspect/check-wire and matching host descriptor/client/verifier publication. Fresh combined Heavy16 and actual lifecycle qualification remain separate root gates."
+}

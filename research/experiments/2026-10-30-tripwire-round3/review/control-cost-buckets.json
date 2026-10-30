@@ -1,0 +1,140 @@
+{
+  "scope": "Selected control; independent reread of indexed frozen evidence. No live instance, build or benchmark was run.",
+  "artifact_directory": "/dev/shm/tripwire-opt-20261030/combined-artifacts",
+  "factory_head_at_review": "c58f99e2b32d8f8eb08455253633440dafe77adc",
+  "sdk_head_at_review": "ca57c29142bb71a427f379d04dbde19eabb5be72",
+  "audit_sha256": "a038cfd91057b8aa8f6f36461171e8c27ec7ca29038a5a7ea307e5c7c34279b3",
+  "frozen_explain_sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229",
+  "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "outputs": {
+    "reactor_cell.raw.wasm": {
+      "bytes": 3537635,
+      "sha256": "c48ef14f84b66a1000001b0bc993801452fc18da778d274f493efb2dc2465945"
+    },
+    "reactor_cell.wasm": {
+      "bytes": 3648656,
+      "sha256": "89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60"
+    }
+  },
+  "replicated": {
+    "executions": 25073,
+    "instructions": 82316839464,
+    "pageAccessInstructions": 42200160000,
+    "access64": 285438,
+    "dirty64": 242064,
+    "errors": 0,
+    "otherInstructionsBySubtraction": 40116679464,
+    "percent_included_page_instructions": 51.26552510371294
+  },
+  "functions": {
+    "canister_update start": {
+      "executions": 18000,
+      "instructions": 13141984503,
+      "pageAccessInstructions": 12896160000,
+      "access64": 89657,
+      "dirty64": 71545,
+      "errors": 0,
+      "otherInstructionsBySubtraction": 245824503,
+      "percent_complete_instructions": 15.965122796955104,
+      "percent_non_page_remainder": 0.6127738045233743,
+      "mean_instructions_per_finished_entry": 730110.2501666667
+    },
+    "canister_global_timer": {
+      "executions": 505,
+      "instructions": 323189947,
+      "pageAccessInstructions": 310880000,
+      "access64": 1943,
+      "dirty64": 1943,
+      "errors": 0,
+      "otherInstructionsBySubtraction": 12309947,
+      "percent_complete_instructions": 0.3926170502954528,
+      "percent_non_page_remainder": 0.030685358719798154,
+      "mean_instructions_per_finished_entry": 639980.0930693069
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "executions": 856,
+      "instructions": 45054790500,
+      "pageAccessInstructions": 9509040000,
+      "access64": 62312,
+      "dirty64": 56551,
+      "errors": 0,
+      "otherInstructionsBySubtraction": 35545750500,
+      "percent_complete_instructions": 54.7333823715426,
+      "percent_non_page_remainder": 88.60591398622144,
+      "mean_instructions_per_finished_entry": 52634101.05140187
+    },
+    "timer_reply": {
+      "executions": 856,
+      "instructions": 458943277,
+      "pageAccessInstructions": 456320000,
+      "access64": 3125,
+      "dirty64": 2579,
+      "errors": 0,
+      "otherInstructionsBySubtraction": 2623277,
+      "percent_complete_instructions": 0.5575326749525068,
+      "percent_non_page_remainder": 0.006539117980475135,
+      "mean_instructions_per_finished_entry": 536148.6880841121
+    },
+    "canister_update reactor_receive": {
+      "executions": 2428,
+      "instructions": 10331556823,
+      "pageAccessInstructions": 6553040000,
+      "access64": 44179,
+      "dirty64": 37734,
+      "errors": 0,
+      "otherInstructionsBySubtraction": 3778516823,
+      "percent_complete_instructions": 12.550963922173358,
+      "percent_non_page_remainder": 9.418817493084825,
+      "mean_instructions_per_finished_entry": 4255171.673393739
+    },
+    "transport_reply": {
+      "executions": 2428,
+      "instructions": 13006374414,
+      "pageAccessInstructions": 12474720000,
+      "access64": 84222,
+      "dirty64": 71712,
+      "errors": 0,
+      "otherInstructionsBySubtraction": 531654414,
+      "percent_complete_instructions": 15.800381184080976,
+      "percent_non_page_remainder": 1.325270239470087,
+      "mean_instructions_per_finished_entry": 5356826.36490939
+    }
+  },
+  "callback_origins": {
+    "transport_reply": {
+      "table_index": 1930,
+      "function_index": 3064,
+      "exact_symbol": "_RINvNtCs2zcp4tg6K8N_7cdk_rsx4call8callbackINtB2_16BufferedResponseKj1c_EECs6JWfFKk1kJk_15cdk_rsx_reactor"
+    },
+    "timer_reply": {
+      "table_index": 2379,
+      "function_index": 3736,
+      "exact_symbol": "_RNvNtCs2pE45YC9F5c_14cdk_rsx_timers12global_timer20timer_scope_callback"
+    }
+  },
+  "exclusive_cycle_components": {
+    "replicated_instruction_cycles": 164633678928,
+    "replicated_execution_bases": 125365000000,
+    "ingress": 30123776000,
+    "request_call_bases": 853840000,
+    "request_bytes": 23409847000,
+    "settled_response_bytes": 33696000,
+    "total": 344419837928
+  },
+  "same_traffic_append_model": {
+    "request_calls": 3284,
+    "request_bytes_including_methods": 23409847,
+    "argument_bytes_excluding_methods": 23345179,
+    "variable_instructions_for_these_argument_bytes": 1167258950,
+    "base_instructions_if_one_nonempty_append_per_request": 1642000,
+    "extra_base_instructions_per_extra_nonempty_append": 500,
+    "qualification": "Derived from frozen API tariff and captured transmitted arguments; not an observed per-API instruction profile or a removable budget. Splitting the same bytes preserves their 50I/byte tariff."
+  },
+  "interpretation": [
+    "Page instructions are included in complete instructions and their cycle conversion; never add them again.",
+    "The non-page remainder includes static Wasm, dynamic bulk work, system APIs and runtime; it is not isolated CPU or serialization work.",
+    "Each physical message/callback starts a new 64KiB first-access/first-dirty epoch; DTS continuation slices preserve their epoch.",
+    "Discarded query entries stay outside replicated instruction/cycle totals.",
+    "Current factory/SDK heads identify this review context and do not rename the measured artifact's archived source identities."
+  ]
+}

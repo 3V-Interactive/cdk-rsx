@@ -1,0 +1,313 @@
+/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx/be3a06bc020bcee5/out/cdk_rsx-be3a06bc020bcee5:	file format elf64-x86-64
+
+0x0000566f: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x00005701: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0000636e: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x000129d2: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00012afb: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00012f8d: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x00013150: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x00013186: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0001b7ed: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0001b861: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0001c011: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0001cff4: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0001d02a: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x000280cb: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00028168: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00028a58: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0002a87d: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::BufferedResponse<60>>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0002a89b: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::Response>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0002f546: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::BufferedResponse<60>>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0003018d: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x00030367: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00030406: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0003197f: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0003c2e8: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0003d290: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::Response>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0003dc19: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0003e10c: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00045351: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00045857: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x00046cec: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x00056a26: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x00062f8f: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::BufferedResponse<60>>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x00062fad: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::Response>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x000631aa: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0006341a: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x0006348f: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00063659: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0006368f: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0007254a: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::BufferedResponse<60>>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x00072568: DW_TAG_structure_type
+              DW_AT_name	("CallFuture<cdk_rsx::call::Response>")
+              DW_AT_byte_size	(0x08)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x000727ca: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x00072800: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x00072900: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x00072f54: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x00072fc9: DW_TAG_structure_type
+              DW_AT_name	("ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>")
+              DW_AT_byte_size	(0xc0)
+              DW_AT_accessibility	(DW_ACCESS_private)
+              DW_AT_alignment	(16)
+
+0x0008d486: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0008ed79: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x0008edd9: DW_TAG_structure_type
+              DW_AT_name	("RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>")
+              DW_AT_byte_size	(0xb0)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(16)
+
+0x003c1503: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x003fe386: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0040d88e: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)
+
+0x0041e1b0: DW_TAG_structure_type
+              DW_AT_name	("Cow<[u8]>")
+              DW_AT_byte_size	(0x18)
+              DW_AT_accessibility	(DW_ACCESS_public)
+              DW_AT_alignment	(8)

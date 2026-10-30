@@ -1,0 +1,11 @@
+{
+  "scope": "Receipt-only metadata check; canonical build exited0 and source stayed frozen.",
+  "initial_expected_features": [
+    "tripwire-workload"
+  ],
+  "observed_normalized_features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "correction": "Cargo expands tripwire-workload to include tripwire; record both normalized features while retaining exact requested CLI feature."
+}

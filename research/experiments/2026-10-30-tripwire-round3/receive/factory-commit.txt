@@ -1,0 +1,15 @@
+commit 49225d7fb8ce62d08006c3a9694dbb81c8c87186
+Author:     Anvil <vtsukev@gmail.com>
+AuthorDate: Fri Oct 30 04:27:06 2026 +0000
+Commit:     Anvil <vtsukev@gmail.com>
+CommitDate: Fri Oct 30 04:27:17 2026 +0000
+
+    Iterate validated Tripwire receive rows directly
+
+ cdk-rsx                                            |   2 +-
+ .../2026-10-30-tripwire-round3/receive/README.md   |  23 ++
+ .../cdk-rsx-reactor/src/transport/tripwire/mod.rs  | 340 +-------------------
+ .../src/transport/tripwire/receive.rs              | 348 +++++++++++++++++++++
+ .../cdk-rsx-reactor/src/transport/tripwire/rows.rs |  29 +-
+ .../src/transport/tripwire/tests.rs                | 132 ++++++++
+ 6 files changed, 540 insertions(+), 334 deletions(-)

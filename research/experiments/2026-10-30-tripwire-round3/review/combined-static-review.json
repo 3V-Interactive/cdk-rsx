@@ -1,0 +1,47 @@
+{
+  "scope": "Exact combined deployed Wasm; static guard/copy observations only, not complete performance or IC lifecycle.",
+  "wasm_sha256": "12f01f912ba783fd001a8644b2d5a657cdf496f911b3d869cd8f24f5cf842e7a",
+  "functions": {
+    "save_node": {
+      "header": "028ed2 func[192] <_RNvMs2_NtCsioaiH7afBNm_12cdk_rsx_takt6engineINtB5_10EngineViewNtNtCslBtF9dKFapP_13cdk_rsx_store5scope5ScopeNtNtNtNtNtCs1jnNkb7bysS_21rrt_fourcans_canister9workflows6fanout6memory2v18ProgressNtB1J_5ErrorE9save_nodeB1R_>:",
+      "function_index": 192,
+      "body_bytes": 1168,
+      "memory_copy_sites": 0,
+      "memory_fill_sites": 0,
+      "direct_calls": 5
+    },
+    "save_execution": {
+      "header": "0294c9 func[194] <_RNvMs2_NtCsioaiH7afBNm_12cdk_rsx_takt6engineINtB5_10EngineViewNtNtCslBtF9dKFapP_13cdk_rsx_store5scope5ScopeNtNtNtNtNtCs1jnNkb7bysS_21rrt_fourcans_canister9workflows6fanout6memory2v18ProgressNtB1J_5ErrorE14save_executionB1R_>:",
+      "function_index": 194,
+      "body_bytes": 868,
+      "memory_copy_sites": 0,
+      "memory_fill_sites": 0,
+      "direct_calls": 5
+    },
+    "rows_iter_next": {
+      "header": "1bf67f func[3539] <_RNvXs0_NtNtNtCsfPoK1ZkqyqD_15cdk_rsx_reactor9transport8tripwire7receiveNtB5_8RowsIterNtNtNtNtCsbj3OgJ0fL7e_4core4iter6traits8iterator8Iterator4next>:",
+      "function_index": 3539,
+      "body_bytes": 3366,
+      "memory_copy_sites": 0,
+      "memory_fill_sites": 0,
+      "direct_calls": 48
+    },
+    "frame_list_next": {
+      "header": "1c1ca6 func[3557] <_RNvXs3_NtNtCsfPoK1ZkqyqD_15cdk_rsx_reactor9transport8tripwireNtB5_13FrameListIterNtNtNtNtCsbj3OgJ0fL7e_4core4iter6traits8iterator8Iterator4next>:",
+      "function_index": 3557,
+      "body_bytes": 657,
+      "memory_copy_sites": 0,
+      "memory_fill_sites": 0,
+      "direct_calls": 1
+    },
+    "into_future": {
+      "header": "1ca5f3 func[3719] <_RNvXsn_NtCsjwWCajpvUcq_7cdk_rsx4callNtB5_4CallNtNtNtCsbj3OgJ0fL7e_4core6future11into_future10IntoFuture11into_future>:",
+      "function_index": 3719,
+      "body_bytes": 138,
+      "memory_copy_sites": 2,
+      "memory_fill_sites": 0,
+      "direct_calls": 3
+    }
+  },
+  "no_multipart_call_symbols": true
+}

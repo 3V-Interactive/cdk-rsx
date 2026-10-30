@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "rrt/tools/callback-safety-logs.mjs",
+    "/dev/shm/tripwire-r3-20261030/final-callback-artifacts",
+    "/srv/shared/code/newstack/playground/tripwire-r3-20261030/combined/rrt/tmp/r3-final-callback",
+    "/srv/shared/code/newstack/playground/tripwire-r3-20261030/combined"
+  ],
+  "cwd": "/srv/shared/code/newstack/playground/tripwire-r3-20261030/combined",
+  "started_at": "2026-10-30T05:45:44.287731+00:00",
+  "finished_at": "2026-10-30T05:46:09.401391+00:00",
+  "exit": 0,
+  "private_state_root": "/dev/shm/r3cb",
+  "external_server_url_unset": true,
+  "artifact_sha256": "b24be8a02990604e8ef2c5daf51a166232d79290e0626588747ed549724c982e"
+}

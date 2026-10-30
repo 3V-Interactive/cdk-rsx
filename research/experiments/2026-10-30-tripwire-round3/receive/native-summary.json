@@ -1,0 +1,179 @@
+{
+  "factory_revision": "49225d7fb8ce62d08006c3a9694dbb81c8c87186",
+  "sdk_revision": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "commands": [
+    {
+      "name": "metadata",
+      "args": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--format-version=1"
+      ],
+      "exit_code": 0,
+      "seconds": 0.145,
+      "log": "native-logs/metadata.log.gz",
+      "original_log": "/dev/shm/tripwire-r3-20261030/receive-native/metadata.log",
+      "log_encoding": "gzip; SHA-256 is over decompressed original bytes",
+      "log_sha256": "af51e74b27b952a7336a8d5af0bb05bdd5e9119ce0a328452ea3ca3397208f40"
+    },
+    {
+      "name": "reactor-tripwire",
+      "args": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "-p",
+        "cdk-rsx-reactor",
+        "--features",
+        "tripwire",
+        "--lib",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 11.083,
+      "log": "native-logs/reactor-tripwire.log",
+      "original_log": "/dev/shm/tripwire-r3-20261030/receive-native/reactor-tripwire.log",
+      "test_results": [
+        {
+          "passed": 65,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "log_sha256": "0e20f5241110b5036a9e7fbda597f9503e14c9f7b048d5ca51908dc26998f2c9"
+    },
+    {
+      "name": "reactor-default",
+      "args": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "-p",
+        "cdk-rsx-reactor",
+        "--lib",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 4.484,
+      "log": "native-logs/reactor-default.log",
+      "original_log": "/dev/shm/tripwire-r3-20261030/receive-native/reactor-default.log",
+      "test_results": [
+        {
+          "passed": 46,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "log_sha256": "79e8b87e82c9224ea50af08e3a3dfdc59c04925d71354ff56af5c3efc629dd0d"
+    },
+    {
+      "name": "sdk-offset-derive",
+      "args": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "cdk-rsx/ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-tripwire-derive",
+        "--lib",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 0.757,
+      "log": "native-logs/sdk-offset-derive.log",
+      "original_log": "/dev/shm/tripwire-r3-20261030/receive-native/sdk-offset-derive.log",
+      "test_results": [
+        {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "log_sha256": "b4fac1d81cbfa3a45a5ebd4f6734b3a0f7088e06602ca61432d3317b810b3266"
+    },
+    {
+      "name": "sdk-offset-message-primitives",
+      "args": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "cdk-rsx/ver1/Cargo.toml",
+        "-p",
+        "cdk-rsx-tripwire",
+        "--test",
+        "message",
+        "--test",
+        "primitive_hygiene",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 1.4,
+      "log": "native-logs/sdk-offset-message-primitives.log",
+      "original_log": "/dev/shm/tripwire-r3-20261030/receive-native/sdk-offset-message-primitives.log",
+      "test_results": [
+        {
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        }
+      ],
+      "log_sha256": "5e4b42d0ea0a0c4ded0ebcb6866c5ef465d7171feb0bb57944609ad18da67af1"
+    },
+    {
+      "name": "fourcans-tripwire",
+      "args": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "-p",
+        "rrt-fourcans-canister",
+        "--features",
+        "tripwire-workload",
+        "--lib",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "seconds": 70.317,
+      "log": "native-logs/fourcans-tripwire.log",
+      "original_log": "/dev/shm/tripwire-r3-20261030/receive-native/fourcans-tripwire.log",
+      "test_results": [
+        {
+          "passed": 44,
+          "failed": 0,
+          "ignored": 1
+        }
+      ],
+      "log_sha256": "99e799c6a58c83fbd9b23914786336ca70ac0d0e7861d9591ea8541758531950"
+    }
+  ],
+  "compiler": "rustc 1.101.0-nightly (7df81381d027710708209f36b98d11b1c88f8d2e 2026-10-14), pinned nightly-2026-10-15",
+  "metadata": {
+    "packages": 202,
+    "workspace_members": 16,
+    "missing_manifests": 0,
+    "sdk_manifest": "/srv/shared/code/newstack/playground/tripwire-r3-20261030/receive/cdk-rsx/ver1/crates/cdk-rsx/Cargo.toml"
+  },
+  "passed_tests": 170,
+  "ignored_tests": [
+    "protocol::tests::golden::print_current_producer_corpus (explicit review printer)"
+  ],
+  "scope": "Native tests only; canonical Wasm and full Heavy selection belong to root integrator."
+}
