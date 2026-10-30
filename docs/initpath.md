@@ -193,6 +193,18 @@ or workspace may cross `await`. Carry owned values and reacquire a fresh actor
 frame in the continuation. Each reply/reject callback is a new physical
 execution with fresh page tracking.
 
+Outgoing calls normally hold one contiguous argument buffer. The explicit
+`RawArgParts` path validates immutable slice descriptors and their total byte
+cap before opening the IC builder. First-poll submission appends large slices
+directly and coalesces pieces up to 256 bytes through 4 KiB of stack scratch.
+Only the initialized scratch prefix reaches `call_data_append`; the IC copies
+each append synchronously. Neither scratch nor its loans enter callback state.
+The first poll releases Call's prepared owned prefix and argument descriptors
+on successful or failed `call_perform`. Borrowed owners remain in the task
+until its continuation. Store scopes and guards still end before awaiting a call. This
+adds descriptor preparation and append bases; page and instruction effects
+require measurement of the selected artifact.
+
 The [call implementation](../ver1/crates/cdk-rsx/src/call.rs) bounds successful
 response bytes before copying them, stores the callback result and wakes the
 owning method context. Wire decoding is a separate operation on the owned

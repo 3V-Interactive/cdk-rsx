@@ -54,6 +54,9 @@ use crate::wire::{DEFAULT_LIMITS, Limits};
 use cdk_rsx_executor::{MethodHandle, TaskHandle};
 use serde::{Serialize, de::DeserializeOwned};
 use std::borrow::Cow;
+mod raw_args;
+use raw_args::RawArgs;
+pub use raw_args::{RawArgParts, RawArgPartsTooLarge};
 use std::future::IntoFuture;
 use std::mem;
 use std::pin::Pin;
@@ -81,6 +84,7 @@ pub use ic_error_types::RejectCode;
 ///   - [`with_arg`][Self::with_arg]: single `Serialize` value that will be encoded.
 ///   - [`with_args`][Self::with_args]: a tuple of multiple `Serialize` values that will be encoded.
 ///   - [`with_raw_args`][Self::with_raw_args]: raw bytes that won't be encoded.
+///   - [`with_raw_arg_parts`][Self::with_raw_arg_parts]: validated raw slices in argument order.
 ///   - *Note*: If no methods in this category are invoked, the [`Call`] defaults to sending a **Wire empty tuple `()`**.
 /// - Cycles:
 ///   - [`with_cycles`][Self::with_cycles]: set the cycles attached in this call.
@@ -172,7 +176,7 @@ pub struct Call<'m, 'a> {
     method: &'m str,
     cycles: u128,
     timeout_seconds: Option<u32>,
-    encoded_args: Cow<'a, [u8]>,
+    encoded_args: RawArgs<'a>,
     response_limits: Limits,
 }
 
@@ -196,7 +200,7 @@ impl<'m> Call<'m, '_> {
             // Default to 300-second timeout.
             timeout_seconds: Some(300),
             // Bytes for empty arguments.
-            encoded_args: Cow::Borrowed(&[]),
+            encoded_args: RawArgs::Bytes(Cow::Borrowed(&[])),
             response_limits: DEFAULT_LIMITS,
         }
     }
@@ -212,7 +216,7 @@ impl<'m> Call<'m, '_> {
             cycles: 0,
             timeout_seconds: None,
             // Bytes for empty arguments.
-            encoded_args: Cow::Borrowed(&[]),
+            encoded_args: RawArgs::Bytes(Cow::Borrowed(&[])),
             response_limits: DEFAULT_LIMITS,
         }
     }
@@ -238,9 +242,9 @@ impl<'a> Call<'_, 'a> {
     #[must_use]
     pub fn with_args_with_limits<A: Serialize + ?Sized>(self, args: &A, limits: Limits) -> Self {
         Self {
-            encoded_args: Cow::Owned(
+            encoded_args: RawArgs::Bytes(Cow::Owned(
                 crate::wire::encode(args, limits).unwrap_or_else(panic_when_encode_fails),
-            ),
+            )),
             ..self
         }
     }
@@ -274,7 +278,7 @@ impl<'a> Call<'_, 'a> {
     #[must_use]
     pub fn with_raw_args(self, raw_args: &'a [u8]) -> Self {
         Self {
-            encoded_args: Cow::Borrowed(raw_args),
+            encoded_args: RawArgs::Bytes(Cow::Borrowed(raw_args)),
             ..self
         }
     }
@@ -291,7 +295,22 @@ impl<'a> Call<'_, 'a> {
     #[must_use]
     pub fn take_raw_args(self, raw_args: Vec<u8>) -> Self {
         Self {
-            encoded_args: Cow::Owned(raw_args),
+            encoded_args: RawArgs::Bytes(Cow::Owned(raw_args)),
+            ..self
+        }
+    }
+
+    /// Send the exact concatenation of validated raw slices without allocating
+    /// a complete argument buffer. Small pieces are coalesced in bounded
+    /// submission-local scratch; larger slices are appended directly.
+    ///
+    /// The slice owners must outlive this call. Use immutable owned data, never
+    /// a Store scope, guard or loan across `await`. The IC copies arguments
+    /// synchronously on the first poll, before callback execution.
+    #[must_use]
+    pub fn with_raw_arg_parts(self, raw_args: RawArgParts<'a>) -> Self {
+        Self {
+            encoded_args: RawArgs::Parts(raw_args),
             ..self
         }
     }
@@ -943,10 +962,6 @@ impl Call<'_, '_> {
     ) -> u32 {
         let callee = self.canister_id.as_slice();
         let method = self.method;
-        let arg = match &self.encoded_args {
-            Cow::Owned(vec) => vec,
-            Cow::Borrowed(r) => *r,
-        };
         let state_ptr_opt = state_opt.map(Arc::<RwLock<CallFutureState<'_, '_, R>>>::into_raw);
         match state_ptr_opt {
             Some(state_ptr) => {
@@ -988,16 +1003,17 @@ impl Call<'_, '_> {
                 //   which would unconditionally call the cleanup callback
             }
         }
-        if !arg.is_empty() {
-            cdk_rsx_sys::call_data_append(arg);
-        }
-        if self.cycles > 0 {
-            cdk_rsx_sys::call_cycles_add128(self.cycles);
-        }
-        if let Some(timeout_seconds) = self.timeout_seconds {
-            cdk_rsx_sys::call_with_best_effort_response(timeout_seconds);
-        }
-        let res = cdk_rsx_sys::call_perform();
+        let res = self
+            .encoded_args
+            .submit_with(cdk_rsx_sys::call_data_append, || {
+                if self.cycles > 0 {
+                    cdk_rsx_sys::call_cycles_add128(self.cycles);
+                }
+                if let Some(timeout_seconds) = self.timeout_seconds {
+                    cdk_rsx_sys::call_with_best_effort_response(timeout_seconds);
+                }
+                cdk_rsx_sys::call_perform()
+            });
         if res == 0 && state_ptr_opt.is_some() {
             PENDING_CALLBACKS.set(
                 PENDING_CALLBACKS
@@ -1249,6 +1265,40 @@ fn panic_when_encode_fails(err: crate::wire::Error) -> Vec<u8> {
 #[cfg(test)]
 mod rejection_origin_tests {
     use super::*;
+
+    #[test]
+    fn unpolled_parts_future_releases_prepared_descriptors_without_submitting() {
+        let saved = [1, 2, 3, 4];
+        let parts =
+            RawArgParts::with_prefix(vec![9], vec![&saved[..2], &saved[2..]], saved.len() + 1)
+                .unwrap();
+        let future = Call::bounded_wait(Principal::anonymous(), "parts")
+            .with_raw_arg_parts(parts)
+            .into_future();
+        let state = Arc::downgrade(&future.state);
+        // Native IC submission panics, so this also protects lazy first-poll
+        // behavior: constructing or dropping an unpolled call submits nothing.
+        drop(future);
+        assert!(state.upgrade().is_none());
+        assert_eq!(saved, [1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn argument_configuration_replaces_parts_and_preserves_exact_cost_length() {
+        let saved = [1, 2, 3, 4];
+        let parts = RawArgParts::new(vec![&saved[..1], &saved[1..]], saved.len()).unwrap();
+        let call =
+            Call::bounded_wait(Principal::anonymous(), "parts").with_raw_arg_parts(parts.clone());
+        assert_eq!(call.encoded_args.len(), 4);
+        let call = call.with_raw_args(&saved[..2]);
+        assert_eq!(call.encoded_args.len(), 2);
+        let call = call.with_raw_arg_parts(parts).take_raw_args(vec![9]);
+        assert_eq!(call.encoded_args.len(), 1);
+        let mut appended = Vec::new();
+        call.encoded_args
+            .append_to(|bytes| appended.extend_from_slice(bytes));
+        assert_eq!(appended, [9]);
+    }
 
     #[test]
     fn cleanup_is_not_inferred_from_the_reject_code_or_message() {

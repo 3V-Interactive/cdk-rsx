@@ -130,6 +130,13 @@ sets the subsequent decoding budget. `Response::wire::<Return>()` decodes the
 actual return value. A locally oversized response is an uncertain successful
 peer execution, not a clean rejection authorizing a replacement effect.
 Raw calls preserve exact supplied bytes, including required management messages.
+`RawArgParts::new(slices, max_bytes)` validates the exact concatenated length;
+`Call::with_raw_arg_parts` sends those immutable slices in order without a full
+argument destination. Owners must outlive the call, and Store loans cannot cross
+await. Small pieces use bounded submission-local scratch; no serializer runs
+inside the active IC builder. This raw path adds no Wire framing or schema.
+`RawArgParts::with_prefix(prefix, slices, max_bytes)` also owns a contiguous
+prefix, releasing it with the argument descriptors after first-poll submission.
 
 The root declaration's native `wire_interface()` generates `.wire.json`.
 Canonical `build-app.py` links its generated descriptor symbol independently of
