@@ -4,13 +4,53 @@ use crate::api;
 use cdk_rsx::wire::bytes::ByteBuf;
 use cdk_rsx_compression_lz4::block;
 use cdk_rsx_store::{Access, Result, Scope};
+use flate2::{
+    Compression,
+    write::{GzDecoder, GzEncoder},
+};
 use memory::current as Mem;
-use std::{cell::RefCell, hint::black_box};
+use std::{cell::RefCell, hint::black_box, io::Write};
 
 const MAX: usize = 2_000_000;
 const MAX_BYTES: usize = 64 * 1024 * 1024;
 const GUARD: usize = 32;
 const CANARY: u8 = 0xa5;
+
+fn compressing(direction: u8) -> bool {
+    direction % 2 == 0
+}
+fn maximum_encoded_size(length: usize) -> usize {
+    // Match destination capacity across codecs, including gzip framing.
+    length * 110 / 100 + 64
+}
+fn encode(input: &[u8], output: &mut [u8], direction: u8) -> Option<usize> {
+    match direction / 2 {
+        0 => block::compress_into(input, output).ok(),
+        codec => {
+            let capacity = output.len();
+            // Codec construction, its internal allocation, finish and drop all
+            // belong to the measured operation. Only the destination is staged.
+            let mut encoder =
+                GzEncoder::new(output, Compression::new(if codec == 1 { 1 } else { 6 }));
+            encoder.write_all(input).ok()?;
+            let remaining = encoder.finish().ok()?;
+            Some(capacity - remaining.len())
+        }
+    }
+}
+fn decode(input: &[u8], output: &mut [u8], direction: u8) -> Option<usize> {
+    if direction < 2 {
+        block::decompress_into(input, output).ok()
+    } else {
+        let capacity = output.len();
+        let mut decoder = GzDecoder::new(output);
+        // write_all rejects a suffix after this single gzip member; finish
+        // requires stream completion and checks both CRC and uncompressed size.
+        decoder.write_all(input).ok()?;
+        let remaining = decoder.finish().ok()?;
+        remaining.is_empty().then_some(capacity)
+    }
+}
 
 struct Fixture {
     id: u64,
@@ -144,7 +184,7 @@ impl View<'_, Scope<'_>> {
         }
         if raw.len() > MAX
             || !(1..=500).contains(&batch)
-            || direction > 1
+            || direction > 5
             || input_offset > 15
             || output_offset > 15
         {
@@ -159,8 +199,8 @@ impl View<'_, Scope<'_>> {
         {
             return Ok(setup_error("aggregate logical input exceeds64MiB"));
         }
-        let output_len = if direction == 0 {
-            block::get_maximum_output_size(raw.len())
+        let output_len = if compressing(direction) {
+            maximum_encoded_size(raw.len())
         } else {
             raw.len()
         };
@@ -206,7 +246,10 @@ impl View<'_, Scope<'_>> {
         let Some(f) = driver.fixture.as_mut() else {
             return Ok(false);
         };
-        if f.id != fixture_id || f.encoded.is_some() || encoded.len() > MAX + MAX / 255 + 16 {
+        if f.id != fixture_id
+            || f.encoded.is_some()
+            || encoded.len() > maximum_encoded_size(f.raw_len)
+        {
             return Ok(false);
         }
         f.encoded = Some(padded(&encoded, f.input_offset));
@@ -220,11 +263,11 @@ impl View<'_, Scope<'_>> {
         if f.id != fixture_id {
             return Ok(report_error("stale fixture"));
         }
-        if f.direction == 1 && f.encoded.is_none() {
-            return Ok(report_error("stage independent encoded block first"));
+        if !compressing(f.direction) && f.encoded.is_none() {
+            return Ok(report_error("stage independent encoded input first"));
         }
         let raw = &f.raw[f.input_offset..];
-        let input = if f.direction == 0 {
+        let input = if compressing(f.direction) {
             raw
         } else {
             &f.encoded.as_ref().unwrap()[f.input_offset..]
@@ -257,8 +300,8 @@ impl View<'_, Scope<'_>> {
                     continue;
                 }
                 let bytes = &output[f.output_offset..f.output_offset + length];
-                ok &= if f.direction == 0 {
-                    block::decompress_into(bytes, &mut f.scratch).ok() == Some(f.raw_len)
+                ok &= if compressing(f.direction) {
+                    decode(bytes, &mut f.scratch, f.direction) == Some(f.raw_len)
                         && f.scratch == raw
                         && (f.single
                             || (written[0] == length as u32
@@ -309,10 +352,10 @@ fn kernel(
         *length = if control {
             black_box(black_box(index) as u32)
         } else {
-            let result = if direction == 0 {
-                block::compress_into(black_box(input), black_box(&mut *output)).ok()
+            let result = if compressing(direction) {
+                encode(black_box(input), black_box(&mut *output), direction)
             } else {
-                block::decompress_into(black_box(input), black_box(&mut *output)).ok()
+                decode(black_box(input), black_box(&mut *output), direction)
             };
             black_box(&*output);
             black_box(result.map_or(u32::MAX, |n| n as u32))
@@ -375,4 +418,53 @@ pub(crate) fn probe(cases: Vec<api::Probe>) -> Vec<api::ProbeResult> {
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{decode, encode, maximum_encoded_size};
+    use std::io::Read;
+
+    #[test]
+    fn gzip_roundtrips_exact_buffers_at_both_levels() {
+        for direction in [2, 4] {
+            for length in [0, 1, 32, 2048, 65536] {
+                let raw = (0..length).map(|i| (i * 31 % 251) as u8).collect::<Vec<_>>();
+                let mut encoded = vec![0; maximum_encoded_size(raw.len())];
+                let n = encode(&raw, &mut encoded, direction).unwrap();
+                encoded.truncate(n);
+                let mut independent = Vec::new();
+                flate2::read::GzDecoder::new(encoded.as_slice())
+                    .read_to_end(&mut independent)
+                    .unwrap();
+                assert_eq!(independent, raw);
+                let mut decoded = vec![0; raw.len()];
+                assert_eq!(decode(&encoded, &mut decoded, direction + 1), Some(length));
+                assert_eq!(decoded, raw);
+            }
+        }
+    }
+
+    #[test]
+    fn gzip_requires_complete_single_member_and_exact_output() {
+        let raw = b"complete gzip member".repeat(8);
+        let mut encoded = vec![0; maximum_encoded_size(raw.len())];
+        let n = encode(&raw, &mut encoded, 2).unwrap();
+        encoded.truncate(n);
+        for missing in 1..=8 {
+            assert!(decode(&encoded[..n - missing], &mut vec![0; raw.len()], 3).is_none());
+        }
+        let mut suffix = encoded.clone();
+        suffix.push(0);
+        assert!(decode(&suffix, &mut vec![0; raw.len()], 3).is_none());
+        let mut corrupt = encoded.clone();
+        corrupt[n - 8] ^= 1;
+        assert!(decode(&corrupt, &mut vec![0; raw.len()], 3).is_none());
+        let mut wrong_size = encoded;
+        wrong_size[n - 4] ^= 1;
+        assert!(decode(&wrong_size, &mut vec![0; raw.len()], 3).is_none());
+        for length in [raw.len() - 1, raw.len() + 1] {
+            assert!(decode(&suffix[..n], &mut vec![0; length], 3).is_none());
+        }
+    }
 }
