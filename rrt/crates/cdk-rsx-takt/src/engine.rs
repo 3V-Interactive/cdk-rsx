@@ -1,4 +1,8 @@
 //! One typed engine binding; borrowed views reuse the caller's root frame.
+mod commit;
+#[cfg(test)]
+mod save_tests;
+
 use crate::ready::ReadyQueue;
 use crate::{
     memory::{cell::Cell as NyxusCell, current as Mem},
@@ -655,15 +659,38 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
     fn write_state(&self) -> Result<cdk_rsx_store::DataMut<'_, State<D, E>>> {
         Ok(self.state.write()?)
     }
-    fn save_execution(&self, e: Execution<D, E>) -> Result<()> {
+    fn insert_execution(&self, e: Execution<D, E>) -> Result<()> {
         self.write_state()?.executions.insert(e.id, e);
 
         Ok(())
     }
-    fn save_node(&self, e: &Execution<D, E>, n: Node<D, E>) -> Result<()> {
+    fn insert_node(&self, e: &Execution<D, E>, n: Node<D, E>) -> Result<()> {
         e.nodes.write(self.state.scope())?.insert(n);
 
         Ok(())
+    }
+    /// Replace an existing detached row without passing it through an owned
+    /// map insertion/result. The caller releases the displaced owners after
+    /// this guard ends. Keep missing-row insertion semantics for reentrant code.
+    fn save_execution(&self, e: &mut Execution<D, E>) -> Result<()> {
+        {
+            let mut state = self.write_state()?;
+            if let Some(saved) = state.executions.get_mut(&e.id) {
+                commit::execution(saved, e);
+                return Ok(());
+            }
+        }
+        self.insert_execution(e.clone())
+    }
+    fn save_node(&self, e: &Execution<D, E>, n: &mut Node<D, E>) -> Result<()> {
+        {
+            let mut nodes = e.nodes.write(self.state.scope())?;
+            if let Some(saved) = nodes.get_mut(&n.id) {
+                commit::node(saved, n);
+                return Ok(());
+            }
+        }
+        self.insert_node(e, n.clone())
     }
     /// Synchronous infrastructure only: no definition/size/runtime callback,
     /// allocation or destruction of displaced owning values inside `edit`.
@@ -772,7 +799,8 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                 self.trace(&mut e, &n, EventKind::Restored, now)?;
             }
         }
-        self.save_execution(e)?;
+        self.save_execution(&mut e)?;
+        drop(e);
         Ok(Ok(()))
     }
     fn changed(&self) {
@@ -971,7 +999,8 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             if parent.remaining == 0 {
                 Self::queue(e, &mut parent, out);
             }
-            self.save_node(e, parent)?;
+            self.save_node(e, &mut parent)?;
+            drop(parent);
         } else {
             let success = matches!(result, SharedOutcome::Ok(_));
             e.status = match result {
@@ -1158,8 +1187,8 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         let mut ready = ReadyQueue::new();
         self.trace(&mut e, &n, EventKind::Entered, now)?;
         Self::queue(&e, &mut n, &mut ready);
-        self.save_node(&e, n)?;
-        self.save_execution(e)?;
+        self.insert_node(&e, n)?;
+        self.insert_execution(e)?;
         self.runtime.admitted()?;
         let ready = RefCell::new(ready);
         let steps = std::cell::Cell::new(0usize);
@@ -1276,16 +1305,20 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                             },
                             now,
                         )?;
-                        self.save_node(&e, n)?;
-                        self.save_execution(e)?;
+                        self.save_node(&e, &mut n)?;
+                        drop(n);
+                        self.save_execution(&mut e)?;
+                        drop(e);
                         return Ok(());
                     }
                     let t = n.task.as_ref().unwrap();
                     if kind == NodeKind::Remote && (t.request.is_some() || t.handler) {
                         n.phase = Phase::QueuedCall;
                         self.queue_call(&e, &n)?;
-                        self.save_node(&e, n)?;
-                        self.save_execution(e)?;
+                        self.save_node(&e, &mut n)?;
+                        drop(n);
+                        self.save_execution(&mut e)?;
+                        drop(e);
                         return Ok(());
                     }
                     if kind == NodeKind::Remote && t.reply.is_some() {
@@ -1295,9 +1328,11 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                         n.phase = Phase::Received;
                         let removed = self.consume(&mut e, &mut n, def, now, out)?;
                         if !removed {
-                            self.save_node(&e, n)?;
+                            self.save_node(&e, &mut n)?;
+                            drop(n);
                         }
-                        self.save_execution(e)?;
+                        self.save_execution(&mut e)?;
+                        drop(e);
                         return Ok(());
                     }
                     if kind == NodeKind::Local {
@@ -1474,7 +1509,7 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                                 );
                                 self.trace(&mut e, &child, EventKind::Entered, now)?;
                                 Self::queue(&e, &mut child, out);
-                                self.save_node(&e, child)?;
+                                self.insert_node(&e, child)?;
                                 children.push(id);
                             }
                             n.children = (Some(SharedSlice::copy_from_slice(&children))).into();
@@ -1494,9 +1529,11 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
             _ => false,
         };
         if !removed {
-            self.save_node(&e, n)?;
+            self.save_node(&e, &mut n)?;
+            drop(n);
         }
-        self.save_execution(e)?;
+        self.save_execution(&mut e)?;
+        drop(e);
         if let Some(work) = new_coordinated {
             self.schedule_coordinated(work, def, now, out)?;
         }
@@ -1637,8 +1674,10 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
                 },
                 now,
             )?;
-            self.save_node(&e, n)?;
-            self.save_execution(e)?;
+            self.save_node(&e, &mut n)?;
+            drop(n);
+            self.save_execution(&mut e)?;
+            drop(e);
             return Ok(Run::Progress);
         }
         let task = n.task.as_ref().unwrap();
@@ -1674,8 +1713,10 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         .into();
         let context = self.context(&e, &n, def, now)?;
         self.trace(&mut e, &n, EventKind::AttemptStarted, now)?;
-        self.save_node(&e, n)?;
-        self.save_execution(e)?;
+        self.save_node(&e, &mut n)?;
+        drop(n);
+        self.save_execution(&mut e)?;
+        drop(e);
         let mut s = self.write_state()?;
         s.logical_calls += 1;
         if native {
@@ -1780,8 +1821,10 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         } else {
             Self::queue(&e, &mut n, &mut out);
         }
-        self.save_node(&e, n)?;
-        self.save_execution(e)?;
+        self.save_node(&e, &mut n)?;
+        drop(n);
+        self.save_execution(&mut e)?;
+        drop(e);
         self.flush(&mut out)?;
         Ok(())
     }
@@ -2140,9 +2183,11 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         let next = n.continuation.into_option();
         let removed = self.advance(def, &mut e, &mut n, data, next, now, &mut out)?;
         if !removed {
-            self.save_node(&e, n)?;
+            self.save_node(&e, &mut n)?;
+            drop(n);
         }
-        self.save_execution(e)?;
+        self.save_execution(&mut e)?;
+        drop(e);
         self.flush(&mut out)?;
         self.changed();
         Ok(Ok(()))
@@ -2156,7 +2201,8 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
         n.task.as_mut().unwrap().retries = [0; 16];
         n.phase = Phase::Ready;
         Self::queue(e, &mut n, out);
-        self.save_node(e, n)?;
+        self.save_node(e, &mut n)?;
+        drop(n);
 
         Ok(())
     }
