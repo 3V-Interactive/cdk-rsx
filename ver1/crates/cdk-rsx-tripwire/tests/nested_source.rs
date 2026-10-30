@@ -12,7 +12,7 @@ struct Inner {
 #[message]
 struct Outer {
     unused: Bytes<32>,
-    frame: Bytes<512>,
+    frame: Nested<Inner, 512>,
 }
 
 struct Observed<'a> {
@@ -46,15 +46,12 @@ impl Source for Observed<'_> {
 }
 
 fn encoded() -> Vec<u8> {
-    let inner = InnerArgs {
-        id: 9,
-        data: b"payload",
-    }
-    .encode()
-    .unwrap();
     OuterArgs {
         unused: b"not fetched",
-        frame: &inner,
+        frame: InnerArgs {
+            id: 9,
+            data: b"payload",
+        },
     }
     .encode()
     .unwrap()
@@ -69,12 +66,9 @@ fn nested_request_reads_only_its_fixed_area_and_selected_payload() {
     };
     let frame_start = Outer::FIXED_LEN + b"not fetched".len();
     let result = Outer::with_source(&source, bytes.len(), |outer| {
-        let frame = outer.frame().unwrap();
-        Inner::with_source(&frame, frame.len(), |inner| {
-            assert_eq!(inner.id(), 9);
-            inner.data().unwrap().read_in(Global).unwrap()
-        })
-        .unwrap()
+        let inner = outer.frame().unwrap();
+        assert_eq!(inner.id(), 9);
+        inner.data().unwrap().read_in(Global).unwrap()
     })
     .unwrap();
     assert_eq!(result, b"payload");
@@ -96,12 +90,23 @@ fn nested_request_reads_only_its_fixed_area_and_selected_payload() {
 
 #[test]
 fn child_source_bounds_and_empty_reads_do_not_touch_its_parent() {
-    let bytes = encoded();
+    // This fixture deliberately exercises an opaque BytesView as a raw Source.
+    #[message]
+    struct RawEnvelope {
+        unused: Bytes<32>,
+        frame: Bytes<512>,
+    }
+    let bytes = RawEnvelopeArgs {
+        unused: b"not fetched",
+        frame: b"opaque source frame",
+    }
+    .encode()
+    .unwrap();
     let source = Observed {
         bytes: &bytes,
         reads: RefCell::new(Vec::new()),
     };
-    Outer::with_source(&source, bytes.len(), |outer| {
+    RawEnvelope::with_source(&source, bytes.len(), |outer| {
         let frame = outer.frame().unwrap();
         let child = frame.slice(2..5).unwrap();
         source.reads.borrow_mut().clear();
@@ -125,7 +130,7 @@ fn child_source_bounds_and_empty_reads_do_not_touch_its_parent() {
         );
         assert!(source.reads.borrow().is_empty());
         Source::copy_range(&child, 0, &mut initialized[..3]).unwrap();
-        let start = Outer::FIXED_LEN + b"not fetched".len() + 2;
+        let start = RawEnvelope::FIXED_LEN + b"not fetched".len() + 2;
         assert_eq!(&initialized[..3], &bytes[start..start + 3]);
         assert_eq!(source.reads.borrow().as_slice(), &[start..start + 3]);
     })

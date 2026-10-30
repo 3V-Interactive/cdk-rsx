@@ -1,5 +1,5 @@
 //! Whole-directory structural admission without fetching payload bytes.
-use cdk_rsx_tripwire::{Error, Request, SliceSource, Source, message};
+use cdk_rsx_tripwire::{Error, Message, Request, SliceSource, Source, message};
 use std::cell::Cell;
 
 #[message]
@@ -223,10 +223,10 @@ fn nested_open_uses_exact_child_length_and_only_copies_child_fixed_bytes() {
         let mut entered = false;
         let result = Outer::with_source(&source, bytes.len(), |outer| {
             let child = outer.child().unwrap();
-            Partition::with_source(&child, child.len(), |inner| {
-                entered = true;
-                assert_eq!(inner.last().unwrap().as_slice(), Some(&b"ef"[..]));
-            })
+            let inner = <Partition<'static> as Message>::open_window(child.window(), child.len())?;
+            entered = true;
+            assert_eq!(inner.last().unwrap().as_slice(), Some(&b"ef"[..]));
+            Ok(())
         })
         .unwrap();
         assert_eq!(result, expected);
