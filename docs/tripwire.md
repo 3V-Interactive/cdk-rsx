@@ -389,6 +389,15 @@ storage before queuing work that needs it later. A source handle, field handle,
 Store scope, data guard or streaming scratch loan must never cross `await`.
 
 Replies implement `AsRef<[u8]>`, allowing fixed arrays without a reply allocation.
+Generated Args offer `args.encode_stack::<CAPACITY>()`, returning an owned
+`StackEncoded<CAPACITY>` that a Tripwire handler can return directly. It writes
+through the existing checked encoder into a fully initialized inline buffer,
+with no heap output allocation. Only its completed prefix is sent; unused
+capacity is private. Choose capacity for the fixed area and desired payload
+budget. Capacity below the compiled fixed area fails compilation, and a dynamic
+payload exceeding capacity returns `Error::BufferTooSmall`. Field and child
+bounds retain their ordinary checks. The [scoped examples](../ver1/crates/cdk-rsx-tripwire/SCOPE.md)
+show owned output leaving its borrowed Args.
 Their bytes are explicit application protocol output, without an automatic
 Wire wrapper. The canonical builder records these endpoints as raw methods,
 separately from typed Wire methods. Use the matching Tripwire schema/builder on

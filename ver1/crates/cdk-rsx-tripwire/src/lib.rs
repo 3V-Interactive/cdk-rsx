@@ -26,7 +26,7 @@ mod source;
 mod view;
 mod window;
 
-pub use builder::{Builder, allocate};
+pub use builder::{Builder, StackEncoded, allocate};
 pub use cdk_rsx_tripwire_derive::message;
 #[doc(hidden)]
 pub use cdk_rsx_tripwire_derive::message_sdk;
