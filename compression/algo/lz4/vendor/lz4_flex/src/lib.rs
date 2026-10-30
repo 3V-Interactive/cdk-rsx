@@ -77,6 +77,9 @@
 //!
 //!
 #![deny(warnings)]
+// The SDK injects used_with_arg into local producers; this block-only crate
+// has no linker-retained statics. Keep all other upstream warning checks.
+#![allow(unused_features)]
 #![deny(missing_docs)]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
