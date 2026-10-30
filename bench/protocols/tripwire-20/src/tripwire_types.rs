@@ -54,10 +54,17 @@ pub struct ProfileReq {
 }
 
 #[cdk_rsx::tripwire::message]
+pub struct Row {
+    id: u64,
+    amount: u64,
+    sequence: u64,
+    flags: u64,
+}
+
+#[cdk_rsx::tripwire::message]
 pub struct RowsReq {
     nonce: u64,
-    count: u32,
-    rows: Bytes<131072>,
+    rows: List<Row, 4096>,
 }
 
 #[cdk_rsx::tripwire::message]
@@ -112,6 +119,19 @@ pub struct TextReply {
 /// This native helper is absent from the canister's public method surface.
 #[cfg(not(target_family = "wasm"))]
 pub fn layout_manifest() -> serde_json::Value {
+    let mut schemas = serde_json::Map::new();
+    let mut collect = |schema: [u8; 16], descriptor: &'static str| {
+        let key: String = schema.iter().map(|byte| format!("{byte:02x}")).collect();
+        if schemas.contains_key(&key) {
+            return false;
+        }
+        schemas.insert(
+            key,
+            serde_json::json!({"schema":schema,"descriptor":descriptor}),
+        );
+        true
+    };
+    RowsReq::visit_schemas(&mut collect);
     macro_rules! case {
         ($method:literal, $request:ident, $response:ident) => {
             serde_json::json!({
@@ -123,6 +143,7 @@ pub fn layout_manifest() -> serde_json::Value {
     }
     serde_json::json!({
         "format": "tripwire-20-layout-v1",
+        "schemas": schemas,
         "cases": [
             case!("case01", ScalarReq, ScalarReply),
             case!("case02", TransferReq, AckReply),

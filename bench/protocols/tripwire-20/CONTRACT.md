@@ -32,6 +32,10 @@ u64,data:bytes), Triple(nonce:u64,first/middle/last:bytes), Profile(user_id:u64,
 flags:u8,name:text,bio:text,avatar:bytes), Rows(nonce:u64,count:u32,rows:bytes).
 Tripwire text/blob schema bounds below are fixed; request shapes may be shared
 between endpoints. Host-native generated descriptors are the schema authority.
+Tripwire represents Rows as `{nonce:u64,rows:List<Row,4096>}`. Its list count
+replaces the old separate count scalar at the identical byte position. The
+independent host recipe supplies typed row arguments for Tripwire and the same
+packed bytes/count for Wire and Candid.
 
 FNV-1a64 starts at 0xcbf29ce484222325 XOR nonce, wraps u64; text stats use nonce=0.
 All response content is validated on the host, not only its length.
@@ -54,7 +58,7 @@ Inputs may vary numeric boundary values across repetitions; record seeds exactly
 | case10 | Triple3x262144 bytes; read middle[131071..135167] only | Stats(4096,FNV^nonce,0) |
 | case11 | Profile user42 flags1 name<=64 bio8192 avatar262144; read name/bio, skip avatar | ProfileOut, checksum FNV(name then bio), nonce=0 |
 | case12 | same Profile flags128 rejected before any payload | Ack(false,user_id,0) |
-| case13 | Rows512x32 bytes; read all packed rows, sum amount field, FNV all bytes | Stats(byte_len,FNV^nonce,sum) |
+| case13 | Rows512x32 bytes; iterate typed rows, sum amount field, FNV all bytes | Stats(byte_len,FNV^nonce,sum) |
 | case14 | Rows4096x32 bytes; reject count>1024 before payload | Ack(false,nonce,0) |
 | case15 | scalar seed | Blob32 bytes |
 | case16 | scalar seed | text4096 ASCII bytes |
@@ -63,10 +67,17 @@ Inputs may vary numeric boundary values across repetitions; record seeds exactly
 | case19 | BlobReq data32768, read whole and return owned data | Blob32768 echo |
 | case20 | BlobReq data262144, read whole and return owned data | Blob262144 echo |
 
-Packed row = id:u64,amount:u64,sequence:u64,flags:u64, little endian. For row j,
-id=j,amount=j*7+11,sequence=j+100,flags=j%4. No Vec<Row> claim: this is explicitly
-packed fixed-record bytes for all codecs. All Stats checksums use FNV over actual
-selected bytes; '^nonce' above denotes initialization, not an extra final XOR.
+Row = id:u64,amount:u64,sequence:u64,flags:u64, little endian. For row j,
+id=j,amount=j*7+11,sequence=j+100,flags=j%4. Tripwire uses generated typed views
+and a forward list iterator, without an owned decoded row array. Parent Args
+encode typed children directly into the final destination. Valid request bytes
+remain nonce8 + count4 +32N, exactly matching the original packed Tripwire shape.
+Wire and Candid keep their packed-byte DTOs and complete logical work. Case13
+now reads each Tripwire row header and feeds its four exact little-endian words
+to FNV; it does not use the former4096-byte chunks. Case14 admits the list's
+count/stride metadata before rejecting count>1024, without reading row headers.
+Malformed list caps/strides are rejected structurally. All Stats checksums use
+FNV over the same selected bytes; '^nonce' above denotes initialization, not an extra final XOR.
 Tripwire does not validate unused payload contents; use legitimate early business
 rejection, without weakening the successful-path logical result.
 

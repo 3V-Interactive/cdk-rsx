@@ -11,7 +11,6 @@ import {codecs, candidPackageReceipt, tripwireContracts, encodeTripwire, decodeT
 import {METHODS, BOUNDARIES, describe, fnv, packedRows, pattern, scenario, sha256, validateResponse} from './oracles.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SDK_REVISION = '2b4884840bb97e8851d8d8a4b4a3203848e83606';
 const CODECS = Object.freeze(['tripwire', 'wire', 'candid']);
 const OBJDUMP_SHA256 = 'b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4';
 const json = (_, value) => typeof value === 'bigint' ? value.toString() : value;
@@ -112,7 +111,8 @@ export async function hostSelfTest(layoutPath) {
   if (layoutPath) {
     const manifest = JSON.parse(await readFile(layoutPath, 'utf8')), layout = tripwireContracts(manifest);
     for (const method of METHODS) {
-      const test = scenario(method, 1), input = ['case01', 'case04', 'case05', 'case15', 'case16', 'case17', 'case18'].includes(method) ? {value: test.input} : test.input;
+      const test = scenario(method, 1), selectedInput=test.tripwireInput??test.input,
+        input = ['case01', 'case04', 'case05', 'case15', 'case16', 'case17', 'case18'].includes(method) ? {value: selectedInput} : selectedInput;
       assert.deepEqual(decodeTripwire(layout.get(method).request, encodeTripwire(layout.get(method).request, input)), input);
     }
   }
@@ -141,7 +141,7 @@ export async function main(argv = process.argv.slice(2)) {
     const objdump = await objdumpTool(args['wasm-objdump'] ?? '/home/devbox/.nix-profile/bin/wasm-objdump');
     await mkdir(join(output, 'size-inspection'));
     for (const selectedArtifact of Object.values(loaded)) await sectionSizes(selectedArtifact, objdump, output);
-    await save(join(output, 'artifacts.json'), {sdkRevision: SDK_REVISION, artifacts: Object.fromEntries(Object.entries(loaded).map(([codec, data]) => [codec, data.receipt])),
+    await save(join(output, 'artifacts.json'), {artifacts: Object.fromEntries(Object.entries(loaded).map(([codec, data]) => [codec, data.receipt])),
       tripwireLayout: {path: resolve(args.layout), ...digest(layoutBytes)}, candidHost: candid,
       codecLabels: {tripwire: 'SDK Tripwire at frozen SDK revision', wire: 'Published ic-wire 0.7.21, ordinary typed SDK path', candid: 'SDK Candid 0.10.38 optimized cache; host @dfinity/candid 3.4.3'},
       sizeScope: 'Separate 20-endpoint single-codec images and identical empty-feature control. Raw/prepared uncompressed byte sizes; no mixed-codec image.'});
@@ -168,7 +168,7 @@ export async function main(argv = process.argv.slice(2)) {
         const method = METHODS[caseIndex], test = scenario(method, repetition), phase = repetition === 0 ? 'initial-suite' : 'steady';
         const codecOrder = rotate(caseIndex + repetition); order.push({phase, repetition, method, codecs: codecOrder});
         for (const codec of codecOrder) {
-          const request = selected[codec].encode(method, test.input); assert.ok(request.length <= 2 * 1024 * 1024);
+          const request = selected[codec].encode(method,codec==='tripwire'?(test.tripwireInput??test.input):test.input); assert.ok(request.length <= 2 * 1024 * 1024);
           let reply;
           const captured = await traceCall(session, {canisterId: canisters[codec], label: `${phase}-${method}-r${repetition}-${codec}`, expectedCalls: 1,
             invoke: async () => {reply = new Uint8Array(await session.pic.updateCall({canisterId: canisters[codec], method, arg: request}));}});
@@ -195,7 +195,7 @@ export async function main(argv = process.argv.slice(2)) {
     assert.deepEqual(await objdumpTool(objdump.path), objdump, 'WABT tool changed during run');
     assert.deepEqual(digest(await readFile(resolve(args.layout))), digest(layoutBytes), 'Native layout manifest changed during run');
     assert.equal(rows.length, 540);
-    const result = {status: 'PASS', sdkRevision: SDK_REVISION, serverSha256: PINNED_POCKET_IC_SHA256,
+    const result = {status: 'PASS', serverSha256: PINNED_POCKET_IC_SHA256,
       recordedPhysicalUpdates: rows.length, startupPhysicalUpdates: startup.length, initialSuiteScope: 'First suite pass, not a globally cold codec/type measurement.',
       cases: summarize(rows), rows, sizeDeltasFromEmpty: Object.fromEntries(CODECS.map(codec => [codec, {
         preparedWasmBytes: loaded[codec].receipt.preparedWasm.bytes - loaded.empty.receipt.preparedWasm.bytes,

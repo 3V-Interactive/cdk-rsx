@@ -204,31 +204,24 @@ fn case12(request: ProfileReq<'_>) -> [u8; AckReply::FIXED_LEN] {
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
 fn case13(request: RowsReq<'_>) -> [u8; StatsReply::FIXED_LEN] {
-    let field = request.rows().expect("packed rows field");
-    assert_eq!(
-        field.len(),
-        (request.count() as usize)
-            .checked_mul(32)
-            .expect("packed row length")
-    );
-    let mut scratch = [0; 4096];
-    let mut offset = 0;
+    let rows = request.rows().expect("bounded row list");
+    let bytes = rows.len() * Row::FIXED_LEN;
     let mut checksum = model::fnv_start(request.nonce());
     let mut total = 0_u64;
-    while offset < field.len() {
-        let bytes = field
-            .read_chunk_into(offset, &mut scratch)
-            .expect("packed row chunk");
-        checksum = model::fnv_update(checksum, bytes);
-        total = total.wrapping_add(model::row_amount_sum(bytes));
-        offset += bytes.len();
+    for row in rows.iter() {
+        let row = row.expect("typed row");
+        for value in [row.id(), row.amount(), row.sequence(), row.flags()] {
+            checksum = model::fnv_update(checksum, &value.to_le_bytes());
+        }
+        total = total.wrapping_add(row.amount());
     }
-    stats_reply(model::stats(field.len(), checksum, total))
+    stats_reply(model::stats(bytes, checksum, total))
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
 fn case14(request: RowsReq<'_>) -> [u8; AckReply::FIXED_LEN] {
-    ack_reply(model::admit_rows(request.nonce(), request.count()))
+    let rows = request.rows().expect("bounded row list");
+    ack_reply(model::admit_rows(request.nonce(), rows.len() as u32))
 }
 
 #[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = REQUEST_BYTES))]
@@ -294,6 +287,16 @@ mod tests {
             self.reads.borrow_mut().push(offset..end);
             Ok(())
         }
+    }
+    fn row_args(count: usize) -> Vec<RowArgs> {
+        (0..count as u64)
+            .map(|row| RowArgs {
+                id: row,
+                amount: row * 7 + 11,
+                sequence: row + 100,
+                flags: row % 4,
+            })
+            .collect()
     }
 
     fn stats(bytes: &[u8]) -> (u64, u64, u64) {
@@ -401,10 +404,10 @@ mod tests {
             &[0..ProfileReq::FIXED_LEN]
         );
 
+        let rows = row_args(4096);
         let bytes = RowsReqArgs {
             nonce: 17,
-            count: 4096,
-            rows: &body[..131072],
+            rows: &rows,
         }
         .encode()
         .unwrap();
@@ -414,7 +417,13 @@ mod tests {
         };
         let output = RowsReq::with_source(&source, REQUEST_BYTES, case14).unwrap();
         assert_eq!(ack(&output), (false, 17, 0));
-        assert_eq!(source.reads.borrow().as_slice(), &[0..RowsReq::FIXED_LEN]);
+        assert_eq!(
+            source.reads.borrow().as_slice(),
+            &[
+                0..RowsReq::FIXED_LEN,
+                RowsReq::FIXED_LEN..RowsReq::FIXED_LEN + 4
+            ]
+        );
     }
 
     #[test]
@@ -561,10 +570,10 @@ mod tests {
                 rows.extend_from_slice(&value.to_le_bytes());
             }
         }
+        let args = row_args(512);
         let bytes = RowsReqArgs {
             nonce: 41,
-            count: 512,
-            rows: &rows,
+            rows: &args,
         }
         .encode()
         .unwrap();
@@ -581,7 +590,62 @@ mod tests {
                 model::row_amount_sum(&rows)
             )
         );
-        assert_eq!(source.reads.borrow().len(), 5);
+        let reads = source.reads.borrow();
+        assert_eq!(reads.len(), 2 + 512);
+        assert!(reads[2..].iter().all(|range| range.len() == Row::FIXED_LEN));
+    }
+
+    #[test]
+    fn typed_parent_args_preserve_every_valid_packed_row_request_byte() {
+        for count in [0, 1, 512, 1024, 4096] {
+            let rows = row_args(count);
+            for nonce in model::BOUNDARIES {
+                let actual = RowsReqArgs { nonce, rows: &rows }.encode().unwrap();
+                let mut expected = Vec::with_capacity(12 + 32 * count);
+                expected.extend_from_slice(&nonce.to_le_bytes());
+                expected.extend_from_slice(&(count as u32).to_le_bytes());
+                expected.extend_from_slice(&model::input_rows(0, count as u32).rows);
+                assert_eq!(actual, expected, "count={count} nonce={nonce}");
+            }
+        }
+    }
+    #[test]
+    fn typed_rows_reject_inconsistent_count_stride_and_static_caps() {
+        let rows = row_args(1);
+        let valid = RowsReqArgs {
+            nonce: 1,
+            rows: &rows,
+        }
+        .encode()
+        .unwrap();
+        let mut cases = Vec::new();
+        let mut invalid = valid.clone();
+        invalid[8..12].copy_from_slice(&4097u32.to_le_bytes());
+        cases.push(invalid);
+        let mut invalid = valid.clone();
+        invalid[8..12].copy_from_slice(&0u32.to_le_bytes());
+        cases.push(invalid);
+        cases.push(valid[..valid.len() - 1].to_vec());
+        for bytes in cases {
+            let source = Observed {
+                bytes: &bytes,
+                reads: RefCell::new(Vec::new()),
+            };
+            RowsReq::with_source(&source, REQUEST_BYTES, |request| {
+                assert!(request.rows().is_err())
+            })
+            .unwrap();
+            assert_eq!(source.reads.borrow().as_slice(), &[0..8, 8..12]);
+        }
+        let rows = row_args(4097);
+        assert!(
+            RowsReqArgs {
+                nonce: 1,
+                rows: &rows
+            }
+            .encoded_len()
+            .is_err()
+        );
     }
 
     #[test]

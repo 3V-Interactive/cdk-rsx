@@ -49,7 +49,7 @@ export function tripwireContracts(manifest) {
   for (const item of manifest.cases) {
     const selected = {};
     for (const direction of ['request', 'response']) {
-      selected[direction] = tripwireContract(item[direction]);
+      selected[direction] = tripwireContract(item[direction],manifest.schemas);
     }
     contracts.set(item.method, selected);
   }
@@ -78,6 +78,6 @@ export function codecs(wireInterface, layout, wireRuntime) {
 export function assertCodecRoundTrip(test, selected) {
   // Used only by pure host tests, never in measured guest intervals.
   const trip = selected.tripwire;
-  assert.ok(trip.encode(test.method, test.input).length <= 2 * 1024 * 1024);
+  assert.ok(trip.encode(test.method, test.tripwireInput ?? test.input).length <= 2 * 1024 * 1024);
   return normalize(test.method, test.expected);
 }

@@ -3,10 +3,19 @@ import {createHash} from 'node:crypto';
 import test from 'node:test';
 import {tripwireContract, encodeTripwire, decodeTripwire} from './tripwire-codec.mjs';
 
-function contract(fixed_len, fields) {
-  const descriptor = JSON.stringify({format: 'tripwire-compact-1', name: 'Fixture', fixed_len, fields});
+function record(name, fixed_len, fields) {
+  const descriptor = JSON.stringify({format: 'tripwire-compact-1', name, fixed_len, fields});
   const schema = createHash('sha256').update('cdk-rsx-tripwire-compact-message-v1\0').update(descriptor).digest().subarray(0, 16);
-  return tripwireContract({descriptor, schema});
+  return {descriptor, schema};
+}
+function contract(fixed_len, fields) {return tripwireContract(record('Fixture',fixed_len,fields));}
+const identity=record=>Buffer.from(record.schema).toString('hex');
+const schemas=(...records)=>Object.fromEntries(records.map(record=>[identity(record),record]));
+function listField(name,item,max_count,item_fixed_len,bound) {
+  const input=Buffer.alloc(36); input.write('tripwire-list-1\0'); input.writeUInt32LE(max_count,16);
+  if(max_count!==0) item.schema.copy(input,20);
+  const schema=createHash('sha256').update('cdk-rsx-tripwire-compact-message-v1\0').update(input).digest().subarray(0,16).toString('hex');
+  return {name,kind:'list',boundary_offset:null,bound,schema,item_schema:max_count===0?null:identity(item),max_count,item_fixed_len};
 }
 
 test('one variable field is exactly its payload, including empty bytes', () => {
@@ -57,6 +66,61 @@ test('native metadata rejects invalid fixed-area placements', () => {
   assert.throws(() => contract(4, [{name: 'body', kind: 'bytes', boundary_offset: 0, bound: 4}]));
   assert.throws(() => contract(1, [{name: 'tag', kind: 'u8', offset: 1, bound: 0}]));
   assert.throws(() => contract(0, [{name: 'body', kind: 'bytes', boundary_offset: null, bound: -1}]));
+});
+
+
+test('native child refs compose nested frames and variable lists into one exact packet',()=>{
+  const item=record('Item',4,[{name:'quantity',kind:'u32',offset:0,bound:4},{name:'title',kind:'text',boundary_offset:null,bound:8}]);
+  const parent=record('Parent',5,[{name:'tag',kind:'u8',offset:0,bound:1},
+    {name:'address',kind:'nested',boundary_offset:1,bound:12,schema:identity(item)},listField('items',item,3,null,48)]);
+  const layout=tripwireContract(parent,schemas(item));
+  const value={tag:7,address:{quantity:1,title:'A'},items:[{quantity:2,title:'é'},{quantity:3,title:''}]};
+  const expected=Uint8Array.from([7,5,0,0,0,1,0,0,0,65,2,0,0,0,6,0,0,0,2,0,0,0,195,169,3,0,0,0]);
+  assert.deepEqual(encodeTripwire(layout,value),expected);
+  assert.deepEqual(decodeTripwire(layout,Buffer.from(expected)),value);
+  for(const [at,end] of [[1,100],[10,4],[14,2],[14,100]]) {
+    const invalid=expected.slice(); new DataView(invalid.buffer).setUint32(at,end,true);
+    assert.throws(()=>decodeTripwire(layout,invalid));
+  }
+  const utf8=expected.slice(); utf8[22]=255; assert.throws(()=>decodeTripwire(layout,utf8));
+  assert.throws(()=>tripwireContract(parent,{}));
+  const wrong=record('Wrong',4,[{name:'value',kind:'u32',offset:0,bound:4}]);
+  assert.throws(()=>tripwireContract(parent,{[identity(item)]:wrong}));
+});
+
+test('fixed list stride includes complete nested frames rather than only child headers',()=>{
+  const scalar=record('Scalar',8,[{name:'id',kind:'u64',offset:0,bound:8}]);
+  const wrapped=record('Wrapped',0,[{name:'value',kind:'nested',boundary_offset:null,bound:8,schema:identity(scalar)}]);
+  const parent=record('Rows',0,[listField('items',wrapped,3,8,28)]);
+  const layout=tripwireContract(parent,schemas(wrapped,scalar));
+  const value={items:[{value:{id:1n}},{value:{id:0xffff_ffff_ffff_ffffn}}]};
+  const expected=Uint8Array.from([2,0,0,0,1,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255]);
+  assert.deepEqual(encodeTripwire(layout,value),expected); assert.deepEqual(decodeTripwire(layout,expected),value);
+  assert.throws(()=>decodeTripwire(layout,expected.slice(0,-1)));
+  assert.throws(()=>tripwireContract(record('BadRows',0,[listField('items',wrapped,3,0,28)]),schemas(wrapped,scalar)));
+});
+
+test('zero-width and zero-cap lists retain counts without invented child schemas',()=>{
+  const empty=record('Empty',0,[]),parent=record('Zeros',0,[listField('items',empty,128,0,4)]);
+  const layout=tripwireContract(parent,schemas(empty));
+  for(const count of [0,1,128]) {
+    const value={items:Array.from({length:count},()=>({}))},expected=Uint8Array.from([count,0,0,0]);
+    assert.deepEqual(encodeTripwire(layout,value),expected); assert.deepEqual(decodeTripwire(layout,expected),value);
+  }
+  assert.throws(()=>decodeTripwire(layout,Uint8Array.from([129,0,0,0])));
+  const none=tripwireContract(record('NoItems',0,[listField('items',null,0,null,4)]));
+  assert.deepEqual(encodeTripwire(none,{items:[]}),Uint8Array.from([0,0,0,0]));
+  assert.deepEqual(decodeTripwire(none,Uint8Array.from([0,0,0,0])),{items:[]});
+  assert.throws(()=>encodeTripwire(none,{items:[{}]}));
+});
+
+test('all native signed and unsigned scalar widths keep their full domains',()=>{
+  const kinds=['i8','i16','i32','i64','i128','u16','u128','[u8;0]']; let offset=0;
+  const fields=kinds.map((kind,index)=>{const width=kind==='[u8;0]'?0:Number(kind.slice(1))/8; const field={name:'v'+index,kind,offset,bound:width}; offset+=width; return field;});
+  const layout=tripwireContract(record('Integers',offset,fields));
+  const value={v0:-128,v1:-32768,v2:-2147483648,v3:-(1n<<63n),v4:-(1n<<127n),v5:65535,v6:(1n<<128n)-1n,v7:new Uint8Array()};
+  assert.deepEqual(decodeTripwire(layout,encodeTripwire(layout,value)),value);
+  for(const changed of [{v0:-129},{v1:32768},{v2:2147483648},{v3:1n<<63n},{v4:1n<<127n},{v5:65536},{v6:1n<<128n}]) assert.throws(()=>encodeTripwire(layout,{...value,...changed}));
 });
 
 test('all fixed integer widths preserve signed values and numeric limits', () => {
