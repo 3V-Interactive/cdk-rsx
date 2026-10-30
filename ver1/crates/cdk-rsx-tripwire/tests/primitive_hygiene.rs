@@ -74,6 +74,8 @@ mod shadowed {
         assert_eq!(Record::FIXED_LEN, 41);
         assert_eq!(args.encoded_len(), Ok(expected.len()));
         assert_eq!(encoded, expected);
+        let stack = args.encode_stack::<1024>().unwrap();
+        assert_eq!(stack.as_ref(), expected);
         let mut storage = vec![0xa5; encoded.len() + 1];
         assert_eq!(args.encode_into(&mut storage).unwrap(), expected);
         assert_eq!(storage[encoded.len()], 0xa5);

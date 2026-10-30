@@ -132,6 +132,35 @@ Use caller-owned buffers for selected payload copies that must survive this
 scope. Generated `NameArgs` borrows text and bytes, checks declared bounds before
 writing, and provides `encoded_len`, `encode_into`, and fallible `encode`.
 
+`encode_stack::<CAPACITY>()` owns completed bytes in a fixed inline buffer. Its
+`StackEncoded<CAPACITY>` implements `AsRef<[u8]>`, so synchronous Tripwire
+endpoints can return it directly. It uses the same checked `encode_into` without
+allocating heap output. Only the successful prefix is exposed; unused capacity
+is private. The output can outlive the borrowed Args:
+
+```rust
+use cdk_rsx_tripwire::{message, Error, StackEncoded};
+#[message]
+struct Reply { accepted: bool, receipt: Bytes<8> }
+let reply: StackEncoded<10> = {
+    let receipt = [7];
+    ReplyArgs { accepted: true, receipt: &receipt }.encode_stack::<10>()?
+};
+assert_eq!(reply.as_ref(), [1, 7]);
+# Ok::<(), Error>(())
+```
+
+The capacity must fit the compiled fixed area. A smaller capacity is rejected
+during compilation; a dynamic payload exceeding the chosen capacity returns
+`Error::BufferTooSmall`:
+
+```compile_fail,E0080
+use cdk_rsx_tripwire::message;
+#[message]
+struct Reply { request: u64 }
+let _ = ReplyArgs { request: 7 }.encode_stack::<7>();
+```
+
 `BytesView::read_in` selects the allocator of an owned field buffer. This copies
 the selected bytes into their final allocation and lets that allocation leave
 the request scope. IC and slice sources initialize the destination directly,
