@@ -1,0 +1,6 @@
+{
+  "archive": "corpus.tar.gz",
+  "bytes": 5007240,
+  "sha256": "41f9284d0d4eebeb8753b67d988c464b682bd06f4552517831569bfcf676c7c6",
+  "scope": "Exact raw inputs, LZ4 references, frozen177-document source snapshots, two full Wasm modules, generator and corpus receipts. Compression costs are actual Wasm, not native oracle timing."
+}

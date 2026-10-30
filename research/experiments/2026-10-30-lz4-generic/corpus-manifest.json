@@ -1,0 +1,376 @@
+[
+  {
+    "name": "docs-128",
+    "raw": "raw/docs-128.txt",
+    "encoded": "lz4/docs-128.lz4",
+    "population": "UTF-8 prefix of distinct frozen repository Markdown documents: prose, tables, and code examples",
+    "kind": "text",
+    "rawBytes": 128,
+    "rawSha256": "8cebfb488f008e8740e8c6ef5c7c51fc2fa9800d3adf64fa1e78f39c2a4fd21c",
+    "encodedBytes": 113,
+    "encodedSha256": "e8467c2053ad71e4d71a39fa53131becd98541de13716ec4c4d421042dcb1bd3",
+    "family": "repository-documentation",
+    "terminalUtf8PaddingBytes": 0,
+    "sourceCorpusBytes": 1050176,
+    "exactSizeMethod": "prefix; final document/word may be partial; incomplete UTF-8 terminal code point replaced by spaces"
+  },
+  {
+    "name": "forum-json-128",
+    "raw": "raw/forum-json-128.json",
+    "encoded": "lz4/forum-json-128.lz4",
+    "population": "valid JSON array of deterministic synthetic forum posts with varied ids, authors, timestamps and discussion text",
+    "kind": "json",
+    "rawBytes": 128,
+    "rawSha256": "6f55e7adbdf6df24f52d8fcf46c8b02dbacef3f81ce238ba79f782f974bb73ae",
+    "encodedBytes": 122,
+    "encodedSha256": "b9d40b142cc407dc9f39844449b2da3048b6d83b28117f544a4700ae68851cbe",
+    "family": "synthetic-forum-json",
+    "recordCount": 1,
+    "trailingWhitespaceBytes": 18,
+    "exactSizeMethod": "whole JSON records, optional shorter final record, then JSON whitespace"
+  },
+  {
+    "name": "random-128",
+    "raw": "raw/random-128.bin",
+    "encoded": "lz4/random-128.lz4",
+    "population": "deterministic pseudorandom bytes from SHA-256(seed || little-endian u64 counter)",
+    "kind": "binary",
+    "rawBytes": 128,
+    "rawSha256": "d91ec43dae26295bb6e4ee70e4d2018cadbc7a8601e65083f1455ac44698a013",
+    "encodedBytes": 130,
+    "encodedSha256": "2a132d822ec6ba6d6cf6a25e856329605853521151d14c3042b0b1a210be90a6",
+    "family": "pseudorandom-binary",
+    "seed": "generic-compression-corpus/2026-10-30/sha256-counter-v1\\0"
+  },
+  {
+    "name": "repetitive-log-128",
+    "raw": "raw/repetitive-log-128.txt",
+    "encoded": "lz4/repetitive-log-128.lz4",
+    "population": "synthetic structured log repeating one fixed eight-line period; intentionally highly repetitive",
+    "kind": "text",
+    "rawBytes": 128,
+    "rawSha256": "8a213256cebd75233ef41ed79f6d89c44be68781c4e74023165d4c5217d1b3c3",
+    "encodedBytes": 127,
+    "encodedSha256": "c9f28536e8b1785ad91315112337b8a4a58e789d96dd22f5992c58fb75ace88c",
+    "family": "repetitive-structured-text",
+    "periodBytes": 1024,
+    "exactSizeMethod": "repeat the fixed period and truncate only the final text fragment"
+  },
+  {
+    "name": "docs-2048",
+    "raw": "raw/docs-2048.txt",
+    "encoded": "lz4/docs-2048.lz4",
+    "population": "UTF-8 prefix of distinct frozen repository Markdown documents: prose, tables, and code examples",
+    "kind": "text",
+    "rawBytes": 2048,
+    "rawSha256": "84928e7a8bd062e5b93ec3140c222d84a84449c7e15c1db8e7c8cb55f4fc4bde",
+    "encodedBytes": 1506,
+    "encodedSha256": "b6ce328166a0ec0cc1c23e445871509536ce173d9eed9d8213efcd60033982e5",
+    "family": "repository-documentation",
+    "terminalUtf8PaddingBytes": 0,
+    "sourceCorpusBytes": 1050176,
+    "exactSizeMethod": "prefix; final document/word may be partial; incomplete UTF-8 terminal code point replaced by spaces"
+  },
+  {
+    "name": "forum-json-2048",
+    "raw": "raw/forum-json-2048.json",
+    "encoded": "lz4/forum-json-2048.lz4",
+    "population": "valid JSON array of deterministic synthetic forum posts with varied ids, authors, timestamps and discussion text",
+    "kind": "json",
+    "rawBytes": 2048,
+    "rawSha256": "14e4d3ebe723af0dea98fd18dc6866e179b5243e6c91f22c747dbe23d48fc551",
+    "encodedBytes": 1344,
+    "encodedSha256": "9df1864f7163a0f368cc96409253ba46f95ee2d998689cc0d9cec023d1a7460f",
+    "family": "synthetic-forum-json",
+    "recordCount": 5,
+    "trailingWhitespaceBytes": 0,
+    "exactSizeMethod": "whole JSON records, optional shorter final record, then JSON whitespace"
+  },
+  {
+    "name": "random-2048",
+    "raw": "raw/random-2048.bin",
+    "encoded": "lz4/random-2048.lz4",
+    "population": "deterministic pseudorandom bytes from SHA-256(seed || little-endian u64 counter)",
+    "kind": "binary",
+    "rawBytes": 2048,
+    "rawSha256": "42e71bc5d583db3ba1959e5ac733b24dfa3c92e03f2b45d28e64fe2dca23ffb1",
+    "encodedBytes": 2057,
+    "encodedSha256": "649f623a1207ad1136bc875a04a78d9572147d496880a5f5b93132493ca20079",
+    "family": "pseudorandom-binary",
+    "seed": "generic-compression-corpus/2026-10-30/sha256-counter-v1\\0"
+  },
+  {
+    "name": "repetitive-log-2048",
+    "raw": "raw/repetitive-log-2048.txt",
+    "encoded": "lz4/repetitive-log-2048.lz4",
+    "population": "synthetic structured log repeating one fixed eight-line period; intentionally highly repetitive",
+    "kind": "text",
+    "rawBytes": 2048,
+    "rawSha256": "371e94fb117b01a1ab6b5fbe0bfb39425ecc2c8a3f6eeea24b2011c8370bc94b",
+    "encodedBytes": 210,
+    "encodedSha256": "5404c32501c4022effcb0b3afc9be276ecf76f564ebbb76e2363a22772217107",
+    "family": "repetitive-structured-text",
+    "periodBytes": 1024,
+    "exactSizeMethod": "repeat the fixed period and truncate only the final text fragment"
+  },
+  {
+    "name": "docs-65536",
+    "raw": "raw/docs-65536.txt",
+    "encoded": "lz4/docs-65536.lz4",
+    "population": "UTF-8 prefix of distinct frozen repository Markdown documents: prose, tables, and code examples",
+    "kind": "text",
+    "rawBytes": 65536,
+    "rawSha256": "d07274554461b76ac66562845f3eb782c6f1d65fd090b1a51383402fbe4c612d",
+    "encodedBytes": 36483,
+    "encodedSha256": "1b30bca1856f7fd6612d81158277ca2e5557b5119d985bc5dffe4bfb3dc25c1a",
+    "family": "repository-documentation",
+    "terminalUtf8PaddingBytes": 0,
+    "sourceCorpusBytes": 1050176,
+    "exactSizeMethod": "prefix; final document/word may be partial; incomplete UTF-8 terminal code point replaced by spaces"
+  },
+  {
+    "name": "forum-json-65536",
+    "raw": "raw/forum-json-65536.json",
+    "encoded": "lz4/forum-json-65536.lz4",
+    "population": "valid JSON array of deterministic synthetic forum posts with varied ids, authors, timestamps and discussion text",
+    "kind": "json",
+    "rawBytes": 65536,
+    "rawSha256": "48ba0a1148fa5174f7d092f2bb0b49796f5ddcfc695130c8ca67553e2d4c8a42",
+    "encodedBytes": 8656,
+    "encodedSha256": "a7a3ccee2a2ac6ab82f2f9fdb75872a4080f67918417cfc2a70a89185b1d21dc",
+    "family": "synthetic-forum-json",
+    "recordCount": 154,
+    "trailingWhitespaceBytes": 0,
+    "exactSizeMethod": "whole JSON records, optional shorter final record, then JSON whitespace"
+  },
+  {
+    "name": "random-65536",
+    "raw": "raw/random-65536.bin",
+    "encoded": "lz4/random-65536.lz4",
+    "population": "deterministic pseudorandom bytes from SHA-256(seed || little-endian u64 counter)",
+    "kind": "binary",
+    "rawBytes": 65536,
+    "rawSha256": "cd9bc503b00bbe7bfd5c7a5519301b64d14f5e2f2faa2a7c0fdee3951d21545a",
+    "encodedBytes": 65794,
+    "encodedSha256": "1795a9fd6e356fa192517565ba9bbb445c87df910857e0b226856efc73d49336",
+    "family": "pseudorandom-binary",
+    "seed": "generic-compression-corpus/2026-10-30/sha256-counter-v1\\0"
+  },
+  {
+    "name": "repetitive-log-65536",
+    "raw": "raw/repetitive-log-65536.txt",
+    "encoded": "lz4/repetitive-log-65536.lz4",
+    "population": "synthetic structured log repeating one fixed eight-line period; intentionally highly repetitive",
+    "kind": "text",
+    "rawBytes": 65536,
+    "rawSha256": "b3ff3e8a98e1bcf3f1b136535071868e208519851a65f5635d04c78bbb85c078",
+    "encodedBytes": 459,
+    "encodedSha256": "99d4865e080707a5499b6c7d65b6726cc85890c37df33a7a77064df1df0b25c2",
+    "family": "repetitive-structured-text",
+    "periodBytes": 1024,
+    "exactSizeMethod": "repeat the fixed period and truncate only the final text fragment"
+  },
+  {
+    "name": "docs-1048576",
+    "raw": "raw/docs-1048576.txt",
+    "encoded": "lz4/docs-1048576.lz4",
+    "population": "UTF-8 prefix of distinct frozen repository Markdown documents: prose, tables, and code examples",
+    "kind": "text",
+    "rawBytes": 1048576,
+    "rawSha256": "7cb12f84165a758d5d2f02b2013c18650f4e17e55c4035d859ba3d0a76f68912",
+    "encodedBytes": 567078,
+    "encodedSha256": "1a662f480d4895f2e2c1583323d6f476f60be549c3976c19e4007baed4afe188",
+    "family": "repository-documentation",
+    "terminalUtf8PaddingBytes": 0,
+    "sourceCorpusBytes": 1050176,
+    "exactSizeMethod": "prefix; final document/word may be partial; incomplete UTF-8 terminal code point replaced by spaces"
+  },
+  {
+    "name": "forum-json-1048576",
+    "raw": "raw/forum-json-1048576.json",
+    "encoded": "lz4/forum-json-1048576.lz4",
+    "population": "valid JSON array of deterministic synthetic forum posts with varied ids, authors, timestamps and discussion text",
+    "kind": "json",
+    "rawBytes": 1048576,
+    "rawSha256": "adc4f57873701b2e68a76a2d2254d65021b6777a668ccf7e1dd1f86e580ea9cc",
+    "encodedBytes": 119497,
+    "encodedSha256": "1577bf3c7fb5c74bb398f766b819475fc90eccb5ae06ff5ba95f2143ca5abf71",
+    "family": "synthetic-forum-json",
+    "recordCount": 2452,
+    "trailingWhitespaceBytes": 78,
+    "exactSizeMethod": "whole JSON records, optional shorter final record, then JSON whitespace"
+  },
+  {
+    "name": "random-1048576",
+    "raw": "raw/random-1048576.bin",
+    "encoded": "lz4/random-1048576.lz4",
+    "population": "deterministic pseudorandom bytes from SHA-256(seed || little-endian u64 counter)",
+    "kind": "binary",
+    "rawBytes": 1048576,
+    "rawSha256": "d6553a6a8aba9b8466dc78b04269c7a700422dd97a12ba85a3411c4869e7dbc9",
+    "encodedBytes": 1052690,
+    "encodedSha256": "93a0a440b960af127e296361eb1b5229d7161522b7a3a271732989fa377b3eec",
+    "family": "pseudorandom-binary",
+    "seed": "generic-compression-corpus/2026-10-30/sha256-counter-v1\\0"
+  },
+  {
+    "name": "repetitive-log-1048576",
+    "raw": "raw/repetitive-log-1048576.txt",
+    "encoded": "lz4/repetitive-log-1048576.lz4",
+    "population": "synthetic structured log repeating one fixed eight-line period; intentionally highly repetitive",
+    "kind": "text",
+    "rawBytes": 1048576,
+    "rawSha256": "fa7ec4d364951258010f52545da08746158857f7c69a87540eeea21b0160f312",
+    "encodedBytes": 4314,
+    "encodedSha256": "156ab1f31a634652804beb6e28e750a181783b4a382bfb4deab4d38a80054d3b",
+    "family": "repetitive-structured-text",
+    "periodBytes": 1024,
+    "exactSizeMethod": "repeat the fixed period and truncate only the final text fragment"
+  },
+  {
+    "name": "wasm-compression-bench",
+    "raw": "raw/wasm-compression-bench.wasm",
+    "encoded": "lz4/wasm-compression-bench.lz4",
+    "population": "complete actual compiled Wasm module, binary code and data, with every original custom section preserved",
+    "kind": "wasm",
+    "rawBytes": 302782,
+    "rawSha256": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+    "encodedBytes": 123830,
+    "encodedSha256": "1761f42337e9b9b312682f4590f600efd671dcd9bb77e81d3285d7c427ad50a0",
+    "family": "actual-wasm",
+    "original": "playground/lz4-simd-20261030/encoder-hybrid-screen-artifact-001/compression-bench.wasm",
+    "originalSha256": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+    "originalManifest": "playground/lz4-simd-20261030/encoder-hybrid-screen-artifact-001/compression-bench.manifest.json",
+    "originalManifestSha256": "4ee8a643a6f0faeee8192e03ce249572e1d054b263e051fecd74d5db1f6935c3",
+    "package": "cdk-rsx-compression-bench",
+    "sourceCommit": "52301b18b165b6132acbe77062db748667908aa1",
+    "features": [],
+    "magicVersionHex": "0061736d01000000",
+    "customSections": [
+      {
+        "id": 0,
+        "offset": 242520,
+        "payloadBytes": 4566,
+        "customName": "icp:private cdk-rsx-compatibility"
+      },
+      {
+        "id": 0,
+        "offset": 247089,
+        "payloadBytes": 61,
+        "customName": "cdk-rsx:raw-methods"
+      },
+      {
+        "id": 0,
+        "offset": 247152,
+        "payloadBytes": 44525,
+        "customName": "name"
+      },
+      {
+        "id": 0,
+        "offset": 291681,
+        "payloadBytes": 86,
+        "customName": "producers"
+      },
+      {
+        "id": 0,
+        "offset": 291769,
+        "payloadBytes": 167,
+        "customName": "target_features"
+      },
+      {
+        "id": 0,
+        "offset": 291939,
+        "payloadBytes": 45,
+        "customName": "icp:private enhanced-orthogonal-persistence"
+      },
+      {
+        "id": 0,
+        "offset": 291986,
+        "payloadBytes": 1144,
+        "customName": "icp:public cdk-rsx-memory-profile"
+      },
+      {
+        "id": 0,
+        "offset": 293133,
+        "payloadBytes": 9646,
+        "customName": "icp:public cdk-rsx:wire"
+      }
+    ],
+    "truncated": false,
+    "gzipWrapped": false
+  },
+  {
+    "name": "wasm-callback-probe",
+    "raw": "raw/wasm-callback-probe.wasm",
+    "encoded": "lz4/wasm-callback-probe.lz4",
+    "population": "complete actual compiled Wasm module, binary code and data, with every original custom section preserved",
+    "kind": "wasm",
+    "rawBytes": 1652427,
+    "rawSha256": "974e3a70269135d1dd26050f52a69975e13ea223b3f94066fec5751cee41004d",
+    "encodedBytes": 535773,
+    "encodedSha256": "740c356a79b131b8df94cc84078c9bed7a4853d45da9d5e09a8bfe11a97d33b0",
+    "family": "actual-wasm",
+    "original": "playground/lz4-simd-20261030/selected-callback-finish-artifacts-001/reactor_cell.wasm",
+    "originalSha256": "974e3a70269135d1dd26050f52a69975e13ea223b3f94066fec5751cee41004d",
+    "originalManifest": "playground/lz4-simd-20261030/selected-callback-finish-artifacts-001/reactor_cell.manifest.json",
+    "originalManifestSha256": "3f95acff80f9819f4e618a6cbc3ddcf6a533e8bb43b7aecaa71aabfee21651dd",
+    "package": "rrt-callback-probe-canister",
+    "sourceCommit": "945d81c5226f009683fb96a46be4e52e2473701f",
+    "features": [
+      "tripwire"
+    ],
+    "magicVersionHex": "0061736d01000000",
+    "customSections": [
+      {
+        "id": 0,
+        "offset": 1210011,
+        "payloadBytes": 140,
+        "customName": "cdk-rsx:raw-methods"
+      },
+      {
+        "id": 0,
+        "offset": 1210154,
+        "payloadBytes": 26489,
+        "customName": "icp:private cdk-rsx-compatibility"
+      },
+      {
+        "id": 0,
+        "offset": 1236647,
+        "payloadBytes": 399623,
+        "customName": "name"
+      },
+      {
+        "id": 0,
+        "offset": 1636274,
+        "payloadBytes": 70,
+        "customName": "producers"
+      },
+      {
+        "id": 0,
+        "offset": 1636346,
+        "payloadBytes": 167,
+        "customName": "target_features"
+      },
+      {
+        "id": 0,
+        "offset": 1636516,
+        "payloadBytes": 45,
+        "customName": "icp:private enhanced-orthogonal-persistence"
+      },
+      {
+        "id": 0,
+        "offset": 1636563,
+        "payloadBytes": 1240,
+        "customName": "icp:public cdk-rsx-memory-profile"
+      },
+      {
+        "id": 0,
+        "offset": 1637806,
+        "payloadBytes": 14618,
+        "customName": "icp:public cdk-rsx:wire"
+      }
+    ],
+    "truncated": false,
+    "gzipWrapped": false
+  }
+]

@@ -35,6 +35,7 @@ directory with a README stating method, source identity, result and limits.
 | [2026-10-30-tripwire-round3](2026-10-30-tripwire-round3/README.md) | Tripwire transport and generated-code experiments — 30 October 2026 |
 | [2026-10-30-tripwire-optimization](2026-10-30-tripwire-optimization/README.md) | Tripwire and RRT optimization — 30 October 2026 |
 | [2026-10-30-lz4-simd](2026-10-30-lz4-simd/README.md) | LZ4 SIMD128 and compression workspace |
+| [2026-10-30-lz4-generic](2026-10-30-lz4-generic/README.md) | Generic LZ4 and gzip on IC Wasm64 |
 | [2026-10-29-trusted-wire-encoding](2026-10-29-trusted-wire-encoding/README.md) | Stopped IC Wire encoding-options experiment |
 | [2026-10-29-tripwire-typed](2026-10-29-tripwire-typed/README.md) | Typed Tripwire children and bounded lists |
 | [2026-10-29-tripwire-structure](2026-10-29-tripwire-structure/README.md) | Generated Tripwire structural admission |

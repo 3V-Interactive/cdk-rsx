@@ -1,0 +1,1200 @@
+{
+  "status": "PASS",
+  "cases": 30,
+  "accepted": 4,
+  "rejected": 26,
+  "independentExpectedSemantics": "Python zlib strict single member, complete stream, exact raw bytes",
+  "verifiedSourceFiles": 12,
+  "completeUpdateTraces": 90,
+  "pageFormulaChecks": 90,
+  "cycleBalanceAndLedgerChecks": 90,
+  "executionPriceChecks": 90,
+  "executionPriceFormula": "5000000+2*complete update instructions",
+  "pageFormula": "80000*(accessed+dirty64KiB regions), already included in instructions",
+  "configurationDigests": [
+    "96b7a7501360369746c1fb764e6de7167f89d66efc404ee4fda2a49b1a9290f7"
+  ],
+  "chargeRuleDigests": [
+    "ffec8c270decaaf9e2d47ddd6c0e671011a5a5ccd4aaa7328e0487f6faae79cf"
+  ],
+  "shutdown": {
+    "time": "2026-10-30T12:32:37.143Z",
+    "serverPid": 84788,
+    "temporaryDirectory": "/dev/shm/lz4gcheck/.pic-kxLY6X",
+    "temporaryDirectoryRemoved": true,
+    "exitCode": 0,
+    "signal": null
+  },
+  "traceReceipts": [
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-valid-setup/trace.json.gz",
+      "rawSha256": "e39ba684872e75c6f20c250b8a46c326345c465db0a22bf5960028e7d863d63b",
+      "gzipSha256": "9c94a8b2d11bd481579b2ae696ab4e6c0fc2c364c3374b22c7b4e055776fc8a6",
+      "instructions": 346733,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259466,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693466
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-valid-reference/trace.json.gz",
+      "rawSha256": "b0cad799df623a21b0b928e58f2ea4f9e4accdcf2f5c5c0f27850b5770cbc6dc",
+      "gzipSha256": "1f0902735db9333db59d48009f786f0f2ef6ec9489cf9e197170058f51d90c9e",
+      "instructions": 332566,
+      "pageInstructions": 320000,
+      "cycleDebit": 9027132,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3362000,
+        "ic.cycles.execution.v1": 5665132
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-valid-run/trace.json.gz",
+      "rawSha256": "47937af8bded545fca364716ae1359736a3fc1a9255d7578abac2758a7e0c7b8",
+      "gzipSha256": "3df698efae157f1f7355a3087dcc38decd25259471f8f540c15f31a1d385ce35",
+      "instructions": 1371680,
+      "pageInstructions": 880000,
+      "cycleDebit": 9195360,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7743360
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-empty-valid-setup/trace.json.gz",
+      "rawSha256": "01f13b1c6e0878f099a23996320a1be8ca51b81c2c82123589cbc9996b42dc60",
+      "gzipSha256": "73f27c0fbff294d275d26f1d671576f5b42b95d8d8b5970f1aa8d6d36d64d97a",
+      "instructions": 330090,
+      "pageInstructions": 320000,
+      "cycleDebit": 7124180,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1464000,
+        "ic.cycles.execution.v1": 5660180
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-empty-valid-reference/trace.json.gz",
+      "rawSha256": "8f029b28a5c98aad13175e9fc2408d4c4bff219ea8dbaa0bb2d945ff1c1731ce",
+      "gzipSha256": "40db917b5c28e024cca13070d372f26fd67ffbd34ef947bb14b0cbe62c313b1f",
+      "instructions": 326474,
+      "pageInstructions": 320000,
+      "cycleDebit": 7156948,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1504000,
+        "ic.cycles.execution.v1": 5652948
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-empty-valid-run/trace.json.gz",
+      "rawSha256": "55e7303d4fde82ad5b9076b4bed38c500770dbb96fdb6ba63415aa8ba4d467c2",
+      "gzipSha256": "1b399d0d210a4b5ee4482ffb6234a8b077c40d523fdc29b053d091b556ec0d73",
+      "instructions": 1101350,
+      "pageInstructions": 880000,
+      "cycleDebit": 8654700,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7202700
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-1-setup/trace.json.gz",
+      "rawSha256": "78e7684e2ec21df8e147a7b9cbbc53d17a237d61c80d65baaf3bed2e7585b359",
+      "gzipSha256": "71dbc6d74776dad03426293e22687a40100929e05f978d2b658af14038897eea",
+      "instructions": 346642,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259284,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693284
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-1-reference/trace.json.gz",
+      "rawSha256": "2e4d4de514d1ad9009974c3d17c0ab4eb03fc9aed4fa6b68ded8e07179bc7f13",
+      "gzipSha256": "f635a2160ed45b7c1747d52d32f867e3fd0e0d14f166eb4a03b23faad463a5ea",
+      "instructions": 332564,
+      "pageInstructions": 320000,
+      "cycleDebit": 9025128,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3360000,
+        "ic.cycles.execution.v1": 5665128
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-1-run/trace.json.gz",
+      "rawSha256": "2ff516d41bba7e8c508d446f050db5f5e885e4953b44b951678718f9f40fb492",
+      "gzipSha256": "d329cbb46c133dddd22b8a9d8b685883eaba2e7b6789acb487ea86aee53f4501",
+      "instructions": 1352969,
+      "pageInstructions": 880000,
+      "cycleDebit": 9157938,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7705938
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-2-setup/trace.json.gz",
+      "rawSha256": "fa10fe7442d76b90541f8799ab80d25c00b86fced70ccfce970a54c792f7e385",
+      "gzipSha256": "6336deeef1d0fafb1b1b6d0458e4f6ebc7ec50906e7d02978035986aab1a7db6",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-2-reference/trace.json.gz",
+      "rawSha256": "367c1b1dd35fad588de6ea38ea128f42174ee7aa8322c7e228d3071ded3f97d5",
+      "gzipSha256": "82196bc4f33d9ffb1a0d5b8dd9a63a78a011540ffc2538faf22f98ecd9391df5",
+      "instructions": 332561,
+      "pageInstructions": 320000,
+      "cycleDebit": 9023122,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3358000,
+        "ic.cycles.execution.v1": 5665122
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-2-run/trace.json.gz",
+      "rawSha256": "c076ee26abcd9261f12c5e8d42d7316b7d977e87ec0be9e55310d44591b175e4",
+      "gzipSha256": "eae9aaa066c036a39cf751324d1d8f4012288d16dc954b960be939176d2e1075",
+      "instructions": 1353385,
+      "pageInstructions": 880000,
+      "cycleDebit": 9158770,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7706770
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-3-setup/trace.json.gz",
+      "rawSha256": "a140082d88a482a30067e80f372fc93b15661ec6be911ec73d94d855599d25ac",
+      "gzipSha256": "2b4c865cc04d1a1c9eca13dd7932de25d27adaa86e2ddaaf3deb946ce09bff4b",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-3-reference/trace.json.gz",
+      "rawSha256": "2b3ce4afb544139262b0207057b3ee6af56b12eb7e806a7072c831765091ab6f",
+      "gzipSha256": "6561ddc75b84db7a653463a4907c940ec39fdae85213045823dac3f3988b7d1a",
+      "instructions": 332558,
+      "pageInstructions": 320000,
+      "cycleDebit": 9021116,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3356000,
+        "ic.cycles.execution.v1": 5665116
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-3-run/trace.json.gz",
+      "rawSha256": "f2433990320ccdb50d1d601b71e25592c3b3f5e33d79e8040a17c7da6615e2d6",
+      "gzipSha256": "70961a8080dbdedeb503326387ad040b37e1e6176c253baf4de5d207df8b1065",
+      "instructions": 1353384,
+      "pageInstructions": 880000,
+      "cycleDebit": 9158768,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7706768
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-4-setup/trace.json.gz",
+      "rawSha256": "4d2122fff255972a4f302f88939bbca23afac9d9048d9927ff2702711a983ea7",
+      "gzipSha256": "202d68eef3ae1c8c8be0721a5d64aa251153a360ec148e91953ff51ad69866d0",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-4-reference/trace.json.gz",
+      "rawSha256": "ff8269386e8964e946d057d816e66dded5c5cacb8a717366605dedf6857b4b8a",
+      "gzipSha256": "24ac57ddfa615a67d13d1b72e7c86ed29eb864f8d7402e33a31434d36f5ae9dc",
+      "instructions": 332555,
+      "pageInstructions": 320000,
+      "cycleDebit": 9019110,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3354000,
+        "ic.cycles.execution.v1": 5665110
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-4-run/trace.json.gz",
+      "rawSha256": "02db9fca2183f2bbbea3a064e682b6342161af6165c944af33de29c7a9714c85",
+      "gzipSha256": "5e8e7b22fa21108dfa1befffaca15d0659196fd26b3818f3cf4308225cef7be8",
+      "instructions": 1353350,
+      "pageInstructions": 880000,
+      "cycleDebit": 9158700,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7706700
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-5-setup/trace.json.gz",
+      "rawSha256": "12b560427c9173eb33431df82187368e76f2c632079ad97635adb2d79a3a8439",
+      "gzipSha256": "53d4242b4962313e90660e68ae8c963ec377a15e1efe35154e7015f8a18114d6",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-5-reference/trace.json.gz",
+      "rawSha256": "887f4fdcf659a5777337f325cd4b6e06172aa6be677783711592729479d0d8f2",
+      "gzipSha256": "ec57a813f91ffae0de8c599d02b5c9eae2af4033760d306372c6373bcca61ae8",
+      "instructions": 332552,
+      "pageInstructions": 320000,
+      "cycleDebit": 9017104,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3352000,
+        "ic.cycles.execution.v1": 5665104
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-5-run/trace.json.gz",
+      "rawSha256": "a892a5c4b1347742ad3fffc755172d131dd26c2c15776e419fa413af517572a7",
+      "gzipSha256": "f9323f89cfaeb006d28dcf2ef06a153e8fc94d08e490a01aef880c36318d5c5a",
+      "instructions": 1353349,
+      "pageInstructions": 880000,
+      "cycleDebit": 9158698,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7706698
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-6-setup/trace.json.gz",
+      "rawSha256": "5817ddca7938008f4e00d6a08278c128b3a26e8d0d5c68407a9c4c53f949221b",
+      "gzipSha256": "264c56795871b21fd755b1086f634afa54194f32ce013a783861833c7e713d67",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-6-reference/trace.json.gz",
+      "rawSha256": "e246909554a5461073f8bb2f57502472c7de2c4972f07fea0b8d16066438af29",
+      "gzipSha256": "0cc2f77f50b2d3c94cfb9e161cbe2a56d399a8cd8e0024241be78cb76342c2b8",
+      "instructions": 332549,
+      "pageInstructions": 320000,
+      "cycleDebit": 9015098,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3350000,
+        "ic.cycles.execution.v1": 5665098
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-6-run/trace.json.gz",
+      "rawSha256": "7e7be6b97e914d5ecd0f09d00211307c6d1f48ec08a20da2dbce8231bbdb23a0",
+      "gzipSha256": "dd6653933d1b8532bcbc283fdeafc303adf40e1de9e950aeeecacc974c947f26",
+      "instructions": 1353536,
+      "pageInstructions": 880000,
+      "cycleDebit": 9159072,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7707072
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-7-setup/trace.json.gz",
+      "rawSha256": "b579dbb9d5b459bb458d47f853ed6e90f7267a488c0f98d49574c06591a4810f",
+      "gzipSha256": "637cab12c941b8e8a9b72c5c43bbd9f79e9257b5a736db5e4c33974bd1b68bda",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-7-reference/trace.json.gz",
+      "rawSha256": "1ca0c507b71fa77362f5a3cd96001a562930c79997446dc9ba32788c97aca122",
+      "gzipSha256": "16a7f47f31b83b9f5d62eb4327dcfed2bb1c69d1b2c04781163bbd04024c3d1a",
+      "instructions": 332546,
+      "pageInstructions": 320000,
+      "cycleDebit": 9013092,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3348000,
+        "ic.cycles.execution.v1": 5665092
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-7-run/trace.json.gz",
+      "rawSha256": "29558d70be6edc3e78ae865c9a7b3ec03551107e32681d730cf497175bdf4017",
+      "gzipSha256": "9061c9363ea0006573ab83cc8685188f53d69158e541a91067f7f957eb3ebb8e",
+      "instructions": 1353535,
+      "pageInstructions": 880000,
+      "cycleDebit": 9159070,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7707070
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-8-setup/trace.json.gz",
+      "rawSha256": "f8583f2f53f828674ba239911f5380a9a5da59fb83775e439a82f48383baefab",
+      "gzipSha256": "95fe5d002f6f56cfde97e1ad5cadcd7063905c96a05754412ffb11b10cff7ac1",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-8-reference/trace.json.gz",
+      "rawSha256": "5241de46848f8b803affbdb20be2dff56b659c566d4d95c93dd99cfcd6ad80b2",
+      "gzipSha256": "85275aaefbc13779c5285a1e98f21b8855b35c08b67b1152add317a78cec9131",
+      "instructions": 332543,
+      "pageInstructions": 320000,
+      "cycleDebit": 9011086,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3346000,
+        "ic.cycles.execution.v1": 5665086
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-truncated-8-run/trace.json.gz",
+      "rawSha256": "c7acf26aa2e7f884cec825f84ca00e57ada9407cb76af2764ab72249ec9302bb",
+      "gzipSha256": "6e8b807b811526b011bf6ddc868db7675e4fb4a9e7e2974ffbdbb981c5f60205",
+      "instructions": 1353516,
+      "pageInstructions": 880000,
+      "cycleDebit": 9159032,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7707032
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-bad-crc-setup/trace.json.gz",
+      "rawSha256": "c0ec887b69325fddb1ebd691d902e9d0c9243ec3f1984db6e3bd5fdde68a99a4",
+      "gzipSha256": "1be2eb2635fee6dd1f0387401570f7943867a962507f795e92d422adc485e7b7",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-bad-crc-reference/trace.json.gz",
+      "rawSha256": "504340b5df0be5c4652916f203f2dc99334f97bbf8ae66d7677dfd2eaa199f9d",
+      "gzipSha256": "882d5efb6ed14001dc92a86d57c803bec7a400f141785d6f1fa0c96ed957cc05",
+      "instructions": 332576,
+      "pageInstructions": 320000,
+      "cycleDebit": 9027152,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3362000,
+        "ic.cycles.execution.v1": 5665152
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-bad-crc-run/trace.json.gz",
+      "rawSha256": "c7617d12bfa27a82deac2958ce6ee8e75c6faf67c435d5aea936da7471fb63fa",
+      "gzipSha256": "d0cb1236a9bc59c3105311383d7a441eb8b4c8035e629aee0b3479fcf476789b",
+      "instructions": 1352990,
+      "pageInstructions": 880000,
+      "cycleDebit": 9157980,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7705980
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-bad-isize-setup/trace.json.gz",
+      "rawSha256": "54d495f4b50e1accc91e7773e0be1bb79004b00d123cb434c05464f0732a2483",
+      "gzipSha256": "b0a5beea66a4dd71a6bc0aeb96458994395fbb8ed089980ab65b3bce614f02af",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-bad-isize-reference/trace.json.gz",
+      "rawSha256": "cd1115240ceb928171491fab61f31951e532a0c29855451dfdeb63b0e25c6236",
+      "gzipSha256": "a1b9b832cad576d07167bc969507c90444fb3336be96fa8f246c647a3687372e",
+      "instructions": 332577,
+      "pageInstructions": 320000,
+      "cycleDebit": 9027154,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3362000,
+        "ic.cycles.execution.v1": 5665154
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-bad-isize-run/trace.json.gz",
+      "rawSha256": "8f1d5955f4797769323f88480b58462ea42325b27f4490a4ed9e3d6adc330376",
+      "gzipSha256": "77515a331a362e503c05895ace7863e9046860672a24c5d61d8f83a26e0815c5",
+      "instructions": 1353001,
+      "pageInstructions": 880000,
+      "cycleDebit": 9158002,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7706002
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-trailing-suffix-setup/trace.json.gz",
+      "rawSha256": "e0a1cc7747141775cfca1966636c525d6614d4400de861b009e9d309bd134cd6",
+      "gzipSha256": "8cda42a3781b7ea7cfda4898cd31881edcb3d902bb7040cfa4d892c90c3c4a78",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-trailing-suffix-reference/trace.json.gz",
+      "rawSha256": "858cede8fb78ef283e7f06d6dd61587a4e6b820e8101fc02f815d93d0b62ab22",
+      "gzipSha256": "2a7dab1373128e105cbcbef1d75bd7869cfeb7728da3a167014213475a7881c0",
+      "instructions": 332582,
+      "pageInstructions": 320000,
+      "cycleDebit": 9029164,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3364000,
+        "ic.cycles.execution.v1": 5665164
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-trailing-suffix-run/trace.json.gz",
+      "rawSha256": "c0a6df139476536a0e945d5bf34149d218bf4a9557f2109fadf074d62eff3ef4",
+      "gzipSha256": "5609ae477a86861787e1bc2a28782c64970e4795493d002da23db3973a8f4165",
+      "instructions": 1349624,
+      "pageInstructions": 880000,
+      "cycleDebit": 9151248,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7699248
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-short-output-setup/trace.json.gz",
+      "rawSha256": "6be72d98428bdb5856724dba84652a092b66beda1c18967f3f8bf68fde99fca4",
+      "gzipSha256": "6accc0a46e0476add1cc3ecd3bae0a139fb15d9ddad5b3b53ec031d47dc9fb88",
+      "instructions": 346660,
+      "pageInstructions": 320000,
+      "cycleDebit": 11257320,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5564000,
+        "ic.cycles.execution.v1": 5693320
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-short-output-reference/trace.json.gz",
+      "rawSha256": "c17337cf674eb6a78c8d021eb23a80760ef07d24f2bf21d5fe02c41f89dc9d4c",
+      "gzipSha256": "1d6e1e7c93b663023f908ed3cc0ae623554c33e7ddc26236cac495c9d925a31e",
+      "instructions": 332579,
+      "pageInstructions": 320000,
+      "cycleDebit": 9027158,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3362000,
+        "ic.cycles.execution.v1": 5665158
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-short-output-run/trace.json.gz",
+      "rawSha256": "b4f2bc66e551c35ee652652d51e163f62b8b40c7a4f16210fabe88bfe67913e2",
+      "gzipSha256": "be42bb62f5e7c2cfb9ff777a9bc66ee8a40356f7e4f18744ed17d9e93eded0d9",
+      "instructions": 1283013,
+      "pageInstructions": 880000,
+      "cycleDebit": 9018026,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7566026
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-long-output-setup/trace.json.gz",
+      "rawSha256": "7be2d6c9e7f0d5a7a6af0362657746880fc6f2856db6bcea71a35e6fc3dc9aad",
+      "gzipSha256": "1dcfca376a626720494833685e4c80004b2bb61260b9c4766dae99269b1c745c",
+      "instructions": 346116,
+      "pageInstructions": 320000,
+      "cycleDebit": 11260232,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5568000,
+        "ic.cycles.execution.v1": 5692232
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-long-output-reference/trace.json.gz",
+      "rawSha256": "3e05adffe74ac75046453c82be3c513aa473f10c2d879b9b262a67a5a3fb3940",
+      "gzipSha256": "28e13555a8373e5961b90df59faf8ad1c16299c27715197f915e37190b7f69b1",
+      "instructions": 332580,
+      "pageInstructions": 320000,
+      "cycleDebit": 9027160,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3362000,
+        "ic.cycles.execution.v1": 5665160
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-1-long-output-run/trace.json.gz",
+      "rawSha256": "065bfd6f832416d67ceadda4d0058ba3614f5e76d7fffc87f4437356f408e7bf",
+      "gzipSha256": "92c448c1d42e7665f26da0b0a1e4c11b36aed666809403024f364264101485de",
+      "instructions": 1316350,
+      "pageInstructions": 880000,
+      "cycleDebit": 9084700,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7632700
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-valid-setup/trace.json.gz",
+      "rawSha256": "56def34a3be532281254936aba68ee1a1ec20a1a3105b5a23917f7ffbec27c03",
+      "gzipSha256": "2d14ca72de363dd833b00a7d9a7b45e7cff9766f145b081465e4c16ee94755d8",
+      "instructions": 346666,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259332,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693332
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-valid-reference/trace.json.gz",
+      "rawSha256": "872abdf11c06a1ac9f420486f76202cb5addc8849e58145070513949d3df93ab",
+      "gzipSha256": "3befe948172d3e099c8123b3681c53f2d7e3c502ef4c80a5bb50e317a0014734",
+      "instructions": 332245,
+      "pageInstructions": 320000,
+      "cycleDebit": 8858490,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3194000,
+        "ic.cycles.execution.v1": 5664490
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-valid-run/trace.json.gz",
+      "rawSha256": "9a5382d6558add75563f2fb779fb742d262d1becef3fde379a141dd9e7e313c0",
+      "gzipSha256": "6f12be3382da374a9a188e119d3eb553bc69d115e7d04f68bce25b88d7805e6b",
+      "instructions": 1357284,
+      "pageInstructions": 880000,
+      "cycleDebit": 9166568,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7714568
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-empty-valid-setup/trace.json.gz",
+      "rawSha256": "2545e2d850de6bf52c18073885fdfe7269b4b94e2372671e1f22aba4e8fe2609",
+      "gzipSha256": "0485ccc5cf12ca1d282cfb4e62c5628c15564e1c07f1766d679f175b04d4937c",
+      "instructions": 329141,
+      "pageInstructions": 320000,
+      "cycleDebit": 7122282,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1464000,
+        "ic.cycles.execution.v1": 5658282
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-empty-valid-reference/trace.json.gz",
+      "rawSha256": "6abdb8435d8a7fd8876efd1f9c9e4c69ba9d9773456bb09dfb8d45d6ed872978",
+      "gzipSha256": "e5ffbb1591a1cde624d85d208675f8d31dcd65736090b41783ba35f71a03981c",
+      "instructions": 326473,
+      "pageInstructions": 320000,
+      "cycleDebit": 7156946,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1504000,
+        "ic.cycles.execution.v1": 5652946
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-empty-valid-run/trace.json.gz",
+      "rawSha256": "cce90b463bc813d639419aab8e02b34a031ba0d0d008bd11d25092507ac8ceb6",
+      "gzipSha256": "7d35f42883a4094868c547d7a7ae6905f928068ec30da5d551709d67589f9975",
+      "instructions": 1102126,
+      "pageInstructions": 880000,
+      "cycleDebit": 8656252,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7204252
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-1-setup/trace.json.gz",
+      "rawSha256": "e5b1776d3804c7c2e31f89a139f2a99307c46abfee4333ed0fbf12ac1cb541e6",
+      "gzipSha256": "08438f2b97b91a88c6ebe3bbd716749fb4077f3785c82404ab34a7bcd7965483",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-1-reference/trace.json.gz",
+      "rawSha256": "0c70edf2a7716423931611974f673e410e5642fab458b0bb323dc693e5a441fb",
+      "gzipSha256": "73f340117c5ea72620d5f369ea4a35c656c9eab5ecf428f6d3e6b986ef1cf7b4",
+      "instructions": 332227,
+      "pageInstructions": 320000,
+      "cycleDebit": 8856454,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3192000,
+        "ic.cycles.execution.v1": 5664454
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-1-run/trace.json.gz",
+      "rawSha256": "f40b90111dfa19a9be9b38483dbc8bb4dde274392e67a1a454548c680d7f7aea",
+      "gzipSha256": "152556a43d2215a42318e0c7bbc3e1907ca4907db4b8f47d6f8ef05e6efaeb63",
+      "instructions": 1338404,
+      "pageInstructions": 880000,
+      "cycleDebit": 9128808,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7676808
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-2-setup/trace.json.gz",
+      "rawSha256": "35f6d22d6be31f2f477ab8655098a4c2d2950bf2df3ace4f669a24e6eddaffb0",
+      "gzipSha256": "bc58d2ce9402fcf3cdb577e21b9d159bf23e3c6f7dfae8c87d38643ecd5a136c",
+      "instructions": 346642,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259284,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693284
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-2-reference/trace.json.gz",
+      "rawSha256": "c12774102e27a87c628db78ada8a5cc216d8f1abab8431467d95d6db536a2ea9",
+      "gzipSha256": "1cb21d657f946e4ccab6a178047941a2c198e1d2328d3bd431548a22366818e3",
+      "instructions": 332224,
+      "pageInstructions": 320000,
+      "cycleDebit": 8854448,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3190000,
+        "ic.cycles.execution.v1": 5664448
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-2-run/trace.json.gz",
+      "rawSha256": "30ff265132d40d6b7b9f69cfa40fae37c8f393e26a28f042adb1ba4c9d6243b2",
+      "gzipSha256": "731136cb9a743efb99ff5b2c0de0b0ca5687f25923e88fae6e6da36eb3aa5242",
+      "instructions": 1338818,
+      "pageInstructions": 880000,
+      "cycleDebit": 9129636,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7677636
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-3-setup/trace.json.gz",
+      "rawSha256": "73904f660c3b5a59cb9d0072574c487971069cab03b00b1275f8533db1b0b57d",
+      "gzipSha256": "ad50feb69c76c7f3d502844f2ba6957d7791a0b2b1c4521dbedd8b7ca6b0ddae",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-3-reference/trace.json.gz",
+      "rawSha256": "642482ac9dca6ab49d894592bb9f3fedec2bccc484effdb2dbe53351318f6ae2",
+      "gzipSha256": "042e00970f773f66992d463e380f908f5f1139b13b45b0c7c17e23dffc38d38c",
+      "instructions": 332221,
+      "pageInstructions": 320000,
+      "cycleDebit": 8852442,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3188000,
+        "ic.cycles.execution.v1": 5664442
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-3-run/trace.json.gz",
+      "rawSha256": "4934e442b38a885c65bba95e7bba9098e7df8f41093fa1fb4de5dd36a457825c",
+      "gzipSha256": "5f33220b228b09149eae416c64d3413888c74ff7d1cc34ab71efb992aeb14e6c",
+      "instructions": 1338817,
+      "pageInstructions": 880000,
+      "cycleDebit": 9129634,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7677634
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-4-setup/trace.json.gz",
+      "rawSha256": "51fd22ddb06fb8ebdb15dabb6a4ed1132003db5b48991a99be2260ddade46e58",
+      "gzipSha256": "dc2863dba6aecee38e8a1d4fecd0254c68db840bf5da244847e8c6828175223a",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-4-reference/trace.json.gz",
+      "rawSha256": "72f7b1e815a2796ac7c2ce1fdd33a9b165e7c4d0f4e217db6b53c43e206755dc",
+      "gzipSha256": "553f277600080d3a73ad52981f22f57c7941f4dc2b447df13bdad4a7741d979b",
+      "instructions": 332218,
+      "pageInstructions": 320000,
+      "cycleDebit": 8850436,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3186000,
+        "ic.cycles.execution.v1": 5664436
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-4-run/trace.json.gz",
+      "rawSha256": "e07f3d48f85b4384901c8e6d758cebb511b77962309fdfe6496355efb8bfc41e",
+      "gzipSha256": "48ce4fe6dd52a7bd2bfa256c030230ae8cdcb314eed58e20b4915a161fc8b16d",
+      "instructions": 1338774,
+      "pageInstructions": 880000,
+      "cycleDebit": 9129548,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7677548
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-5-setup/trace.json.gz",
+      "rawSha256": "a419a940342ffb9282f0475c4f4e466e04422b0f02cd7dd7a7bdcfeaa4c80737",
+      "gzipSha256": "07ab6c812bf4be3bc9e6ce0d4cadd9f12984bcd257e387e310df9de9048f9260",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-5-reference/trace.json.gz",
+      "rawSha256": "7a2c1633de1afe1465e676473180fd5e00da32e8549e6da2c0dc4237160bf5f6",
+      "gzipSha256": "919632c7268de3ac59bde057a2908416ee36b7e9663857b7c92d12649d6cdb81",
+      "instructions": 332215,
+      "pageInstructions": 320000,
+      "cycleDebit": 8848430,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3184000,
+        "ic.cycles.execution.v1": 5664430
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-5-run/trace.json.gz",
+      "rawSha256": "e47c9bb13c83eee6b28a181076ed8e4341ce7b7ae4cee27ad06b69f050702cd2",
+      "gzipSha256": "f754f38cc289787bcaaf26e236850e6fd13d144566116812bf6a3161f8bbd612",
+      "instructions": 1338773,
+      "pageInstructions": 880000,
+      "cycleDebit": 9129546,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7677546
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-6-setup/trace.json.gz",
+      "rawSha256": "e781c869e2c078376c3bfdcdff2cc4fa677596b308136da70403fbe90606fa2f",
+      "gzipSha256": "afc232e16fa679dbcd3cef2d589f4c217333523e0c8885853b2ec4a2e77fa87b",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-6-reference/trace.json.gz",
+      "rawSha256": "2c4aa28c363ca34be87f3e52115332d83590b30c1d8c9295ab942ac6d9d24b8f",
+      "gzipSha256": "483fa5d1d9f75fca2d831ff8d1f7a3b5692498b8b4142663cb6f90787ec04d10",
+      "instructions": 332212,
+      "pageInstructions": 320000,
+      "cycleDebit": 8846424,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3182000,
+        "ic.cycles.execution.v1": 5664424
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-6-run/trace.json.gz",
+      "rawSha256": "e17facbe70c5c40c1c12853e495862c56df6db6b7626c38e7f3c14047159caf1",
+      "gzipSha256": "be3298a160842e5299e7d578e288b1f6f4e0033fa44d019248b532d0ced48f46",
+      "instructions": 1339187,
+      "pageInstructions": 880000,
+      "cycleDebit": 9130374,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7678374
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-7-setup/trace.json.gz",
+      "rawSha256": "85f9a529607d71c6d46b137e272b503cc78ba779652450bac075bc298e1b264f",
+      "gzipSha256": "b16e2ba71f24ddf5a872533454234b674c000b503a827285dd9ebc36da6d31c5",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-7-reference/trace.json.gz",
+      "rawSha256": "b3e49e956d6662823515a95ea6efedc8e2c2d44f5fb1e4aa6baf95d4398b6442",
+      "gzipSha256": "f6b58044a6affab9577e5e80d53715e02cd3a4b89ed799aa949233887e78da78",
+      "instructions": 332209,
+      "pageInstructions": 320000,
+      "cycleDebit": 8844418,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3180000,
+        "ic.cycles.execution.v1": 5664418
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-7-run/trace.json.gz",
+      "rawSha256": "f63e5942e4711e763dda4c7ee8344ca9755edddb643af97628041bafccde83cb",
+      "gzipSha256": "84b7f8ec0f2843d674972cd4169e009d69971e80a7df69e6926140274b50b9d9",
+      "instructions": 1339186,
+      "pageInstructions": 880000,
+      "cycleDebit": 9130372,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7678372
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-8-setup/trace.json.gz",
+      "rawSha256": "84b0a8254cba494e84b01faabdf39d10f1af7363339e6ad5cbd694e0242fd141",
+      "gzipSha256": "9e557215c9fd4dbd9e777cf75700fbc1f2fa8b4f0edbbe48b43a3c9a2585206e",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-8-reference/trace.json.gz",
+      "rawSha256": "96d2a0c43ab16fbe41f78904b523b82f4a198d5bc0c9dc295c8b2253a8b59a75",
+      "gzipSha256": "fc60043a4914d16b6103f2eb17a1da2e229c5c6523db07ee21cfc08cc21dbf9b",
+      "instructions": 332206,
+      "pageInstructions": 320000,
+      "cycleDebit": 8842412,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3178000,
+        "ic.cycles.execution.v1": 5664412
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-truncated-8-run/trace.json.gz",
+      "rawSha256": "de1c40842a02dc0a38813f3313ff04ad6b75757f1b24e9f14f46d4c31212e896",
+      "gzipSha256": "1c4a4cd9736d1f236f8f3956193ae2326ee98507a9de973964a8db9e47217c41",
+      "instructions": 1339252,
+      "pageInstructions": 880000,
+      "cycleDebit": 9130504,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7678504
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-bad-crc-setup/trace.json.gz",
+      "rawSha256": "70359ecd66317817e746dad46b4006cf90192207c279a6c24d015222b3932d4f",
+      "gzipSha256": "425416ab59094827219897cfbe5e65d39eb066dc61523b3ec15e9400ef3fe72c",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-bad-crc-reference/trace.json.gz",
+      "rawSha256": "df6fdca6542e60661f114e8ce0687dc931dd19f67cb7593e9bea45a1073c6e20",
+      "gzipSha256": "d7930336b75b2db077f1789eb4ab02fb8d30d7381e2102b23ab2371effcedbfe",
+      "instructions": 332239,
+      "pageInstructions": 320000,
+      "cycleDebit": 8858478,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3194000,
+        "ic.cycles.execution.v1": 5664478
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-bad-crc-run/trace.json.gz",
+      "rawSha256": "a148def263d34ca97a5e40c7954cd9ac2f4d76eabb7db2732bb85086f696b9c9",
+      "gzipSha256": "b24c2a4d946e3962b3b0e9e6a65043d5a3c9ed7cb1bc91692e30b675454b8419",
+      "instructions": 1338423,
+      "pageInstructions": 880000,
+      "cycleDebit": 9128846,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7676846
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-bad-isize-setup/trace.json.gz",
+      "rawSha256": "ebabf881ca7298e7196e68ea88fcccb6d7171e38dc487ee73021462a0b02d64f",
+      "gzipSha256": "2e1bc07b0b97377839971f55268f0f758abddae2f55144eb61667a77350f3aa2",
+      "instructions": 346658,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259316,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693316
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-bad-isize-reference/trace.json.gz",
+      "rawSha256": "24e18229be7fd38d1870108a0ac1806af95cda468265fff8c63c8e89d50e34b7",
+      "gzipSha256": "c5597c427db9331bbf746b76f6b570c75ecbf3baa6537420aabc8d0ef5da0701",
+      "instructions": 332240,
+      "pageInstructions": 320000,
+      "cycleDebit": 8858480,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3194000,
+        "ic.cycles.execution.v1": 5664480
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-bad-isize-run/trace.json.gz",
+      "rawSha256": "814b318aa5041eccff1986304e61d65cb05be72f52a3e8f4e543c094ce031838",
+      "gzipSha256": "4d7ea72132ad4e8b994e98def6f72b98e09712e016332a880beaa7ca0611e706",
+      "instructions": 1338434,
+      "pageInstructions": 880000,
+      "cycleDebit": 9128868,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7676868
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-trailing-suffix-setup/trace.json.gz",
+      "rawSha256": "f79258379c34b22ad900b44dd74f143990b5b86f92574d9aea9e94082ae44e58",
+      "gzipSha256": "c7829b3a1a6d541c24a8da958d137a641455e299afb09c0af403394adc6277c1",
+      "instructions": 346650,
+      "pageInstructions": 320000,
+      "cycleDebit": 11259300,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 5693300
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-trailing-suffix-reference/trace.json.gz",
+      "rawSha256": "d84c3e4ca313503278a60ea4e3d9cb0fef4786670a6b6c5e21091eb839303abf",
+      "gzipSha256": "20f51df1e7b09449d969600093db3b398b1f0dfc32e43991c52e2ad058c4ff7d",
+      "instructions": 332245,
+      "pageInstructions": 320000,
+      "cycleDebit": 8860490,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3196000,
+        "ic.cycles.execution.v1": 5664490
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-trailing-suffix-run/trace.json.gz",
+      "rawSha256": "b3c8706cc309195983ad2104a7a789fb6faad58543b5aafadbad32b31a2d23ca",
+      "gzipSha256": "04eeaa6f088d77d2b3923a2926fe1b699d22d12e880d4a50f681fad7871f5c2a",
+      "instructions": 1335057,
+      "pageInstructions": 880000,
+      "cycleDebit": 9122114,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7670114
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-short-output-setup/trace.json.gz",
+      "rawSha256": "16f17b4c731687fe87591b613ad89685954ff8dec59a8683c6d9fb2c913f5ee9",
+      "gzipSha256": "1b2b8b5e97cc35fba25cad35224d82dd1bbfe2f652c3323f349605748a13df3a",
+      "instructions": 346652,
+      "pageInstructions": 320000,
+      "cycleDebit": 11257304,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5564000,
+        "ic.cycles.execution.v1": 5693304
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-short-output-reference/trace.json.gz",
+      "rawSha256": "b2e8d17792c645b863d8715c4cd23fca61ec5b6ee5f48cc636feeea75b1f1848",
+      "gzipSha256": "06a6d6ec69842cd6972865d0e578a4e0c7a49a94c8349109ee5a2cb430515e76",
+      "instructions": 332242,
+      "pageInstructions": 320000,
+      "cycleDebit": 8858484,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3194000,
+        "ic.cycles.execution.v1": 5664484
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-short-output-run/trace.json.gz",
+      "rawSha256": "64b941a687ebea42467fd03d5359dff557653c667d02a7ab4d31bd21f3fb6566",
+      "gzipSha256": "47002a8cd91a011631b881f8ca2ec61b0348a7f8e05496fa4ee953b2939be6c7",
+      "instructions": 1268446,
+      "pageInstructions": 880000,
+      "cycleDebit": 8988892,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7536892
+      }
+    },
+    {
+      "phase": "setup",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-long-output-setup/trace.json.gz",
+      "rawSha256": "9b687dd5df05b38b1d59d0e10ef47f8f4a154fda55ce98d3901dceb61cbcd3ad",
+      "gzipSha256": "7bb0f17ce19fdf36f445cb9c314fb1144cf9eabfca8a8478731058caf65efad7",
+      "instructions": 346124,
+      "pageInstructions": 320000,
+      "cycleDebit": 11260248,
+      "ledger": {
+        "ic.cycles.ingress.v1": 5568000,
+        "ic.cycles.execution.v1": 5692248
+      }
+    },
+    {
+      "phase": "reference",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-long-output-reference/trace.json.gz",
+      "rawSha256": "531463906d233b6133eee50b2d2ddc98570ba35834866b350cf1800b425569b1",
+      "gzipSha256": "2de309804d0037cbc14aa87c028239b24f5596b0cd023de2e2e0f706856dee0a",
+      "instructions": 332243,
+      "pageInstructions": 320000,
+      "cycleDebit": 8858486,
+      "ledger": {
+        "ic.cycles.ingress.v1": 3194000,
+        "ic.cycles.execution.v1": 5664486
+      }
+    },
+    {
+      "phase": "run",
+      "path": "/srv/shared/code/newstack/playground/lz4-generic-20261030/results-gzip-correctness-001/traces/gzip-6-long-output-run/trace.json.gz",
+      "rawSha256": "a6ffef663fb56628cbddc8b85a30d8cf609603d19a14fe1c8d78b1c51eb034d2",
+      "gzipSha256": "2a12e92beb49bbba2147d99106c58b6f00a90d35274388029a7a23745d8ae694",
+      "instructions": 1301783,
+      "pageInstructions": 880000,
+      "cycleDebit": 9055566,
+      "ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7603566
+      }
+    }
+  ]
+}
