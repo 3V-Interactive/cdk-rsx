@@ -57,6 +57,7 @@ impl<'message> SourceWindow<'message> {
         })
     }
 
+    #[inline]
     fn absolute(&self, offset: usize, length: usize) -> Result<usize, Error> {
         let end = offset.checked_add(length).ok_or(Error::Bounds)?;
         if end > self.length {
@@ -65,6 +66,7 @@ impl<'message> SourceWindow<'message> {
         self.start.checked_add(offset).ok_or(Error::Bounds)
     }
 
+    #[inline]
     pub fn copy_range(&self, offset: usize, output: &mut [u8]) -> Result<(), Error> {
         let start = self.absolute(offset, output.len())?;
         if !output.is_empty() {
