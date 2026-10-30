@@ -11,6 +11,8 @@ The build owner prepares each image through the canonical SDK builder and runs
 the native layout helper with the Tripwire feature to capture `layout.json`.
 Use fresh immutable artifact directories. The runner checks canonical output
 hashes and archived source receipts; it performs no implicit compilation.
+The empty feature image and WABT section inspection are optional: supply
+`--empty` for the existing size comparison, or omit it for instruction runs.
 
 ```sh
 node bench/protocols/tripwire-20/run.mjs \
@@ -60,3 +62,14 @@ WABT `wasm-objdump 1.0.36`; complete raw and prepared `-h` output is retained. `
 the copied `layout.json`, and per-call trace receipts preserve reproduction
 inputs. A failed run retains completed rows and `failure.json` before closing
 its own server.
+
+`--row-matrix` keeps the guest protocols unchanged and uses the same loader,
+codecs and trace harness. After one excluded startup call per codec, it records
+all twenty smoke methods, then cases13/14 at 0, 1, 512, 1024 and 4096 rows.
+Each count uses all nine numeric boundaries as nonces, with varied full-width
+row words from the documented XOR recipe. All three codecs receive identical
+words; Wire/Candid keep packed bytes and Tripwire uses typed records. This mode
+records 330 physical updates and requires only the three codec artifacts,
+`--layout` and `--out`. The default initial-suite/eight-steady schedule remains
+unchanged. Whole-call instructions, page fees and cycle debit are reported;
+these unchanged guest replies do not contain an isolated body counter.
