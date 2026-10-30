@@ -8,15 +8,42 @@ use cdk_rsx_reactor::{
     scheduler::{Lease, Readiness, Scheduler, Step, WorkDriver},
 };
 pub mod memory;
-use memory::v1::{Entry, Status};
 use cdk_rsx_store::{
     Access, ModuleRef, ReadScope, Scope,
     binding::{Memory as Binding, MemoryView},
 };
 use cdk_rsx_takt::{Outcome, Problem};
+use memory::v1::{Entry, Status};
 use std::{cell::RefCell, rc::Rc};
 const MAX_RECEIPTS: usize = 16_384;
 const MAX_PENDING: u64 = 4096;
+
+/// Transient admission input after protocol validation. A canonical natural
+/// outside u64 remains `None` until this owner returns its ordinary Busy result.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Input {
+    pub run: Option<u64>,
+    pub job: Option<u64>,
+    pub left: Principal,
+    pub right: Principal,
+    pub child: Principal,
+    pub units: Option<u64>,
+    pub delay_millis: Option<u64>,
+}
+impl From<api::Start> for Input {
+    fn from(args: api::Start) -> Self {
+        Self {
+            run: args.run.try_to_u64(),
+            job: args.job.try_to_u64(),
+            left: args.left,
+            right: args.right,
+            child: args.child,
+            units: args.units.try_to_u64(),
+            delay_millis: args.delay_millis.try_to_u64(),
+        }
+    }
+}
+
 pub struct Admissions {
     memory: Binding<memory::Memory>,
     owner: Principal,
@@ -113,15 +140,12 @@ impl View<'_, Scope<'_>> {
         &self,
         caller: Principal,
         workflow: Workflow,
-        args: api::Start,
+        args: Input,
         received_at: u64,
     ) -> Outcome<u64> {
-        let (Some(run), Some(job), Some(units), Some(delay_millis)) = (
-            args.run.try_to_u64(),
-            args.job.try_to_u64(),
-            args.units.try_to_u64(),
-            args.delay_millis.try_to_u64(),
-        ) else {
+        let (Some(run), Some(job), Some(units), Some(delay_millis)) =
+            (args.run, args.job, args.units, args.delay_millis)
+        else {
             return Ok(Err(Problem::Busy));
         };
         if caller != self.owner.owner
@@ -232,7 +256,8 @@ impl WorkDriver for AdmissionDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const KEY: cdk_rsx_store::MemoryKey<memory::Memory> = unsafe { cdk_rsx_store::MemoryKey::new() };
+    const KEY: cdk_rsx_store::MemoryKey<memory::Memory> =
+        unsafe { cdk_rsx_store::MemoryKey::new() };
     struct Harness {
         actor: cdk_rsx_store::Actor<memory::Memory>,
         service: Rc<Admissions>,
@@ -262,7 +287,7 @@ mod tests {
             &self,
             caller: Principal,
             workflow: Workflow,
-            args: api::Start,
+            args: Input,
             at: u64,
         ) -> Outcome<u64> {
             self.actor
@@ -281,15 +306,15 @@ mod tests {
                 .read(|cx, _| Ok(self.service.view(cx).status(caller, id)))?
         }
     }
-    fn args(job: u64) -> api::Start {
-        api::Start {
-            run: 1u64.into(),
-            job: job.into(),
+    fn args(job: u64) -> Input {
+        Input {
+            run: Some(1),
+            job: Some(job),
             left: Principal::anonymous(),
             right: Principal::anonymous(),
             child: Principal::anonymous(),
-            units: 1u64.into(),
-            delay_millis: 17u64.into(),
+            units: Some(1),
+            delay_millis: Some(17),
         }
     }
     #[test]
@@ -350,7 +375,7 @@ mod tests {
         let store = cdk_rsx_store::Store::default();
         let admissions = Harness::install(&store, owner);
         let mut bad = args(0);
-        bad.delay_millis = 60_001u64.into();
+        bad.delay_millis = Some(60_001);
         assert_eq!(
             admissions.enqueue(owner, Workflow::Local, bad, 0).unwrap(),
             Err(Problem::Busy)
@@ -382,6 +407,104 @@ mod tests {
                 .enqueue(owner, Workflow::Local, args(1), 0)
                 .unwrap()
                 .is_ok()
+        );
+    }
+
+    #[test]
+    fn wire_normalization_keeps_overflow_and_owner_rejection_inside_admission() {
+        use cdk_rsx::wire::Nat;
+        let owner = Principal::anonymous();
+        let store = cdk_rsx_store::Store::default();
+        let admissions = Harness::install(&store, owner);
+        for field in 0..4 {
+            let mut input = api::Start {
+                run: 1u64.into(),
+                job: 2u64.into(),
+                left: owner,
+                right: owner,
+                child: owner,
+                units: 3u64.into(),
+                delay_millis: 4u64.into(),
+            };
+            let overflow = Nat::from_le_bytes(vec![255; 9]).unwrap();
+            match field {
+                0 => input.run = overflow,
+                1 => input.job = overflow,
+                2 => input.units = overflow,
+                3 => input.delay_millis = overflow,
+                _ => unreachable!(),
+            }
+            assert_eq!(
+                admissions
+                    .enqueue(owner, Workflow::Local, input.into(), 0)
+                    .unwrap(),
+                Err(Problem::Busy)
+            );
+            assert_eq!(admissions.queued(), 0);
+            assert_eq!(admissions.status(owner, 1).unwrap(), None);
+        }
+        let foreign = Principal::from_slice(&[1]);
+        assert_eq!(
+            admissions
+                .enqueue(foreign, Workflow::Local, args(1), 0)
+                .unwrap(),
+            Err(Problem::Busy)
+        );
+        assert_eq!(admissions.queued(), 0);
+        let mut largest = args(1);
+        largest.units = Some(u64::MAX);
+        assert_eq!(
+            admissions
+                .enqueue(owner, Workflow::Local, largest, 0)
+                .unwrap(),
+            Ok(1)
+        );
+        admissions
+            .process_one(1, |_, seed, _| {
+                assert_eq!(seed.units, u64::MAX);
+                Ok(Ok(1))
+            })
+            .unwrap();
+    }
+
+    #[cfg(feature = "tripwire-workload")]
+    #[test]
+    fn tripwire_overflow_is_validated_then_rejected_without_a_receipt() {
+        use crate::ingress::{StartPacket, StartPacketArgs, request};
+        use cdk_rsx_common::tripwire::principal;
+        let owner = Principal::anonymous();
+        let store = cdk_rsx_store::Store::default();
+        let admissions = Harness::install(&store, owner);
+        for field in 0..4 {
+            let mut magnitudes = [&[1][..], &[2][..], &[3][..], &[4][..]];
+            magnitudes[field] = &[255; 9];
+            let args = StartPacketArgs {
+                workflow: 0,
+                run: magnitudes[0],
+                job: magnitudes[1],
+                left: principal(owner),
+                right: principal(owner),
+                child: principal(owner),
+                units: magnitudes[2],
+                delay_millis: magnitudes[3],
+            }
+            .encode()
+            .unwrap();
+            let (kind, input) = StartPacket::with_slice(&args, 2097152, request)
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                admissions.enqueue(owner, kind, input, 0).unwrap(),
+                Err(Problem::Busy)
+            );
+            assert_eq!(admissions.queued(), 0);
+            assert_eq!(admissions.status(owner, 1).unwrap(), None);
+        }
+        assert_eq!(
+            admissions
+                .enqueue(owner, Workflow::Local, args(1), 0)
+                .unwrap(),
+            Ok(1)
         );
     }
 }

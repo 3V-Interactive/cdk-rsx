@@ -148,17 +148,23 @@ fn test_reject_next(count: Nat) -> bool {
 #[cfg(not(feature = "tripwire-workload"))]
 #[cdk_rsx::update]
 fn start(kind: api::Workflow, args: api::Start) -> api::Admission {
-    start_workflow(kind, args)
+    match start_workflow(kind, args.into()) {
+        Ok(id) => api::Admission::Ok(id.into()),
+        Err(error) => api::Admission::Err(error),
+    }
 }
 #[cfg(feature = "tripwire-workload")]
 #[cdk_rsx::update(tripwire, max_arg_bytes=2*1024*1024)]
-fn start(packet: ingress::StartPacket<'_>) -> Vec<u8> {
+fn start(packet: ingress::StartPacket<'_>) -> ingress::AdmissionReply {
     let (kind, args) = ingress::request(packet)
         .unwrap_or_else(|error| cdk_rsx::trap(format!("Tripwire admission: {error}")));
     ingress::response(start_workflow(kind, args))
 }
 #[inline]
-fn start_workflow(kind: api::Workflow, args: api::Start) -> api::Admission {
+fn start_workflow(
+    kind: api::Workflow,
+    args: admissions::Input,
+) -> std::result::Result<u64, flow::Problem> {
     cdk_rsx::page_profile::scope_block!(page_scopes::START_BODY, {
         let caller = cdk_rsx::api::msg_caller();
         let now = cdk_rsx::api::time();
@@ -167,12 +173,7 @@ fn start_workflow(kind: api::Workflow, args: api::Start) -> api::Admission {
                 page_scopes::START_ADMISSION,
                 app.admissions().enqueue(caller, kind, args, now)
             )?;
-            cdk_rsx::page_profile::scope_block!(page_scopes::START_REPLY, {
-                Ok(match result {
-                    Ok(id) => api::Admission::Ok(id.into()),
-                    Err(error) => api::Admission::Err(error),
-                })
-            })
+            cdk_rsx::page_profile::scope_block!(page_scopes::START_REPLY, { Ok(result) })
         })
     })
 }
