@@ -11,7 +11,11 @@ use cdk_rsx::{
 use cdk_rsx_collections::nyxus::{Rc, SharedBytesBuilder, SharedText};
 use cdk_rsx_common::{Error as CommonError, Result};
 const MAX: usize = 2_000_000;
+mod receive;
 mod rows;
+#[cfg(test)]
+use receive::validate_row_fields;
+use receive::{RowsIter, ValidatedRows};
 use rows::*;
 const ROW_SCRATCH_BYTES: usize = 1824;
 // The shared owner has two native words of header. Keep an ordinary chunk's
@@ -229,27 +233,19 @@ pub(crate) struct SegmentRef<'a> {
 }
 #[derive(Debug)]
 pub(crate) enum FrameList<'a> {
-    Packed {
-        rows: &'a [u8],
-        layout: Layout,
-        data: BytesView<'a, MAX>,
-        data_start: usize,
-        wire_bytes: u64,
-        count: usize,
-        last_sequence: Option<u64>,
-    },
+    Packed(ValidatedRows<'a>),
     Native(&'a [Frame]),
 }
 impl<'a> FrameList<'a> {
     pub fn len(&self) -> usize {
         match self {
-            Self::Packed { count, .. } => *count,
+            Self::Packed(rows) => rows.len(),
             Self::Native(frames) => frames.len(),
         }
     }
     pub fn wire_bound(&self) -> u64 {
         match self {
-            Self::Packed { wire_bytes, .. } => *wire_bytes,
+            Self::Packed(rows) => rows.wire_bound(),
             Self::Native(frames) => frames.iter().fold(0u64, |bytes, frame| {
                 bytes.saturating_add(frame.wire_bound())
             }),
@@ -257,44 +253,20 @@ impl<'a> FrameList<'a> {
     }
     pub fn last_sequence(&self) -> Option<u64> {
         match self {
-            Self::Packed { last_sequence, .. } => *last_sequence,
+            Self::Packed(rows) => rows.last_sequence(),
             Self::Native(frames) => frames.last().map(|frame| frame.sequence),
         }
     }
 }
 pub(crate) enum FrameListIter<'a> {
-    Packed {
-        rows: &'a [u8],
-        layout: Layout,
-        data: BytesView<'a, MAX>,
-        cursor: usize,
-    },
+    Packed(RowsIter<'a>),
     Native(std::slice::Iter<'a, Frame>),
 }
 impl<'a> Iterator for FrameListIter<'a> {
     type Item = FrameRef<'a>;
     fn next(&mut self) -> Option<Self::Item> {
         match self {
-            Self::Packed {
-                rows,
-                layout,
-                data,
-                cursor,
-            } => {
-                if rows.is_empty() {
-                    return None;
-                }
-                let fixed =
-                    fixed_len(rows[layout.kind_at()], *layout).expect("validated peer row kind");
-                let width =
-                    fixed + principal_tail_len(&rows[..fixed], rows[layout.kind_at()], *layout);
-                let (row, rest) = rows.split_at(width);
-                *rows = rest;
-                let (frame, end) =
-                    parse_row(row, *data, *cursor, *layout).expect("validated Tripwire peer row");
-                *cursor = end;
-                Some(frame)
-            }
+            Self::Packed(rows) => rows.next(),
             Self::Native(frames) => frames.next().map(FrameRef::from),
         }
     }
@@ -304,18 +276,7 @@ impl<'a> IntoIterator for FrameList<'a> {
     type IntoIter = FrameListIter<'a>;
     fn into_iter(self) -> Self::IntoIter {
         match self {
-            Self::Packed {
-                rows,
-                layout,
-                data,
-                data_start,
-                ..
-            } => FrameListIter::Packed {
-                rows,
-                layout,
-                data,
-                cursor: data_start,
-            },
+            Self::Packed(rows) => FrameListIter::Packed(rows.into_iter()),
             Self::Native(frames) => FrameListIter::Native(frames.iter()),
         }
     }
@@ -355,95 +316,6 @@ impl<'a> BatchRef<'a> {
     pub(crate) fn segment_count(&self) -> usize {
         self.segment_count
     }
-    pub(crate) fn with_materialized<R>(
-        mut self,
-        consume: impl for<'rows> FnOnce(BatchRef<'rows>) -> Result<R>,
-    ) -> Result<R> {
-        let Some(p) = self.pending.take() else {
-            return consume(self);
-        };
-        let fail = || CommonError::InvalidInput("invalid Tripwire peer table");
-        if p.table.len() != usize::from(p.segments) * 9 {
-            return Err(fail());
-        }
-        let mut segments = [0; 27];
-        let table = p.table.read_into(&mut segments).map_err(|_| fail())?;
-        // Common transport batches need only this bounded synchronous scratch.
-        // Larger configured batches still own one exact-size row buffer.
-        let mut row_scratch = [0; ROW_SCRATCH_BYTES];
-        let row_owner;
-        let rows = if p.rows.len() <= row_scratch.len() {
-            p.rows.read_into(&mut row_scratch).map_err(|_| fail())?
-        } else {
-            row_owner = p.rows.read_in(std::alloc::Global).map_err(|_| fail())?;
-            row_owner.as_slice()
-        };
-        let mut segments = Vec::with_capacity(usize::from(p.segments));
-        let mut next = 0usize;
-        let mut cursor = 0usize;
-        let mut data_cursor = 0usize;
-        for header in table.chunks_exact(9) {
-            let priority = priority(header[0]).ok_or_else(fail)?;
-            let first = u32_at(header, 1) as usize;
-            let count = u32_at(header, 5) as usize;
-            if first != next
-                || first
-                    .checked_add(count)
-                    .filter(|end| *end <= p.count as usize)
-                    .is_none()
-            {
-                return Err(fail());
-            }
-            let start = cursor;
-            let data_start = data_cursor;
-            let mut wire_bytes = 0u64;
-            let mut last_sequence = None;
-            for _ in 0..count {
-                let kind = *rows
-                    .get(cursor.checked_add(p.layout.kind_at()).ok_or_else(fail)?)
-                    .ok_or_else(fail)?;
-                let fixed = fixed_len(kind, p.layout).ok_or_else(fail)?;
-                let fixed_end = cursor.checked_add(fixed).ok_or_else(fail)?;
-                let prefix = rows.get(cursor..fixed_end).ok_or_else(fail)?;
-                let width = row_width(prefix, kind, p.layout).map_err(|_| fail())?;
-                let end = cursor.checked_add(width).ok_or_else(fail)?;
-                let row = rows.get(cursor..end).ok_or_else(fail)?;
-                let (bound, data_end) =
-                    validate_row_fields(row, kind, data_cursor, p.data.len(), p.layout)
-                        .map_err(|_| fail())?;
-                wire_bytes = wire_bytes.saturating_add(bound);
-                data_cursor = data_end;
-                last_sequence = Some(p.layout.sequence(row));
-                cursor = end;
-            }
-            let rows = &rows[start..cursor];
-            segments.push(SegmentRef {
-                priority,
-                frames: FrameList::Packed {
-                    rows,
-                    layout: p.layout,
-                    data: p.data,
-                    data_start,
-                    wire_bytes,
-                    count,
-                    last_sequence,
-                },
-            });
-            next += count;
-        }
-        if next != p.count as usize || cursor != rows.len() || data_cursor != p.data.len() {
-            return Err(fail());
-        }
-        // The single row owner stays inside this synchronous call. Frame views
-        // borrow its packed bytes; retained payloads still own only admitted
-        // fields copied from the original source.
-        consume(BatchRef {
-            version: self.version,
-            segment_count: self.segment_count,
-            segments,
-            pending: None,
-        })
-    }
 }
 fn priority(tag: u8) -> Option<Priority> {
     match tag {
@@ -459,198 +331,8 @@ fn u32_at(bytes: &[u8], at: usize) -> u32 {
 fn u64_at(bytes: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap())
 }
-// Length bytes live in a complete, range-checked fixed prefix. Iteration uses
-// this same geometry after the single raw validation pass proves both lengths.
-fn principal_tail_len(prefix: &[u8], kind: u8, layout: Layout) -> usize {
-    let prefix = &prefix[layout.prefix(kind)..];
-    match kind {
-        0 => usize::from(prefix[9]) + usize::from(prefix[10]),
-        3 => usize::from(prefix[0]) + usize::from(prefix[1]),
-        _ => 0,
-    }
-}
 fn fixed_len(kind: u8, layout: Layout) -> Option<usize> {
     Some(layout.prefix(kind) + rows::length(kind)?)
-}
-fn row_width(prefix: &[u8], kind: u8, layout: Layout) -> std::result::Result<usize, Error> {
-    let fixed = prefix.len();
-    let prefix = &prefix[layout.prefix(kind)..];
-    let lengths = match kind {
-        0 => Some((prefix[9], prefix[10])),
-        3 => Some((prefix[0], prefix[1])),
-        _ => None,
-    };
-    if let Some((caller, issuer)) = lengths {
-        if caller > 29 || issuer > 29 {
-            return Err(Error::Bounds);
-        }
-        Ok(fixed + usize::from(caller) + usize::from(issuer))
-    } else {
-        Ok(fixed)
-    }
-}
-fn data_field<'a>(
-    data: BytesView<'a, MAX>,
-    start: usize,
-    end: u32,
-) -> std::result::Result<ByteRef<'a>, Error> {
-    Ok(ByteRef::Lazy(data.slice(start..end as usize)?))
-}
-// The complete row (including its principal tails) is already range-checked.
-// The data cursor is forwarded in wire order: no overlapping fields, holes or
-// unconsumed tail are part of this fresh positional contract.
-fn validate_row_fields(
-    row: &[u8],
-    kind: u8,
-    start: usize,
-    data_len: usize,
-    layout: Layout,
-) -> std::result::Result<(u64, usize), Error> {
-    let row = &row[layout.prefix(kind)..];
-    let ends: &[usize] = match kind {
-        0 => {
-            if row[0] > 1 {
-                return Err(Error::Bounds);
-            }
-            &[11, 15, 19]
-        }
-        1 => &[0, 4],
-        2 | 4 => &[0],
-        3 => &[2, 6, 10],
-        _ => return Err(Error::Bounds),
-    };
-    let mut previous = start;
-    for &at in ends {
-        let end = u32_at(row, at) as usize;
-        if end < previous || end > data_len {
-            return Err(Error::Bounds);
-        }
-        previous = end;
-    }
-    Ok((512 + (previous - start) as u64, previous))
-}
-fn row_origin<'a>(
-    row: &[u8],
-    fixed: usize,
-    caller_length: u8,
-    issuer_length: u8,
-    operation: ByteRef<'a>,
-) -> OriginRef<'a> {
-    let caller_end = fixed + usize::from(caller_length);
-    let issuer_end = caller_end + usize::from(issuer_length);
-    OriginRef {
-        caller: Principal::from_slice(&row[fixed..caller_end]),
-        issuer: Principal::from_slice(&row[caller_end..issuer_end]),
-        operation,
-    }
-}
-fn parse_row<'a>(
-    row: &[u8],
-    data: BytesView<'a, MAX>,
-    start: usize,
-    layout: Layout,
-) -> std::result::Result<(FrameRef<'a>, usize), Error> {
-    let frame = |sequence, required_reader, payload, end| {
-        (
-            FrameRef {
-                sequence,
-                required_reader,
-                payload,
-            },
-            end as usize,
-        )
-    };
-    let kind = row[layout.kind_at()];
-    let prefix = layout.prefix(kind);
-    let fields = &row[prefix..];
-    match kind {
-        0 => RequestRow::with_slice(
-            &fields[..RequestRow::FIXED_LEN],
-            RequestRow::FIXED_LEN,
-            |v| {
-                Ok(frame(
-                    layout.sequence(row),
-                    layout.reader(row),
-                    PayloadRef::Request {
-                        origin: row_origin(
-                            row,
-                            prefix + RequestRow::FIXED_LEN,
-                            v.caller_length(),
-                            v.issuer_length(),
-                            data_field(data, start, v.operation_end())?,
-                        ),
-                        id: layout.id(row),
-                        route: data_field(data, v.operation_end() as usize, v.route_end())?,
-                        body: data_field(data, v.route_end() as usize, v.body_end())?,
-                        expires_at: if v.has_expiry()? {
-                            Some(v.expires_at())
-                        } else {
-                            None
-                        },
-                    },
-                    v.body_end(),
-                ))
-            },
-        )?,
-        1 => ReplyRow::with_slice(fields, ReplyRow::FIXED_LEN, |v| {
-            Ok(frame(
-                layout.sequence(row),
-                layout.reader(row),
-                PayloadRef::Response {
-                    id: layout.id(row),
-                    route: data_field(data, start, v.route_end())?,
-                    outcome: OutcomeRef::Reply(data_field(
-                        data,
-                        v.route_end() as usize,
-                        v.body_end(),
-                    )?),
-                },
-                v.body_end(),
-            ))
-        })?,
-        2 => ExpiredRow::with_slice(fields, ExpiredRow::FIXED_LEN, |v| {
-            Ok(frame(
-                layout.sequence(row),
-                layout.reader(row),
-                PayloadRef::Response {
-                    id: layout.id(row),
-                    route: data_field(data, start, v.route_end())?,
-                    outcome: OutcomeRef::Expired,
-                },
-                v.route_end(),
-            ))
-        })?,
-        3 => NotifyRow::with_slice(&fields[..NotifyRow::FIXED_LEN], NotifyRow::FIXED_LEN, |v| {
-            Ok(frame(
-                layout.sequence(row),
-                layout.reader(row),
-                PayloadRef::Notify {
-                    origin: row_origin(
-                        row,
-                        prefix + NotifyRow::FIXED_LEN,
-                        v.caller_length(),
-                        v.issuer_length(),
-                        data_field(data, start, v.operation_end())?,
-                    ),
-                    route: data_field(data, v.operation_end() as usize, v.route_end())?,
-                    body: data_field(data, v.route_end() as usize, v.body_end())?,
-                },
-                v.body_end(),
-            ))
-        })?,
-        4 => EventRow::with_slice(fields, EventRow::FIXED_LEN, |v| {
-            Ok(frame(
-                layout.sequence(row),
-                layout.reader(row),
-                PayloadRef::Event {
-                    id: layout.id(row),
-                    body: data_field(data, start, v.body_end())?,
-                },
-                v.body_end(),
-            ))
-        })?,
-        _ => Err(Error::Bounds),
-    }
 }
 
 fn put_span(header: &mut [u8], at: usize, start: usize, length: usize) {

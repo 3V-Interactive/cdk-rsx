@@ -142,7 +142,7 @@ mod tests {
     #[test]
     fn typed_variant_contracts_pin_every_raw_validation_position() {
         type Field = (&'static str, &'static str, Option<u32>, Option<u32>, u32);
-        fn offsets(actual: &[Field], expected: &[(&str, u32)]) {
+        fn offsets(actual: &[Field], scalar_offsets: &[Option<usize>], expected: &[(&str, u32)]) {
             assert_eq!(
                 actual
                     .iter()
@@ -151,9 +151,17 @@ mod tests {
                 expected
             );
             assert!(actual.iter().all(|f| f.3.is_none()));
+            assert_eq!(
+                scalar_offsets,
+                actual
+                    .iter()
+                    .map(|f| f.2.map(|offset| offset as usize))
+                    .collect::<Vec<_>>()
+            );
         }
         offsets(
             RequestRow::FIELDS,
+            &RequestRow::SCALAR_OFFSETS,
             &[
                 ("has_expiry", 0),
                 ("expires_at", 1),
@@ -164,10 +172,19 @@ mod tests {
                 ("body_end", 19),
             ],
         );
-        offsets(ReplyRow::FIELDS, &[("route_end", 0), ("body_end", 4)]);
-        offsets(ExpiredRow::FIELDS, &[("route_end", 0)]);
+        offsets(
+            ReplyRow::FIELDS,
+            &ReplyRow::SCALAR_OFFSETS,
+            &[("route_end", 0), ("body_end", 4)],
+        );
+        offsets(
+            ExpiredRow::FIELDS,
+            &ExpiredRow::SCALAR_OFFSETS,
+            &[("route_end", 0)],
+        );
         offsets(
             NotifyRow::FIELDS,
+            &NotifyRow::SCALAR_OFFSETS,
             &[
                 ("caller_length", 0),
                 ("issuer_length", 1),
@@ -176,6 +193,10 @@ mod tests {
                 ("body_end", 10),
             ],
         );
-        offsets(EventRow::FIELDS, &[("body_end", 0)]);
+        offsets(
+            EventRow::FIELDS,
+            &EventRow::SCALAR_OFFSETS,
+            &[("body_end", 0)],
+        );
     }
 }
