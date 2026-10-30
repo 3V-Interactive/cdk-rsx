@@ -81,6 +81,26 @@ execution/node rows through borrowed field commits; displaced owners drop after
 the row guards release. Creation still uses ordinary insertion. Neither change
 alters stored row fields or application workflow authoring.
 
+The Tripwire peer endpoint uses one fresh-install outer envelope containing
+version, segment count, codec and the complete inner byte length. It sends either
+the exact inner bytes or one independent LZ4 block, selecting compression only
+when it reduces payload length. Raw mode belongs to this same current envelope;
+there is no earlier-format reader or codec negotiation. Every communicating peer
+must install the same contract. Existing receive authorization and version checks
+precede decompression. The original length is bounded at 2,000,000 bytes before
+allocation, and the decompressed header must agree with the admitted outer
+header. For IC sources, compressed input and decoded output occupy disjoint
+spans in one bounded ordinary allocation. Already-owned slice sources keep their
+borrowed input and allocate only decoded output. The workspace stays inside
+synchronous receive; accepted fields still copy into the bounded retained chunks
+above. No queued field retains the whole temporary decoded packet. Application
+payloads and saved operation bytes remain exact.
+
+The IC controller lazily reuses time within each synchronous scheduler turn:
+IC time is constant during that invocation. Later turns, callbacks and resumed
+async work get a fresh closure. The general scheduler keeps its injectable clock,
+and instruction-budget counters continue to read progressing execution cost.
+
 Saved retry bytes and operation identities remain unchanged across transport
 retries. A timeout does not cancel a physical call or authorize a replacement
 effect. See [Wire](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/wire.md) and [status](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/status.md) for protocol and support limits.

@@ -1,0 +1,2486 @@
+{
+  "scope": "Exact address-frequency subtraction of every complete replicated trace row against matched control, classified only by exact canonical artifact and SDK physical address contract. Region frequencies across distinct runs do not identify an individual object or prove causal pairing.",
+  "source_count_receipt": {
+    "path": "research/experiments/2026-10-30-tripwire-round4/review/compression-page-address-counts.json",
+    "sha256": "f94e884b7175ea98a06f9383b61c9cc17c427d4851d66e6acbc044eebb348215"
+  },
+  "source_proofs": [
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-platform/src/profile.rs",
+      "sha256": "43020a8bb3bc507b3a15581b4e28f1a2f7a96d80a938bd91d962478ebf7ff541"
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-platform/src/wasm.rs",
+      "sha256": "1f7e0eecff7f7fd1cf148c83a006d15c48ca5170b2ac61a21f6d489945d2515a"
+    }
+  ],
+  "layout": "64KiB native regions. Stack ends 1081344 (middle of region 16); hot control 1081344..1085440 and first statics share 16. Linked statics end 1812313 below region 28. Shared pool begins 2097152 region 32. Region 32 owns Store root prefix/shared provider; bootstrap is region 256. Both transient Runtime and retained Store payloads claim dynamic runs from the same pool.",
+  "roles": {
+    "canister_update reactor_receive": {
+      "entries": 2428,
+      "categories": {
+        "fixed_store_root_and_shared_page_provider": {
+          "access_delta": 535,
+          "dirty_delta": 535,
+          "page_instruction_delta": 85600000,
+          "changed_regions": 1
+        },
+        "shared_dynamic_page_pool_owner_not_captured": {
+          "access_delta": 1665,
+          "dirty_delta": 1665,
+          "page_instruction_delta": 266400000,
+          "changed_regions": 108
+        }
+      },
+      "top_positive_regions": [
+        {
+          "region": 112,
+          "start": 7340032,
+          "end": 7405568,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 758,
+          "dirty_delta": 527,
+          "page_instruction_delta": 102800000
+        },
+        {
+          "region": 32,
+          "start": 2097152,
+          "end": 2162688,
+          "class": "fixed_store_root_and_shared_page_provider",
+          "access_delta": 535,
+          "dirty_delta": 535,
+          "page_instruction_delta": 85600000
+        },
+        {
+          "region": 125,
+          "start": 8192000,
+          "end": 8257536,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 424,
+          "dirty_delta": 205,
+          "page_instruction_delta": 50320000
+        },
+        {
+          "region": 148,
+          "start": 9699328,
+          "end": 9764864,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 222,
+          "dirty_delta": 222,
+          "page_instruction_delta": 35520000
+        },
+        {
+          "region": 121,
+          "start": 7929856,
+          "end": 7995392,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 253,
+          "dirty_delta": 178,
+          "page_instruction_delta": 34480000
+        },
+        {
+          "region": 120,
+          "start": 7864320,
+          "end": 7929856,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 295,
+          "dirty_delta": 110,
+          "page_instruction_delta": 32400000
+        },
+        {
+          "region": 119,
+          "start": 7798784,
+          "end": 7864320,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 153,
+          "dirty_delta": 228,
+          "page_instruction_delta": 30480000
+        },
+        {
+          "region": 70,
+          "start": 4587520,
+          "end": 4653056,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 182,
+          "dirty_delta": 182,
+          "page_instruction_delta": 29120000
+        },
+        {
+          "region": 126,
+          "start": 8257536,
+          "end": 8323072,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 187,
+          "dirty_delta": 86,
+          "page_instruction_delta": 21840000
+        },
+        {
+          "region": 143,
+          "start": 9371648,
+          "end": 9437184,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 92,
+          "dirty_delta": 92,
+          "page_instruction_delta": 14720000
+        },
+        {
+          "region": 168,
+          "start": 11010048,
+          "end": 11075584,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 89,
+          "dirty_delta": 89,
+          "page_instruction_delta": 14240000
+        },
+        {
+          "region": 68,
+          "start": 4456448,
+          "end": 4521984,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 84,
+          "dirty_delta": 84,
+          "page_instruction_delta": 13440000
+        }
+      ],
+      "top_negative_regions": [
+        {
+          "region": 110,
+          "start": 7208960,
+          "end": 7274496,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -677,
+          "dirty_delta": -446,
+          "page_instruction_delta": -89840000
+        },
+        {
+          "region": 123,
+          "start": 8060928,
+          "end": 8126464,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -300,
+          "dirty_delta": -116,
+          "page_instruction_delta": -33280000
+        },
+        {
+          "region": 147,
+          "start": 9633792,
+          "end": 9699328,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -175,
+          "dirty_delta": -175,
+          "page_instruction_delta": -28000000
+        },
+        {
+          "region": 115,
+          "start": 7536640,
+          "end": 7602176,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -160,
+          "dirty_delta": -156,
+          "page_instruction_delta": -25280000
+        },
+        {
+          "region": 117,
+          "start": 7667712,
+          "end": 7733248,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -135,
+          "dirty_delta": -136,
+          "page_instruction_delta": -21680000
+        },
+        {
+          "region": 122,
+          "start": 7995392,
+          "end": 8060928,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -130,
+          "dirty_delta": -130,
+          "page_instruction_delta": -20800000
+        },
+        {
+          "region": 141,
+          "start": 9240576,
+          "end": 9306112,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -116,
+          "dirty_delta": -116,
+          "page_instruction_delta": -18560000
+        },
+        {
+          "region": 114,
+          "start": 7471104,
+          "end": 7536640,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -87,
+          "dirty_delta": -87,
+          "page_instruction_delta": -13920000
+        }
+      ],
+      "all_region_deltas": [
+        {
+          "region": 32,
+          "start": 2097152,
+          "end": 2162688,
+          "class": "fixed_store_root_and_shared_page_provider",
+          "access_delta": 535,
+          "dirty_delta": 535,
+          "page_instruction_delta": 85600000
+        },
+        {
+          "region": 37,
+          "start": 2424832,
+          "end": 2490368,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 64,
+          "dirty_delta": 64,
+          "page_instruction_delta": 10240000
+        },
+        {
+          "region": 43,
+          "start": 2818048,
+          "end": 2883584,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 9,
+          "dirty_delta": 9,
+          "page_instruction_delta": 1440000
+        },
+        {
+          "region": 60,
+          "start": 3932160,
+          "end": 3997696,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 62,
+          "dirty_delta": 62,
+          "page_instruction_delta": 9920000
+        },
+        {
+          "region": 62,
+          "start": 4063232,
+          "end": 4128768,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 38,
+          "dirty_delta": 38,
+          "page_instruction_delta": 6080000
+        },
+        {
+          "region": 64,
+          "start": 4194304,
+          "end": 4259840,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        },
+        {
+          "region": 66,
+          "start": 4325376,
+          "end": 4390912,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 17,
+          "dirty_delta": 17,
+          "page_instruction_delta": 2720000
+        },
+        {
+          "region": 68,
+          "start": 4456448,
+          "end": 4521984,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 84,
+          "dirty_delta": 84,
+          "page_instruction_delta": 13440000
+        },
+        {
+          "region": 70,
+          "start": 4587520,
+          "end": 4653056,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 182,
+          "dirty_delta": 182,
+          "page_instruction_delta": 29120000
+        },
+        {
+          "region": 73,
+          "start": 4784128,
+          "end": 4849664,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 4,
+          "dirty_delta": 4,
+          "page_instruction_delta": 640000
+        },
+        {
+          "region": 76,
+          "start": 4980736,
+          "end": 5046272,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        },
+        {
+          "region": 81,
+          "start": 5308416,
+          "end": 5373952,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 5,
+          "page_instruction_delta": 800000
+        },
+        {
+          "region": 85,
+          "start": 5570560,
+          "end": 5636096,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 8,
+          "dirty_delta": 8,
+          "page_instruction_delta": 1280000
+        },
+        {
+          "region": 86,
+          "start": 5636096,
+          "end": 5701632,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 8,
+          "dirty_delta": 8,
+          "page_instruction_delta": 1280000
+        },
+        {
+          "region": 90,
+          "start": 5898240,
+          "end": 5963776,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 5,
+          "page_instruction_delta": 800000
+        },
+        {
+          "region": 95,
+          "start": 6225920,
+          "end": 6291456,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 52,
+          "dirty_delta": 52,
+          "page_instruction_delta": 8320000
+        },
+        {
+          "region": 96,
+          "start": 6291456,
+          "end": 6356992,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 4,
+          "dirty_delta": 4,
+          "page_instruction_delta": 640000
+        },
+        {
+          "region": 100,
+          "start": 6553600,
+          "end": 6619136,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 27,
+          "dirty_delta": 27,
+          "page_instruction_delta": 4320000
+        },
+        {
+          "region": 103,
+          "start": 6750208,
+          "end": 6815744,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 7,
+          "dirty_delta": 7,
+          "page_instruction_delta": 1120000
+        },
+        {
+          "region": 107,
+          "start": 7012352,
+          "end": 7077888,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 58,
+          "dirty_delta": 58,
+          "page_instruction_delta": 9280000
+        },
+        {
+          "region": 108,
+          "start": 7077888,
+          "end": 7143424,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 10,
+          "dirty_delta": 10,
+          "page_instruction_delta": 1600000
+        },
+        {
+          "region": 109,
+          "start": 7143424,
+          "end": 7208960,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -81,
+          "dirty_delta": -81,
+          "page_instruction_delta": -12960000
+        },
+        {
+          "region": 110,
+          "start": 7208960,
+          "end": 7274496,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -677,
+          "dirty_delta": -446,
+          "page_instruction_delta": -89840000
+        },
+        {
+          "region": 111,
+          "start": 7274496,
+          "end": 7340032,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 54,
+          "dirty_delta": 54,
+          "page_instruction_delta": 8640000
+        },
+        {
+          "region": 112,
+          "start": 7340032,
+          "end": 7405568,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 758,
+          "dirty_delta": 527,
+          "page_instruction_delta": 102800000
+        },
+        {
+          "region": 113,
+          "start": 7405568,
+          "end": 7471104,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -67,
+          "dirty_delta": -67,
+          "page_instruction_delta": -10720000
+        },
+        {
+          "region": 114,
+          "start": 7471104,
+          "end": 7536640,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -87,
+          "dirty_delta": -87,
+          "page_instruction_delta": -13920000
+        },
+        {
+          "region": 115,
+          "start": 7536640,
+          "end": 7602176,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -160,
+          "dirty_delta": -156,
+          "page_instruction_delta": -25280000
+        },
+        {
+          "region": 116,
+          "start": 7602176,
+          "end": 7667712,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -36,
+          "dirty_delta": -39,
+          "page_instruction_delta": -6000000
+        },
+        {
+          "region": 117,
+          "start": 7667712,
+          "end": 7733248,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -135,
+          "dirty_delta": -136,
+          "page_instruction_delta": -21680000
+        },
+        {
+          "region": 118,
+          "start": 7733248,
+          "end": 7798784,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -131,
+          "dirty_delta": 54,
+          "page_instruction_delta": -6160000
+        },
+        {
+          "region": 119,
+          "start": 7798784,
+          "end": 7864320,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 153,
+          "dirty_delta": 228,
+          "page_instruction_delta": 30480000
+        },
+        {
+          "region": 120,
+          "start": 7864320,
+          "end": 7929856,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 295,
+          "dirty_delta": 110,
+          "page_instruction_delta": 32400000
+        },
+        {
+          "region": 121,
+          "start": 7929856,
+          "end": 7995392,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 253,
+          "dirty_delta": 178,
+          "page_instruction_delta": 34480000
+        },
+        {
+          "region": 122,
+          "start": 7995392,
+          "end": 8060928,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -130,
+          "dirty_delta": -130,
+          "page_instruction_delta": -20800000
+        },
+        {
+          "region": 123,
+          "start": 8060928,
+          "end": 8126464,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -300,
+          "dirty_delta": -116,
+          "page_instruction_delta": -33280000
+        },
+        {
+          "region": 124,
+          "start": 8126464,
+          "end": 8192000,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -116,
+          "dirty_delta": 20,
+          "page_instruction_delta": -7680000
+        },
+        {
+          "region": 125,
+          "start": 8192000,
+          "end": 8257536,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 424,
+          "dirty_delta": 205,
+          "page_instruction_delta": 50320000
+        },
+        {
+          "region": 126,
+          "start": 8257536,
+          "end": 8323072,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 187,
+          "dirty_delta": 86,
+          "page_instruction_delta": 21840000
+        },
+        {
+          "region": 127,
+          "start": 8323072,
+          "end": 8388608,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -18,
+          "dirty_delta": -18,
+          "page_instruction_delta": -2880000
+        },
+        {
+          "region": 128,
+          "start": 8388608,
+          "end": 8454144,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -23,
+          "dirty_delta": -23,
+          "page_instruction_delta": -3680000
+        },
+        {
+          "region": 129,
+          "start": 8454144,
+          "end": 8519680,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 130,
+          "start": 8519680,
+          "end": 8585216,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 33,
+          "dirty_delta": 33,
+          "page_instruction_delta": 5280000
+        },
+        {
+          "region": 131,
+          "start": 8585216,
+          "end": 8650752,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 22,
+          "dirty_delta": 22,
+          "page_instruction_delta": 3520000
+        },
+        {
+          "region": 132,
+          "start": 8650752,
+          "end": 8716288,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 18,
+          "dirty_delta": 18,
+          "page_instruction_delta": 2880000
+        },
+        {
+          "region": 133,
+          "start": 8716288,
+          "end": 8781824,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": 1,
+          "page_instruction_delta": 160000
+        },
+        {
+          "region": 135,
+          "start": 8847360,
+          "end": 8912896,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 11,
+          "dirty_delta": 11,
+          "page_instruction_delta": 1760000
+        },
+        {
+          "region": 136,
+          "start": 8912896,
+          "end": 8978432,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -24,
+          "dirty_delta": -24,
+          "page_instruction_delta": -3840000
+        },
+        {
+          "region": 137,
+          "start": 8978432,
+          "end": 9043968,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -14,
+          "dirty_delta": -14,
+          "page_instruction_delta": -2240000
+        },
+        {
+          "region": 138,
+          "start": 9043968,
+          "end": 9109504,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 36,
+          "dirty_delta": 36,
+          "page_instruction_delta": 5760000
+        },
+        {
+          "region": 139,
+          "start": 9109504,
+          "end": 9175040,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 49,
+          "dirty_delta": 49,
+          "page_instruction_delta": 7840000
+        },
+        {
+          "region": 140,
+          "start": 9175040,
+          "end": 9240576,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -10,
+          "dirty_delta": -10,
+          "page_instruction_delta": -1600000
+        },
+        {
+          "region": 141,
+          "start": 9240576,
+          "end": 9306112,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -116,
+          "dirty_delta": -116,
+          "page_instruction_delta": -18560000
+        },
+        {
+          "region": 142,
+          "start": 9306112,
+          "end": 9371648,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 34,
+          "dirty_delta": 34,
+          "page_instruction_delta": 5440000
+        },
+        {
+          "region": 143,
+          "start": 9371648,
+          "end": 9437184,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 92,
+          "dirty_delta": 92,
+          "page_instruction_delta": 14720000
+        },
+        {
+          "region": 144,
+          "start": 9437184,
+          "end": 9502720,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 31,
+          "dirty_delta": 31,
+          "page_instruction_delta": 4960000
+        },
+        {
+          "region": 145,
+          "start": 9502720,
+          "end": 9568256,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -19,
+          "dirty_delta": -19,
+          "page_instruction_delta": -3040000
+        },
+        {
+          "region": 146,
+          "start": 9568256,
+          "end": 9633792,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 30,
+          "dirty_delta": 30,
+          "page_instruction_delta": 4800000
+        },
+        {
+          "region": 147,
+          "start": 9633792,
+          "end": 9699328,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -175,
+          "dirty_delta": -175,
+          "page_instruction_delta": -28000000
+        },
+        {
+          "region": 148,
+          "start": 9699328,
+          "end": 9764864,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 222,
+          "dirty_delta": 222,
+          "page_instruction_delta": 35520000
+        },
+        {
+          "region": 149,
+          "start": 9764864,
+          "end": 9830400,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 15,
+          "dirty_delta": 15,
+          "page_instruction_delta": 2400000
+        },
+        {
+          "region": 150,
+          "start": 9830400,
+          "end": 9895936,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        },
+        {
+          "region": 151,
+          "start": 9895936,
+          "end": 9961472,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 12,
+          "dirty_delta": 12,
+          "page_instruction_delta": 1920000
+        },
+        {
+          "region": 152,
+          "start": 9961472,
+          "end": 10027008,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 153,
+          "start": 10027008,
+          "end": 10092544,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 157,
+          "start": 10289152,
+          "end": 10354688,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 13,
+          "dirty_delta": 13,
+          "page_instruction_delta": 2080000
+        },
+        {
+          "region": 160,
+          "start": 10485760,
+          "end": 10551296,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": 1,
+          "page_instruction_delta": 160000
+        },
+        {
+          "region": 164,
+          "start": 10747904,
+          "end": 10813440,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 4,
+          "dirty_delta": 4,
+          "page_instruction_delta": 640000
+        },
+        {
+          "region": 165,
+          "start": 10813440,
+          "end": 10878976,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 16,
+          "dirty_delta": 16,
+          "page_instruction_delta": 2560000
+        },
+        {
+          "region": 166,
+          "start": 10878976,
+          "end": 10944512,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 17,
+          "dirty_delta": 17,
+          "page_instruction_delta": 2720000
+        },
+        {
+          "region": 167,
+          "start": 10944512,
+          "end": 11010048,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -1,
+          "dirty_delta": -1,
+          "page_instruction_delta": -160000
+        },
+        {
+          "region": 168,
+          "start": 11010048,
+          "end": 11075584,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 89,
+          "dirty_delta": 89,
+          "page_instruction_delta": 14240000
+        },
+        {
+          "region": 169,
+          "start": 11075584,
+          "end": 11141120,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 7,
+          "dirty_delta": 7,
+          "page_instruction_delta": 1120000
+        },
+        {
+          "region": 170,
+          "start": 11141120,
+          "end": 11206656,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 37,
+          "dirty_delta": 37,
+          "page_instruction_delta": 5920000
+        },
+        {
+          "region": 171,
+          "start": 11206656,
+          "end": 11272192,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -41,
+          "dirty_delta": -41,
+          "page_instruction_delta": -6560000
+        },
+        {
+          "region": 172,
+          "start": 11272192,
+          "end": 11337728,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 26,
+          "dirty_delta": 26,
+          "page_instruction_delta": 4160000
+        },
+        {
+          "region": 173,
+          "start": 11337728,
+          "end": 11403264,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -9,
+          "dirty_delta": -9,
+          "page_instruction_delta": -1440000
+        },
+        {
+          "region": 174,
+          "start": 11403264,
+          "end": 11468800,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 4,
+          "dirty_delta": 4,
+          "page_instruction_delta": 640000
+        },
+        {
+          "region": 175,
+          "start": 11468800,
+          "end": 11534336,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 5,
+          "page_instruction_delta": 800000
+        },
+        {
+          "region": 176,
+          "start": 11534336,
+          "end": 11599872,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -11,
+          "dirty_delta": -11,
+          "page_instruction_delta": -1760000
+        },
+        {
+          "region": 177,
+          "start": 11599872,
+          "end": 11665408,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": 1,
+          "page_instruction_delta": 160000
+        },
+        {
+          "region": 178,
+          "start": 11665408,
+          "end": 11730944,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 7,
+          "dirty_delta": 7,
+          "page_instruction_delta": 1120000
+        },
+        {
+          "region": 179,
+          "start": 11730944,
+          "end": 11796480,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 180,
+          "start": 11796480,
+          "end": 11862016,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 26,
+          "dirty_delta": 26,
+          "page_instruction_delta": 4160000
+        },
+        {
+          "region": 181,
+          "start": 11862016,
+          "end": 11927552,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 20,
+          "dirty_delta": 20,
+          "page_instruction_delta": 3200000
+        },
+        {
+          "region": 182,
+          "start": 11927552,
+          "end": 11993088,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 36,
+          "dirty_delta": 36,
+          "page_instruction_delta": 5760000
+        },
+        {
+          "region": 183,
+          "start": 11993088,
+          "end": 12058624,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 10,
+          "dirty_delta": 10,
+          "page_instruction_delta": 1600000
+        },
+        {
+          "region": 185,
+          "start": 12124160,
+          "end": 12189696,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 38,
+          "dirty_delta": 38,
+          "page_instruction_delta": 6080000
+        },
+        {
+          "region": 186,
+          "start": 12189696,
+          "end": 12255232,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 24,
+          "dirty_delta": 24,
+          "page_instruction_delta": 3840000
+        },
+        {
+          "region": 187,
+          "start": 12255232,
+          "end": 12320768,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 15,
+          "dirty_delta": 15,
+          "page_instruction_delta": 2400000
+        },
+        {
+          "region": 188,
+          "start": 12320768,
+          "end": 12386304,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 15,
+          "dirty_delta": 15,
+          "page_instruction_delta": 2400000
+        },
+        {
+          "region": 189,
+          "start": 12386304,
+          "end": 12451840,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 5,
+          "page_instruction_delta": 800000
+        },
+        {
+          "region": 190,
+          "start": 12451840,
+          "end": 12517376,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 13,
+          "dirty_delta": 13,
+          "page_instruction_delta": 2080000
+        },
+        {
+          "region": 191,
+          "start": 12517376,
+          "end": 12582912,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 33,
+          "dirty_delta": 33,
+          "page_instruction_delta": 5280000
+        },
+        {
+          "region": 192,
+          "start": 12582912,
+          "end": 12648448,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 10,
+          "dirty_delta": 10,
+          "page_instruction_delta": 1600000
+        },
+        {
+          "region": 193,
+          "start": 12648448,
+          "end": 12713984,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -9,
+          "dirty_delta": -9,
+          "page_instruction_delta": -1440000
+        },
+        {
+          "region": 194,
+          "start": 12713984,
+          "end": 12779520,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 18,
+          "dirty_delta": 18,
+          "page_instruction_delta": 2880000
+        },
+        {
+          "region": 195,
+          "start": 12779520,
+          "end": 12845056,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 24,
+          "dirty_delta": 24,
+          "page_instruction_delta": 3840000
+        },
+        {
+          "region": 196,
+          "start": 12845056,
+          "end": 12910592,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 15,
+          "dirty_delta": 15,
+          "page_instruction_delta": 2400000
+        },
+        {
+          "region": 197,
+          "start": 12910592,
+          "end": 12976128,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 18,
+          "dirty_delta": 18,
+          "page_instruction_delta": 2880000
+        },
+        {
+          "region": 198,
+          "start": 12976128,
+          "end": 13041664,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 21,
+          "dirty_delta": 21,
+          "page_instruction_delta": 3360000
+        },
+        {
+          "region": 199,
+          "start": 13041664,
+          "end": 13107200,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 18,
+          "dirty_delta": 18,
+          "page_instruction_delta": 2880000
+        },
+        {
+          "region": 200,
+          "start": 13107200,
+          "end": 13172736,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 27,
+          "dirty_delta": 27,
+          "page_instruction_delta": 4320000
+        },
+        {
+          "region": 201,
+          "start": 13172736,
+          "end": 13238272,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        },
+        {
+          "region": 202,
+          "start": 13238272,
+          "end": 13303808,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        },
+        {
+          "region": 203,
+          "start": 13303808,
+          "end": 13369344,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 9,
+          "dirty_delta": 9,
+          "page_instruction_delta": 1440000
+        },
+        {
+          "region": 206,
+          "start": 13500416,
+          "end": 13565952,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 207,
+          "start": 13565952,
+          "end": 13631488,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 7,
+          "dirty_delta": 7,
+          "page_instruction_delta": 1120000
+        },
+        {
+          "region": 210,
+          "start": 13762560,
+          "end": 13828096,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 9,
+          "dirty_delta": 9,
+          "page_instruction_delta": 1440000
+        }
+      ],
+      "count_histograms": {
+        "control": [
+          {
+            "access": 15,
+            "dirty": 12,
+            "entries": 180
+          },
+          {
+            "access": 12,
+            "dirty": 9,
+            "entries": 169
+          },
+          {
+            "access": 11,
+            "dirty": 9,
+            "entries": 156
+          },
+          {
+            "access": 16,
+            "dirty": 13,
+            "entries": 138
+          },
+          {
+            "access": 12,
+            "dirty": 10,
+            "entries": 106
+          },
+          {
+            "access": 14,
+            "dirty": 11,
+            "entries": 105
+          },
+          {
+            "access": 13,
+            "dirty": 10,
+            "entries": 103
+          },
+          {
+            "access": 11,
+            "dirty": 8,
+            "entries": 91
+          },
+          {
+            "access": 13,
+            "dirty": 11,
+            "entries": 73
+          },
+          {
+            "access": 17,
+            "dirty": 14,
+            "entries": 68
+          }
+        ],
+        "compression": [
+          {
+            "access": 16,
+            "dirty": 13,
+            "entries": 182
+          },
+          {
+            "access": 12,
+            "dirty": 9,
+            "entries": 171
+          },
+          {
+            "access": 11,
+            "dirty": 9,
+            "entries": 142
+          },
+          {
+            "access": 13,
+            "dirty": 10,
+            "entries": 111
+          },
+          {
+            "access": 17,
+            "dirty": 14,
+            "entries": 107
+          },
+          {
+            "access": 12,
+            "dirty": 10,
+            "entries": 103
+          },
+          {
+            "access": 15,
+            "dirty": 12,
+            "entries": 103
+          },
+          {
+            "access": 13,
+            "dirty": 11,
+            "entries": 83
+          },
+          {
+            "access": 11,
+            "dirty": 8,
+            "entries": 78
+          },
+          {
+            "access": 18,
+            "dirty": 15,
+            "entries": 63
+          }
+        ]
+      }
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "entries": 856,
+      "categories": {
+        "fixed_store_root_and_shared_page_provider": {
+          "access_delta": -2,
+          "dirty_delta": -2,
+          "page_instruction_delta": -320000,
+          "changed_regions": 1
+        },
+        "shared_dynamic_page_pool_owner_not_captured": {
+          "access_delta": 270,
+          "dirty_delta": 270,
+          "page_instruction_delta": 43200000,
+          "changed_regions": 92
+        }
+      },
+      "top_positive_regions": [
+        {
+          "region": 119,
+          "start": 7798784,
+          "end": 7864320,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 89,
+          "dirty_delta": 127,
+          "page_instruction_delta": 17280000
+        },
+        {
+          "region": 142,
+          "start": 9306112,
+          "end": 9371648,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 77,
+          "dirty_delta": 80,
+          "page_instruction_delta": 12560000
+        },
+        {
+          "region": 124,
+          "start": 8126464,
+          "end": 8192000,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 46,
+          "dirty_delta": 110,
+          "page_instruction_delta": 12480000
+        },
+        {
+          "region": 123,
+          "start": 8060928,
+          "end": 8126464,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 8,
+          "dirty_delta": 89,
+          "page_instruction_delta": 7760000
+        },
+        {
+          "region": 145,
+          "start": 9502720,
+          "end": 9568256,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 34,
+          "dirty_delta": 32,
+          "page_instruction_delta": 5280000
+        },
+        {
+          "region": 121,
+          "start": 7929856,
+          "end": 7995392,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 48,
+          "dirty_delta": 15,
+          "page_instruction_delta": 5040000
+        },
+        {
+          "region": 112,
+          "start": 7340032,
+          "end": 7405568,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 101,
+          "dirty_delta": -40,
+          "page_instruction_delta": 4880000
+        },
+        {
+          "region": 107,
+          "start": 7012352,
+          "end": 7077888,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 30,
+          "dirty_delta": 30,
+          "page_instruction_delta": 4800000
+        },
+        {
+          "region": 188,
+          "start": 12320768,
+          "end": 12386304,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 27,
+          "dirty_delta": 27,
+          "page_instruction_delta": 4320000
+        },
+        {
+          "region": 110,
+          "start": 7208960,
+          "end": 7274496,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -42,
+          "dirty_delta": 92,
+          "page_instruction_delta": 4000000
+        },
+        {
+          "region": 111,
+          "start": 7274496,
+          "end": 7340032,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 25,
+          "dirty_delta": 24,
+          "page_instruction_delta": 3920000
+        },
+        {
+          "region": 139,
+          "start": 9109504,
+          "end": 9175040,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 22,
+          "dirty_delta": 21,
+          "page_instruction_delta": 3440000
+        }
+      ],
+      "top_negative_regions": [
+        {
+          "region": 113,
+          "start": 7405568,
+          "end": 7471104,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -84,
+          "dirty_delta": -81,
+          "page_instruction_delta": -13200000
+        },
+        {
+          "region": 122,
+          "start": 7995392,
+          "end": 8060928,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -76,
+          "dirty_delta": -78,
+          "page_instruction_delta": -12320000
+        },
+        {
+          "region": 109,
+          "start": 7143424,
+          "end": 7208960,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -64,
+          "dirty_delta": -63,
+          "page_instruction_delta": -10160000
+        },
+        {
+          "region": 126,
+          "start": 8257536,
+          "end": 8323072,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -34,
+          "dirty_delta": -81,
+          "page_instruction_delta": -9200000
+        },
+        {
+          "region": 170,
+          "start": 11141120,
+          "end": 11206656,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -54,
+          "dirty_delta": -51,
+          "page_instruction_delta": -8400000
+        },
+        {
+          "region": 136,
+          "start": 8912896,
+          "end": 8978432,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -54,
+          "dirty_delta": -49,
+          "page_instruction_delta": -8240000
+        },
+        {
+          "region": 141,
+          "start": 9240576,
+          "end": 9306112,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -38,
+          "dirty_delta": -39,
+          "page_instruction_delta": -6160000
+        },
+        {
+          "region": 146,
+          "start": 9568256,
+          "end": 9633792,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -36,
+          "dirty_delta": -33,
+          "page_instruction_delta": -5520000
+        }
+      ],
+      "all_region_deltas": [
+        {
+          "region": 32,
+          "start": 2097152,
+          "end": 2162688,
+          "class": "fixed_store_root_and_shared_page_provider",
+          "access_delta": -2,
+          "dirty_delta": -2,
+          "page_instruction_delta": -320000
+        },
+        {
+          "region": 81,
+          "start": 5308416,
+          "end": 5373952,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 85,
+          "start": 5570560,
+          "end": 5636096,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 95,
+          "start": 6225920,
+          "end": 6291456,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -4,
+          "dirty_delta": -4,
+          "page_instruction_delta": -640000
+        },
+        {
+          "region": 107,
+          "start": 7012352,
+          "end": 7077888,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 30,
+          "dirty_delta": 30,
+          "page_instruction_delta": 4800000
+        },
+        {
+          "region": 108,
+          "start": 7077888,
+          "end": 7143424,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 6,
+          "page_instruction_delta": 720000
+        },
+        {
+          "region": 109,
+          "start": 7143424,
+          "end": 7208960,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -64,
+          "dirty_delta": -63,
+          "page_instruction_delta": -10160000
+        },
+        {
+          "region": 110,
+          "start": 7208960,
+          "end": 7274496,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -42,
+          "dirty_delta": 92,
+          "page_instruction_delta": 4000000
+        },
+        {
+          "region": 111,
+          "start": 7274496,
+          "end": 7340032,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 25,
+          "dirty_delta": 24,
+          "page_instruction_delta": 3920000
+        },
+        {
+          "region": 112,
+          "start": 7340032,
+          "end": 7405568,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 101,
+          "dirty_delta": -40,
+          "page_instruction_delta": 4880000
+        },
+        {
+          "region": 113,
+          "start": 7405568,
+          "end": 7471104,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -84,
+          "dirty_delta": -81,
+          "page_instruction_delta": -13200000
+        },
+        {
+          "region": 114,
+          "start": 7471104,
+          "end": 7536640,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 18,
+          "dirty_delta": 20,
+          "page_instruction_delta": 3040000
+        },
+        {
+          "region": 115,
+          "start": 7536640,
+          "end": 7602176,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -28,
+          "dirty_delta": -29,
+          "page_instruction_delta": -4560000
+        },
+        {
+          "region": 116,
+          "start": 7602176,
+          "end": 7667712,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -12,
+          "dirty_delta": 19,
+          "page_instruction_delta": 560000
+        },
+        {
+          "region": 117,
+          "start": 7667712,
+          "end": 7733248,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 0,
+          "dirty_delta": -34,
+          "page_instruction_delta": -2720000
+        },
+        {
+          "region": 118,
+          "start": 7733248,
+          "end": 7798784,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -45,
+          "dirty_delta": 35,
+          "page_instruction_delta": -800000
+        },
+        {
+          "region": 119,
+          "start": 7798784,
+          "end": 7864320,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 89,
+          "dirty_delta": 127,
+          "page_instruction_delta": 17280000
+        },
+        {
+          "region": 120,
+          "start": 7864320,
+          "end": 7929856,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 8,
+          "dirty_delta": -75,
+          "page_instruction_delta": -5360000
+        },
+        {
+          "region": 121,
+          "start": 7929856,
+          "end": 7995392,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 48,
+          "dirty_delta": 15,
+          "page_instruction_delta": 5040000
+        },
+        {
+          "region": 122,
+          "start": 7995392,
+          "end": 8060928,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -76,
+          "dirty_delta": -78,
+          "page_instruction_delta": -12320000
+        },
+        {
+          "region": 123,
+          "start": 8060928,
+          "end": 8126464,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 8,
+          "dirty_delta": 89,
+          "page_instruction_delta": 7760000
+        },
+        {
+          "region": 124,
+          "start": 8126464,
+          "end": 8192000,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 46,
+          "dirty_delta": 110,
+          "page_instruction_delta": 12480000
+        },
+        {
+          "region": 125,
+          "start": 8192000,
+          "end": 8257536,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 61,
+          "dirty_delta": -36,
+          "page_instruction_delta": 2000000
+        },
+        {
+          "region": 126,
+          "start": 8257536,
+          "end": 8323072,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -34,
+          "dirty_delta": -81,
+          "page_instruction_delta": -9200000
+        },
+        {
+          "region": 127,
+          "start": 8323072,
+          "end": 8388608,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 7,
+          "page_instruction_delta": 1040000
+        },
+        {
+          "region": 128,
+          "start": 8388608,
+          "end": 8454144,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -32,
+          "dirty_delta": -31,
+          "page_instruction_delta": -5040000
+        },
+        {
+          "region": 131,
+          "start": 8585216,
+          "end": 8650752,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 132,
+          "start": 8650752,
+          "end": 8716288,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 135,
+          "start": 8847360,
+          "end": 8912896,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 136,
+          "start": 8912896,
+          "end": 8978432,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -54,
+          "dirty_delta": -49,
+          "page_instruction_delta": -8240000
+        },
+        {
+          "region": 137,
+          "start": 8978432,
+          "end": 9043968,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 23,
+          "dirty_delta": 17,
+          "page_instruction_delta": 3200000
+        },
+        {
+          "region": 138,
+          "start": 9043968,
+          "end": 9109504,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -20,
+          "dirty_delta": -19,
+          "page_instruction_delta": -3120000
+        },
+        {
+          "region": 139,
+          "start": 9109504,
+          "end": 9175040,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 22,
+          "dirty_delta": 21,
+          "page_instruction_delta": 3440000
+        },
+        {
+          "region": 140,
+          "start": 9175040,
+          "end": 9240576,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -10,
+          "dirty_delta": -6,
+          "page_instruction_delta": -1280000
+        },
+        {
+          "region": 141,
+          "start": 9240576,
+          "end": 9306112,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -38,
+          "dirty_delta": -39,
+          "page_instruction_delta": -6160000
+        },
+        {
+          "region": 142,
+          "start": 9306112,
+          "end": 9371648,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 77,
+          "dirty_delta": 80,
+          "page_instruction_delta": 12560000
+        },
+        {
+          "region": 143,
+          "start": 9371648,
+          "end": 9437184,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 13,
+          "dirty_delta": 17,
+          "page_instruction_delta": 2400000
+        },
+        {
+          "region": 144,
+          "start": 9437184,
+          "end": 9502720,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -7,
+          "dirty_delta": -14,
+          "page_instruction_delta": -1680000
+        },
+        {
+          "region": 145,
+          "start": 9502720,
+          "end": 9568256,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 34,
+          "dirty_delta": 32,
+          "page_instruction_delta": 5280000
+        },
+        {
+          "region": 146,
+          "start": 9568256,
+          "end": 9633792,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -36,
+          "dirty_delta": -33,
+          "page_instruction_delta": -5520000
+        },
+        {
+          "region": 147,
+          "start": 9633792,
+          "end": 9699328,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": -3,
+          "page_instruction_delta": -160000
+        },
+        {
+          "region": 148,
+          "start": 9699328,
+          "end": 9764864,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 17,
+          "dirty_delta": 18,
+          "page_instruction_delta": 2800000
+        },
+        {
+          "region": 149,
+          "start": 9764864,
+          "end": 9830400,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 150,
+          "start": 9830400,
+          "end": 9895936,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 5,
+          "page_instruction_delta": 800000
+        },
+        {
+          "region": 151,
+          "start": 9895936,
+          "end": 9961472,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 152,
+          "start": 9961472,
+          "end": 10027008,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 153,
+          "start": 10027008,
+          "end": 10092544,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": 1,
+          "page_instruction_delta": 160000
+        },
+        {
+          "region": 157,
+          "start": 10289152,
+          "end": 10354688,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 12,
+          "dirty_delta": 12,
+          "page_instruction_delta": 1920000
+        },
+        {
+          "region": 164,
+          "start": 10747904,
+          "end": 10813440,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": 1,
+          "page_instruction_delta": 160000
+        },
+        {
+          "region": 165,
+          "start": 10813440,
+          "end": 10878976,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 9,
+          "dirty_delta": 6,
+          "page_instruction_delta": 1200000
+        },
+        {
+          "region": 166,
+          "start": 10878976,
+          "end": 10944512,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 15,
+          "dirty_delta": 16,
+          "page_instruction_delta": 2480000
+        },
+        {
+          "region": 167,
+          "start": 10944512,
+          "end": 11010048,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": 1,
+          "page_instruction_delta": 160000
+        },
+        {
+          "region": 168,
+          "start": 11010048,
+          "end": 11075584,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -7,
+          "dirty_delta": -2,
+          "page_instruction_delta": -720000
+        },
+        {
+          "region": 169,
+          "start": 11075584,
+          "end": 11141120,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 13,
+          "dirty_delta": 15,
+          "page_instruction_delta": 2240000
+        },
+        {
+          "region": 170,
+          "start": 11141120,
+          "end": 11206656,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -54,
+          "dirty_delta": -51,
+          "page_instruction_delta": -8400000
+        },
+        {
+          "region": 171,
+          "start": 11206656,
+          "end": 11272192,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 20,
+          "dirty_delta": 21,
+          "page_instruction_delta": 3280000
+        },
+        {
+          "region": 172,
+          "start": 11272192,
+          "end": 11337728,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 18,
+          "dirty_delta": 16,
+          "page_instruction_delta": 2720000
+        },
+        {
+          "region": 173,
+          "start": 11337728,
+          "end": 11403264,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 8,
+          "page_instruction_delta": 1120000
+        },
+        {
+          "region": 174,
+          "start": 11403264,
+          "end": 11468800,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 1,
+          "dirty_delta": 3,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 175,
+          "start": 11468800,
+          "end": 11534336,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -34,
+          "dirty_delta": -27,
+          "page_instruction_delta": -4880000
+        },
+        {
+          "region": 176,
+          "start": 11534336,
+          "end": 11599872,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 25,
+          "dirty_delta": 12,
+          "page_instruction_delta": 2960000
+        },
+        {
+          "region": 177,
+          "start": 11599872,
+          "end": 11665408,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": -5,
+          "page_instruction_delta": -160000
+        },
+        {
+          "region": 178,
+          "start": 11665408,
+          "end": 11730944,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 10,
+          "dirty_delta": 12,
+          "page_instruction_delta": 1760000
+        },
+        {
+          "region": 179,
+          "start": 11730944,
+          "end": 11796480,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -3,
+          "dirty_delta": -2,
+          "page_instruction_delta": -400000
+        },
+        {
+          "region": 180,
+          "start": 11796480,
+          "end": 11862016,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 2,
+          "page_instruction_delta": 560000
+        },
+        {
+          "region": 181,
+          "start": 11862016,
+          "end": 11927552,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 11,
+          "dirty_delta": 11,
+          "page_instruction_delta": 1760000
+        },
+        {
+          "region": 182,
+          "start": 11927552,
+          "end": 11993088,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 15,
+          "page_instruction_delta": 1600000
+        },
+        {
+          "region": 183,
+          "start": 11993088,
+          "end": 12058624,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 20,
+          "dirty_delta": 9,
+          "page_instruction_delta": 2320000
+        },
+        {
+          "region": 184,
+          "start": 12058624,
+          "end": 12124160,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -4,
+          "dirty_delta": -1,
+          "page_instruction_delta": -400000
+        },
+        {
+          "region": 185,
+          "start": 12124160,
+          "end": 12189696,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 16,
+          "dirty_delta": 16,
+          "page_instruction_delta": 2560000
+        },
+        {
+          "region": 186,
+          "start": 12189696,
+          "end": 12255232,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 15,
+          "dirty_delta": 14,
+          "page_instruction_delta": 2320000
+        },
+        {
+          "region": 187,
+          "start": 12255232,
+          "end": 12320768,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 11,
+          "dirty_delta": 11,
+          "page_instruction_delta": 1760000
+        },
+        {
+          "region": 188,
+          "start": 12320768,
+          "end": 12386304,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 27,
+          "dirty_delta": 27,
+          "page_instruction_delta": 4320000
+        },
+        {
+          "region": 189,
+          "start": 12386304,
+          "end": 12451840,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 5,
+          "dirty_delta": 5,
+          "page_instruction_delta": 800000
+        },
+        {
+          "region": 190,
+          "start": 12451840,
+          "end": 12517376,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -32,
+          "dirty_delta": -31,
+          "page_instruction_delta": -5040000
+        },
+        {
+          "region": 191,
+          "start": 12517376,
+          "end": 12582912,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 13,
+          "dirty_delta": 13,
+          "page_instruction_delta": 2080000
+        },
+        {
+          "region": 192,
+          "start": 12582912,
+          "end": 12648448,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 13,
+          "dirty_delta": 14,
+          "page_instruction_delta": 2160000
+        },
+        {
+          "region": 193,
+          "start": 12648448,
+          "end": 12713984,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -23,
+          "dirty_delta": -23,
+          "page_instruction_delta": -3680000
+        },
+        {
+          "region": 194,
+          "start": 12713984,
+          "end": 12779520,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 7,
+          "dirty_delta": 7,
+          "page_instruction_delta": 1120000
+        },
+        {
+          "region": 195,
+          "start": 12779520,
+          "end": 12845056,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 11,
+          "dirty_delta": 11,
+          "page_instruction_delta": 1760000
+        },
+        {
+          "region": 196,
+          "start": 12845056,
+          "end": 12910592,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 10,
+          "dirty_delta": 10,
+          "page_instruction_delta": 1600000
+        },
+        {
+          "region": 197,
+          "start": 12910592,
+          "end": 12976128,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        },
+        {
+          "region": 198,
+          "start": 12976128,
+          "end": 13041664,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 8,
+          "dirty_delta": 8,
+          "page_instruction_delta": 1280000
+        },
+        {
+          "region": 199,
+          "start": 13041664,
+          "end": 13107200,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 7,
+          "dirty_delta": 7,
+          "page_instruction_delta": 1120000
+        },
+        {
+          "region": 200,
+          "start": 13107200,
+          "end": 13172736,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        },
+        {
+          "region": 201,
+          "start": 13172736,
+          "end": 13238272,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 9,
+          "dirty_delta": 9,
+          "page_instruction_delta": 1440000
+        },
+        {
+          "region": 202,
+          "start": 13238272,
+          "end": 13303808,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 203,
+          "start": 13303808,
+          "end": 13369344,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 204,
+          "start": 13369344,
+          "end": 13434880,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 206,
+          "start": 13500416,
+          "end": 13565952,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": -1,
+          "dirty_delta": -1,
+          "page_instruction_delta": -160000
+        },
+        {
+          "region": 207,
+          "start": 13565952,
+          "end": 13631488,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 2,
+          "dirty_delta": 2,
+          "page_instruction_delta": 320000
+        },
+        {
+          "region": 208,
+          "start": 13631488,
+          "end": 13697024,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 3,
+          "dirty_delta": 3,
+          "page_instruction_delta": 480000
+        },
+        {
+          "region": 211,
+          "start": 13828096,
+          "end": 13893632,
+          "class": "shared_dynamic_page_pool_owner_not_captured",
+          "access_delta": 6,
+          "dirty_delta": 6,
+          "page_instruction_delta": 960000
+        }
+      ],
+      "count_histograms": {
+        "control": [
+          {
+            "access": 3,
+            "dirty": 3,
+            "entries": 351
+          },
+          {
+            "access": 51,
+            "dirty": 45,
+            "entries": 8
+          },
+          {
+            "access": 160,
+            "dirty": 150,
+            "entries": 7
+          },
+          {
+            "access": 57,
+            "dirty": 51,
+            "entries": 6
+          },
+          {
+            "access": 147,
+            "dirty": 137,
+            "entries": 5
+          },
+          {
+            "access": 70,
+            "dirty": 64,
+            "entries": 5
+          },
+          {
+            "access": 73,
+            "dirty": 67,
+            "entries": 4
+          },
+          {
+            "access": 162,
+            "dirty": 151,
+            "entries": 4
+          },
+          {
+            "access": 161,
+            "dirty": 150,
+            "entries": 4
+          },
+          {
+            "access": 152,
+            "dirty": 143,
+            "entries": 4
+          }
+        ],
+        "compression": [
+          {
+            "access": 3,
+            "dirty": 3,
+            "entries": 351
+          },
+          {
+            "access": 57,
+            "dirty": 51,
+            "entries": 8
+          },
+          {
+            "access": 51,
+            "dirty": 45,
+            "entries": 8
+          },
+          {
+            "access": 148,
+            "dirty": 138,
+            "entries": 6
+          },
+          {
+            "access": 161,
+            "dirty": 151,
+            "entries": 6
+          },
+          {
+            "access": 160,
+            "dirty": 150,
+            "entries": 5
+          },
+          {
+            "access": 71,
+            "dirty": 65,
+            "entries": 5
+          },
+          {
+            "access": 74,
+            "dirty": 68,
+            "entries": 4
+          },
+          {
+            "access": 163,
+            "dirty": 152,
+            "entries": 4
+          },
+          {
+            "access": 176,
+            "dirty": 164,
+            "entries": 4
+          }
+        ]
+      }
+    }
+  },
+  "conclusion": "No stack/static/hot-control region count increase occurs in receive or timer_executor. Receive net +352m page I and timer net +42.88m arise entirely at region 32 and higher dynamic shared pool addresses. Exact dynamic Runtime-versus-Nyxus ownership is unavailable from captured page sets alone; no per-allocation or fault-origin detail was captured. Producer table/output attribution and a fixed extra receive page are not established.",
+  "raw_audit_receipts": [
+    {
+      "path": "research/experiments/2026-10-30-tripwire-round4/review/control-raw-audit.json",
+      "bytes": 80769,
+      "sha256": "447041a1898b34437ee4a0f00146151d88503a23ea606a1e1e32eded5e393c83"
+    },
+    {
+      "path": "research/experiments/2026-10-30-tripwire-round4/review/compression-raw-audit.json",
+      "bytes": 80862,
+      "sha256": "bee7d4c9c46b44816b1bf2b5b37cb76a0a1fd8b7946603b3b7dfbeeb303c7682"
+    }
+  ],
+  "canonical_memory_receipts": [
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/control-artifacts/reactor_cell.memory.json",
+      "bytes": 1355,
+      "sha256": "cb864832a0a4fb3ce0ad87597326166ba263ffeb8a0d9461838f6d6677b3a544"
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-artifacts/reactor_cell.memory.json",
+      "bytes": 1355,
+      "sha256": "ca5a3cec63df2db9686c1f730131264dff4d4543ce7efd35c26b64f3dcc3aaad"
+    }
+  ],
+  "paired_page_review": {
+    "path": "research/experiments/2026-10-30-tripwire-round4/review/compression-page-paired-review.json",
+    "bytes": 19904,
+    "sha256": "f6227f49af2b73dd99f4cc7d9cc0701178c3d5ae05c992b34c1edfa8187c40d7"
+  }
+}

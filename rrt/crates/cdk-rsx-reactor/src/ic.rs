@@ -111,6 +111,13 @@ fn write_frame<R>(store: &Store, f: impl for<'s> FnOnce(&Scope<'s>) -> Result<R>
 fn read_frame<R>(store: &Store, f: impl for<'s> FnOnce(&ReadScope<'s>) -> Result<R>) -> Result<R> {
     store.read(|scope| Ok(f(scope)))?
 }
+// IC time is constant during one physical execution, including DTS slices.
+// Keep this lazy clock local to the synchronous scheduler invocation: logical
+// methods and their continuations can span different physical executions.
+pub(super) fn turn_clock(mut read: impl FnMut() -> u64) -> impl FnMut() -> u64 {
+    let mut now = None;
+    move || *now.get_or_insert_with(&mut read)
+}
 pub fn start(store: Store, host: Rc<dyn Host>, runtime: Rc<Runtime>) {
     let c = Rc::new(Controller {
         store,
@@ -186,10 +193,10 @@ pub fn turn_wire(bytes: &[u8]) -> Vec<u8> {
 #[cfg(feature = "tripwire")]
 pub fn receive_tripwire(
     sender: cdk_rsx::Principal,
-    packet: crate::tripwire::BatchPacket<'_>,
+    packet: crate::tripwire::EnvelopePacket<'_>,
 ) -> Vec<u8> {
     let batch =
-        crate::wire::BatchRef::from_packet(packet).expect("valid Tripwire peer descriptors");
+        crate::wire::BatchRef::from_envelope(packet).expect("bounded Tripwire peer envelope");
     crate::tripwire::encode_ack(&receive(sender, batch))
 }
 #[cfg(feature = "tripwire")]
@@ -225,7 +232,7 @@ fn decode_turn_response(bytes: &[u8]) -> bool {
 fn encode_batch_request(batch: &crate::SharedBatch) -> Vec<u8> {
     #[cfg(feature = "tripwire")]
     {
-        crate::tripwire::encode_batch(batch)
+        crate::tripwire::encode_envelope(batch)
     }
     #[cfg(not(feature = "tripwire"))]
     {
@@ -357,9 +364,11 @@ impl Controller {
             crate::profile::Phase::ControllerTurn,
             || {
                 write_frame(&self.store, |scope| {
-                    self.runtime.scheduler.run(scope, cdk_rsx::api::time, || {
-                        cdk_rsx::api::performance_counter(0)
-                    })
+                    self.runtime
+                        .scheduler
+                        .run(scope, turn_clock(cdk_rsx::api::time), || {
+                            cdk_rsx::api::performance_counter(0)
+                        })
                 })
             },
         ));

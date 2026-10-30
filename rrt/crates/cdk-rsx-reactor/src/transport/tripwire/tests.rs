@@ -9,7 +9,7 @@ fn origin() -> Origin {
         operation: vec![0, 255, 17],
     }
 }
-fn payloads() -> Vec<Payload> {
+pub(super) fn payloads() -> Vec<Payload> {
     vec![
         Payload::Request {
             origin: origin(),
@@ -46,7 +46,7 @@ fn payloads() -> Vec<Payload> {
         },
     ]
 }
-fn batch(payloads: Vec<Payload>) -> Batch {
+pub(super) fn batch(payloads: Vec<Payload>) -> Batch {
     Batch {
         version: u32::MAX,
         segments: vec![Segment {

@@ -1,0 +1,218 @@
+diff --git a/rrt/crates/cdk-rsx-reactor/src/ic.rs b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+index 88e54675..3452ce37 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/ic.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+@@ -111,6 +111,13 @@ fn write_frame<R>(store: &Store, f: impl for<'s> FnOnce(&Scope<'s>) -> Result<R>
+ fn read_frame<R>(store: &Store, f: impl for<'s> FnOnce(&ReadScope<'s>) -> Result<R>) -> Result<R> {
+     store.read(|scope| Ok(f(scope)))?
+ }
++// IC time is constant during one physical execution, including DTS slices.
++// Keep this lazy clock local to the synchronous scheduler invocation: logical
++// methods and their continuations can span different physical executions.
++pub(super) fn turn_clock(mut read: impl FnMut() -> u64) -> impl FnMut() -> u64 {
++    let mut now = None;
++    move || *now.get_or_insert_with(&mut read)
++}
+ pub fn start(store: Store, host: Rc<dyn Host>, runtime: Rc<Runtime>) {
+     let c = Rc::new(Controller {
+         store,
+@@ -357,9 +364,11 @@ impl Controller {
+             crate::profile::Phase::ControllerTurn,
+             || {
+                 write_frame(&self.store, |scope| {
+-                    self.runtime.scheduler.run(scope, cdk_rsx::api::time, || {
+-                        cdk_rsx::api::performance_counter(0)
+-                    })
++                    self.runtime
++                        .scheduler
++                        .run(scope, turn_clock(cdk_rsx::api::time), || {
++                            cdk_rsx::api::performance_counter(0)
++                        })
+                 })
+             },
+         ));
+diff --git a/rrt/crates/cdk-rsx-reactor/src/tests.rs b/rrt/crates/cdk-rsx-reactor/src/tests.rs
+index a0fd43cd..d59b9c75 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/tests.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/tests.rs
+@@ -714,6 +714,180 @@ fn pagination_is_keyset_ordered_for_untrusted_absent_cursor() -> Result<()> {
+     Ok(())
+ }
+ 
++#[test]
++fn ic_turn_clock_is_lazy_and_refreshes_for_each_physical_turn() {
++    let reads = Cell::new(0);
++    let source = Cell::new(0);
++    let read = || {
++        reads.set(reads.get() + 1);
++        source.get()
++    };
++    let unused = ic::turn_clock(|| panic!("unused clock must not read the IC API"));
++    assert_eq!(reads.get(), 0);
++    // Constructing and dropping a turn performs no API read, including where
++    // time is unavailable. Zero and the full u64 domain are valid timestamps.
++    drop(unused);
++    for at in [0, 1_800_000_000_123_456_789, u64::MAX] {
++        source.set(at);
++        let before = reads.get();
++        let mut now = ic::turn_clock(read);
++        assert_eq!(reads.get(), before);
++        assert_eq!(now(), at);
++        source.set(at.wrapping_add(1));
++        assert_eq!(now(), at);
++        assert_eq!(reads.get(), before + 1);
++    }
++}
++
++#[test]
++fn ic_turn_clock_preserves_protocol_phases_absolute_deadlines_and_outcomes() -> Result<()> {
++    #[derive(Debug, PartialEq, Eq)]
++    struct Snapshot {
++        phases: Vec<(&'static str, u64)>,
++        plans: Vec<scheduler::WakePlan>,
++        results: Vec<Option<Outcome>>,
++        requests: Vec<u8>,
++        steps: u64,
++    }
++    struct Receiver {
++        reactor: Rc<Reactor>,
++        runtime: Rc<Runtime>,
++        phases: Rc<RefCell<Vec<(&'static str, u64)>>>,
++        deferred: Cell<bool>,
++    }
++    impl scheduler::Driver for Receiver {
++        fn readiness(&self, scope: &ReadScope<'_>, now: u64) -> scheduler::Readiness {
++            self.phases.borrow_mut().push(("readiness", now));
++            self.runtime.view(scope).incoming_readiness(now)
++        }
++        fn step(&self, scope: &Scope<'_>, p: Priority, now: u64) -> Result<scheduler::Step> {
++            self.phases.borrow_mut().push(("step", now));
++            assert_eq!(
++                self.runtime.scheduler.run(
++                    scope,
++                    ic::turn_clock(|| panic!("reentrant scheduling must not read time")),
++                    || panic!("reentrant scheduling must not read instructions"),
++                )?,
++                scheduler::WakePlan::default()
++            );
++            self.reactor
++                .view(scope)
++                .process_one(p, now, |_, route, body| {
++                    self.phases.borrow_mut().push(("router", now));
++                    Ok(if route == "later" && !self.deferred.replace(true) {
++                        Decision::Later
++                    } else {
++                        assert_ne!(route, "expired", "expired requests must not run an effect");
++                        Decision::Reply(body.to_vec())
++                    })
++                })?;
++            Ok(scheduler::Step::done(
++                self.readiness(&scope.read_only(), now),
++            ))
++        }
++    }
++    const AT: u64 = 1_800_000_000_123_456_789;
++    fn run(cached: bool) -> Result<(Snapshot, Vec<u64>)> {
++        let mut a = Harness::new(1, Settings::default())?;
++        let mut b = Harness::new(2, Settings::default())?;
++        a.peer(b.id)?;
++        b.peer(a.id)?;
++        let mut addresses = Vec::new();
++        for (route, body, expiry) in [
++            ("expired", 1, Some(AT - 1)),
++            ("reply", 2, Some(AT + 10_000_000_000)),
++            ("later", 3, None),
++        ] {
++            addresses.push(
++                update!(a, |r| r.request_encoded_until(
++                    b.id,
++                    WorkPriority::Interactive,
++                    origin(a.id),
++                    route,
++                    1,
++                    vec![body],
++                    expiry,
++                    AT - 2,
++                ))?
++                .unwrap(),
++            );
++        }
++        let mut request = update!(a, |r| r.prepare_exchange(Priority::Interactive, AT))?.unwrap();
++        let batch = request.batch.to_batch();
++        let requests = receive_fixture_bytes(&batch);
++        let ack = update!(b, |r| r.receive_fixture(a.id, batch, AT, || 0))?;
++        update!(a, |r| r.finish_exchange(&mut request, Some(ack), AT))?;
++        let phases = Rc::new(RefCell::new(Vec::new()));
++        let scheduler = &b.runtime.scheduler;
++        scheduler.register(
++            Rc::new(Receiver {
++                reactor: b.reactor.clone(),
++                runtime: b.runtime.clone(),
++                phases: phases.clone(),
++                deferred: Cell::new(false),
++            }),
++            false,
++        );
++        let mut plans = Vec::new();
++        let mut counts = Vec::new();
++        for at in [AT, AT + 999_999_999, AT + 1_000_000_000] {
++            let reads = Cell::new(0);
++            let now = || {
++                reads.set(reads.get() + 1);
++                at
++            };
++            plans.push(with_scope(&b.store, |scope| {
++                if cached {
++                    scheduler.run(scope, ic::turn_clock(now), || 0)
++                } else {
++                    scheduler.run(scope, now, || 0)
++                }
++            })?);
++            counts.push(reads.get());
++        }
++        assert_eq!(plans[0].deadline, Some(AT + 1_000_000_000));
++        assert_eq!(plans[1], plans[0]);
++        assert_eq!(plans[2], scheduler::WakePlan::default());
++        let steps = scheduler.stats().steps;
++        assert!(exchange(&mut b, &mut a, AT + 1_000_000_000)?);
++        drain(&mut a, AT + 1_000_000_000, &mut Vec::new())?;
++        let results = addresses
++            .into_iter()
++            .map(|address| read!(a, |r| r.result(address)))
++            .collect::<Result<Vec<_>>>()?;
++        assert_eq!(
++            results,
++            [
++                Some(Outcome::Expired),
++                Some(Outcome::Reply(vec![2])),
++                Some(Outcome::Reply(vec![3]))
++            ]
++        );
++        let phases = phases.borrow().clone();
++        Ok((
++            Snapshot {
++                phases,
++                plans,
++                results,
++                requests,
++                steps,
++            },
++            counts,
++        ))
++    }
++    let (raw, raw_reads) = run(false)?;
++    let (cached, cached_reads) = run(true)?;
++    assert_eq!(cached, raw);
++    assert_eq!(cached_reads, [1, 1, 1]);
++    assert!(
++        raw_reads
++            .iter()
++            .zip(cached_reads)
++            .all(|(raw, cached)| *raw > cached)
++    );
++    Ok(())
++}
++
+ #[test]
+ fn scheduler_priority_fair_batches_instruction_budget_and_no_idle_poll() -> Result<()> {
+     let store = Store::default();

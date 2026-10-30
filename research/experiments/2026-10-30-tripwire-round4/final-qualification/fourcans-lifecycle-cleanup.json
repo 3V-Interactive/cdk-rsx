@@ -1,0 +1,6 @@
+{
+  "path": "/dev/shm/r4final-life",
+  "private_server_absent": true,
+  "removed_empty_state_parent": true,
+  "session_shutdown_removed_private_state_children": true
+}

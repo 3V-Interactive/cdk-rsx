@@ -1,0 +1,85 @@
+{
+  "factory_root": "/srv/shared/code/newstack/playground/tripwire-r4-20261030/clock",
+  "factory_base": "bb17d9535865f9c5b9f2e041a273812997bcc693",
+  "factory_candidate": "5802b666cec70ce47aef4e30684a7e84d9d907fe",
+  "factory_tree": "f798ca6fd231ff52f6c63a1b29c654339d258fe4",
+  "factory_clean": true,
+  "sdk_root": "/srv/shared/code/newstack/playground/tripwire-r4-20261030/clock/cdk-rsx",
+  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "sdk_gitlink": "160000 commit d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b\tcdk-rsx",
+  "sdk_clean": true,
+  "sdk_source_unchanged": true,
+  "changed_paths": [
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+    "rrt/crates/cdk-rsx-reactor/src/tests.rs"
+  ],
+  "patch": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/factory.patch",
+    "bytes": 8485,
+    "sha256": "6859e1c0ce0a6622e9addfdeee5824960456a6117e5177d2ed023e5f397f03f7"
+  },
+  "source_proof": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/source-proof.json",
+    "bytes": 4183,
+    "sha256": "13c2db05dd39aaedb2e4370be27cf862d37b81c9f71d7f43ea5b33267d6473b7"
+  },
+  "pinned_toolchain": "nightly-2026-10-15",
+  "metadata": [
+    {
+      "name": "rrt",
+      "workspace_members": 16,
+      "resolved_packages": 202,
+      "all_manifests_exist": true,
+      "candidate_source_manifests_are_real_paths": true,
+      "snapshot": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/rrt-metadata.json.gz",
+        "bytes": 68199,
+        "sha256": "d97570fd0dedaa4fcf5e003e49de3780e1a2dc6557fea3a76751857a0723ab58"
+      },
+      "uncompressed_sha256": "bc197ddf3b28995988c7efc9271a0cb90949667ceb6d4370a9218f713c4cdf78"
+    },
+    {
+      "name": "sdk",
+      "workspace_members": 31,
+      "resolved_packages": 140,
+      "all_manifests_exist": true,
+      "candidate_source_manifests_are_real_paths": true,
+      "snapshot": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/sdk-metadata.json.gz",
+        "bytes": 45197,
+        "sha256": "fb7398f181be06e590baa81fc0b50d7bc1a59862ad792fc4a57b8ecd171be093"
+      },
+      "uncompressed_sha256": "c3a9f8f5d8e7d227fa596df710aeaec2b4c057c5e84bbd47737a7f51543e3f6f"
+    }
+  ],
+  "native": [
+    {
+      "feature": "default",
+      "unit_tests_passed": 48,
+      "doctests_passed": 5,
+      "failures": 0,
+      "exit_code": 0,
+      "log": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/native-default.log",
+        "bytes": 11066,
+        "sha256": "4331198a76f9355599ebb447bcb8106ba4da5751bf93874c03ce8682466703e9"
+      }
+    },
+    {
+      "feature": "tripwire",
+      "unit_tests_passed": 67,
+      "doctests_passed": 5,
+      "failures": 0,
+      "exit_code": 0,
+      "log": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-tripwire-round4/clock/native-tripwire.log",
+        "bytes": 10261,
+        "sha256": "9b5e693869b80e70eedf1b859c2f4808b305ab68b2e10dd514250109db851dcc"
+      }
+    }
+  ],
+  "cargo_target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-r4-20261030/clock-native-temp",
+  "cargo_lease_released": true,
+  "actual_ic_scope": "Pending root canonical Wasm build, actual IC Profile API call-count proof, matched Heavy qualification and actual safety gates. Native clock-count assertions are not IC API measurements."
+}

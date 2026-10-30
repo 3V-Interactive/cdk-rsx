@@ -1,0 +1,102 @@
+{
+  "format": "tripwire-r4-coalesced-native-v1",
+  "factory": "b4cc74d1dc2839d5d9b0fc696b29db0bfd5010e8",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "source_sha256": "d1c0e857b9fcbf85a10c3332ae6e70e25e051e803f11192c8bd929c32b929890",
+  "source_counts": {
+    "factory": 1883,
+    "sdk": 429
+  },
+  "composition": {
+    "safe_envelope_base": "82128a673d5e6ab219042b817abd6c259907299e",
+    "clock_original": "5802b666",
+    "clock_cherry_pick": "86dee146",
+    "coalesced_receive_commit": "b4cc74d1dc2839d5d9b0fc696b29db0bfd5010e8",
+    "producer_unchanged_sha256": "44d8f9c7ff4d8f67cabf3e9543181bee94162418425f6fe20ad5499840665101",
+    "cargo_and_lock_unchanged_from_safe": true
+  },
+  "source_unchanged_during_gates": true,
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/r4-compression-fast-native-tmp-20261030",
+  "freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "metadata": {
+    "command": "cargo metadata --manifest-path rrt/Cargo.toml --locked --offline --format-version=1",
+    "exit": 0,
+    "workspace_members": 16,
+    "packages": 202,
+    "sha256": "488a67d5b7befb6b134ea6fa9870066eaa26514b7b6bff7c370a95baecb12b3c"
+  },
+  "tests": [
+    {
+      "name": "reactor-tripwire",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --features tripwire --locked --offline",
+      "exit": 0,
+      "passed": 81,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "907784669a10dda14e4d0873d50831ca758fe91fc59a5357ef6dc88176d35eff"
+    },
+    {
+      "name": "reactor-default",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --locked --offline",
+      "exit": 0,
+      "passed": 53,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "fcacdc79993674496fc73343c87772dccc31061f192a3738b464a5a36be8ec32"
+    },
+    {
+      "name": "fourcans",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p rrt-fourcans-canister --features tripwire-workload --locked --offline",
+      "exit": 0,
+      "passed": 44,
+      "failed": 0,
+      "ignored": 1,
+      "log_sha256": "2dc346de401c8f2eb9c9c4c890e16f7e23e43fade33e8744e4282ac02e1fe9ed"
+    },
+    {
+      "name": "callback",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p rrt-callback-probe-canister --features tripwire --locked --offline",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "7983430156bea7bd6dfd1bfacedbdbae944bc8e0d276ce5ab45d595a064798c3"
+    },
+    {
+      "name": "takt",
+      "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-takt --features tripwire-workload --locked --offline",
+      "exit": 0,
+      "passed": 72,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "600fcd48f1fc1f4f0d845122ff64f5114fd69f516d9ba7437ced9b965776f06b"
+    }
+  ],
+  "tests_passed": 250,
+  "tests_ignored": 1,
+  "new_coverage": [
+    "NoSliceSource all frame variants with compressed input copied exactly once",
+    "NoSliceSource exact2,000,000-byte decoded inner frame",
+    "NoSliceSource raw incompressible input and corrupt/oversize compressed contracts",
+    "Actual Reactor accepted-prefix lifetime and exact retry through NoSliceSource joint workspace",
+    "Safe LZ4 lengths0..25,65534..65536 and2m; random incompressible,zero,255 and overlapping periodic values"
+  ],
+  "dependency": {
+    "name": "lz4_flex",
+    "version": "0.14.0",
+    "features": [
+      "safe-encode",
+      "safe-decode",
+      "checked-decode"
+    ],
+    "default_features": false,
+    "alloc_feature": false,
+    "changed": false
+  },
+  "scope": "Combined clock + safe LZ4 + one nonborrowed receive allocation. Native checks only; canonical artifact size, matched IC instructions/cycles/page charges/work/latency and lifecycle remain root-owned qualification.",
+  "target_lease": "Released after native gates; no canonical build by lane."
+}

@@ -241,7 +241,11 @@ fn workflow(id: u64) -> Option<WorkflowState> {
         })?)
     }))
 }
-#[update(raw, max_arg_bytes = 2_000_000)]
+#[cfg(not(feature = "tripwire"))]
+const REACTOR_RECEIVE_BYTES: usize = cdk_rsx_reactor::wire::MAX_WIRE_BYTES;
+#[cfg(feature = "tripwire")]
+const REACTOR_RECEIVE_BYTES: usize = cdk_rsx_reactor::tripwire::MAX_ENVELOPE_BYTES;
+#[update(raw, max_arg_bytes = REACTOR_RECEIVE_BYTES)]
 fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {
     let (reject, mode) = checked(runtime::with(|a| {
         Ok(a.store.read(|s| {
@@ -255,9 +259,9 @@ fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {
     #[cfg(not(feature = "tripwire"))]
     let ack = cdk_rsx_reactor::ic::receive_wire(cdk_rsx::api::msg_caller(), &bytes);
     #[cfg(feature = "tripwire")]
-    let ack = cdk_rsx_reactor::tripwire::BatchPacket::with_slice(
+    let ack = cdk_rsx_reactor::tripwire::EnvelopePacket::with_slice(
         &bytes,
-        cdk_rsx_reactor::wire::MAX_WIRE_BYTES,
+        cdk_rsx_reactor::tripwire::MAX_ENVELOPE_BYTES,
         |packet| cdk_rsx_reactor::ic::receive_tripwire(cdk_rsx::api::msg_caller(), packet),
     )
     .expect("callback fixture Tripwire receive");

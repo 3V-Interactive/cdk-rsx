@@ -31,6 +31,7 @@ directory with a README stating method, source identity, result and limits.
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
+| [2026-10-30-tripwire-round4](2026-10-30-tripwire-round4/README.md) | Tripwire round 4: repeated work and packet bytes |
 | [2026-10-30-tripwire-round3](2026-10-30-tripwire-round3/README.md) | Tripwire transport and generated-code experiments — 30 October 2026 |
 | [2026-10-30-tripwire-optimization](2026-10-30-tripwire-optimization/README.md) | Tripwire and RRT optimization — 30 October 2026 |
 | [2026-10-29-trusted-wire-encoding](2026-10-29-trusted-wire-encoding/README.md) | Stopped IC Wire encoding-options experiment |

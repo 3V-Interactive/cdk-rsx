@@ -2130,6 +2130,194 @@ mod heap_tests {
         Ok(())
     }
 
+    #[cfg(feature = "tripwire")]
+    #[test]
+    fn compressed_envelope_authentication_and_version_reject_before_payload_reads() -> Result<()> {
+        use cdk_rsx::tripwire::{Error as SourceError, Source};
+        struct HeaderOnly<'a> {
+            bytes: &'a [u8],
+            reads: std::cell::Cell<usize>,
+        }
+        impl Source for HeaderOnly<'_> {
+            fn len(&self) -> usize {
+                self.bytes.len()
+            }
+            fn copy_range(
+                &self,
+                offset: usize,
+                output: &mut [u8],
+            ) -> std::result::Result<(), SourceError> {
+                if offset + output.len() > tripwire::EnvelopePacket::FIXED_LEN {
+                    self.reads.set(self.reads.get() + 1);
+                }
+                output.copy_from_slice(
+                    self.bytes
+                        .get(offset..offset + output.len())
+                        .ok_or(SourceError::Bounds)?,
+                );
+                Ok(())
+            }
+        }
+        let h = actor(1);
+        let peer = Principal::from_slice(&[2]);
+        // Its deliberately invalid block would fail if decompression were reached.
+        let mut bytes = tripwire::EnvelopePacketArgs {
+            version: WIRE_VERSION,
+            segment_count: 0,
+            codec: 1,
+            uncompressed_len: 1_000_000,
+            data: &[255; 128],
+        }
+        .encode()
+        .unwrap();
+        let receive = |bytes: &[u8], expected| -> Result<()> {
+            let source = HeaderOnly {
+                bytes,
+                reads: std::cell::Cell::new(0),
+            };
+            let ack = h.with(|r| {
+                tripwire::EnvelopePacket::with_source(
+                    &source,
+                    tripwire::MAX_ENVELOPE_BYTES,
+                    |packet| r.receive(peer, BatchRef::from_envelope(packet).unwrap(), 0, || 0),
+                )
+                .unwrap()
+            })?;
+            assert_eq!(ack, Acknowledgement::Rejected(expected));
+            assert_eq!(source.reads.get(), 0);
+            Ok(())
+        };
+        receive(&bytes, Rejection::Unauthorized)?;
+        h.with(|r| r.add_peer(peer, 0))?;
+        bytes[..4].copy_from_slice(&(WIRE_VERSION + 1).to_le_bytes());
+        receive(&bytes, Rejection::Version)?;
+        bytes[..4].copy_from_slice(&WIRE_VERSION.to_le_bytes());
+        bytes[4] = 4;
+        receive(&bytes, Rejection::Version)
+    }
+
+    #[cfg(feature = "tripwire")]
+    #[test]
+    fn compressed_prefix_copies_only_admitted_frames_and_retries_remaining_bytes() -> Result<()> {
+        struct NoSliceSource<'a>(&'a [u8]);
+        impl cdk_rsx::tripwire::Source for NoSliceSource<'_> {
+            fn len(&self) -> usize {
+                self.0.len()
+            }
+            fn copy_range(
+                &self,
+                offset: usize,
+                output: &mut [u8],
+            ) -> std::result::Result<(), cdk_rsx::tripwire::Error> {
+                let end = offset
+                    .checked_add(output.len())
+                    .ok_or(cdk_rsx::tripwire::Error::Bounds)?;
+                output.copy_from_slice(
+                    self.0
+                        .get(offset..end)
+                        .ok_or(cdk_rsx::tripwire::Error::Bounds)?,
+                );
+                Ok(())
+            }
+        }
+        let h = actor(1);
+        let peer = Principal::from_slice(&[2]);
+        let input = h.with(|r| {
+            r.add_peer(peer, 0)?;
+            Ok(Batch {
+                version: WIRE_VERSION,
+                segments: vec![Segment {
+                    priority: Priority::Interactive,
+                    frames: (1..=2)
+                        .map(|sequence| Frame {
+                            sequence,
+                            required_reader: 1,
+                            payload: Payload::Notify {
+                                origin: origin(&r),
+                                route: "prefix".into(),
+                                body: vec![sequence as u8; if sequence == 1 { 1 } else { 512_000 }],
+                            },
+                        })
+                        .collect(),
+                }],
+            })
+        })?;
+        let mut bytes = tripwire::encode_envelope(&SharedBatch::from(input));
+        let exact_retry = bytes.clone();
+        let mut checks = 0;
+        let ack = h.with(|r| {
+            tripwire::EnvelopePacket::with_source(
+                &NoSliceSource(&bytes),
+                tripwire::MAX_ENVELOPE_BYTES,
+                |packet| {
+                    r.receive(peer, BatchRef::from_envelope(packet).unwrap(), 0, || {
+                        checks += 1;
+                        if checks == 1 { 0 } else { u64::MAX }
+                    })
+                },
+            )
+            .unwrap()
+        })?;
+        assert_eq!(
+            ack,
+            Acknowledgement::Accepted(vec![Prefix {
+                priority: Priority::Interactive,
+                accepted: 1
+            }])
+        );
+        assert_eq!(checks, 2);
+        bytes.fill(255);
+        bytes.clear();
+        // The joint compressed/decoded temporary workspace has been dropped.
+        // The surviving small frame owns only RetainedPacket's admitted copy.
+        let saved = h.with(|r| {
+            assert_eq!(r.stats()?.incoming, 1);
+            let state = r.state.borrow();
+            let incoming = &state.peers.get(peer.as_slice()).unwrap().lanes
+                [Priority::Interactive.rank()]
+            .incoming;
+            assert!(incoming.get(&2).is_none());
+            let SharedPayload::Notify { body, .. } = &incoming.get(&1).unwrap().frame.payload
+            else {
+                panic!("notify")
+            };
+            assert_eq!(body.as_slice(), [1]);
+            Ok(body.clone())
+        })?;
+        h.with(|r| {
+            assert!(r.process_one(Priority::Interactive, 0, |_, _, body| {
+                assert_eq!(body, [1]);
+                Ok(Decision::Reply(vec![]))
+            })?);
+            Ok(())
+        })?;
+        assert_eq!(PayloadBytes::strong_count(&saved), 1);
+        let ack = h.with(|r| {
+            tripwire::EnvelopePacket::with_source(
+                &NoSliceSource(&exact_retry),
+                tripwire::MAX_ENVELOPE_BYTES,
+                |packet| r.receive(peer, BatchRef::from_envelope(packet).unwrap(), 0, || 0),
+            )
+            .unwrap()
+        })?;
+        assert_eq!(
+            ack,
+            Acknowledgement::Accepted(vec![Prefix {
+                priority: Priority::Interactive,
+                accepted: 2
+            }])
+        );
+        h.with(|r| {
+            assert_eq!(r.stats()?.incoming, 1);
+            assert!(r.process_one(Priority::Interactive, 0, |_, _, body| {
+                assert_eq!(body, vec![2; 512_000]);
+                Ok(Decision::Reply(vec![]))
+            })?);
+            assert_eq!(r.stats()?.incoming, 0);
+            Ok(())
+        })
+    }
+
     #[test]
     fn request_and_retry_share_exact_admitted_bytes_and_free_after_ack() -> Result<()> {
         let h = actor(1);

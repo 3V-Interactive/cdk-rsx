@@ -1,0 +1,58 @@
+{
+  "factory": "485c80a095c769328be7d47b83152f95f9c8e224",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "commands": [
+    {
+      "name": "reactor",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "-p",
+        "cdk-rsx-reactor",
+        "--features",
+        "tripwire",
+        "--locked",
+        "--offline"
+      ],
+      "exit": 0,
+      "host_seconds": 11.611626554047689
+    },
+    {
+      "name": "fourcans",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "-p",
+        "rrt-fourcans-canister",
+        "--features",
+        "tripwire-workload",
+        "--locked",
+        "--offline"
+      ],
+      "exit": 0,
+      "host_seconds": 70.56090161204338
+    },
+    {
+      "name": "callback-check",
+      "command": [
+        "cargo",
+        "check",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "-p",
+        "rrt-callback-probe-canister",
+        "--features",
+        "tripwire",
+        "--locked",
+        "--offline"
+      ],
+      "exit": 0,
+      "host_seconds": 9.776208547176793
+    }
+  ],
+  "source_unchanged": true
+}

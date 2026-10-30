@@ -362,6 +362,7 @@ dependencies = [
  "cdk-rsx-memory-abi",
  "cdk-rsx-store",
  "cdk-rsx-timers",
+ "lz4_flex",
  "serde",
 ]
 
@@ -964,6 +965,12 @@ checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
 dependencies = [
  "scopeguard",
 ]
+
+[[package]]
+name = "lz4_flex"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226"
 
 [[package]]
 name = "memchr"

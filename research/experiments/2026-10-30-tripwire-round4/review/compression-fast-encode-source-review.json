@@ -1,0 +1,155 @@
+{
+  "status": "NO_SOURCE_BLOCKER_FOR_BOUNDED_EXPERIMENT",
+  "scope": "Read-only review of exact primary 0.14.0 source for an optional public block::compress fast-encode variant. No source change, build, test, server or performance claim by reviewer. This does not replace candidate native/IC qualification.",
+  "archive": {
+    "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0.crate",
+    "sha256": "ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226"
+  },
+  "files": [
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/Cargo.toml",
+      "bytes": 2229,
+      "sha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/lib.rs",
+      "bytes": 5163,
+      "sha256": "a61ef4b28733e7bdd1b758387dece2d8be72059155f9b87d87916b464329b923",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/block/mod.rs",
+      "bytes": 6195,
+      "sha256": "9f48789c8a13510bea3407ec22115d8d6dea0ff614ed741dba2293ffe0a2b66f",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/block/compress.rs",
+      "bytes": 39129,
+      "sha256": "08225a806718562f053637f32e2aa7020897d569aba01b6357c7e44b747b55b1",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/block/hashtable.rs",
+      "bytes": 5690,
+      "sha256": "5b7cebc20eef3153b359a54528a30df31f61fcb38ea59350b592a0b02e8ac997",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/block/decompress_safe.rs",
+      "bytes": 18526,
+      "sha256": "0cd498a960055366fa5549b12329c85aa080def5f088111d76327382c1d817b5",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/block/decompress.rs",
+      "bytes": 24330,
+      "sha256": "e1c00de65ae0c8f94105b7f7dcf1ea12eba87368fb40b29eedc61716ab3d99b9",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/sink.rs",
+      "bytes": 10339,
+      "sha256": "563b4358c3185b8fc1e89ff4924b235c513a5da861e81c2c557dc29158efbc38",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/fastcpy.rs",
+      "bytes": 4062,
+      "sha256": "c3dbe266822f115c526de7a50c4073f1f9ec26e7838ac7959443ca040cb15440",
+      "matches_primary_archive": true
+    },
+    {
+      "path": "/dev/shm/tripwire-r4-20261030/compression-research/lz4_flex-0.14.0/src/fastcpy_unsafe.rs",
+      "bytes": 4999,
+      "sha256": "cfbd64aa10a1511490ea4d67855e9b038bedafd7739335de7e062c23db1576f3",
+      "matches_primary_archive": true
+    }
+  ],
+  "required_experiment_boundary": {
+    "input_max_bytes": 2000000,
+    "default_features": false,
+    "features": [
+      "alloc",
+      "safe-decode",
+      "checked-decode"
+    ],
+    "entrypoint": "lz4_flex::block::compress(&raw_inner_bytes)",
+    "dictionary": "None; independent block, no reusable table or stream history",
+    "application_unsafe": "None; use returned initialized Vec and ordinary reserve/resize/copy_within or a final initialized envelope allocation."
+  },
+  "source_findings": [
+    {
+      "area": "Output capacity and initialization",
+      "evidence": "compress_into_vec_with_dict(false) creates Vec::with_capacity(max), PtrSink tracks position without exposing an uninitialized slice, compression checks maximum output capacity, pointer writes initialize each published prefix byte, and only then Vec::set_len publishes produced length.",
+      "locations": [
+        "src/block/compress.rs:635",
+        "src/block/compress.rs:663",
+        "src/sink.rs:224",
+        "src/block/compress.rs:337",
+        "src/block/compress.rs:494"
+      ]
+    },
+    {
+      "area": "Input loads on Wasm64",
+      "evidence": "Inputs shorter than 13 bytes use last-literal path. Main hash/search loads are guarded by cur<=len-12; matching end leaves 6 bytes, so later hash at cur-2 plus 8-byte usize read remains within len. Candidate positions originate only from the same bounded input; no external dictionary is selected.",
+      "locations": [
+        "src/block/compress.rs:345",
+        "src/block/compress.rs:382",
+        "src/block/compress.rs:459",
+        "src/block/mod.rs:47",
+        "src/block/mod.rs:56"
+      ]
+    },
+    {
+      "area": "Backtracking and match extension",
+      "evidence": "Backtracking checks candidate>0 and cur>literal_start before unchecked previous-byte reads. Match extension separately bounds input and candidate source lengths before 8/4/2/1-byte reads. All pointers read initialized immutable input; source/output allocations are distinct.",
+      "locations": [
+        "src/block/compress.rs:159",
+        "src/block/compress.rs:273"
+      ]
+    },
+    {
+      "area": "Wild literal copies",
+      "evidence": "Encoder may copy up to 7 bytes beyond logical literals (8 bytes even for zero literals); match start remains at least 12 bytes before input end. Destination max-size capacity reserves slack, logical position advances only by literal length, and subsequent token/offset writes fill the published prefix. Terminal literals use exact-length ptr copy, including safe zero-count handling.",
+      "locations": [
+        "src/block/compress.rs:531",
+        "src/block/compress.rs:239",
+        "src/sink.rs:308"
+      ]
+    },
+    {
+      "area": "Hash and integer bounds",
+      "evidence": "Small table is selected only below 65535 input bytes, so stored u16 positions fit. Large positions at 2m fit u32. Hash indices are reduced to 4096 entries; 20+1.1n output bound and all length/pointer calculations are far below isize::MAX on Wasm64.",
+      "locations": [
+        "src/block/compress.rs:565",
+        "src/block/hashtable.rs:89",
+        "src/block/hashtable.rs:146",
+        "src/block/compress.rs:605"
+      ]
+    },
+    {
+      "area": "Decoder cfg and fastcpy reachability",
+      "evidence": "safe-decode selects decompress_safe and SliceSink. fastcpy_unsafe is compiled when safe-encode is absent but its only production caller is unsafe decompress.rs, which is not selected. Encoder uses its own pointer literal copy and PtrSink exact copy, not fastcpy_unsafe.",
+      "locations": [
+        "src/block/mod.rs:22",
+        "src/lib.rs:101",
+        "src/block/decompress.rs:3",
+        "src/block/decompress.rs:361",
+        "src/sink.rs:5"
+      ]
+    }
+  ],
+  "performance_caveats": [
+    "block::compress unconditionally shrink_to_fit before returning: spare header capacity is not guaranteed; prepending 10 bytes with standard Vec methods may allocate/copy again.",
+    "alloc enables heap-allocated zeroed 8/16 KiB tables, replacing the no-alloc stack tables. The relative page/allocation effect requires canonical measurement.",
+    "The fast encoder removes whole maximum-output zeroing through the official crate API but does not establish lower total instructions, cycles, memory or latency.",
+    "Every decoded output and compressed input bound/authentication check from the first variant must remain; safe-decode and checked-decode must remain enabled."
+  ],
+  "recommended_boundary_cases": [
+    "Lengths 0..24 (especially 12/13 and literal copy transitions 8/9/16/17/24/25), empty and all 256 byte values.",
+    "Lengths 65534/65535/65536 (table switch), 2m cap, incompressible pseudorandom values and repeated/overlapping matches.",
+    "Compare safe/fast decoded exact bytes, all frame variants, malformed envelope/decoder rejection, auth-before-read and accepted-prefix lifetime."
+  ]
+}

@@ -11,6 +11,9 @@ use cdk_rsx::{
 use cdk_rsx_collections::nyxus::{Rc, SharedBytesBuilder, SharedText};
 use cdk_rsx_common::{Error as CommonError, Result};
 const MAX: usize = 2_000_000;
+mod envelope;
+use envelope::Encoded;
+pub use envelope::{EnvelopePacket, EnvelopePacketArgs, MAX_ENVELOPE_BYTES, encode_envelope};
 mod receive;
 mod rows;
 #[cfg(test)]
@@ -296,6 +299,7 @@ pub struct BatchRef<'a> {
     segment_count: usize,
     pub(crate) segments: Vec<SegmentRef<'a>>,
     pending: Option<Pending<'a>>,
+    envelope: Option<Encoded<'a>>,
 }
 impl<'a> BatchRef<'a> {
     pub fn from_packet(packet: BatchPacket<'a>) -> std::result::Result<Self, Error> {
@@ -303,6 +307,7 @@ impl<'a> BatchRef<'a> {
             version: packet.version(),
             segment_count: usize::from(packet.segment_count()),
             segments: Vec::new(),
+            envelope: None,
             pending: Some(Pending {
                 layout: Layout::from_byte(packet.integer_widths()).ok_or(Error::Bounds)?,
                 segments: packet.segment_count(),
@@ -492,7 +497,7 @@ fn encode_row(
     }
 }
 
-pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+pub(crate) fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
     const { assert!(BatchPacket::FIXED_LEN == 18) };
     let count: usize = batch
         .segments
@@ -660,6 +665,7 @@ impl<'a> From<&'a Batch> for BatchRef<'a> {
             // Preserve shape rejection even though only three headers are built.
             segment_count: batch.segments.len(),
             pending: None,
+            envelope: None,
             segments: batch
                 .segments
                 .iter()

@@ -1,0 +1,48 @@
+{
+  "scope": "Read only every explicitly indexed complete trace shard; availability is independent of the ordinary raw-ledger audit.",
+  "result": "/dev/shm/tripwire-r4-20261030/metadata-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2eec675b-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+  "result_sha256": "e0904eab114d22dffe0fc0ec8c252468cbe4ce88c954bc89a4c951127c8a77d6",
+  "indexed_shards": 1648,
+  "checked_execution_rows": 44252,
+  "execution_field_occurrences": {
+    "sequence_number": 44252,
+    "attempt": 44252,
+    "disposition": 44252,
+    "module_hash": 44252,
+    "module_hash_kind": 44252,
+    "detail_truncated": 44252,
+    "api_type": 44252,
+    "function": 44252,
+    "call_context_id": 44252,
+    "time_nanos": 44252,
+    "instructions": 44252,
+    "page_access_instructions": 44252,
+    "outcome": 44252,
+    "message": 44252,
+    "wasm_memory_size": 44252,
+    "dirty_pages_tracked": 44252,
+    "accessed_pages": 44252,
+    "dirty_pages": 44252,
+    "stable_memory_size": 44252,
+    "stable_pages_tracked": 44252,
+    "stable_accessed_pages": 44252,
+    "stable_dirty_pages": 44252
+  },
+  "instruction_profile_records": 0,
+  "instruction_profile_field_occurrences": {},
+  "runtime_rule_occurrences": {
+    "ic.cycles.ingress.v1": 18000,
+    "ic.cycles.execution.v1": 56714,
+    "ic.scheduler.slice.v1": 25073,
+    "ic.scheduler.canister.v1": 2251,
+    "ic.cycles.transmission.v1": 3284,
+    "ic.cycles.response_transmission.v1": 6568
+  },
+  "runtime_unit_occurrences": {
+    "cycles": 84566,
+    "round_instructions": 27324
+  },
+  "captured_profile_api_records": [],
+  "named_api_totals": null,
+  "conclusion": "No per-name System API counters or instruction profiles were captured. time, performance_counter and call_data_append invocation/cost totals are unavailable, not zero. No counts are inferred from tariff or aggregate instruction deltas."
+}

@@ -1,0 +1,188 @@
+warning: unused workspace dependency `candid`
+  --> Cargo.toml:46:1
+   |
+46 | candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `candid`
+warning: workspace (manifest) generated 1 warning
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-common v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/rrt/crates/cdk-rsx-common)
+   Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/rrt/crates/cdk-rsx-reactor)
+   Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r4-20261030/compression-fast/rrt/crates/cdk-rsx-takt)
+warning: feature `allocator_ext` is declared but not used
+ --> crates/cdk-rsx-reactor/src/lib.rs:2:43
+  |
+2 | #![feature(arbitrary_self_types_pointers, allocator_ext)]
+  |                                           ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-reactor` (lib) generated 1 warning
+warning: unused imports: `Bytes` and `Text`
+ --> crates/cdk-rsx-takt/src/coordination/tripwire.rs:3:25
+  |
+3 | use cdk_rsx::tripwire::{Bytes, Text};
+  |                         ^^^^^  ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-takt` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-takt` to apply 1 suggestion)
+warning: unused import: `Error`
+ --> crates/cdk-rsx-takt/tests/coordination.rs:3:22
+  |
+3 | use cdk_rsx_common::{Error, Result};
+  |                      ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-takt` (test "coordination") generated 1 warning (run `cargo fix --test "coordination" -p cdk-rsx-takt` to apply 1 suggestion)
+warning: `cdk-rsx-takt` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized] target(s) in 22.37s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/ce794695e625f8bd/out/cdk_rsx_takt-ce794695e625f8bd)
+
+running 10 tests
+test engine::commit::tests::owning_payloads_move_without_clone_or_drop_until_detached_release ... ok
+test driver::tests::due_visits_retain_completion_order_and_dedup_until_consumed ... ok
+test memory::node_table::tests::singleton_replacement_and_removal_keep_sharing_without_spare_rows ... ok
+test memory::node_table::tests::inclusive_exclusive_and_maximum_id_ranges_keep_ascending_order ... ok
+test ready::tests::mixed_push_pop_and_flush_match_the_original_fifo ... ok
+test ready::tests::singleton_successors_stay_inline_until_simultaneous_output_requires_spill ... ok
+test ready::tests::work_queue_frame_has_only_one_inline_item ... ok
+test memory::node_table::tests::sparse_out_of_order_replacements_and_removals_match_ordered_map ... ok
+test engine::save_tests::failed_row_loans_leave_saved_and_detached_values_unchanged ... ok
+test memory::cell::tests::custom_size_and_reply_drop_run_outside_saved_row_loans ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/2facef7ff1caf6d6/out/admission-2facef7ff1caf6d6)
+
+running 1 test
+test full_request_envelope_counts_all_source_enum_schema_prefixes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coordinated_inline.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/e3310447e0762c33/out/coordinated_inline-e3310447e0762c33)
+
+running 9 tests
+test failed_start_removes_only_its_binding_and_duplicate_start_keeps_prior_binding ... ok
+test inline_coordinated_start_keeps_fifo_lane_preference_and_physical_accounting ... ok
+test synchronous_error_uses_remaining_inline_budget_without_pulling_unrelated_work ... ok
+test newly_prepared_coordinated_request_is_saved_and_addressed_during_admission ... ok
+test maintenance_request_starts_inline_but_native_request_stays_deferred ... ok
+test unresolved_inline_timeout_keeps_exact_address_request_and_attempt ... ok
+test older_coordinated_fifo_is_never_bypassed_by_new_admission ... ok
+test immediate_and_deferred_send_failures_use_the_same_explicit_mapper ... ok
+test engine_and_shared_logical_limits_defer_new_coordinated_calls ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coordination.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/4f424286d1a55048/out/coordination-4f424286d1a55048)
+
+running 3 tests
+test finite_wire_addresses_and_topic_identity_are_typed ... ok
+test receiver_subscribes_before_child_admission_and_cleans_busy_subscription ... ok
+test rejected_child_event_retains_exact_delivery_until_explicit_resume_succeeds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/2f063fae847392f0/out/engine-2f063fae847392f0)
+
+running 42 tests
+test due_timeout_still_precedes_prepared_calls_and_ready_work ... ok
+test bounded_history_and_result_expiry ... ok
+test eligible_native_and_reactor_lanes_alternate_ahead_of_ready_work ... ok
+test authoritative_resolution_fences_late_success_from_started_attempts ... ok
+test caught_failure_counts_failed_visit_once_and_successful_recovery_separately ... ok
+test admission_caps_shared_across_typed_engines ... ok
+test history_cursor_and_metadata_remain_exact_after_ring_wrap ... ok
+test execution_pages_use_inclusive_continuation_without_duplicates ... ok
+test inline_admission_reentry_uses_an_independent_pending_fifo ... ok
+test late_positive_old_attempt_settles_same_unfenced_operation ... ok
+test metrics_count_visits_attempts_and_terminal_executions_without_history ... ok
+test inline_local_dispatch_and_result_commit_synchronously ... ok
+test early_handler_reply_finishes_logical_work_but_retains_physical_slot_until_exit ... ok
+test event_checks_exact_producer_visit_and_version ... ok
+test native_physical_limit_does_not_block_reactor_launch_or_local_work ... ok
+test ordinary_rejection_cannot_erase_prior_uncertainty ... ok
+test ready_event_rejects_wrong_producer_before_returning_pending ... ok
+test parallel_siblings_join_in_declared_order ... ok
+test replay_horizon_checked_when_local_node_actually_runs ... ok
+test replacing_a_queued_negative_reply_publishes_one_ready_item_and_keeps_trace_order ... ok
+test engine_physical_ceiling_still_allows_reactor_and_local_work ... ok
+test alternation_survives_continuously_replenished_local_ready_work ... ok
+test prepared_call_starts_before_a_sustained_admission_backlog ... ok
+test reply_mapper_reads_original_calling_node_and_reenters_admission_before_commit ... ok
+test other_engine_occupies_shared_capacity_without_blocking_local_progress ... ok
+test retry_execution_preflights_all_branches_before_any_resume ... ok
+test retry_execution_rejects_unresolved_address_and_forget_rejects_active_work ... ok
+test native_service_rebind_preserves_terminal_state_cumulative_metrics_and_tracing_default ... ok
+test reply_mapper_reentrant_resolution_is_revalidated_before_outer_capture ... ok
+test timeout_keeps_physical_slot_until_callback_exits ... ok
+test reopened_raw_engine_rebinds_custom_callback_bounds ... ok
+test retry_keeps_exact_request_and_operation_key ... ok
+test event_and_resolution_errors_preserve_source_lookup_order ... ok
+test terminal_expiry_does_not_lose_physical_callback_accounting ... ok
+test wait_deadline_remains_absolute_between_turns ... ok
+test tracing_changes_future_default_without_erasing_existing_execution_history ... ok
+test branch_ids_terminal_payload_and_history_survive_each_turn ... ok
+test maximum_live_node_capacity_admits_128_and_rejects_the_next_before_branches ... ok
+test unavailable_logical_capacity_does_not_block_local_progress ... ok
+test repeated_parallel_rounds_keep_sparse_lifetime_ids_with_three_live_nodes ... ok
+test callback_capture_uses_custom_bounds_in_both_directions ... ok
+test resolution_uses_custom_bounds_once_and_rejects_without_mutation ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/inspection.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/12ba975c65a27fdb/out/inspection-12ba975c65a27fdb)
+
+running 3 tests
+test same_numeric_version_with_a_different_signature_has_no_graph_projection ... ok
+test tracing_off_exports_authoritative_current_nodes_without_synthetic_history ... ok
+test retained_entered_events_associate_real_visits_and_truncated_entries_remain_unavailable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/migration.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt/e2ddcb0f5d3b6fe6/out/migration-e2ddcb0f5d3b6fe6)
+
+running 4 tests
+test ready_and_entered_event_waits_remain_on_the_source_definition ... ok
+test physical_handlers_and_saved_effects_refuse_conversion_without_rewriting_request ... ok
+test rejected_payload_conversion_and_missing_rule_leave_source_live ... ok
+test cold_conversion_resumes_parallel_work_and_keeps_terminal_expiry_and_timed_deadline ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cdk_rsx_takt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

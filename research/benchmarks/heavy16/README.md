@@ -3,6 +3,11 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
+The [clock and packet-compression round](bench-2026-10-30-tripwire-round4.md)
+selects synchronous turn-time reuse, bounded safe LZ4 and a shared receive
+workspace. It retains the lower-instruction clock-only option, common-route and
+compression tradeoffs, complete heap-page audits and actual lifecycle coverage.
+
 The [validated-row and state-publication round](bench-2026-10-30-tripwire-round3.md)
 records the selected combination, rejected generated-write and packet-parts
 variants, exact complete costs and current-tooling lifecycle qualification.

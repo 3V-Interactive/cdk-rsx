@@ -1,0 +1,65 @@
+{
+  "counts": {
+    "intentional real Reactor finalization callback trap": 1,
+    "intentional real native mapper callback trap": 1,
+    "intentional real handler callback trap": 2
+  },
+  "logs": [
+    {
+      "canister": "xi2pc-dl777-77777-aaaaq-cai",
+      "index": "0",
+      "time": "1620328630000000010",
+      "text": "[TRAP]: intentional peer exchange rejection\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncanister_update reactor_receive\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "0",
+      "time": "1620328631100000004",
+      "text": "[TRAP]: intentional real Reactor finalization callback trap\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n<rrt_callback_probe_canister::probe::Adapter as cdk_rsx_reactor::ic::Host>::finish\n<cdk_rsx_store::backend::Store>::with::<core::result::Result<(), cdk_rsx_common::Error>, cdk_rsx_reactor::ic::write_frame<(), <cdk_rsx_reactor::ic::ExchangeGuard>::finish::{closure#0}>::{closure#0}>::{closure#0}\n<cdk_rsx_reactor::ic::ExchangeGuard>::finish\n<cdk_rsx_reactor::ic::TransportDriver as cdk_rsx_reactor::scheduler::Driver>::step::{closure#0}\ncdk_rsx_executor::machinery::poll_all\ncdk_rsx::call::callback::<cdk_rsx::call::BufferedResponse<28>>\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "1",
+      "time": "1620328631100000006",
+      "text": "[TRAP]: callback fixture: InvalidInput(\"Reactor shutdown requires drained addressed transport\")\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_pre_upgrade\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "2",
+      "time": "1620328634400000011",
+      "text": "[TRAP]: typed-root KEEP requires drained callbacks and executor tasks\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::assert_upgrade_ready\ncanister_pre_upgrade\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "3",
+      "time": "1620328634400000012",
+      "text": "[TRAP]: intentional real native mapper callback trap\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n<rrt_callback_probe_canister::flow::Flow as cdk_rsx_takt::types::Definition>::reply\n<cdk_rsx_takt::driver::WorkflowHost<rrt_callback_probe_canister::flow::Factory> as cdk_rsx_takt::driver::Host>::native_reply\n<cdk_rsx_store::backend::Store>::with::<core::result::Result<(), cdk_rsx_common::Error>, cdk_rsx_takt::driver::callback<(), <cdk_rsx_takt::driver::Driver>::step::{closure#0}::{closure#1}>::{closure#0}>::{closure#0}\n<cdk_rsx_takt::driver::Driver>::step::{closure#0}\ncdk_rsx_executor::machinery::poll_all\ncdk_rsx::call::callback::<cdk_rsx::call::Response>\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "4",
+      "time": "1620328634400000022",
+      "text": "[TRAP]: callback fixture: InvalidInput(\"callback probe requires full business and transport drain\")\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_pre_upgrade\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "5",
+      "time": "1620328634400000033",
+      "text": "[TRAP]: intentional real handler callback trap\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n<cdk_rsx_store::backend::Store>::with::<(), <rrt_callback_probe_canister::flow::Flow as cdk_rsx_takt::types::Definition>::handler::{closure#0}::{closure#0}>::{closure#0}\n<rrt_callback_probe_canister::flow::Flow as cdk_rsx_takt::types::Definition>::handler::{closure#0}\n<cdk_rsx_takt::driver::Driver>::step::{closure#1}\ncdk_rsx_executor::machinery::poll_all\ncdk_rsx::call::callback::<cdk_rsx::call::Response>\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "6",
+      "time": "1620328634400000041",
+      "text": "[TRAP]: typed-root KEEP requires drained callbacks and executor tasks\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::assert_upgrade_ready\ncanister_pre_upgrade\n"
+    },
+    {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "index": "7",
+      "time": "1620328634400000042",
+      "text": "[TRAP]: intentional real handler callback trap\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n<cdk_rsx_store::backend::Store>::with::<(), <rrt_callback_probe_canister::flow::Flow as cdk_rsx_takt::types::Definition>::handler::{closure#0}::{closure#0}>::{closure#0}\n<rrt_callback_probe_canister::flow::Flow as cdk_rsx_takt::types::Definition>::handler::{closure#0}\n<cdk_rsx_takt::driver::Driver>::step::{closure#1}\ncdk_rsx_executor::machinery::poll_all\ncdk_rsx::call::callback::<cdk_rsx::call::Response>\n"
+    }
+  ],
+  "collector_sha256": "922e64f2333f95e963c4ad94d7a340b8f1d057619d799243525168219f0e135c",
+  "scope": "Read-only IC management fetch_canister_logs after ordinary query observations; exact artifact identity is bound by adjacent actual-ic.json"
+}
