@@ -1,0 +1,31 @@
+{
+  "status": "SELECTED",
+  "factory_runtime_commit": "9c58a3e8339656e9016a00bb55665a6a255290e6",
+  "sdk_commit": "5f59c5b6d464869ff4b0b7f900ed3320c77f2e00",
+  "installed_wasm_sha256": "89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60",
+  "selected": [
+    "checked slice copier inlining",
+    "batch-selected full-domain integer widths",
+    "allocation-free admission normalization with generic checked stack reply"
+  ],
+  "rejected": [
+    "4048-byte retained chunks",
+    "split counted-owner/payload representation"
+  ],
+  "proof": {
+    "native": "combined/native-summary.json",
+    "canonical": "review/combined-canonical-review.json",
+    "full_workload": "review/combined-raw-audit.json",
+    "matched_comparison": "review/combined-matched-comparison.json",
+    "actual_callback_recovery": "callback/qualification.json",
+    "rejected_split_owner": "review/owner-matched-comparison.json"
+  },
+  "source_semantics": "Fresh-install peer contract replacement. No old byte decoder, narrowed scalar domain, ownership shortcut, lifetime extension or legacy adapter.",
+  "scope": "Complete matched optional Tripwire Heavy16; default Wire native checks pass, no new default Wire full-performance claim. No Hylix engine change or new Hylix benchmark claim.",
+  "preserved_unrelated_work": "44 pre-existing user paths remain uncommitted; excluded from all source-qualified candidate builds.",
+  "build_target": "wasm64-unknown-unknown, pinned nightly2026-10-15, SIMD128",
+  "captured_server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "full_documentation_scan": "Existing16 missing historical crypto receipt links reproduced unchanged; changed current guides/new dated evidence checked separately. No failure suppressed.",
+  "current_sdk_documentation_descendant": "ca57c29142bb71a427f379d04dbde19eabb5be72",
+  "documentation_descendant_scope": "Only docs/initpath.md clarifies Wire versus raw/Tripwire return handling. Measured runtime artifacts and receipts retain SDK5f59."
+}

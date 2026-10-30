@@ -1,0 +1,16 @@
+{
+  "status": "PASS source checks; native/IC pending",
+  "factory_commit": "1fb8676b0678c05395c0bd565d8f09b6a1f98022",
+  "sdk_commit": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+  "root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/ingress",
+  "sdk_root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/ingress/cdk-rsx",
+  "changed_files": [
+    "rrt/bench/fourcans/src/admissions.rs",
+    "rrt/bench/fourcans/src/ingress.rs",
+    "rrt/bench/fourcans/src/ingress/tests.rs",
+    "rrt/bench/fourcans/src/lib.rs"
+  ],
+  "message_declarations_unchanged": true,
+  "contract_source_sha256": "18c8abdb67d24ed781f3247fc7f77c91294a031858d5c6a56082d4fec7922b6c",
+  "no_sdk_changes": true
+}

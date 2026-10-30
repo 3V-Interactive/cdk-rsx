@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "recorded_at_utc": "2026-10-30T03:54:12.181565+00:00",
+  "scope": "Native qualification of frozen split Rc<Vec<T>> owner; actual Wasm, IC KEEP and performance are separate root-owned gates",
+  "harness_revision": "73cbc1117055367b4cb05f0499c4a5dc8cb88f26",
+  "sdk_revision": "5ea57ab490e091f27850311932e63670e63abe33",
+  "harness_root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/packets-owner",
+  "sdk_root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/packets-owner/cdk-rsx",
+  "source_hashes_still_exact": true,
+  "native_source_fixes": [],
+  "metadata": {
+    "sdk": "full locked offline PASS",
+    "rrt": "full locked offline PASS"
+  },
+  "test_results": {
+    "native-collections.log": {
+      "passed": 48,
+      "failed": 0,
+      "ignored": 0,
+      "summary_groups": 4
+    },
+    "native-abi.log": {
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "summary_groups": 3
+    },
+    "native-store.log": {
+      "passed": 34,
+      "failed": 0,
+      "ignored": 0,
+      "summary_groups": 3
+    },
+    "native-collections-doc.log": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "summary_groups": 2
+    },
+    "native-reactor-tripwire.log": {
+      "passed": 65,
+      "failed": 0,
+      "ignored": 0,
+      "summary_groups": 3
+    },
+    "native-fourcans-tripwire.log": {
+      "passed": 36,
+      "failed": 0,
+      "ignored": 1,
+      "summary_groups": 3
+    },
+    "native-reactor-wire.log": {
+      "passed": 51,
+      "failed": 0,
+      "ignored": 0,
+      "summary_groups": 3
+    }
+  },
+  "unit_and_integration_tests_passed": 233,
+  "documentation_tests_passed": 26,
+  "total_tests_passed": 259,
+  "intentionally_ignored": {
+    "count": 1,
+    "reason": "Fourcans producer corpus printer, explicit review only; golden corpus comparison test passed"
+  },
+  "native_reflection_assertions": {
+    "SharedSlice_owner_bytes": 8,
+    "SharedBytes_bytes": 16,
+    "SharedText_bytes": 16,
+    "actual_RcInner_nyxus_Vec_u8_bytes": 40,
+    "actual_std_Vec_u8_Nyxus_bytes": 24,
+    "element_and_range_nodes": [
+      "u8",
+      "u32"
+    ],
+    "private_fixture_root_module_count": 2,
+    "actual_Fourcans_root_module_count": 17,
+    "source": "Actual Physical::visit assertions in ABI fixture; actual compiled root catalog assertions in Fourcans tests; native64 only, not a fabricated Wasm inventory"
+  },
+  "target_lease_returned_to": "/root",
+  "cargo_process_remaining": false,
+  "checksums": {
+    "native-collections.log": "bec19f897820b2bb60602c45cf241352b1f6c297b15df49820bf75c3829c366f",
+    "native-abi.log": "a8427d354f17106017ad6d5b2d46621764a8a59ecde1a575962ba4c06a12894e",
+    "native-store.log": "57df1a0a26c574f5168a9377c4132221c03d62a73fcfe96cd8d24be372838d66",
+    "native-collections-doc.log": "eb8112e10b91ce43941d620e7c031218efb98efb0426d4e7807b259f7b8df216",
+    "native-reactor-tripwire.log": "f08fa3da509718d373960b6842049e265c295969582f9c48dc9d6db57ffd1831",
+    "native-fourcans-tripwire.log": "590059e5d147fea0c36e8f5f0f0670840d6e5f967e4e48502458528c53acdb52",
+    "native-reactor-wire.log": "a9399b8be0ccb18b3d4b13620ad84ab372608445f387745806ee45a3d3ddfb28",
+    "native-sdk-metadata.json": "9ff7b6754a519c7d40fed4837282700af6eed1f77db42d12a1a37345ae035e28",
+    "native-rrt-metadata.json": "a8315dc7efbc99bc41bd06d4b50d207175ee5a53476a9e857d37d4a81a9e34d7",
+    "sdk-docs.log": "79bf2ffb0dd5bc6840c37a451e67cbea320311d07556f6a0187fffff3d74540d",
+    "frozen-source.json": "109b322ebc4b642c9f46615460fcc6016fd28ca3589b92163df20e768cbd2891",
+    "sdk.patch": "211c6bae612c8c2bfd52c17c640e006f6e285afc2f7b171141353c08060b4aee",
+    "harness.patch": "634be3d660fb9456abea46630c845b129638693e17d7eea604865a3ed9568047"
+  }
+}

@@ -1,0 +1,19 @@
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index bde54c28..b16570a7 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -14,9 +14,11 @@ const MAX: usize = 2_000_000;
+ mod rows;
+ use rows::*;
+ const ROW_SCRATCH_BYTES: usize = 1824;
+-// The shared owner has two native words of header. Keep an ordinary chunk's
+-// complete allocation within one 64 KiB page; a larger frame owns its own chunk.
+-const CHUNK_BYTES: usize = 64 * 1024 - 2 * size_of::<usize>();
++// Fit two ordinary chunks in one 8 KiB Nyxus slab span. Its 32-byte slab
++// header and each shared owner's two native words remain inside that span;
++// a larger frame owns an exact-size chunk. Small spans can share an allocator
++// page with queue metadata and release completed packet portions independently.
++const CHUNK_BYTES: usize = 4 * 1024 - 32 - 2 * size_of::<usize>();
+ 
+ #[cdk_rsx::tripwire::message]
+ pub struct BatchPacket {

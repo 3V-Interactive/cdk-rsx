@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "factory_commit": "1fb8676b0678c05395c0bd565d8f09b6a1f98022",
+  "sdk_commit": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+  "local_metadata_packages": 41,
+  "source_files_checked": 1026,
+  "sources_unchanged": true,
+  "git_status_clean": true,
+  "tests": {
+    "tripwire": {
+      "passed": 44,
+      "ignored": 1,
+      "log": "native-tripwire-attempt1.log"
+    },
+    "wire": {
+      "passed": 18,
+      "ignored": 0,
+      "log": "native-wire.log"
+    },
+    "common": {
+      "passed": 3,
+      "ignored": 0,
+      "log": "native-common.log"
+    }
+  },
+  "new_ingress_and_owner_cases": 8,
+  "producer_corpus": "75 recipes pass in producer_bytes_match_the_frozen_protocol_corpus",
+  "ignored": "Existing explicit corpus printer only; frozen corpus comparison passes.",
+  "failures": [],
+  "source_review": "Independent IC source reviewer PASS; actual canonical/Heavy/recovery remain parent gates.",
+  "target_lease": "Released after focused gates; no Cargo remains running."
+}

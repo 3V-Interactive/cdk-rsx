@@ -1,0 +1,79 @@
+diff --git a/cdk-rsx b/cdk-rsx
+index 74b4e6c9..5f59c5b6 160000
+--- a/cdk-rsx
++++ b/cdk-rsx
+@@ -1 +1 @@
+-Subproject commit 74b4e6c93212dd927525aeb70a293509b557fb8d
++Subproject commit 5f59c5b6d464869ff4b0b7f900ed3320c77f2e00
+diff --git a/rrt/bench/fourcans/src/ingress.rs b/rrt/bench/fourcans/src/ingress.rs
+index 4ef19759..de6b3b40 100644
+--- a/rrt/bench/fourcans/src/ingress.rs
++++ b/rrt/bench/fourcans/src/ingress.rs
+@@ -1,6 +1,6 @@
+ //! Explicit Heavy16 admission framing; observer/control endpoints remain Wire.
+ use crate::{admissions, flows::Workflow, wire::NatBytes};
+-use cdk_rsx::tripwire::{Bytes, BytesView};
++use cdk_rsx::tripwire::{Bytes, BytesView, StackEncoded};
+ #[cfg(not(target_family = "wasm"))]
+ use cdk_rsx::wire::serde_json;
+ use cdk_rsx_common::tripwire as codec;
+@@ -67,34 +67,18 @@ pub(crate) fn request(packet: StartPacket<'_>) -> Result<(Workflow, admissions::
+         },
+     ))
+ }
+-/// Exact generated response bytes, owned by the synchronous endpoint's stack.
+-pub(crate) struct AdmissionReply {
+-    bytes: [u8; AdmissionPacket::FIXED_LEN + 8],
+-    length: usize,
+-}
+-impl AsRef<[u8]> for AdmissionReply {
+-    fn as_ref(&self) -> &[u8] {
+-        &self.bytes[..self.length]
+-    }
+-}
+-pub(crate) fn response(value: std::result::Result<u64, cdk_rsx_takt::Problem>) -> AdmissionReply {
++pub(crate) fn response(value: std::result::Result<u64, cdk_rsx_takt::Problem>) -> StackEncoded<10> {
+     let (accepted, receipt, problem) = match value {
+         Ok(id) => (true, NatBytes::new(id), 0),
+         Err(problem) => (false, NatBytes::new(0), problem_tag(&problem)),
+     };
+-    let mut reply = AdmissionReply {
+-        bytes: [0; AdmissionPacket::FIXED_LEN + 8],
+-        length: 0,
+-    };
+-    reply.length = AdmissionPacketArgs {
++    AdmissionPacketArgs {
+         accepted,
+         receipt: receipt.as_ref().as_le_bytes(),
+         problem,
+     }
+-    .encode_into(&mut reply.bytes)
++    .encode_stack::<10>()
+     .expect("bounded admission reply")
+-    .len();
+-    reply
+ }
+ fn problem_tag(value: &cdk_rsx_takt::Problem) -> u8 {
+     use cdk_rsx_takt::Problem::*;
+diff --git a/rrt/bench/fourcans/src/lib.rs b/rrt/bench/fourcans/src/lib.rs
+index f890b454..0067f74d 100644
+--- a/rrt/bench/fourcans/src/lib.rs
++++ b/rrt/bench/fourcans/src/lib.rs
+@@ -155,7 +155,7 @@ fn start(kind: api::Workflow, args: api::Start) -> api::Admission {
+ }
+ #[cfg(feature = "tripwire-workload")]
+ #[cdk_rsx::update(tripwire, max_arg_bytes=2*1024*1024)]
+-fn start(packet: ingress::StartPacket<'_>) -> ingress::AdmissionReply {
++fn start(packet: ingress::StartPacket<'_>) -> cdk_rsx::tripwire::StackEncoded<10> {
+     let (kind, args) = ingress::request(packet)
+         .unwrap_or_else(|error| cdk_rsx::trap(format!("Tripwire admission: {error}")));
+     ingress::response(start_workflow(kind, args))
+@@ -173,7 +173,7 @@ fn start_workflow(
+                 page_scopes::START_ADMISSION,
+                 app.admissions().enqueue(caller, kind, args, now)
+             )?;
+-            cdk_rsx::page_profile::scope_block!(page_scopes::START_REPLY, { Ok(result) })
++            cdk_rsx::page_profile::scope_block!(page_scopes::START_REPLY, Ok(result))
+         })
+     })
+ }

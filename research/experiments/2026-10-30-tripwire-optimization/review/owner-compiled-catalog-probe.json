@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "scope": "Local exact raw-Wasm catalog/admission execution; no IC imports, server, install or KEEP",
+  "control": {
+    "installed_sha256": "793174b35135577e30fa1dd0e6d897d00356f25b6728adc737009dd400db7b57",
+    "raw_sha256": "85ca915cf95fb3892cdc2cc7b0dac02fac79effa9db0dccbc42f94b887de6bce",
+    "normalized_admission_sha256": "84e699f6763d3a14ccec9c299ac82a0cabca9c6a978719673292103510ae26a8",
+    "raw_installed_admission_operations_equal": true,
+    "node_version": "v24.11.1",
+    "fresh_admission": 1,
+    "matching_saved_admission": 1,
+    "compiled_catalog_digest": "e6016148e02f02bcf3cac4d9980964a38aa00a938e33eec8e4cd75dd84aafce6",
+    "memory_bytes": 16842752,
+    "stack_before_after": 1081344,
+    "attempted_ic_imports": []
+  },
+  "owner": {
+    "installed_sha256": "b2168a039dd67ee548bc21c638f76d23d6e0884997ff000823c2469814bad7a1",
+    "raw_sha256": "047ea0e0885cbd32fda8c90f6a2d4c095174068e667a265eace53cfe6979aa97",
+    "normalized_admission_sha256": "6e7348c4037de6cc98865348e1f8bf5c61034c9ede3fccc87f0c8b3541f72721",
+    "raw_installed_admission_operations_equal": true,
+    "node_version": "v24.11.1",
+    "fresh_admission": 1,
+    "matching_saved_admission": 1,
+    "compiled_catalog_digest": "2b0efead04b94635e6e24f668993a04effe408daa006a48110631e6c199be257",
+    "memory_bytes": 16842752,
+    "stack_before_after": 1081344,
+    "attempted_ic_imports": []
+  },
+  "owner_admission_with_control_saved_digest": 0,
+  "control_admission_with_owner_saved_digest": 0,
+  "caveat": "Actual new-layout IC install/KEEP/recovery remains a separate qualification gate."
+}

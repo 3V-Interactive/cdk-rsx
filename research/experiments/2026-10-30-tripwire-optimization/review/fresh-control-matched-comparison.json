@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "old_artifact": "ae0023042551eaec4a45bb153853d0147716d5db9d9c73463e956e03b85b03ae",
+  "fresh_artifact": "793174b35135577e30fa1dd0e6d897d00356f25b6728adc737009dd400db7b57",
+  "equal_sections": [
+    "totals",
+    "functions",
+    "page_histograms",
+    "cycle_ledger",
+    "cycle_events",
+    "request_bytes",
+    "request_calls",
+    "actual_reply_bytes",
+    "exact_work",
+    "root_latency_millis",
+    "workflow_latency_millis"
+  ],
+  "differences": {},
+  "old_memory": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  },
+  "fresh_memory": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  }
+}

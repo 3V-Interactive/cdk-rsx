@@ -3,6 +3,12 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
+The [Tripwire optimization round](bench-2026-10-30-tripwire-optimization.md)
+records compact peer integers, stack-backed admission and their measured
+combination, with rejected packet layouts retained. Its complete Tripwire
+comparison keeps raw and installed Wasm distinct; Wire's prior qualification
+remains a separate scope.
+
 The [shared SDK and Tripwire round 2](bench-2026-10-29-tripwire-round2.md)
 qualifies the selected compact borrowing, packet lifecycle, packed-row and inline
 reply changes in both modes. Wire remains the default; full costs and rejected

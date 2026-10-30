@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "source and focused native qualification; canonical/Heavy16 pending root owner",
+  "harness_root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/packets",
+  "harness_revision": "1e523c3a4157117ced1e14b09c94435d43e65766",
+  "sdk_root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/packets/cdk-rsx",
+  "sdk_revision": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "commands": [
+    "cargo metadata --manifest-path rrt/Cargo.toml --locked --offline --format-version=1",
+    "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --features tripwire --locked --offline"
+  ],
+  "unit_tests_passed": 60,
+  "positive_doctests_passed": 1,
+  "compile_fail_doctests_passed": 4,
+  "native_target_lease_returned_to": "/root/tripwire_round2_encoding",
+  "checksums": {
+    "native-cargo-metadata.json": "98b9672298acdedd0feaf8386cf3d9c92d06c1588d731127696ff6794965e64f",
+    "native-reactor-tripwire.log": "c4d900a29e9f247b97b07e7e692d643c45304f771d321c3699fd7c217d1565f3",
+    "candidate-4048.patch": "c57524cecaddd79051b14f431253d605d1f99412660f72c0dc723ef8149b2f5f"
+  }
+}

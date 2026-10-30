@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "artifact_sha256": "ae0023042551eaec4a45bb153853d0147716d5db9d9c73463e956e03b85b03ae",
+    "manifest_source_receipts": 994,
+    "archive_source_receipts": 994,
+    "different_receipts": [],
+    "status": "PASS"
+  },
+  "control": {
+    "artifact_sha256": "793174b35135577e30fa1dd0e6d897d00356f25b6728adc737009dd400db7b57",
+    "manifest_source_receipts": 994,
+    "archive_source_receipts": 994,
+    "different_receipts": [],
+    "status": "PASS"
+  },
+  "sdk": {
+    "artifact_sha256": "c8427a7e87c356c2e50c4e3dd732c445f8e2f572102ce6b6d48dfafc1403268e",
+    "manifest_source_receipts": 994,
+    "archive_source_receipts": 994,
+    "different_receipts": [],
+    "status": "PASS"
+  },
+  "packets": {
+    "artifact_sha256": "4ac2ffdf3b35ca9aaa272c1c66fc7cd939a187dd1a909f0ccdfadbb12c778133",
+    "manifest_source_receipts": 994,
+    "archive_source_receipts": 994,
+    "different_receipts": [],
+    "status": "PASS"
+  },
+  "encoding": {
+    "artifact_sha256": "50f92a4b2878cd1321537ad8ed6a7c5730eb752d4ea61641207b0f58b101ad7f",
+    "manifest_source_receipts": 994,
+    "archive_source_receipts": 994,
+    "different_receipts": [],
+    "status": "PASS"
+  }
+}

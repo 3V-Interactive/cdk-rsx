@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "commit": "9c58a3e8339656e9016a00bb55665a6a255290e6",
+  "artifact_sha256": "89c6f4fe6a9b8a84e486aae7603e65edbf000fe72cac02009f3c57eb7c661b60",
+  "installed_wasm_bytes": 3648656,
+  "change_vs_fresh_control_percent": 0.04965936309330394,
+  "source_files": 996,
+  "output_files": 18,
+  "source_unchanged_during_build": true,
+  "archived_sources_match_manifest": true,
+  "source_path_difference": [
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/stack.rs",
+    "rrt/bench/fourcans/src/ingress/tests.rs"
+  ],
+  "changed_source_contents": [
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/SCOPE.md",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/builder/mod.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/source/mod.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/primitive_hygiene.rs",
+    "rrt/bench/fourcans/src/admissions.rs",
+    "rrt/bench/fourcans/src/ingress.rs",
+    "rrt/bench/fourcans/src/lib.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs"
+  ]
+}

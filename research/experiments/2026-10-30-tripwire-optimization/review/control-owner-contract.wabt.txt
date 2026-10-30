@@ -1,0 +1,122 @@
+134050 func[2489] <__cdk_rsx_memory_abi_admit>:
+ 134051: 01 7e                      | local[1] type=i64
+ 134053: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 134059: 42 c0 00                   | i64.const 64
+ 13405c: 7d                         | i64.sub
+ 13405d: 22 01                      | local.tee 1
+ 13405f: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 134065: 20 01                      | local.get 1
+ 134067: 42 98 9e c5 80 80 80 80 80 | i64.const 1134360
+ 134070: 80 00                      | 
+ 134072: 42 b0 91 c5 80 80 80 80 80 | i64.const 1132720
+ 13407b: 80 00                      | 
+ 13407d: 42 01                      | i64.const 1
+ 13407f: 10 94 9c 80 80 00          | call 3604 <_RNvMNtCskQfU82cPtGM_13cdk_rsx_store7catalogNtB2_7Catalog6digest>
+ 134085: 02 40                      | block
+ 134087: 02 40                      |   block
+ 134089: 20 00                      |     local.get 0
+ 13408b: 0d 00                      |     br_if 0
+ 13408d: 41 01                      |     i32.const 1
+ 13408f: 21 00                      |     local.set 0
+ 134091: 0c 01                      |     br 1
+ 134093: 0b                         |   end
+ 134094: 42 00                      |   i64.const 0
+ 134096: 29 03 80 81 80 08          |   i64.load 3 16777344
+ 13409c: 20 01                      |   local.get 1
+ 13409e: 29 00 00                   |   i64.load 0 0
+ 1340a1: 85                         |   i64.xor
+ 1340a2: 42 00                      |   i64.const 0
+ 1340a4: 29 03 90 81 80 08          |   i64.load 3 16777360
+ 1340aa: 20 01                      |   local.get 1
+ 1340ac: 42 10                      |   i64.const 16
+ 1340ae: 7c                         |   i64.add
+ 1340af: 29 00 00                   |   i64.load 0 0
+ 1340b2: 85                         |   i64.xor
+ 1340b3: 84                         |   i64.or
+ 1340b4: 42 00                      |   i64.const 0
+ 1340b6: 29 03 88 81 80 08          |   i64.load 3 16777352
+ 1340bc: 20 01                      |   local.get 1
+ 1340be: 29 00 08                   |   i64.load 0 8
+ 1340c1: 85                         |   i64.xor
+ 1340c2: 42 00                      |   i64.const 0
+ 1340c4: 29 03 98 81 80 08          |   i64.load 3 16777368
+ 1340ca: 20 01                      |   local.get 1
+ 1340cc: 42 18                      |   i64.const 24
+ 1340ce: 7c                         |   i64.add
+ 1340cf: 29 00 00                   |   i64.load 0 0
+ 1340d2: 85                         |   i64.xor
+ 1340d3: 84                         |   i64.or
+ 1340d4: 84                         |   i64.or
+ 1340d5: 50                         |   i64.eqz
+ 1340d6: 21 00                      |   local.set 0
+ 1340d8: 0b                         | end
+ 1340d9: 42 00                      | i64.const 0
+ 1340db: 20 00                      | local.get 0
+ 1340dd: 3a 00 80 bb ee 80 80 80 80 | i32.store8 0 1809792
+ 1340e6: 80 80 00                   | 
+ 1340e9: 20 01                      | local.get 1
+ 1340eb: 42 c0 00                   | i64.const 64
+ 1340ee: 7c                         | i64.add
+ 1340ef: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1340f5: 20 00                      | local.get 0
+ 1340f7: 0b                         | end
+1beb28 func[3544] <_RNvXs2b_NtNtNtCsbBSuRKEAFt4_15cdk_rsx_reactor9transport6memory2v1NtB6_13ReactorMemoryNtCskQfU82cPtGM_13cdk_rsx_store12ModuleMemory17physical_contract>:
+ 1beb29: 01 7e                      | local[1] type=i64
+ 1beb2b: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 1beb31: 42 20                      | i64.const 32
+ 1beb33: 7d                         | i64.sub
+ 1beb34: 22 01                      | local.tee 1
+ 1beb36: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1beb3c: 02 40                      | block
+ 1beb3e: 02 40                      |   block
+ 1beb40: 42 00                      |     i64.const 0
+ 1beb42: 2d 00 b0 bd ee 80 80 80 80 |     i32.load8_u 0 1810096
+ 1beb4b: 80 80 00                   | 
+ 1beb4e: 41 01                      |     i32.const 1
+ 1beb50: 71                         |     i32.and
+ 1beb51: 45                         |     i32.eqz
+ 1beb52: 0d 00                      |     br_if 0
+ 1beb54: 20 01                      |     local.get 1
+ 1beb56: 42 00                      |     i64.const 0
+ 1beb58: fd 00 00 c1 bd ee 80 80 80 |     v128.load 0 1810113
+ 1beb61: 80 80 80 00                | 
+ 1beb65: fd 0b 03 10                |     v128.store 3 16
+ 1beb69: 20 01                      |     local.get 1
+ 1beb6b: 42 00                      |     i64.const 0
+ 1beb6d: fd 00 00 b1 bd ee 80 80 80 |     v128.load 0 1810097
+ 1beb76: 80 80 80 00                | 
+ 1beb7a: fd 0b 03 00                |     v128.store 3 0
+ 1beb7e: 0c 01                      |     br 1
+ 1beb80: 0b                         |   end
+ 1beb81: 20 01                      |   local.get 1
+ 1beb83: 42 80 dd ea 80 80 80 80 80 |   i64.const 1748608
+ 1beb8c: 80 00                      | 
+ 1beb8e: 10 c4 9c 80 80 00          |   call 3652 <_RNvMs8_Cs1xOlTPHzpFf_18cdk_rsx_memory_abiNtB5_8Physical6digest>
+ 1beb94: 42 00                      |   i64.const 0
+ 1beb96: 41 01                      |   i32.const 1
+ 1beb98: 3a 00 b0 bd ee 80 80 80 80 |   i32.store8 0 1810096
+ 1beba1: 80 80 00                   | 
+ 1beba4: 42 00                      |   i64.const 0
+ 1beba6: 20 01                      |   local.get 1
+ 1beba8: fd 00 00 00                |   v128.load 0 0
+ 1bebac: fd 0b 00 b1 bd ee 80 80 80 |   v128.store 0 1810097
+ 1bebb5: 80 80 80 00                | 
+ 1bebb9: 42 00                      |   i64.const 0
+ 1bebbb: 20 01                      |   local.get 1
+ 1bebbd: fd 00 00 10                |   v128.load 0 16
+ 1bebc1: fd 0b 00 c1 bd ee 80 80 80 |   v128.store 0 1810113
+ 1bebca: 80 80 80 00                | 
+ 1bebce: 0b                         | end
+ 1bebcf: 20 00                      | local.get 0
+ 1bebd1: 20 01                      | local.get 1
+ 1bebd3: fd 00 03 10                | v128.load 3 16
+ 1bebd7: fd 0b 00 10                | v128.store 0 16
+ 1bebdb: 20 00                      | local.get 0
+ 1bebdd: 20 01                      | local.get 1
+ 1bebdf: fd 00 03 00                | v128.load 3 0
+ 1bebe3: fd 0b 00 00                | v128.store 0 0
+ 1bebe7: 20 01                      | local.get 1
+ 1bebe9: 42 20                      | i64.const 32
+ 1bebeb: 7c                         | i64.add
+ 1bebec: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1bebf2: 0b                         | end

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "commit": "a12169723a693b501cddffd4295ed4ce266c2cb9",
+  "artifact_sha256": "50f92a4b2878cd1321537ad8ed6a7c5730eb752d4ea61641207b0f58b101ad7f",
+  "installed_wasm_bytes": 3652438,
+  "source_files": 994,
+  "output_files": 18,
+  "source_unchanged_during_build": true,
+  "source_path_difference": [],
+  "changed_source_contents": [
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs"
+  ]
+}

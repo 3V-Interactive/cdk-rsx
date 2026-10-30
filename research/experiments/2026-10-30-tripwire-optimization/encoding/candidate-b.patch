@@ -1,0 +1,1311 @@
+From a12169723a693b501cddffd4295ed4ce266c2cb9 Mon Sep 17 00:00:00 2001
+From: Anvil <4953655+furs@users.noreply.github.com>
+Date: Fri, 30 Oct 2026 02:21:13 +0000
+Subject: [PATCH] Experiment with batch-selected Tripwire integer widths
+
+---
+ docs/rrt.md                                   |   6 +-
+ .../encoding/README.md                        |  51 +++
+ .../src/transport/tripwire/mod.rs             | 291 ++++++++++--------
+ .../src/transport/tripwire/rows.rs            | 207 +++++++------
+ .../src/transport/tripwire/tests.rs           | 230 +++++++++++---
+ 5 files changed, 531 insertions(+), 254 deletions(-)
+ create mode 100644 research/experiments/2026-10-30-tripwire-optimization/encoding/README.md
+
+diff --git a/docs/rrt.md b/docs/rrt.md
+index 2f9f73fc..c9e042bc 100644
+--- a/docs/rrt.md
++++ b/docs/rrt.md
+@@ -64,7 +64,11 @@ fields directly through dispatch. Known children use generated `Nested` fields
+ and bounded record arrays use `List`; tagged protocols open the selected child's
+ exact source window. Child builders write into the final parent allocation.
+ Opaque route payloads and specialized packed Reactor rows retain their explicit
+-readers. Consumed entries release their owners, while
++readers. Packed Reactor batches select one little-endian width for each of
++sequence, reader generation and response/request ID. Sequence and ID support
++1/2/4/8-byte widths and the reader supports 1/2/4 bytes; a single checked batch
++byte owns those choices. Full integer domains, exact principal tails, expiry
++fields and cumulative payload ends remain available. Consumed entries release their owners, while
+ pending retries retain exact bytes. A small surviving span pins its whole chunk;
+ copy small business fields that need an independent long lifetime. Takt progress
+ remains native typed state. See the
+diff --git a/research/experiments/2026-10-30-tripwire-optimization/encoding/README.md b/research/experiments/2026-10-30-tripwire-optimization/encoding/README.md
+new file mode 100644
+index 00000000..57163a2c
+--- /dev/null
++++ b/research/experiments/2026-10-30-tripwire-optimization/encoding/README.md
+@@ -0,0 +1,51 @@
++# Batch-selected peer integer widths — 30 October 2026
++
++Candidate source starts from factory `4287cf9c` and an independent SDK worktree
++at `74b4e6c93212dd927525aeb70a293509b557fb8d`. SDK source is unchanged; only
++`.rustup` and `.cargo-home` are linked caches. This is a fresh-install peer-byte
++contract experiment, with no decoder for the replaced format.
++
++The existing peer sizing pass ORs the sequence, reader and ID values across the
++batch, then selects one little-endian width per field. Sequence and ID select
++1/2/4/8 bytes and reader selects 1/2/4. A one-byte `integer_widths` field follows
++`frame_count` in the generated BatchPacket header. Its low two bits encode
++`log2(sequence width)`, the next two reader, and the next two ID. High bits and
++the reader-width-eight code reject before row reads. There are 48 valid codes.
++
++Each packed row starts with sequence, reader and kind, followed by ID except
++for Notify. Generated typed variant fields follow that prefix. Their relative
++layouts are request 23 bytes (expiry flag/time, principal lengths, three
++cumulative ends), reply 8, expired 4, notify 14 and event 4. Exact principal
++tails and the separate payload partition remain unchanged. Field widths are
++batch choices rather than per-integer varints, so decode uses one bounded
++1/2/4/8-byte integer read without a continuation loop. The complete u64/u32
++domains remain representable. Arbitrary Nat application payloads are untouched.
++
++No persistent types, request bodies, operation identities, reply matching,
++expiry decisions, transport retries, frame count/size admission or business
++handlers change. The receiver still validates every row's kind, fixed extent,
++principal lengths, expiry flag and monotone cumulative payload ends before
++admitting any frame. Accepted fields still enter the final retained chunk only
++after ordinary authentication/admission. The packet-allocation lane's retained
++owner logic is untouched.
++
++Tests retain all malformed-row, exact principal-length, lazy-copy, retained
++owner, segment and acknowledgement checks. Added coverage crosses every width
++transition, zero and full integer maxima for all five row kinds, pins generated
++variant-field positions and rejects every invalid width code before row reads.
++A small independent request byte vector pins the new producer contract.
++
++Static `rustfmt` and `git diff --check` pass. Native qualification and actual
++Wasm/Heavy16 are pending the root-owned target lease. Intended gates:
++
++```sh
++source tools/env.sh
++cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --features tripwire --locked --offline --lib
++cargo test --manifest-path rrt/Cargo.toml -p rrt-fourcans-canister --features tripwire-workload --locked --offline --lib
++```
++
++The Fourcans producer corpus is unchanged by this candidate; only the outer
++peer batch/row contract changes. A performance claim requires matched Heavy16
++instructions, charged cycles, exact work, latency, memory and artifact size.
++The frozen selected baseline has 82,695,510,009 instructions, 350,570,464,018
++charged cycles and a 3,644,159-byte Wasm. No measured result is claimed here.
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index bde54c28..63c71ed9 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -23,6 +23,7 @@ pub struct BatchPacket {
+     version: u32,
+     segment_count: u8,
+     frame_count: u32,
++    integer_widths: u8,
+     segments: Bytes<27>,
+     frames: Bytes<2000000>,
+     data: Bytes<2000000>,
+@@ -230,6 +231,7 @@ pub(crate) struct SegmentRef<'a> {
+ pub(crate) enum FrameList<'a> {
+     Packed {
+         rows: &'a [u8],
++        layout: Layout,
+         data: BytesView<'a, MAX>,
+         data_start: usize,
+         wire_bytes: u64,
+@@ -263,6 +265,7 @@ impl<'a> FrameList<'a> {
+ pub(crate) enum FrameListIter<'a> {
+     Packed {
+         rows: &'a [u8],
++        layout: Layout,
+         data: BytesView<'a, MAX>,
+         cursor: usize,
+     },
+@@ -272,16 +275,23 @@ impl<'a> Iterator for FrameListIter<'a> {
+     type Item = FrameRef<'a>;
+     fn next(&mut self) -> Option<Self::Item> {
+         match self {
+-            Self::Packed { rows, data, cursor } => {
++            Self::Packed {
++                rows,
++                layout,
++                data,
++                cursor,
++            } => {
+                 if rows.is_empty() {
+                     return None;
+                 }
+-                let fixed = rows::length(rows[12]).expect("validated peer row kind");
+-                let width = fixed + principal_tail_len(&rows[..fixed], rows[12]);
++                let fixed =
++                    fixed_len(rows[layout.kind_at()], *layout).expect("validated peer row kind");
++                let width =
++                    fixed + principal_tail_len(&rows[..fixed], rows[layout.kind_at()], *layout);
+                 let (row, rest) = rows.split_at(width);
+                 *rows = rest;
+                 let (frame, end) =
+-                    parse_row(row, *data, *cursor).expect("validated Tripwire peer row");
++                    parse_row(row, *data, *cursor, *layout).expect("validated Tripwire peer row");
+                 *cursor = end;
+                 Some(frame)
+             }
+@@ -296,11 +306,13 @@ impl<'a> IntoIterator for FrameList<'a> {
+         match self {
+             Self::Packed {
+                 rows,
++                layout,
+                 data,
+                 data_start,
+                 ..
+             } => FrameListIter::Packed {
+                 rows,
++                layout,
+                 data,
+                 cursor: data_start,
+             },
+@@ -311,6 +323,7 @@ impl<'a> IntoIterator for FrameList<'a> {
+ #[derive(Clone, Copy, Debug)]
+ struct Pending<'a> {
+     segments: u8,
++    layout: Layout,
+     count: u32,
+     table: BytesView<'a, 27>,
+     rows: BytesView<'a, MAX>,
+@@ -330,6 +343,7 @@ impl<'a> BatchRef<'a> {
+             segment_count: usize::from(packet.segment_count()),
+             segments: Vec::new(),
+             pending: Some(Pending {
++                layout: Layout::from_byte(packet.integer_widths()).ok_or(Error::Bounds)?,
+                 segments: packet.segment_count(),
+                 count: packet.frame_count(),
+                 table: packet.segments()?,
+@@ -386,19 +400,20 @@ impl<'a> BatchRef<'a> {
+             let mut last_sequence = None;
+             for _ in 0..count {
+                 let kind = *rows
+-                    .get(cursor.checked_add(12).ok_or_else(fail)?)
++                    .get(cursor.checked_add(p.layout.kind_at()).ok_or_else(fail)?)
+                     .ok_or_else(fail)?;
+-                let fixed = rows::length(kind).ok_or_else(fail)?;
++                let fixed = fixed_len(kind, p.layout).ok_or_else(fail)?;
+                 let fixed_end = cursor.checked_add(fixed).ok_or_else(fail)?;
+                 let prefix = rows.get(cursor..fixed_end).ok_or_else(fail)?;
+-                let width = row_width(prefix, kind).map_err(|_| fail())?;
++                let width = row_width(prefix, kind, p.layout).map_err(|_| fail())?;
+                 let end = cursor.checked_add(width).ok_or_else(fail)?;
+                 let row = rows.get(cursor..end).ok_or_else(fail)?;
+-                let (bound, data_end) = validate_row_fields(row, kind, data_cursor, p.data.len())
+-                    .map_err(|_| fail())?;
++                let (bound, data_end) =
++                    validate_row_fields(row, kind, data_cursor, p.data.len(), p.layout)
++                        .map_err(|_| fail())?;
+                 wire_bytes = wire_bytes.saturating_add(bound);
+                 data_cursor = data_end;
+-                last_sequence = Some(u64_at(row, 0));
++                last_sequence = Some(p.layout.sequence(row));
+                 cursor = end;
+             }
+             let rows = &rows[start..cursor];
+@@ -406,6 +421,7 @@ impl<'a> BatchRef<'a> {
+                 priority,
+                 frames: FrameList::Packed {
+                     rows,
++                    layout: p.layout,
+                     data: p.data,
+                     data_start,
+                     wire_bytes,
+@@ -445,18 +461,23 @@ fn u64_at(bytes: &[u8], at: usize) -> u64 {
+ }
+ // Length bytes live in a complete, range-checked fixed prefix. Iteration uses
+ // this same geometry after the single raw validation pass proves both lengths.
+-fn principal_tail_len(prefix: &[u8], kind: u8) -> usize {
++fn principal_tail_len(prefix: &[u8], kind: u8, layout: Layout) -> usize {
++    let prefix = &prefix[layout.prefix(kind)..];
+     match kind {
+-        0 => usize::from(prefix[30]) + usize::from(prefix[31]),
+-        3 => usize::from(prefix[13]) + usize::from(prefix[14]),
++        0 => usize::from(prefix[9]) + usize::from(prefix[10]),
++        3 => usize::from(prefix[0]) + usize::from(prefix[1]),
+         _ => 0,
+     }
+ }
+-fn row_width(prefix: &[u8], kind: u8) -> std::result::Result<usize, Error> {
++fn fixed_len(kind: u8, layout: Layout) -> Option<usize> {
++    Some(layout.prefix(kind) + rows::length(kind)?)
++}
++fn row_width(prefix: &[u8], kind: u8, layout: Layout) -> std::result::Result<usize, Error> {
+     let fixed = prefix.len();
++    let prefix = &prefix[layout.prefix(kind)..];
+     let lengths = match kind {
+-        0 => Some((prefix[30], prefix[31])),
+-        3 => Some((prefix[13], prefix[14])),
++        0 => Some((prefix[9], prefix[10])),
++        3 => Some((prefix[0], prefix[1])),
+         _ => None,
+     };
+     if let Some((caller, issuer)) = lengths {
+@@ -483,17 +504,19 @@ fn validate_row_fields(
+     kind: u8,
+     start: usize,
+     data_len: usize,
++    layout: Layout,
+ ) -> std::result::Result<(u64, usize), Error> {
++    let row = &row[layout.prefix(kind)..];
+     let ends: &[usize] = match kind {
+         0 => {
+-            if row[21] > 1 {
++            if row[0] > 1 {
+                 return Err(Error::Bounds);
+             }
+-            &[32, 36, 40]
++            &[11, 15, 19]
+         }
+-        1 => &[21, 25],
+-        2 | 4 => &[21],
+-        3 => &[15, 19, 23],
++        1 => &[0, 4],
++        2 | 4 => &[0],
++        3 => &[2, 6, 10],
+         _ => return Err(Error::Bounds),
+     };
+     let mut previous = start;
+@@ -525,6 +548,7 @@ fn parse_row<'a>(
+     row: &[u8],
+     data: BytesView<'a, MAX>,
+     start: usize,
++    layout: Layout,
+ ) -> std::result::Result<(FrameRef<'a>, usize), Error> {
+     let frame = |sequence, required_reader, payload, end| {
+         (
+@@ -536,37 +560,44 @@ fn parse_row<'a>(
+             end as usize,
+         )
+     };
+-    match row[12] {
+-        0 => RequestRow::with_slice(&row[..RequestRow::FIXED_LEN], RequestRow::FIXED_LEN, |v| {
+-            Ok(frame(
+-                v.sequence(),
+-                v.required_reader(),
+-                PayloadRef::Request {
+-                    origin: row_origin(
+-                        row,
+-                        RequestRow::FIXED_LEN,
+-                        v.caller_length(),
+-                        v.issuer_length(),
+-                        data_field(data, start, v.operation_end())?,
+-                    ),
+-                    id: v.id(),
+-                    route: data_field(data, v.operation_end() as usize, v.route_end())?,
+-                    body: data_field(data, v.route_end() as usize, v.body_end())?,
+-                    expires_at: if v.has_expiry()? {
+-                        Some(v.expires_at())
+-                    } else {
+-                        None
++    let kind = row[layout.kind_at()];
++    let prefix = layout.prefix(kind);
++    let fields = &row[prefix..];
++    match kind {
++        0 => RequestRow::with_slice(
++            &fields[..RequestRow::FIXED_LEN],
++            RequestRow::FIXED_LEN,
++            |v| {
++                Ok(frame(
++                    layout.sequence(row),
++                    layout.reader(row),
++                    PayloadRef::Request {
++                        origin: row_origin(
++                            row,
++                            prefix + RequestRow::FIXED_LEN,
++                            v.caller_length(),
++                            v.issuer_length(),
++                            data_field(data, start, v.operation_end())?,
++                        ),
++                        id: layout.id(row),
++                        route: data_field(data, v.operation_end() as usize, v.route_end())?,
++                        body: data_field(data, v.route_end() as usize, v.body_end())?,
++                        expires_at: if v.has_expiry()? {
++                            Some(v.expires_at())
++                        } else {
++                            None
++                        },
+                     },
+-                },
+-                v.body_end(),
+-            ))
+-        })?,
+-        1 => ReplyRow::with_slice(row, ReplyRow::FIXED_LEN, |v| {
++                    v.body_end(),
++                ))
++            },
++        )?,
++        1 => ReplyRow::with_slice(fields, ReplyRow::FIXED_LEN, |v| {
+             Ok(frame(
+-                v.sequence(),
+-                v.required_reader(),
++                layout.sequence(row),
++                layout.reader(row),
+                 PayloadRef::Response {
+-                    id: v.id(),
++                    id: layout.id(row),
+                     route: data_field(data, start, v.route_end())?,
+                     outcome: OutcomeRef::Reply(data_field(
+                         data,
+@@ -577,26 +608,26 @@ fn parse_row<'a>(
+                 v.body_end(),
+             ))
+         })?,
+-        2 => ExpiredRow::with_slice(row, ExpiredRow::FIXED_LEN, |v| {
++        2 => ExpiredRow::with_slice(fields, ExpiredRow::FIXED_LEN, |v| {
+             Ok(frame(
+-                v.sequence(),
+-                v.required_reader(),
++                layout.sequence(row),
++                layout.reader(row),
+                 PayloadRef::Response {
+-                    id: v.id(),
++                    id: layout.id(row),
+                     route: data_field(data, start, v.route_end())?,
+                     outcome: OutcomeRef::Expired,
+                 },
+                 v.route_end(),
+             ))
+         })?,
+-        3 => NotifyRow::with_slice(&row[..NotifyRow::FIXED_LEN], NotifyRow::FIXED_LEN, |v| {
++        3 => NotifyRow::with_slice(&fields[..NotifyRow::FIXED_LEN], NotifyRow::FIXED_LEN, |v| {
+             Ok(frame(
+-                v.sequence(),
+-                v.required_reader(),
++                layout.sequence(row),
++                layout.reader(row),
+                 PayloadRef::Notify {
+                     origin: row_origin(
+                         row,
+-                        NotifyRow::FIXED_LEN,
++                        prefix + NotifyRow::FIXED_LEN,
+                         v.caller_length(),
+                         v.issuer_length(),
+                         data_field(data, start, v.operation_end())?,
+@@ -607,12 +638,12 @@ fn parse_row<'a>(
+                 v.body_end(),
+             ))
+         })?,
+-        4 => EventRow::with_slice(row, EventRow::FIXED_LEN, |v| {
++        4 => EventRow::with_slice(fields, EventRow::FIXED_LEN, |v| {
+             Ok(frame(
+-                v.sequence(),
+-                v.required_reader(),
++                layout.sequence(row),
++                layout.reader(row),
+                 PayloadRef::Event {
+-                    id: v.id(),
++                    id: layout.id(row),
+                     body: data_field(data, start, v.body_end())?,
+                 },
+                 v.body_end(),
+@@ -649,25 +680,36 @@ fn payload_len(frame: &SharedFrame) -> usize {
+         SharedPayload::Event { body, .. } => body.len(),
+     }
+ }
+-fn row_len(frame: &SharedFrame) -> usize {
++fn row_tag_id(frame: &SharedFrame) -> (u8, u64) {
+     match &frame.payload {
+-        SharedPayload::Request { origin, .. } => {
+-            RequestRow::FIXED_LEN + origin.caller.as_slice().len() + origin.issuer.as_slice().len()
+-        }
++        SharedPayload::Request { id, .. } => (0, *id),
+         SharedPayload::Response {
++            id,
+             outcome: SharedOutcome::Reply(_),
+             ..
+-        } => ReplyRow::FIXED_LEN,
++        } => (1, *id),
+         SharedPayload::Response {
++            id,
+             outcome: SharedOutcome::Expired,
+             ..
+-        } => ExpiredRow::FIXED_LEN,
+-        SharedPayload::Notify { origin, .. } => {
+-            NotifyRow::FIXED_LEN + origin.caller.as_slice().len() + origin.issuer.as_slice().len()
+-        }
+-        SharedPayload::Event { .. } => EventRow::FIXED_LEN,
++        } => (2, *id),
++        SharedPayload::Notify { .. } => (3, 0),
++        SharedPayload::Event { id, .. } => (4, *id),
+     }
+ }
++fn row_tail_len(frame: &SharedFrame, kind: u8) -> usize {
++    let tails = match &frame.payload {
++        SharedPayload::Request { origin, .. } | SharedPayload::Notify { origin, .. } => {
++            origin.caller.as_slice().len() + origin.issuer.as_slice().len()
++        }
++        _ => 0,
++    };
++    rows::length(kind).expect("compiled peer row kind") + tails
++}
++fn row_len(frame: &SharedFrame, layout: Layout) -> usize {
++    let (kind, _) = row_tag_id(frame);
++    layout.prefix(kind) + row_tail_len(frame, kind)
++}
+ fn append_field(data: &mut [u8], next: &mut usize, bytes: &[u8]) -> u32 {
+     let end = *next + bytes.len();
+     data[*next..end].copy_from_slice(bytes);
+@@ -681,25 +723,29 @@ fn put_principal_tails(row: &mut [u8], fixed: usize, caller: Principal, issuer:
+     row[fixed..caller_end].copy_from_slice(caller);
+     row[caller_end..caller_end + issuer.len()].copy_from_slice(issuer);
+ }
+-fn encode_row(frame: &SharedFrame, row: &mut [u8], data: &mut [u8], next: &mut usize) {
+-    let sequence = frame.sequence;
+-    let required_reader = frame.required_reader;
++fn encode_row(
++    frame: &SharedFrame,
++    row: &mut [u8],
++    data: &mut [u8],
++    next: &mut usize,
++    layout: Layout,
++) {
++    let (kind, id) = row_tag_id(frame);
++    layout.write(row, frame.sequence, frame.required_reader, kind, id);
++    let prefix = layout.prefix(kind);
++    let fixed = fixed_len(kind, layout).expect("compiled peer row kind");
+     match &frame.payload {
+         SharedPayload::Request {
+             origin,
+-            id,
+             route,
+             body,
+             expires_at,
++            ..
+         } => {
+             let operation_end = append_field(data, next, &origin.operation);
+             let route_end = append_field(data, next, route.as_bytes());
+             let body_end = append_field(data, next, body);
+             RequestRowArgs {
+-                sequence,
+-                required_reader,
+-                kind: 0,
+-                id: *id,
+                 has_expiry: expires_at.as_ref().is_some(),
+                 expires_at: expires_at.as_ref().copied().unwrap_or(0),
+                 caller_length: origin.caller.as_slice().len() as u8,
+@@ -708,43 +754,33 @@ fn encode_row(frame: &SharedFrame, row: &mut [u8], data: &mut [u8], next: &mut u
+                 route_end,
+                 body_end,
+             }
+-            .encode_into(row)
++            .encode_into(&mut row[prefix..fixed])
+             .expect("compiled request row");
+-            put_principal_tails(row, RequestRow::FIXED_LEN, origin.caller, origin.issuer);
++            put_principal_tails(row, fixed, origin.caller, origin.issuer);
+         }
+         SharedPayload::Response {
+-            id,
+             route,
+             outcome: SharedOutcome::Reply(body),
++            ..
+         } => {
+             let route_end = append_field(data, next, route.as_bytes());
+             let body_end = append_field(data, next, body);
+             ReplyRowArgs {
+-                sequence,
+-                required_reader,
+-                kind: 1,
+-                id: *id,
+                 route_end,
+                 body_end,
+             }
+-            .encode_into(row)
++            .encode_into(&mut row[prefix..fixed])
+             .expect("compiled reply row");
+         }
+         SharedPayload::Response {
+-            id,
+             route,
+             outcome: SharedOutcome::Expired,
++            ..
+         } => {
+             let route_end = append_field(data, next, route.as_bytes());
+-            ExpiredRowArgs {
+-                sequence,
+-                required_reader,
+-                kind: 2,
+-                id: *id,
+-                route_end,
+-            }
+-            .encode_into(row)
+-            .expect("compiled expired row");
++            ExpiredRowArgs { route_end }
++                .encode_into(&mut row[prefix..fixed])
++                .expect("compiled expired row");
+         }
+         SharedPayload::Notify {
+             origin,
+@@ -755,36 +791,27 @@ fn encode_row(frame: &SharedFrame, row: &mut [u8], data: &mut [u8], next: &mut u
+             let route_end = append_field(data, next, route.as_bytes());
+             let body_end = append_field(data, next, body);
+             NotifyRowArgs {
+-                sequence,
+-                required_reader,
+-                kind: 3,
+                 caller_length: origin.caller.as_slice().len() as u8,
+                 issuer_length: origin.issuer.as_slice().len() as u8,
+                 operation_end,
+                 route_end,
+                 body_end,
+             }
+-            .encode_into(row)
++            .encode_into(&mut row[prefix..fixed])
+             .expect("compiled notify row");
+-            put_principal_tails(row, NotifyRow::FIXED_LEN, origin.caller, origin.issuer);
++            put_principal_tails(row, fixed, origin.caller, origin.issuer);
+         }
+-        SharedPayload::Event { id, body } => {
++        SharedPayload::Event { body, .. } => {
+             let body_end = append_field(data, next, body);
+-            EventRowArgs {
+-                sequence,
+-                required_reader,
+-                kind: 4,
+-                id: *id,
+-                body_end,
+-            }
+-            .encode_into(row)
+-            .expect("compiled event row");
++            EventRowArgs { body_end }
++                .encode_into(&mut row[prefix..fixed])
++                .expect("compiled event row");
+         }
+     }
+ }
+ 
+ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+-    const { assert!(BatchPacket::FIXED_LEN == 17) };
++    const { assert!(BatchPacket::FIXED_LEN == 18) };
+     let count: usize = batch
+         .segments
+         .iter()
+@@ -792,17 +819,32 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+         .sum();
+     let segments_len = batch.segments.len() * 9;
+     assert!(segments_len <= 27);
+-    let (rows_len, data_len) = batch
++    // Aggregate width requirements during the existing bounded sizing pass.
++    // OR has the same leading-bit width as the maximum, without narrowing IDs.
++    let (tail_len, data_len, sequence, reader, id, ids) = batch
+         .segments
+         .iter()
+         .flat_map(|segment| &segment.frames)
+-        .try_fold((0usize, 0usize), |(rows, data), frame| {
+-            Some((
+-                rows.checked_add(row_len(frame))?,
+-                data.checked_add(payload_len(frame))?,
+-            ))
+-        })
++        .try_fold(
++            (0usize, 0usize, 0u64, 0u32, 0u64, 0usize),
++            |(rows, data, sequence, reader, ids_bits, ids), frame| {
++                let (kind, id) = row_tag_id(frame);
++                Some((
++                    rows.checked_add(row_tail_len(frame, kind))?,
++                    data.checked_add(payload_len(frame))?,
++                    sequence | frame.sequence,
++                    reader | frame.required_reader,
++                    ids_bits | id,
++                    ids + usize::from(kind != 3),
++                ))
++            },
++        )
+         .expect("bounded peer rows/payload");
++    let layout = Layout::new(sequence, reader, id);
++    let rows_len = tail_len
++        .checked_add(count * (layout.kind_at() + 1))
++        .and_then(|length| length.checked_add(ids * (layout.prefix(0) - layout.kind_at() - 1)))
++        .expect("bounded peer rows");
+     let total = BatchPacket::FIXED_LEN
+         .checked_add(segments_len)
+         .and_then(|length| length.checked_add(rows_len))
+@@ -814,14 +856,15 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+         version: batch.version,
+         segment_count: batch.segments.len() as u8,
+         frame_count: count as u32,
++        integer_widths: layout.to_byte(),
+         segments: &[],
+         frames: &[],
+         data: &[],
+     }
+     .encode_into(&mut output[..BatchPacket::FIXED_LEN])
+     .expect("compiled Tripwire peer fixed fields");
+-    output[9..13].copy_from_slice(&(segments_len as u32).to_le_bytes());
+-    output[13..17].copy_from_slice(&((segments_len + rows_len) as u32).to_le_bytes());
++    output[10..14].copy_from_slice(&(segments_len as u32).to_le_bytes());
++    output[14..18].copy_from_slice(&((segments_len + rows_len) as u32).to_le_bytes());
+     let (_, fields) = output.split_at_mut(BatchPacket::FIXED_LEN);
+     let (segments, fields) = fields.split_at_mut(segments_len);
+     let (rows, data) = fields.split_at_mut(rows_len);
+@@ -832,8 +875,8 @@ pub fn encode_batch(batch: &SharedBatch) -> Vec<u8> {
+         header[0] = segment.priority.rank() as u8;
+         put_span(header, 1, index, segment.frames.len());
+         for frame in &segment.frames {
+-            let end = cursor + row_len(frame);
+-            encode_row(frame, &mut rows[cursor..end], data, &mut next);
++            let end = cursor + row_len(frame, layout);
++            encode_row(frame, &mut rows[cursor..end], data, &mut next, layout);
+             cursor = end;
+             index += 1;
+         }
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
+index 92fa1cbb..a02f7d49 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs
+@@ -1,10 +1,80 @@
+-//! Fresh packed peer rows: exact principal tails and cumulative shared-data ends.
++//! Packed peer rows with batch-selected full-domain unsigned integer widths.
++//! Width codes select 1, 2, 4 or 8 little-endian bytes; no integer domain narrows.
++
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub(crate) struct Layout {
++    sequence: usize,
++    reader: usize,
++    id: usize,
++}
++impl Layout {
++    pub fn new(sequence: u64, reader: u32, id: u64) -> Self {
++        fn width(value: u64) -> usize {
++            match value {
++                0..=0xff => 1,
++                0x100..=0xffff => 2,
++                0x1_0000..=0xffff_ffff => 4,
++                _ => 8,
++            }
++        }
++        Self {
++            sequence: width(sequence),
++            reader: width(u64::from(reader)),
++            id: width(id),
++        }
++    }
++    pub fn from_byte(code: u8) -> Option<Self> {
++        if code & 0xc0 != 0 || (code >> 2) & 3 == 3 {
++            return None;
++        }
++        Some(Self {
++            sequence: 1 << (code & 3),
++            reader: 1 << ((code >> 2) & 3),
++            id: 1 << ((code >> 4) & 3),
++        })
++    }
++    pub fn to_byte(self) -> u8 {
++        self.sequence.trailing_zeros() as u8
++            | (self.reader.trailing_zeros() as u8) << 2
++            | (self.id.trailing_zeros() as u8) << 4
++    }
++    pub fn kind_at(self) -> usize {
++        self.sequence + self.reader
++    }
++    pub fn prefix(self, kind: u8) -> usize {
++        self.kind_at() + 1 + if kind == 3 { 0 } else { self.id }
++    }
++    pub fn sequence(self, row: &[u8]) -> u64 {
++        read(&row[..self.sequence])
++    }
++    pub fn reader(self, row: &[u8]) -> u32 {
++        read(&row[self.sequence..self.kind_at()]) as u32
++    }
++    pub fn id(self, row: &[u8]) -> u64 {
++        read(&row[self.kind_at() + 1..self.prefix(0)])
++    }
++    pub fn write(self, row: &mut [u8], sequence: u64, reader: u32, kind: u8, id: u64) {
++        row[..self.sequence].copy_from_slice(&sequence.to_le_bytes()[..self.sequence]);
++        row[self.sequence..self.kind_at()].copy_from_slice(&reader.to_le_bytes()[..self.reader]);
++        row[self.kind_at()] = kind;
++        if kind != 3 {
++            row[self.kind_at() + 1..self.prefix(kind)]
++                .copy_from_slice(&id.to_le_bytes()[..self.id]);
++        }
++    }
++}
++fn read(bytes: &[u8]) -> u64 {
++    match bytes.len() {
++        1 => u64::from(bytes[0]),
++        2 => u64::from(u16::from_le_bytes(bytes.try_into().unwrap())),
++        4 => u64::from(u32::from_le_bytes(bytes.try_into().unwrap())),
++        8 => u64::from_le_bytes(bytes.try_into().unwrap()),
++        _ => unreachable!("validated batch integer width"),
++    }
++}
++
+ #[cdk_rsx::tripwire::message]
+ pub(super) struct RequestRow {
+-    sequence: u64,
+-    required_reader: u32,
+-    kind: u8,
+-    id: u64,
+     has_expiry: bool,
+     expires_at: u64,
+     caller_length: u8,
+@@ -13,47 +83,32 @@ pub(super) struct RequestRow {
+     route_end: u32,
+     body_end: u32,
+ }
+-const _: () = assert!(RequestRow::FIXED_LEN == 44);
++const _: () = assert!(RequestRow::FIXED_LEN == 23);
+ #[cdk_rsx::tripwire::message]
+ pub(super) struct ReplyRow {
+-    sequence: u64,
+-    required_reader: u32,
+-    kind: u8,
+-    id: u64,
+     route_end: u32,
+     body_end: u32,
+ }
+-const _: () = assert!(ReplyRow::FIXED_LEN == 29);
++const _: () = assert!(ReplyRow::FIXED_LEN == 8);
+ #[cdk_rsx::tripwire::message]
+ pub(super) struct ExpiredRow {
+-    sequence: u64,
+-    required_reader: u32,
+-    kind: u8,
+-    id: u64,
+     route_end: u32,
+ }
+-const _: () = assert!(ExpiredRow::FIXED_LEN == 25);
++const _: () = assert!(ExpiredRow::FIXED_LEN == 4);
+ #[cdk_rsx::tripwire::message]
+ pub(super) struct NotifyRow {
+-    sequence: u64,
+-    required_reader: u32,
+-    kind: u8,
+     caller_length: u8,
+     issuer_length: u8,
+     operation_end: u32,
+     route_end: u32,
+     body_end: u32,
+ }
+-const _: () = assert!(NotifyRow::FIXED_LEN == 27);
++const _: () = assert!(NotifyRow::FIXED_LEN == 14);
+ #[cdk_rsx::tripwire::message]
+ pub(super) struct EventRow {
+-    sequence: u64,
+-    required_reader: u32,
+-    kind: u8,
+-    id: u64,
+     body_end: u32,
+ }
+-const _: () = assert!(EventRow::FIXED_LEN == 25);
++const _: () = assert!(EventRow::FIXED_LEN == 4);
+ 
+ pub(super) fn length(kind: u8) -> Option<usize> {
+     Some(match kind {
+@@ -69,78 +124,58 @@ pub(super) fn length(kind: u8) -> Option<usize> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    type Field = (&'static str, &'static str, Option<u32>, Option<u32>, u32);
+-    fn offsets(actual: &[Field], expected: &[(&str, u32)]) {
+-        assert_eq!(
+-            actual
+-                .iter()
+-                .map(|field| (field.0, field.2.expect("fixed scalar")))
+-                .collect::<Vec<_>>(),
+-            expected
+-        );
+-        assert!(actual.iter().all(|field| field.3.is_none()));
++    #[test]
++    fn every_width_code_has_one_bounded_layout() {
++        let mut admitted = 0;
++        for code in 0..=u8::MAX {
++            let Some(layout) = Layout::from_byte(code) else {
++                continue;
++            };
++            admitted += 1;
++            assert_eq!(layout.to_byte(), code);
++            assert!([1, 2, 4, 8].contains(&layout.sequence));
++            assert!([1, 2, 4].contains(&layout.reader));
++            assert!([1, 2, 4, 8].contains(&layout.id));
++        }
++        assert_eq!(admitted, 4 * 3 * 4);
+     }
+     #[test]
+-    fn native_row_contracts_pin_every_raw_validation_position() {
++    fn typed_variant_contracts_pin_every_raw_validation_position() {
++        type Field = (&'static str, &'static str, Option<u32>, Option<u32>, u32);
++        fn offsets(actual: &[Field], expected: &[(&str, u32)]) {
++            assert_eq!(
++                actual
++                    .iter()
++                    .map(|f| (f.0, f.2.expect("fixed field")))
++                    .collect::<Vec<_>>(),
++                expected
++            );
++            assert!(actual.iter().all(|f| f.3.is_none()));
++        }
+         offsets(
+             RequestRow::FIELDS,
+             &[
+-                ("sequence", 0),
+-                ("required_reader", 8),
+-                ("kind", 12),
+-                ("id", 13),
+-                ("has_expiry", 21),
+-                ("expires_at", 22),
+-                ("caller_length", 30),
+-                ("issuer_length", 31),
+-                ("operation_end", 32),
+-                ("route_end", 36),
+-                ("body_end", 40),
+-            ],
+-        );
+-        offsets(
+-            ReplyRow::FIELDS,
+-            &[
+-                ("sequence", 0),
+-                ("required_reader", 8),
+-                ("kind", 12),
+-                ("id", 13),
+-                ("route_end", 21),
+-                ("body_end", 25),
+-            ],
+-        );
+-        offsets(
+-            ExpiredRow::FIELDS,
+-            &[
+-                ("sequence", 0),
+-                ("required_reader", 8),
+-                ("kind", 12),
+-                ("id", 13),
+-                ("route_end", 21),
++                ("has_expiry", 0),
++                ("expires_at", 1),
++                ("caller_length", 9),
++                ("issuer_length", 10),
++                ("operation_end", 11),
++                ("route_end", 15),
++                ("body_end", 19),
+             ],
+         );
++        offsets(ReplyRow::FIELDS, &[("route_end", 0), ("body_end", 4)]);
++        offsets(ExpiredRow::FIELDS, &[("route_end", 0)]);
+         offsets(
+             NotifyRow::FIELDS,
+             &[
+-                ("sequence", 0),
+-                ("required_reader", 8),
+-                ("kind", 12),
+-                ("caller_length", 13),
+-                ("issuer_length", 14),
+-                ("operation_end", 15),
+-                ("route_end", 19),
+-                ("body_end", 23),
+-            ],
+-        );
+-        offsets(
+-            EventRow::FIELDS,
+-            &[
+-                ("sequence", 0),
+-                ("required_reader", 8),
+-                ("kind", 12),
+-                ("id", 13),
+-                ("body_end", 21),
++                ("caller_length", 0),
++                ("issuer_length", 1),
++                ("operation_end", 2),
++                ("route_end", 6),
++                ("body_end", 10),
+             ],
+         );
++        offsets(EventRow::FIELDS, &[("body_end", 0)]);
+     }
+ }
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+index 75abcea2..5b1ee74b 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs
+@@ -87,7 +87,23 @@ fn spy(bytes: &[u8]) -> Spy<'_> {
+         destinations: RefCell::new(vec![]),
+     }
+ }
+-fn packet(rows: &[u8], count: u32, data: &[u8]) -> Vec<u8> {
++fn layout(batch: &SharedBatch) -> Layout {
++    let (sequence, reader, id) = batch.segments.iter().flat_map(|s| &s.frames).fold(
++        (0, 0, 0),
++        |(sequence, reader, id), frame| {
++            (
++                sequence | frame.sequence,
++                reader | frame.required_reader,
++                id | row_tag_id(frame).1,
++            )
++        },
++    );
++    Layout::new(sequence, reader, id)
++}
++fn frame_layout(frame: &SharedFrame) -> Layout {
++    Layout::new(frame.sequence, frame.required_reader, row_tag_id(frame).1)
++}
++fn packet(rows: &[u8], count: u32, data: &[u8], layout: Layout) -> Vec<u8> {
+     let mut segments = [0; 9];
+     segments[0] = 1;
+     segments[5..].copy_from_slice(&count.to_le_bytes());
+@@ -95,6 +111,7 @@ fn packet(rows: &[u8], count: u32, data: &[u8]) -> Vec<u8> {
+         version: 1,
+         segment_count: 1,
+         frame_count: count,
++        integer_widths: layout.to_byte(),
+         segments: &segments,
+         frames: rows,
+         data,
+@@ -108,17 +125,19 @@ fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
+     let original = batch(payloads());
+     let shared = SharedBatch::from(original.clone());
+     let raw = encode_batch(&shared);
++    let layout = layout(&shared);
+     let widths = [74, 74, 29, 25, 57, 25];
+     let data_len: usize = shared.segments[0].frames.iter().map(payload_len).sum();
+-    assert_eq!(raw.len(), 17 + 9 + widths.iter().sum::<usize>() + data_len);
+-    assert_eq!(u32_at(&raw, 9), 9);
+-    assert_eq!(u32_at(&raw, 13), 9 + widths.iter().sum::<usize>() as u32);
+-    let mut cursor = 26;
++    assert_eq!(raw.len(), 18 + 9 + widths.iter().sum::<usize>() + data_len);
++    assert_eq!(u32_at(&raw, 10), 9);
++    assert_eq!(u32_at(&raw, 14), 9 + widths.iter().sum::<usize>() as u32);
++    let mut cursor = 27;
+     let mut data_cursor = 0;
+     for (index, width) in widths.into_iter().enumerate() {
+         let row = &raw[cursor..cursor + width];
+         assert_eq!(row[12], [0, 0, 1, 2, 3, 4][index]);
+-        let (bound, end) = validate_row_fields(row, row[12], data_cursor, data_len).unwrap();
++        let (bound, end) =
++            validate_row_fields(row, row[12], data_cursor, data_len, layout).unwrap();
+         assert_eq!(bound, original.segments[0].frames[index].wire_bound());
+         data_cursor = end;
+         if row[12] == 0 || row[12] == 3 {
+@@ -166,6 +185,7 @@ fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
+             version: 1,
+             segment_count: 0,
+             frame_count: 0,
++            integer_widths: 0,
+             segments: &[],
+             frames: &[],
+             data: &[]
+@@ -185,17 +205,18 @@ fn event_row_has_only_common_fields_address_and_body_span() {
+             body: vec![9, 8, 7],
+         },
+     });
+-    let mut row = [0; 25];
++    let layout = frame_layout(&frame);
++    let mut row = vec![0; row_len(&frame, layout)];
+     let mut data = [0; 3];
+     let mut next = 0;
+-    encode_row(&frame, &mut row, &mut data, &mut next);
++    encode_row(&frame, &mut row, &mut data, &mut next, layout);
+     assert_eq!(
+         &row[..13],
+         &[
+             255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 4
+         ]
+     );
+-    assert_eq!(&row[13..], &[7, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0]);
++    assert_eq!(&row[13..], &[7, 3, 0, 0, 0]);
+     assert_eq!(data, [9, 8, 7]);
+     assert_eq!(next, 3);
+     assert_eq!(frame.wire_bytes, 515);
+@@ -206,15 +227,18 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
+     for payload in payloads() {
+         let shared = SharedBatch::from(batch(vec![payload]));
+         let frame = &shared.segments[0].frames[0];
+-        let mut row = vec![0; row_len(frame)];
++        let layout = layout(&shared);
++        let mut row = vec![0; row_len(frame, layout)];
+         let mut data = vec![0; payload_len(frame)];
+         let mut next = 0;
+-        encode_row(frame, &mut row, &mut data, &mut next);
+-        let spans: &[usize] = match row[12] {
+-            0 => &[32, 36, 40],
+-            1 => &[21, 25],
+-            2 | 4 => &[21],
+-            3 => &[15, 19, 23],
++        encode_row(frame, &mut row, &mut data, &mut next, layout);
++        let kind = row[layout.kind_at()];
++        let prefix = layout.prefix(kind);
++        let spans: &[usize] = match kind {
++            0 => &[11, 15, 19],
++            1 => &[0, 4],
++            2 | 4 => &[0],
++            3 => &[2, 6, 10],
+             _ => unreachable!(),
+         };
+         let mut cases = vec![
+@@ -223,9 +247,10 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
+             (row.clone(), 2),
+         ];
+         let mut unknown = row.clone();
+-        unknown[12] = 255;
++        unknown[layout.kind_at()] = 255;
+         cases.push((unknown, 1));
+-        for &span in spans {
++        for &relative in spans {
++            let span = prefix + relative;
+             for end in [data.len() + 1, u32::MAX as usize] {
+                 let mut invalid = row.clone();
+                 invalid[span..span + 4].copy_from_slice(&(end as u32).to_le_bytes());
+@@ -234,25 +259,26 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
+         }
+         if spans.len() > 1 {
+             let mut invalid = row.clone();
+-            invalid[spans[0]..spans[0] + 4].copy_from_slice(&(data.len() as u32).to_le_bytes());
+-            invalid[spans[1]..spans[1] + 4].copy_from_slice(&0u32.to_le_bytes());
++            invalid[prefix + spans[0]..prefix + spans[0] + 4]
++                .copy_from_slice(&(data.len() as u32).to_le_bytes());
++            invalid[prefix + spans[1]..prefix + spans[1] + 4].copy_from_slice(&0u32.to_le_bytes());
+             cases.push((invalid, 1));
+         }
+-        if row[12] == 0 || row[12] == 3 {
+-            let first = if row[12] == 0 { 30 } else { 13 };
++        if kind == 0 || kind == 3 {
++            let first = prefix + if kind == 0 { 9 } else { 0 };
+             for at in [first, first + 1] {
+                 let mut invalid = row.clone();
+                 invalid[at] = 30;
+                 cases.push((invalid, 1));
+             }
+         }
+-        if row[12] == 0 {
++        if kind == 0 {
+             let mut invalid = row.clone();
+-            invalid[21] = 2;
++            invalid[prefix] = 2;
+             cases.push((invalid, 1));
+         }
+         for (invalid, count) in cases {
+-            let raw = packet(&invalid, count, &data);
++            let raw = packet(&invalid, count, &data, layout);
+             let source = spy(&raw);
+             let result = BatchPacket::with_source(&source, MAX, |packet| {
+                 BatchRef::from_packet(packet)
+@@ -266,12 +292,13 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
+                     .reads
+                     .borrow()
+                     .iter()
+-                    .all(|range| range.end <= 26 + invalid.len())
++                    .all(|range| range.end <= 27 + invalid.len())
+             );
+         }
+     }
+-    for short in 0..13 {
+-        let raw = packet(&vec![0; short], 1, &[]);
++    let layout = Layout::new(u64::MAX, u32::MAX, u64::MAX);
++    for short in 0..=layout.kind_at() {
++        let raw = packet(&vec![0; short], 1, &[], layout);
+         let result = BatchPacket::with_slice(&raw, MAX, |packet| {
+             BatchRef::from_packet(packet)
+                 .unwrap()
+@@ -293,7 +320,7 @@ fn admitted_notify_fields_share_final_chunk_without_fetching_unaccepted_suffix()
+     let raw = encode_batch(&shared);
+     let source = spy(&raw);
+     let accepted = payload_len(&shared.segments[0].frames[0]);
+-    let start = 17 + 9 + 2 * 57;
++    let start = 18 + 9 + 2 * row_len(&shared.segments[0].frames[0], layout(&shared));
+     let saved = BatchPacket::with_source(&source, MAX, |packet| {
+         BatchRef::from_packet(packet)
+             .unwrap()
+@@ -367,7 +394,7 @@ fn control_retention_reads_only_route_and_body_and_constructs_no_origin() {
+         let shared = SharedBatch::from(original.clone());
+         let raw = encode_batch(&shared);
+         let source = spy(&raw);
+-        let start = 26 + row_len(&shared.segments[0].frames[0]);
++        let start = 27 + row_len(&shared.segments[0].frames[0], layout(&shared));
+         let length = payload_len(&shared.segments[0].frames[0]);
+         let saved = BatchPacket::with_source(&source, MAX, |packet| {
+             BatchRef::from_packet(packet)
+@@ -428,7 +455,15 @@ fn variable_rows_keep_segment_counts_last_sequences_empty_segments_and_scratch_o
+             priority: Priority::Maintenance,
+             frames: vec![],
+         });
+-        let raw = encode_batch(&SharedBatch::from(original));
++        let shared = SharedBatch::from(original);
++        let batch_layout = layout(&shared);
++        let rows_len: usize = shared
++            .segments
++            .iter()
++            .flat_map(|s| &s.frames)
++            .map(|frame| row_len(frame, batch_layout))
++            .sum();
++        let raw = encode_batch(&shared);
+         let source = spy(&raw);
+         BatchPacket::with_source(&source, MAX, |packet| BatchRef::from_packet(packet).unwrap().with_materialized(|value| {
+             assert_eq!(value.segments[0].frames.len(), 0); assert_eq!(value.segments[0].frames.last_sequence(), None);
+@@ -438,7 +473,7 @@ fn variable_rows_keep_segment_counts_last_sequences_empty_segments_and_scratch_o
+             Ok(())
+         }).unwrap()).unwrap();
+         assert_eq!(source.reads.borrow().len(), 3);
+-        assert_eq!(source.reads.borrow().last().unwrap().len(), count * 25);
++        assert_eq!(source.reads.borrow().last().unwrap().len(), rows_len);
+     }
+ }
+ 
+@@ -562,8 +597,8 @@ fn every_principal_length_is_lossless_and_never_reads_business_data_for_headers(
+                 let original = batch(vec![payload]);
+                 let raw = encode_batch(&SharedBatch::from(original.clone()));
+                 let source = spy(&raw);
+-                let fixed = if request { 44 } else { 27 };
+-                let header_end = 26 + fixed + caller_len + issuer_len;
++                let shared = SharedBatch::from(original.clone());
++                let header_end = 27 + row_len(&shared.segments[0].frames[0], layout(&shared));
+                 assert_eq!(raw.len(), header_end + 5);
+                 let saved = BatchPacket::with_source(&source, MAX, |packet| {
+                     BatchRef::from_packet(packet)
+@@ -689,10 +724,13 @@ fn backward_cross_row_ends_and_unconsumed_data_reject_before_any_admission() {
+         },
+     ]));
+     let raw = encode_batch(&shared);
++    let layout = layout(&shared);
++    let row_len = row_len(&shared.segments[0].frames[0], layout);
+     for case in 0..2 {
+         let mut changed = raw.clone();
+         if case == 0 {
+-            changed[26 + 25 + 21..26 + 25 + 25].copy_from_slice(&2u32.to_le_bytes());
++            changed[27 + row_len + layout.prefix(4)..27 + 2 * row_len]
++                .copy_from_slice(&2u32.to_le_bytes());
+         } else {
+             changed.push(9);
+         }
+@@ -709,7 +747,7 @@ fn backward_cross_row_ends_and_unconsumed_data_reject_before_any_admission() {
+                 .reads
+                 .borrow()
+                 .iter()
+-                .all(|range| range.end <= 26 + 50)
++                .all(|range| range.end <= 27 + 2 * row_len)
+         );
+     }
+ }
+@@ -731,15 +769,13 @@ fn principal_and_end_directory_match_an_independent_request_byte_vector() {
+             expires_at: Some(u64::MAX),
+         },
+     });
+-    let mut actual = vec![0; row_len(&frame)];
++    let layout = frame_layout(&frame);
++    let mut actual = vec![0; row_len(&frame, layout)];
+     let mut data = [0; 5];
+     let mut next = 0;
+-    encode_row(&frame, &mut actual, &mut data, &mut next);
++    encode_row(&frame, &mut actual, &mut data, &mut next, layout);
+     let mut expected = Vec::new();
+-    expected.extend_from_slice(&1u64.to_le_bytes());
+-    expected.extend_from_slice(&2u32.to_le_bytes());
+-    expected.push(0);
+-    expected.extend_from_slice(&3u64.to_le_bytes());
++    expected.extend_from_slice(&[1, 2, 0, 3]);
+     expected.push(1);
+     expected.extend_from_slice(&u64::MAX.to_le_bytes());
+     expected.extend_from_slice(&[2, 1]);
+@@ -748,7 +784,115 @@ fn principal_and_end_directory_match_an_independent_request_byte_vector() {
+     }
+     expected.extend_from_slice(&[17, 18, 19]);
+     assert_eq!(actual, expected);
+-    assert_eq!(actual.len(), 47);
++    assert_eq!(actual.len(), 30);
+     assert_eq!(data, [20, 21, 114, 22, 23]);
+     assert_eq!(next, 5);
+ }
++
++#[test]
++fn batch_widths_preserve_every_integer_boundary_across_all_row_kinds() {
++    let values = [
++        0,
++        255,
++        256,
++        65535,
++        65536,
++        u32::MAX as u64,
++        u32::MAX as u64 + 1,
++        u64::MAX,
++    ];
++    let readers = [0, 255, 256, 65535, 65536, u32::MAX];
++    for sequence in values {
++        for reader in readers {
++            for id in values {
++                let original = Batch {
++                    version: u32::MAX,
++                    segments: vec![Segment {
++                        priority: Priority::Control,
++                        frames: vec![
++                            Payload::Request {
++                                origin: origin(),
++                                id,
++                                route: "r".into(),
++                                body: vec![1],
++                                expires_at: Some(u64::MAX),
++                            },
++                            Payload::Response {
++                                id,
++                                route: "r".into(),
++                                outcome: Outcome::Reply(vec![2]),
++                            },
++                            Payload::Response {
++                                id,
++                                route: "r".into(),
++                                outcome: Outcome::Expired,
++                            },
++                            Payload::Notify {
++                                origin: origin(),
++                                route: "r".into(),
++                                body: vec![3],
++                            },
++                            Payload::Event { id, body: vec![4] },
++                        ]
++                        .into_iter()
++                        .map(|payload| Frame {
++                            sequence,
++                            required_reader: reader,
++                            payload,
++                        })
++                        .collect(),
++                    }],
++                };
++                let shared = SharedBatch::from(original.clone());
++                let raw = encode_batch(&shared);
++                assert_eq!(raw[9], Layout::new(sequence, reader, id).to_byte());
++                let decoded = BatchPacket::with_slice(&raw, MAX, |packet| {
++                    BatchRef::from_packet(packet)
++                        .unwrap()
++                        .with_materialized(|batch| {
++                            let mut retained = RetainedPacket::new();
++                            let mut remaining: usize =
++                                shared.segments[0].frames.iter().map(payload_len).sum();
++                            Ok(batch
++                                .segments
++                                .into_iter()
++                                .next()
++                                .unwrap()
++                                .frames
++                                .into_iter()
++                                .map(|frame| {
++                                    let bound = frame.wire_bound();
++                                    let saved = retained.frame(frame, bound, remaining).to_owned();
++                                    remaining -= bound as usize - 512;
++                                    saved
++                                })
++                                .collect::<Vec<_>>())
++                        })
++                        .unwrap()
++                })
++                .unwrap();
++                assert_eq!(decoded, original.segments[0].frames);
++            }
++        }
++    }
++}
++
++#[test]
++fn invalid_width_codes_reject_before_row_or_payload_reads() {
++    let raw = encode_batch(&SharedBatch::from(batch(payloads())));
++    for code in 0..=u8::MAX {
++        if Layout::from_byte(code).is_some() {
++            continue;
++        }
++        let mut invalid = raw.clone();
++        invalid[9] = code;
++        let source = spy(&invalid);
++        assert!(
++            BatchPacket::with_source(&source, MAX, |packet| BatchRef::from_packet(packet)
++                .map(|_| ()))
++            .unwrap()
++            .is_err()
++        );
++        assert_eq!(*source.reads.borrow(), [0..BatchPacket::FIXED_LEN]);
++    }
++}
+-- 
+2.50.1
+
