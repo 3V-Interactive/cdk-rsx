@@ -29,3 +29,7 @@ cargo test --manifest-path compression/Cargo.toml --workspace --locked --offline
 [TODO](TODO.md) records the implementation and measurement gates. Current
 transport integration belongs to the [orchestration guide](../docs/rrt.md);
 dated experiments belong under [research](../research/experiments/README.md).
+
+[Generic LZ4/gzip measurements](../research/benchmarks/bench-2026-10-30-lz4-gzip.md)
+cover text, JSON, binary data and complete Wasm files, with sizes, codec counters
+and complete validated-call costs. Gzip is a benchmark comparison dependency.

@@ -1,0 +1,12 @@
+✔ screen is compact; full matrix retains explicit bounded or rejected actual workloads (2.367668ms)
+✔ fixtures are deterministic and pattern-distinct at actual lengths (7.470804ms)
+✔ reject malformed dimensions and keep single-output diagnostic explicit (5.815504ms)
+✔ custom corpus can run alone across selected codecs, directions and batches (3.517207ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.220085
