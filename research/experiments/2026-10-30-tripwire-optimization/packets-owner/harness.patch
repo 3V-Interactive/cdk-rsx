@@ -1,0 +1,22 @@
+diff --git a/cdk-rsx b/cdk-rsx
+index 74b4e6c9..5ea57ab4 160000
+--- a/cdk-rsx
++++ b/cdk-rsx
+@@ -1 +1 @@
+-Subproject commit 74b4e6c93212dd927525aeb70a293509b557fb8d
++Subproject commit 5ea57ab490e091f27850311932e63670e63abe33
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+index bde54c28..809225bb 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs
+@@ -14,8 +14,8 @@ const MAX: usize = 2_000_000;
+ mod rows;
+ use rows::*;
+ const ROW_SCRATCH_BYTES: usize = 1824;
+-// The shared owner has two native words of header. Keep an ordinary chunk's
+-// complete allocation within one 64 KiB page; a larger frame owns its own chunk.
++// Keep ordinary payload chunks below 64 KiB. Their counted descriptors live
++// separately from immutable backing; a larger frame owns its own exact chunk.
+ const CHUNK_BYTES: usize = 64 * 1024 - 2 * size_of::<usize>();
+ 
+ #[cdk_rsx::tripwire::message]

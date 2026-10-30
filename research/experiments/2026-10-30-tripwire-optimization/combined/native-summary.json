@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "factory_commit": "9c58a3e8339656e9016a00bb55665a6a255290e6",
+  "sdk_commit": "5f59c5b6d464869ff4b0b7f900ed3320c77f2e00",
+  "source_files_checked": 1027,
+  "sources_unchanged": true,
+  "git_status_clean": true,
+  "full_locked_offline_metadata_local_packages": {
+    "sdk": 31,
+    "rrt": 41
+  },
+  "tests": {
+    "sdk": {
+      "passed": 107,
+      "ignored": 0,
+      "log": "native-sdk.log"
+    },
+    "tripwire": {
+      "passed": 44,
+      "ignored": 1,
+      "log": "native-tripwire.log"
+    },
+    "wire": {
+      "passed": 18,
+      "ignored": 0,
+      "log": "native-wire.log"
+    }
+  },
+  "tests_and_doctests_passed": 169,
+  "failures": [],
+  "producer_corpus": "75 frozen recipes pass; existing explicit printer is the only ignored test.",
+  "source_review": "Independent composed source review PASS, review/combined-source-review.json.",
+  "rejected_chunk_change_excluded": true,
+  "target_lease": "Released immediately after final source verification. No Cargo remains running.",
+  "qualification": "Actual composed canonical artifact and full Heavy/callback/recovery remain parent-owned and pending."
+}

@@ -1,0 +1,42 @@
+{
+  "recorded_utc": "2026-10-30T02:27:23.153815+00:00",
+  "factory_head": "a12169723a693b501cddffd4295ed4ce266c2cb9",
+  "sdk_head": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+  "factory_root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/encoding",
+  "sdk_root": "/srv/shared/code/newstack/playground/tripwire-opt-20261030/encoding/cdk-rsx",
+  "source_hash_count": 1103,
+  "source_hashes_unchanged": true,
+  "changed_source_files": [],
+  "local_packages": 41,
+  "local_manifest_paths_outside_worktree": [],
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-opt-20261030-encoding-native",
+  "metadata": {
+    "locked": true,
+    "offline": true
+  },
+  "reactor": {
+    "passed": 63,
+    "failed": 0,
+    "log": "candidate-b-reactor-native.log",
+    "command": "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --features tripwire --locked --offline --lib"
+  },
+  "fourcans": {
+    "passed": 36,
+    "failed": 0,
+    "ignored": 1,
+    "log": "candidate-b-fourcans-native.log",
+    "command": "cargo test --manifest-path rrt/Cargo.toml -p rrt-fourcans-canister --features tripwire-workload --locked --offline --lib"
+  },
+  "golden_corpus": {
+    "cases": 75,
+    "encoded_bytes": 4324,
+    "fixture_sha256": "6018091a16aabd1d171cd8575969875e13418f65f96c7a4dbb8c383ad55b0bba"
+  },
+  "initial_failure": {
+    "factory_head": "919991ed4473ad8e2e7821c1ce8756639d23695f",
+    "log": "candidate-b-reactor-native-initial-failure.log",
+    "reason": "Fixture expected bytes matched; remaining old row length assertion47 corrected to30. Runtime source unchanged."
+  },
+  "canonical_wasm_heavy16": "parent-owned; not run by encoding lane"
+}

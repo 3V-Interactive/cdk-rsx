@@ -1,0 +1,594 @@
+diff --git a/docs/collections.md b/docs/collections.md
+index 9b8992c..ead30a9 100644
+--- a/docs/collections.md
++++ b/docs/collections.md
+@@ -20,7 +20,7 @@ These are the current native carriers:
+ | `Box<T>` | Unique retained allocation |
+ | `Rc<T>`, `Weak<T>` | Concrete retained shared ownership and weak references |
+ | `String` | Retained UTF-8 buffer |
+-| `SharedSlice<T>`, `SharedString` | Immutable shared header and payload in one allocation |
++| `SharedSlice<T>`, `SharedString` | Thin counted owner of a separate immutable Nyxus vector buffer |
+ | `SharedBytes`, `SharedText` | Checked immutable byte/UTF-8 ranges retaining a shared byte allocation |
+ 
+ `NyxusGraph` comes from a separate crate; see [graphs](#graphs) for its use cases
+@@ -42,8 +42,9 @@ from text. `from_std` accepts the corresponding container already using the
+ Nyxus allocator. Relabeling a Global allocation is not a valid conversion.
+ Serde/Wire serialization encodes values separately from their native layout.
+ 
+-`SharedSlice::<u8>::from_reader(len, fill)` lets a reader initialize its one final
+-header-and-payload allocation directly. The callback receives uninitialized
++`SharedSlice::<u8>::from_reader(len, fill)` lets a reader initialize its final
++Nyxus vector buffer directly. A small Nyxus `Rc` allocation owns the vector
++descriptor; payload bytes remain in the separate retained buffer. The callback receives uninitialized
+ bytes and returns a valid initialized slice covering exactly that destination;
+ a foreign or short span traps before publication. Empty bytes skip the callback.
+ Constructors trap on allocation or fill failure, so perform expected business
+@@ -58,7 +59,7 @@ returns `Option<SharedBytes>` without allocating or copying bytes. Clones retain
+ that same allocation. `as_slice` borrows only the selected range.
+ `SharedText::from_utf8(span)` validates only that span and adopts it without a
+ copy; text `slice` also checks UTF-8 boundaries. Both are ordinary `NyxusData`
+-carriers, whose physical graph includes the actual shared allocation header and
++carriers, whose physical graph includes the actual `Rc<Vec<u8>>` and backing and
+ whose interpretation policies include initialization, bounds and final Drop.
+ 
+ For sequential packet admission, a transient `SharedBytesBuilder::new(capacity)`
+diff --git a/docs/initpath.md b/docs/initpath.md
+index a046cee..c78a119 100644
+--- a/docs/initpath.md
++++ b/docs/initpath.md
+@@ -109,15 +109,19 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
+    A Tripwire byte field can select `nyxus::Nyxus` with `read_in`, then move the
+    resulting buffer through `nyxus::Vec::from_std` into the owner's Data without
+    another payload copy. Immutable shared payloads can fill their final
+-   `nyxus::SharedSlice<u8>` allocation directly with `from_reader`;
++   `nyxus::SharedSlice<u8>` backing directly with `from_reader`;
+    `SharedString::from_utf8` validates and adopts that same allocation.
+    `SharedBytes` and `SharedText` retain checked nested ranges on a shared packet
+    without per-range payload allocations. The synchronous `SharedBytesBuilder`
+    zero-initializes one bounded capacity, then fills disjoint unused ranges and
+    publishes immutable spans after each accepted copy. Its exact-range
+    projection never borrows the unpublished tail; the last span releases the
+-   complete allocation. Allocation, zeroing and reference-count writes remain
+-   part of this path's measured work.
++   complete backing. Its small `Rc<Vec<u8>>` descriptor allocation holds mutable
++   reference counts separately from payload bytes; cloning and non-final Drop
++   change those counts without writing the payload buffer. Final Drop releases
++   both allocations and can also write allocator metadata in payload pages.
++   Both allocations, extra indirection, zeroing and count writes remain part of
++   complete-call cost.
+    `read_in(std::alloc::Global)` instead supplies ordinary
+    owned bytes for computation. Validate expected business rejection before
+    allocating or publishing a replacement. Hylix
+diff --git a/docs/kernel.md b/docs/kernel.md
+index f3c054c..40a77f7 100644
+--- a/docs/kernel.md
++++ b/docs/kernel.md
+@@ -161,8 +161,10 @@ make their backing allocations durable.
+ Map and Set use the pinned standard-library B-tree implementations with Nyxus
+ allocation. Vec and Queue use native retained buffers. Box, Rc, Weak, String,
+ SharedSlice and SharedString provide additional admitted owning carriers.
++SharedSlice's thin owner uses a retained Rc of a retained Vec, separating mutable
++counts and the vector descriptor from its immutable element buffer.
+ SharedBytes and SharedText retain checked immutable ranges on one shared byte
+-allocation, with complete header ownership in the compiled physical graph.
++buffer, with both real allocations in the compiled physical graph.
+ The transient append-only packet builder writes only disjoint unpublished tail
+ bytes and never exposes its complete owner. Published ranges remain immutable;
+ their final shared owner releases the complete allocation. See
+diff --git a/docs/tripwire.md b/docs/tripwire.md
+index 41e40a3..8f7e203 100644
+--- a/docs/tripwire.md
++++ b/docs/tripwire.md
+@@ -231,7 +231,7 @@ is still application work: bytes are not automatically reconstructed as a Rust
+ record, pointer graph or arbitrary container. For byte fields explicitly holding
+ UTF-8, `nyxus::String::from_utf8(retained)` validates and adopts the same buffer.
+ 
+-For immutable shared bytes, fill the combined owner-and-payload allocation
++For immutable shared bytes, fill the final retained backing buffer
+ directly after admission checks:
+ 
+ ```rust,ignore
+diff --git a/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs b/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs
+index c543536..b80cd3d 100644
+--- a/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs
++++ b/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs
+@@ -1,120 +1,22 @@
+-//! Immutable shared arrays with one Nyxus allocation and a thin owner.
++//! Immutable shared arrays with a thin owner and separate Nyxus backing.
+ //!
+-//! The real sized header is reflected with its `[T; 0]` element contract. The
+-//! checked dynamic tail, initialization, counts and destruction below are a
+-//! separate source-qualified recipe carried by the native-data proof.
+-use super::{Nyxus, NyxusData};
++//! Ordinary retained Rc/Vec ownership keeps mutable reference counts and the
++//! vector descriptor apart from immutable elements. The complete physical
++//! graph follows those real carriers; no allocation or layout is relabeled.
++use super::{Nyxus, NyxusData, Rc, Vec};
+ use core::{
+-    alloc::Layout,
+     borrow::Borrow,
+-    cell::Cell,
+     cmp::Ordering,
+     fmt,
+     hash::{Hash, Hasher},
+     mem::MaybeUninit,
+     ops::{Deref, Range},
+-    ptr::{self, NonNull},
++    ptr::NonNull,
+ };
+ use serde::{Serialize, Serializer};
+-use std::alloc::{Allocator, handle_alloc_error};
++use std::alloc::Allocator;
+ 
+-/// This is the actual allocation header, not a mirror of a private std type.
+-/// The zero-length tail fixes its real element offset/alignment and makes the
+-/// complete element ABI reachable through the ordinary physical graph.
+-#[repr(C)]
+-struct Header<T> {
+-    strong: Cell<usize>,
+-    len: usize,
+-    elements: [T; 0],
+-}
+-
+-fn layout<T>(len: usize) -> Layout {
+-    const {
+-        assert!(core::mem::offset_of!(Header<T>, elements) == size_of::<Header<T>>());
+-    }
+-    let array = Layout::array::<T>(len).expect("shared slice capacity overflow");
+-    let (layout, offset) = Layout::new::<Header<T>>()
+-        .extend(array)
+-        .expect("shared slice capacity overflow");
+-    debug_assert_eq!(offset, core::mem::offset_of!(Header<T>, elements));
+-    layout.pad_to_align()
+-}
+-
+-fn elements<T>(header: NonNull<Header<T>>) -> *mut T {
+-    // SAFETY: only computes the actual header's zero-array field address. The
+-    // live allocation extends that field by the checked number of elements.
+-    unsafe { ptr::addr_of_mut!((*header.as_ptr()).elements).cast::<T>() }
+-}
+-
+-struct Building<T: NyxusData> {
+-    header: NonNull<Header<T>>,
+-    initialized: usize,
+-    layout: Layout,
+-}
+-impl<T: NyxusData> Building<T> {
+-    fn new(len: usize) -> Self {
+-        let layout = layout::<T>(len);
+-        let allocation = Nyxus
+-            .allocate(layout)
+-            .unwrap_or_else(|_| handle_alloc_error(layout));
+-        let header = allocation.cast::<Header<T>>();
+-        // SAFETY: the checked allocation contains the aligned actual header and
+-        // tail. No owner or reference to uninitialized elements exists yet.
+-        unsafe {
+-            header.as_ptr().write(Header {
+-                strong: Cell::new(1),
+-                len,
+-                elements: [],
+-            });
+-        }
+-        Self {
+-            header,
+-            initialized: 0,
+-            layout,
+-        }
+-    }
+-    fn push(&mut self, value: T) {
+-        // Do not rely on any caller's iterator size hint for memory safety.
+-        assert!(self.initialized < unsafe { self.header.as_ref() }.len);
+-        // SAFETY: this previously uninitialized element is inside the tail.
+-        unsafe { elements(self.header).add(self.initialized).write(value) };
+-        self.initialized += 1;
+-    }
+-    fn finish(self) -> SharedSlice<T> {
+-        assert_eq!(self.initialized, unsafe { self.header.as_ref() }.len);
+-        let header = self.header;
+-        core::mem::forget(self);
+-        SharedSlice { header }
+-    }
+-}
+-impl<T: NyxusData> Drop for Building<T> {
+-    fn drop(&mut self) {
+-        let _allocation = Release {
+-            pointer: self.header.cast(),
+-            layout: self.layout,
+-        };
+-        // SAFETY: exactly this prefix was initialized before a constructor
+-        // failed. Release runs even if an element destructor panics.
+-        unsafe {
+-            ptr::drop_in_place(ptr::slice_from_raw_parts_mut(
+-                elements(self.header),
+-                self.initialized,
+-            ));
+-        }
+-    }
+-}
+-struct Release {
+-    pointer: NonNull<u8>,
+-    layout: Layout,
+-}
+-impl Drop for Release {
+-    fn drop(&mut self) {
+-        // SAFETY: owns the exact live allocation and its original layout.
+-        unsafe { Nyxus.deallocate(self.pointer, self.layout) };
+-    }
+-}
+-
+-/// Immutable shared Nyxus elements. Cloning aliases the same allocation.
++/// Immutable shared Nyxus elements. Cloning aliases the same backing buffer.
+ /// There is no mutable projection, weak owner, raw constructor or resizing API.
+ /// ```compile_fail
+ /// let mut bytes = cdk_rsx_collections::nyxus::SharedSlice::copy_from_slice(&[1u8, 2]);
+@@ -122,23 +24,20 @@ impl Drop for Release {
+ /// ```
+ #[repr(transparent)]
+ pub struct SharedSlice<T: NyxusData> {
+-    header: NonNull<Header<T>>,
++    owner: Rc<Vec<T>>,
+ }
+ 
+ impl SharedSlice<u8> {
+     /// Private append-builder capability. All bytes are initialized before any
+     /// immutable span can exist; only its unpublished tail may then be written.
+     pub(super) fn zeroed_for_spans(len: usize) -> (Self, NonNull<u8>) {
+-        let mut allocation = Building::<u8>::new(len);
+-        let tail = NonNull::new(elements(allocation.header)).expect("shared byte tail");
+-        // SAFETY: Building exclusively owns this checked u8 tail. Initializing
+-        // its complete capacity makes every later bounded span initialized.
+-        unsafe { ptr::write_bytes(tail.as_ptr(), 0, len) };
+-        allocation.initialized = len;
+-        (allocation.finish(), tail)
++        let mut bytes = Vec::with_capacity(len);
++        bytes.resize(len, 0);
++        let tail = NonNull::new(bytes.as_mut_ptr()).expect("shared byte tail");
++        (Self::from_vec(bytes), tail)
+     }
+ 
+-    /// Initialize immutable bytes directly in their one final Nyxus allocation.
++    /// Initialize immutable bytes directly in their final Nyxus buffer.
+     ///
+     /// The callback must return an initialized slice covering exactly its
+     /// destination. A foreign or short span panics before an owner is published.
+@@ -148,48 +47,33 @@ impl SharedSlice<u8> {
+         len: usize,
+         fill: impl for<'buffer> FnOnce(&'buffer mut [MaybeUninit<u8>]) -> &'buffer mut [u8],
+     ) -> Self {
+-        let mut allocation = Building::<u8>::new(len);
++        let mut bytes = Vec::with_capacity(len);
+         if len != 0 {
+-            {
+-                // SAFETY: Building owns the checked header-plus-u8-tail layout.
+-                // No initialized element reference or shared owner exists yet.
+-                let destination = unsafe {
+-                    core::slice::from_raw_parts_mut(
+-                        elements(allocation.header).cast::<MaybeUninit<u8>>(),
+-                        len,
+-                    )
+-                };
+-                let expected_pointer = destination.as_mut_ptr().cast::<u8>();
+-                let initialized = fill(destination);
+-                assert!(
+-                    initialized.as_mut_ptr() == expected_pointer && initialized.len() == len,
+-                    "shared byte reader returned a different initialized span"
+-                );
+-            }
+-            // The returned valid u8 reference proved initialization of exactly
+-            // the final tail. Its borrow ended above. Until this assignment,
+-            // unwinding releases the allocation with zero initialized elements.
+-            allocation.initialized = len;
++            let destination = &mut bytes.spare_capacity_mut()[..len];
++            let expected_pointer = destination.as_mut_ptr().cast::<u8>();
++            let initialized = fill(destination);
++            assert!(
++                initialized.as_mut_ptr() == expected_pointer && initialized.len() == len,
++                "shared byte reader returned a different initialized span"
++            );
++            // SAFETY: the returned valid u8 reference proved initialization of
++            // exactly this vector's final buffer. Its borrow ends before the
++            // initialized length is published. Failure drops a zero-length Vec.
++            unsafe { bytes.set_len(len) };
+         }
+-        allocation.finish()
++        Self::from_vec(bytes)
+     }
+ }
+ 
+ impl<T: NyxusData> SharedSlice<T> {
+-    /// Copy an immutable scalar/Copy array directly into its one allocation.
++    /// Copy an immutable scalar/Copy array directly into its final buffer.
+     pub fn copy_from_slice(values: &[T]) -> Self
+     where
+         T: Copy,
+     {
+-        let mut allocation = Building::new(values.len());
+-        // SAFETY: the new allocation is disjoint, correctly aligned, and its
+-        // checked layout contains the full source length. Copy values have no
+-        // element destructor and all source elements remain initialized.
+-        unsafe {
+-            ptr::copy_nonoverlapping(values.as_ptr(), elements(allocation.header), values.len());
+-        }
+-        allocation.initialized = values.len();
+-        allocation.finish()
++        let mut retained = Vec::with_capacity(values.len());
++        retained.extend_from_slice(values);
++        Self::from_vec(retained)
+     }
+     pub fn from_slice(values: &[T]) -> Self
+     where
+@@ -201,111 +85,116 @@ impl<T: NyxusData> SharedSlice<T> {
+     where
+         T: Clone,
+     {
+-        let mut allocation = Building::new(values.len());
+-        for value in values {
+-            allocation.push(value.clone());
+-        }
+-        allocation.finish()
++        let mut retained = Vec::with_capacity(values.len());
++        retained.extend_from_slice(values);
++        Self::from_vec(retained)
+     }
+     /// Move values out of a native Vec, preserving their identities. Its old
+     /// allocator releases only the old buffer; it is never relabeled Nyxus.
+     pub fn from_std_vec<A: Allocator>(values: std::vec::Vec<T, A>) -> Self {
+-        let mut allocation = Building::new(values.len());
+-        for value in values {
+-            allocation.push(value);
+-        }
+-        allocation.finish()
++        let mut retained = Vec::with_capacity(values.len());
++        retained.extend(values);
++        Self::from_vec(retained)
+     }
+-    pub fn from_vec(values: super::Vec<T>) -> Self {
+-        Self::from_std_vec(values.into_std())
++    /// Adopt an existing Nyxus vector without moving or copying its elements.
++    pub fn from_vec(values: Vec<T>) -> Self {
++        Self {
++            owner: Rc::new(values),
++        }
+     }
+     pub fn len(&self) -> usize {
+-        // SAFETY: this owner pins the actual header. Reading its immutable
+-        // length does not create a reference covering the dynamic tail.
+-        unsafe { self.header.as_ref() }.len
++        // Vec::len reads only its descriptor, without borrowing its elements.
++        self.owner.len()
+     }
+     pub fn is_empty(&self) -> bool {
+         self.len() == 0
+     }
+     pub fn as_slice(&self) -> &[T] {
+-        // SAFETY: construction initialized exactly len elements. Owners never
+-        // resize. Public whole owners cannot mutate the tail; the private
+-        // append builder never exposes its complete owner. The final owner
+-        // alone destroys the tail.
+-        unsafe { core::slice::from_raw_parts(elements(self.header), self.header.as_ref().len) }
++        self.owner.as_slice()
+     }
+     /// Project only the requested range, without first borrowing the complete
+-    /// tail. The private append builder never exposes its complete owner, so
++    /// backing. The private append builder never exposes its complete owner, so
+     /// immutable published spans cannot cover its disjoint unpublished tail.
+     ///
+     /// # Safety
+-    /// The range must lie within this owner's initialized tail. For append
++    /// The range must lie within this owner's initialized buffer. For append
+     /// builders, it must lie wholly within an already published immutable span.
+     pub(super) unsafe fn as_range_unchecked(&self, range: Range<usize>) -> &[T] {
+-        // SAFETY: the caller proved the range lies in the initialized retained
+-        // tail. This owner keeps the allocation alive for the returned borrow.
++        // Vec::as_ptr explicitly does not materialize an element reference.
++        // SAFETY: the caller proved the range lies in this retained buffer and
++        // only fully published elements are projected. This owner pins both
++        // descriptor and backing for the returned borrow, without resizing.
+         unsafe {
+             core::slice::from_raw_parts(
+-                elements(self.header).add(range.start),
++                self.owner.as_ptr().add(range.start),
+                 range.end - range.start,
+             )
+         }
+     }
+     pub fn ptr_eq(left: &Self, right: &Self) -> bool {
+-        left.header == right.header
++        Rc::ptr_eq(&left.owner, &right.owner)
+     }
+     pub fn strong_count(this: &Self) -> usize {
+-        // SAFETY: this owner pins the live header. It cannot be resurrected.
+-        unsafe { this.header.as_ref() }.strong.get()
++        Rc::strong_count(&this.owner)
+     }
+ }
+ impl<T: NyxusData> Clone for SharedSlice<T> {
+     fn clone(&self) -> Self {
+-        // SAFETY: only live owners can clone; there are no weak/raw constructors
+-        // that could resurrect a zero count. Published ranges stay immutable.
+-        let strong = &unsafe { self.header.as_ref() }.strong;
+-        strong.set(
+-            strong
+-                .get()
+-                .checked_add(1)
+-                .expect("shared slice owner overflow"),
+-        );
+         Self {
+-            header: self.header,
++            owner: self.owner.clone(),
+         }
+     }
+ }
+-impl<T: NyxusData> Drop for SharedSlice<T> {
+-    fn drop(&mut self) {
+-        let header = unsafe { self.header.as_ref() };
+-        let remaining = header
+-            .strong
+-            .get()
+-            .checked_sub(1)
+-            .expect("shared slice owner underflow");
+-        header.strong.set(remaining);
+-        if remaining == 0 {
+-            let len = header.len;
+-            let _allocation = Release {
+-                pointer: self.header.cast(),
+-                layout: layout::<T>(len),
+-            };
+-            // SAFETY: no other owner/borrow survives this final drop. The exact
+-            // initialized tail is destroyed before its allocation is released.
+-            unsafe {
+-                ptr::drop_in_place(ptr::slice_from_raw_parts_mut(elements(self.header), len));
+-            }
+-        }
+-    }
+-}
+-// SAFETY: the only pointer owns the actual Nyxus Header<T> plus its checked
+-// initialized T tail. Published ranges stay immutable; the private byte-span
+-// builder can write only its disjoint unpublished tail. Count mutation is
+-// private allocation metadata, with no code, transient references, public
+-// interior mutability or hidden module ownership.
++// SAFETY: the sole field is an admitted Nyxus Rc owning an admitted Nyxus Vec.
++// Private construction exposes neither mutable carrier nor weak owner; sharing
++// never moves its backing. The append builder can write only a disjoint,
++// unpublished tail and never lends its whole owner. Standard Rc/Vec destruction
++// releases elements and both allocations after the final owner is dropped.
+ unsafe impl<T: NyxusData> NyxusData for SharedSlice<T> {
+     const __NYXUS_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("shared.rs");
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn counted_metadata_and_large_backing_are_separate_retained_allocations() {
++        const LENGTH: usize = 3 * cdk_rsx_engine_nyxus::PAGE_BYTES;
++        let bytes = SharedSlice::from_reader(LENGTH, |output| {
++            for (index, byte) in output.iter_mut().enumerate() {
++                byte.write(index as u8);
++            }
++            // SAFETY: every byte in this exact destination was initialized.
++            unsafe { core::slice::from_raw_parts_mut(output.as_mut_ptr().cast(), output.len()) }
++        });
++        let metadata = Rc::as_ptr(&bytes.owner) as usize;
++        let backing = bytes.as_ptr() as usize;
++        assert!(cdk_rsx_engine_nyxus::contains(
++            metadata..metadata + size_of::<Vec<u8>>()
++        ));
++        assert!(cdk_rsx_engine_nyxus::contains(backing..backing + LENGTH));
++        assert!(metadata < backing || metadata >= backing + LENGTH);
++        assert_ne!(
++            metadata / cdk_rsx_engine_nyxus::PAGE_BYTES,
++            backing / cdk_rsx_engine_nyxus::PAGE_BYTES
++        );
++        let alias = bytes.clone();
++        assert_eq!(SharedSlice::strong_count(&bytes), 2);
++        drop(bytes);
++        assert_eq!(SharedSlice::strong_count(&alias), 1);
++        assert_eq!(alias.as_ptr() as usize, backing);
++        assert!(
++            alias
++                .iter()
++                .enumerate()
++                .all(|(index, byte)| *byte == index as u8)
++        );
++        drop(alias);
++        assert!(!cdk_rsx_engine_nyxus::contains(backing..backing + LENGTH));
++    }
++}
++
+ impl<T: NyxusData> Deref for SharedSlice<T> {
+     type Target = [T];
+     fn deref(&self) -> &[T] {
+@@ -359,7 +248,7 @@ impl<T: NyxusData + Clone> From<&[T]> for SharedSlice<T> {
+     }
+ }
+ 
+-/// Immutable UTF-8 text sharing the same one-allocation byte carrier.
++/// Immutable UTF-8 text sharing the same immutable byte backing.
+ #[repr(transparent)]
+ #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+ pub struct SharedString {
+diff --git a/ver1/crates/cdk-rsx-collections/src/nyxus/span.rs b/ver1/crates/cdk-rsx-collections/src/nyxus/span.rs
+index ebb427a..73a87fe 100644
+--- a/ver1/crates/cdk-rsx-collections/src/nyxus/span.rs
++++ b/ver1/crates/cdk-rsx-collections/src/nyxus/span.rs
+@@ -53,7 +53,7 @@ impl SharedBytes {
+         }
+     }
+ 
+-    /// Fill one final shared allocation, with the same initialization and
++    /// Fill the final shared backing, with the same initialization and
+     /// failure contract as [`SharedSlice::<u8>::from_reader`].
+     pub fn from_reader(
+         len: usize,
+@@ -123,7 +123,7 @@ impl SharedBytes {
+ // SAFETY: the only owner is an admitted immutable SharedSlice<u8>. Private
+ // checked scalar bounds retain a range within that same allocation, never a
+ // transient pointer or reference. Its typed field edge includes SharedSlice's
+-// complete header/tail, initialization, reference-count and destruction recipe.
++// complete Rc/Vec backing, initialization, reference-count and Drop recipes.
+ unsafe impl NyxusData for SharedBytes {
+     const __NYXUS_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("span.rs");
+ }
+diff --git a/ver1/crates/cdk-rsx-collections/tests/shared.rs b/ver1/crates/cdk-rsx-collections/tests/shared.rs
+index 4a183f5..0f60943 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/shared.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/shared.rs
+@@ -118,7 +118,7 @@ fn a_panicking_clone_destroys_only_the_initialized_prefix() {
+ }
+ 
+ #[test]
+-fn over_aligned_elements_use_the_real_header_tail_offset() {
++fn over_aligned_elements_preserve_their_backing_alignment() {
+     #[repr(C, align(256))]
+     #[derive(Clone, Copy, NyxusData)]
+     struct Aligned(u64);
+@@ -156,7 +156,10 @@ fn zero_sized_elements_keep_their_logical_length_and_drop_count() {
+ fn moving_nyxus_values_preserves_their_existing_shared_allocations() {
+     let original =
+         cdk_rsx_collections::nyxus::Rc::new(cdk_rsx_collections::nyxus::Vec::from([1u8, 2, 3]));
+-    let values = SharedSlice::from_vec(cdk_rsx_collections::nyxus::Vec::from([original.clone()]));
++    let retained = cdk_rsx_collections::nyxus::Vec::from([original.clone()]);
++    let backing = retained.as_ptr();
++    let values = SharedSlice::from_vec(retained);
++    assert_eq!(values.as_ptr(), backing);
+     assert!(cdk_rsx_collections::nyxus::Rc::ptr_eq(
+         &original, &values[0]
+     ));
+diff --git a/ver1/crates/cdk-rsx-memory-abi/tests/shared_spans.rs b/ver1/crates/cdk-rsx-memory-abi/tests/shared_spans.rs
+index 4a91de2..56fe6bd 100644
+--- a/ver1/crates/cdk-rsx-memory-abi/tests/shared_spans.rs
++++ b/ver1/crates/cdk-rsx-memory-abi/tests/shared_spans.rs
+@@ -78,21 +78,28 @@ const MODULE: Physical = physical::<PhysicalModule<packet::Memory>>();
+ const ROOT: Catalog = catalog::<root::Memory>();
+ 
+ #[test]
+-fn exact_span_physical_graph_reaches_the_actual_shared_allocation_header() {
++fn exact_span_physical_graph_reaches_the_counted_owner_and_separate_vec_backing() {
+     let mut nodes = std::vec::Vec::new();
+     SPAN.visit(|name, bytes, align| nodes.push((name.to_owned(), bytes, align)));
+     assert!(nodes.iter().any(|(name, bytes, _)| {
+         name.ends_with("::SharedBytes") && *bytes == size_of::<usize>() + 8
+     }));
+     assert!(nodes.iter().any(|(name, bytes, _)| {
+-        name.ends_with("::Header<u8>") && *bytes == 2 * size_of::<usize>()
++        name.contains("RcInner<") && name.contains("Vec<u8>") && *bytes == 5 * size_of::<usize>()
++    }));
++    assert!(nodes.iter().any(|(name, bytes, _)| {
++        name.starts_with("alloc::vec::Vec<u8,") && *bytes == 3 * size_of::<usize>()
+     }));
+     assert!(
+         nodes
+             .iter()
+             .any(|(name, bytes, _)| name == "u32" && *bytes == 4)
+     );
+-    assert!(nodes.iter().any(|(name, _, _)| name == "[u8; 0]"));
++    assert!(
++        nodes
++            .iter()
++            .any(|(name, bytes, _)| name == "u8" && *bytes == 1)
++    );
+     assert_ne!(SPAN.interpretation_digest(), [0; 32]);
+     assert_ne!(SPAN.digest(), TEXT.digest());
+     assert_ne!(SPAN.interpretation_digest(), TEXT.interpretation_digest());

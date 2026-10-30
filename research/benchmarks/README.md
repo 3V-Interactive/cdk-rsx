@@ -1,13 +1,14 @@
 # Benchmark evidence
 
-[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/benchmarks.md) and
-[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/profiling.md) explain how to produce and interpret results.
+[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/ca57c29142bb71a427f379d04dbde19eabb5be72/docs/benchmarks.md) and
+[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/ca57c29142bb71a427f379d04dbde19eabb5be72/docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
-| RRT Heavy16, shared SDK and optional Tripwire | [Compact borrowing and row validation](heavy16/bench-2026-10-29-tripwire-round2.md) | Wire −0.31%, Tripwire −1.23% versus their earlier controls; same work/latency/memory; Wire default remains 1.35% cheaper |
+| RRT Heavy16, optional Tripwire | [Compact integers and stack-backed admission](heavy16/bench-2026-10-30-tripwire-optimization.md) | Matched complete Tripwire instructions/cycles, exact work and latency, source-pinned alternatives and raw/installed Wasm sizes |
+| RRT Heavy16, default Wire | [Compact borrowing and row validation](heavy16/bench-2026-10-29-tripwire-round2.md) | Last complete Wire comparison; later Tripwire-specific results do not requalify this mode |
 | Input preparation and persistent uploads | [Direct Tripwire initialization](bench-2026-10-29-tripwire-path.md) | 768 checksum-free input calls and 180 Nyxus/Hylix uploads; before/after zeroing, exact readback, same-artifact KEEP and rollback |
 | Twenty argument/return scenarios | [Tripwire, IC Wire and SDK Candid](bench-2026-10-29-tripwire-20.md) | 540 complete physical updates, full response checks, selective/full reads and replies; four separately built Wasm images and preserved failed host runs |
 | Large-request selective reads | [Tripwire first qualification](bench-2026-10-29-tripwire.md) | Same 1 MiB payload; 63 complete physical calls, exact source-copy proof, malformed inputs and scope tests; explicit tiny-read regression |

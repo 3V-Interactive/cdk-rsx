@@ -1,0 +1,214 @@
+{
+  "candidate_artifact_sha256": "b2168a039dd67ee548bc21c638f76d23d6e0884997ff000823c2469814bad7a1",
+  "candidate_audit": "research/experiments/2026-10-30-tripwire-optimization/review/owner-raw-audit.json",
+  "captured_configuration_differences": {},
+  "complete_cycles_delta": 9124725308,
+  "complete_replicated_delta": {
+    "access64": 24017,
+    "dirty64": 24611,
+    "errors": 0,
+    "executions": 0,
+    "instructions": 4562362654,
+    "otherInstructionsBySubtraction": 672122654,
+    "pageAccessInstructions": 3890240000
+  },
+  "control_artifact_sha256": "793174b35135577e30fa1dd0e6d897d00356f25b6728adc737009dd400db7b57",
+  "control_audit": "research/experiments/2026-10-30-tripwire-optimization/review/fresh-control-raw-audit.json",
+  "cycle_change_percent": 2.602822041371829,
+  "cycle_ledger_delta": {
+    "ic.cycles.execution.v1": 9124725308,
+    "ic.cycles.ingress.v1": 0,
+    "ic.cycles.response_transmission.v1": 0,
+    "ic.cycles.transmission.v1": 0
+  },
+  "function_deltas": {
+    "canister_global_timer": {
+      "access64": 0,
+      "dirty64": 0,
+      "errors": 0,
+      "executions": 0,
+      "instructions": 0,
+      "otherInstructionsBySubtraction": 0,
+      "pageAccessInstructions": 0
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "access64": 1466,
+      "dirty64": 1861,
+      "errors": 0,
+      "executions": 0,
+      "instructions": 731512228,
+      "otherInstructionsBySubtraction": 465352228,
+      "pageAccessInstructions": 266160000
+    },
+    "canister_update reactor_receive": {
+      "access64": 2765,
+      "dirty64": 2790,
+      "errors": 0,
+      "executions": 0,
+      "instructions": 499356711,
+      "otherInstructionsBySubtraction": 54956711,
+      "pageAccessInstructions": 444400000
+    },
+    "canister_update start": {
+      "access64": 3,
+      "dirty64": 3,
+      "errors": 0,
+      "executions": 0,
+      "instructions": 481983,
+      "otherInstructionsBySubtraction": 1983,
+      "pageAccessInstructions": 480000
+    },
+    "timer_reply": {
+      "access64": 0,
+      "dirty64": 0,
+      "errors": 0,
+      "executions": 0,
+      "instructions": 0,
+      "otherInstructionsBySubtraction": 0,
+      "pageAccessInstructions": 0
+    },
+    "transport_reply": {
+      "access64": 19783,
+      "dirty64": 19957,
+      "errors": 0,
+      "executions": 0,
+      "instructions": 3331011732,
+      "otherInstructionsBySubtraction": 151811732,
+      "pageAccessInstructions": 3179200000
+    }
+  },
+  "installed_wasm_bytes": {
+    "candidate": 3659222,
+    "control": 3646845
+  },
+  "installed_wasm_change_percent": 0.3393892529021661,
+  "instruction_change_percent": 5.517062115589425,
+  "known_callback_origins": {
+    "candidate": {
+      "timer_reply": {
+        "exact_symbol": "_RNvNtCscQCRl2ca1s5_14cdk_rsx_timers12global_timer20timer_scope_callback",
+        "function_index": 3745,
+        "table_index": 2384
+      },
+      "transport_reply": {
+        "exact_symbol": "_RINvNtCs9TLCbN8WNeg_7cdk_rsx4call8callbackINtB2_16BufferedResponseKj1c_EECs7SeNrcAnPOA_15cdk_rsx_reactor",
+        "function_index": 3076,
+        "table_index": 1935
+      }
+    },
+    "control": {
+      "timer_reply": {
+        "exact_symbol": "_RNvNtCscZPwEprs8BI_14cdk_rsx_timers12global_timer20timer_scope_callback",
+        "function_index": 3734,
+        "table_index": 2376
+      },
+      "transport_reply": {
+        "exact_symbol": "_RINvNtCs10rVG3IEZFI_7cdk_rsx4call8callbackINtB2_16BufferedResponseKj1c_EECsbBSuRKEAFt4_15cdk_rsx_reactor",
+        "function_index": 3066,
+        "table_index": 1929
+      }
+    }
+  },
+  "memory_after_drain": {
+    "candidate": {
+      "stable_memory_size": 0,
+      "wasm_memory_size": 269484032
+    },
+    "control": {
+      "stable_memory_size": 0,
+      "wasm_memory_size": 269484032
+    }
+  },
+  "model_millis": {
+    "candidate": 29400,
+    "control": 29400
+  },
+  "queue_latency": {
+    "candidate": {
+      "maximum": 1200,
+      "p50": 600,
+      "p95": 600,
+      "samples": 18000,
+      "scope": "durable request receipt to workflow start",
+      "total": 18000
+    },
+    "control": {
+      "maximum": 1200,
+      "p50": 600,
+      "p95": 600,
+      "samples": 18000,
+      "scope": "durable request receipt to workflow start",
+      "total": 18000
+    }
+  },
+  "reply_bytes": {
+    "candidate": {
+      "all": 33696
+    },
+    "control": {
+      "all": 33696
+    }
+  },
+  "request_bytes": {
+    "candidate": {
+      "<cdk-rsx internal> timer_executor": 42704,
+      "reactor_receive": 28760428
+    },
+    "control": {
+      "<cdk-rsx internal> timer_executor": 42704,
+      "reactor_receive": 28760428
+    }
+  },
+  "request_calls": {
+    "candidate": {
+      "<cdk-rsx internal> timer_executor": 856,
+      "reactor_receive": 2428
+    },
+    "control": {
+      "<cdk-rsx internal> timer_executor": 856,
+      "reactor_receive": 2428
+    }
+  },
+  "root_latency": {
+    "candidate": {
+      "maximum": 19800,
+      "p50": 4800,
+      "p95": 12600,
+      "samples": 18000,
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "total": 18000
+    },
+    "control": {
+      "maximum": 19800,
+      "p50": 4800,
+      "p95": 12600,
+      "samples": 18000,
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "total": 18000
+    }
+  },
+  "status": "PASS",
+  "unknown_callbacks": {
+    "candidate": [],
+    "control": []
+  },
+  "work_differences": {},
+  "workflow_latency": {
+    "candidate": {
+      "maximum": 18600,
+      "p50": 4800,
+      "p95": 11400,
+      "retainedExecutions": 19200,
+      "scope": "admission-to-completion",
+      "totalExecutions": 19200
+    },
+    "control": {
+      "maximum": 18600,
+      "p50": 4800,
+      "p95": 11400,
+      "retainedExecutions": 19200,
+      "scope": "admission-to-completion",
+      "totalExecutions": 19200
+    }
+  }
+}

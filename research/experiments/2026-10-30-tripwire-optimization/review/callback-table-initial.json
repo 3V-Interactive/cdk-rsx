@@ -1,0 +1,32 @@
+{
+  "control": {
+    "artifact_sha256": "793174b35135577e30fa1dd0e6d897d00356f25b6728adc737009dd400db7b57",
+    "roles": {
+      "transport_reply": {
+        "table_index": 1929,
+        "function_index": 3066,
+        "exact_symbol": "_RINvNtCs10rVG3IEZFI_7cdk_rsx4call8callbackINtB2_16BufferedResponseKj1c_EECsbBSuRKEAFt4_15cdk_rsx_reactor"
+      },
+      "timer_reply": {
+        "table_index": 2376,
+        "function_index": 3734,
+        "exact_symbol": "_RNvNtCscZPwEprs8BI_14cdk_rsx_timers12global_timer20timer_scope_callback"
+      }
+    }
+  },
+  "sdk": {
+    "artifact_sha256": "c8427a7e87c356c2e50c4e3dd732c445f8e2f572102ce6b6d48dfafc1403268e",
+    "roles": {
+      "transport_reply": {
+        "table_index": 1931,
+        "function_index": 3069,
+        "exact_symbol": "_RINvNtCs80Krh1bau29_7cdk_rsx4call8callbackINtB2_16BufferedResponseKj1c_EECslgZytR7Kydp_15cdk_rsx_reactor"
+      },
+      "timer_reply": {
+        "table_index": 2380,
+        "function_index": 3739,
+        "exact_symbol": "_RNvNtCsjWhtfOFrGa1_14cdk_rsx_timers12global_timer20timer_scope_callback"
+      }
+    }
+  }
+}
