@@ -1,0 +1,45 @@
+{
+  "scope": "Compact independent reviewer receipt; original full raw shards remain at recorded absolute paths. No Wasm or executables copied.",
+  "index": {
+    "path": "/dev/shm/tripwire-typed-heavy-20261030/trip-results/memory-trace/1000load-1024batch/completed/index.json",
+    "bytes": 2607717,
+    "sha256": "193a24bec52019796cb5225fa6c2eccc641b3476e4772a2c6198dcda50c234b9"
+  },
+  "compressed_index": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-typed/reviews/usage-trip-completed-index.json.gz",
+    "bytes": 236620,
+    "sha256": "a1576ff492155e2098ac266494aaa4972f8be988f57eafa87d10459b8f32a069"
+  },
+  "canonical_audit": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-typed/reviews/usage-trip-trace-audit.json",
+    "bytes": 5397,
+    "sha256": "9bb68d810a49b4748c04e2a6cb18d222ee804b31d1d0534f921eb68e7b989293"
+  },
+  "cost_audit": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-typed/reviews/usage-trip-cost.json",
+    "bytes": 9907,
+    "sha256": "47f8d9fcf14fef6d3bde79170f4567a112faa0c4368a139779a26c7ee1a29ca6"
+  },
+  "comparison": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-typed/reviews/usage-trip-comparison.json",
+    "bytes": 4207,
+    "sha256": "6dcfb367249a30efb85a2c39cf0b86c8227857d63467b612663a6590c7111937"
+  },
+  "localization": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-typed/reviews/usage-peer-page-localization.json",
+    "bytes": 21662,
+    "sha256": "098089c2ef840e4296f735331db304479660e06b2ea7fb82574f2de9b674bcc6"
+  },
+  "process": {
+    "returncode": 0,
+    "source_unchanged": true,
+    "changed_inputs": [],
+    "process_host_seconds": 459.23234852496535,
+    "runner_sha256": "937c9b602e81052b262e0852446575cf1b0dc7f3bfe31c5f5ebb5de1dafb7596"
+  },
+  "source_artifact_audit": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-typed/reviews/usage-trip-artifact-review.json",
+    "bytes": 3439,
+    "sha256": "0c5db9dea1904cf6f8262364a712ecd6bc1af6c42b4851ea57624a01f3f1618b"
+  }
+}

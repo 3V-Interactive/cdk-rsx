@@ -1,0 +1,1412 @@
+1beefe func[3547] <_RNvXs3_NtNtCs1LQ9eKVQ6Ca_15cdk_rsx_reactor9transport8tripwireNtB5_13FrameListIterNtNtNtNtCsbj3OgJ0fL7e_4core4iter6traits8iterator8Iterator4next>:
+ 1beeff: 04 7e                      | local[2..5] type=i64
+ 1bef01: 02 7f                      | local[6..7] type=i32
+ 1bef03: 06 7e                      | local[8..13] type=i64
+ 1bef05: 01 7f                      | local[14] type=i32
+ 1bef07: 07 7e                      | local[15..21] type=i64
+ 1bef09: 01 7b                      | local[22] type=v128
+ 1bef0b: 01 7f                      | local[23] type=i32
+ 1bef0d: 02 7e                      | local[24..25] type=i64
+ 1bef0f: 01 7f                      | local[26] type=i32
+ 1bef11: 05 7e                      | local[27..31] type=i64
+ 1bef13: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 1bef19: 42 b0 01                   | i64.const 176
+ 1bef1c: 7d                         | i64.sub
+ 1bef1d: 22 02                      | local.tee 2
+ 1bef1f: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1bef25: 02 40                      | block
+ 1bef27: 02 40                      |   block
+ 1bef29: 02 40                      |     block
+ 1bef2b: 02 40                      |       block
+ 1bef2d: 02 40                      |         block
+ 1bef2f: 02 40                      |           block
+ 1bef31: 02 40                      |             block
+ 1bef33: 02 40                      |               block
+ 1bef35: 02 40                      |                 block
+ 1bef37: 02 40                      |                   block
+ 1bef39: 02 40                      |                     block
+ 1bef3b: 02 40                      |                       block
+ 1bef3d: 02 40                      |                         block
+ 1bef3f: 02 40                      |                           block
+ 1bef41: 02 40                      |                             block
+ 1bef43: 02 40                      |                               block
+ 1bef45: 02 40                      |                                 block
+ 1bef47: 02 40                      |                                   block
+ 1bef49: 02 40                      |                                     block
+ 1bef4b: 02 40                      |                                       block
+ 1bef4d: 02 40                      |                                         block
+ 1bef4f: 02 40                      |                                           block
+ 1bef51: 02 40                      |                                             block
+ 1bef53: 02 40                      |                                               block
+ 1bef55: 02 40                      |                                                 block
+ 1bef57: 02 40                      |                                                   block
+ 1bef59: 02 40                      |                                                     block
+ 1bef5b: 02 40                      |                                                       block
+ 1bef5d: 02 40                      |                                                         block
+ 1bef5f: 20 01                      |                                                           local.get 1
+ 1bef61: 29 03 00                   |                                                           i64.load 3 0
+ 1bef64: 22 03                      |                                                           local.tee 3
+ 1bef66: 42 00                      |                                                           i64.const 0
+ 1bef68: 52                         |                                                           i64.ne
+ 1bef69: 0d 00                      |                                                           br_if 0
+ 1bef6b: 20 01                      |                                                           local.get 1
+ 1bef6d: 29 03 08                   |                                                           i64.load 3 8
+ 1bef70: 22 03                      |                                                           local.tee 3
+ 1bef72: 20 01                      |                                                           local.get 1
+ 1bef74: 29 03 10                   |                                                           i64.load 3 16
+ 1bef77: 51                         |                                                           i64.eq
+ 1bef78: 0d 06                      |                                                           br_if 6
+ 1bef7a: 20 01                      |                                                           local.get 1
+ 1bef7c: 20 03                      |                                                           local.get 3
+ 1bef7e: 42 b0 01                   |                                                           i64.const 176
+ 1bef81: 7c                         |                                                           i64.add
+ 1bef82: 37 03 08                   |                                                           i64.store 3 8
+ 1bef85: 42 00                      |                                                           i64.const 0
+ 1bef87: 21 04                      |                                                           local.set 4
+ 1bef89: 20 03                      |                                                           local.get 3
+ 1bef8b: 29 03 00                   |                                                           i64.load 3 0
+ 1bef8e: 22 01                      |                                                           local.tee 1
+ 1bef90: 20 01                      |                                                           local.get 1
+ 1bef92: 42 00                      |                                                           i64.const 0
+ 1bef94: 52                         |                                                           i64.ne
+ 1bef95: ad                         |                                                           i64.extend_i32_u
+ 1bef96: 7d                         |                                                           i64.sub
+ 1bef97: a7                         |                                                           i32.wrap_i64
+ 1bef98: 0e 04 01 02 03 04 01       |                                                           br_table 1 2 3 4 1
+ 1bef9f: 0b                         |                                                         end
+ 1befa0: 20 01                      |                                                         local.get 1
+ 1befa2: 29 03 08                   |                                                         i64.load 3 8
+ 1befa5: 22 04                      |                                                         local.tee 4
+ 1befa7: 50                         |                                                         i64.eqz
+ 1befa8: 0d 06                      |                                                         br_if 6
+ 1befaa: 02 40                      |                                                         block
+ 1befac: 02 40                      |                                                           block
+ 1befae: 02 40                      |                                                             block
+ 1befb0: 20 04                      |                                                               local.get 4
+ 1befb2: 42 0c                      |                                                               i64.const 12
+ 1befb4: 58                         |                                                               i64.le_u
+ 1befb5: 0d 00                      |                                                               br_if 0
+ 1befb7: 42 1d                      |                                                               i64.const 29
+ 1befb9: 21 05                      |                                                               local.set 5
+ 1befbb: 41 00                      |                                                               i32.const 0
+ 1befbd: 21 06                      |                                                               local.set 6
+ 1befbf: 02 40                      |                                                               block
+ 1befc1: 02 40                      |                                                                 block
+ 1befc3: 20 03                      |                                                                   local.get 3
+ 1befc5: 2d 00 0c                   |                                                                   i32.load8_u 0 12
+ 1befc8: 22 07                      |                                                                   local.tee 7
+ 1befca: 0e 05 01 04 03 00 03 0c    |                                                                   br_table 1 4 3 0 3 12
+ 1befd2: 0b                         |                                                                 end
+ 1befd3: 42 1b                      |                                                                 i64.const 27
+ 1befd5: 21 05                      |                                                                 local.set 5
+ 1befd7: 0c 03                      |                                                                 br 3
+ 1befd9: 0b                         |                                                               end
+ 1befda: 42 2c                      |                                                               i64.const 44
+ 1befdc: 21 05                      |                                                               local.set 5
+ 1befde: 41 01                      |                                                               i32.const 1
+ 1befe0: 21 06                      |                                                               local.set 6
+ 1befe2: 0c 02                      |                                                               br 2
+ 1befe4: 0b                         |                                                             end
+ 1befe5: 42 0c                      |                                                             i64.const 12
+ 1befe7: 20 04                      |                                                             local.get 4
+ 1befe9: 42 c0 f4 ec 80 80 80 80 80 |                                                             i64.const 1784384
+ 1beff2: 80 00                      | 
+ 1beff4: 10 d4 9e 80 80 00          |                                                             call 3924 <_RNvNtCsbj3OgJ0fL7e_4core9panicking18panic_bounds_check>
+ 1beffa: 00                         |                                                             unreachable
+ 1beffb: 0b                         |                                                           end
+ 1beffc: 42 19                      |                                                           i64.const 25
+ 1beffe: 21 05                      |                                                           local.set 5
+ 1bf000: 0b                         |                                                         end
+ 1bf001: 20 05                      |                                                         local.get 5
+ 1bf003: 20 04                      |                                                         local.get 4
+ 1bf005: 56                         |                                                         i64.gt_u
+ 1bf006: 0d 08                      |                                                         br_if 8
+ 1bf008: 42 0e                      |                                                         i64.const 14
+ 1bf00a: 21 08                      |                                                         local.set 8
+ 1bf00c: 42 0d                      |                                                         i64.const 13
+ 1bf00e: 21 09                      |                                                         local.set 9
+ 1bf010: 42 00                      |                                                         i64.const 0
+ 1bf012: 21 0a                      |                                                         local.set 10
+ 1bf014: 02 40                      |                                                         block
+ 1bf016: 02 40                      |                                                           block
+ 1bf018: 02 40                      |                                                             block
+ 1bf01a: 20 07                      |                                                               local.get 7
+ 1bf01c: 0e 04 00 02 02 01 02       |                                                               br_table 0 2 2 1 2
+ 1bf023: 0b                         |                                                             end
+ 1bf024: 20 06                      |                                                             local.get 6
+ 1bf026: 45                         |                                                             i32.eqz
+ 1bf027: 0d 0b                      |                                                             br_if 11
+ 1bf029: 42 1f                      |                                                             i64.const 31
+ 1bf02b: 21 08                      |                                                             local.set 8
+ 1bf02d: 42 1e                      |                                                             i64.const 30
+ 1bf02f: 21 09                      |                                                             local.set 9
+ 1bf031: 0b                         |                                                           end
+ 1bf032: 20 03                      |                                                           local.get 3
+ 1bf034: 20 08                      |                                                           local.get 8
+ 1bf036: 7c                         |                                                           i64.add
+ 1bf037: 31 00 00                   |                                                           i64.load8_u 0 0
+ 1bf03a: 20 03                      |                                                           local.get 3
+ 1bf03c: 20 09                      |                                                           local.get 9
+ 1bf03e: 7c                         |                                                           i64.add
+ 1bf03f: 31 00 00                   |                                                           i64.load8_u 0 0
+ 1bf042: 7c                         |                                                           i64.add
+ 1bf043: 21 0a                      |                                                           local.set 10
+ 1bf045: 0b                         |                                                         end
+ 1bf046: 20 04                      |                                                         local.get 4
+ 1bf048: 20 0a                      |                                                         local.get 10
+ 1bf04a: 20 05                      |                                                         local.get 5
+ 1bf04c: 7c                         |                                                         i64.add
+ 1bf04d: 22 05                      |                                                         local.tee 5
+ 1bf04f: 54                         |                                                         i64.lt_u
+ 1bf050: 0d 0a                      |                                                         br_if 10
+ 1bf052: 20 01                      |                                                         local.get 1
+ 1bf054: 20 04                      |                                                         local.get 4
+ 1bf056: 20 05                      |                                                         local.get 5
+ 1bf058: 7d                         |                                                         i64.sub
+ 1bf059: 37 03 08                   |                                                         i64.store 3 8
+ 1bf05c: 20 01                      |                                                         local.get 1
+ 1bf05e: 20 03                      |                                                         local.get 3
+ 1bf060: 20 05                      |                                                         local.get 5
+ 1bf062: 7c                         |                                                         i64.add
+ 1bf063: 37 03 00                   |                                                         i64.store 3 0
+ 1bf066: 20 01                      |                                                         local.get 1
+ 1bf068: 29 03 30                   |                                                         i64.load 3 48
+ 1bf06b: 21 09                      |                                                         local.set 9
+ 1bf06d: 20 01                      |                                                         local.get 1
+ 1bf06f: 29 03 28                   |                                                         i64.load 3 40
+ 1bf072: 21 0b                      |                                                         local.set 11
+ 1bf074: 20 01                      |                                                         local.get 1
+ 1bf076: 29 03 20                   |                                                         i64.load 3 32
+ 1bf079: 21 0c                      |                                                         local.set 12
+ 1bf07b: 20 01                      |                                                         local.get 1
+ 1bf07d: 29 03 18                   |                                                         i64.load 3 24
+ 1bf080: 21 0a                      |                                                         local.set 10
+ 1bf082: 20 01                      |                                                         local.get 1
+ 1bf084: 29 03 10                   |                                                         i64.load 3 16
+ 1bf087: 21 04                      |                                                         local.set 4
+ 1bf089: 02 40                      |                                                         block
+ 1bf08b: 02 40                      |                                                           block
+ 1bf08d: 02 40                      |                                                             block
+ 1bf08f: 02 40                      |                                                               block
+ 1bf091: 02 40                      |                                                                 block
+ 1bf093: 20 07                      |                                                                   local.get 7
+ 1bf095: 0e 05 03 00 01 04 02 03    |                                                                   br_table 3 0 1 4 2 3
+ 1bf09d: 0b                         |                                                                 end
+ 1bf09e: 20 02                      |                                                                 local.get 2
+ 1bf0a0: 20 05                      |                                                                 local.get 5
+ 1bf0a2: 37 03 28                   |                                                                 i64.store 3 40
+ 1bf0a5: 20 02                      |                                                                 local.get 2
+ 1bf0a7: 20 03                      |                                                                 local.get 3
+ 1bf0a9: 37 03 20                   |                                                                 i64.store 3 32
+ 1bf0ac: 20 02                      |                                                                 local.get 2
+ 1bf0ae: 20 05                      |                                                                 local.get 5
+ 1bf0b0: 37 03 58                   |                                                                 i64.store 3 88
+ 1bf0b3: 20 02                      |                                                                 local.get 2
+ 1bf0b5: 42 00                      |                                                                 i64.const 0
+ 1bf0b7: 37 03 50                   |                                                                 i64.store 3 80
+ 1bf0ba: 20 02                      |                                                                 local.get 2
+ 1bf0bc: 42 c8 8d e7 80 80 80 80 80 |                                                                 i64.const 1689288
+ 1bf0c5: 80 00                      | 
+ 1bf0c7: 37 03 48                   |                                                                 i64.store 3 72
+ 1bf0ca: 20 02                      |                                                                 local.get 2
+ 1bf0cc: 20 02                      |                                                                 local.get 2
+ 1bf0ce: 42 20                      |                                                                 i64.const 32
+ 1bf0d0: 7c                         |                                                                 i64.add
+ 1bf0d1: 37 03 40                   |                                                                 i64.store 3 64
+ 1bf0d4: 20 05                      |                                                                 local.get 5
+ 1bf0d6: 42 1d                      |                                                                 i64.const 29
+ 1bf0d8: 56                         |                                                                 i64.gt_u
+ 1bf0d9: 0d 1e                      |                                                                 br_if 30
+ 1bf0db: 02 40                      |                                                                 block
+ 1bf0dd: 20 05                      |                                                                   local.get 5
+ 1bf0df: 42 1d                      |                                                                   i64.const 29
+ 1bf0e1: 51                         |                                                                   i64.eq
+ 1bf0e2: 0d 00                      |                                                                   br_if 0
+ 1bf0e4: 41 01                      |                                                                   i32.const 1
+ 1bf0e6: 21 07                      |                                                                   local.set 7
+ 1bf0e8: 0c 20                      |                                                                   br 32
+ 1bf0ea: 0b                         |                                                                 end
+ 1bf0eb: 20 02                      |                                                                 local.get 2
+ 1bf0ed: 42 00                      |                                                                 i64.const 0
+ 1bf0ef: 37 00 15                   |                                                                 i64.store 0 21
+ 1bf0f2: 20 02                      |                                                                 local.get 2
+ 1bf0f4: 42 00                      |                                                                 i64.const 0
+ 1bf0f6: 37 03 10                   |                                                                 i64.store 3 16
+ 1bf0f9: 20 02                      |                                                                 local.get 2
+ 1bf0fb: fd 0c 00 00 00 00 00 00 00 |                                                                 v128.const 0x00000000 0x00000000 0x00000000 0x00000000
+ 1bf104: 00 00 00 00 00 00 00 00 00 | 
+ 1bf10d: fd 0b 03 00                |                                                                 v128.store 3 0
+ 1bf111: 20 02                      |                                                                 local.get 2
+ 1bf113: 42 c0 00                   |                                                                 i64.const 64
+ 1bf116: 7c                         |                                                                 i64.add
+ 1bf117: 42 00                      |                                                                 i64.const 0
+ 1bf119: 20 02                      |                                                                 local.get 2
+ 1bf11b: 42 1d                      |                                                                 i64.const 29
+ 1bf11d: 10 a6 9d 80 80 00          |                                                                 call 3750 <_RNvMNtCsbDjYCN6krOA_16cdk_rsx_tripwire6windowNtB2_12SourceWindow10copy_range>
+ 1bf123: 22 07                      |                                                                 local.tee 7
+ 1bf125: 41 ff 01                   |                                                                 i32.const 255
+ 1bf128: 71                         |                                                                 i32.and
+ 1bf129: 41 ff 01                   |                                                                 i32.const 255
+ 1bf12c: 47                         |                                                                 i32.ne
+ 1bf12d: 0d 1f                      |                                                                 br_if 31
+ 1bf12f: 42 7f                      |                                                                 i64.const 18446744073709551615
+ 1bf131: 21 08                      |                                                                 local.set 8
+ 1bf133: 41 02                      |                                                                 i32.const 2
+ 1bf135: 21 07                      |                                                                 local.set 7
+ 1bf137: 20 02                      |                                                                 local.get 2
+ 1bf139: 28 00 15                   |                                                                 i32.load 0 21
+ 1bf13c: 22 06                      |                                                                 local.tee 6
+ 1bf13e: ad                         |                                                                 i64.extend_i32_u
+ 1bf13f: 22 03                      |                                                                 local.tee 3
+ 1bf141: 20 09                      |                                                                 local.get 9
+ 1bf143: 54                         |                                                                 i64.lt_u
+ 1bf144: 0d 1a                      |                                                                 br_if 26
+ 1bf146: 20 0b                      |                                                                 local.get 11
+ 1bf148: 20 03                      |                                                                 local.get 3
+ 1bf14a: 54                         |                                                                 i64.lt_u
+ 1bf14b: 0d 1a                      |                                                                 br_if 26
+ 1bf14d: 20 09                      |                                                                 local.get 9
+ 1bf14f: 20 0c                      |                                                                 local.get 12
+ 1bf151: 7c                         |                                                                 i64.add
+ 1bf152: 22 0d                      |                                                                 local.tee 13
+ 1bf154: 20 09                      |                                                                 local.get 9
+ 1bf156: 54                         |                                                                 i64.lt_u
+ 1bf157: 0d 1a                      |                                                                 br_if 26
+ 1bf159: 20 06                      |                                                                 local.get 6
+ 1bf15b: 20 02                      |                                                                 local.get 2
+ 1bf15d: 28 00 19                   |                                                                 i32.load 0 25
+ 1bf160: 22 0e                      |                                                                 local.tee 14
+ 1bf162: 4b                         |                                                                 i32.gt_u
+ 1bf163: 0d 1a                      |                                                                 br_if 26
+ 1bf165: 20 0b                      |                                                                 local.get 11
+ 1bf167: 20 0e                      |                                                                 local.get 14
+ 1bf169: ad                         |                                                                 i64.extend_i32_u
+ 1bf16a: 22 05                      |                                                                 local.tee 5
+ 1bf16c: 54                         |                                                                 i64.lt_u
+ 1bf16d: 0d 1a                      |                                                                 br_if 26
+ 1bf16f: 20 0c                      |                                                                 local.get 12
+ 1bf171: 20 03                      |                                                                 local.get 3
+ 1bf173: 7c                         |                                                                 i64.add
+ 1bf174: 22 0f                      |                                                                 local.tee 15
+ 1bf176: 20 0c                      |                                                                 local.get 12
+ 1bf178: 54                         |                                                                 i64.lt_u
+ 1bf179: 0d 1a                      |                                                                 br_if 26
+ 1bf17b: 20 02                      |                                                                 local.get 2
+ 1bf17d: 29 00 0d                   |                                                                 i64.load 0 13
+ 1bf180: 21 10                      |                                                                 local.set 16
+ 1bf182: 20 02                      |                                                                 local.get 2
+ 1bf184: 28 02 08                   |                                                                 i32.load 2 8
+ 1bf187: 21 06                      |                                                                 local.set 6
+ 1bf189: 20 02                      |                                                                 local.get 2
+ 1bf18b: 29 03 00                   |                                                                 i64.load 3 0
+ 1bf18e: 21 11                      |                                                                 local.set 17
+ 1bf190: 20 03                      |                                                                 local.get 3
+ 1bf192: 20 09                      |                                                                 local.get 9
+ 1bf194: 7d                         |                                                                 i64.sub
+ 1bf195: 21 0c                      |                                                                 local.set 12
+ 1bf197: 20 05                      |                                                                 local.get 5
+ 1bf199: 20 03                      |                                                                 local.get 3
+ 1bf19b: 7d                         |                                                                 i64.sub
+ 1bf19c: 21 12                      |                                                                 local.set 18
+ 1bf19e: 42 02                      |                                                                 i64.const 2
+ 1bf1a0: 21 08                      |                                                                 local.set 8
+ 1bf1a2: 41 00                      |                                                                 i32.const 0
+ 1bf1a4: 21 07                      |                                                                 local.set 7
+ 1bf1a6: 20 0a                      |                                                                 local.get 10
+ 1bf1a8: 21 09                      |                                                                 local.set 9
+ 1bf1aa: 20 04                      |                                                                 local.get 4
+ 1bf1ac: 21 0b                      |                                                                 local.set 11
+ 1bf1ae: 0c 1b                      |                                                                 br 27
+ 1bf1b0: 0b                         |                                                               end
+ 1bf1b1: 20 02                      |                                                               local.get 2
+ 1bf1b3: 20 05                      |                                                               local.get 5
+ 1bf1b5: 37 03 28                   |                                                               i64.store 3 40
+ 1bf1b8: 20 02                      |                                                               local.get 2
+ 1bf1ba: 20 03                      |                                                               local.get 3
+ 1bf1bc: 37 03 20                   |                                                               i64.store 3 32
+ 1bf1bf: 20 02                      |                                                               local.get 2
+ 1bf1c1: 20 05                      |                                                               local.get 5
+ 1bf1c3: 37 03 58                   |                                                               i64.store 3 88
+ 1bf1c6: 20 02                      |                                                               local.get 2
+ 1bf1c8: 42 00                      |                                                               i64.const 0
+ 1bf1ca: 37 03 50                   |                                                               i64.store 3 80
+ 1bf1cd: 20 02                      |                                                               local.get 2
+ 1bf1cf: 42 c8 8d e7 80 80 80 80 80 |                                                               i64.const 1689288
+ 1bf1d8: 80 00                      | 
+ 1bf1da: 37 03 48                   |                                                               i64.store 3 72
+ 1bf1dd: 20 02                      |                                                               local.get 2
+ 1bf1df: 20 02                      |                                                               local.get 2
+ 1bf1e1: 42 20                      |                                                               i64.const 32
+ 1bf1e3: 7c                         |                                                               i64.add
+ 1bf1e4: 37 03 40                   |                                                               i64.store 3 64
+ 1bf1e7: 20 05                      |                                                               local.get 5
+ 1bf1e9: 42 19                      |                                                               i64.const 25
+ 1bf1eb: 56                         |                                                               i64.gt_u
+ 1bf1ec: 0d 1d                      |                                                               br_if 29
+ 1bf1ee: 20 02                      |                                                               local.get 2
+ 1bf1f0: 41 00                      |                                                               i32.const 0
+ 1bf1f2: 3a 00 18                   |                                                               i32.store8 0 24
+ 1bf1f5: 20 02                      |                                                               local.get 2
+ 1bf1f7: 42 00                      |                                                               i64.const 0
+ 1bf1f9: 37 03 10                   |                                                               i64.store 3 16
+ 1bf1fc: 20 02                      |                                                               local.get 2
+ 1bf1fe: fd 0c 00 00 00 00 00 00 00 |                                                               v128.const 0x00000000 0x00000000 0x00000000 0x00000000
+ 1bf207: 00 00 00 00 00 00 00 00 00 | 
+ 1bf210: fd 0b 03 00                |                                                               v128.store 3 0
+ 1bf214: 20 02                      |                                                               local.get 2
+ 1bf216: 42 c0 00                   |                                                               i64.const 64
+ 1bf219: 7c                         |                                                               i64.add
+ 1bf21a: 42 00                      |                                                               i64.const 0
+ 1bf21c: 20 02                      |                                                               local.get 2
+ 1bf21e: 42 19                      |                                                               i64.const 25
+ 1bf220: 10 a6 9d 80 80 00          |                                                               call 3750 <_RNvMNtCsbDjYCN6krOA_16cdk_rsx_tripwire6windowNtB2_12SourceWindow10copy_range>
+ 1bf226: 22 07                      |                                                               local.tee 7
+ 1bf228: 41 ff 01                   |                                                               i32.const 255
+ 1bf22b: 71                         |                                                               i32.and
+ 1bf22c: 41 ff 01                   |                                                               i32.const 255
+ 1bf22f: 47                         |                                                               i32.ne
+ 1bf230: 0d 1e                      |                                                               br_if 30
+ 1bf232: 42 7f                      |                                                               i64.const 18446744073709551615
+ 1bf234: 21 08                      |                                                               local.set 8
+ 1bf236: 41 02                      |                                                               i32.const 2
+ 1bf238: 21 07                      |                                                               local.set 7
+ 1bf23a: 20 02                      |                                                               local.get 2
+ 1bf23c: 35 00 15                   |                                                               i64.load32_u 0 21
+ 1bf23f: 22 05                      |                                                               local.tee 5
+ 1bf241: 20 09                      |                                                               local.get 9
+ 1bf243: 54                         |                                                               i64.lt_u
+ 1bf244: 0d 18                      |                                                               br_if 24
+ 1bf246: 20 0b                      |                                                               local.get 11
+ 1bf248: 20 05                      |                                                               local.get 5
+ 1bf24a: 54                         |                                                               i64.lt_u
+ 1bf24b: 0d 18                      |                                                               br_if 24
+ 1bf24d: 20 09                      |                                                               local.get 9
+ 1bf24f: 20 0c                      |                                                               local.get 12
+ 1bf251: 7c                         |                                                               i64.add
+ 1bf252: 22 0d                      |                                                               local.tee 13
+ 1bf254: 20 09                      |                                                               local.get 9
+ 1bf256: 54                         |                                                               i64.lt_u
+ 1bf257: 0d 18                      |                                                               br_if 24
+ 1bf259: 20 02                      |                                                               local.get 2
+ 1bf25b: 29 00 0d                   |                                                               i64.load 0 13
+ 1bf25e: 21 10                      |                                                               local.set 16
+ 1bf260: 20 02                      |                                                               local.get 2
+ 1bf262: 28 02 08                   |                                                               i32.load 2 8
+ 1bf265: 21 06                      |                                                               local.set 6
+ 1bf267: 20 02                      |                                                               local.get 2
+ 1bf269: 29 03 00                   |                                                               i64.load 3 0
+ 1bf26c: 21 11                      |                                                               local.set 17
+ 1bf26e: 20 05                      |                                                               local.get 5
+ 1bf270: 20 09                      |                                                               local.get 9
+ 1bf272: 7d                         |                                                               i64.sub
+ 1bf273: 21 0c                      |                                                               local.set 12
+ 1bf275: 42 02                      |                                                               i64.const 2
+ 1bf277: 21 08                      |                                                               local.set 8
+ 1bf279: 41 01                      |                                                               i32.const 1
+ 1bf27b: 21 07                      |                                                               local.set 7
+ 1bf27d: 20 0a                      |                                                               local.get 10
+ 1bf27f: 21 09                      |                                                               local.set 9
+ 1bf281: 20 04                      |                                                               local.get 4
+ 1bf283: 21 0b                      |                                                               local.set 11
+ 1bf285: 42 00                      |                                                               i64.const 0
+ 1bf287: 21 13                      |                                                               local.set 19
+ 1bf289: 0c 1b                      |                                                               br 27
+ 1bf28b: 0b                         |                                                             end
+ 1bf28c: 20 02                      |                                                             local.get 2
+ 1bf28e: 20 05                      |                                                             local.get 5
+ 1bf290: 37 03 28                   |                                                             i64.store 3 40
+ 1bf293: 20 02                      |                                                             local.get 2
+ 1bf295: 20 03                      |                                                             local.get 3
+ 1bf297: 37 03 20                   |                                                             i64.store 3 32
+ 1bf29a: 20 02                      |                                                             local.get 2
+ 1bf29c: 20 05                      |                                                             local.get 5
+ 1bf29e: 37 03 58                   |                                                             i64.store 3 88
+ 1bf2a1: 20 02                      |                                                             local.get 2
+ 1bf2a3: 42 00                      |                                                             i64.const 0
+ 1bf2a5: 37 03 50                   |                                                             i64.store 3 80
+ 1bf2a8: 20 02                      |                                                             local.get 2
+ 1bf2aa: 42 c8 8d e7 80 80 80 80 80 |                                                             i64.const 1689288
+ 1bf2b3: 80 00                      | 
+ 1bf2b5: 37 03 48                   |                                                             i64.store 3 72
+ 1bf2b8: 20 02                      |                                                             local.get 2
+ 1bf2ba: 20 02                      |                                                             local.get 2
+ 1bf2bc: 42 20                      |                                                             i64.const 32
+ 1bf2be: 7c                         |                                                             i64.add
+ 1bf2bf: 37 03 40                   |                                                             i64.store 3 64
+ 1bf2c2: 20 05                      |                                                             local.get 5
+ 1bf2c4: 42 19                      |                                                             i64.const 25
+ 1bf2c6: 56                         |                                                             i64.gt_u
+ 1bf2c7: 0d 1c                      |                                                             br_if 28
+ 1bf2c9: 20 02                      |                                                             local.get 2
+ 1bf2cb: 41 00                      |                                                             i32.const 0
+ 1bf2cd: 3a 00 18                   |                                                             i32.store8 0 24
+ 1bf2d0: 20 02                      |                                                             local.get 2
+ 1bf2d2: 42 00                      |                                                             i64.const 0
+ 1bf2d4: 37 03 10                   |                                                             i64.store 3 16
+ 1bf2d7: 20 02                      |                                                             local.get 2
+ 1bf2d9: fd 0c 00 00 00 00 00 00 00 |                                                             v128.const 0x00000000 0x00000000 0x00000000 0x00000000
+ 1bf2e2: 00 00 00 00 00 00 00 00 00 | 
+ 1bf2eb: fd 0b 03 00                |                                                             v128.store 3 0
+ 1bf2ef: 20 02                      |                                                             local.get 2
+ 1bf2f1: 42 c0 00                   |                                                             i64.const 64
+ 1bf2f4: 7c                         |                                                             i64.add
+ 1bf2f5: 42 00                      |                                                             i64.const 0
+ 1bf2f7: 20 02                      |                                                             local.get 2
+ 1bf2f9: 42 19                      |                                                             i64.const 25
+ 1bf2fb: 10 a6 9d 80 80 00          |                                                             call 3750 <_RNvMNtCsbDjYCN6krOA_16cdk_rsx_tripwire6windowNtB2_12SourceWindow10copy_range>
+ 1bf301: 22 07                      |                                                             local.tee 7
+ 1bf303: 41 ff 01                   |                                                             i32.const 255
+ 1bf306: 71                         |                                                             i32.and
+ 1bf307: 41 ff 01                   |                                                             i32.const 255
+ 1bf30a: 47                         |                                                             i32.ne
+ 1bf30b: 0d 1d                      |                                                             br_if 29
+ 1bf30d: 42 02                      |                                                             i64.const 2
+ 1bf30f: 21 03                      |                                                             local.set 3
+ 1bf311: 42 7f                      |                                                             i64.const 18446744073709551615
+ 1bf313: 21 08                      |                                                             local.set 8
+ 1bf315: 20 02                      |                                                             local.get 2
+ 1bf317: 35 00 15                   |                                                             i64.load32_u 0 21
+ 1bf31a: 22 05                      |                                                             local.tee 5
+ 1bf31c: 20 09                      |                                                             local.get 9
+ 1bf31e: 54                         |                                                             i64.lt_u
+ 1bf31f: 0d 15                      |                                                             br_if 21
+ 1bf321: 20 0b                      |                                                             local.get 11
+ 1bf323: 20 05                      |                                                             local.get 5
+ 1bf325: 54                         |                                                             i64.lt_u
+ 1bf326: 0d 15                      |                                                             br_if 21
+ 1bf328: 20 09                      |                                                             local.get 9
+ 1bf32a: 20 0c                      |                                                             local.get 12
+ 1bf32c: 7c                         |                                                             i64.add
+ 1bf32d: 22 14                      |                                                             local.tee 20
+ 1bf32f: 20 09                      |                                                             local.get 9
+ 1bf331: 54                         |                                                             i64.lt_u
+ 1bf332: 0d 15                      |                                                             br_if 21
+ 1bf334: 20 02                      |                                                             local.get 2
+ 1bf336: 29 00 0d                   |                                                             i64.load 0 13
+ 1bf339: 21 12                      |                                                             local.set 18
+ 1bf33b: 20 02                      |                                                             local.get 2
+ 1bf33d: 28 02 08                   |                                                             i32.load 2 8
+ 1bf340: 21 06                      |                                                             local.set 6
+ 1bf342: 20 02                      |                                                             local.get 2
+ 1bf344: 29 03 00                   |                                                             i64.load 3 0
+ 1bf347: 21 11                      |                                                             local.set 17
+ 1bf349: 20 05                      |                                                             local.get 5
+ 1bf34b: 20 09                      |                                                             local.get 9
+ 1bf34d: 7d                         |                                                             i64.sub
+ 1bf34e: 21 0f                      |                                                             local.set 15
+ 1bf350: 42 04                      |                                                             i64.const 4
+ 1bf352: 21 08                      |                                                             local.set 8
+ 1bf354: 20 0a                      |                                                             local.get 10
+ 1bf356: 21 15                      |                                                             local.set 21
+ 1bf358: 20 04                      |                                                             local.get 4
+ 1bf35a: 21 03                      |                                                             local.set 3
+ 1bf35c: 0c 16                      |                                                             br 22
+ 1bf35e: 0b                         |                                                           end
+ 1bf35f: 20 05                      |                                                           local.get 5
+ 1bf361: 42 2b                      |                                                           i64.const 43
+ 1bf363: 58                         |                                                           i64.le_u
+ 1bf364: 0d 0c                      |                                                           br_if 12
+ 1bf366: 20 02                      |                                                           local.get 2
+ 1bf368: 42 2c                      |                                                           i64.const 44
+ 1bf36a: 37 03 28                   |                                                           i64.store 3 40
+ 1bf36d: 20 02                      |                                                           local.get 2
+ 1bf36f: 20 03                      |                                                           local.get 3
+ 1bf371: 37 03 20                   |                                                           i64.store 3 32
+ 1bf374: 20 02                      |                                                           local.get 2
+ 1bf376: 42 2c                      |                                                           i64.const 44
+ 1bf378: 37 03 18                   |                                                           i64.store 3 24
+ 1bf37b: 20 02                      |                                                           local.get 2
+ 1bf37d: 42 00                      |                                                           i64.const 0
+ 1bf37f: 37 03 10                   |                                                           i64.store 3 16
+ 1bf382: 20 02                      |                                                           local.get 2
+ 1bf384: 42 c8 8d e7 80 80 80 80 80 |                                                           i64.const 1689288
+ 1bf38d: 80 00                      | 
+ 1bf38f: 37 03 08                   |                                                           i64.store 3 8
+ 1bf392: 20 02                      |                                                           local.get 2
+ 1bf394: 20 02                      |                                                           local.get 2
+ 1bf396: 42 20                      |                                                           i64.const 32
+ 1bf398: 7c                         |                                                           i64.add
+ 1bf399: 37 03 00                   |                                                           i64.store 3 0
+ 1bf39c: 20 02                      |                                                           local.get 2
+ 1bf39e: 41 00                      |                                                           i32.const 0
+ 1bf3a0: 36 02 68                   |                                                           i32.store 2 104
+ 1bf3a3: 20 02                      |                                                           local.get 2
+ 1bf3a5: 42 00                      |                                                           i64.const 0
+ 1bf3a7: 37 03 60                   |                                                           i64.store 3 96
+ 1bf3aa: 20 02                      |                                                           local.get 2
+ 1bf3ac: fd 0c 00 00 00 00 00 00 00 |                                                           v128.const 0x00000000 0x00000000 0x00000000 0x00000000
+ 1bf3b5: 00 00 00 00 00 00 00 00 00 | 
+ 1bf3be: 22 16                      |                                                           local.tee 22
+ 1bf3c0: fd 0b 03 50                |                                                           v128.store 3 80
+ 1bf3c4: 20 02                      |                                                           local.get 2
+ 1bf3c6: 20 16                      |                                                           local.get 22
+ 1bf3c8: fd 0b 03 40                |                                                           v128.store 3 64
+ 1bf3cc: 20 02                      |                                                           local.get 2
+ 1bf3ce: 42 00                      |                                                           i64.const 0
+ 1bf3d0: 20 02                      |                                                           local.get 2
+ 1bf3d2: 42 c0 00                   |                                                           i64.const 64
+ 1bf3d5: 7c                         |                                                           i64.add
+ 1bf3d6: 42 2c                      |                                                           i64.const 44
+ 1bf3d8: 10 a6 9d 80 80 00          |                                                           call 3750 <_RNvMNtCsbDjYCN6krOA_16cdk_rsx_tripwire6windowNtB2_12SourceWindow10copy_range>
+ 1bf3de: 22 07                      |                                                           local.tee 7
+ 1bf3e0: 41 ff 01                   |                                                           i32.const 255
+ 1bf3e3: 71                         |                                                           i32.and
+ 1bf3e4: 41 ff 01                   |                                                           i32.const 255
+ 1bf3e7: 47                         |                                                           i32.ne
+ 1bf3e8: 0d 1c                      |                                                           br_if 28
+ 1bf3ea: 42 02                      |                                                           i64.const 2
+ 1bf3ec: 21 14                      |                                                           local.set 20
+ 1bf3ee: 02 40                      |                                                           block
+ 1bf3f0: 20 02                      |                                                             local.get 2
+ 1bf3f2: 28 02 60                   |                                                             i32.load 2 96
+ 1bf3f5: 22 07                      |                                                             local.tee 7
+ 1bf3f7: ad                         |                                                             i64.extend_i32_u
+ 1bf3f8: 22 0d                      |                                                             local.tee 13
+ 1bf3fa: 20 09                      |                                                             local.get 9
+ 1bf3fc: 54                         |                                                             i64.lt_u
+ 1bf3fd: 0d 00                      |                                                             br_if 0
+ 1bf3ff: 20 0b                      |                                                             local.get 11
+ 1bf401: 20 0d                      |                                                             local.get 13
+ 1bf403: 54                         |                                                             i64.lt_u
+ 1bf404: 0d 00                      |                                                             br_if 0
+ 1bf406: 20 09                      |                                                             local.get 9
+ 1bf408: 20 0c                      |                                                             local.get 12
+ 1bf40a: 7c                         |                                                             i64.add
+ 1bf40b: 22 0f                      |                                                             local.tee 15
+ 1bf40d: 20 09                      |                                                             local.get 9
+ 1bf40f: 54                         |                                                             i64.lt_u
+ 1bf410: 0d 00                      |                                                             br_if 0
+ 1bf412: 20 02                      |                                                             local.get 2
+ 1bf414: 31 00 5e                   |                                                             i64.load8_u 0 94
+ 1bf417: 22 13                      |                                                             local.tee 19
+ 1bf419: 42 2c                      |                                                             i64.const 44
+ 1bf41b: 7c                         |                                                             i64.add
+ 1bf41c: 22 08                      |                                                             local.tee 8
+ 1bf41e: 20 05                      |                                                             local.get 5
+ 1bf420: 56                         |                                                             i64.gt_u
+ 1bf421: 0d 0e                      |                                                             br_if 14
+ 1bf423: 20 02                      |                                                             local.get 2
+ 1bf425: 28 02 68                   |                                                             i32.load 2 104
+ 1bf428: 21 17                      |                                                             local.set 23
+ 1bf42a: 20 02                      |                                                             local.get 2
+ 1bf42c: 28 02 64                   |                                                             i32.load 2 100
+ 1bf42f: 21 0e                      |                                                             local.set 14
+ 1bf431: 20 02                      |                                                             local.get 2
+ 1bf433: 31 00 5f                   |                                                             i64.load8_u 0 95
+ 1bf436: 21 18                      |                                                             local.set 24
+ 1bf438: 20 02                      |                                                             local.get 2
+ 1bf43a: 29 01 56                   |                                                             i64.load 1 86
+ 1bf43d: 21 19                      |                                                             local.set 25
+ 1bf43f: 20 02                      |                                                             local.get 2
+ 1bf441: 2d 00 55                   |                                                             i32.load8_u 0 85
+ 1bf444: 21 1a                      |                                                             local.set 26
+ 1bf446: 20 02                      |                                                             local.get 2
+ 1bf448: 29 00 4d                   |                                                             i64.load 0 77
+ 1bf44b: 21 1b                      |                                                             local.set 27
+ 1bf44d: 20 02                      |                                                             local.get 2
+ 1bf44f: 28 02 48                   |                                                             i32.load 2 72
+ 1bf452: 21 06                      |                                                             local.set 6
+ 1bf454: 20 02                      |                                                             local.get 2
+ 1bf456: 29 03 40                   |                                                             i64.load 3 64
+ 1bf459: 21 11                      |                                                             local.set 17
+ 1bf45b: 20 02                      |                                                             local.get 2
+ 1bf45d: 20 03                      |                                                             local.get 3
+ 1bf45f: 42 2c                      |                                                             i64.const 44
+ 1bf461: 7c                         |                                                             i64.add
+ 1bf462: 20 13                      |                                                             local.get 19
+ 1bf464: 10 84 9e 80 80 00          |                                                             call 3844 <_RNvMCslazE8byuds2_12ic_principalNtB2_9Principal10from_slice>
+ 1bf46a: 20 08                      |                                                             local.get 8
+ 1bf46c: 20 18                      |                                                             local.get 24
+ 1bf46e: 7c                         |                                                             i64.add
+ 1bf46f: 22 13                      |                                                             local.tee 19
+ 1bf471: 20 05                      |                                                             local.get 5
+ 1bf473: 56                         |                                                             i64.gt_u
+ 1bf474: 0d 0f                      |                                                             br_if 15
+ 1bf476: 20 02                      |                                                             local.get 2
+ 1bf478: 42 fe 00                   |                                                             i64.const 126
+ 1bf47b: 7c                         |                                                             i64.add
+ 1bf47c: 20 03                      |                                                             local.get 3
+ 1bf47e: 20 08                      |                                                             local.get 8
+ 1bf480: 7c                         |                                                             i64.add
+ 1bf481: 20 18                      |                                                             local.get 24
+ 1bf483: 10 84 9e 80 80 00          |                                                             call 3844 <_RNvMCslazE8byuds2_12ic_principalNtB2_9Principal10from_slice>
+ 1bf489: 20 02                      |                                                             local.get 2
+ 1bf48b: 20 02                      |                                                             local.get 2
+ 1bf48d: 29 00 16                   |                                                             i64.load 0 22
+ 1bf490: 37 01 76                   |                                                             i64.store 1 118
+ 1bf493: 20 02                      |                                                             local.get 2
+ 1bf495: 20 02                      |                                                             local.get 2
+ 1bf497: 29 00 10                   |                                                             i64.load 0 16
+ 1bf49a: 37 03 70                   |                                                             i64.store 3 112
+ 1bf49d: 20 02                      |                                                             local.get 2
+ 1bf49f: 20 02                      |                                                             local.get 2
+ 1bf4a1: fd 00 00 00                |                                                             v128.load 0 0
+ 1bf4a5: fd 0b 03 60                |                                                             v128.store 3 96
+ 1bf4a9: 20 07                      |                                                             local.get 7
+ 1bf4ab: 20 0e                      |                                                             local.get 14
+ 1bf4ad: 4b                         |                                                             i32.gt_u
+ 1bf4ae: 0d 00                      |                                                             br_if 0
+ 1bf4b0: 20 0b                      |                                                             local.get 11
+ 1bf4b2: 20 0e                      |                                                             local.get 14
+ 1bf4b4: ad                         |                                                             i64.extend_i32_u
+ 1bf4b5: 22 13                      |                                                             local.tee 19
+ 1bf4b7: 54                         |                                                             i64.lt_u
+ 1bf4b8: 0d 00                      |                                                             br_if 0
+ 1bf4ba: 20 0c                      |                                                             local.get 12
+ 1bf4bc: 20 0d                      |                                                             local.get 13
+ 1bf4be: 7c                         |                                                             i64.add
+ 1bf4bf: 22 18                      |                                                             local.tee 24
+ 1bf4c1: 20 0c                      |                                                             local.get 12
+ 1bf4c3: 54                         |                                                             i64.lt_u
+ 1bf4c4: 0d 00                      |                                                             br_if 0
+ 1bf4c6: 20 0e                      |                                                             local.get 14
+ 1bf4c8: 20 17                      |                                                             local.get 23
+ 1bf4ca: 4b                         |                                                             i32.gt_u
+ 1bf4cb: 0d 00                      |                                                             br_if 0
+ 1bf4cd: 20 0b                      |                                                             local.get 11
+ 1bf4cf: 20 17                      |                                                             local.get 23
+ 1bf4d1: ad                         |                                                             i64.extend_i32_u
+ 1bf4d2: 22 05                      |                                                             local.tee 5
+ 1bf4d4: 54                         |                                                             i64.lt_u
+ 1bf4d5: 0d 00                      |                                                             br_if 0
+ 1bf4d7: 20 0c                      |                                                             local.get 12
+ 1bf4d9: 20 13                      |                                                             local.get 19
+ 1bf4db: 7c                         |                                                             i64.add
+ 1bf4dc: 22 1c                      |                                                             local.tee 28
+ 1bf4de: 20 0c                      |                                                             local.get 12
+ 1bf4e0: 54                         |                                                             i64.lt_u
+ 1bf4e1: 0d 00                      |                                                             br_if 0
+ 1bf4e3: 42 00                      |                                                             i64.const 0
+ 1bf4e5: 21 08                      |                                                             local.set 8
+ 1bf4e7: 42 04                      |                                                             i64.const 4
+ 1bf4e9: 21 14                      |                                                             local.set 20
+ 1bf4eb: 02 40                      |                                                             block
+ 1bf4ed: 02 40                      |                                                               block
+ 1bf4ef: 20 1a                      |                                                                 local.get 26
+ 1bf4f1: 0e 02 01 00 02             |                                                                 br_table 1 0 2
+ 1bf4f6: 0b                         |                                                               end
+ 1bf4f7: 42 01                      |                                                               i64.const 1
+ 1bf4f9: 21 08                      |                                                               local.set 8
+ 1bf4fb: 0b                         |                                                             end
+ 1bf4fc: 20 0d                      |                                                             local.get 13
+ 1bf4fe: 20 09                      |                                                             local.get 9
+ 1bf500: 7d                         |                                                             i64.sub
+ 1bf501: 21 12                      |                                                             local.set 18
+ 1bf503: 20 13                      |                                                             local.get 19
+ 1bf505: 20 0d                      |                                                             local.get 13
+ 1bf507: 7d                         |                                                             i64.sub
+ 1bf508: 21 03                      |                                                             local.set 3
+ 1bf50a: 20 05                      |                                                             local.get 5
+ 1bf50c: 20 13                      |                                                             local.get 19
+ 1bf50e: 7d                         |                                                             i64.sub
+ 1bf50f: 21 1d                      |                                                             local.set 29
+ 1bf511: 20 02                      |                                                             local.get 2
+ 1bf513: 20 02                      |                                                             local.get 2
+ 1bf515: fd 00 03 88 01             |                                                             v128.load 3 136
+ 1bf51a: fd 0b 03 30                |                                                             v128.store 3 48
+ 1bf51e: 20 19                      |                                                             local.get 25
+ 1bf520: 42 80 7e                   |                                                             i64.const 18446744073709551360
+ 1bf523: 83                         |                                                             i64.and
+ 1bf524: 21 13                      |                                                             local.set 19
+ 1bf526: 20 02                      |                                                             local.get 2
+ 1bf528: 29 03 80 01                |                                                             i64.load 3 128
+ 1bf52c: 21 0c                      |                                                             local.set 12
+ 1bf52e: 20 02                      |                                                             local.get 2
+ 1bf530: 29 03 78                   |                                                             i64.load 3 120
+ 1bf533: 21 0d                      |                                                             local.set 13
+ 1bf535: 20 02                      |                                                             local.get 2
+ 1bf537: 29 03 70                   |                                                             i64.load 3 112
+ 1bf53a: 21 09                      |                                                             local.set 9
+ 1bf53c: 20 02                      |                                                             local.get 2
+ 1bf53e: 29 03 68                   |                                                             i64.load 3 104
+ 1bf541: 21 0b                      |                                                             local.set 11
+ 1bf543: 20 02                      |                                                             local.get 2
+ 1bf545: 29 03 60                   |                                                             i64.load 3 96
+ 1bf548: 21 10                      |                                                             local.set 16
+ 1bf54a: 20 02                      |                                                             local.get 2
+ 1bf54c: 29 03 98 01                |                                                             i64.load 3 152
+ 1bf550: 21 1e                      |                                                             local.set 30
+ 1bf552: 20 19                      |                                                             local.get 25
+ 1bf554: a7                         |                                                             i32.wrap_i64
+ 1bf555: 21 07                      |                                                             local.set 7
+ 1bf557: 20 04                      |                                                             local.get 4
+ 1bf559: 21 19                      |                                                             local.set 25
+ 1bf55b: 20 0a                      |                                                             local.get 10
+ 1bf55d: 21 1f                      |                                                             local.set 31
+ 1bf55f: 20 0a                      |                                                             local.get 10
+ 1bf561: 21 14                      |                                                             local.set 20
+ 1bf563: 20 04                      |                                                             local.get 4
+ 1bf565: 21 15                      |                                                             local.set 21
+ 1bf567: 0c 1a                      |                                                             br 26
+ 1bf569: 0b                         |                                                           end
+ 1bf56a: 42 7f                      |                                                           i64.const 18446744073709551615
+ 1bf56c: 21 08                      |                                                           local.set 8
+ 1bf56e: 42 00                      |                                                           i64.const 0
+ 1bf570: 21 13                      |                                                           local.set 19
+ 1bf572: 20 14                      |                                                           local.get 20
+ 1bf574: a7                         |                                                           i32.wrap_i64
+ 1bf575: 21 07                      |                                                           local.set 7
+ 1bf577: 0c 19                      |                                                           br 25
+ 1bf579: 0b                         |                                                         end
+ 1bf57a: 20 05                      |                                                         local.get 5
+ 1bf57c: 42 1a                      |                                                         i64.const 26
+ 1bf57e: 58                         |                                                         i64.le_u
+ 1bf57f: 0d 0e                      |                                                         br_if 14
+ 1bf581: 20 02                      |                                                         local.get 2
+ 1bf583: 42 1b                      |                                                         i64.const 27
+ 1bf585: 37 03 28                   |                                                         i64.store 3 40
+ 1bf588: 20 02                      |                                                         local.get 2
+ 1bf58a: 20 03                      |                                                         local.get 3
+ 1bf58c: 37 03 20                   |                                                         i64.store 3 32
+ 1bf58f: 20 02                      |                                                         local.get 2
+ 1bf591: 42 1b                      |                                                         i64.const 27
+ 1bf593: 37 03 58                   |                                                         i64.store 3 88
+ 1bf596: 42 00                      |                                                         i64.const 0
+ 1bf598: 21 13                      |                                                         local.set 19
+ 1bf59a: 20 02                      |                                                         local.get 2
+ 1bf59c: 42 00                      |                                                         i64.const 0
+ 1bf59e: 37 03 50                   |                                                         i64.store 3 80
+ 1bf5a1: 20 02                      |                                                         local.get 2
+ 1bf5a3: 42 c8 8d e7 80 80 80 80 80 |                                                         i64.const 1689288
+ 1bf5ac: 80 00                      | 
+ 1bf5ae: 37 03 48                   |                                                         i64.store 3 72
+ 1bf5b1: 20 02                      |                                                         local.get 2
+ 1bf5b3: 20 02                      |                                                         local.get 2
+ 1bf5b5: 42 20                      |                                                         i64.const 32
+ 1bf5b7: 7c                         |                                                         i64.add
+ 1bf5b8: 37 03 40                   |                                                         i64.store 3 64
+ 1bf5bb: 20 02                      |                                                         local.get 2
+ 1bf5bd: 41 00                      |                                                         i32.const 0
+ 1bf5bf: 36 00 17                   |                                                         i32.store 0 23
+ 1bf5c2: 20 02                      |                                                         local.get 2
+ 1bf5c4: 42 00                      |                                                         i64.const 0
+ 1bf5c6: 37 03 10                   |                                                         i64.store 3 16
+ 1bf5c9: 20 02                      |                                                         local.get 2
+ 1bf5cb: fd 0c 00 00 00 00 00 00 00 |                                                         v128.const 0x00000000 0x00000000 0x00000000 0x00000000
+ 1bf5d4: 00 00 00 00 00 00 00 00 00 | 
+ 1bf5dd: fd 0b 03 00                |                                                         v128.store 3 0
+ 1bf5e1: 20 02                      |                                                         local.get 2
+ 1bf5e3: 42 c0 00                   |                                                         i64.const 64
+ 1bf5e6: 7c                         |                                                         i64.add
+ 1bf5e7: 42 00                      |                                                         i64.const 0
+ 1bf5e9: 20 02                      |                                                         local.get 2
+ 1bf5eb: 42 1b                      |                                                         i64.const 27
+ 1bf5ed: 10 a6 9d 80 80 00          |                                                         call 3750 <_RNvMNtCsbDjYCN6krOA_16cdk_rsx_tripwire6windowNtB2_12SourceWindow10copy_range>
+ 1bf5f3: 22 07                      |                                                         local.tee 7
+ 1bf5f5: 41 ff 01                   |                                                         i32.const 255
+ 1bf5f8: 71                         |                                                         i32.and
+ 1bf5f9: 41 ff 01                   |                                                         i32.const 255
+ 1bf5fc: 47                         |                                                         i32.ne
+ 1bf5fd: 0d 1b                      |                                                         br_if 27
+ 1bf5ff: 42 7f                      |                                                         i64.const 18446744073709551615
+ 1bf601: 21 08                      |                                                         local.set 8
+ 1bf603: 41 02                      |                                                         i32.const 2
+ 1bf605: 21 07                      |                                                         local.set 7
+ 1bf607: 20 02                      |                                                         local.get 2
+ 1bf609: 28 00 0f                   |                                                         i32.load 0 15
+ 1bf60c: 22 0e                      |                                                         local.tee 14
+ 1bf60e: ad                         |                                                         i64.extend_i32_u
+ 1bf60f: 22 18                      |                                                         local.tee 24
+ 1bf611: 20 09                      |                                                         local.get 9
+ 1bf613: 54                         |                                                         i64.lt_u
+ 1bf614: 0d 11                      |                                                         br_if 17
+ 1bf616: 20 0b                      |                                                         local.get 11
+ 1bf618: 20 18                      |                                                         local.get 24
+ 1bf61a: 54                         |                                                         i64.lt_u
+ 1bf61b: 0d 11                      |                                                         br_if 17
+ 1bf61d: 20 09                      |                                                         local.get 9
+ 1bf61f: 20 0c                      |                                                         local.get 12
+ 1bf621: 7c                         |                                                         i64.add
+ 1bf622: 22 14                      |                                                         local.tee 20
+ 1bf624: 20 09                      |                                                         local.get 9
+ 1bf626: 54                         |                                                         i64.lt_u
+ 1bf627: 0d 11                      |                                                         br_if 17
+ 1bf629: 20 02                      |                                                         local.get 2
+ 1bf62b: 31 00 0d                   |                                                         i64.load8_u 0 13
+ 1bf62e: 22 0d                      |                                                         local.tee 13
+ 1bf630: 42 1b                      |                                                         i64.const 27
+ 1bf632: 7c                         |                                                         i64.add
+ 1bf633: 22 0f                      |                                                         local.tee 15
+ 1bf635: 20 05                      |                                                         local.get 5
+ 1bf637: 56                         |                                                         i64.gt_u
+ 1bf638: 0d 0f                      |                                                         br_if 15
+ 1bf63a: 20 02                      |                                                         local.get 2
+ 1bf63c: 28 00 17                   |                                                         i32.load 0 23
+ 1bf63f: 21 1a                      |                                                         local.set 26
+ 1bf641: 20 02                      |                                                         local.get 2
+ 1bf643: 28 00 13                   |                                                         i32.load 0 19
+ 1bf646: 21 17                      |                                                         local.set 23
+ 1bf648: 20 02                      |                                                         local.get 2
+ 1bf64a: 31 00 0e                   |                                                         i64.load8_u 0 14
+ 1bf64d: 21 1b                      |                                                         local.set 27
+ 1bf64f: 20 02                      |                                                         local.get 2
+ 1bf651: 28 02 08                   |                                                         i32.load 2 8
+ 1bf654: 21 06                      |                                                         local.set 6
+ 1bf656: 20 02                      |                                                         local.get 2
+ 1bf658: 29 03 00                   |                                                         i64.load 3 0
+ 1bf65b: 21 11                      |                                                         local.set 17
+ 1bf65d: 20 02                      |                                                         local.get 2
+ 1bf65f: 20 03                      |                                                         local.get 3
+ 1bf661: 42 1b                      |                                                         i64.const 27
+ 1bf663: 7c                         |                                                         i64.add
+ 1bf664: 20 0d                      |                                                         local.get 13
+ 1bf666: 10 84 9e 80 80 00          |                                                         call 3844 <_RNvMCslazE8byuds2_12ic_principalNtB2_9Principal10from_slice>
+ 1bf66c: 20 0f                      |                                                         local.get 15
+ 1bf66e: 20 1b                      |                                                         local.get 27
+ 1bf670: 7c                         |                                                         i64.add
+ 1bf671: 22 0d                      |                                                         local.tee 13
+ 1bf673: 20 05                      |                                                         local.get 5
+ 1bf675: 56                         |                                                         i64.gt_u
+ 1bf676: 0d 10                      |                                                         br_if 16
+ 1bf678: 20 02                      |                                                         local.get 2
+ 1bf67a: 42 fe 00                   |                                                         i64.const 126
+ 1bf67d: 7c                         |                                                         i64.add
+ 1bf67e: 20 03                      |                                                         local.get 3
+ 1bf680: 20 0f                      |                                                         local.get 15
+ 1bf682: 7c                         |                                                         i64.add
+ 1bf683: 20 1b                      |                                                         local.get 27
+ 1bf685: 10 84 9e 80 80 00          |                                                         call 3844 <_RNvMCslazE8byuds2_12ic_principalNtB2_9Principal10from_slice>
+ 1bf68b: 20 02                      |                                                         local.get 2
+ 1bf68d: 20 02                      |                                                         local.get 2
+ 1bf68f: 29 00 16                   |                                                         i64.load 0 22
+ 1bf692: 37 01 76                   |                                                         i64.store 1 118
+ 1bf695: 20 02                      |                                                         local.get 2
+ 1bf697: 20 02                      |                                                         local.get 2
+ 1bf699: 29 00 10                   |                                                         i64.load 0 16
+ 1bf69c: 37 03 70                   |                                                         i64.store 3 112
+ 1bf69f: 20 02                      |                                                         local.get 2
+ 1bf6a1: 20 02                      |                                                         local.get 2
+ 1bf6a3: fd 00 00 00                |                                                         v128.load 0 0
+ 1bf6a7: fd 0b 03 60                |                                                         v128.store 3 96
+ 1bf6ab: 20 0e                      |                                                         local.get 14
+ 1bf6ad: 20 17                      |                                                         local.get 23
+ 1bf6af: 4b                         |                                                         i32.gt_u
+ 1bf6b0: 0d 11                      |                                                         br_if 17
+ 1bf6b2: 20 0b                      |                                                         local.get 11
+ 1bf6b4: 20 17                      |                                                         local.get 23
+ 1bf6b6: ad                         |                                                         i64.extend_i32_u
+ 1bf6b7: 22 1b                      |                                                         local.tee 27
+ 1bf6b9: 54                         |                                                         i64.lt_u
+ 1bf6ba: 0d 11                      |                                                         br_if 17
+ 1bf6bc: 20 0c                      |                                                         local.get 12
+ 1bf6be: 20 18                      |                                                         local.get 24
+ 1bf6c0: 7c                         |                                                         i64.add
+ 1bf6c1: 22 1c                      |                                                         local.tee 28
+ 1bf6c3: 20 0c                      |                                                         local.get 12
+ 1bf6c5: 54                         |                                                         i64.lt_u
+ 1bf6c6: 0d 11                      |                                                         br_if 17
+ 1bf6c8: 20 17                      |                                                         local.get 23
+ 1bf6ca: 20 1a                      |                                                         local.get 26
+ 1bf6cc: 4b                         |                                                         i32.gt_u
+ 1bf6cd: 0d 11                      |                                                         br_if 17
+ 1bf6cf: 20 0b                      |                                                         local.get 11
+ 1bf6d1: 20 1a                      |                                                         local.get 26
+ 1bf6d3: ad                         |                                                         i64.extend_i32_u
+ 1bf6d4: 22 05                      |                                                         local.tee 5
+ 1bf6d6: 54                         |                                                         i64.lt_u
+ 1bf6d7: 0d 11                      |                                                         br_if 17
+ 1bf6d9: 20 0c                      |                                                         local.get 12
+ 1bf6db: 20 1b                      |                                                         local.get 27
+ 1bf6dd: 7c                         |                                                         i64.add
+ 1bf6de: 22 19                      |                                                         local.tee 25
+ 1bf6e0: 20 0c                      |                                                         local.get 12
+ 1bf6e2: 54                         |                                                         i64.lt_u
+ 1bf6e3: 0d 11                      |                                                         br_if 17
+ 1bf6e5: 20 18                      |                                                         local.get 24
+ 1bf6e7: 20 09                      |                                                         local.get 9
+ 1bf6e9: 7d                         |                                                         i64.sub
+ 1bf6ea: 21 0f                      |                                                         local.set 15
+ 1bf6ec: 20 04                      |                                                         local.get 4
+ 1bf6ee: 42 80 7e                   |                                                         i64.const 18446744073709551360
+ 1bf6f1: 83                         |                                                         i64.and
+ 1bf6f2: 21 13                      |                                                         local.set 19
+ 1bf6f4: 20 04                      |                                                         local.get 4
+ 1bf6f6: a7                         |                                                         i32.wrap_i64
+ 1bf6f7: 21 07                      |                                                         local.set 7
+ 1bf6f9: 20 1b                      |                                                         local.get 27
+ 1bf6fb: 20 18                      |                                                         local.get 24
+ 1bf6fd: 7d                         |                                                         i64.sub
+ 1bf6fe: 21 1f                      |                                                         local.set 31
+ 1bf700: 20 02                      |                                                         local.get 2
+ 1bf702: 20 02                      |                                                         local.get 2
+ 1bf704: fd 00 03 90 01             |                                                         v128.load 3 144
+ 1bf709: fd 0b 03 30                |                                                         v128.store 3 48
+ 1bf70d: 42 03                      |                                                         i64.const 3
+ 1bf70f: 21 08                      |                                                         local.set 8
+ 1bf711: 20 02                      |                                                         local.get 2
+ 1bf713: 29 03 88 01                |                                                         i64.load 3 136
+ 1bf717: 21 0c                      |                                                         local.set 12
+ 1bf719: 20 02                      |                                                         local.get 2
+ 1bf71b: 29 03 80 01                |                                                         i64.load 3 128
+ 1bf71f: 21 0d                      |                                                         local.set 13
+ 1bf721: 20 02                      |                                                         local.get 2
+ 1bf723: 29 03 78                   |                                                         i64.load 3 120
+ 1bf726: 21 09                      |                                                         local.set 9
+ 1bf728: 20 02                      |                                                         local.get 2
+ 1bf72a: 29 03 70                   |                                                         i64.load 3 112
+ 1bf72d: 21 0b                      |                                                         local.set 11
+ 1bf72f: 20 02                      |                                                         local.get 2
+ 1bf731: 29 03 68                   |                                                         i64.load 3 104
+ 1bf734: 21 10                      |                                                         local.set 16
+ 1bf736: 20 02                      |                                                         local.get 2
+ 1bf738: 29 03 60                   |                                                         i64.load 3 96
+ 1bf73b: 21 12                      |                                                         local.set 18
+ 1bf73d: 20 0a                      |                                                         local.get 10
+ 1bf73f: 21 03                      |                                                         local.set 3
+ 1bf741: 20 05                      |                                                         local.get 5
+ 1bf743: 20 1b                      |                                                         local.get 27
+ 1bf745: 7d                         |                                                         i64.sub
+ 1bf746: 21 0a                      |                                                         local.set 10
+ 1bf748: 20 04                      |                                                         local.get 4
+ 1bf74a: 21 18                      |                                                         local.set 24
+ 1bf74c: 20 1c                      |                                                         local.get 28
+ 1bf74e: 21 04                      |                                                         local.set 4
+ 1bf750: 0c 12                      |                                                         br 18
+ 1bf752: 0b                         |                                                       end
+ 1bf753: 20 02                      |                                                       local.get 2
+ 1bf755: 20 03                      |                                                       local.get 3
+ 1bf757: fd 00 03 50                |                                                       v128.load 3 80
+ 1bf75b: fd 0b 03 a0 01             |                                                       v128.store 3 160
+ 1bf760: 20 03                      |                                                       local.get 3
+ 1bf762: 29 03 08                   |                                                       i64.load 3 8
+ 1bf765: 21 04                      |                                                       local.set 4
+ 1bf767: 20 03                      |                                                       local.get 3
+ 1bf769: 29 03 90 01                |                                                       i64.load 3 144
+ 1bf76d: 21 05                      |                                                       local.set 5
+ 1bf76f: 20 03                      |                                                       local.get 3
+ 1bf771: 29 03 88 01                |                                                       i64.load 3 136
+ 1bf775: 21 0a                      |                                                       local.set 10
+ 1bf777: 20 03                      |                                                       local.get 3
+ 1bf779: 29 03 78                   |                                                       i64.load 3 120
+ 1bf77c: 21 08                      |                                                       local.set 8
+ 1bf77e: 20 03                      |                                                       local.get 3
+ 1bf780: 29 03 70                   |                                                       i64.load 3 112
+ 1bf783: 21 09                      |                                                       local.set 9
+ 1bf785: 20 03                      |                                                       local.get 3
+ 1bf787: 29 03 98 01                |                                                       i64.load 3 152
+ 1bf78b: 21 18                      |                                                       local.set 24
+ 1bf78d: 20 03                      |                                                       local.get 3
+ 1bf78f: 35 02 60                   |                                                       i64.load32_u 2 96
+ 1bf792: 21 0b                      |                                                       local.set 11
+ 1bf794: 20 03                      |                                                       local.get 3
+ 1bf796: 29 03 20                   |                                                       i64.load 3 32
+ 1bf799: 21 11                      |                                                       local.set 17
+ 1bf79b: 20 03                      |                                                       local.get 3
+ 1bf79d: 29 03 18                   |                                                       i64.load 3 24
+ 1bf7a0: 21 0f                      |                                                       local.set 15
+ 1bf7a2: 20 03                      |                                                       local.get 3
+ 1bf7a4: 29 03 48                   |                                                       i64.load 3 72
+ 1bf7a7: 21 1b                      |                                                       local.set 27
+ 1bf7a9: 20 03                      |                                                       local.get 3
+ 1bf7ab: 29 03 40                   |                                                       i64.load 3 64
+ 1bf7ae: 21 14                      |                                                       local.set 20
+ 1bf7b0: 20 03                      |                                                       local.get 3
+ 1bf7b2: 29 03 38                   |                                                       i64.load 3 56
+ 1bf7b5: 21 0d                      |                                                       local.set 13
+ 1bf7b7: 20 03                      |                                                       local.get 3
+ 1bf7b9: 29 03 30                   |                                                       i64.load 3 48
+ 1bf7bc: 21 13                      |                                                       local.set 19
+ 1bf7be: 20 03                      |                                                       local.get 3
+ 1bf7c0: 29 03 28                   |                                                       i64.load 3 40
+ 1bf7c3: 21 1c                      |                                                       local.set 28
+ 1bf7c5: 42 00                      |                                                       i64.const 0
+ 1bf7c7: 21 19                      |                                                       local.set 25
+ 1bf7c9: 42 00                      |                                                       i64.const 0
+ 1bf7cb: 21 10                      |                                                       local.set 16
+ 1bf7cd: 42 00                      |                                                       i64.const 0
+ 1bf7cf: 21 12                      |                                                       local.set 18
+ 1bf7d1: 0c 03                      |                                                       br 3
+ 1bf7d3: 0b                         |                                                     end
+ 1bf7d4: 20 03                      |                                                     local.get 3
+ 1bf7d6: 29 03 20                   |                                                     i64.load 3 32
+ 1bf7d9: 42 7f                      |                                                     i64.const 18446744073709551615
+ 1bf7db: 51                         |                                                     i64.eq
+ 1bf7dc: ad                         |                                                     i64.extend_i32_u
+ 1bf7dd: 21 04                      |                                                     local.set 4
+ 1bf7df: 20 03                      |                                                     local.get 3
+ 1bf7e1: 29 03 18                   |                                                     i64.load 3 24
+ 1bf7e4: 21 14                      |                                                     local.set 20
+ 1bf7e6: 20 03                      |                                                     local.get 3
+ 1bf7e8: 29 03 10                   |                                                     i64.load 3 16
+ 1bf7eb: 21 0d                      |                                                     local.set 13
+ 1bf7ed: 20 03                      |                                                     local.get 3
+ 1bf7ef: 29 03 38                   |                                                     i64.load 3 56
+ 1bf7f2: 21 1c                      |                                                     local.set 28
+ 1bf7f4: 20 03                      |                                                     local.get 3
+ 1bf7f6: 29 03 30                   |                                                     i64.load 3 48
+ 1bf7f9: 21 11                      |                                                     local.set 17
+ 1bf7fb: 20 03                      |                                                     local.get 3
+ 1bf7fd: 29 03 28                   |                                                     i64.load 3 40
+ 1bf800: 21 0f                      |                                                     local.set 15
+ 1bf802: 42 02                      |                                                     i64.const 2
+ 1bf804: 21 01                      |                                                     local.set 1
+ 1bf806: 42 00                      |                                                     i64.const 0
+ 1bf808: 21 13                      |                                                     local.set 19
+ 1bf80a: 42 00                      |                                                     i64.const 0
+ 1bf80c: 21 12                      |                                                     local.set 18
+ 1bf80e: 0c 02                      |                                                     br 2
+ 1bf810: 0b                         |                                                   end
+ 1bf811: 20 02                      |                                                   local.get 2
+ 1bf813: 20 03                      |                                                   local.get 3
+ 1bf815: 29 03 50                   |                                                   i64.load 3 80
+ 1bf818: 37 03 a0 01                |                                                   i64.store 3 160
+ 1bf81c: 20 02                      |                                                   local.get 2
+ 1bf81e: 20 03                      |                                                   local.get 3
+ 1bf820: 28 02 58                   |                                                   i32.load 2 88
+ 1bf823: 36 02 a8 01                |                                                   i32.store 2 168
+ 1bf827: 20 03                      |                                                   local.get 3
+ 1bf829: 29 03 88 01                |                                                   i64.load 3 136
+ 1bf82d: 21 19                      |                                                   local.set 25
+ 1bf82f: 20 03                      |                                                   local.get 3
+ 1bf831: 29 03 70                   |                                                   i64.load 3 112
+ 1bf834: 21 10                      |                                                   local.set 16
+ 1bf836: 20 03                      |                                                   local.get 3
+ 1bf838: 29 03 80 01                |                                                   i64.load 3 128
+ 1bf83c: 21 0c                      |                                                   local.set 12
+ 1bf83e: 20 03                      |                                                   local.get 3
+ 1bf840: 29 03 68                   |                                                   i64.load 3 104
+ 1bf843: 21 18                      |                                                   local.set 24
+ 1bf845: 20 03                      |                                                   local.get 3
+ 1bf847: 29 03 18                   |                                                   i64.load 3 24
+ 1bf84a: 21 0f                      |                                                   local.set 15
+ 1bf84c: 20 03                      |                                                   local.get 3
+ 1bf84e: 29 03 38                   |                                                   i64.load 3 56
+ 1bf851: 21 0d                      |                                                   local.set 13
+ 1bf853: 20 03                      |                                                   local.get 3
+ 1bf855: 29 03 10                   |                                                   i64.load 3 16
+ 1bf858: 21 12                      |                                                   local.set 18
+ 1bf85a: 20 03                      |                                                   local.get 3
+ 1bf85c: 29 03 48                   |                                                   i64.load 3 72
+ 1bf85f: 21 1b                      |                                                   local.set 27
+ 1bf861: 20 03                      |                                                   local.get 3
+ 1bf863: 29 03 40                   |                                                   i64.load 3 64
+ 1bf866: 21 14                      |                                                   local.set 20
+ 1bf868: 20 03                      |                                                   local.get 3
+ 1bf86a: 29 03 30                   |                                                   i64.load 3 48
+ 1bf86d: 21 13                      |                                                   local.set 19
+ 1bf86f: 20 03                      |                                                   local.get 3
+ 1bf871: 29 03 28                   |                                                   i64.load 3 40
+ 1bf874: 21 1c                      |                                                   local.set 28
+ 1bf876: 20 03                      |                                                   local.get 3
+ 1bf878: 29 03 20                   |                                                   i64.load 3 32
+ 1bf87b: 21 1d                      |                                                   local.set 29
+ 1bf87d: 42 03                      |                                                   i64.const 3
+ 1bf87f: 21 01                      |                                                   local.set 1
+ 1bf881: 42 00                      |                                                   i64.const 0
+ 1bf883: 21 04                      |                                                   local.set 4
+ 1bf885: 42 00                      |                                                   i64.const 0
+ 1bf887: 21 08                      |                                                   local.set 8
+ 1bf889: 42 00                      |                                                   i64.const 0
+ 1bf88b: 21 0b                      |                                                   local.set 11
+ 1bf88d: 0c 01                      |                                                   br 1
+ 1bf88f: 0b                         |                                                 end
+ 1bf890: 20 03                      |                                                 local.get 3
+ 1bf892: 29 03 18                   |                                                 i64.load 3 24
+ 1bf895: 21 0f                      |                                                 local.set 15
+ 1bf897: 20 03                      |                                                 local.get 3
+ 1bf899: 29 03 10                   |                                                 i64.load 3 16
+ 1bf89c: 21 12                      |                                                 local.set 18
+ 1bf89e: 20 03                      |                                                 local.get 3
+ 1bf8a0: 29 03 20                   |                                                 i64.load 3 32
+ 1bf8a3: 21 1d                      |                                                 local.set 29
+ 1bf8a5: 42 04                      |                                                 i64.const 4
+ 1bf8a7: 21 01                      |                                                 local.set 1
+ 1bf8a9: 0b                         |                                               end
+ 1bf8aa: 20 00                      |                                               local.get 0
+ 1bf8ac: 20 1b                      |                                               local.get 27
+ 1bf8ae: 37 03 50                   |                                               i64.store 3 80
+ 1bf8b1: 20 00                      |                                               local.get 0
+ 1bf8b3: 20 14                      |                                               local.get 20
+ 1bf8b5: 37 03 48                   |                                               i64.store 3 72
+ 1bf8b8: 20 00                      |                                               local.get 0
+ 1bf8ba: 20 0d                      |                                               local.get 13
+ 1bf8bc: 37 03 40                   |                                               i64.store 3 64
+ 1bf8bf: 20 00                      |                                               local.get 0
+ 1bf8c1: 20 13                      |                                               local.get 19
+ 1bf8c3: 37 03 38                   |                                               i64.store 3 56
+ 1bf8c6: 20 00                      |                                               local.get 0
+ 1bf8c8: 20 1c                      |                                               local.get 28
+ 1bf8ca: 37 03 30                   |                                               i64.store 3 48
+ 1bf8cd: 20 00                      |                                               local.get 0
+ 1bf8cf: 20 1d                      |                                               local.get 29
+ 1bf8d1: 37 03 28                   |                                               i64.store 3 40
+ 1bf8d4: 20 00                      |                                               local.get 0
+ 1bf8d6: 20 11                      |                                               local.get 17
+ 1bf8d8: 37 03 20                   |                                               i64.store 3 32
+ 1bf8db: 20 00                      |                                               local.get 0
+ 1bf8dd: 20 0f                      |                                               local.get 15
+ 1bf8df: 37 03 18                   |                                               i64.store 3 24
+ 1bf8e2: 20 00                      |                                               local.get 0
+ 1bf8e4: 20 12                      |                                               local.get 18
+ 1bf8e6: 37 03 10                   |                                               i64.store 3 16
+ 1bf8e9: 20 00                      |                                               local.get 0
+ 1bf8eb: 20 04                      |                                               local.get 4
+ 1bf8ed: 37 03 08                   |                                               i64.store 3 8
+ 1bf8f0: 20 00                      |                                               local.get 0
+ 1bf8f2: 20 01                      |                                               local.get 1
+ 1bf8f4: 37 03 00                   |                                               i64.store 3 0
+ 1bf8f7: 20 00                      |                                               local.get 0
+ 1bf8f9: 20 02                      |                                               local.get 2
+ 1bf8fb: fd 00 03 a0 01             |                                               v128.load 3 160
+ 1bf900: fd 0b 03 58                |                                               v128.store 3 88
+ 1bf904: 20 00                      |                                               local.get 0
+ 1bf906: 20 05                      |                                               local.get 5
+ 1bf908: 37 03 a8 01                |                                               i64.store 3 168
+ 1bf90c: 20 00                      |                                               local.get 0
+ 1bf90e: 20 0a                      |                                               local.get 10
+ 1bf910: 37 03 a0 01                |                                               i64.store 3 160
+ 1bf914: 20 00                      |                                               local.get 0
+ 1bf916: 20 19                      |                                               local.get 25
+ 1bf918: 37 03 98 01                |                                               i64.store 3 152
+ 1bf91c: 20 00                      |                                               local.get 0
+ 1bf91e: 20 0c                      |                                               local.get 12
+ 1bf920: 37 03 90 01                |                                               i64.store 3 144
+ 1bf924: 20 00                      |                                               local.get 0
+ 1bf926: 20 08                      |                                               local.get 8
+ 1bf928: 37 03 88 01                |                                               i64.store 3 136
+ 1bf92c: 20 00                      |                                               local.get 0
+ 1bf92e: 20 09                      |                                               local.get 9
+ 1bf930: 37 03 80 01                |                                               i64.store 3 128
+ 1bf934: 20 00                      |                                               local.get 0
+ 1bf936: 20 10                      |                                               local.get 16
+ 1bf938: 37 03 78                   |                                               i64.store 3 120
+ 1bf93b: 20 00                      |                                               local.get 0
+ 1bf93d: 20 18                      |                                               local.get 24
+ 1bf93f: 37 03 70                   |                                               i64.store 3 112
+ 1bf942: 20 00                      |                                               local.get 0
+ 1bf944: 20 0b                      |                                               local.get 11
+ 1bf946: 37 03 68                   |                                               i64.store 3 104
+ 1bf949: 20 00                      |                                               local.get 0
+ 1bf94b: 20 03                      |                                               local.get 3
+ 1bf94d: 28 02 a8 01                |                                               i32.load 2 168
+ 1bf951: 36 02 c0 01                |                                               i32.store 2 192
+ 1bf955: 20 00                      |                                               local.get 0
+ 1bf957: 20 03                      |                                               local.get 3
+ 1bf959: 29 03 a0 01                |                                               i64.load 3 160
+ 1bf95d: 37 03 b8 01                |                                               i64.store 3 184
+ 1bf961: 0c 14                      |                                               br 20
+ 1bf963: 0b                         |                                             end
+ 1bf964: 20 00                      |                                             local.get 0
+ 1bf966: 42 7f                      |                                             i64.const 18446744073709551615
+ 1bf968: 37 03 00                   |                                             i64.store 3 0
+ 1bf96b: 0c 13                      |                                             br 19
+ 1bf96d: 0b                         |                                           end
+ 1bf96e: 20 00                      |                                           local.get 0
+ 1bf970: 42 7f                      |                                           i64.const 18446744073709551615
+ 1bf972: 37 03 00                   |                                           i64.store 3 0
+ 1bf975: 0c 12                      |                                           br 18
+ 1bf977: 0b                         |                                         end
+ 1bf978: 42 d8 f4 ec 80 80 80 80 80 |                                         i64.const 1784408
+ 1bf981: 80 00                      | 
+ 1bf983: 42 17                      |                                         i64.const 23
+ 1bf985: 42 f0 f4 ec 80 80 80 80 80 |                                         i64.const 1784432
+ 1bf98e: 80 00                      | 
+ 1bf990: 10 f0 9e 80 80 00          |                                         call 3952 <_RNvNtCsbj3OgJ0fL7e_4core6option13expect_failed>
+ 1bf996: 00                         |                                         unreachable
+ 1bf997: 0b                         |                                       end
+ 1bf998: 42 00                      |                                       i64.const 0
+ 1bf99a: 20 05                      |                                       local.get 5
+ 1bf99c: 20 04                      |                                       local.get 4
+ 1bf99e: 42 d8 f5 ec 80 80 80 80 80 |                                       i64.const 1784536
+ 1bf9a7: 80 00                      | 
+ 1bf9a9: 10 cb 9e 80 80 00          |                                       call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>
+ 1bf9af: 00                         |                                       unreachable
+ 1bf9b0: 0b                         |                                     end
+ 1bf9b1: 42 1e                      |                                     i64.const 30
+ 1bf9b3: 20 05                      |                                     local.get 5
+ 1bf9b5: 42 80 fa ea 80 80 80 80 80 |                                     i64.const 1752320
+ 1bf9be: 80 00                      | 
+ 1bf9c0: 10 d4 9e 80 80 00          |                                     call 3924 <_RNvNtCsbj3OgJ0fL7e_4core9panicking18panic_bounds_check>
+ 1bf9c6: 00                         |                                     unreachable
+ 1bf9c7: 0b                         |                                   end
+ 1bf9c8: 42 e8 de ea 80 80 80 80 80 |                                   i64.const 1748840
+ 1bf9d1: 80 00                      | 
+ 1bf9d3: 42 13                      |                                   i64.const 19
+ 1bf9d5: 42 88 f5 ec 80 80 80 80 80 |                                   i64.const 1784456
+ 1bf9de: 80 00                      | 
+ 1bf9e0: 10 ca 9e 80 80 00          |                                   call 3914 <_RNvNtCsbj3OgJ0fL7e_4core9panicking9panic_fmt>
+ 1bf9e6: 00                         |                                   unreachable
+ 1bf9e7: 0b                         |                                 end
+ 1bf9e8: 42 00                      |                                 i64.const 0
+ 1bf9ea: 42 2c                      |                                 i64.const 44
+ 1bf9ec: 20 05                      |                                 local.get 5
+ 1bf9ee: 42 d8 fb ea 80 80 80 80 80 |                                 i64.const 1752536
+ 1bf9f7: 80 00                      | 
+ 1bf9f9: 10 cb 9e 80 80 00          |                                 call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>
+ 1bf9ff: 00                         |                                 unreachable
+ 1bfa00: 0b                         |                               end
+ 1bfa01: 42 2c                      |                               i64.const 44
+ 1bfa03: 20 08                      |                               local.get 8
+ 1bfa05: 20 05                      |                               local.get 5
+ 1bfa07: 42 e8 f5 ea 80 80 80 80 80 |                               i64.const 1751784
+ 1bfa10: 80 00                      | 
+ 1bfa12: 10 cb 9e 80 80 00          |                               call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>
+ 1bfa18: 00                         |                               unreachable
+ 1bfa19: 0b                         |                             end
+ 1bfa1a: 20 08                      |                             local.get 8
+ 1bfa1c: 20 13                      |                             local.get 19
+ 1bfa1e: 20 05                      |                             local.get 5
+ 1bfa20: 42 d0 f5 ea 80 80 80 80 80 |                             i64.const 1751760
+ 1bfa29: 80 00                      | 
+ 1bfa2b: 10 cb 9e 80 80 00          |                             call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>
+ 1bfa31: 00                         |                             unreachable
+ 1bfa32: 0b                         |                           end
+ 1bfa33: 42 00                      |                           i64.const 0
+ 1bfa35: 42 1b                      |                           i64.const 27
+ 1bfa37: 20 05                      |                           local.get 5
+ 1bfa39: 42 f0 fb ea 80 80 80 80 80 |                           i64.const 1752560
+ 1bfa42: 80 00                      | 
+ 1bfa44: 10 cb 9e 80 80 00          |                           call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>
+ 1bfa4a: 00                         |                           unreachable
+ 1bfa4b: 0b                         |                         end
+ 1bfa4c: 42 1b                      |                         i64.const 27
+ 1bfa4e: 20 0f                      |                         local.get 15
+ 1bfa50: 20 05                      |                         local.get 5
+ 1bfa52: 42 e8 f5 ea 80 80 80 80 80 |                         i64.const 1751784
+ 1bfa5b: 80 00                      | 
+ 1bfa5d: 10 cb 9e 80 80 00          |                         call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>
+ 1bfa63: 00                         |                         unreachable
+ 1bfa64: 0b                         |                       end
+ 1bfa65: 20 0f                      |                       local.get 15
+ 1bfa67: 20 0d                      |                       local.get 13
+ 1bfa69: 20 05                      |                       local.get 5
+ 1bfa6b: 42 d0 f5 ea 80 80 80 80 80 |                       i64.const 1751760
+ 1bfa74: 80 00                      | 
+ 1bfa76: 10 cb 9e 80 80 00          |                       call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>
+ 1bfa7c: 00                         |                       unreachable
+ 1bfa7d: 0b                         |                     end
+ 1bfa7e: 0b                         |                   end
+ 1bfa7f: 20 03                      |                   local.get 3
+ 1bfa81: 21 1b                      |                   local.set 27
+ 1bfa83: 20 18                      |                   local.get 24
+ 1bfa85: 21 1e                      |                   local.set 30
+ 1bfa87: 20 03                      |                   local.get 3
+ 1bfa89: 21 15                      |                   local.set 21
+ 1bfa8b: 0c 05                      |                   br 5
+ 1bfa8d: 0b                         |                 end
+ 1bfa8e: 0b                         |               end
+ 1bfa8f: 20 03                      |               local.get 3
+ 1bfa91: 42 80 7e                   |               i64.const 18446744073709551360
+ 1bfa94: 83                         |               i64.and
+ 1bfa95: 21 13                      |               local.set 19
+ 1bfa97: 20 03                      |               local.get 3
+ 1bfa99: a7                         |               i32.wrap_i64
+ 1bfa9a: 21 07                      |               local.set 7
+ 1bfa9c: 0c 03                      |               br 3
+ 1bfa9e: 0b                         |             end
+ 1bfa9f: 42 00                      |             i64.const 0
+ 1bfaa1: 21 13                      |             local.set 19
+ 1bfaa3: 0c 02                      |             br 2
+ 1bfaa5: 0b                         |           end
+ 1bfaa6: 0b                         |         end
+ 1bfaa7: 42 00                      |         i64.const 0
+ 1bfaa9: 21 13                      |         local.set 19
+ 1bfaab: 20 09                      |         local.get 9
+ 1bfaad: 21 14                      |         local.set 20
+ 1bfaaf: 20 0b                      |         local.get 11
+ 1bfab1: 21 15                      |         local.set 21
+ 1bfab3: 0b                         |       end
+ 1bfab4: 20 08                      |       local.get 8
+ 1bfab6: 42 7f                      |       i64.const 18446744073709551615
+ 1bfab8: 51                         |       i64.eq
+ 1bfab9: 0d 02                      |       br_if 2
+ 1bfabb: 20 00                      |       local.get 0
+ 1bfabd: 20 02                      |       local.get 2
+ 1bfabf: fd 00 03 30                |       v128.load 3 48
+ 1bfac3: fd 0b 03 58                |       v128.store 3 88
+ 1bfac7: 20 01                      |       local.get 1
+ 1bfac9: 20 05                      |       local.get 5
+ 1bfacb: 37 03 30                   |       i64.store 3 48
+ 1bface: 20 00                      |       local.get 0
+ 1bfad0: 20 06                      |       local.get 6
+ 1bfad2: 36 02 c0 01                |       i32.store 2 192
+ 1bfad6: 20 00                      |       local.get 0
+ 1bfad8: 20 11                      |       local.get 17
+ 1bfada: 37 03 b8 01                |       i64.store 3 184
+ 1bfade: 20 00                      |       local.get 0
+ 1bfae0: 20 1d                      |       local.get 29
+ 1bfae2: 37 03 b0 01                |       i64.store 3 176
+ 1bfae6: 20 00                      |       local.get 0
+ 1bfae8: 20 1c                      |       local.get 28
+ 1bfaea: 37 03 a8 01                |       i64.store 3 168
+ 1bfaee: 20 00                      |       local.get 0
+ 1bfaf0: 20 0a                      |       local.get 10
+ 1bfaf2: 37 03 a0 01                |       i64.store 3 160
+ 1bfaf6: 20 00                      |       local.get 0
+ 1bfaf8: 20 19                      |       local.get 25
+ 1bfafa: 37 03 98 01                |       i64.store 3 152
+ 1bfafe: 20 00                      |       local.get 0
+ 1bfb00: 20 03                      |       local.get 3
+ 1bfb02: 37 03 90 01                |       i64.store 3 144
+ 1bfb06: 20 00                      |       local.get 0
+ 1bfb08: 20 18                      |       local.get 24
+ 1bfb0a: 37 03 88 01                |       i64.store 3 136
+ 1bfb0e: 20 00                      |       local.get 0
+ 1bfb10: 20 1f                      |       local.get 31
+ 1bfb12: 37 03 80 01                |       i64.store 3 128
+ 1bfb16: 20 00                      |       local.get 0
+ 1bfb18: 20 04                      |       local.get 4
+ 1bfb1a: 37 03 78                   |       i64.store 3 120
+ 1bfb1d: 20 00                      |       local.get 0
+ 1bfb1f: 20 1b                      |       local.get 27
+ 1bfb21: 37 03 70                   |       i64.store 3 112
+ 1bfb24: 20 00                      |       local.get 0
+ 1bfb26: 20 1e                      |       local.get 30
+ 1bfb28: 37 03 68                   |       i64.store 3 104
+ 1bfb2b: 20 00                      |       local.get 0
+ 1bfb2d: 20 0c                      |       local.get 12
+ 1bfb2f: 37 03 50                   |       i64.store 3 80
+ 1bfb32: 20 00                      |       local.get 0
+ 1bfb34: 20 0d                      |       local.get 13
+ 1bfb36: 37 03 48                   |       i64.store 3 72
+ 1bfb39: 20 00                      |       local.get 0
+ 1bfb3b: 20 09                      |       local.get 9
+ 1bfb3d: 37 03 40                   |       i64.store 3 64
+ 1bfb40: 20 00                      |       local.get 0
+ 1bfb42: 20 0b                      |       local.get 11
+ 1bfb44: 37 03 38                   |       i64.store 3 56
+ 1bfb47: 20 00                      |       local.get 0
+ 1bfb49: 20 10                      |       local.get 16
+ 1bfb4b: 37 03 30                   |       i64.store 3 48
+ 1bfb4e: 20 00                      |       local.get 0
+ 1bfb50: 20 12                      |       local.get 18
+ 1bfb52: 37 03 28                   |       i64.store 3 40
+ 1bfb55: 20 00                      |       local.get 0
+ 1bfb57: 20 0f                      |       local.get 15
+ 1bfb59: 37 03 20                   |       i64.store 3 32
+ 1bfb5c: 20 00                      |       local.get 0
+ 1bfb5e: 20 14                      |       local.get 20
+ 1bfb60: 37 03 18                   |       i64.store 3 24
+ 1bfb63: 20 00                      |       local.get 0
+ 1bfb65: 20 15                      |       local.get 21
+ 1bfb67: 37 03 10                   |       i64.store 3 16
+ 1bfb6a: 20 00                      |       local.get 0
+ 1bfb6c: 20 08                      |       local.get 8
+ 1bfb6e: 37 03 00                   |       i64.store 3 0
+ 1bfb71: 20 00                      |       local.get 0
+ 1bfb73: 20 13                      |       local.get 19
+ 1bfb75: 20 07                      |       local.get 7
+ 1bfb77: ad                         |       i64.extend_i32_u
+ 1bfb78: 42 ff 01                   |       i64.const 255
+ 1bfb7b: 83                         |       i64.and
+ 1bfb7c: 84                         |       i64.or
+ 1bfb7d: 37 03 08                   |       i64.store 3 8
+ 1bfb80: 0b                         |     end
+ 1bfb81: 20 02                      |     local.get 2
+ 1bfb83: 42 b0 01                   |     i64.const 176
+ 1bfb86: 7c                         |     i64.add
+ 1bfb87: 24 80 80 80 80 00          |     global.set 0 <__stack_pointer>
+ 1bfb8d: 0f                         |     return
+ 1bfb8e: 0b                         |   end
+ 1bfb8f: 41 00                      |   i32.const 0
+ 1bfb91: 21 07                      |   local.set 7
+ 1bfb93: 0b                         | end
+ 1bfb94: 42 a0 f5 ec 80 80 80 80 80 | i64.const 1784480
+ 1bfb9d: 80 00                      | 
+ 1bfb9f: 42 1b                      | i64.const 27
+ 1bfba1: 20 07                      | local.get 7
+ 1bfba3: 42 c0 f5 ec 80 80 80 80 80 | i64.const 1784512
+ 1bfbac: 80 00                      | 
+ 1bfbae: 10 ca 98 80 80 00          | call 3146 <_RINvNtCsbj3OgJ0fL7e_4core6result13unwrap_failedNtNtCsbDjYCN6krOA_16cdk_rsx_tripwire5error5ErrorECs1LQ9eKVQ6Ca_15cdk_rsx_reactor>
+ 1bfbb4: 00                         | unreachable
+ 1bfbb5: 0b                         | end

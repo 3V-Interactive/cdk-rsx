@@ -1,0 +1,35 @@
+1cfa9b func[3756] <_RNvXs_NtCsiQPlpwUSB8U_16cdk_rsx_tripwire6sourceNtB4_11SliceSourceNtB4_6Source10copy_range>:
+ 1cfa9c: 01 7f                      | local[4] type=i32
+ 1cfa9e: 01 7e                      | local[5] type=i64
+ 1cfaa0: 41 02                      | i32.const 2
+ 1cfaa2: 21 04                      | local.set 4
+ 1cfaa4: 02 40                      | block
+ 1cfaa6: 20 03                      |   local.get 3
+ 1cfaa8: 20 01                      |   local.get 1
+ 1cfaaa: 7c                         |   i64.add
+ 1cfaab: 22 05                      |   local.tee 5
+ 1cfaad: 20 03                      |   local.get 3
+ 1cfaaf: 54                         |   i64.lt_u
+ 1cfab0: 0d 00                      |   br_if 0
+ 1cfab2: 20 05                      |   local.get 5
+ 1cfab4: 20 00                      |   local.get 0
+ 1cfab6: 29 03 08                   |   i64.load 3 8
+ 1cfab9: 56                         |   i64.gt_u
+ 1cfaba: 0d 00                      |   br_if 0
+ 1cfabc: 02 40                      |   block
+ 1cfabe: 20 03                      |     local.get 3
+ 1cfac0: 50                         |     i64.eqz
+ 1cfac1: 0d 00                      |     br_if 0
+ 1cfac3: 20 02                      |     local.get 2
+ 1cfac5: 20 00                      |     local.get 0
+ 1cfac7: 29 03 00                   |     i64.load 3 0
+ 1cfaca: 20 01                      |     local.get 1
+ 1cfacc: 7c                         |     i64.add
+ 1cfacd: 20 03                      |     local.get 3
+ 1cfacf: fc 0a 00 00                |     memory.copy 0 0
+ 1cfad3: 0b                         |   end
+ 1cfad4: 41 ff 01                   |   i32.const 255
+ 1cfad7: 21 04                      |   local.set 4
+ 1cfad9: 0b                         | end
+ 1cfada: 20 04                      | local.get 4
+ 1cfadc: 0b                         | end

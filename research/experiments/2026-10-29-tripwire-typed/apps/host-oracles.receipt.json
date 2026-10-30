@@ -1,0 +1,15 @@
+{
+  "name": "host-oracles",
+  "command": [
+    "node",
+    "--test",
+    "bench/protocols/tripwire-nested-lists/oracles.test.mjs"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793317627.310184,
+  "elapsed_seconds": 0.18364500999450684,
+  "source_unchanged_during_command": true,
+  "cargo_target_dir": null,
+  "tmpdir": null,
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

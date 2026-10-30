@@ -1,0 +1,17 @@
+{
+  "head": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+  "base": "b549c89e2b788a24f7a2472684c5b1e4a50cdf89",
+  "changed_files": [
+    "ver1/crates/cdk-rsx-tripwire/tests/nested_source.rs",
+    "ver1/crates/cdk-rsx-tripwire/tests/structure.rs"
+  ],
+  "runtime_code_changed": false,
+  "clean": true,
+  "source_spy_expectations": "unchanged outer-fixed/child-fixed/selected-payload positive reads; unchanged bounded raw Source failure assertions",
+  "coordinated_with": "compact_codec_fixtures; raw Source/BytesView/window tests intentionally retained",
+  "native_gate": "PASS9 (nested_source2,structure7)",
+  "cargo_run": true,
+  "source_preserved": true,
+  "tracked_files": 428,
+  "target_lease": "RELEASED directly to Apps for bench images"
+}

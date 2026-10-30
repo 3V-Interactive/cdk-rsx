@@ -1,0 +1,275 @@
+{
+  "format": "tripwire-compact-cost-review-v1",
+  "scope": "Complete primary plus normal maintenance; captured canister cycle events. Discarded queries and scheduler capacity costs are separate.",
+  "receipts": {
+    "result": {
+      "path": "/dev/shm/tripwire-packets-20261029/packet-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-b0b376ff-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+      "sha256": "887fabfce89507c6e6d31c8eb1c26e1fcc0260a576e89bf0e876a35130f63830"
+    },
+    "audit": {
+      "path": "/dev/shm/tripwire-packets-20261029/packet-results/heavy16-audit.json",
+      "sha256": "e4b6858e3c3cb28d20e5e79bcf33b7160e64f4e1dd2fc1a091b484aea658c956"
+    },
+    "index": {
+      "path": "/dev/shm/tripwire-packets-20261029/packet-results/memory-trace/1000load-1024batch/completed/index.json",
+      "sha256": "19112c4ca131e64ff726856eb2c7b1c88d309ac7c0df98774ab6880a1d59d0a6"
+    },
+    "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "wasm_sha256": "b0b376ffede2583af3415664d3e807fabebbb3fa24c5f0d047d70d17035d912c",
+    "factory_source_commit": "4f60af6a7cae5ae68aab0ac7b1db33059c474760",
+    "source_closure_sha256": "3a00c75a1ea7d3cd5bf7f781ba82b05d52293ab9d0b7e40dbfe5f1ec77cc0ff0",
+    "artifact_sha256": "b0b376ffede2583af3415664d3e807fabebbb3fa24c5f0d047d70d17035d912c"
+  },
+  "capture": {
+    "verified_shards": 1648,
+    "verified_compressed_bytes": 104361562,
+    "runtime_cost_events": 111765,
+    "recording_disabled_empty_shards": 16,
+    "execution_prepayment_events": 28325,
+    "execution_refund_events": 28325,
+    "runtime_cost_events_by_unit_kind": {
+      "cycles:debit": 21274,
+      "cycles:prepayment": 31599,
+      "cycles:refund": 31599,
+      "round_instructions:debit": 27293
+    }
+  },
+  "captured_pricing": {
+    "configuration": {
+      "cost_schedule": "Normal",
+      "cycles.allocation_charge_interval_seconds": "10",
+      "cycles.base_per_second_fee": "10000",
+      "cycles.canister_creation_fee": "500000000000",
+      "cycles.compute_percent_allocated_per_second_fee": "10000000",
+      "cycles.default_reserved_balance_limit": "5000000000000",
+      "cycles.ecdsa_signature_fee": "10000000000",
+      "cycles.gib_storage_per_second_fee": "317500",
+      "cycles.http_request_linear_baseline_fee": "3000000",
+      "cycles.http_request_per_byte_fee": "400",
+      "cycles.http_request_quadratic_baseline_fee": "60000",
+      "cycles.http_response_per_byte_fee": "800",
+      "cycles.ingress_byte_reception_fee": "2000",
+      "cycles.ingress_message_reception_fee": "1200000",
+      "cycles.max_storage_reservation_period_seconds": "300000000",
+      "cycles.schnorr_signature_fee": "10000000000",
+      "cycles.ten_update_instructions_execution_fee": "10",
+      "cycles.ten_update_instructions_execution_fee_wasm64": "20",
+      "cycles.update_message_execution_fee": "5000000",
+      "cycles.vetkd_fee": "10000000000",
+      "cycles.xnet_byte_transmission_fee": "1000",
+      "cycles.xnet_call_fee": "260000",
+      "reference_subnet_size": "13",
+      "subnet_size": "13"
+    },
+    "rules": {
+      "ic.cycles.execution.v1": {
+        "formula": "Normal reference-13 application: 5,000,000 cycles per execution + 1 \u00d7 Wasm32 charged instructions or 2 \u00d7 Wasm64 charged instructions.",
+        "source": [
+          {
+            "file": "rs/cycles_account_manager/src/cycles_account_manager.rs",
+            "line": 904,
+            "sha256": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a"
+          },
+          {
+            "file": "rs/config/src/subnet_config.rs",
+            "line": 399,
+            "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+          }
+        ]
+      },
+      "ic.cycles.ingress.v1": {
+        "formula": "Normal 13-node/reference-13 application: 1,200,000 cycles + 2,000 \u00d7 complete signed ingress envelope bytes.",
+        "source": [
+          {
+            "file": "rs/cycles_account_manager/src/cycles_account_manager.rs",
+            "line": 701,
+            "sha256": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a"
+          },
+          {
+            "file": "rs/config/src/subnet_config.rs",
+            "line": 399,
+            "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+          }
+        ]
+      },
+      "ic.cycles.transmission.v1": {
+        "formula": "Normal reference-13 application: 260,000 cycles per request/response pair + 1,000 \u00d7 request bytes. Request bytes = UTF-8 method name + arguments.",
+        "source": [
+          {
+            "file": "rs/cycles_account_manager/src/cycles_account_manager.rs",
+            "line": 1275,
+            "sha256": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a"
+          },
+          {
+            "file": "rs/config/src/subnet_config.rs",
+            "line": 399,
+            "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+          }
+        ]
+      },
+      "ic.cycles.response_transmission.v1": {
+        "formula": "Normal reference-13 application: 1,000 cycles/byte; reserve 2,097,152,000 cycles for the 2 MiB maximum response, then refund unused bytes.",
+        "source": [
+          {
+            "file": "rs/cycles_account_manager/src/cycles_account_manager.rs",
+            "line": 1457,
+            "sha256": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a"
+          },
+          {
+            "file": "rs/config/src/subnet_config.rs",
+            "line": 399,
+            "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+          }
+        ]
+      }
+    }
+  },
+  "cycles": {
+    "execution": 305669850394,
+    "instruction_component": 180414850394,
+    "fixed_execution_component": 125255000000,
+    "ingress": 31707776000,
+    "request_transmission": 82146135000,
+    "call_base_component": 851240000,
+    "request_byte_component": 81294895000,
+    "settled_reply_transmission": 111096000,
+    "other_by_rule": {},
+    "sum_captured": 419634857394,
+    "balance_charged": 419634857394,
+    "residual": 0
+  },
+  "traffic": {
+    "request_calls_including_self": 3274,
+    "request_charged_bytes_including_methods": 81294895,
+    "request_methods": {
+      "<cdk-rsx internal> timer_executor": {
+        "calls": 852,
+        "charged_bytes_including_method": 42504,
+        "argument_bytes": 14388,
+        "cycles": 264024000
+      },
+      "reactor_receive": {
+        "calls": 2422,
+        "charged_bytes_including_method": 81252391,
+        "argument_bytes": 81216061,
+        "cycles": 81882111000
+      }
+    },
+    "settled_reply_calls": 3274,
+    "settled_reply_bytes": 111096,
+    "ingress_messages": 18000,
+    "ingress_signed_envelope_bytes_inferred_from_exact_fee": 5053888
+  },
+  "instructions": {
+    "executions": 25051,
+    "instructions": 90207425197,
+    "pageAccessInstructions": 45600320000,
+    "access64": 306372,
+    "dirty64": 263632,
+    "errors": 0,
+    "other_instructions_by_subtraction": 44607105197,
+    "discarded": {
+      "executions": 19177,
+      "instructions": 8948224856,
+      "pageAccessInstructions": 8067200000,
+      "access64": 100840,
+      "dirty64": 0,
+      "errors": 0
+    },
+    "primary_functions": {
+      "canister_update start": {
+        "executions": 18000,
+        "instructions": 13307905812,
+        "pageAccessInstructions": 12896160000,
+        "access64": 89657,
+        "dirty64": 71545,
+        "errors": 0
+      },
+      "canister_global_timer": {
+        "executions": 503,
+        "instructions": 311613581,
+        "pageAccessInstructions": 299360000,
+        "access64": 1871,
+        "dirty64": 1871,
+        "errors": 0
+      },
+      "canister_update <cdk-rsx internal> timer_executor": {
+        "executions": 852,
+        "instructions": 49660136703,
+        "pageAccessInstructions": 10301760000,
+        "access64": 67111,
+        "dirty64": 61661,
+        "errors": 0
+      },
+      "callback (table index 2381)": {
+        "executions": 852,
+        "instructions": 450612246,
+        "pageAccessInstructions": 448000000,
+        "access64": 3029,
+        "dirty64": 2571,
+        "errors": 0
+      },
+      "canister_update reactor_receive": {
+        "executions": 2422,
+        "instructions": 10945189854,
+        "pageAccessInstructions": 6794720000,
+        "access64": 45642,
+        "dirty64": 39292,
+        "errors": 0
+      },
+      "callback (table index 1935)": {
+        "executions": 2422,
+        "instructions": 15531967001,
+        "pageAccessInstructions": 14860320000,
+        "access64": 99062,
+        "dirty64": 86692,
+        "errors": 0
+      }
+    }
+  },
+  "work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "complete_model_millis": 29400,
+  "workflow_latency_millis": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 4800,
+    "p95": 11400,
+    "maximum": 18600
+  },
+  "root_latency_millis": {
+    "scope": "request receipt to completion; excludes IC ingress queue",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 4800,
+    "p95": 12600,
+    "maximum": 19200
+  },
+  "queue_delay_millis": {
+    "scope": "durable request receipt to workflow start",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 600,
+    "p95": 600,
+    "maximum": 1200
+  },
+  "memory_after_drain": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  },
+  "physical_peer_calls": 2422
+}

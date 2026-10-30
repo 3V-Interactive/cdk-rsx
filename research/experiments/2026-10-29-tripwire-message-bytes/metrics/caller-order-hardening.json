@@ -1,0 +1,52 @@
+{
+  "factory_commit": "3cb99a840bc2e70eb9edc3543bd88bd1939fac02",
+  "parent_commit": "a9f5110d0ead1e912bf92b174d6df14e867ce2af",
+  "sdk_commit": "205eb83824b586d4e2798849d1d5fd61aac27638",
+  "source_paths": {
+    "rrt/bench/fourcans/src/protocol.rs": {
+      "before_sha256": "aef38a5f36ef711be54309f9c3c27f2c0bd59f349612a737230c79e660498825",
+      "after_sha256": "35b25614b7305fc1304aa91454ae8236b5e3b4ab6d23201357f90462dde1a9b9"
+    },
+    "rrt/bench/fourcans/src/protocol/tests.rs": {
+      "before_sha256": "e24414cdd2673a929b45fd89959c6ab53b78c6c7e0500b9ff8ba3fd28c7ffeb2",
+      "after_sha256": "029e2a17d0cad0a95de2b6c686f5d3a04b17678aa3bb918d8758197b8cf0d5d9"
+    }
+  },
+  "change": "Parse and validate caller once inside with_output before invoking any value-decoder closure. All four existing consumers receive that Principal.",
+  "valid_wire_bytes": "Unchanged: encoder and host codec source are unchanged.",
+  "new_coverage": {
+    "metrics_variants": [
+      "None",
+      "Some"
+    ],
+    "invalid_caller_lengths": [
+      "30 with 30-byte tail",
+      "29 with 2-byte tail",
+      "255 with 255-byte tail"
+    ],
+    "decoder_called": false,
+    "expected_source_copy_bytes": {
+      "None": 2,
+      "Some": 18
+    },
+    "kind": "SourceSpy and poison value-decoder closure"
+  },
+  "source_checks": {
+    "rustfmt": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "native_qualification": {
+    "outcome": "PASS: 35 native Fourcans tests, including poison decoder/SourceSpy, plus 75-case golden; one intentional corpus-printer ignored.",
+    "factory_producer": "aa9f6853ba2d698813b964cf9a61ba8ca9124b70",
+    "factory_test_corpus_commit": "5759af8d096512a316bd8998b8fbb90990bca2f4",
+    "sdk": "4af0ec83b12d107dfc9ac77462767faf2fe83959",
+    "note": "Combined rows plus caller-order production source exactly matches the reviewed protocol.rs hash; added golden-only tests are separate.",
+    "evidence": {
+      "baseline-tests.log": "7fbf4e3c6427df07439b35a4eb0d7228fbd3287c2793448b4758a57cd82191fa",
+      "baseline-tests-receipt.json": "619993d80839d53e1f617f5e7ddf98532e8143f899ee50849386afdbaecd0484",
+      "baseline-metadata-paths.json": "870d7ef991dd5c95779721cb63aeb78ee3eebe34fc76c245bfb5426314d3e833"
+    },
+    "evidence_directory": "../../2026-10-29-tripwire-typed/usage-native"
+  },
+  "benchmark_scope": "Current frozen Stage C source remains a9. This follow-up has no new actual IC instruction measurement."
+}

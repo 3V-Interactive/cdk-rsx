@@ -1,0 +1,123 @@
+commit f8c256396ade397d1ae4df78d290c2a23ac936d0
+Author:     Anvil <vtsukev@gmail.com>
+AuthorDate: Thu Oct 29 21:47:30 2026 +0000
+Commit:     Anvil <vtsukev@gmail.com>
+CommitDate: Thu Oct 29 21:47:30 2026 +0000
+
+    Share generated Tripwire output writing after sizing
+
+diff --git a/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs b/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs
+index 6c1154a..af14898 100644
+--- a/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs
++++ b/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs
+@@ -458,6 +458,10 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
+             pub fn encode_into<'out>(&self, storage: &'out mut [u8]) -> ::core::result::Result<&'out [u8], #runtime::Error> {
+                 let length = self.encoded_len()?;
+                 let output = storage.get_mut(..length).ok_or(#runtime::Error::BufferTooSmall)?;
++                self.__tripwire_write_into(output)
++            }
++            /// Write an already-sized output without repeating admission sizing.
++            fn __tripwire_write_into<'out>(&self, output: &'out mut [u8]) -> ::core::result::Result<&'out [u8], #runtime::Error> {
+                 let mut builder = #runtime::Builder::<#fixed_len>::new(output)?;
+                 #(#writes)*
+                 Ok(builder.finish())
+@@ -465,7 +469,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
+             /// Allocate a complete message fallibly, borrowing every input field.
+             pub fn encode(&self) -> ::core::result::Result<#runtime::Encoded, #runtime::Error> {
+                 let mut output = #runtime::allocate(self.encoded_len()?)?;
+-                self.encode_into(&mut output)?;
++                self.__tripwire_write_into(&mut output)?;
+                 Ok(output)
+             }
+         }
+diff --git a/ver1/crates/cdk-rsx-tripwire/tests/codegen.rs b/ver1/crates/cdk-rsx-tripwire/tests/codegen.rs
+new file mode 100644
+index 0000000..4eaa17d
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-tripwire/tests/codegen.rs
+@@ -0,0 +1,85 @@
++//! Variable-input probe for generated owned and reusable encoders.
++use cdk_rsx_tripwire::{Encoded, Error, message};
++
++#[message]
++struct Response {
++    nonce: u64,
++    first: Bytes<4096>,
++    flag: bool,
++    title: Text<32>,
++    last: Bytes<4096>,
++}
++
++#[inline(never)]
++fn encode_owned(
++    nonce: u64,
++    first: &[u8],
++    flag: bool,
++    title: &str,
++    last: &[u8],
++) -> Result<Encoded, Error> {
++    ResponseArgs {
++        nonce,
++        first,
++        flag,
++        title,
++        last,
++    }
++    .encode()
++}
++
++#[inline(never)]
++fn encode_reusable<'out>(
++    nonce: u64,
++    first: &[u8],
++    flag: bool,
++    title: &str,
++    last: &[u8],
++    storage: &'out mut [u8],
++) -> Result<&'out [u8], Error> {
++    ResponseArgs {
++        nonce,
++        first,
++        flag,
++        title,
++        last,
++    }
++    .encode_into(storage)
++}
++
++#[test]
++fn owned_and_reusable_encoders_match_exact_bytes_for_variable_inputs() {
++    for length in [0, 1, 31, 128, 4096] {
++        let first = vec![0x95; length];
++        let last = vec![0x37; 4096 - length];
++        let title = "é🦀";
++        let nonce = u64::MAX;
++        let encoded =
++            encode_owned(std::hint::black_box(nonce), &first, false, title, &last).unwrap();
++        let mut expected = nonce.to_le_bytes().to_vec();
++        expected.extend_from_slice(&(length as u32).to_le_bytes());
++        expected.push(0);
++        expected.extend_from_slice(&((length + title.len()) as u32).to_le_bytes());
++        expected.extend_from_slice(&first);
++        expected.extend_from_slice(title.as_bytes());
++        expected.extend_from_slice(&last);
++        assert_eq!(encoded, expected);
++        let mut storage = vec![0xa5; encoded.len() + 1];
++        let output = encode_reusable(nonce, &first, false, title, &last, &mut storage).unwrap();
++        assert_eq!(output, expected);
++        assert_eq!(storage[encoded.len()], 0xa5);
++        storage.fill(0xa5);
++        assert_eq!(
++            encode_reusable(
++                nonce,
++                &first,
++                false,
++                title,
++                &last,
++                &mut storage[..encoded.len() - 1]
++            ),
++            Err(Error::BufferTooSmall)
++        );
++        assert!(storage.iter().all(|byte| *byte == 0xa5));
++    }
++}

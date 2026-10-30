@@ -1,0 +1,108 @@
+{
+  "status": "source and native/client qualification PASS; fresh canonical/IC benchmark pending root SDK selection",
+  "source_root": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench",
+  "factory_base": "c1268f62ddcce5a3461b5b9bb5b01cba0df8146e",
+  "source_commits": [
+    "658cdcf2",
+    "d9bafb36",
+    "ac706c7e",
+    "96d20d0b"
+  ],
+  "frozen_factory_commit": "96d20d0b5ff002bcd2aa959f0c774b538f5fea9d",
+  "sdk_commit": "b8a844092dc47fa36fc7d3065d0a3fdb03d05c07",
+  "factory_clean": true,
+  "sdk_clean": true,
+  "native_gates": [
+    {
+      "name": "native-20-tripwire-final",
+      "tests_and_docs_passed": 13,
+      "groups": [
+        13,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "native-20-wire-final",
+      "tests_and_docs_passed": 5,
+      "groups": [
+        5,
+        0
+      ]
+    },
+    {
+      "name": "native-20-candid-final",
+      "tests_and_docs_passed": 5,
+      "groups": [
+        5,
+        0
+      ]
+    },
+    {
+      "name": "native-path-tripwire-fixed",
+      "tests_and_docs_passed": 2,
+      "groups": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "native-path-wire-fixed",
+      "tests_and_docs_passed": 1,
+      "groups": [
+        1,
+        0
+      ]
+    },
+    {
+      "name": "native-storage-tripwire-fixed",
+      "tests_and_docs_passed": 1,
+      "groups": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "native-storage-wire-fixed",
+      "tests_and_docs_passed": 1,
+      "groups": [
+        1,
+        0
+      ]
+    }
+  ],
+  "metadata_and_layouts_locked_offline": 3,
+  "host_unit_tests": 12,
+  "native_layout_selftests": {
+    "20_cases": 20,
+    "path_cohorts": 24,
+    "storage_payload_sizes": 6
+  },
+  "native_rust_packet_crosscheck": {
+    "typed_packets_exact_bytes": 161,
+    "malformed_structural_packets_rejected": 14,
+    "input_authority": "native Args CLI from frozen typed-order c203/b8 qualification"
+  },
+  "changes": {
+    "typed_rows": "RowsReq nonce:u64 + List<Row,4096>; Row four u64 fields; parent Args encode directly",
+    "valid_row_bytes_preserved": "nonce8 + count4 + 32N; native byte proofs for counts 0/1/512/1024/4096 times 9 nonce boundaries",
+    "business_preserved": "sum amount and FNV every little-endian row word; existing 512 full/4096 reject scenarios unchanged",
+    "new_structural_refusal": "count cap and exact stride proved before business; case14 reads 8-byte outer header + 4-byte list count and no row headers",
+    "client": "Existing generic helper composes native SCHEMA-map Nested/List; no per-case child codec or runtime registry. Client-side owned preflight plans are distinct from the SDK allocation-free lazy getter.",
+    "opaque": "path/storage bodies and 20-case blob/profile fields remain Bytes; no fake Nested",
+    "native_test_fix": "path handlers use existing wasm-only cfg_attr export pattern so native tests can call pure handlers"
+  },
+  "limits": [
+    "No new case13/14 actual IC or whole-call performance claim",
+    "No canonical benchmark20 images built in this lane",
+    "Qualified typed-order b8 captures remain frozen; root will choose future SDK pin"
+  ],
+  "preserved_failures": [
+    "native-20-tripwire obsolete selected-only malformed boundary expectation; now requires outer refusal before callback",
+    "native-path-tripwire-final referenced exported method removed by native macro hygiene; wasm-only cfg_attr keeps unchanged guest export and testable native handler",
+    "host-native-storage first attempted a nonexistent file: the existing CLI writes JSON to stdout; exact captured stdout published externally and check repeated successfully"
+  ],
+  "lease": "released explicitly to SDK Hylix agent"
+}

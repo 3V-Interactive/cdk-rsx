@@ -1,0 +1,26 @@
+{
+  "name": "layout-path",
+  "command": [
+    "cargo",
+    "run",
+    "--manifest-path",
+    "bench/protocols/tripwire-path/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--features",
+    "tripwire",
+    "--bin",
+    "layout",
+    "--",
+    "/dev/shm/tripwire-typed-bench-20261029/layouts/path.json"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793321201.6528175,
+  "elapsed_seconds": 0.4258613586425781,
+  "source_unchanged_during_command": true,
+  "expected_fixture_lockfile_setup_only": false,
+  "changed_files": [],
+  "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-typed-bench-native",
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

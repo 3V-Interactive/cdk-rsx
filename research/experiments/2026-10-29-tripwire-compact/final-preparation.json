@@ -1,0 +1,169 @@
+{
+  "status": "ready, no Cargo run",
+  "factory_root": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/final",
+  "factory_commit": "c823264b7546cc9d223705e5a44959d1d79ce750",
+  "factory_base": "f3a8cbeb2dca269c2a3587a27386e02518d222af",
+  "sdk_root": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/final/cdk-rsx",
+  "sdk_commit": "5c9a67f287aacdf8159aa5cc5505b3ce846e8074",
+  "sdk_gitdir": "/srv/shared/code/newstack/.git/modules/cdk-rsx/worktrees/cdk-rsx20",
+  "sdk_independent_worktree": true,
+  "sdk_source_symlink": false,
+  "factory_and_sdk_clean": true,
+  "sparse_cones": [
+    "bench",
+    "crypto/algo/hash",
+    "docs",
+    "hrrt",
+    "rrt",
+    "rrts",
+    "tests",
+    "tools"
+  ],
+  "same_sparse_cones_as_integration": true,
+  "workspace_count": 5,
+  "manifest_count": 80,
+  "path_dependencies_checked": 198,
+  "missing_members_or_path_dependencies": [],
+  "workspaces": [
+    {
+      "manifest": "rrt/Cargo.toml",
+      "members": [
+        "rrt/crates/cdk-rsx-common/Cargo.toml",
+        "rrt/crates/cdk-rsx-dcid/Cargo.toml",
+        "rrt/crates/cdk-rsx-reactor/Cargo.toml",
+        "rrt/crates/cdk-rsx-rechain/Cargo.toml",
+        "rrt/crates/cdk-rsx-takt/Cargo.toml",
+        "rrt/crates/cdk-rsx-takt-derive/Cargo.toml",
+        "rrt/crates/cdk-rsx-takt-generator/Cargo.toml",
+        "rrt/examples/chat/Cargo.toml",
+        "rrt/examples/rechain-basic/Cargo.toml",
+        "rrt/tests/arena-probe/Cargo.toml",
+        "rrt/tests/callback-probe/Cargo.toml",
+        "rrt/tests/pending-local-probe/Cargo.toml",
+        "rrt/tests/reader-upgrade-probe/Cargo.toml",
+        "rrt/tests/cold-migration-probe/Cargo.toml",
+        "rrt/tests/fourcans-wire-verify/Cargo.toml",
+        "rrt/bench/fourcans/Cargo.toml"
+      ],
+      "lock_sha256": "4bea7d9c4a3d19e301f36d655520132e8d8165f37bd2c34c51b945bf9531e119"
+    },
+    {
+      "manifest": "rrts/Cargo.toml",
+      "members": [
+        "rrts/crates/cdk-rsx-rrts-common/Cargo.toml",
+        "rrts/crates/cdk-rsx-rrts-dcid/Cargo.toml",
+        "rrts/crates/cdk-rsx-rrts-reactor/Cargo.toml",
+        "rrts/crates/cdk-rsx-rrts-rechain/Cargo.toml",
+        "rrts/crates/cdk-rsx-rrts-takt/Cargo.toml",
+        "rrts/crates/cdk-rsx-rrts-takt-generator/Cargo.toml",
+        "rrts/tests/fourcans-wire-verify/Cargo.toml",
+        "rrts/bench/fourcans/Cargo.toml"
+      ],
+      "lock_sha256": "bc1a26479e12a8b3a982ec0de30d3838a5e417295792c5d707f91fd2a3cf4b51"
+    },
+    {
+      "manifest": "hrrt/Cargo.toml",
+      "members": [
+        "hrrt/crates/hrrt-takt/Cargo.toml",
+        "hrrt/crates/hrrt-common/Cargo.toml",
+        "hrrt/crates/hrrt-takt-generator/Cargo.toml",
+        "hrrt/crates/hrrt-reactor/Cargo.toml",
+        "hrrt/crates/hrrt-rechain/Cargo.toml",
+        "hrrt/crates/hrrt-cdk/Cargo.toml",
+        "hrrt/bench/fourcans/Cargo.toml",
+        "hrrt/examples/chat/Cargo.toml"
+      ],
+      "lock_sha256": "ade9e2d46fa6efd07a2e10ad5af395e90cbbd48bc20df31c78cd99a2ea84baa7"
+    },
+    {
+      "manifest": "tests/Cargo.toml",
+      "members": [
+        "tests/canisters/async-probe/Cargo.toml",
+        "tests/canisters/quickstart/Cargo.toml",
+        "tests/canisters/shop/Cargo.toml",
+        "tests/canisters/hylix-probe/Cargo.toml",
+        "tests/canisters/root-authoring-probe/Cargo.toml",
+        "tests/canisters/candid-probe/Cargo.toml",
+        "tests/canisters/memory-limit-probe/Cargo.toml",
+        "tests/canisters/memory-abi-probe/Cargo.toml",
+        "tests/canisters/engine-composition-probe/Cargo.toml"
+      ],
+      "lock_sha256": "e13e058f112e0411eac16808961968a62902b6fd184c9d5d39720febad7b427d"
+    },
+    {
+      "manifest": "cdk-rsx/ver1/Cargo.toml",
+      "members": [
+        "cdk-rsx/ver1/crates/cdk-rsx-wasm/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-candid/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-candid-derive/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-management-types/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-store/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-store-derive/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-const-sha256/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-source-policy/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-derive/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-collections-minima/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-graph-nyxus/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-minima/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-platform/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-wire/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-tripwire/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-page-profile/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-macros/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-executor/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-sys/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-timers/Cargo.toml",
+        "cdk-rsx/ver1/crates/cdk-rsx-management/Cargo.toml"
+      ],
+      "lock_sha256": "958ae9b8f46008812d81766bfec10df80f030c5be6cb7c300bcf082e861ac5be"
+    }
+  ],
+  "cache_links": [
+    {
+      "path": "cdk-rsx/ver1/.rustup",
+      "target": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup"
+    },
+    {
+      "path": "cdk-rsx/ver1/.cargo-home",
+      "target": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home"
+    },
+    {
+      "path": "tests/pocketic/node_modules",
+      "target": "/srv/shared/code/newstack/tests/pocketic/node_modules"
+    },
+    {
+      "path": "rrt/bench/fourcans-rsx/node_modules",
+      "target": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules"
+    },
+    {
+      "path": "rrt/bench/chat-rsx/node_modules",
+      "target": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules"
+    }
+  ],
+  "copied_generated_wire_runtime": {
+    "wire-codec.mjs": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167",
+    "wire-runtime.mts": "7d28670f5688d548ad0ab9935bee4988e2db9c4f42fe7ab64566f06379859ff7",
+    "wire-codec.mts": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073",
+    "wire-runtime.mjs": "f5e47cb1b7bff118f235140e2a3b49d8f3402268eba1e7c9d224c5a05e1f793e"
+  },
+  "generated_runtime_shared_by_bytes_not_mutable_symlink": true,
+  "wire_runtime_sources_unchanged_by_final_sdk": true,
+  "integration_root": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration",
+  "integration_factory_commit": "f3a8cbeb2dca269c2a3587a27386e02518d222af",
+  "integration_sdk_commit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "integration_unchanged": true,
+  "locks_equal_to_integration": true,
+  "existing_results_or_tools_copied": false,
+  "cargo_run": false,
+  "cargo_target_lease": "unassigned; explicit root lease required"
+}

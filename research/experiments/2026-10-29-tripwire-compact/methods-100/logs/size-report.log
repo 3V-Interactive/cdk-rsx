@@ -1,0 +1,74 @@
+[
+  {
+    "label": "compact-0",
+    "methods": 0,
+    "raw": 195721,
+    "prepared": 197684,
+    "code": 127851,
+    "functions": 333,
+    "custom": 39492
+  },
+  {
+    "label": "compact-1",
+    "methods": 1,
+    "raw": 200936,
+    "prepared": 202920,
+    "code": 131476,
+    "functions": 343,
+    "custom": 40503
+  },
+  {
+    "label": "compact-10",
+    "methods": 10,
+    "raw": 243701,
+    "prepared": 245875,
+    "code": 171335,
+    "functions": 365,
+    "custom": 42215
+  },
+  {
+    "label": "compact-100",
+    "methods": 100,
+    "raw": 627092,
+    "prepared": 631156,
+    "code": 539900,
+    "functions": 455,
+    "custom": 48155
+  },
+  {
+    "label": "old-100",
+    "methods": 100,
+    "raw": 678274,
+    "prepared": 682339,
+    "code": 566509,
+    "functions": 655,
+    "custom": 72349
+  },
+  {
+    "label": "sizing-100",
+    "methods": 100,
+    "raw": 627429,
+    "prepared": 631493,
+    "code": 540237,
+    "functions": 455,
+    "custom": 48155
+  },
+  {
+    "label": "cold-error-100",
+    "methods": 100,
+    "raw": 620552,
+    "prepared": 624616,
+    "code": 533175,
+    "functions": 458,
+    "custom": 48337
+  },
+  {
+    "label": "control-init-100",
+    "methods": 100,
+    "raw": 522254,
+    "prepared": 526318,
+    "code": 435130,
+    "functions": 458,
+    "custom": 48157
+  }
+]

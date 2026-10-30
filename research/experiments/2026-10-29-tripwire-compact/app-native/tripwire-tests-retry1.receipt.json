@@ -1,0 +1,32 @@
+{
+  "name": "tripwire-tests-retry1",
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "--locked",
+    "--offline",
+    "-p",
+    "cdk-rsx-common",
+    "-p",
+    "cdk-rsx-reactor",
+    "-p",
+    "cdk-rsx-rechain",
+    "-p",
+    "cdk-rsx-takt",
+    "-p",
+    "rrt-fourcans-canister",
+    "-p",
+    "rrt-fourcans-wire-verify",
+    "--features",
+    "rrt-fourcans-canister/tripwire-workload,rrt-fourcans-wire-verify/tripwire-workload"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793308451.962236,
+  "elapsed_seconds": 65.47113871574402,
+  "source_unchanged_during_command": true,
+  "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-compact-app-native",
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

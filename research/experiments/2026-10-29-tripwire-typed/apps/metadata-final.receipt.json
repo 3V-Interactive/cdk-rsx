@@ -1,0 +1,21 @@
+{
+  "name": "metadata-final",
+  "command": [
+    "cargo",
+    "metadata",
+    "--manifest-path",
+    "bench/protocols/tripwire-nested-lists/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--format-version=1"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793318530.8664374,
+  "elapsed_seconds": 0.13888072967529297,
+  "source_unchanged_during_command": true,
+  "expected_fixture_lockfile_setup_only": false,
+  "changed_files": [],
+  "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-typed-native",
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

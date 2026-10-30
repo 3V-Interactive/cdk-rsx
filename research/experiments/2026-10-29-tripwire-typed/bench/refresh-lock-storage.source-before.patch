@@ -1,0 +1,24 @@
+diff --git a/bench/protocols/tripwire-20/Cargo.lock b/bench/protocols/tripwire-20/Cargo.lock
+index dd60e40a..84d65d95 100644
+--- a/bench/protocols/tripwire-20/Cargo.lock
++++ b/bench/protocols/tripwire-20/Cargo.lock
+@@ -275,6 +275,7 @@ dependencies = [
+ name = "cdk-rsx-tripwire"
+ version = "0.1.0"
+ dependencies = [
++ "cdk-rsx-const-sha256",
+  "cdk-rsx-sys",
+  "cdk-rsx-tripwire-derive",
+ ]
+diff --git a/bench/protocols/tripwire-path/Cargo.lock b/bench/protocols/tripwire-path/Cargo.lock
+index 5fad98ba..5e909b1e 100644
+--- a/bench/protocols/tripwire-path/Cargo.lock
++++ b/bench/protocols/tripwire-path/Cargo.lock
+@@ -186,6 +186,7 @@ dependencies = [
+ name = "cdk-rsx-tripwire"
+ version = "0.1.0"
+ dependencies = [
++ "cdk-rsx-const-sha256",
+  "cdk-rsx-sys",
+  "cdk-rsx-tripwire-derive",
+ ]

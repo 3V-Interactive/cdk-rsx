@@ -1,0 +1,2 @@
+# Preserve dated test/build evidence; binaries and caches remain ignored.
+!*.log

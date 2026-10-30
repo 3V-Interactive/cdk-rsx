@@ -1,0 +1,13 @@
+{
+  "artifact": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-a/artifacts/20/tripwire_20.wasm",
+  "wasm_sha256": "b2317ab0749675c68f16ad3826081918b48441018d669eaa4bc7702428762dc8",
+  "canonical_manifest_sha256": "41ca6f97c2228f0b3a509ed986b4afee2c87ae4640fa36ed83ddb692a3c469b2",
+  "manifest_wasm_sha256_matches": true,
+  "wasm2wat": "1.0.36",
+  "wasm_objdump": "1.0.36",
+  "commands": [
+    "wasm-objdump -x <artifact>",
+    "wasm2wat --enable-memory64 <artifact> -o existing-20methods.wat"
+  ],
+  "observation": "Each exported Tripwire endpoint retains a cold tail preparing the identical admission error format arguments, calling alloc::fmt::format and trapping. This motivated candidate 3; it does not establish a performance or code-size improvement."
+}

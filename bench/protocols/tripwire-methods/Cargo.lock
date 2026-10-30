@@ -186,6 +186,7 @@ dependencies = [
 name = "cdk-rsx-tripwire"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-const-sha256",
  "cdk-rsx-sys",
  "cdk-rsx-tripwire-derive",
 ]

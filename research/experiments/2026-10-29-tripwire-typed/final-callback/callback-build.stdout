@@ -1,0 +1,17 @@
+validated and prepared /dev/shm/tripwire-final-20261029/callback-artifacts/.cdk-rsx-build-0hsmq058/reactor_cell.wasm (1630703 bytes)
+PASS: typed Wire metadata matches /dev/shm/tripwire-final-20261029/callback-artifacts/.cdk-rsx-build-0hsmq058/reactor_cell.wasm
+Prepared /dev/shm/tripwire-final-20261029/callback-artifacts/reactor_cell.wasm
+Wire   /dev/shm/tripwire-final-20261029/callback-artifacts/reactor_cell.wire.json
+{
+  "node": {
+    "path": "/nix/store/hkvwiwp6vdy0z1yqq5giinvbxj4h8516-nodejs-24.11.1/bin/node",
+    "version": "v24.11.1",
+    "bytes": 72503624,
+    "sha256": "eb0e7326b8ca3c18ae3ce878566c8c154b88132c28c794f337f0f69b521d7495"
+  },
+  "outputs": [
+    "/srv/shared/code/newstack/playground/tripwire-typed-20261029/inline-usage/tests/pocketic/.generated/wire-runtime.mjs",
+    "/srv/shared/code/newstack/playground/tripwire-typed-20261029/inline-usage/tests/pocketic/.generated/wire-codec.mjs"
+  ]
+}
+/dev/shm/tripwire-final-20261029/callback-artifacts/reactor_cell.wasm

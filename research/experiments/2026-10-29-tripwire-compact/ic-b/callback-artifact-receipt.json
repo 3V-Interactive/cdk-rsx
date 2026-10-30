@@ -1,0 +1,122 @@
+{
+  "artifact_directory": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts",
+  "factory_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+  "sdk_commit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "wasm": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.wasm",
+    "bytes": 1629703,
+    "sha256": "6bddec474532c817317c2eec392a30388b48181b64b715cb24ae1b76863c1135"
+  },
+  "manifest": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/manifest.json",
+    "bytes": 558008,
+    "sha256": "adba87fb0c65b2fd6de06825bdeeed67148988f3d30d0e4f390b8bf5acc27241"
+  },
+  "copied_wasm_tool": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.wasm-tool",
+    "bytes": 4566120,
+    "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+  },
+  "source_unchanged_during_build": true,
+  "private_frozen_server": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "files_verified_before_ic": 1006,
+  "retained_compact_receipts": [
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/manifest.json",
+        "bytes": 558008,
+        "sha256": "adba87fb0c65b2fd6de06825bdeeed67148988f3d30d0e4f390b8bf5acc27241"
+      },
+      "compressed": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/callback-source-receipts/manifest.json.gz",
+        "bytes": 84286,
+        "sha256": "a541f524dedaadd9f9aab433dc4a0e1d5662a9c646419449c3858f398ec2a9cc"
+      }
+    },
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.manifest.json",
+        "bytes": 555285,
+        "sha256": "1a20609b35308f10f7ab85d4a8890bb653d588cb581179ba0e154462bbaea4d3"
+      },
+      "compressed": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/callback-source-receipts/reactor_cell.manifest.json.gz",
+        "bytes": 83553,
+        "sha256": "aea8b97b1b42509aa59ae4313ded20f91d1ecf80c2335d57380435faa4bf195a"
+      }
+    },
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.build.json",
+        "bytes": 275869,
+        "sha256": "8734723c3a7df52682c47b241299d57802062ad23f2609d7371e765f81c2e134"
+      },
+      "compressed": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/callback-source-receipts/reactor_cell.build.json.gz",
+        "bytes": 32530,
+        "sha256": "beb6ec9769dadbb96c9dc7cc2c7763c50dd95aa25646111492c69201ba59c1bc"
+      }
+    },
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.source-before.json",
+        "bytes": 247045,
+        "sha256": "22ad3ba83eaa6ee3398bc61f796bda1635c720002fba3603fc4154066ac93eab"
+      },
+      "compressed": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/callback-source-receipts/reactor_cell.source-before.json.gz",
+        "bytes": 49602,
+        "sha256": "6f980bc9e3e48c04355a41d70fc6396980b507ea0265d4c4efa5b5d8c3eb21ab"
+      }
+    },
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.wire.json",
+        "bytes": 14594,
+        "sha256": "9da7ccd8c6e1cb93ad89d91eb42e020416112abe697efa57f5baad33197de8d4"
+      },
+      "compressed": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/callback-source-receipts/reactor_cell.wire.json.gz",
+        "bytes": 1069,
+        "sha256": "59ff7e2415d80c2400d36b2856e39ade6bbc87d249af18a4d28bdb18bbf02d14"
+      }
+    },
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.source-archive.json.gz",
+        "bytes": 3170738,
+        "sha256": "4ebf6f7088fe6935ccd1c608a53eb2b4c96ddf91019ff9690b7de163e80c8fb3"
+      },
+      "retention": "Full source archive remains at its original ignored artifact path; its original hash and size above are retained."
+    },
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.metadata.json.gz",
+        "bytes": 113249,
+        "sha256": "cc4cddcaf306f735970f248dee269fd662bbfadfb26d81d4e5868efca2b6ffc2"
+      },
+      "retained": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/callback-source-receipts/reactor_cell.metadata.json.gz",
+        "bytes": 113249,
+        "sha256": "cc4cddcaf306f735970f248dee269fd662bbfadfb26d81d4e5868efca2b6ffc2"
+      }
+    },
+    {
+      "original": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts/reactor_cell.SHA256SUMS",
+        "bytes": 1762,
+        "sha256": "0fe867779710397fbbba3314dfb4bff82003372e7265fc92553df76ed00f9fb1"
+      },
+      "retained": {
+        "path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/callback-source-receipts/reactor_cell.SHA256SUMS",
+        "bytes": 1762,
+        "sha256": "0fe867779710397fbbba3314dfb4bff82003372e7265fc92553df76ed00f9fb1"
+      }
+    }
+  ],
+  "large_binary_policy": "Wasm and copied Wasm/native tools remain in the ignored artifact directory; research retains hashes and compressed source/build receipts."
+}

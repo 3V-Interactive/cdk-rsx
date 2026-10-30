@@ -11,8 +11,8 @@ compiler stay there. Shared PocketIC support belongs to factory `tests/pocketic/
 | [HRRT](../hrrt/README.md) | Ordinary-heap experiment for studying runtime costs | No persistence or supported upgrade |
 
 They are separate Cargo workspaces sharing SDK components where appropriate.
-Use [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/convention.md) for memory/service authoring,
-[engines](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/engines.md) for storage behavior and [upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/upgrades.md) for
+Use [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/convention.md) for memory/service authoring,
+[engines](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/engines.md) for storage behavior and [upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/upgrades.md) for
 admitted lifecycle boundaries.
 
 ## Libraries and application sources
@@ -55,20 +55,24 @@ Build all communicating peers with the same contracts. This prototype mode is
 fresh-install only: there is no old queue/history decoder, and a physical memory
 signature does not infer the meaning of arbitrary saved byte buffers. Resolve
 work before changing its byte contract; use a distinct contract for incompatible
-live routes. See [the SDK Tripwire guide](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/tripwire.md)
+live routes. See [the SDK Tripwire guide](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/tripwire.md)
 for selective IC reads and explicit borrowing of existing heap bytes.
 
 Tripwire receive stores accepted fields in bounded retained packet chunks.
 Queued byte/text spans own those bytes; synchronous handlers borrow nested
-fields directly through dispatch. Consumed entries release their owners, while
+fields directly through dispatch. Known children use generated `Nested` fields
+and bounded record arrays use `List`; tagged protocols open the selected child's
+exact source window. Child builders write into the final parent allocation.
+Opaque route payloads and specialized packed Reactor rows retain their explicit
+readers. Consumed entries release their owners, while
 pending retries retain exact bytes. A small surviving span pins its whole chunk;
 copy small business fields that need an independent long lifetime. Takt progress
 remains native typed state. See the
-[shared Nyxus collections](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/collections.md).
+[shared Nyxus collections](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/collections.md).
 
 Saved retry bytes and operation identities remain unchanged across transport
 retries. A timeout does not cancel a physical call or authorize a replacement
-effect. See [Wire](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/wire.md) and [status](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/status.md) for protocol and support limits.
+effect. See [Wire](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/wire.md) and [status](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/status.md) for protocol and support limits.
 
 ## History replay and archives
 
@@ -92,7 +96,7 @@ changes before the actor's one Rechain Runtime binding, preserving history.
 
 Full business/transport drain remains the default, including both Fourcans
 roots. Nyxus RRT's existing source-pinned unchanged-local-work KEEP exception is
-documented in [SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/upgrades.md).
+documented in [SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/upgrades.md).
 RRts has no corresponding local-work KEEP opt-in. None of these boundaries
 restores live physical handlers from retained Wasm memory.
 
@@ -248,8 +252,8 @@ python3 rrt/tools/build.py --app fourcans \
 and `callback-probe`. It delegates to the canonical SDK builder and packages
 fresh Wire metadata, artifact/source receipts, the selected server and, for
 Fourcans, a typed native block verifier. Other RRT examples and probes use
-[`cdk-rsx/ver1/tools/build-app.py`](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/ver1/tools/build-app.py) directly; see
-[building](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/building.md).
+[`cdk-rsx/ver1/tools/build-app.py`](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/ver1/tools/build-app.py) directly; see
+[building](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/building.md).
 
 Use [`rrts/tools/build.py`](../rrts/tools/build.py) with the same Fourcans
 arguments for Hylix. RRT/RRts output directories must be fresh; both produce
@@ -334,5 +338,5 @@ and reinstall starts fresh.
 
 Correctness, lifecycle and performance qualification answer separate questions.
 Use [benchmark records](../research/benchmarks/README.md) for current recorded
-results and artifact identities, [profiling](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/profiling.md) for measurement rules,
+results and artifact identities, [profiling](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/profiling.md) for measurement rules,
 and [experiments](../research/experiments/) for historical investigations.

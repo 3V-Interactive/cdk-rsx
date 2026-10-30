@@ -1,11 +1,11 @@
 # Benchmark tools and reference controls
 
 For current measurement rules and selected recorded results, use
-[benchmark documentation](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/benchmarks.md) and the
+[benchmark documentation](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/benchmarks.md) and the
 [research catalog](../research/benchmarks/README.md).
 
 These fixtures and tools belong to Newstack. SDK source and the canonical
-builder remain in [cdk-rsx](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/README.md); generic
+builder remain in [cdk-rsx](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/README.md); generic
 [PocketIC helpers](../tests/pocketic/README.md) belong to the factory. Run the commands in these guides from the Newstack
 repository root with `source tools/env.sh`.
 
@@ -14,6 +14,7 @@ repository root with `source tools/env.sh`.
 | [ForumX](https://github.com/Neutrinomic/forumx) | Standalone forum application with its own populated workloads, lifecycle tests and endpoint measurements |
 | [Crypto](../crypto/bench/README.md) | Algorithm kernels, complete compositions, reusable contexts and IC instruction/page accounting |
 | [Tripwire, IC Wire and Candid](protocols/tripwire-20/README.md) | Twenty matched argument/return scenarios, whole-update instructions and separate-image Wasm sizes |
+| [Typed Tripwire orders](protocols/tripwire-nested-lists/README.md) | Nested addresses, bounded fixed/variable record lists, selective rejection and matched Wire order processing |
 | [Tripwire input preparation](protocols/tripwire-path/README.md), [persistent uploads](protocols/tripwire-storage/CONTRACT.md) | Checksum-free input-path comparisons and direct Nyxus / streamed Hylix uploads with exact readback and lifecycle checks |
 | [Minima](minima/README.md), [paper additions](minima-papers/README.md), [writes](minima-writes/README.md) | Fixed-width collections, sketches and complete mutation/build workloads |
 | [Minima graphs](minima-graph/README.md), [Nyxus graphs](nyxus-graph/README.md) | Exact graph work, lifecycle checks and bounded measurement scopes |

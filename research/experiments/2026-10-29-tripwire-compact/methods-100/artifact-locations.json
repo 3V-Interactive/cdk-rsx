@@ -1,0 +1,959 @@
+{
+  "scope": "Original ignored local artifacts and exact hashes; no executables or Wasm are duplicated into durable evidence. Selected best source/receipt bytes are preserved separately.",
+  "cohorts": [
+    {
+      "label": "compact-0",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/compact-0",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "e568a9f524875027806a3665c67d51f9e8b53260e8bdf996ffdc1932a40fc615"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.build.json",
+          "bytes": 166800,
+          "sha256": "70fd5423ee9d439de977c399702df82d23babfa5ac9817d74bc1ecc5eb390bb5"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.inspect.json",
+          "bytes": 152,
+          "sha256": "9b3e679aa2e66d57414a1e9aaf654bf216891dc6b2682fa22049af262304e3b7"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.manifest.json",
+          "bytes": 284703,
+          "sha256": "7a80f60441de424ee96429a817067b5fdf596b5f2003ebb57bd32b251a0633e7"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.memory.json",
+          "bytes": 1268,
+          "sha256": "10a3f4cab3ae615a8fb45e856bec1cab189ffff5222e8847f57f9885248ec435"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.metadata.json.gz",
+          "bytes": 63394,
+          "sha256": "24f34bb610f62637488ca4417a31e7e133cbcdd50ecc9ee88d6297a2fc208cd6"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "80fcd2d7bbdf68079e98d754f605682da0f0dae14f7172344fba50deb8169308"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "80fcd2d7bbdf68079e98d754f605682da0f0dae14f7172344fba50deb8169308"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.raw.wasm",
+          "bytes": 195721,
+          "sha256": "b921877c4ebcf34a1d19d1bf4cb9075fa3cb3358bdd156e66532475e071fbe04"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.source-archive.json.gz",
+          "bytes": 1709828,
+          "sha256": "1e9fe9cf479328b1a16a79d24591832aa7c8f9a280775542ca88e620baa3d8d2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.source-before.json",
+          "bytes": 99588,
+          "sha256": "72930498d79760dc8e606ed3df5c0cee2285ffc1d0ede175bb409bb13ec2bef1"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wasm",
+          "bytes": 197684,
+          "sha256": "a2f89a8fe642fd4f193f4c43c11d024e375b1e4d6497e7fac1b7e60d61f7bf0f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-0/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "compact-1",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/compact-1",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "4b64eb7fa9101c0ad95711830f79e8dfa782a969196113aa8d25ce1666c83f9d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.build.json",
+          "bytes": 166881,
+          "sha256": "f9eeae9ed1c312ba06bdbbb18c36343f5d7decc86a8af113f4aee6ebe37f6727"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.inspect.json",
+          "bytes": 173,
+          "sha256": "921ec6490ad4014adea1aee6e1b23efd759d14b9841f52d416075ebad1733ccc"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.manifest.json",
+          "bytes": 284813,
+          "sha256": "60769be57a5ad380699130b48c379a2b7977e497ffd86195a51f1c28caca0c94"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.memory.json",
+          "bytes": 1295,
+          "sha256": "98c44a82cd9e6fc1522770c244a90942ab54090fb4dab77ff732a9a4d743d5d2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.metadata.json.gz",
+          "bytes": 63399,
+          "sha256": "0d55003298789bc66f1b134f70607a3ba49e0cf89684cf4cdf2589c341631272"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "f5a105aee0e9f29687a0aa702bda99a0ff5151b83ac79c3eda8381647dad5741"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "f5a105aee0e9f29687a0aa702bda99a0ff5151b83ac79c3eda8381647dad5741"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.raw.wasm",
+          "bytes": 200936,
+          "sha256": "b9560037fb2dd2655247c3bfe06e20abb8c6718f33c9b21bcc09bef9ab46dd33"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.source-archive.json.gz",
+          "bytes": 1709828,
+          "sha256": "1e9fe9cf479328b1a16a79d24591832aa7c8f9a280775542ca88e620baa3d8d2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.source-before.json",
+          "bytes": 99588,
+          "sha256": "72930498d79760dc8e606ed3df5c0cee2285ffc1d0ede175bb409bb13ec2bef1"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wasm",
+          "bytes": 202920,
+          "sha256": "73afd243aad43d511367785b6578c39e029e3c7f8580b19fb982db78dd6135ad"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-1/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "compact-10",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/compact-10",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "166b8c6a2d9cbb12eb5c1649f08758d4579f17499ea34a168186616c49b176f9"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.build.json",
+          "bytes": 166926,
+          "sha256": "8484e5dd9151d2fbc01f64829f2c8cb4696610fc2666496c4cbe5b3ca8be4378"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.inspect.json",
+          "bytes": 362,
+          "sha256": "e6ad06298a16813fa8ba3343fa97d3c71a131a4c00b8d3cbc77008c28a01d3b5"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.manifest.json",
+          "bytes": 284898,
+          "sha256": "0142ce718fec9254b3fcfb4082dad7cf0286f77db524289b648c5c3bdaab3143"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.memory.json",
+          "bytes": 1538,
+          "sha256": "1f9908ec3a54c37eefd92ed4330d098b3d16453959fcbea9cb27b51c1e0486af"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.metadata.json.gz",
+          "bytes": 63402,
+          "sha256": "b3a1207a8117a59460c4067ea48d694e728468a692ca9cab601a8f1625130a59"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "939c534e8e68f91401723ec1c23987578c2ce345850b6cf453adbe9eb9d1ad96"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "939c534e8e68f91401723ec1c23987578c2ce345850b6cf453adbe9eb9d1ad96"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.raw.wasm",
+          "bytes": 243701,
+          "sha256": "f775479595d755f988a78d67504eb8ea59a7449a7ac0e6e5e0c12f1b521d9d51"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.source-archive.json.gz",
+          "bytes": 1709828,
+          "sha256": "1e9fe9cf479328b1a16a79d24591832aa7c8f9a280775542ca88e620baa3d8d2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.source-before.json",
+          "bytes": 99588,
+          "sha256": "72930498d79760dc8e606ed3df5c0cee2285ffc1d0ede175bb409bb13ec2bef1"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wasm",
+          "bytes": 245875,
+          "sha256": "6811312aeabb3aebeb4e49ba2d80fb61334134bab2435c10d1825809645f5e6c"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-10/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "compact-100",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/compact-100",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "a3734159e3fe9c767eaa3ebc289c2824f9999cae5ab249c70c26aa26ab393468"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.build.json",
+          "bytes": 166973,
+          "sha256": "322f2f5209f497ede401a20f598292e53eed78d1817b1bf09ed57e92fc2c0a3f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.inspect.json",
+          "bytes": 2254,
+          "sha256": "1ef3b88d0542e6c9a355eb2045887f517224ff9ca9e545ed58cbf52c95e794ac"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.manifest.json",
+          "bytes": 284987,
+          "sha256": "af175f4eca1a738c3c932c8cb06c3d674bebd9595b31f053a5931004a2f0166b"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.memory.json",
+          "bytes": 3968,
+          "sha256": "8b9282dde8e96a259057f6f6d6267bfbc2de35293b5490a24b9fd7c8c3e6940f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.metadata.json.gz",
+          "bytes": 63405,
+          "sha256": "b1dd0d7a4282c7713267e02b4efb8a7aca8646b3278e2d571b4f4f33868f283b"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "aa51087ed67d10276f8cabdb0c9c3c5a3616d3b94f54b47e80f9df431a1e271f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "aa51087ed67d10276f8cabdb0c9c3c5a3616d3b94f54b47e80f9df431a1e271f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.raw.wasm",
+          "bytes": 627092,
+          "sha256": "aad3c5bec19a509e0187c5339f56177c0433169ebcf099a3ee87e6eda50663a4"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.source-archive.json.gz",
+          "bytes": 1709828,
+          "sha256": "1e9fe9cf479328b1a16a79d24591832aa7c8f9a280775542ca88e620baa3d8d2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.source-before.json",
+          "bytes": 99588,
+          "sha256": "72930498d79760dc8e606ed3df5c0cee2285ffc1d0ede175bb409bb13ec2bef1"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wasm",
+          "bytes": 631156,
+          "sha256": "5749546025a96ab6898fe9bd8251a4b65475682f5f58bf101e5b3ea32e60ca86"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/compact-100/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "old-100",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/old-100",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "e498be2466b0cd0e94b5edcb801f9496c4209e3ad7fac93a01ed1b5bb60e7496"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.build.json",
+          "bytes": 166973,
+          "sha256": "89cf4790cf1000d6ec3958cad65f7a597d29a25375c2996b882a0c7fd69dc519"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.inspect.json",
+          "bytes": 2254,
+          "sha256": "6aa88b6a48efec1187581bfcc2aefd1d5c5f31e46f0f685a95b9b5ffbbce6a10"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.manifest.json",
+          "bytes": 284664,
+          "sha256": "6e1051bd9824d3173074303c1582c06b01b0e339242879669f5a38427e6845a5"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.memory.json",
+          "bytes": 3968,
+          "sha256": "26e450ca1299abbd8eda9bf316d73ba4ba1893e1891fc9529045ea8cba3691c6"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.metadata.json.gz",
+          "bytes": 63382,
+          "sha256": "03e14b07c932646591a18c4d730b433a38b9ec47f90cc43ad5292bac33451d59"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "73244a356b439f448d8f731be7bb6a57983c6bb346b0fe89d563e39946cd9cda"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "73244a356b439f448d8f731be7bb6a57983c6bb346b0fe89d563e39946cd9cda"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.raw.wasm",
+          "bytes": 678274,
+          "sha256": "f45565dbac705eccd29572123f216979ea26dedd0d74c9e5dba04231d41a821c"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.source-archive.json.gz",
+          "bytes": 1707668,
+          "sha256": "2d531fb9a15c2610371028a328b64bae7f5ec2bccd9b45b434cab69c24ec45ec"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.source-before.json",
+          "bytes": 99347,
+          "sha256": "07c48f67ba88e1a4b1eb9024b95193682d1aa88210a6880f1dead18306ebe2f9"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wasm",
+          "bytes": 682339,
+          "sha256": "fe617545c0de76015a0d50ca235eb013b1c2b84e57e72e73923137ccae5516ac"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/old-100/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "sizing-100",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/sizing-100",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "2d53320f918a6f5d0f6934dfac1786b69890e646c2a128249ddc5257ffd0ef07"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.build.json",
+          "bytes": 166972,
+          "sha256": "1ab610f2c7655a03e1fd8a38b02487dc49754ee0e9e37ad546c76fe4e4f288fc"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.inspect.json",
+          "bytes": 2254,
+          "sha256": "26dc543f05b57fe3a13556b5884b65049f29cd126f040ed3cf397984e6504e84"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.manifest.json",
+          "bytes": 285226,
+          "sha256": "50711555350a127e8c0915ffbcb704a3003b53e6b7b30ed541defa4ea54d8ea2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.memory.json",
+          "bytes": 3968,
+          "sha256": "8b9282dde8e96a259057f6f6d6267bfbc2de35293b5490a24b9fd7c8c3e6940f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.metadata.json.gz",
+          "bytes": 63426,
+          "sha256": "223bed6d6ec92f3a5adf696a477ff518c08b03c29022f75359b8c3263645368d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "9a58af7a6ce5d9d5b1d05af50bf380049bcc87a29ecabeabf5dd73ea7b374adf"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "9a58af7a6ce5d9d5b1d05af50bf380049bcc87a29ecabeabf5dd73ea7b374adf"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.raw.wasm",
+          "bytes": 627429,
+          "sha256": "cfd9ca6a89ff670c3390a4085ff96f8f2651f2de7f707e2f02af8045401f43f9"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.source-archive.json.gz",
+          "bytes": 1710855,
+          "sha256": "5e4178cbcec2d53dc771c9a5fa37fd9c1e914040999718f238e375ae6fad653b"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.source-before.json",
+          "bytes": 99837,
+          "sha256": "7139bb19eef213078f85cbb8383899941f4f9813771a40f1160f36c219774f5b"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wasm",
+          "bytes": 631493,
+          "sha256": "a0a33ae2e0521115417db7b3ac6146b27190451524d9974c5026356f815e0b48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/sizing-100/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "cold-error-100",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/cold-error-100",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "d9657528d77beb3bd1ca25d8d88616d122b89064d2319924ceac5108399ea232"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.build.json",
+          "bytes": 166973,
+          "sha256": "df1df9bbfa4d31fc4c7504c7e70ccddb6e930ab73cd30d0bbc58c9a4ebf4d71a"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.inspect.json",
+          "bytes": 2254,
+          "sha256": "2d5bd0f70bee3f08cacede869628aa328559d884a6cfb7bfd6c57408c9595123"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.manifest.json",
+          "bytes": 285300,
+          "sha256": "10cb5d7c6099ed2b1fc2099460b44455e6e2784f59ccc3eae3f88e708e731483"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.memory.json",
+          "bytes": 3968,
+          "sha256": "8b9282dde8e96a259057f6f6d6267bfbc2de35293b5490a24b9fd7c8c3e6940f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.metadata.json.gz",
+          "bytes": 63426,
+          "sha256": "223bed6d6ec92f3a5adf696a477ff518c08b03c29022f75359b8c3263645368d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "db537af637c083a2ab2cc80f8d5a80581da19b84f83de6867ae3aa6d7aec7fd5"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "db537af637c083a2ab2cc80f8d5a80581da19b84f83de6867ae3aa6d7aec7fd5"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.raw.wasm",
+          "bytes": 620552,
+          "sha256": "027660c211fde31d56252653826a796e6d4895682ea203cfd0297874c2e467f1"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.source-archive.json.gz",
+          "bytes": 1710974,
+          "sha256": "1e947bc7979b26beed3f81a4ea4694e1e8d53944b9cd7cc0a5aa3a1020dd19c8"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.source-before.json",
+          "bytes": 99837,
+          "sha256": "a81340286527575543f01673197755efcf97a4da5ed54cc56ec6c82a562d93c0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wasm",
+          "bytes": 624616,
+          "sha256": "e2657a469ef95ffcb6f9929d8902769b6732dcac151427bcdfd11a290e14cd0f"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/cold-error-100/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "control-init-100",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/control-init-100",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "19f869edb6c6310ebf54a6593b554d0447271e87f893089d7bc64efbee5711c2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.build.json",
+          "bytes": 166973,
+          "sha256": "97d2a0470579de0e4ee1f76b6ba9126e1c10aac6b4f6764451cd3596256d7c64"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.inspect.json",
+          "bytes": 2254,
+          "sha256": "c0dd45ee6472cc409a2e33fc81f18dc1b9c6106815b3b64e6b8483deaa8e4c01"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.manifest.json",
+          "bytes": 285336,
+          "sha256": "ce19515d39ef938b7738814ac2c2b4e686f683e96eb0332a5f277941a273931e"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.memory.json",
+          "bytes": 3968,
+          "sha256": "bdcd8dfcb676403ed310b95b79a9cd83b2a3115accff94de81cfa9ecb9c4595d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.metadata.json.gz",
+          "bytes": 63426,
+          "sha256": "223bed6d6ec92f3a5adf696a477ff518c08b03c29022f75359b8c3263645368d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "c0274967fb6a35ab412dc1b6be0b34617aae68df9b06ceadab62f9fc4ff03365"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "c0274967fb6a35ab412dc1b6be0b34617aae68df9b06ceadab62f9fc4ff03365"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.raw.wasm",
+          "bytes": 522254,
+          "sha256": "1b29b4bf312ae9d3688834a8ee88e298fc67fe7b7c2b935b634e791c66830e90"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.source-archive.json.gz",
+          "bytes": 1711091,
+          "sha256": "1336f64815aaad1600469478c5a65a75f25a11dbb32f8a3956f385fc3b71cee2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.source-before.json",
+          "bytes": 99837,
+          "sha256": "9bd90a62ca65928b7b31da8dd6c98c0bd58e66fc8e8e25d998304e3d77e375c1"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wasm",
+          "bytes": 526318,
+          "sha256": "eb5776f22ba198cde1feb871df88aaf4f42324694ccc82ccb1aa4c0f0e1afe84"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/control-init-100/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    },
+    {
+      "label": "best-100",
+      "originalDirectory": "/dev/shm/twm100-20261029/artifacts/best-100",
+      "files": [
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.SHA256SUMS",
+          "bytes": 1838,
+          "sha256": "764b08572ba66bfcdd577f9ecbc32598b7497def0f207a329fd50aa1f3209d02"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.build.json",
+          "bytes": 166972,
+          "sha256": "0d6f15b04fb5cda3fece02493756c670105f391b9ffe82774172a54fb008ee9d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.inspect.json",
+          "bytes": 2254,
+          "sha256": "d98bb13a3f3a641a9aa3386fbb5a0ca120b9561cbcc8b72ca13e339360b7f83e"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.manifest.json",
+          "bytes": 285200,
+          "sha256": "16f047933929d2851272489c47dcc95fa72e1b3599e07a9937b2e0fd38e24c09"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.memory.json",
+          "bytes": 3968,
+          "sha256": "bdcd8dfcb676403ed310b95b79a9cd83b2a3115accff94de81cfa9ecb9c4595d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.metadata.json.gz",
+          "bytes": 63448,
+          "sha256": "a88fdad570735c4478cdcc342ed7f27478590bd4bf98311d9a52840d2834ef1c"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.policies.json",
+          "bytes": 3506,
+          "sha256": "ea7f0556a8812e8a5f6a8e4194266f0f6a1eb30ef40e348cffbc956e5a25262a"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.raw.policies.json",
+          "bytes": 3506,
+          "sha256": "ea7f0556a8812e8a5f6a8e4194266f0f6a1eb30ef40e348cffbc956e5a25262a"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.raw.wasm",
+          "bytes": 521917,
+          "sha256": "66e22823f69b7192535a11afdde7ca62fd87331cd03326da0fe66e9a35d7e5e6"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.source-archive.json.gz",
+          "bytes": 1711849,
+          "sha256": "a8ac132981b659684428e38ee93a8608b3a2437d47fe37854dea26de5065623d"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.source-before.json",
+          "bytes": 99847,
+          "sha256": "68cf83beb393d736dc104570cc3f74197cf06d1046ba62824322b1f7b52225fb"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.toolchain.txt",
+          "bytes": 214,
+          "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wasm",
+          "bytes": 525981,
+          "sha256": "52d8af986a82ac7451fc15be06d4a96ab064acc90f23cde22ab544b2bb08d19a"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wasm-tool",
+          "bytes": 4566120,
+          "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wire.codec.mjs",
+          "bytes": 20610,
+          "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wire.codec.mts",
+          "bytes": 20992,
+          "sha256": "e87f3110dbd3778869a0395bfdb1801236891d60df7fbfaa01c04ad8d20a2073"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wire.json",
+          "bytes": 274,
+          "sha256": "67ea196f6d6d4b3d9acd6c0d51dcedbb08f9d02420d89b7c2ea333828fcbbf18"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wire.runtime.mjs",
+          "bytes": 16356,
+          "sha256": "ed0d37933eff17660edd5eec2278f1d12e37d76545ce61f55f1d6dc02b09d6e2"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wire.runtime.mts",
+          "bytes": 14003,
+          "sha256": "8a717d5a6618e4d03ba1590d90eaae3ed2b2f122d591704c20d8165193cb85f0"
+        },
+        {
+          "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.wire.ts",
+          "bytes": 202,
+          "sha256": "ec5995424c19c04918cb5a3470d9280c725874bcb3a75662a42f5480d8044649"
+        }
+      ]
+    }
+  ]
+}

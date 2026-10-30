@@ -1,0 +1,96 @@
+{
+  "status": "measured page attribution supplement; original frozen result and receipts unchanged",
+  "source_result_sha256": "45cad37dcf0233e67c36ab6f5853d4ee1280ce44011fea90c30921b4322f580a",
+  "finding": "Every full-consumption cohort saves 80000 page instructions (560000 to 480000). At variable count128 other instructions increase from 573991 to 585302, while whole-call instructions fall 6.057%. Whole-call instruction savings should not be described as uniform compute savings.",
+  "body_counter_scope": "Wire decoding precedes its body interval; Tripwire typed child reads occur inside body. Body counters are diagnostic attribution, not a matched whole-call substitute.",
+  "cohorts": [
+    {
+      "kind": "fixed",
+      "count": 1,
+      "wire_whole_call_instructions": 579994.0,
+      "tripwire_whole_call_instructions": 495644.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 19994.0,
+      "tripwire_other_instructions": 15644.0
+    },
+    {
+      "kind": "fixed",
+      "count": 8,
+      "wire_whole_call_instructions": 592019.0,
+      "tripwire_whole_call_instructions": 505366.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 32019.0,
+      "tripwire_other_instructions": 25366.0
+    },
+    {
+      "kind": "fixed",
+      "count": 32,
+      "wire_whole_call_instructions": 631435.0,
+      "tripwire_whole_call_instructions": 538702.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 71435.0,
+      "tripwire_other_instructions": 58702.0
+    },
+    {
+      "kind": "fixed",
+      "count": 128,
+      "wire_whole_call_instructions": 770344.0,
+      "tripwire_whole_call_instructions": 672046.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 210344.0,
+      "tripwire_other_instructions": 192046.0
+    },
+    {
+      "kind": "variable",
+      "count": 1,
+      "wire_whole_call_instructions": 582233.0,
+      "tripwire_whole_call_instructions": 496823.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 22233.0,
+      "tripwire_other_instructions": 16823.0
+    },
+    {
+      "kind": "variable",
+      "count": 8,
+      "wire_whole_call_instructions": 614702.0,
+      "tripwire_whole_call_instructions": 529593.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 54702.0,
+      "tripwire_other_instructions": 49593.0
+    },
+    {
+      "kind": "variable",
+      "count": 32,
+      "wire_whole_call_instructions": 722136.0,
+      "tripwire_whole_call_instructions": 636506.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 162136.0,
+      "tripwire_other_instructions": 156506.0
+    },
+    {
+      "kind": "variable",
+      "count": 128,
+      "wire_whole_call_instructions": 1133991.0,
+      "tripwire_whole_call_instructions": 1065302.0,
+      "wire_page_instructions": 560000.0,
+      "tripwire_page_instructions": 480000.0,
+      "page_instructions_saved": 80000.0,
+      "wire_other_instructions": 573991.0,
+      "tripwire_other_instructions": 585302.0
+    }
+  ]
+}

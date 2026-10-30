@@ -1,0 +1,49 @@
+   Compiling tripwire-methods v0.0.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods)
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/tripwire-methods/389d87e91971071f/out/tripwire_methods-389d87e91971071f)
+
+running 2 tests
+test tests::explicit_selected_payloads_avoid_always_carried_value_slots ... ok
+test tests::native_layout_has_the_compiled_population_and_unique_ordered_carriers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/layout.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/tripwire-methods/54208d61bb805b7e/out/layout-54208d61bb805b7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests tripwire_methods
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

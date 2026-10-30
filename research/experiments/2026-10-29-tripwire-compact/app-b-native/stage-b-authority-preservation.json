@@ -1,0 +1,41 @@
+{
+  "control_factory": "98534b453104890c534132b38c8785d20baa0eb0",
+  "candidate_factory": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+  "checks": [
+    {
+      "function": "queue_shared",
+      "source_equal": true,
+      "sha256": "6ba5c86b9a4155414b3d158a74f7c11e4bf6510738f63f404383ed3b453b43c6"
+    },
+    {
+      "function": "new_completion",
+      "source_equal": true,
+      "sha256": "1057f17f7f4501b397d0fea1c92616b6ac5386ba83951718992798b21c6f854b"
+    },
+    {
+      "function": "deposit",
+      "source_equal": true,
+      "sha256": "9cc4e4dc4ac038a9d2a7d5a5bc4b9fdfccc3fcca9c60d95181591fa1eec7daad"
+    },
+    {
+      "function": "receive",
+      "source_equal": true,
+      "sha256": "e942353702b9a6b7b4af9a29fa1f6d38b8914ec1d46ab3ec62cb9240a2bf0b2f"
+    },
+    {
+      "function": "prepare_exchange",
+      "source_equal": true,
+      "sha256": "afe9dba3f5ad0609ed78f1f4493c7b3ba444acb905b4184002b4d54e88458f20"
+    },
+    {
+      "function": "finish_exchange",
+      "source_equal": true,
+      "sha256": "77311f2f82ced867cddbaa61d4e8c5314fc6c58641df9f7c462e07bf7539d3a3"
+    },
+    {
+      "function": "process_one Response/Event authority arms",
+      "source_equal": true,
+      "sha256": "719185f985d4b783328f891a4b36b01af51ca51bce98d72a15b37eb4fad3e1c3"
+    }
+  ]
+}

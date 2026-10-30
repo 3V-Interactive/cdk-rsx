@@ -1,0 +1,21 @@
+
+tripwire_methods.raw.wasm:	file format wasm 0x1
+module name: <tripwire_methods.wasm>
+
+Sections:
+
+     Type start=0x0000000b end=0x0000014f (size=0x00000144) count: 45
+   Import start=0x00000152 end=0x0000035b (size=0x00000209) count: 23
+ Function start=0x0000035e end=0x000004ca (size=0x0000016c) count: 362
+    Table start=0x000004cc end=0x000004d3 (size=0x00000007) count: 1
+   Memory start=0x000004d5 end=0x000004dc (size=0x00000007) count: 1
+   Global start=0x000004de end=0x000004f7 (size=0x00000019) count: 3
+   Export start=0x000004fa end=0x000006f1 (size=0x000001f7) count: 20
+     Elem start=0x000006f4 end=0x000007d8 (size=0x000000e4) count: 1
+     Code start=0x000007dc end=0x0002a32a (size=0x00029b4e) count: 362
+     Data start=0x0002a32e end=0x000319a0 (size=0x00007672) count: 3
+   Custom start=0x000319a3 end=0x00031a8a (size=0x000000e7) "cdk-rsx:raw-methods"
+   Custom start=0x00031a8d end=0x00032c63 (size=0x000011d6) "icp:private cdk-rsx-compatibility"
+   Custom start=0x00032c67 end=0x0003b703 (size=0x00008a9c) "name"
+   Custom start=0x0003b705 end=0x0003b74b (size=0x00000046) "producers"
+   Custom start=0x0003b74e end=0x0003b7f5 (size=0x000000a7) "target_features"

@@ -1,0 +1,50 @@
+{
+  "format": "tripwire-path-layout-v1",
+  "methods": [
+    "compute",
+    "reject",
+    "prefix16"
+  ],
+  "request": {
+    "descriptor": "{\"format\":\"tripwire-compact-1\",\"name\":\"Input\",\"fixed_len\":16,\"fields\":[{\"name\":\"user_id\",\"kind\":\"u64\",\"offset\":0,\"bound\":8},{\"name\":\"nonce\",\"kind\":\"u64\",\"offset\":8,\"bound\":8},{\"name\":\"body\",\"kind\":\"bytes\",\"boundary_offset\":null,\"bound\":1048576}]}",
+    "schema": [
+      72,
+      238,
+      43,
+      129,
+      141,
+      255,
+      167,
+      73,
+      83,
+      241,
+      197,
+      166,
+      11,
+      216,
+      111,
+      69
+    ]
+  },
+  "response": {
+    "descriptor": "{\"format\":\"tripwire-compact-1\",\"name\":\"Report\",\"fixed_len\":20,\"fields\":[{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":0,\"bound\":1},{\"name\":\"nonce\",\"kind\":\"u64\",\"offset\":1,\"bound\":8},{\"name\":\"len\",\"kind\":\"u64\",\"offset\":9,\"bound\":8},{\"name\":\"first\",\"kind\":\"u8\",\"offset\":17,\"bound\":1},{\"name\":\"middle\",\"kind\":\"u8\",\"offset\":18,\"bound\":1},{\"name\":\"last\",\"kind\":\"u8\",\"offset\":19,\"bound\":1}]}",
+    "schema": [
+      194,
+      168,
+      120,
+      9,
+      197,
+      14,
+      199,
+      58,
+      145,
+      162,
+      77,
+      104,
+      76,
+      177,
+      72,
+      74
+    ]
+  }
+}

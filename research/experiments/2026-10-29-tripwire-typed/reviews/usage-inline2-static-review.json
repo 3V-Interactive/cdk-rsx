@@ -1,0 +1,30 @@
+{
+  "static_gate": "PASS",
+  "measured_instruction_acceptance": "PASS full actual Heavy; see usage-inline2-comparison.json",
+  "factory_commit": "74097538053e61286544fc120b5d3518e52181f0",
+  "sdk_commit": "54d7c40cd69aaa6d0c97fa84f780515a500a6c03",
+  "wasm_sha256": "ae0023042551eaec4a45bb153853d0147716d5db9d9c73463e956e03b85b03ae",
+  "iterator": {
+    "raw_function": "1becc2 func[3547] <_RNvXs3_NtNtCsj2nthyDbQ0G_15cdk_rsx_reactor9transport8tripwireNtB5_13FrameListIterNtNtNtNtCsbj3OgJ0fL7e_4core4iter6traits8iterator8Iterator4next>:",
+    "disassembly_lines": 1347,
+    "page25_constant_references": [],
+    "calls": [
+      "call 3139 <_RINvNtCsbj3OgJ0fL7e_4core6result13unwrap_failedNtNtCsiQPlpwUSB8U_16cdk_rsx_tripwire5error5ErrorECsj2nthyDbQ0G_15cdk_rsx_reactor>",
+      "call 3756 <_RNvXs_NtCsiQPlpwUSB8U_16cdk_rsx_tripwire6sourceNtB4_11SliceSourceNtB4_6Source10copy_range>",
+      "call 3843 <_RNvMCslazE8byuds2_12ic_principalNtB2_9Principal10from_slice>",
+      "call 3913 <_RNvNtCsbj3OgJ0fL7e_4core9panicking9panic_fmt>",
+      "call 3914 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>",
+      "call 3923 <_RNvNtCsbj3OgJ0fL7e_4core9panicking18panic_bounds_check>",
+      "call 3951 <_RNvNtCsbj3OgJ0fL7e_4core6option13expect_failed>"
+    ]
+  },
+  "fixed_header_copy_function": 3756,
+  "copy_function_behavior": "Checks offset+length overflow and source bound, then performs memory.copy directly. No calls, indirect dispatch or readonly-vtable load.",
+  "both_known_slice_source_len_and_copy_vtable_paths_removed": true,
+  "safety_checks_unchanged_source_proof": "inline-copy-window-source-review.json",
+  "artifact_source_proof": "usage-inline2-artifact-review.json",
+  "compiled_proof_files": [
+    "usage-inline2-frame-list-iter.disasm",
+    "usage-inline2-slice-source-copy-range.disasm"
+  ]
+}

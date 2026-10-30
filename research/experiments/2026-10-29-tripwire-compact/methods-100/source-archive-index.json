@@ -1,0 +1,260 @@
+[
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.manifest.json",
+    "archivedPath": "best-source/tripwire_methods.manifest.json",
+    "bytes": 285200,
+    "sha256": "16f047933929d2851272489c47dcc95fa72e1b3599e07a9937b2e0fd38e24c09"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.build.json",
+    "archivedPath": "best-source/tripwire_methods.build.json",
+    "bytes": 166972,
+    "sha256": "0d6f15b04fb5cda3fece02493756c670105f391b9ffe82774172a54fb008ee9d"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.source-archive.json.gz",
+    "archivedPath": "best-source/tripwire_methods.source-archive.json.gz",
+    "bytes": 1711849,
+    "sha256": "a8ac132981b659684428e38ee93a8608b3a2437d47fe37854dea26de5065623d"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.source-before.json",
+    "archivedPath": "best-source/tripwire_methods.source-before.json",
+    "bytes": 99847,
+    "sha256": "68cf83beb393d736dc104570cc3f74197cf06d1046ba62824322b1f7b52225fb"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.metadata.json.gz",
+    "archivedPath": "best-source/tripwire_methods.metadata.json.gz",
+    "bytes": 63448,
+    "sha256": "a88fdad570735c4478cdcc342ed7f27478590bd4bf98311d9a52840d2834ef1c"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.inspect.json",
+    "archivedPath": "best-source/tripwire_methods.inspect.json",
+    "bytes": 2254,
+    "sha256": "d98bb13a3f3a641a9aa3386fbb5a0ca120b9561cbcc8b72ca13e339360b7f83e"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.memory.json",
+    "archivedPath": "best-source/tripwire_methods.memory.json",
+    "bytes": 3968,
+    "sha256": "bdcd8dfcb676403ed310b95b79a9cd83b2a3115accff94de81cfa9ecb9c4595d"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.policies.json",
+    "archivedPath": "best-source/tripwire_methods.policies.json",
+    "bytes": 3506,
+    "sha256": "ea7f0556a8812e8a5f6a8e4194266f0f6a1eb30ef40e348cffbc956e5a25262a"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.raw.policies.json",
+    "archivedPath": "best-source/tripwire_methods.raw.policies.json",
+    "bytes": 3506,
+    "sha256": "ea7f0556a8812e8a5f6a8e4194266f0f6a1eb30ef40e348cffbc956e5a25262a"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.toolchain.txt",
+    "archivedPath": "best-source/tripwire_methods.toolchain.txt",
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.SHA256SUMS",
+    "archivedPath": "best-source/tripwire_methods.SHA256SUMS",
+    "bytes": 1838,
+    "sha256": "764b08572ba66bfcdd577f9ecbc32598b7497def0f207a329fd50aa1f3209d02"
+  },
+  {
+    "originalPath": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/build.rs",
+    "archivedPath": "best-source/fixture-build.rs",
+    "bytes": 6649,
+    "sha256": "c6a68e56e5e8ca6862e65c06c42ae8095b3cc7a5c978be686c53af73cbbfc917"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/compact-0.json",
+    "archivedPath": "layouts/compact-0.json",
+    "bytes": 108,
+    "sha256": "039a17d05853ab28627de166ad9db3108ec951c2e2b248e31bcd7a064f223d9d"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/compact-1.json",
+    "archivedPath": "layouts/compact-1.json",
+    "bytes": 1268,
+    "sha256": "5c647966017f8a0db240e32824a8708c24c650f0e9ea0255389f180c27a7f0d5"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/compact-10.json",
+    "archivedPath": "layouts/compact-10.json",
+    "bytes": 15234,
+    "sha256": "5747399384f62446f1815e06cc20fbc38ef0cb3b01e9829e943151ed7143907c"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/compact-100.json",
+    "archivedPath": "layouts/compact-100.json",
+    "bytes": 152234,
+    "sha256": "7afbf7572bbc016bf49f9cedde8df3a8ec778408a416749217dafc86fd186871"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/old-100.json",
+    "archivedPath": "layouts/old-100.json",
+    "bytes": 149096,
+    "sha256": "d38dfcf2532055e34c31d706481a2d5700ba229d481e529fb659f57fe3fee558"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/sizing-100.json",
+    "archivedPath": "layouts/sizing-100.json",
+    "bytes": 152234,
+    "sha256": "7afbf7572bbc016bf49f9cedde8df3a8ec778408a416749217dafc86fd186871"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/cold-error-100.json",
+    "archivedPath": "layouts/cold-error-100.json",
+    "bytes": 152234,
+    "sha256": "7afbf7572bbc016bf49f9cedde8df3a8ec778408a416749217dafc86fd186871"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/control-init-100.json",
+    "archivedPath": "layouts/control-init-100.json",
+    "bytes": 152234,
+    "sha256": "7afbf7572bbc016bf49f9cedde8df3a8ec778408a416749217dafc86fd186871"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/layouts/best-100.json",
+    "archivedPath": "layouts/best-100.json",
+    "bytes": 152234,
+    "sha256": "7afbf7572bbc016bf49f9cedde8df3a8ec778408a416749217dafc86fd186871"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/cold-error-100-prepared.sections.txt",
+    "archivedPath": "official-sections/cold-error-100-prepared.sections.txt",
+    "bytes": 1544,
+    "sha256": "0e2b1396edc752959bac0b9087605a0fd68be47c24ab9f35af36c7bc62aa3d65"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/cold-error-100-raw.sections.txt",
+    "archivedPath": "official-sections/cold-error-100-raw.sections.txt",
+    "bytes": 1191,
+    "sha256": "25f2e92534ddf3c94e10c6cc1eecd1d4b0261360084fba35a30455e6521c2bc2"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-0-prepared.sections.txt",
+    "archivedPath": "official-sections/compact-0-prepared.sections.txt",
+    "bytes": 1542,
+    "sha256": "99b86460728e924f15d19300d036e62d1edee2d5c4a92c99ab7a78055c1d3b42"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-0-raw.sections.txt",
+    "archivedPath": "official-sections/compact-0-raw.sections.txt",
+    "bytes": 1190,
+    "sha256": "b51811e78d6cee7383526bb067f013684109de27c34bc676ebd2ad0587a97269"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-1-prepared.sections.txt",
+    "archivedPath": "official-sections/compact-1-prepared.sections.txt",
+    "bytes": 1543,
+    "sha256": "b1912fc06c6a78a669498d26705af0666e6a1adc2336102f6489aac17ce5005d"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-1-raw.sections.txt",
+    "archivedPath": "official-sections/compact-1-raw.sections.txt",
+    "bytes": 1190,
+    "sha256": "429dfdfe6fb69d735c09f987e8d719c91be6d8994758ca3f4c33a891f9081008"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-10-prepared.sections.txt",
+    "archivedPath": "official-sections/compact-10-prepared.sections.txt",
+    "bytes": 1543,
+    "sha256": "8040f8250a5d196ddefe7cb6b5be83f58514a0431d95a057e22f72dbb3865833"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-10-raw.sections.txt",
+    "archivedPath": "official-sections/compact-10-raw.sections.txt",
+    "bytes": 1190,
+    "sha256": "6644d396fae4ae1523a6ec8d356e4055dfb7e3c62216440db6bdd9c174efd360"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-100-prepared.sections.txt",
+    "archivedPath": "official-sections/compact-100-prepared.sections.txt",
+    "bytes": 1544,
+    "sha256": "3006736019fbd2ef5360d58dd4569d56d23c6f37d093daee48f062729e33758c"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-100-prepared.wat.gz",
+    "archivedPath": "representative-wat/compact-100-prepared.wat.gz",
+    "bytes": 501890,
+    "sha256": "cf84865807de4a8db8badd421dc136982194a661fe6dcb1581b378fb80f3a4da"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-100-raw.sections.txt",
+    "archivedPath": "official-sections/compact-100-raw.sections.txt",
+    "bytes": 1191,
+    "sha256": "edc875b39ad57c9df0c77125443f69749d986f5d4783e8151b1374ab1e326480"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/compact-100-raw.wat.gz",
+    "archivedPath": "representative-wat/compact-100-raw.wat.gz",
+    "bytes": 500460,
+    "sha256": "c30801a35148be681287ac3eafcf255bb027ada7bfde9647d6b62c7027179706"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/control-init-100-prepared.sections.txt",
+    "archivedPath": "official-sections/control-init-100-prepared.sections.txt",
+    "bytes": 1544,
+    "sha256": "99be666402637f9e38ab4d89a89023c8deba7317420af321af81255047ee9ee7"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/control-init-100-raw.sections.txt",
+    "archivedPath": "official-sections/control-init-100-raw.sections.txt",
+    "bytes": 1191,
+    "sha256": "94fa37d5feb702f2bf907b214223a71aebdb1048cd73d3b5be402e3c7d508c72"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/old-100-prepared.sections.txt",
+    "archivedPath": "official-sections/old-100-prepared.sections.txt",
+    "bytes": 1544,
+    "sha256": "f0fa1dac87c4d1b10e9a8ae52e28baec1bbc2af43bf302cd9ab4c0ffcaf63929"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/old-100-raw.sections.txt",
+    "archivedPath": "official-sections/old-100-raw.sections.txt",
+    "bytes": 1191,
+    "sha256": "a02c9ec263bf55be7f285ea0fb82535b07a178020fc1a2ea0411f90973b5eb32"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/sizing-100-prepared.sections.txt",
+    "archivedPath": "official-sections/sizing-100-prepared.sections.txt",
+    "bytes": 1544,
+    "sha256": "87236606adb2f16ad23b9bb43b4f57d51fba0d1681fd260ba98782bd66b0563f"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report/sizing-100-raw.sections.txt",
+    "archivedPath": "official-sections/sizing-100-raw.sections.txt",
+    "bytes": 1191,
+    "sha256": "a3a8eafac183cd4f44b5e0db716f5ce295c3789a0cc7ebd44afbe1bb075fe85f"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report-best/best-100-prepared.sections.txt",
+    "archivedPath": "official-sections/best-100-prepared.sections.txt",
+    "bytes": 1544,
+    "sha256": "e8519dcc9af996ee80c8b7bfaa72eb888d3d17642de142e9cce2a2c9a50d824f"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report-best/best-100-prepared.wat.gz",
+    "archivedPath": "representative-wat/best-100-prepared.wat.gz",
+    "bytes": 426811,
+    "sha256": "42605f6e216e803ef9532d5a309a71954a9093de455937652d431c9d443771b5"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report-best/best-100-raw.sections.txt",
+    "archivedPath": "official-sections/best-100-raw.sections.txt",
+    "bytes": 1191,
+    "sha256": "94a3e90afdf340dfb966d6b373d5baff5f6f4947d4b42d0b12976ae950d23e96"
+  },
+  {
+    "originalPath": "/dev/shm/twm100-20261029/size-report-best/best-100-raw.wat.gz",
+    "archivedPath": "representative-wat/best-100-raw.wat.gz",
+    "bytes": 425366,
+    "sha256": "62093202d0f737549b239c4dab261c23f637e87453312bcf97b76559bc032d26"
+  }
+]

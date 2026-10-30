@@ -1,0 +1,443 @@
+[
+  {
+    "name": "compact-0-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/compact-0",
+      "--locked",
+      "--offline"
+    ],
+    "exitCode": 0,
+    "seconds": 29.326388835906982,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-0-canonical.log",
+      "bytes": 17739,
+      "sha256": "30d855ce26a11896387c5d04ddd4e230f0ffdd1538788cd7879d3c08a36e909d"
+    }
+  },
+  {
+    "name": "compact-0-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline"
+    ],
+    "exitCode": 0,
+    "seconds": 8.266400575637817,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-0-layout.log",
+      "bytes": 1825,
+      "sha256": "a372dcb93d5d7821eaa28ee55f1284382fac5043666770302f34a33841af2e95"
+    }
+  },
+  {
+    "name": "compact-1-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/compact-1",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-1"
+    ],
+    "exitCode": 0,
+    "seconds": 14.373745918273926,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-1-canonical.log",
+      "bytes": 13238,
+      "sha256": "aca81ec0ff5657971e0c2fcdc371d688e4280b2d88bac423cf4194c680a2924b"
+    }
+  },
+  {
+    "name": "compact-1-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-1"
+    ],
+    "exitCode": 0,
+    "seconds": 7.960027456283569,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-1-layout.log",
+      "bytes": 1825,
+      "sha256": "a7a461755240daf8798a4843111bf923622bf74a816bacb02eceb6541a23c883"
+    }
+  },
+  {
+    "name": "compact-10-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/compact-10",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-10"
+    ],
+    "exitCode": 0,
+    "seconds": 15.133190631866455,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-10-canonical.log",
+      "bytes": 12779,
+      "sha256": "5e9d4ecae18ec0e31be8087d118547ca70869bb3d80846a272420b4540036003"
+    }
+  },
+  {
+    "name": "compact-10-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-10"
+    ],
+    "exitCode": 0,
+    "seconds": 8.04566240310669,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-10-layout.log",
+      "bytes": 1825,
+      "sha256": "d4b73d3966bae5e702debc683f474c4177c594fb69945528aa6372786fe7c24b"
+    }
+  },
+  {
+    "name": "compact-100-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/compact-100",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 27.73510432243347,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-100-canonical.log",
+      "bytes": 12802,
+      "sha256": "d15385e8dc9b115e98f382c72b807c00c25a2f116504d07241214afb20ff34ea"
+    }
+  },
+  {
+    "name": "compact-100-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 13.885685443878174,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/compact-100-layout.log",
+      "bytes": 1826,
+      "sha256": "02fe5fec6b3208cb4c17c21364903b3491670fc8adc96aa7ddd131b1721219e1"
+    }
+  },
+  {
+    "name": "native-candidates-tests",
+    "argv": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/macro-sdk/ver1/Cargo.toml",
+      "-p",
+      "cdk-rsx-tripwire",
+      "-p",
+      "cdk-rsx-tripwire-derive",
+      "-p",
+      "cdk-rsx-macros",
+      "-p",
+      "cdk-rsx-executor",
+      "--offline",
+      "--locked"
+    ],
+    "exitCode": 0,
+    "seconds": 1.9034638404846191,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/native-candidates-tests.log",
+      "bytes": 15572,
+      "sha256": "7a850968695e6c36247d124d3930f74ebffd6741a9f93473fd5af54192397dc3"
+    }
+  },
+  {
+    "name": "native-facade-tests",
+    "argv": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/macro-sdk/ver1/Cargo.toml",
+      "-p",
+      "cdk-rsx",
+      "--test",
+      "tripwire",
+      "--offline",
+      "--locked"
+    ],
+    "exitCode": 0,
+    "seconds": 6.558138370513916,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/native-facade-tests.log",
+      "bytes": 3671,
+      "sha256": "c0543df700cbc9a2d7157b30ab669c9b3382279c9d28b721ad87124ac17b9f83"
+    }
+  },
+  {
+    "name": "native-facade-doctests",
+    "argv": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/macro-sdk/ver1/Cargo.toml",
+      "-p",
+      "cdk-rsx",
+      "--doc",
+      "--offline",
+      "--locked"
+    ],
+    "exitCode": 0,
+    "seconds": 0.4872438907623291,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/native-facade-doctests.log",
+      "bytes": 3277,
+      "sha256": "1f177c5e73349e02ec255fd416b742f1d8b4b1c717d983474843eb3aa135b94b"
+    }
+  },
+  {
+    "name": "old-100-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/old-100",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 28.896098136901855,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/old-100-canonical.log",
+      "bytes": 13431,
+      "sha256": "32a062d97e1c5170ac132e3685b7e59714ff2bb57d923f1725b8dc67d4662741"
+    }
+  },
+  {
+    "name": "old-100-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 14.137991905212402,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/old-100-layout.log",
+      "bytes": 1819,
+      "sha256": "e8ccaeee6d0d2c30292cd4e87776b5694f6e39b87957797dee4a2a0f92b103be"
+    }
+  },
+  {
+    "name": "sizing-100-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/sizing-100",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 29.028560400009155,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/sizing-100-canonical.log",
+      "bytes": 13497,
+      "sha256": "733d0ee6737d5f86d5e8e9ea6c14ed74befbe16b90895cb6c8d2b532ab83129e"
+    }
+  },
+  {
+    "name": "sizing-100-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 13.847477436065674,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/sizing-100-layout.log",
+      "bytes": 1826,
+      "sha256": "01431ddff896ea925ae535bda816e87d6f75fb441679842b5e5458e822f6b265"
+    }
+  },
+  {
+    "name": "cold-error-100-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/cold-error-100",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 39.99191069602966,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/cold-error-100-canonical.log",
+      "bytes": 14243,
+      "sha256": "7a63afb3f8ae10644d8a3e75cbf19f4cc7f78abf8466c17b5153bf855d04bfcd"
+    }
+  },
+  {
+    "name": "cold-error-100-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 13.872560501098633,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/cold-error-100-layout.log",
+      "bytes": 1826,
+      "sha256": "56d9f347aae2c5b46e7aa9e73fb22844ffbd8c2091ff68979ab414cf93bdce5e"
+    }
+  },
+  {
+    "name": "control-init-100-canonical",
+    "argv": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--name",
+      "tripwire_methods",
+      "--out-dir",
+      "/dev/shm/twm100-20261029/artifacts/control-init-100",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 27.61395525932312,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/control-init-100-canonical.log",
+      "bytes": 13730,
+      "sha256": "c221e1e761a69bc07a2f695c3ebab078d0a8486ac5804616f4b49349b853a24e"
+    }
+  },
+  {
+    "name": "control-init-100-layout",
+    "argv": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/Cargo.toml",
+      "--release",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline",
+      "--features",
+      "methods-100"
+    ],
+    "exitCode": 0,
+    "seconds": 14.189441442489624,
+    "log": {
+      "path": "/dev/shm/twm100-20261029/logs/control-init-100-layout.log",
+      "bytes": 1826,
+      "sha256": "b8ae835c47c05de6c336201966b5c39902085ce12466daadc904f8d1581568f8"
+    }
+  }
+]

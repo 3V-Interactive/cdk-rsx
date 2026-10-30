@@ -1,0 +1,28 @@
+{
+  "status": "leased for canonical build",
+  "factory_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+  "sdk_commit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "runner_sha256": "205dea364764a3017c897d84e54db8ea7631b244e6f76b0defc3d172e1877e1f",
+  "runner_equal_to_stage_a": true,
+  "collector_sha256": "922e64f2333f95e963c4ad94d7a340b8f1d057619d799243525168219f0e135c",
+  "required_checks": 15,
+  "build": [
+    "python3",
+    "rrt/tools/build.py",
+    "--app",
+    "callback-probe",
+    "--features",
+    "tripwire",
+    "--output",
+    "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts",
+    "--target-dir",
+    "/dev/shm/newstack-rrt-parity-20261027/target",
+    "--pocket-ic",
+    "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic"
+  ],
+  "runner_output": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-results",
+  "private_server": true,
+  "no_workflow_input_or_generated_output_edits": true,
+  "artifact_output": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-b-callback-artifacts",
+  "research_artifact_policy": "Retain compact hash/source receipts, result JSON and logs; large Wasm and tool binaries remain at the ignored artifact output."
+}

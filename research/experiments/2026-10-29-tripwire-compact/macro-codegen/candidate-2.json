@@ -1,0 +1,15 @@
+{
+  "sdk_commit": "f8c256396ade397d1ae4df78d290c2a23ac936d0",
+  "sdk_base": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "patch_sha256": "9ba57bbd6ffd1c7b992c8b5d691d5e6ae9ffe356aa70a6bde35a53c0bb9ca857",
+  "native_test_status": "Full frozen-chain 489 native core/macros/executor/facade gates passed; these logs cover the complete chain, not each independent subset.",
+  "wasm_100method_status": "pending",
+  "new_unsafe": false,
+  "wire_bytes_change": false,
+  "description": "Generated encode_into and encode share a private writer after their existing sizing admission; runtime and layout remain unchanged.",
+  "native_logs": [
+    "native-candidates-tests.log",
+    "native-facade-tests.log",
+    "native-facade-doctests.log"
+  ]
+}

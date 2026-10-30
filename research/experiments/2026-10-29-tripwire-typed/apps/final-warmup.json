@@ -1,0 +1,26 @@
+[
+  {
+    "codec": "wire",
+    "request": {
+      "bytes": 43,
+      "sha256": "b60920dc6fc178998356e572630f245292d6f1130fef4bd652e467073c5220c2"
+    },
+    "reply": {
+      "bytes": 23,
+      "sha256": "df06e1e693b0f65ab73bba83d9d1fea2ee4a89d9ab85514f0e65664ab78859e8"
+    },
+    "included": false
+  },
+  {
+    "codec": "tripwire",
+    "request": {
+      "bytes": 76,
+      "sha256": "4688ffa1f2372bb080fa69979e61dcfce881f75f162bfb377acf316a5c83a50d"
+    },
+    "reply": {
+      "bytes": 54,
+      "sha256": "c38b357a5fbad20be35ad8bdf96799d68c649dd08c4bd730a34522c3d4a46f54"
+    },
+    "included": false
+  }
+]

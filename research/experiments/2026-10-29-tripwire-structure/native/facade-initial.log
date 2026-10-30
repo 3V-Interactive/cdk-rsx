@@ -1,0 +1,81 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx-executor)
+   Compiling cdk-rsx-tripwire-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx-tripwire-derive)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx-timers)
+warning: constant `TOOLING_ENV` is never used
+ --> crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx-tripwire)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx)
+warning: feature `allocator_ext` is declared but not used
+  --> crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/structural-sdk/ver1/crates/cdk-rsx-store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.27s
+     Running tests/tripwire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx/434cb35e783df45a/out/tripwire-434cb35e783df45a)
+
+running 2 tests
+test facade_builders_emit_compact_bytes_and_borrow_nested_payloads ... ok
+test facade_keeps_admission_and_early_rejection_before_payload_access ... FAILED
+
+failures:
+
+---- facade_keeps_admission_and_early_rejection_before_payload_access stdout ----
+
+thread 'facade_keeps_admission_and_early_rejection_before_payload_access' (2424534) panicked at crates/cdk-rsx/tests/tripwire.rs:98:5:
+assertion `left == right` failed
+  left: Err(Bounds)
+ right: Ok(false)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    facade_keeps_admission_and_early_rejection_before_payload_access
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p cdk-rsx --test tripwire`

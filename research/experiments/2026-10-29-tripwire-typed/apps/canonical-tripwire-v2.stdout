@@ -1,0 +1,4 @@
+validated and prepared /dev/shm/tripwire-typed-20261029/artifacts-v2/tripwire/.cdk-rsx-build-pl4pr_bd/typed-orders.wasm (246292 bytes)
+PASS: typed Wire metadata matches /dev/shm/tripwire-typed-20261029/artifacts-v2/tripwire/.cdk-rsx-build-pl4pr_bd/typed-orders.wasm
+Prepared /dev/shm/tripwire-typed-20261029/artifacts-v2/tripwire/typed-orders.wasm
+Wire   /dev/shm/tripwire-typed-20261029/artifacts-v2/tripwire/typed-orders.wire.json

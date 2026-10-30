@@ -1,0 +1,30 @@
+
+running 13 tests
+test model::tests::scalar_rules_and_admission_conditions_include_rejected_paths ... ok
+test tripwire::tests::fixed_replies_are_compact_generated_bytes_matching_shared_model ... ok
+test tripwire::tests::malformed_selected_boundaries_and_admission_reject_before_payload_reads ... FAILED
+test model::tests::packed_rows_and_profile_results_match_the_logical_contract ... ok
+test tripwire::tests::typed_rows_reject_inconsistent_count_stride_and_static_caps ... ok
+test model::tests::fnv_uses_nonce_only_at_initialization_and_is_chunk_invariant ... ok
+test model::tests::producer_recipes_preserve_pattern_wrap_and_utf8_byte_lengths ... ok
+test tripwire::tests::whole_owned_echoes_match_model_bytes ... ok
+test tripwire::tests::early_rejection_reads_only_fixed_areas ... ok
+test tripwire::tests::partial_reads_copy_only_the_selected_ranges ... ok
+test tripwire::tests::complete_scans_match_model_checksums_and_use_four_kib_byte_chunks ... ok
+test tripwire::tests::typed_parent_args_preserve_every_valid_packed_row_request_byte ... ok
+test tripwire::tests::text_profile_and_generated_owned_replies_match_logical_contents ... ok
+
+failures:
+
+---- tripwire::tests::malformed_selected_boundaries_and_admission_reject_before_payload_reads stdout ----
+
+thread 'tripwire::tests::malformed_selected_boundaries_and_admission_reject_before_payload_reads' (2516375) panicked at src/tripwire.rs:514:18:
+called `Result::unwrap()` on an `Err` value: Bounds
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tripwire::tests::malformed_selected_boundaries_and_admission_reject_before_payload_reads
+
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

@@ -1,0 +1,324 @@
+{
+  "status": "PASS",
+  "factory_commit": "abbdcce86346d9c03f4ea4f4bb4b898b33a18d95",
+  "sdk_commit": "54d7c40cd69aaa6d0c97fa84f780515a500a6c03",
+  "source_root": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench",
+  "guest_protocol_source_unchanged_since": "96d20d0b5ff002bcd2aa959f0c774b538f5fea9d",
+  "host_schedule_commit": "bc9b079f",
+  "source_changes_after_96": "Host-only matrix schedule/oracle/docs and SDK gitlink. No guest protocol Rust changes.",
+  "canonical_artifacts": {
+    "tripwire": {
+      "manifest": {
+        "path": "/dev/shm/tripwire-bench-final-20261030/artifacts/tripwire/tripwire-20.manifest.json",
+        "bytes": 287145,
+        "sha256": "1a04bfc59a0b136571871af3cc6c7ae2cd2983b898c5d0c83a04d0a0b3209ec1"
+      },
+      "prepared_wasm_sha256": "e9a493fb6d32162c5d8afd61530be8e3328276ec74e66cb4e1dd70c22f5127aa",
+      "features": [
+        "default",
+        "tripwire"
+      ],
+      "source_files": 412,
+      "outputs_checked": 18,
+      "source_archive": {
+        "path": "/dev/shm/tripwire-bench-final-20261030/artifacts/tripwire/tripwire-20.source-archive.json.gz",
+        "bytes": 1773653,
+        "sha256": "ed920262c4c0bf3714f3cabc9c1b1654cab8bd5ef847b2f808884e0920ea9d5f"
+      }
+    },
+    "wire": {
+      "manifest": {
+        "path": "/dev/shm/tripwire-bench-final-20261030/artifacts/wire/tripwire-20.manifest.json",
+        "bytes": 287063,
+        "sha256": "0f7e38e33942ea9d40801f239d8f960cd071874a5a9b3d54bbaf2d442c3caef7"
+      },
+      "prepared_wasm_sha256": "b878e330e35417f06916e79c9baea96f9b51e3d820bd0337b3c3fce00abc91b4",
+      "features": [
+        "default",
+        "wire"
+      ],
+      "source_files": 412,
+      "outputs_checked": 18,
+      "source_archive": {
+        "path": "/dev/shm/tripwire-bench-final-20261030/artifacts/wire/tripwire-20.source-archive.json.gz",
+        "bytes": 1773653,
+        "sha256": "ed920262c4c0bf3714f3cabc9c1b1654cab8bd5ef847b2f808884e0920ea9d5f"
+      }
+    },
+    "candid": {
+      "manifest": {
+        "path": "/dev/shm/tripwire-bench-final-20261030/artifacts/candid/tripwire-20.manifest.json",
+        "bytes": 291528,
+        "sha256": "06fa528e6865be1ba71f87be6e663a1c1aab5880b4d342efd2b425c82241b664"
+      },
+      "prepared_wasm_sha256": "baba3382956c7c8622bf1f5ac78e23af7d53a15afc8fb63f4eb1db978ee44a3c",
+      "features": [
+        "candid",
+        "default"
+      ],
+      "source_files": 412,
+      "outputs_checked": 18,
+      "source_archive": {
+        "path": "/dev/shm/tripwire-bench-final-20261030/artifacts/candid/tripwire-20.source-archive.json.gz",
+        "bytes": 1773653,
+        "sha256": "ed920262c4c0bf3714f3cabc9c1b1654cab8bd5ef847b2f808884e0920ea9d5f"
+      }
+    }
+  },
+  "all_three_relative_source_path_hash_length_maps_identical": true,
+  "archive_contents_checked": "412 exact UTF-8 source files in each archive; no package tmp, artifact, binary or gzip source inputs.",
+  "native_layout": {
+    "path": "/dev/shm/tripwire-bench-final-20261030/layout.json",
+    "bytes": 24980,
+    "sha256": "c5dd275a84c54727975b68dfc0ade955b14deb4b695138e1e13cc6fe017668d6"
+  },
+  "layout_identical_to_qualified_b8": true,
+  "gates": [
+    {
+      "name": "canonical-tripwire",
+      "command": [
+        "python3",
+        "cdk-rsx/ver1/tools/build-app.py",
+        "--manifest-path",
+        "bench/protocols/tripwire-20/Cargo.toml",
+        "--features",
+        "tripwire",
+        "--out-dir",
+        "/dev/shm/tripwire-bench-final-20261030/artifacts/tripwire",
+        "--generated-dir",
+        "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/tmp",
+        "--name",
+        "tripwire-20",
+        "--source-file",
+        "bench/protocols/tripwire-20/run.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/oracles.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/codecs.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/README.md",
+        "--source-file",
+        "bench/protocols/tripwire-20/CONTRACT.md",
+        "--source-file",
+        "bench/protocols/tripwire-codec.mjs",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793323383.2999165,
+      "elapsed_seconds": 18.935975313186646,
+      "source_unchanged_during_command": true,
+      "expected_fixture_lockfile_setup_only": false,
+      "changed_files": [],
+      "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+      "tmpdir": "/dev/shm/tripwire-final-bench-build",
+      "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+    },
+    {
+      "name": "canonical-wire",
+      "command": [
+        "python3",
+        "cdk-rsx/ver1/tools/build-app.py",
+        "--manifest-path",
+        "bench/protocols/tripwire-20/Cargo.toml",
+        "--features",
+        "wire",
+        "--out-dir",
+        "/dev/shm/tripwire-bench-final-20261030/artifacts/wire",
+        "--generated-dir",
+        "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/tmp",
+        "--name",
+        "tripwire-20",
+        "--source-file",
+        "bench/protocols/tripwire-20/run.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/oracles.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/codecs.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/README.md",
+        "--source-file",
+        "bench/protocols/tripwire-20/CONTRACT.md",
+        "--source-file",
+        "bench/protocols/tripwire-codec.mjs",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793323516.4698524,
+      "elapsed_seconds": 11.307255029678345,
+      "source_unchanged_during_command": true,
+      "expected_fixture_lockfile_setup_only": false,
+      "changed_files": [],
+      "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+      "tmpdir": "/dev/shm/tripwire-final-bench-build",
+      "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+    },
+    {
+      "name": "canonical-candid",
+      "command": [
+        "python3",
+        "cdk-rsx/ver1/tools/build-app.py",
+        "--manifest-path",
+        "bench/protocols/tripwire-20/Cargo.toml",
+        "--features",
+        "candid",
+        "--out-dir",
+        "/dev/shm/tripwire-bench-final-20261030/artifacts/candid",
+        "--generated-dir",
+        "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/tmp",
+        "--name",
+        "tripwire-20",
+        "--source-file",
+        "bench/protocols/tripwire-20/run.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/oracles.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/codecs.mjs",
+        "--source-file",
+        "bench/protocols/tripwire-20/README.md",
+        "--source-file",
+        "bench/protocols/tripwire-20/CONTRACT.md",
+        "--source-file",
+        "bench/protocols/tripwire-codec.mjs",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793323663.7694874,
+      "elapsed_seconds": 18.604723691940308,
+      "source_unchanged_during_command": true,
+      "expected_fixture_lockfile_setup_only": false,
+      "changed_files": [],
+      "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+      "tmpdir": "/dev/shm/tripwire-final-bench-build",
+      "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+    },
+    {
+      "name": "native-layout",
+      "command": [
+        "cargo",
+        "run",
+        "--manifest-path",
+        "bench/protocols/tripwire-20/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--features",
+        "tripwire",
+        "--bin",
+        "layout",
+        "--",
+        "/dev/shm/tripwire-bench-final-20261030/layout.json"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793323692.3755574,
+      "elapsed_seconds": 1.02119779586792,
+      "source_unchanged_during_command": true,
+      "expected_fixture_lockfile_setup_only": false,
+      "changed_files": [],
+      "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+      "tmpdir": "/dev/shm/tripwire-final-bench-native",
+      "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+    },
+    {
+      "name": "host-fresh-layout",
+      "command": [
+        "node",
+        "bench/protocols/tripwire-20/run.mjs",
+        "--self-test",
+        "--layout",
+        "/dev/shm/tripwire-bench-final-20261030/layout.json"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793323731.866237,
+      "elapsed_seconds": 1.880039930343628,
+      "source_unchanged_during_command": true,
+      "expected_fixture_lockfile_setup_only": false,
+      "changed_files": [],
+      "cargo_target_dir": null,
+      "tmpdir": null,
+      "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+    },
+    {
+      "name": "actual-ic-row-matrix",
+      "command": [
+        "node",
+        "bench/protocols/tripwire-20/run.mjs",
+        "--tripwire",
+        "/dev/shm/tripwire-bench-final-20261030/artifacts/tripwire",
+        "--wire",
+        "/dev/shm/tripwire-bench-final-20261030/artifacts/wire",
+        "--candid",
+        "/dev/shm/tripwire-bench-final-20261030/artifacts/candid",
+        "--layout",
+        "/dev/shm/tripwire-bench-final-20261030/layout.json",
+        "--row-matrix",
+        "--pocket-ic",
+        "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+        "--out",
+        "/dev/shm/tripwire-bench-final-20261030/results"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793323747.6938088,
+      "elapsed_seconds": 81.15254521369934,
+      "source_unchanged_during_command": true,
+      "expected_fixture_lockfile_setup_only": false,
+      "changed_files": [],
+      "cargo_target_dir": null,
+      "tmpdir": null,
+      "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+    }
+  ],
+  "recorded_physical_updates": 330,
+  "excluded_startup_updates": 3,
+  "smoke": {
+    "logical_methods": 20,
+    "codecs": 3,
+    "physical_updates": 60,
+    "full_response_oracles": "PASS"
+  },
+  "matrix": {
+    "methods": [
+      "case13",
+      "case14"
+    ],
+    "row_counts": [
+      0,
+      1,
+      512,
+      1024,
+      4096
+    ],
+    "variants_per_count": 9,
+    "codecs": 3,
+    "physical_updates": 270,
+    "values": "Nine full-domain nonce boundaries, each varying every record word with the frozen rowValueRecipe; no single favorable nonce.",
+    "business": "case13 consumes every row and sums/hash-checks all four u64 words; case14 selects count and accepts <=1024 or rejects 4096."
+  },
+  "raw_trace_checks": {
+    "traces": 330,
+    "hashes": "gzip, raw JSON and adjacent receipt checked",
+    "physical_attempts_per_update": 1,
+    "complete_instruction_and_memory_details": true,
+    "committed_updates": 330,
+    "page_fee_identity": "80000 * (accessedHeapRegions + dirtyHeapRegions)",
+    "cycle_debit_identity": "beforeCycles - afterCycles"
+  },
+  "raw_result": {
+    "path": "/dev/shm/tripwire-bench-final-20261030/results/result.json",
+    "bytes": 1121077,
+    "sha256": "63d2f1cbf5d0698faf772dc62789bf13e02299917c8267d0144a7227a935f9b4"
+  },
+  "tradeoffs": [
+    "case13 full consume: mean Tripwire whole-call instructions vs Wire are -26.432% at512 rows, +4.227% at1024 and +43.723% at4096.",
+    "case13 at4096: 3,769,887 Tripwire instructions vs2,623,030.556 Wire and2,959,566 Candid; Tripwire cycles +0.840% vs Wire and+0.567% vs Candid.",
+    "case13 at1024/4096: Tripwire page instructions stay160k vs Wire640k/1.12M, but per-record typed field access costs exceed the packed-buffer loop savings.",
+    "case14 count-only/reject: Tripwire165,046 whole-call instructions at1..4096 rows; vs Wire -75.791%/-76.881%/-88.130% at512/1024/4096.",
+    "Tripwire request bytes are12+32N with24-byte case13 and17-byte case14 replies. Wire uses nonce varint plus packed-byte DTO; payload/scenario bytes are logically matched, framed byte lengths differ."
+  ],
+  "scope": "Whole replicated update instructions, including admission/decoding/business/reply/cleanup/page charges, plus actual cycle debit. No body-counter subtraction, empty-image size experiment, additional warmups, or broad performance-win claim. Separate three codec images at the same frozen source/SDK. Wire/Candid consume packed byte rows; Tripwire uses typed List<Row,4096> views.",
+  "followup_only": "A caller-provided coalesced row buffer may reduce large full-scan costs; it was not implemented or benchmarked in this qualification.",
+  "source_guards": "All canonical builds, fresh native layout, host selftest and actual IC command before/after snapshots identical.",
+  "owned_private_server_cleanup": "Runner completed finally shutdown; short CDK_RSX_BENCH_TMPDIR state root is empty.",
+  "previous_native_source_gates": "Qualified96d20d0b/b8:28 native tests,12 host tests,161 exact typed packet checks/14 corruptions. Final SDK54 adds inline attributes only; fresh final native layout is byte-identical."
+}

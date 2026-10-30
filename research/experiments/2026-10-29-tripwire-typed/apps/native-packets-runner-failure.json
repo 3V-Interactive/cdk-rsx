@@ -1,0 +1,8 @@
+{
+  "failure": "Evidence receipt basename collision: executable publication receipt already owned native-packets.receipt.json",
+  "native_cli_exit_code": 0,
+  "wrapper_exit_code": 1,
+  "source_unchanged": true,
+  "resolution": "Fresh uniquely named native-packets-confirm command and packets-confirmed.json output; original generated packet bytes exactly equal confirmed bytes",
+  "packet_sha256": "9fc7fbe27a178b96509d1813b95c0de2f8624c2243a2764e7b87a1528f77927a"
+}

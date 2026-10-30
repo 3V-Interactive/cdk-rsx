@@ -1,0 +1,56 @@
+{
+  "status": "PASS; frozen host-only patch committed",
+  "factory_before": "c823264b7546cc9d223705e5a44959d1d79ce750",
+  "sdk_commit": "5c9a67f287aacdf8159aa5cc5505b3ce846e8074",
+  "scope": "Host-only current-artifact Rechain profiles: RRT V3 Wire/Tripwire, RRts V2 bytes and HRRT V2 list<u8>. No production or SDK changes, schema autodetection or V3 header fabrication.",
+  "changed_host_files": [
+    {
+      "path": "rrt/bench/fourcans-rsx/support/rechain-client.mjs",
+      "sha256": "df7edbd885bd87d533bd24aea138267fc60182c0e98c4ea5b23062de3a950bad",
+      "bytes": 14590
+    },
+    {
+      "path": "rrt/bench/fourcans-rsx/support/harness.mjs",
+      "sha256": "c91ad4e9244a166fcf1b88d21adc264651fe6202608646ff600b4a25c6f858b2",
+      "bytes": 3584
+    },
+    {
+      "path": "rrt/bench/fourcans-rsx/bench/rechain-client.test.mjs",
+      "sha256": "e998487fce42c6d9794658309716e9f870d45d877d8fcd6ee7e24fd4d3b5c81c",
+      "bytes": 10638
+    },
+    {
+      "path": "rrt/tools/audit-heavy.mjs",
+      "sha256": "b923801627dba0d0f987dd0a1bf85f9fff93f972ebd694bc6822760f5842fdf6",
+      "bytes": 19221
+    }
+  ],
+  "tests": {
+    "npm_package_node_passed": 37,
+    "npm_package_bun_passed": 2,
+    "focused_rechain_passed": 7,
+    "actual_rrts_generated_interface_bind": "passed",
+    "actual_rrts_empty_hash_vector": "14c225197bfe7953d77da389ecfda90fd1c2d168cb447def90420bce49ca7c65",
+    "auditor_node_check": "passed",
+    "git_diff_check": "passed"
+  },
+  "preservation": {
+    "v3_block_hash_body_byte_identical": true,
+    "certificate_verifier_byte_identical": true,
+    "typed_rust_verifier_invocation_preserved": true,
+    "graph_work_shard_checks_unchanged": true
+  },
+  "review": "compact_codec_ic_review SOURCE ACCEPTED",
+  "failed_control_run": {
+    "path": "/dev/shm/tripwire-compact-20261029/hylix-control-results",
+    "returncode": 1,
+    "source_unchanged": true,
+    "server_url": null,
+    "private_server_shutdown_in_runner_finally": true,
+    "matching_server_binary_live_pids": [],
+    "no_server_was_terminated_by_this_patch_task": true
+  },
+  "cargo_run": false,
+  "full_heavy_run": false,
+  "factory_commit": "c1268f62ddcce5a3461b5b9bb5b01cba0df8146e"
+}

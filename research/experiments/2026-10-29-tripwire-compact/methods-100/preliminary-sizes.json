@@ -1,0 +1,66 @@
+[
+  {
+    "label": "compact-0",
+    "prepared": 197684,
+    "code": 127851,
+    "functions": 333,
+    "customPayload": 39492,
+    "sha256": "a2f89a8fe642fd4f193f4c43c11d024e375b1e4d6497e7fac1b7e60d61f7bf0f"
+  },
+  {
+    "label": "compact-1",
+    "prepared": 202920,
+    "code": 131476,
+    "functions": 343,
+    "customPayload": 40503,
+    "sha256": "73afd243aad43d511367785b6578c39e029e3c7f8580b19fb982db78dd6135ad"
+  },
+  {
+    "label": "compact-10",
+    "prepared": 245875,
+    "code": 171335,
+    "functions": 365,
+    "customPayload": 42215,
+    "sha256": "6811312aeabb3aebeb4e49ba2d80fb61334134bab2435c10d1825809645f5e6c"
+  },
+  {
+    "label": "compact-100",
+    "prepared": 631156,
+    "code": 539900,
+    "functions": 455,
+    "customPayload": 48155,
+    "sha256": "5749546025a96ab6898fe9bd8251a4b65475682f5f58bf101e5b3ea32e60ca86"
+  },
+  {
+    "label": "old-100",
+    "prepared": 682339,
+    "code": 566509,
+    "functions": 655,
+    "customPayload": 72349,
+    "sha256": "fe617545c0de76015a0d50ca235eb013b1c2b84e57e72e73923137ccae5516ac"
+  },
+  {
+    "label": "sizing-100",
+    "prepared": 631493,
+    "code": 540237,
+    "functions": 455,
+    "customPayload": 48155,
+    "sha256": "a0a33ae2e0521115417db7b3ac6146b27190451524d9974c5026356f815e0b48"
+  },
+  {
+    "label": "cold-error-100",
+    "prepared": 624616,
+    "code": 533175,
+    "functions": 458,
+    "customPayload": 48337,
+    "sha256": "e2657a469ef95ffcb6f9929d8902769b6732dcac151427bcdfd11a290e14cd0f"
+  },
+  {
+    "label": "control-init-100",
+    "prepared": 526318,
+    "code": 435130,
+    "functions": 458,
+    "customPayload": 48157,
+    "sha256": "eb5776f22ba198cde1feb871df88aaf4f42324694ccc82ccb1aa4c0f0e1afe84"
+  }
+]

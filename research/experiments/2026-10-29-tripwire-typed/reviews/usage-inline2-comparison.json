@@ -1,0 +1,130 @@
+{
+  "status": "PASS",
+  "instruction_selection": "ACCEPTED: fewer complete instructions than frozen Stage C with identical pages, bytes, work, calls, latency and memory.",
+  "factory_commit": "74097538053e61286544fc120b5d3518e52181f0",
+  "measured_sdk_commit": "54d7c40cd69aaa6d0c97fa84f780515a500a6c03",
+  "wasm_sha256": "ae0023042551eaec4a45bb153853d0147716d5db9d9c73463e956e03b85b03ae",
+  "independent_canonical_audit_exactly_matches_saved": true,
+  "raw_and_gzip_shards_verified": 1648,
+  "cycle_residual": 0,
+  "exact_equality_to_stage_c": {
+    "work": true,
+    "complete_model_millis": true,
+    "workflow_latency_millis": true,
+    "root_latency_millis": true,
+    "queue_delay_millis": true,
+    "memory_after_drain": true,
+    "physical_peer_calls": true,
+    "traffic": true
+  },
+  "included_page_instructions_exact_stage_c": true,
+  "changes": {
+    "stage_c": {
+      "instructions": {
+        "before": 82758138650,
+        "after": 82695510009,
+        "delta": -62628641,
+        "change_percent": -0.0756767153317313
+      },
+      "included_page_instructions": {
+        "before": 42319040000,
+        "after": 42319040000,
+        "delta": 0,
+        "change_percent": 0.0
+      },
+      "other_instructions": {
+        "before": 40439098650,
+        "after": 40376470009,
+        "delta": -62628641,
+        "change_percent": -0.1548715057722979
+      },
+      "cycles": {
+        "before": 350695721300,
+        "after": 350570464018,
+        "delta": -125257282,
+        "change_percent": -0.0357167978941065
+      }
+    },
+    "rejected_b8_usage": {
+      "instructions": {
+        "before": 83003300813,
+        "after": 82695510009,
+        "delta": -307790804,
+        "change_percent": -0.3708175469954247
+      },
+      "included_page_instructions": {
+        "before": 42513280000,
+        "after": 42319040000,
+        "delta": -194240000,
+        "change_percent": -0.4568925286404625
+      },
+      "other_instructions": {
+        "before": 40490020813,
+        "after": 40376470009,
+        "delta": -113550804,
+        "change_percent": -0.28044145624035494
+      },
+      "cycles": {
+        "before": 351186045626,
+        "after": 350570464018,
+        "delta": -615581608,
+        "change_percent": -0.1752864658681716
+      }
+    },
+    "stage_b": {
+      "instructions": {
+        "before": 84808319769,
+        "after": 82695510009,
+        "delta": -2112809760,
+        "change_percent": -2.4912765230520413
+      },
+      "included_page_instructions": {
+        "before": 43165360000,
+        "after": 42319040000,
+        "delta": -846320000,
+        "change_percent": -1.9606462218779133
+      },
+      "other_instructions": {
+        "before": 41642959769,
+        "after": 40376470009,
+        "delta": -1266489760,
+        "change_percent": -3.0413058222216107
+      },
+      "cycles": {
+        "before": 374359683538,
+        "after": 350570464018,
+        "delta": -23789219520,
+        "change_percent": -6.354642491192627
+      }
+    },
+    "fresh_wire_b8": {
+      "instructions": {
+        "before": 93281376994,
+        "after": 82695510009,
+        "delta": -10585866985,
+        "change_percent": -11.348317666537984
+      },
+      "included_page_instructions": {
+        "before": 48283200000,
+        "after": 42319040000,
+        "delta": -5964160000,
+        "change_percent": -12.35245385558538
+      },
+      "other_instructions": {
+        "before": 44998176994,
+        "after": 40376470009,
+        "delta": -4621706985,
+        "change_percent": -10.270876052637094
+      },
+      "cycles": {
+        "before": 360489265988,
+        "after": 350570464018,
+        "delta": -9918801970,
+        "change_percent": -2.7514833050064182
+      }
+    }
+  },
+  "instruction_cycle_delta_identity": "-125,257,282 cycles = 2 \u00d7 -62,628,641 instructions; all other cycle components exact C.",
+  "root_latency_limit": "Root maximum remains19,800ms, including the prior+600ms versus original packet controls.",
+  "selection_scope": "Full candidate combines typed SDK/API, maintained typed-child usage, caller-order hardening and three source-window inline annotations; not isolated attribution to one component."
+}

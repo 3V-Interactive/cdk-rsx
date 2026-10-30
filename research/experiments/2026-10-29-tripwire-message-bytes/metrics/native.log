@@ -1,0 +1,276 @@
+warning: unused workspace dependency `candid`
+  --> Cargo.toml:46:1
+   |
+46 | candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `candid`
+warning: workspace (manifest) generated 1 warning
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/playground/tripwire-message-bytes-20261029/metrics/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/playground/tripwire-message-bytes-20261029/metrics/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/playground/tripwire-message-bytes-20261029/metrics/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/ic-certification/src/hash_tree/mod.rs:445:21
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<Storage> {
+    |                     ^^^^^                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<'_, Storage> {
+    |                                                               +++
+
+warning: `ic-certification` (lib) generated 1 warning (run `cargo fix --lib -p ic-certification` to apply 1 suggestion)
+warning: unused import: `Bytes`
+ --> crates/cdk-rsx-common/src/tripwire/mod.rs:5:16
+  |
+5 |     tripwire::{Bytes, BytesView, TextView},
+  |                ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-common` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-common` to apply 1 suggestion)
+warning: unused imports: `FrameRef`, `OutcomeRef`, and `PayloadRef`
+  --> crates/cdk-rsx-reactor/src/wire.rs:12:27
+   |
+12 | pub(crate) use borrowed::{FrameRef, OutcomeRef, PayloadRef};
+   |                           ^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: feature `allocator_ext` is declared but not used
+ --> crates/cdk-rsx-reactor/src/lib.rs:2:43
+  |
+2 | #![feature(arbitrary_self_types_pointers, allocator_ext)]
+  |                                           ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-reactor` (lib) generated 2 warnings (run `cargo fix --lib -p cdk-rsx-reactor` to apply 1 suggestion)
+warning: unused import: `cdk_rsx::tripwire::Bytes`
+ --> crates/cdk-rsx-rechain/src/block/tripwire.rs:3:5
+  |
+3 | use cdk_rsx::tripwire::Bytes;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `chain` and `log_length` are never read
+  --> crates/cdk-rsx-rechain/src/lib.rs:92:9
+   |
+91 | pub(crate) struct OriginalBlocksResult {
+   |                   -------------------- fields in this struct
+92 |     pub chain: u8,
+   |         ^^^^^
+93 |     pub log_length: u64,
+   |         ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `take` is never used
+  --> crates/cdk-rsx-rechain/src/archive/coordinator/memory/v1.rs:48:44
+   |
+41 | impl PendingSlot {
+   | ---------------- method in this implementation
+...
+48 |     pub(in crate::archive::coordinator) fn take(&mut self) -> Option<Pending> {
+   |                                            ^^^^
+
+warning: unused imports: `Bytes` and `Text`
+ --> crates/cdk-rsx-takt/src/coordination/tripwire.rs:3:25
+  |
+3 | use cdk_rsx::tripwire::{Bytes, Text};
+  |                         ^^^^^  ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-rechain` (lib) generated 3 warnings (run `cargo fix --lib -p cdk-rsx-rechain` to apply 1 suggestion)
+warning: `cdk-rsx-takt` (lib) generated 1 warning (run `cargo fix --lib -p cdk-rsx-takt` to apply 1 suggestion)
+   Compiling rrt-fourcans-canister v0.1.0 (/srv/shared/code/newstack/playground/tripwire-message-bytes-20261029/metrics/rrt/bench/fourcans)
+warning: unused import: `Bytes`
+ --> bench/fourcans/src/ingress.rs:6:16
+  |
+6 |     tripwire::{Bytes, BytesView},
+  |                ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Bytes` and `Text`
+ --> bench/fourcans/src/protocol.rs:8:16
+  |
+8 |     tripwire::{Bytes, Text},
+  |                ^^^^^  ^^^^
+
+warning: type alias `ObserveAdmission` is never used
+  --> bench/fourcans/src/lib.rs:40:6
+   |
+40 | type ObserveAdmission = protocol::ObserveAdmission;
+   |      ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: type alias `ObserveResponse` is never used
+  --> bench/fourcans/src/lib.rs:44:6
+   |
+44 | type ObserveResponse = protocol::ObserveOutputNumbers;
+   |      ^^^^^^^^^^^^^^^
+
+warning: function `route` is never used
+  --> bench/fourcans/src/lib.rs:48:4
+   |
+48 | fn route(
+   |    ^^^^^
+
+warning: function `start_workflow` is never used
+   --> bench/fourcans/src/lib.rs:161:4
+    |
+161 | fn start_workflow(kind: api::Workflow, args: api::Start) -> api::Admission {
+    |    ^^^^^^^^^^^^^^
+
+warning: function `reactor_self` is never used
+   --> bench/fourcans/src/lib.rs:380:4
+    |
+380 | fn reactor_self() -> std::result::Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: struct `Snapshot` is never constructed
+ --> bench/fourcans/src/metrics.rs:6:12
+  |
+6 | pub struct Snapshot {
+  |            ^^^^^^^^
+
+warning: associated function `from_snapshot` is never used
+   --> bench/fourcans/src/metrics.rs:115:12
+    |
+114 | impl Stats {
+    | ---------- associated function in this implementation
+115 |     pub fn from_snapshot(snapshot: Snapshot) -> Self {
+    |            ^^^^^^^^^^^^^
+
+warning: function `with_command` is never used
+   --> bench/fourcans/src/protocol.rs:127:15
+    |
+127 | pub(crate) fn with_command<R>(
+    |               ^^^^^^^^^^^^
+
+warning: function `dispatch_command` is never used
+   --> bench/fourcans/src/protocol.rs:174:15
+    |
+174 | pub(crate) fn dispatch_command<O: Encode>(
+    |               ^^^^^^^^^^^^^^^^
+
+warning: struct `ObserveAdmission` is never constructed
+   --> bench/fourcans/src/protocol.rs:679:19
+    |
+679 | pub(crate) struct ObserveAdmission;
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: function `read_observe_admission` is never used
+   --> bench/fourcans/src/protocol.rs:680:4
+    |
+680 | fn read_observe_admission(value: ObserveInputMessage<'_>) -> Result<ObserveAdmission> {
+    |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `observe_admission` is never used
+   --> bench/fourcans/src/protocol.rs:686:15
+    |
+686 | pub(crate) fn observe_admission(
+    |               ^^^^^^^^^^^^^^^^^
+
+warning: struct `ObserveOutputNumbers` is never constructed
+   --> bench/fourcans/src/protocol.rs:707:19
+    |
+707 | pub(crate) struct ObserveOutputNumbers {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: feature `allocator_ext` is declared but not used
+ --> bench/fourcans/src/lib.rs:2:43
+  |
+2 | #![feature(arbitrary_self_types_pointers, allocator_ext)]
+  |                                           ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rrt-fourcans-canister` (lib) generated 16 warnings (run `cargo fix --lib -p rrt-fourcans-canister` to apply 2 suggestions)
+warning: `rrt-fourcans-canister` (lib test) generated 11 warnings (11 duplicates)
+    Finished `test` profile [unoptimized] target(s) in 51.01s
+     Running unittests src/lib.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-fourcans-canister/77d286516a7a1dd2/out/rrt_fourcans_canister-77d286516a7a1dd2)
+
+running 33 tests
+test ledger::tests::canonical_wire_action_preserves_fields_and_rejects_noncanonical_suffix ... ok
+test ledger::tests::native_record_errors_preserve_their_distinct_wire_outcomes ... ok
+test admissions::tests::delayed_admission_reopen_preserves_fifo_receipt_and_starts_clocks_at_admission ... ok
+test config::tests::reopening_keeps_controls_admission_counts_and_exact_retry_evidence ... ok
+test ledger::tests::prepared_identity_is_not_an_extra_canonical_action_field ... ok
+test protocol::tests::child_event_nested_payload_is_tripwire_and_preserves_route ... ok
+test protocol::tests::borrowed_command_admission_keeps_arbitrary_nat_widths_and_malformed_rejection ... ok
+test protocol::tests::command_action_and_memos_preserve_concrete_values ... ok
+test protocol::tests::borrowed_commands_keep_packet_ranges_and_exact_tripwire_bytes ... ok
+test protocol::tests::borrowed_dispatch_reply_keeps_full_header_admission_and_outcomes ... ok
+test protocol::tests::observe_admission_preserves_nat_validation_without_narrowing_values ... ok
+test protocol::tests::observe_admission_reads_only_header_and_magnitude_end_bytes ... ok
+test protocol::tests::observe_stack_producer_keeps_exact_owned_contract_bytes ... ok
+test protocol::tests::every_dispatch_outcome_survives_its_tag_and_payload ... ok
+test protocol::tests::observe_reply_stack_conversion_preserves_validation_and_values ... ok
+test protocol::tests::output_headers_copy_only_the_selected_variant_and_borrow_the_tail ... ok
+test protocol::tests::observe_stack_reply_keeps_exact_owned_output_contract_bytes ... ok
+test protocol::tests::prepared_action_reuses_command_bytes_without_changing_permanent_payload ... ok
+test protocol::tests::record_header_matches_storage_hash_bytes ... ok
+test workflows::tests::scheduled_wire_round_trip_preserves_finite_child_fields ... ok
+test wire::tests::borrowed_command_and_action_preserve_exact_wire_contracts ... ok
+test ledger::tests::oversized_wire_units_keep_the_reducer_domain_rejection ... ok
+test workflows::tests::native_command_producers_keep_all_three_exact_memo_contracts ... ok
+test ledger::tests::five_actions_replay_rejection_and_cleanup_preserve_owner_boundary ... ok
+test protocol::tests::output_variants_preserve_every_principal_width_and_metric_extreme ... ok
+test workflows::tests::even_scheduled_jobs_add_the_original_remote_maintenance_audit ... ok
+test root::memory::complete_library_and_seven_workflow_catalog_is_compiled ... ok
+test protocol::tests::output_variants_reject_bad_tags_callers_lengths_and_nested_utf8 ... ok
+test admissions::tests::bounds_overflow_and_pending_capacity_reject_before_effects ... ok
+test tests::static_service_projection_keeps_the_real_generic_engine_and_shared_frame ... ok
+test tests::composed_root_rebind_preserves_history_replay_reducer_and_peer_state ... ok
+test workflows::tests::source_framed_payload_sizes_match_exact_admission_boundaries ... ok
+test workflows::tests::all_seven_source_graphs_have_the_same_effect_counts ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/bin/wire.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/rrt-fourcans-canister/eba7bbdc4b181edb/out/wire_interface-eba7bbdc4b181edb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rrt_fourcans_canister
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

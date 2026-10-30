@@ -1,0 +1,8 @@
+{
+  "file": "final-tripwire.completed-index.json.gz",
+  "original_path": "/dev/shm/tripwire-compact-20261029/final-trip-results/memory-trace/1000load-1024batch/completed/index.json",
+  "raw_sha256": "2b795b753c58c629a67af641fbc106b7a44b0f09cdc9060fc6f5993cbd0fd224",
+  "gzip_sha256": "8f3a6625c7b4cb63cf33b57c649635101f62ad9225a30c210ca2550712cad407",
+  "raw_bytes": 2611044,
+  "gzip_bytes": 236655
+}

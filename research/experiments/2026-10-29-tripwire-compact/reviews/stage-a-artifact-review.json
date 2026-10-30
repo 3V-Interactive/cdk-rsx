@@ -1,0 +1,165 @@
+{
+  "status": "PASS",
+  "scope": "Read-only artifact/source/native metadata review. Reviewer ran no Cargo, build, server or canister.",
+  "artifact_directory": "/dev/shm/tripwire-compact-20261029/a-artifacts",
+  "factory_commit": "98534b453104890c534132b38c8785d20baa0eb0",
+  "sdk_commit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "wasm_sha256": "066e09fd6ba90b4bedd672b78da835ad0f92aff50ad659947e67e79e3b901537",
+  "frozen_measured_server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "local_ic_research_source": {
+    "root": "/srv/shared/ic",
+    "commit": "49a94778d9aff90139cadc4f9c14b98b2aae42a4",
+    "measured_binary_source_identity_claimed": false
+  },
+  "features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "target": "wasm64-unknown-unknown",
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "source_unchanged_during_build": true,
+  "verified_manifest_outputs": 24,
+  "verified_canonical_hashes": 19,
+  "verified_archive_source_before_manifest_live_files": 981,
+  "source_alias_count": 0,
+  "embedded_policy_count": 16,
+  "all_embedded_policy_ids_equal_raw": true,
+  "canonical_inspect_matches_saved": true,
+  "canonical_policy_extraction_matches_saved": true,
+  "canonical_check_wire": "PASS",
+  "memory": {
+    "active_data_segments": 3,
+    "address_limit": 6442450944,
+    "bootstrap_address": 16777216,
+    "control_base": 2097152,
+    "data_end": 1810281,
+    "heap_base": 1810288,
+    "hot_control_base": 1081344,
+    "hot_control_bytes": 4096,
+    "initial_memory_bytes": 16842752,
+    "memory64": true,
+    "page_size": 65536,
+    "platform_format": 3,
+    "pointer_width": 64,
+    "profile": "cdk-rsx-shared-pages-wasm64-v1",
+    "raw_methods": {
+      "<cdk-rsx internal> timer_executor": "update",
+      "reactor_receive": "update",
+      "reactor_turn": "update",
+      "start": "update"
+    },
+    "stack_bytes": 1081344,
+    "startup": "guard-bootstrap-and-clean-then-static-replay-then-catalog-admission",
+    "startup_reset_bytes": 728937,
+    "startup_reset_offset": 1081344,
+    "static_data_base": 1085440,
+    "static_limit": 2097152,
+    "typed_root": {
+      "admission_hook": "__cdk_rsx_memory_abi_admit",
+      "clean_marker_address": 16777296,
+      "clean_marker_magic": 3696964110005785683,
+      "contract": "cdk-rsx-closed-catalog-v1",
+      "digest_check": "after-new-static-replay-before-retained-pointers",
+      "handoff_policy": "quiescent-owners-runtime-recovery-v1",
+      "saved_catalog_address": 16777344,
+      "target_publication": "root-lifecycle-after-successful-conversion"
+    },
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "selected_source_receipts": [
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport.rs",
+      "bytes": 92340,
+      "sha256": "4908bf5689acb67e37cb801de92891bb8b93d16888bffd53f19135d8bb8e16ba"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs",
+      "bytes": 12168,
+      "sha256": "8e692d5ce40e841fcc947da98c126975063b9f4f4352b99499885497a07cf5a2"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ingress.rs",
+      "bytes": 3029,
+      "sha256": "528afdba7354573dc264f09e5774bc14836e70c3b815576d08aa52655d6900a0"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/coordination/tripwire.rs",
+      "bytes": 5049,
+      "sha256": "821b30ebcc3c375fd42d9ea5742cd2e0509c5fc854b8ccc0779d4beeaaeb87be"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/block/tripwire.rs",
+      "bytes": 3696,
+      "sha256": "8191cff386262d4853d09efa627f01a7c4eead129d6ce4d8e633ec86b4a0fbd9"
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/shared.rs",
+      "bytes": 15672,
+      "sha256": "82249798e603b5e64896073f40445b5154989b7fbe1d6fc93a9b0973970947cf"
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx-collections/src/nyxus/span.rs",
+      "bytes": 13710,
+      "sha256": "6bf9656d48b92d81876ad16d587b5b78afd2a16d342cddd68cd77d934f9b445d"
+    }
+  ],
+  "unchanged_frozen_transport_regions": [
+    {
+      "name": "row114",
+      "unchanged": true,
+      "sha256": "7ef4af2cfedd22c1de7883ba82009822d45e872bf2bb825b81473d405ff459c2"
+    },
+    {
+      "name": "row_parsing_principals_expiry_reader_accounting",
+      "unchanged": true,
+      "sha256": "1cb475473bca808189e824bee5007d4ebde6f50369d092bd4178a37aec9078a0"
+    },
+    {
+      "name": "retained_packet",
+      "unchanged": true,
+      "sha256": "e9488a6844afb1d3aa452ead7c1b32951633b67b250a6258b93d22a00edf6c99"
+    }
+  ],
+  "native_metadata": {
+    "tripwire-header.json": {
+      "sha256": "d9c0fee7fcac61b201aaeeffc77c11c3eceaffb7d11b0ae46bb26ec9facb5896",
+      "matches_previously_reviewed_native": true,
+      "fixed_len": 219
+    },
+    "tripwire-ingress.json": {
+      "sha256": "4505bb8f8dfee09ae01bd21022af06d955aec896d93ef7c6432d6cd2dc0bc94a",
+      "matches_previously_reviewed_native": true,
+      "request_fixed_len": 103,
+      "response_fixed_len": 2
+    },
+    "actual_host_metadata_fingerprint_slot_verification": "PASS"
+  },
+  "artifact_receipts": {
+    "manifest.json": "14e585bdeb9ac4856ae531b53b77f061f8c4fd29a8a86444ce0718eeafd33044",
+    "reactor_cell.manifest.json": "728aa41cf933286b2160f2a7d26f335eadfb7820ef9faa88e1ad738852e48114",
+    "reactor_cell.build.json": "6e8337cf6b7ce694e908c559039597d9cf26e2855edfdad17739d5959ef42824",
+    "reactor_cell.source-archive.json.gz": "fec8588dcee64163667a02600d2a150f92ae9f667c8407e7449dd5b03ea6a80f",
+    "reactor_cell.memory.json": "030ad43e47d817ded794801f43fba60a163474cd02fd80338199bdc2be6d28ed",
+    "reactor_cell.policies.json": "9deb63c5389bc1352d089b6e34da075e5c7a9c00536ec5ff6d5d0c8d7a960202"
+  },
+  "root_graph_evidence_limit": "Actual emitted memory metadata proves geometry/lifecycle and embedded source policies, not a serialized physical graph dump. Retained SharedBytes graph was source/native-fixture reviewed separately.",
+  "pending": [
+    "Actual callback/storage/recovery qualification (fixture lane)"
+  ],
+  "verdict": "No artifact, source preservation, target, alias or host metadata blocker. Stage B remains unimplemented until Stage A measured review.",
+  "matched_launch_receipts": {
+    "normalized_command_equal_original_tripwire_and_wire": true,
+    "runner_sha256": "937c9b602e81052b262e0852446575cf1b0dc7f3bfe31c5f5ebb5de1dafb7596",
+    "auditor_sha256": "358b6a7d8f7a1ec95547718e04b286e933ec93371320f9ce1fd6aad1ba47a014",
+    "host_dependency_hashes_and_versions_equal": true,
+    "host_dependency_path_difference": "Only source-root paths of vendored dcid receipts relocate from old transport worktree to integration; every input hash is unchanged.",
+    "launch_sha256": "fa62501e4dd73599caa58fe1286cdd306206b6b0d87f319dcf7c5af71894e5ea"
+  },
+  "heavy16_review": {
+    "status": "PASS with root worst-latency limit reported",
+    "comparison": "stage-a-comparison.json",
+    "trace": "stage-a-trace-audit.json",
+    "cost": "stage-a-cost.json"
+  }
+}

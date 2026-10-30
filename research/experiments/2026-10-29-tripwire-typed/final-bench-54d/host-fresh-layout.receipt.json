@@ -1,0 +1,19 @@
+{
+  "name": "host-fresh-layout",
+  "command": [
+    "node",
+    "bench/protocols/tripwire-20/run.mjs",
+    "--self-test",
+    "--layout",
+    "/dev/shm/tripwire-bench-final-20261030/layout.json"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793323731.866237,
+  "elapsed_seconds": 1.880039930343628,
+  "source_unchanged_during_command": true,
+  "expected_fixture_lockfile_setup_only": false,
+  "changed_files": [],
+  "cargo_target_dir": null,
+  "tmpdir": null,
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

@@ -1,0 +1,11 @@
+{
+  "candidate": "safe append-based owned encoder",
+  "status": "rejected",
+  "base_sdk": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "patch": "candidate-1-safe-append.patch",
+  "patch_sha256": "0690ece69d8a7c85a9fdb5adc09a1838e9c6c172bb6491b096410647d2fd4201",
+  "correctness": "50 native runtime/derive tests and 8 doctests passed",
+  "finding": "Owned native probe removes complete-output memset, but expands from 45 to 192 LLVM instructions and from 5 to 29 branches. Vec::extend_from_slice retains growth paths after pre-reservation; reusable path remains 39 LLVM instructions. Not recommended for 100-method code-size qualification.",
+  "evidence": "native-ir-summary.json",
+  "wasm_measured": false
+}

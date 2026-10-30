@@ -1,0 +1,26 @@
+{
+  "method": "Read-only patch check against a temporary external Git index populated from SDK484; neither worktree nor its actual index was changed.",
+  "checks": [
+    {
+      "candidate": "writer",
+      "commit": "f8c256396ade397d1ae4df78d290c2a23ac936d0",
+      "applies_independently_to": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+      "git_apply_cached_check_exit": 0,
+      "stderr": ""
+    },
+    {
+      "candidate": "cold_rejection",
+      "commit": "3e7d327775f7e62a329dfebc883a56aab2905b8c",
+      "applies_independently_to": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+      "git_apply_cached_check_exit": 0,
+      "stderr": ""
+    },
+    {
+      "candidate": "cold_control_initialization",
+      "commit": "489b69a9f55d4309a3bf7fe641d2a0dfce21769d",
+      "applies_independently_to": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+      "git_apply_cached_check_exit": 0,
+      "stderr": ""
+    }
+  ]
+}

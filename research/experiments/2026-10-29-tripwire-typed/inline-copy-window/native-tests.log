@@ -1,0 +1,88 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-typed-20261029/inline-copy-sdk/ver1/crates/cdk-rsx-tripwire)
+warning: feature `allocator_ext` is declared but not used
+  --> crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
+     Running tests/list.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-tripwire/2f56d8dfefa63206/out/list-2f56d8dfefa63206)
+
+running 8 tests
+test children_encode_once_into_exact_final_destination_spans ... ok
+test count_zero_and_zero_width_children_are_unambiguous ... ok
+test fixed_children_have_no_offset_table_and_use_direct_indices ... ok
+test directory_validation_is_bounded_and_child_structure_opens_lazily ... ok
+test fixed_width_children_still_validate_their_fallible_args ... ok
+test malformed_container_metadata_rejects_without_child_reads ... ok
+test parent_builder_uses_borrowed_typed_args_and_scoped_iteration ... ok
+test variable_children_use_cumulative_ends_and_exact_original_windows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nested.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-tripwire/bca4adc702ffd7b5/out/nested-bca4adc702ffd7b5)
+
+running 10 tests
+test child_bool_limits_and_text_validation_remain_selected_and_lazy ... ok
+test child_caps_and_truncation_reject_before_child_fixed_copy ... ok
+test cross_module_typed_args_preserve_the_equivalent_byte_field_encoding ... ok
+test explicit_nested_caps_narrow_without_changing_the_child_contract_or_bytes ... ok
+test nested_structural_admission_is_lazy_but_covers_all_child_intervals ... ok
+test native_typed_metadata_references_flat_child_schemas_only ... ok
+test scalar_rejection_leaves_nested_headers_and_payload_unread ... ok
+test selected_child_owns_its_header_and_borrows_the_exact_original_frame ... ok
+test typed_encoders_refuse_changing_lengths_before_publishing_an_implicit_tail ... ok
+test zero_width_and_fixed_children_keep_exact_canonical_widths ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/structure.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-tripwire/a0de230538b99de1/out/structure-a0de230538b99de1)
+
+running 7 tests
+test descending_ignored_interval_rejects_before_scalar_or_nonadjacent_reads ... ok
+test every_admitted_end_pair_is_nondecreasing_and_inside_the_exact_payload ... ok
+test nested_open_uses_exact_child_length_and_only_copies_child_fixed_bytes ... ok
+test raw_request_still_requires_its_callers_own_directory_contract ... ok
+test size_and_truncation_refuse_before_any_fixed_copy ... ok
+test well_formed_structure_does_not_eagerly_validate_max_bool_or_utf8 ... ok
+test zero_or_one_variable_has_no_directory_work_and_keeps_lazy_limits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/windows.rs (/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-tripwire/73baafea130bbb8f/out/windows-73baafea130bbb8f)
+
+running 6 tests
+test child_window_outlives_local_byte_view_and_copies_only_its_fixed_area ... ok
+test direct_region_writer_publishes_only_the_exact_successful_span ... ok
+test compiled_message_bounds_preserve_the_old_representable_domain ... ok
+test native_const_metadata_uses_flat_schema_refs_and_the_existing_domain ... ok
+test virtual_large_origins_do_not_turn_relative_offsets_into_pointers ... ok
+test windows_check_relative_ranges_and_admission_before_source_copy ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

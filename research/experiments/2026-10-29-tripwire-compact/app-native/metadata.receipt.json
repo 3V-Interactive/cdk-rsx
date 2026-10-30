@@ -1,0 +1,19 @@
+{
+  "name": "metadata",
+  "command": [
+    "cargo",
+    "metadata",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "--locked",
+    "--offline",
+    "--format-version=1"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793308341.9013786,
+  "elapsed_seconds": 0.25074172019958496,
+  "source_unchanged_during_command": true,
+  "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-compact-app-native",
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

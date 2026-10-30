@@ -1,0 +1,13 @@
+diff --git a/rrt/crates/cdk-rsx-takt/src/coordination.rs b/rrt/crates/cdk-rsx-takt/src/coordination.rs
+index 2ea97ed9..2ad6b2bf 100644
+--- a/rrt/crates/cdk-rsx-takt/src/coordination.rs
++++ b/rrt/crates/cdk-rsx-takt/src/coordination.rs
+@@ -3,7 +3,7 @@ use crate::{Context, Key, Known, Outcome, Problem, ReactorContext};
+ use cdk_rsx::Principal;
+ use cdk_rsx_common::{Error, Result};
+ use cdk_rsx_reactor::{
+-    Address, Decision, Origin, Reactor, WorkPriority,
++    Address, Decision, Reactor, WorkPriority,
+     scheduler::{Driver, Lease, Readiness, Scheduler},
+ };
+ use cdk_rsx_store::{Access, ReadScope, Scope};
