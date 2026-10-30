@@ -489,7 +489,7 @@ mod tests {
     }
 
     #[test]
-    fn malformed_selected_boundaries_and_admission_reject_before_payload_reads() {
+    fn malformed_outer_boundaries_and_admission_reject_before_payload_reads() {
         let bytes = TripleReqArgs {
             nonce: 29,
             first: b"a",
@@ -508,10 +508,9 @@ mod tests {
                 reads: RefCell::new(Vec::new()),
             };
             assert!(
-                TripleReq::with_source(&source, REQUEST_BYTES, |request| {
-                    request.middle().map(|_| ())
-                })
-                .unwrap()
+                TripleReq::with_source(&source, REQUEST_BYTES, |_| panic!(
+                    "invalid outer directory admitted"
+                ))
                 .is_err()
             );
             assert_eq!(source.reads.borrow().as_slice(), &[0..TripleReq::FIXED_LEN]);
