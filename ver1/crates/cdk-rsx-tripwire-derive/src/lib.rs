@@ -361,6 +361,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
                 | "SCHEMA"
                 | "DESCRIPTOR"
                 | "FIELDS"
+                | "SCALAR_OFFSETS"
                 | "visit_schemas"
         ) {
             return Err(syn::Error::new(
@@ -532,6 +533,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
     let mut checks = Vec::new();
     let mut writes = Vec::new();
     let mut descriptors = Vec::new();
+    let mut scalar_offsets = Vec::new();
     for (field, field_name, kind, start, previous) in &parsed {
         let ident = field.ident.as_ref().expect("named field");
         let docs = &field.attrs;
@@ -544,6 +546,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         } else {
             (location.clone(), quote!(::core::option::Option::None))
         };
+        scalar_offsets.push(scalar_offset.clone());
         descriptors
             .push(quote!((#field_name, #wire_name, #scalar_offset, #boundary_offset, (#bound) as ::core::primitive::u32)));
         let (return_ty, getter, input_ty, write) = match kind {
@@ -708,6 +711,7 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
     } else {
         quote!(self.encode_into(&mut output)?;)
     };
+    let field_count = parsed.len();
     Ok(quote! {
         #(#contract_checks)*
         #(#docs)*
@@ -716,6 +720,9 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
         }
         impl<'msg> #name<'msg> {
             pub const FIXED_LEN: ::core::primitive::usize = #fixed_len;
+            /// Scalar positions in declaration order; payload fields have no scalar position.
+            /// Constant evaluation can bind selected positions without runtime metadata.
+            pub const SCALAR_OFFSETS: [::core::option::Option<::core::primitive::usize>; #field_count] = [#(#scalar_offsets),*];
             #metadata
             /// Named fields: (name, wire kind, scalar offset, payload-end boundary offset, byte bound).
             #[cfg(not(target_family = "wasm"))]
@@ -999,6 +1006,14 @@ mod tests {
             quote!(
                 struct Bad {
                     visit_schemas: u64,
+                }
+            ),
+            "reserved",
+        );
+        reject(
+            quote!(
+                struct Bad {
+                    SCALAR_OFFSETS: u64,
                 }
             ),
             "reserved",

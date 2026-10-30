@@ -359,6 +359,10 @@ is `null` for the final variable field. `FIELDS` contains
 locations. Standalone users import `message` from `cdk_rsx_tripwire`; SDK
 applications use `cdk_rsx::tripwire::message`.
 
+`Submit::SCALAR_OFFSETS` is available on every target for compiled adapters. Its
+declaration-ordered entries are `Some(offset)` for scalars and `None` for payload
+fields. Bind positions in constant evaluation to avoid runtime metadata access.
+
 Typed fields add a flat native-only child `schema` reference; child descriptors
 are not recursively embedded. List schema identities include their child
 contract and count cap. Existing scalar/bytes/text descriptors and identities

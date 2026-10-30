@@ -8,6 +8,14 @@ pub struct Submit {
     body: Bytes<1048576>,
 }
 
+// Low-level adapters can use positions in const evaluation on every target.
+const SUBMIT_USER_ID_OFFSET: usize = Submit::SCALAR_OFFSETS[0].expect("scalar field");
+const _: () = {
+    assert!(SUBMIT_USER_ID_OFFSET == 0);
+    assert!(Submit::SCALAR_OFFSETS[1].is_none());
+    assert!(Submit::SCALAR_OFFSETS[2].is_none());
+};
+
 struct Observed<'a> {
     bytes: &'a [u8],
     reads: RefCell<Vec<Range<usize>>>,
@@ -34,6 +42,9 @@ fn borrowed_builder_preserves_exact_fixed_and_payload_layout() {
         body: &body,
     };
     assert_eq!(Submit::FIXED_LEN, 12);
+    for (offset, field) in Submit::SCALAR_OFFSETS.iter().zip(Submit::FIELDS) {
+        assert_eq!(*offset, field.2.map(|offset| offset as usize));
+    }
     assert_eq!(
         Submit::DESCRIPTOR,
         r#"{"format":"tripwire-compact-1","name":"Submit","fixed_len":12,"fields":[{"name":"user_id","kind":"u64","offset":0,"bound":8},{"name":"title","kind":"text","boundary_offset":8,"bound":128},{"name":"body","kind":"bytes","boundary_offset":null,"bound":1048576}]}"#
