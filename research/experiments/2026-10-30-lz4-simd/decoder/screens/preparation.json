@@ -1,0 +1,69 @@
+{
+  "candidates": [
+    {
+      "variant": "a",
+      "worktree": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a",
+      "branch": "experiment/lz4-simd-20261030-screen-decoder-a",
+      "frozen_candidate": "29b4e39a4b3798651b970bea6bc096d43a605f99",
+      "screen_head": "aeef123bb70b0f437edf753dd0680f805e4e4d36",
+      "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+      "bench_commits": [
+        "1699727f",
+        "0affbf59",
+        "314fea66"
+      ],
+      "links": {
+        "cdk-rsx/ver1/.rustup": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup",
+        "cdk-rsx/ver1/.cargo-home": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+        "tests/pocketic/node_modules": "/srv/shared/code/newstack/tests/pocketic/node_modules",
+        "rrt/bench/fourcans-rsx/node_modules": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules",
+        "rrt/bench/chat-rsx/node_modules": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules"
+      }
+    },
+    {
+      "variant": "b",
+      "worktree": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-b",
+      "branch": "experiment/lz4-simd-20261030-screen-decoder-b",
+      "frozen_candidate": "5e2aa0f1a3b284fce03ca0a258205c4204e864fb",
+      "screen_head": "fa702c7fba852e927d0f0b7e8de808b73171c626",
+      "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+      "bench_commits": [
+        "1699727f",
+        "0affbf59",
+        "314fea66"
+      ],
+      "links": {
+        "cdk-rsx/ver1/.rustup": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup",
+        "cdk-rsx/ver1/.cargo-home": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+        "tests/pocketic/node_modules": "/srv/shared/code/newstack/tests/pocketic/node_modules",
+        "rrt/bench/fourcans-rsx/node_modules": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules",
+        "rrt/bench/chat-rsx/node_modules": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules"
+      }
+    },
+    {
+      "variant": "c",
+      "worktree": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-c",
+      "branch": "experiment/lz4-simd-20261030-screen-decoder-c",
+      "frozen_candidate": "8f86abdd90d22fe50dee7ae8af55581c7e10d048",
+      "screen_head": "7da49102bbb1bc286d40c1e81338e40a3296c6f4",
+      "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+      "bench_commits": [
+        "1699727f",
+        "0affbf59",
+        "314fea66"
+      ],
+      "links": {
+        "cdk-rsx/ver1/.rustup": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup",
+        "cdk-rsx/ver1/.cargo-home": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+        "tests/pocketic/node_modules": "/srv/shared/code/newstack/tests/pocketic/node_modules",
+        "rrt/bench/fourcans-rsx/node_modules": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules",
+        "rrt/bench/chat-rsx/node_modules": "/srv/shared/code/newstack/rrt/bench/chat-rsx/node_modules"
+      }
+    }
+  ],
+  "cargo_run": false,
+  "corpus": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/rrt-corpus/manifest.json",
+  "oracle": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/compression-oracle",
+  "baseline_artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-artifact-001",
+  "baseline_results": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001"
+}

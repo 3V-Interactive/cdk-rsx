@@ -7,7 +7,8 @@ qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
-| RRT Heavy16, optional Tripwire | [Clock reuse and compressed peer batches](heavy16/bench-2026-10-30-tripwire-round4.md) | Six matched runs, instruction/cycle tradeoffs, heap-page attribution, current-image lifecycle checks and bounded Wasm growth |
+| RRT Heavy16, optional Tripwire | [Bounded SIMD LZ4 encoder](bench-2026-10-30-lz4-simd.md) | Matched complete costs, unchanged work/latency/pages and current-image recovery; [previous clock/compression round](heavy16/bench-2026-10-30-tripwire-round4.md) retains the transport tradeoffs |
+| Reusable LZ4 compression | [Encoder and decoder experiments](bench-2026-10-30-lz4-simd.md) | Staged bulk codec instructions, actual Wasm interoperability and rejected SIMD decoder paths |
 | RRT Heavy16, default Wire | [Compact borrowing and row validation](heavy16/bench-2026-10-29-tripwire-round2.md) | Last complete Wire comparison; later Tripwire-specific results do not requalify this mode |
 | Input preparation and persistent uploads | [Direct Tripwire initialization](bench-2026-10-29-tripwire-path.md) | 768 checksum-free input calls and 180 Nyxus/Hylix uploads; before/after zeroing, exact readback, same-artifact KEEP and rollback |
 | Twenty argument/return scenarios | [Tripwire, IC Wire and SDK Candid](bench-2026-10-29-tripwire-20.md) | 540 complete physical updates, full response checks, selective/full reads and replies; four separately built Wasm images and preserved failed host runs |

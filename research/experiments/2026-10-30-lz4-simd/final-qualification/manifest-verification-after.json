@@ -1,0 +1,29 @@
+{
+  "format": "lz4-final-manifest-reverification-v1",
+  "recorded_at": "2026-10-30T11:02:20.700Z",
+  "phase": "After both actual IC runs and the final strict source guard",
+  "verifications": [
+    {
+      "command": [
+        "node",
+        "tests/pocketic/verify-build.mjs",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-finish-artifacts-001/manifest.json"
+      ],
+      "cwd": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected",
+      "exit": 0,
+      "stdout": "\u001b]2;devbox\u0007Verified 1050 build input and output hashes.\n",
+      "tool_reported_wall_seconds": 0.50055609
+    },
+    {
+      "command": [
+        "node",
+        "tests/pocketic/verify-build.mjs",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-callback-finish-artifacts-001/manifest.json"
+      ],
+      "cwd": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected",
+      "exit": 0,
+      "stdout": "\u001b]2;devbox\u0007Verified 1047 build input and output hashes.\n",
+      "tool_reported_wall_seconds": 0.493300827
+    }
+  ]
+}

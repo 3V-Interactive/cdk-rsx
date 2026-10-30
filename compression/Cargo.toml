@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["algo/*"]
+members = ["algo/*", "bench/canister", "bench/oracle"]
 exclude = ["algo/lz4/vendor/lz4_flex"]
 
 [workspace.package]

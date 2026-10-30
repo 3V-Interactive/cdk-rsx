@@ -1,0 +1,34 @@
+{
+  "tool": "/nix/store/dgqaq6v1saj6nrd6dprq0ni7d77mlac2-wabt-1.0.37/bin/wasm2wat",
+  "tool_sha256": "3f203e7e44351bbbfba5f7423ea8bf59275511f0a97a33a3821946fc230743cc",
+  "records": [
+    {
+      "variant": "baseline",
+      "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-artifact-001/compression-bench.wasm",
+      "wasm_sha256": "4a95f6b4fd025b271d4114a5f1ab2ee4e928918b8492ea48e373a5503908c155",
+      "wat": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-baseline-screen-disassembly-001.wat",
+      "wat_sha256": "903f4c17fe836552a45218debee2d008fa72fe5b22a65932a1d19567c74fa088",
+      "command": [
+        "/nix/store/dgqaq6v1saj6nrd6dprq0ni7d77mlac2-wabt-1.0.37/bin/wasm2wat",
+        "--enable-all",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-artifact-001/compression-bench.wasm",
+        "-o",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-baseline-screen-disassembly-001.wat"
+      ]
+    },
+    {
+      "variant": "a",
+      "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/compression-bench.wasm",
+      "wasm_sha256": "25da9e7cc48c810bf45d3035282e4141e8065d43b3a3837473a4f53ddd019848",
+      "wat": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-disassembly-001.wat",
+      "wat_sha256": "744a0affdba5df6a108952193dc6ce78878fe92b7b9dfc90604a4ee618278d0f",
+      "command": [
+        "/nix/store/dgqaq6v1saj6nrd6dprq0ni7d77mlac2-wabt-1.0.37/bin/wasm2wat",
+        "--enable-all",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/compression-bench.wasm",
+        "-o",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-disassembly-001.wat"
+      ]
+    }
+  ]
+}

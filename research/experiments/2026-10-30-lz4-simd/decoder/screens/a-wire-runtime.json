@@ -1,0 +1,8 @@
+{
+  "variant": "a",
+  "returncode": 0,
+  "tool": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-artifact-001/compression-bench.wasm-tool",
+  "tool_sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48",
+  "stdout": "{\n  \"node\": {\n    \"path\": \"/nix/store/hkvwiwp6vdy0z1yqq5giinvbxj4h8516-nodejs-24.11.1/bin/node\",\n    \"version\": \"v24.11.1\",\n    \"bytes\": 72503624,\n    \"sha256\": \"eb0e7326b8ca3c18ae3ce878566c8c154b88132c28c794f337f0f69b521d7495\"\n  },\n  \"outputs\": [\n    \"/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/tests/pocketic/.generated/wire-runtime.mjs\",\n    \"/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/tests/pocketic/.generated/wire-codec.mjs\"\n  ]\n}\n",
+  "stderr": ""
+}

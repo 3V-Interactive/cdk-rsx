@@ -1,0 +1,47 @@
+{
+  "status": "PASS for authored changes",
+  "scope": "Only exact immutable native-test stdout and objdump output below retain original whitespace; no captured bytes were edited.",
+  "authored_diff_check_exit": 0,
+  "frozen_output_whitespace": [
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/decoder/screens/a-native.log.txt",
+      "sha256": "6f2c1d3d1c17e54f4ae2f4ab1abb64ad7861b0abe2861679e6de896ab12d272f"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/decoder/screens/b-native.log.txt",
+      "sha256": "61ad79b1b2e77b101e9d59ba3595ef4b947b403d854d06796d611031b2f5301f"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/decoder/screens/c-native.log.txt",
+      "sha256": "238a489b4a8f5b1203c52d20d3b6a00077ccc566f12cedb12a1660c4151c622f"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/decoder/screens/d-native.log.txt",
+      "sha256": "19f7bb68661b1a8bdafe8961e7bf89cd31b75ea1c3851bee73b6835b2ad72865"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/encoder/candidate1/native-tests.log",
+      "sha256": "183b8878042833450bc9fc8ab9b97ee15662fa6cb4ed45f68cb8d50cc7028801"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/encoder/hybrid/native-tests.log",
+      "sha256": "e43711b0bacef9d1692fce75c90e1841fc66ab0ab285b99b5eff8bc823f836df"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/encoder/hybrid/screen/native-tests.log",
+      "sha256": "7617dc63995da4ced086a49748f1f4a4ba9833765a82fbee9a1dc4bbae1fdcd5"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/encoder/screen/native-tests.log",
+      "sha256": "551938864f5a40c6d2c612cd0f445bca273f93e80d06005a5bda09d72ea0832f"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/selected-probe/direct-raw-wasm-disassembly.txt",
+      "sha256": "d9f0fd01e0465c37dace216139e2954d9b69d5417806f80f3ca46b9b109325b8"
+    },
+    {
+      "path": "research/experiments/2026-10-30-lz4-simd/selected-probe/direct-wasm-disassembly.txt",
+      "sha256": "19332e97141621244b41d3280513ab7666aefe1cd6f19afeb5b46f96765a0fbe"
+    }
+  ]
+}

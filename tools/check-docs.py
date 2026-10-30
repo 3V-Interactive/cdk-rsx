@@ -42,6 +42,10 @@ def current_paths():
     paths.extend((ROOT / "docs").rglob("*.md"))
     paths.extend((ROOT / "bench").glob("*/README.md"))
     paths.append(ROOT / "bench/four-way/instrument/README.md")
+    paths.extend(ROOT / "compression" / name for name in (
+        "README.md", "AGENTS.md", "TODO.md", "bench/README.md",
+    ))
+    paths.extend((ROOT / "compression/algo").glob("*/*.md"))
     paths.extend(ROOT / "crypto" / name for name in (
         "README.md", "AGENTS.md", "TODO.md", "best.md", "BENCHMARKS.md", "algo/README.md", "bench/README.md",
     ))

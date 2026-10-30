@@ -1,0 +1,85 @@
+diff --git a/compression/README.md b/compression/README.md
+--- a/compression/README.md
++++ b/compression/README.md
+@@ -14,8 +14,10 @@
+ Checked public encoding and decoding remain enabled. The private SIMD helper
+ uses reviewed intrinsics over initialized in-bounds slices; the encoder core
+ retains `forbid(unsafe_code)`. Decoder and copy implementations remain upstream.
+-Actual Wasm interoperability and the staged screen passed for the selected
+-encoder; complete application qualification is recorded separately in research.
++The selected encoder passed native interoperability, installed-Wasm block and
++direct-helper checks, source bounds review and matched complete RRT qualification.
++The [dated round report](../research/benchmarks/bench-2026-10-30-lz4-simd.md)
++records the artifacts, measurements, recovery gates and rejected alternatives.
+ 
+ Use the pinned environment from the repository root:
+ 
+diff --git a/compression/TODO.md b/compression/TODO.md
+--- a/compression/TODO.md
++++ b/compression/TODO.md
+@@ -3,11 +3,13 @@
+ - [x] Extract licensed LZ4 0.14.0 into `algo/lz4` with source receipts.
+ - [x] Route Tripwire Reactor packets through the reusable algorithm crate.
+ - [x] Qualify native resolution and bidirectional upstream interoperability.
+-- [ ] Publish the extraction and SDK/harness repository heads.
+-- [ ] Add staged bulk IC benchmarks with body, whole-call and page accounting.
+-- [ ] Try SIMD128 match-length/search improvements in a separate worktree.
+-- [ ] Try SIMD128 literal and overlapping-match decoding in a separate worktree.
+-- [ ] Review Wasm instruction tariffs, bounds, overlap and compiled SIMD use.
+-- [ ] Compare promising changes on matched complete Heavy16; select improvements
+-      with bounded installed-size growth and unchanged work/latency.
+-- [ ] Preserve alternatives, update the current index and publish the selection.
++- [x] Publish the extraction and SDK/harness repository heads.
++- [x] Add staged bulk IC benchmarks with body, whole-call and page accounting.
++- [x] Select bounded SIMD128 match extension after the scalar prefix.
++- [x] Test decoder copy/overlap alternatives and retain the upstream decoder.
++- [x] Review IC instruction tariffs, initialized-slice bounds and compiled SIMD.
++- [x] Qualify the selected encoder on matched complete Heavy16 and actual recovery
++      fixtures, preserving work, request bytes, latency and grown heap capacity.
++- [x] Preserve rejected alternatives and link the
++      [dated round report](../research/benchmarks/bench-2026-10-30-lz4-simd.md).
++- [ ] Publish the qualified selection and current navigation.
+diff --git a/compression/algo/lz4/README.md b/compression/algo/lz4/README.md
+--- a/compression/algo/lz4/README.md
++++ b/compression/algo/lz4/README.md
+@@ -20,7 +20,9 @@
+ free of `unsafe`. Checked decoding, literal copies and overlap expansion remain
+ the upstream safe implementation.
+ 
+-Actual installed Wasm passed the full public block/oracle/adversarial corpus and
+-22 staged rows. Direct helper checks run in a separate `match-probe` correctness
+-image. Staged instruction improvements do not establish complete application
+-performance; see the dated experiment and Heavy16 qualification.
++The selected encoder passed independent upstream block interoperability,
++installed-Wasm adversarial checks and a separate `match-probe` helper gate.
++The [dated round report](../../../research/benchmarks/bench-2026-10-30-lz4-simd.md)
++records staged and complete RRT measurements, artifact identities and actual
++recovery qualification. Correctness probe images remain separate from
++featureless performance artifacts.
+diff --git a/compression/algo/lz4/PATCHES.md b/compression/algo/lz4/PATCHES.md
+--- a/compression/algo/lz4/PATCHES.md
++++ b/compression/algo/lz4/PATCHES.md
+@@ -24,6 +24,8 @@
+   selected safety boundary. Decoder, sink and fast-copy implementations remain
+   byte-for-byte upstream.
+ 
+-The selected encoder passed actual Wasm block interoperability/adversarial
+-checks and the 22-row staged screen. Complete Heavy16 remains the application
+-selection gate; discarded decoder experiments are not part of this library.
++The selected encoder passed actual Wasm block/oracle/adversarial and direct
++helper checks, staged measurements and matched complete RRT qualification.
++The [dated round report](../../../research/benchmarks/bench-2026-10-30-lz4-simd.md)
++records exact artifacts, measurements and recovery gates. Rejected decoder
++experiments are preserved as research; decoder and copy code remain upstream.
+diff --git a/compression/bench/README.md b/compression/bench/README.md
+--- a/compression/bench/README.md
++++ b/compression/bench/README.md
+@@ -116,4 +116,7 @@
+ installation transport hash, plan, raw traces, cycle snapshots, setup/warmup/
+ control records, all results, interoperability corpora and actual output bytes.
+ Failures stay explicit; incomplete traces stop the run. Complete application
+-selection remains the matched [Heavy16 gate](../../research/benchmarks/heavy16/README.md).
++selection uses the matched [Heavy16 gate](../../research/benchmarks/heavy16/README.md).
++The [dated LZ4 round report](../../research/benchmarks/bench-2026-10-30-lz4-simd.md)
++records the selected source, artifact identities, measurements and separate
++actual-Wasm recovery qualification.

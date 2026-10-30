@@ -1,0 +1,17 @@
+crypto/algo/batch/SIMD128-EXPERIMENT.md:205: missing local target ../../bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/audit.json
+crypto/algo/batch/SIMD128-EXPERIMENT.md:206: missing local target ../../bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/audit.json
+crypto/algo/batch/SIMD128-EXPERIMENT.md:207: missing local target ../../bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/audit.json
+crypto/algo/batch/SIMD128-EXPERIMENT.md:208: missing local target ../../bench/results/schnorr-simd-r4-malformed-points-20261026-msm-06/audit.json
+crypto/algo/batch/SIMD128-EXPERIMENT.md:210: missing local target ../../bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/simd-stack-prologues.json
+crypto/algo/curves/ED25519-SIMD128.md:74: missing local target ../../bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/results.json
+crypto/algo/curves/ED25519-SIMD128.md:75: missing local target ../../bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026/results.json
+crypto/algo/curves/ED25519-SIMD128.md:76: missing local target ../../bench/results/r4-ed25519-simd-tails-m256-20261026/results.json
+crypto/algo/curves/ED25519-SIMD128.md:77: missing local target ../../bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/simd128-proof.json
+crypto/algo/curves/ED25519-SIMD128.md:78: missing local target ../../bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/simd128-stack-proof.json
+crypto/algo/secp256k1/SIMD128-EXPERIMENT.md:135: missing local target ../../bench/results/ecdsa-simd-firstwave100-matrix-20261026/comparison.csv
+crypto/algo/secp256k1/SIMD128-EXPERIMENT.md:136: missing local target ../../bench/results/ecdsa-simd-firstwave100-matrix-20261026/qualification-summary.json
+crypto/algo/secp256k1/SIMD128-EXPERIMENT.md:138: missing local target ../../bench/results/ecdsa-simd-firstwave500-matrix-20261026/results.json
+crypto/algo/secp256k1/SIMD128-EXPERIMENT.md:142: missing local target ../../bench/results/ecdsa-simd-firstwave-tails-20261026/results.json
+crypto/algo/secp256k1/SIMD128-EXPERIMENT.md:145: missing local target ../../bench/results/ecdsa-simd-firstwave-fallback-20261026/results.json
+crypto/algo/secp256k1/SIMD128-EXPERIMENT.md:156: missing local target ../../bench/results/ecdsa-simd-firstwave-preflight-20261026/preflight.json
+16 documentation link error(s) in 157 scoped files.

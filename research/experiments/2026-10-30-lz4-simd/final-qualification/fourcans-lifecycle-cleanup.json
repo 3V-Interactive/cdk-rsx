@@ -1,0 +1,9 @@
+{
+  "path": "/dev/shm/lz4life",
+  "private_server_absent": true,
+  "owned_servers_remaining": [],
+  "state_children_remaining": [],
+  "removed_empty_state_parent": true,
+  "session_shutdown_removed_private_state_children": true,
+  "no_other_process_or_state_touched": true
+}

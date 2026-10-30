@@ -9,9 +9,15 @@ state or depend on benchmark canisters.
 | --- | --- |
 | [LZ4](algo/lz4/) | Standard LZ4 blocks; in-place destination APIs for Reactor peer packets and other bounded application payloads |
 
-The initial extraction preserves `lz4_flex` 0.14.0's implementation and checked
-encode/decode settings. Local SIMD128 experiments and fresh measurement remain
-in progress; relocation alone establishes no performance improvement.
+The selected encoder extends long matches with bounded SIMD128 comparisons on
+Wasm64 after an inline scalar prefix; other targets retain the scalar path.
+Checked public encoding and decoding remain enabled. The private SIMD helper
+uses reviewed intrinsics over initialized in-bounds slices; the encoder core
+retains `forbid(unsafe_code)`. Decoder and copy implementations remain upstream.
+The selected encoder passed native interoperability, installed-Wasm block and
+direct-helper checks, source bounds review and matched complete RRT qualification.
+The [dated round report](../research/benchmarks/bench-2026-10-30-lz4-simd.md)
+records the artifacts, measurements, recovery gates and rejected alternatives.
 
 Use the pinned environment from the repository root:
 

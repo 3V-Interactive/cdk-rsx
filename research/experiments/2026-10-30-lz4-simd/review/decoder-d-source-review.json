@@ -1,0 +1,32 @@
+{
+  "status": "PASS_SOURCE_REVIEW",
+  "head": "92ff0956f707126498e16376812dfa6b9f42e46c",
+  "parent": "7da49102bbb1bc286d40c1e81338e40a3296c6f4",
+  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "reviewed_files": [
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/simd_copy.rs",
+      "bytes": 6924,
+      "sha256": "c9eaf6eb21d573aa98e13e0f62bc1c6313cdfe2e0efcb908d4932931c03c46e8"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/fastcpy.rs",
+      "bytes": 4391,
+      "sha256": "a340f054d5f29c60653317fa6faca9e0debdbd7024461c145e1f5390fc89078f"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/sink.rs",
+      "bytes": 11379,
+      "sha256": "e8ec0b2c9ab8ea6e101090162064e6b25391cfa2338dd80239f26d70b0b4e056"
+    }
+  ],
+  "findings": [
+    "No source correctness or unsafe-access blocker found.",
+    "Nonoverlap copy_match has logical length >=64 and decoder-proven offset >= length, satisfying its >=16 offset requirement.",
+    "Existing short fixed wild18/32/64 windows are retained within declared initialized capacity under original decoder guards. Logical length exactly64 selects the new helper; retained wild64 windows cover shorter logical matches.",
+    "Loop/tail vector bounds, short-period scalar reads and general-period mask/phase math are unchanged from previously reviewed C.",
+    "All new helper dispatch gates are64 bytes or more; inline(always) changes optimization rather than the input/output contract.",
+    "Actual-Wasm codegen, correctness, size, page effects and paired performance remain pending. Native4-test receipt exercises the portable fallback only.",
+    "Read-only source review. No build, compiler, server or candidate mutation performed by reviewer."
+  ]
+}

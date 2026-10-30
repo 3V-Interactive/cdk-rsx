@@ -1,0 +1,101 @@
+Independent measurement review — 2026-10-30
+
+Fresh extracted Heavy16 control
+
+PASS: control-raw-audit.json independently reads/checksums all 1,648 indexed
+shards and 44,252 execution rows, verifies all artifact outputs and 1,023 archived
+source files, checks 64 KiB page geometry and balances the complete cycle ledger
+with zero residual. audit-frozen.py and compare-heavy.py are byte-identical
+copies from the preserved round-four review; audit-tools-provenance.json pins
+them. No old receipt was modified.
+
+Control source 3c2609e5, SDK d0e53afc, installed module 8929e0a9, 3,674,308 B.
+Frozen PocketIC 6a9a75ad is the same selected server as the prior preserved run.
+control-vs-preserved-workspace.json compares the new audit with preserved
+round-four workspace-raw-audit.json (module 494ffe07, 3,674,175 B).
+
+Complete replicated instructions: 81,295,083,464, including 42,588,960,000 page I.
+Complete cycles: 327,750,805,928. Peer 8,741,623 B in 2,428 calls; timer 42,704 B
+in 856 calls; actual replies 33,696 B. Exact 19,200 workflows, 594,000 steps,
+180,000 endpoint messages, 360,000 wire items and 1,024 verified blocks. Zero
+traps/errors.
+
+All measured totals, mapped callback roles, individual function aggregates,
+captured configuration, exact work, peer traffic/calls, latency, 29,400 ms model
+time and drained memory capacity exactly equal the preserved run. Unknown
+callback roles: none. Installed Wasm grew 133 B (+0.00361986%). The fresh extracted
+control is a qualified baseline; this comparison does not qualify a SIMD change.
+
+Microbench evidence and independent checks
+
+audit-micro.py checks saved canonical outputs and complete source archives,
+every captured physical-update trace checksum, module/server identity, 64 KiB
+page geometry and cycle balance. It checks the saved replies/canaries and uses
+a separate small Python decoder to validate every successful supplied block,
+every saved Wasm-compressed correctness block and every measured output sample.
+It does not execute a server, compile code or substitute native execution for
+actual Wasm. Compiler/features, runtime configuration digests and charge-rule
+digests match across the compared images. Each audit pins the auditor hash.
+
+Baseline, E1, A, B and C each pass 8,128 cases: 7,814 reference/crafted compression
+cases and 314 adversarial cases, of which 313 reject and 1 is valid. Each image
+has 22 measured screen rows and 116 independently checked physical updates.
+Every row has 32 logical operations with a fully checked output cohort and one
+recorded sample. All candidate sample bytes, staged/after/cleared footprints and
+whole-message page counts exactly match baseline.
+
+Counter interpretation
+
+The frozen archived benchmark driver places started/ended Counter 0 around the
+kernel only. Its postcheck runs after ended. Compression postcheck invokes the
+candidate LOCAL decoder for every output and compares the full result. Thus a
+decoder change can change WHOLE compression even if compressor kernel work did
+not change. Decompression postcheck compares decoded bytes to raw input.
+
+Report BODY, check, WHOLE and WHOLE-page counters separately. BODY is the raw
+counter interval, including its loop/results and any costs incurred within that
+interval; it is not a claim of isolated machine-opcode attribution. Do not
+subtract page fees twice, subtract control-loop counters, sum dissimilar screen
+rows into a workload speedup or infer object/page ownership from these totals.
+
+Paired packed-RRT BODY instruction changes versus baseline
+
+frames       E1 encode     A decode      B decode      C decode
+1             +4.7901%    +31.8903%     +21.8534%     +21.2845%
+8             +5.1291%    +31.9606%     +26.3540%     +26.0258%
+32            +5.4629%    +33.0968%     +29.7675%     +29.5561%
+128           +5.7376%    +34.2912%     +32.9746%     +32.8699%
+500           +5.6111%    +34.2663%     +32.8700%     +32.7583%
+
+A/B/C also change encoder literal copying through shared fastcpy. Their packed
+encode BODY changes are identical: +9.6400/+10.4005/+11.1605/+11.7193/+11.8041%
+at the same frame counts. E1 leaves decoder BODY and postcheck counters exactly
+unchanged. A/B/C WHOLE compression deltas include both shared fastcpy changes
+and local decoder postcheck; they cannot all be called compression overhead.
+
+Screen installed Wasm sizes (baseline 302,364 B):
+E1 e7f9f27a: 302,678 B, +314 B (+0.10385%).
+A  25da9e7c: 302,261 B, -103 B (-0.03406%).
+B  b916f8d0: 303,916 B, +1,552 B (+0.51329%).
+C  c7e8336f: 304,261 B, +1,897 B (+0.62739%).
+
+Review recommendation: reject these four current forms for RRT integration.
+Repeated 64 KiB data shows real wins (E1 encode BODY -24.08%; A/B/C decode around
+-2.98%), but the representative packed population regresses. Successful SIMD
+opcodes and correctness do not outweigh that result. Preserve sources, failed
+hypotheses and raw receipts. These screen sizes do not predict the final RRT
+image size.
+
+Follow-up hypothesis, not a measured attribution
+
+The encoder lane's static codegen review found E1 adds an out-of-line six-i64
+parameter count wrapper, whereas baseline matching was inline. E2 uses a forced
+inline safe wrapper and first 8-byte scalar mismatch return before the unchanged
+SIMD extension helper. encoder-hybrid-source-review.json passes source review
+at de0a6840; actual codegen, correctness and measurements remain pending here.
+
+Decoder source suggests retaining the existing bounded fixed-size short-copy
+paths and applying explicit SIMD only to longer runs as an isolated hypothesis.
+The present screens do not measure branch frequencies or prove which helper
+accounts for the regression. Matched candidate Heavy16 work/latency/memory and
+installed-size checks remain required before selecting any follow-up.

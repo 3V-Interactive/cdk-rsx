@@ -1,0 +1,2728 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "result_directory": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002",
+  "auditor_sha256": "f51b6d0973ff3bb9cf0a79f4bcf8156968b45575f5d933338ac34538fcf634f6",
+  "artifact_sha256": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+  "artifact_commit": "52301b18b165b6132acbe77062db748667908aa1",
+  "host_commit": "52301b18b165b6132acbe77062db748667908aa1",
+  "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "features": [],
+  "configuration_digests": [
+    "96b7a7501360369746c1fb764e6de7167f89d66efc404ee4fda2a49b1a9290f7"
+  ],
+  "charge_rule_digests": [
+    "ffec8c270decaaf9e2d47ddd6c0e671011a5a5ccd4aaa7328e0487f6faae79cf"
+  ],
+  "helper_sources": [
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-encoder-hybrid/compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs",
+      "sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69"
+    }
+  ],
+  "installed_wasm_bytes": 302782,
+  "archived_sources": 8491,
+  "checked_artifact_outputs": 21,
+  "correctness_cases": 8128,
+  "accepted_cases": 7815,
+  "rejected_cases": 313,
+  "independently_decoded_wasm_blocks": 7814,
+  "checked_physical_updates": 116,
+  "trace_receipts": [
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-0/trace.json.gz",
+      "raw_sha256": "a101ca211a03b027e1cebfbccb931936382e9072cec7a8a3ca38f32351ce5cf6",
+      "gzip_sha256": "0f7c4dc3ed091c4a660592bdd0e9a4e79705bb30b1c2d15db60b153aa745ed31",
+      "instructions": 57962347,
+      "page_instructions": 6240000,
+      "cycle_balance": 1432662694,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1311738000,
+        "ic.cycles.execution.v1": 120924694
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-1/trace.json.gz",
+      "raw_sha256": "9270d006fe8a1f2ad1711f2727264234ca5b9697f3eef16b7fe80a9003b11406",
+      "gzip_sha256": "9170cdb888587d3b51b4248edebdeb32d334fae678cb5750e256624cf5a84803",
+      "instructions": 16381107,
+      "page_instructions": 800000,
+      "cycle_balance": 129602214,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 91840000,
+        "ic.cycles.execution.v1": 37762214
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-2/trace.json.gz",
+      "raw_sha256": "4c49de5b172c0c64087ccb69354d7a5e36755ecc83b7cea8d33567afc7e78119",
+      "gzip_sha256": "1655bea4fd30b86c73989266e9277956076f725a48f5a42e6dd74f33480b581f",
+      "instructions": 16805113,
+      "page_instructions": 960000,
+      "cycle_balance": 134030226,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 95420000,
+        "ic.cycles.execution.v1": 38610226
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-3/trace.json.gz",
+      "raw_sha256": "018ec310f75f91e55c8eb44b22a67640bbdb122908dd734d71216cfe4371ecb2",
+      "gzip_sha256": "66709350db3b01ea141cf625717b7d168c0c963106a776c35d771fadb8bb5a08",
+      "instructions": 17141756,
+      "page_instructions": 960000,
+      "cycle_balance": 140451512,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 101168000,
+        "ic.cycles.execution.v1": 39283512
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-4/trace.json.gz",
+      "raw_sha256": "8693693fcfcf914463bccbe379ecf1a4c42062628aef1666758eed5ea61bbaa0",
+      "gzip_sha256": "88ab5db7f3d8087254d0b8c29c8c0fbaf1fba38b9cd08e5c0db25fee514c228b",
+      "instructions": 17484699,
+      "page_instructions": 960000,
+      "cycle_balance": 147469398,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 107500000,
+        "ic.cycles.execution.v1": 39969398
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-5/trace.json.gz",
+      "raw_sha256": "38def30da9520ef563c2c0ec862f4a1a440869551927ff2b45d9fab5dd751562",
+      "gzip_sha256": "a677d2cb12f7e7ba2f3f97de4b5d2736d5dbfcf352c67074e0fcb8a5758acd40",
+      "instructions": 17737130,
+      "page_instructions": 960000,
+      "cycle_balance": 154130260,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 113656000,
+        "ic.cycles.execution.v1": 40474260
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-6/trace.json.gz",
+      "raw_sha256": "185562ffa13c93ffc30f69eed51b3f7e65a5598195aeeb0a21e5741e1aff9b29",
+      "gzip_sha256": "46c1219a54a5b6616bd65a2cad6f9ec6630aef35a29b2fcbbd3c665b7351e162",
+      "instructions": 18037940,
+      "page_instructions": 960000,
+      "cycle_balance": 160887880,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 119812000,
+        "ic.cycles.execution.v1": 41075880
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-7/trace.json.gz",
+      "raw_sha256": "9c390294d7609157dc7311a2c3b7d542986d69db1de3e348d562ddfa1d7d129f",
+      "gzip_sha256": "355219c98dd0864e390cae1edd6e2c595f024c72acde08ee6d68615a828bb746",
+      "instructions": 18251890,
+      "page_instructions": 960000,
+      "cycle_balance": 167339780,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 125836000,
+        "ic.cycles.execution.v1": 41503780
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-8/trace.json.gz",
+      "raw_sha256": "8ee2989668c22956d54a2b4a8f29beced425b22d0744e336c37ef25e2b75e371",
+      "gzip_sha256": "7cbc4963e644f487dabcb9f0fb67f2401f656634c4e9192f28e656a827d6a608",
+      "instructions": 18624971,
+      "page_instructions": 960000,
+      "cycle_balance": 172405942,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 130156000,
+        "ic.cycles.execution.v1": 42249942
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-9/trace.json.gz",
+      "raw_sha256": "88632cea0bd0967d9eab5caa2eb1de8505200c622525e912fa1805b5d6ca26dc",
+      "gzip_sha256": "6f5c00b9c10737ed7bd996570caaa797117db86a104be590f1b39e753a43a576",
+      "instructions": 18899211,
+      "page_instructions": 1120000,
+      "cycle_balance": 177882422,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 135084000,
+        "ic.cycles.execution.v1": 42798422
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-10/trace.json.gz",
+      "raw_sha256": "2d9d040d91dfd420c7fc0f80a07c83743b1aefb056dc0f3e3d784b6d392db608",
+      "gzip_sha256": "b4bbd96168cb0dc43693ebcad87273f1415d2969f66249ea49cf41ff1835d144",
+      "instructions": 19114311,
+      "page_instructions": 1120000,
+      "cycle_balance": 184752622,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 141524000,
+        "ic.cycles.execution.v1": 43228622
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-11/trace.json.gz",
+      "raw_sha256": "9d0429a861a4b7bd3ca212072c05dff3d0bede50364beff343135cbdf9f83e16",
+      "gzip_sha256": "3c6a154670af6275de260f338f35fcabf5c531fa6cbc53b8dbd73c7d8c43d9b9",
+      "instructions": 18673639,
+      "page_instructions": 1120000,
+      "cycle_balance": 174999278,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 132652000,
+        "ic.cycles.execution.v1": 42347278
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-12/trace.json.gz",
+      "raw_sha256": "2b153345a40ff973621b243e1cc3610e3c925f56468563875aa4458ce7a93b43",
+      "gzip_sha256": "25631560e224c175a8e63760067703f9dafadbd921001faf90a9757009189bfb",
+      "instructions": 15807450,
+      "page_instructions": 800000,
+      "cycle_balance": 125382900,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 88768000,
+        "ic.cycles.execution.v1": 36614900
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-13/trace.json.gz",
+      "raw_sha256": "26a690c96c038c4f6ac416a1934c04be977f146b677bdf1ecb6c83386ed843dc",
+      "gzip_sha256": "c0486283539662b9ff291a09e52ac39b18d01b3c51e650f2664904e65d1865e1",
+      "instructions": 18740406,
+      "page_instructions": 960000,
+      "cycle_balance": 172368812,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 129888000,
+        "ic.cycles.execution.v1": 42480812
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-14/trace.json.gz",
+      "raw_sha256": "0f67ec32a431138a566caf5bdab700f46c2db698ced045be2cb253626bb55367",
+      "gzip_sha256": "e63c94b4944fb5544939c677cb53a4e87932e27184e72c5a0687acae56cd442d",
+      "instructions": 21137929,
+      "page_instructions": 1440000,
+      "cycle_balance": 211087858,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 163812000,
+        "ic.cycles.execution.v1": 47275858
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-15/trace.json.gz",
+      "raw_sha256": "d1d85b39a9222104d243530de96dfe33cb8f3002e6567c514070768c14ce86fa",
+      "gzip_sha256": "8d47e2ad7d996b29938b798282a645fe3a403f9d6545a68e980fd356e988df83",
+      "instructions": 14798256,
+      "page_instructions": 960000,
+      "cycle_balance": 151740512,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 117144000,
+        "ic.cycles.execution.v1": 34596512
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-16/trace.json.gz",
+      "raw_sha256": "3a6dccfbda94c96ff518ec73f88ec244b72aa0b1ae7d92344c1b7f71891c9d25",
+      "gzip_sha256": "054d1a7a143e1f0372b1d80cb6778188a8c5a55fc2398b50a40f12e3db85b1f3",
+      "instructions": 1343761,
+      "page_instructions": 320000,
+      "cycle_balance": 19131522,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 11444000,
+        "ic.cycles.execution.v1": 7687522
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0000-setup/trace.json.gz",
+      "raw_sha256": "05724db58c120a7c90143b94fd5d039c66fbb74a5ce8931c619b3ea96e41a79b",
+      "gzip_sha256": "4d654f67549e89ab968657cdb4f4503f558ebf8d380cacf33afbe1a00374e3e4",
+      "instructions": 365892,
+      "page_instructions": 320000,
+      "cycle_balance": 7455784,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1724000,
+        "ic.cycles.execution.v1": 5731784
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0000-control/trace.json.gz",
+      "raw_sha256": "377724f67a7705daecbd320667c30efbdfbba2e7470c9e2ad09003648d1d52ab",
+      "gzip_sha256": "c8b62bb56f611dd4a3274e1dbac20952585ef61dcadda1eeaff18ee159730d0e",
+      "instructions": 337289,
+      "page_instructions": 320000,
+      "cycle_balance": 7126578,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5674578
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0000-warmup/trace.json.gz",
+      "raw_sha256": "a9afa64b52143241a9ec56285abaa9446ec4d8724ff6ea966d19d777f7ad2b86",
+      "gzip_sha256": "b83c66145b4601e37373895a5c807b02ca91f5df43eb7a8c3daebb09b020f783",
+      "instructions": 980823,
+      "page_instructions": 320000,
+      "cycle_balance": 8413646,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 6961646
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0000-s0/trace.json.gz",
+      "raw_sha256": "b783474972cfa14ab00eab033ba4ffd08a4ce08cf2d8d2583315f28e7e74057a",
+      "gzip_sha256": "c2938c3a2edd88c7cb371ac92dbc3ab464aac3390a8bf2b609d78a2a737f2aee",
+      "instructions": 980823,
+      "page_instructions": 320000,
+      "cycle_balance": 8413646,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 6961646
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0001-setup/trace.json.gz",
+      "raw_sha256": "799f1ba93350e1e02bf8a08740e043acf2980d9729a01893dc1e4d2c95083e6b",
+      "gzip_sha256": "592a00257d9c236083c35e96c0f8bbbcc38f1c5f628e287ba88d828235d9f9b2",
+      "instructions": 364849,
+      "page_instructions": 320000,
+      "cycle_balance": 7453698,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1724000,
+        "ic.cycles.execution.v1": 5729698
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0001-reference/trace.json.gz",
+      "raw_sha256": "6ef072ad2862b111317994b4960539e057ee201d2b05a431e20bdb36d5d0a8c6",
+      "gzip_sha256": "7311eaa1e47b541adff9228df67b88d4d6d893793b77a0f288ecc8ca8e87f2bd",
+      "instructions": 326589,
+      "page_instructions": 320000,
+      "cycle_balance": 7213178,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1560000,
+        "ic.cycles.execution.v1": 5653178
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0001-control/trace.json.gz",
+      "raw_sha256": "d2c6e47d9f4cb57f04a3291153ef102c7286d12475fc372d6cdce8af7c7fb82c",
+      "gzip_sha256": "04f06ed6336aa650b3ab827c463a7f238a41e41a856bbe485f25fee308c3093c",
+      "instructions": 337321,
+      "page_instructions": 320000,
+      "cycle_balance": 7126642,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5674642
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0001-warmup/trace.json.gz",
+      "raw_sha256": "330faab824457ddb54e04524cf8dfcb973204fdd64c66ffe6b122d2a8e86ccaf",
+      "gzip_sha256": "bd052ee2ea1a1100955080aede9d3a0123a6fcebac45fb5c1ae710f53b670740",
+      "instructions": 540163,
+      "page_instructions": 320000,
+      "cycle_balance": 7532326,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 6080326
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0001-s0/trace.json.gz",
+      "raw_sha256": "ea5dc13d79c2fbed4f1fe20e2e251e1ab23e548605b89920dc7a3dc492491bab",
+      "gzip_sha256": "9fd44b2736b8c60ac4f97fea205323b7562bf6fdf3b4531f68d8f495ae21cfc3",
+      "instructions": 540163,
+      "page_instructions": 320000,
+      "cycle_balance": 7532326,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 6080326
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0002-setup/trace.json.gz",
+      "raw_sha256": "87bc74d1a6ed91c8b28d78a6cd24d3fcd84393496a13c45904c44567f74aad24",
+      "gzip_sha256": "b98d731cbce2567051468b2f4a7634ce5c4fb205f64fb8aa2efcee2ec0df1fa7",
+      "instructions": 365892,
+      "page_instructions": 320000,
+      "cycle_balance": 7455784,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1724000,
+        "ic.cycles.execution.v1": 5731784
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0002-control/trace.json.gz",
+      "raw_sha256": "e219666c675d69866b6eb94c937854ce64933ff4ea8ddd4dade0757aaa4c7682",
+      "gzip_sha256": "ea80f35d1cb0b396ab52d86c3461437ef13c8179252815c8b85e38e3e0f68c8a",
+      "instructions": 337289,
+      "page_instructions": 320000,
+      "cycle_balance": 7126578,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5674578
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0002-warmup/trace.json.gz",
+      "raw_sha256": "3b590810717b7a8964a5287d8a90cd9c68e62a9700aaa2bd63bbcd955b7d52e0",
+      "gzip_sha256": "9e0213f4592df1a8007948f9b21236ac9655a96e27eabd5d487a0d5ad52db842",
+      "instructions": 1135233,
+      "page_instructions": 320000,
+      "cycle_balance": 8722466,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7270466
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0002-s0/trace.json.gz",
+      "raw_sha256": "d10e74c64d72f5153f0f4b5ac703578e01239df2eb6dcbfdebd5f64da116ec30",
+      "gzip_sha256": "7c471941f0520baef7c1029a5ddca229b980eb85619c0c6be718d92c7f7b4066",
+      "instructions": 1135233,
+      "page_instructions": 320000,
+      "cycle_balance": 8722466,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 7270466
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0003-setup/trace.json.gz",
+      "raw_sha256": "032843c30e3d5151758aa8fe389e02c0d6bdaa84559aeb5475b6b97c8f77ba8e",
+      "gzip_sha256": "7e31ac5c222b976ff931cb9c9de7fe180fa185e6f03ff0f76dfefb4c66489584",
+      "instructions": 364849,
+      "page_instructions": 320000,
+      "cycle_balance": 7453698,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1724000,
+        "ic.cycles.execution.v1": 5729698
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0003-reference/trace.json.gz",
+      "raw_sha256": "1353c8ce8f1818193637d109a01d017eeaa91386ccee43ca635e469453209dff",
+      "gzip_sha256": "d53e8a08ec445382018024f9927dcb8b6821ab803b5e7860774b88b3ee83be1d",
+      "instructions": 328692,
+      "page_instructions": 320000,
+      "cycle_balance": 7385384,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1728000,
+        "ic.cycles.execution.v1": 5657384
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0003-control/trace.json.gz",
+      "raw_sha256": "d538de0b78a8d3552a1bafa6f0fb034c5ba2cc0a5e8db4efc41198b6ef358f87",
+      "gzip_sha256": "3c29ea6d7cb1db13785f8a60cd1a453558295ca35aed64b88f32583b49a46f57",
+      "instructions": 337321,
+      "page_instructions": 320000,
+      "cycle_balance": 7126642,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5674642
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0003-warmup/trace.json.gz",
+      "raw_sha256": "1a89843ebfae3a0881a4d2633012f13198626840a582e8e590b6b6720d72a318",
+      "gzip_sha256": "0c5ba36fa8b5120298d69473cd02e245842b4c731a316bb034dad3f7c0386d91",
+      "instructions": 519043,
+      "page_instructions": 320000,
+      "cycle_balance": 7490086,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 6038086
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0003-s0/trace.json.gz",
+      "raw_sha256": "b8b1514347b498d9e5ba3b955e530b12c1ff23d9c53718a162992bd7a15cf7f5",
+      "gzip_sha256": "98418239ecd6fad9a5a74b59a21b4b6227f9d0db54b68c73d54c19b13791842e",
+      "instructions": 519043,
+      "page_instructions": 320000,
+      "cycle_balance": 7490086,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 6038086
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0004-setup/trace.json.gz",
+      "raw_sha256": "3ea3b7fc6b7d3cc16e6dca7a12fc6a1b8a0e8d9c5553057c9c4a7ed9d37070bd",
+      "gzip_sha256": "d4a5e91385d5282dd270b5ca079bea8c3073ac78aa419c7bec9aebcdd143e582",
+      "instructions": 763702,
+      "page_instructions": 640000,
+      "cycle_balance": 12093404,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 6527404
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0004-control/trace.json.gz",
+      "raw_sha256": "a9d50c9e8f35649a4ee221089518b4140e3b26a55f8769a28a65226210b2981c",
+      "gzip_sha256": "55e8f30919e5f16a74510dab54953d24eef17843a7cb8e627952ccda5587a5ee",
+      "instructions": 338119,
+      "page_instructions": 320000,
+      "cycle_balance": 7128238,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676238
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0004-warmup/trace.json.gz",
+      "raw_sha256": "6f5bb9184ee96743c32f8b10509d88888b2dc37254c173392ff67c0b9e344fe2",
+      "gzip_sha256": "8ac7a1709c85fe53747373fd3db473e15e28733b3a3a57f6071494d70600ee29",
+      "instructions": 3058229,
+      "page_instructions": 480000,
+      "cycle_balance": 12568458,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 11116458
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0004-s0/trace.json.gz",
+      "raw_sha256": "4b3f25820d46a5441eabe94cda8e4a74ed8e32a75cf5be7715299eb0ffcf6b9b",
+      "gzip_sha256": "b5c419ea4e3a9ebcbd6a806e03f11c2f1516c407c53e5c16b2d898166ebd08d4",
+      "instructions": 3058229,
+      "page_instructions": 480000,
+      "cycle_balance": 12568458,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 11116458
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0005-setup/trace.json.gz",
+      "raw_sha256": "1a6d1d22060292e8caa6dd5a1a5ac5a2e4076f703cc1b40f069f03684d86f430",
+      "gzip_sha256": "fe8af0d4a01504714cf8fdf37aa9bb8addb2f49434361b9eca2fd8c95718bb72",
+      "instructions": 756515,
+      "page_instructions": 640000,
+      "cycle_balance": 12079030,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 6513030
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0005-reference/trace.json.gz",
+      "raw_sha256": "6d7d65184d1402f66a766df605803cb40b158a31b13c4cfba7afa0944f0c069b",
+      "gzip_sha256": "4e676ac5fbbf0493bc7978ecc3dbf5a12928d387229906ebccb550db2c737774",
+      "instructions": 327152,
+      "page_instructions": 320000,
+      "cycle_balance": 7228304,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1574000,
+        "ic.cycles.execution.v1": 5654304
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0005-control/trace.json.gz",
+      "raw_sha256": "157377bcc897e6f073b3c43e6f79046375cb992b4518dc0086dddb4e90a232af",
+      "gzip_sha256": "7b7e79f53b9b71d0894f6c4cc58a28e94f9faf97dfb84ae7f84b37186186c697",
+      "instructions": 337918,
+      "page_instructions": 320000,
+      "cycle_balance": 7127836,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5675836
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0005-warmup/trace.json.gz",
+      "raw_sha256": "54f7fe5d8a552f11289248342752c2daf36f149b67447e8c185206ecd17761c1",
+      "gzip_sha256": "27036a59d0f656a72084490e17d50cdb11d1fa0bb9b1426757ee3d74a6522ccb",
+      "instructions": 2503256,
+      "page_instructions": 480000,
+      "cycle_balance": 11458512,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 10006512
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0005-s0/trace.json.gz",
+      "raw_sha256": "407a9f00091bf923d20901732481ad3e95a46a15137ee417195c4794ae6e95cf",
+      "gzip_sha256": "f73d5656023f852b5efc2e68ccefbab19f9f91a248ce7ed05fd4c93fea6df5b7",
+      "instructions": 2503256,
+      "page_instructions": 480000,
+      "cycle_balance": 11458512,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 10006512
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0006-setup/trace.json.gz",
+      "raw_sha256": "7ca9f0b478aa8cd6b5c1b3568f052e476f016ec1130764ac16cd301a4f4c1058",
+      "gzip_sha256": "f119bf80633f997bc5c2e663a51da2bdb00d8d3a3c246b291e7f4a4f5571824e",
+      "instructions": 763702,
+      "page_instructions": 640000,
+      "cycle_balance": 12093404,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 6527404
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0006-control/trace.json.gz",
+      "raw_sha256": "9fc2405028bfb07460c7a964751d2eef5774a7bfb5bf16042024c9734cb6b080",
+      "gzip_sha256": "8500b432925d3e5cc5a88898607d2830e38a2024cba4408821360f7cd5f483b5",
+      "instructions": 338119,
+      "page_instructions": 320000,
+      "cycle_balance": 7128238,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676238
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0006-warmup/trace.json.gz",
+      "raw_sha256": "160ce6b947c4f736a57d1a495bce6cef3f3c61092e99cddc5c75034ee3cf86c3",
+      "gzip_sha256": "028039dd4e6d878cdc9f4027ad763b2e71a0187ef0b5beea3d47f4c7cbbed1c5",
+      "instructions": 5705194,
+      "page_instructions": 480000,
+      "cycle_balance": 17862388,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 16410388
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0006-s0/trace.json.gz",
+      "raw_sha256": "a92718eb93b304164337856ba64ae59bf32d93872a479737f23dc54cc95b53a6",
+      "gzip_sha256": "53af922202bbfcaef99cdca073c75f8561778cf8d630ed7a4a780252dac238c2",
+      "instructions": 5705194,
+      "page_instructions": 480000,
+      "cycle_balance": 17862388,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 16410388
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0007-setup/trace.json.gz",
+      "raw_sha256": "53c9708ce20ba656882b2625e0636e8adf1c59a0c413aa66a3f85e16554353ff",
+      "gzip_sha256": "7d250ad5c8982b532441e62c67cdd3c9453c427c8d3401809a316233a73bd2b0",
+      "instructions": 756515,
+      "page_instructions": 640000,
+      "cycle_balance": 12079030,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 5566000,
+        "ic.cycles.execution.v1": 6513030
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0007-reference/trace.json.gz",
+      "raw_sha256": "196c9ca9dc7c87b4ac4c6467613fd00d100603f0946a451aa8f69cf0addc2297",
+      "gzip_sha256": "c9f57d96f611b9d4be24cafa8a5a91ae8396ec8b26de5cb46e5f66163ccd93e9",
+      "instructions": 417515,
+      "page_instructions": 400000,
+      "cycle_balance": 11419030,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 5584000,
+        "ic.cycles.execution.v1": 5835030
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0007-control/trace.json.gz",
+      "raw_sha256": "aee292765d1be0413b48481a5b86f5ffb9ea3830efc42bf5167c3b30ee9c9de1",
+      "gzip_sha256": "ed4e308f34fc921a9398df7f1dae740e57949b2010b40510e1fc13765e1e81c4",
+      "instructions": 338151,
+      "page_instructions": 320000,
+      "cycle_balance": 7128302,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676302
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0007-warmup/trace.json.gz",
+      "raw_sha256": "6f9c1b448815a941a52aa3541b5933270fa7e4ca844f6946170b4ee2ade5e5bc",
+      "gzip_sha256": "2f208ef520a0b45d1d55e0aaf4cceef63b6c25104d8364ce2b92fab62085ccb6",
+      "instructions": 2467009,
+      "page_instructions": 480000,
+      "cycle_balance": 11386018,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 9934018
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0007-s0/trace.json.gz",
+      "raw_sha256": "c3a499280a4654d7660978b83200f7ec63329f67a4ec5ea470c084601193fc73",
+      "gzip_sha256": "03bd3df649f90d23b595f57e61dfb2fe07fb4d3ff52a636e14156652b4ce814c",
+      "instructions": 2467009,
+      "page_instructions": 480000,
+      "cycle_balance": 11386018,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 9934018
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0008-setup/trace.json.gz",
+      "raw_sha256": "4f639fa5155cac804e5bbb04084704334e7271adad16bb4a86bcf29ec800b258",
+      "gzip_sha256": "467c2ee6548f6a36924bb1194fca19f9734778521c7b1ffaf26950ef28b71b22",
+      "instructions": 13877918,
+      "page_instructions": 11200000,
+      "cycle_balance": 165303836,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 132548000,
+        "ic.cycles.execution.v1": 32755836
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0008-control/trace.json.gz",
+      "raw_sha256": "ac5d6735d981d9916d1e5ce863a7e418732daf6c4d2fcd85439473187b035fe2",
+      "gzip_sha256": "173cdd926bd18d9257d33429c2135ef13067492a233f179533bfc5b692bd78cf",
+      "instructions": 338248,
+      "page_instructions": 320000,
+      "cycle_balance": 7128496,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676496
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0008-warmup/trace.json.gz",
+      "raw_sha256": "29b948bd966118cbe4f25484214f97a6f05b3501f5eaaf3b5feccb5c36ac2657",
+      "gzip_sha256": "953b21df70075f1096fecf9c986d2d003c6c034aad4cb76b22b6daef38b6c15e",
+      "instructions": 74436822,
+      "page_instructions": 8240000,
+      "cycle_balance": 155325644,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 153873644
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0008-s0/trace.json.gz",
+      "raw_sha256": "0b72bb17134d84f3b472b1f9d29e15ca0df3d64a6f64bf4784300d6def524f15",
+      "gzip_sha256": "57dfb98210148981fc9a0746665136c67e4ae9e62e3afb6abb11d11f1e56a4a4",
+      "instructions": 74436822,
+      "page_instructions": 8240000,
+      "cycle_balance": 155325644,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 153873644
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0009-setup/trace.json.gz",
+      "raw_sha256": "ffa23503a006b10d70028facb5195b480836f9c0417f64c13d9fb400f0bd1466",
+      "gzip_sha256": "a88253d0c716c85df5eb30b0fa6ee0ddbba77d3a5d0d614e362ce46c4e69ffa5",
+      "instructions": 13667563,
+      "page_instructions": 11200000,
+      "cycle_balance": 164883126,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 132548000,
+        "ic.cycles.execution.v1": 32335126
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0009-reference/trace.json.gz",
+      "raw_sha256": "9cf3aa8bc8417ee19a047ead14a86781a1e4afcb846000b2bba7e09540ee0f86",
+      "gzip_sha256": "17d467a7efb92bda9c466612cd2d4d5484a55bbc2ec33c4802ca42d5ba8dd732",
+      "instructions": 329366,
+      "page_instructions": 320000,
+      "cycle_balance": 7734732,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 2076000,
+        "ic.cycles.execution.v1": 5658732
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0009-control/trace.json.gz",
+      "raw_sha256": "96ed5840940449c8d4bc905ef4773913d562dfc5b43e011401f3d32ef3840824",
+      "gzip_sha256": "a0eb1daaf7b7a1e655249b3347c01493f6a8589ef37c83020857f0b625ef2fe8",
+      "instructions": 338732,
+      "page_instructions": 320000,
+      "cycle_balance": 7129464,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5677464
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0009-warmup/trace.json.gz",
+      "raw_sha256": "181308f9bc05714c8b1e1d073bb616580acfb10c85f2d7973ef08df2d44b06f1",
+      "gzip_sha256": "40008f82d7644021be38e698f80cb32c07d77d7f6d30a938e15d337f9e12c1bd",
+      "instructions": 72282438,
+      "page_instructions": 10640000,
+      "cycle_balance": 151016876,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 149564876
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0009-s0/trace.json.gz",
+      "raw_sha256": "a0fb7d80d9c4cbf37e473af00bee2dc488790304e8b6f928e66a7b506a3e3611",
+      "gzip_sha256": "310e4cb57080a8350f9f140b4eb802490a177db0543fa0b13b7724e6a68f9352",
+      "instructions": 72282438,
+      "page_instructions": 10640000,
+      "cycle_balance": 151016876,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 149564876
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0010-setup/trace.json.gz",
+      "raw_sha256": "5959dbacfc91c28a4854fc78435a126a26698178283b8b61b7eed386de765f34",
+      "gzip_sha256": "ed55b96b61ef9dbdf33af51485c87534ca60d19463ced98962963271da0e7a49",
+      "instructions": 13877918,
+      "page_instructions": 11200000,
+      "cycle_balance": 165303836,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 132548000,
+        "ic.cycles.execution.v1": 32755836
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0010-control/trace.json.gz",
+      "raw_sha256": "328e3794c54e00c8e0f82b2478724c285da8f7b60fa58987a91b8cea5ef53bb9",
+      "gzip_sha256": "8c28757626f4b199557877ee41022ea25cb6d182be50eba40d93b06d988ba8d3",
+      "instructions": 338248,
+      "page_instructions": 320000,
+      "cycle_balance": 7128496,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676496
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0010-warmup/trace.json.gz",
+      "raw_sha256": "99560c9063db31d8f7f3bb7ed7ec695842e380674a984bfc294275e97e14af19",
+      "gzip_sha256": "c70d6d7adce70d911050f1e97b7fb7f27bde784a7de7eff7823322c90e4a2283",
+      "instructions": 140275264,
+      "page_instructions": 10800000,
+      "cycle_balance": 287002528,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 285550528
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0010-s0/trace.json.gz",
+      "raw_sha256": "21b1f9b5c412616c3739444da094fc8e87ee5d2f8b4449e2109c9edfadfacd7a",
+      "gzip_sha256": "8af6b566cfa8be54169ca522a0b331135e92158c4bd1ed0192a9d048c2f84709",
+      "instructions": 140275264,
+      "page_instructions": 10800000,
+      "cycle_balance": 287002528,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 285550528
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0011-setup/trace.json.gz",
+      "raw_sha256": "c225af6844ea6fde8697f825ec100514291c193d257c884680bfee1545ba5f22",
+      "gzip_sha256": "bfe846de62d25231216c078dfe49fb14824a567ee71c18c9939a0d9227927578",
+      "instructions": 13667563,
+      "page_instructions": 11200000,
+      "cycle_balance": 164883126,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 132548000,
+        "ic.cycles.execution.v1": 32335126
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0011-reference/trace.json.gz",
+      "raw_sha256": "1a31d2a976db55a654f6e1c2d3d05aef252bd281167dbfbe464b37eccd43fc0c",
+      "gzip_sha256": "5a56cea9b9c6574590349bdbe0bd37f662169f7d6e3d081bcd22ab3181e41b36",
+      "instructions": 1312184,
+      "page_instructions": 1040000,
+      "cycle_balance": 140688368,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 133064000,
+        "ic.cycles.execution.v1": 7624368
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0011-control/trace.json.gz",
+      "raw_sha256": "aa80d3f6565461b5f6dece8374d22cb63f3c7ad948349edc720b1cf814473d06",
+      "gzip_sha256": "2f19ed1da990b973e15f2a762a65759a4e077f45772cfb350abac3b16acabee4",
+      "instructions": 338280,
+      "page_instructions": 320000,
+      "cycle_balance": 7128560,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676560
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0011-warmup/trace.json.gz",
+      "raw_sha256": "d88f9a5c8f0176e25588e06b22336533df9fd290c3cf62988bc43df74806fdc6",
+      "gzip_sha256": "8a786072508ad486e6ff9552789e4badfd2df097337b0edb7411ba7d2da9d8b5",
+      "instructions": 71897602,
+      "page_instructions": 10800000,
+      "cycle_balance": 150247204,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 148795204
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0011-s0/trace.json.gz",
+      "raw_sha256": "38254b40be75d0faac1d6e4d5198ab131fd38a275ffe838296e1139558307cc6",
+      "gzip_sha256": "8768f1d99a3830a5ce0cb2a62cb0f79275ab06a60920cf8b6ae7f5271efe7e2f",
+      "instructions": 71897602,
+      "page_instructions": 10800000,
+      "cycle_balance": 150247204,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 148795204
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0012-setup/trace.json.gz",
+      "raw_sha256": "1458409b11d065a9ed7aa5cffe376cf3d676bc97734075c270df5ab93ebeecb3",
+      "gzip_sha256": "2222330468b0f155221b4b1359c0bfaefef8e3d3c5429e88d00fce5e88701cc4",
+      "instructions": 766201,
+      "page_instructions": 640000,
+      "cycle_balance": 12254402,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 5722000,
+        "ic.cycles.execution.v1": 6532402
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0012-control/trace.json.gz",
+      "raw_sha256": "349ea2789635b6f16755b8b548cc37715f0d81702bfc0fc72053e629eba87626",
+      "gzip_sha256": "fd7b787f275ee0ef4c94fd08f12e6d7302976e281eb652a9161d61225b0c0293",
+      "instructions": 338119,
+      "page_instructions": 320000,
+      "cycle_balance": 7128238,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676238
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0012-warmup/trace.json.gz",
+      "raw_sha256": "fdb1a7a0e82f0b4fc892bd0606301e28461a592c59f0272ecb40124165261fbd",
+      "gzip_sha256": "d22769e9e94b57721868c9da1263bd03634f38f257d5b009c7d9dcd57b48af2d",
+      "instructions": 12213717,
+      "page_instructions": 480000,
+      "cycle_balance": 30879434,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 29427434
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0012-s0/trace.json.gz",
+      "raw_sha256": "146ffb99905c67c9db900d4da72604051e75fdae40cdfab8d7008d21b174e619",
+      "gzip_sha256": "c9597c7a39367fd43d4a6eb27708ebe30b67d704f017e7a939fdb998c31490ce",
+      "instructions": 12213717,
+      "page_instructions": 480000,
+      "cycle_balance": 30879434,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 29427434
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0013-setup/trace.json.gz",
+      "raw_sha256": "ae63113de8e78c92e947cb08ee5b59df18003634233cfdafac963c574638bdc9",
+      "gzip_sha256": "eca6fedd90b9fd857104a175741c8f162e44e57f29b0863ab244a8912450cd5b",
+      "instructions": 758762,
+      "page_instructions": 640000,
+      "cycle_balance": 12239524,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 5722000,
+        "ic.cycles.execution.v1": 6517524
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0013-reference/trace.json.gz",
+      "raw_sha256": "a342a6cf5cdf0cef95da32d0ef5a19fea25fcd87051ecffd648fcd519229e9b6",
+      "gzip_sha256": "fea20fd3f4f6c196145bf84d3aa51890ff1127972ca0f3af35e31c4b0e219297",
+      "instructions": 335159,
+      "page_instructions": 320000,
+      "cycle_balance": 10320318,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 4650000,
+        "ic.cycles.execution.v1": 5670318
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0013-control/trace.json.gz",
+      "raw_sha256": "dc353dda15b5979a2d8abd75af772e012ad74f146a8c2613104246c7499e33f8",
+      "gzip_sha256": "ddefacf479ea94ca949d89732c6d9953785f49fa54c63df31906783055636d8b",
+      "instructions": 338263,
+      "page_instructions": 320000,
+      "cycle_balance": 7128526,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676526
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0013-warmup/trace.json.gz",
+      "raw_sha256": "6700510f97f3a8da151e5c45fe09f0f21c1db42fcfccde3da62f3fcf56b3d39e",
+      "gzip_sha256": "57375650ea2ad4d2e07fd4083141bb811a17b24340d587b5cee450d58569bd95",
+      "instructions": 5047132,
+      "page_instructions": 480000,
+      "cycle_balance": 16546264,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 15094264
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0013-s0/trace.json.gz",
+      "raw_sha256": "fc79675457bad5705d3fae78c27d0bedf76ec5894f5385e80f738420cbace93d",
+      "gzip_sha256": "cb7293f41aac6b9e7f9a682b03e5b0b3b08d5743c7ce5f4bf7bb7bd3bde64e79",
+      "instructions": 5047132,
+      "page_instructions": 480000,
+      "cycle_balance": 16546264,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 15094264
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0014-setup/trace.json.gz",
+      "raw_sha256": "1421ef19657c8f9dc1da06c455fd64c1720ad2742f9688fd556f1802053aa1e8",
+      "gzip_sha256": "234ba652d548e4131ee62b9f70c21b9fca7e0f4bee0344793fb618e315f8873d",
+      "instructions": 1381590,
+      "page_instructions": 1120000,
+      "cycle_balance": 19531180,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 11768000,
+        "ic.cycles.execution.v1": 7763180
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0014-control/trace.json.gz",
+      "raw_sha256": "c1d52b45bc057e4ed2dcd09195d24478b6506f87fb2c0ebb3b7aba6b7c8302eb",
+      "gzip_sha256": "286fc864fdd97591d00589d117bda82aac2deff5deb70718b223a0a55bbc99ac",
+      "instructions": 417886,
+      "page_instructions": 400000,
+      "cycle_balance": 7287772,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5835772
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0014-warmup/trace.json.gz",
+      "raw_sha256": "4e3eb0f162908771da4bfd12a825b417fa27f0c1d1a0da1db8d629ac9e96e59c",
+      "gzip_sha256": "66b53a8e059a42d519b4cd2333aafa8dc8c19e10d5ad9db09349fab29d2516a0",
+      "instructions": 23312716,
+      "page_instructions": 960000,
+      "cycle_balance": 53077432,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 51625432
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0014-s0/trace.json.gz",
+      "raw_sha256": "6a783e1608091be0b9702d6e1df5f45a40a318183fe5457b546adf87e2ca9367",
+      "gzip_sha256": "ba822107efff96d7f3034f929f15812a59c253cceda90dedb43fa736d1999fad",
+      "instructions": 23312716,
+      "page_instructions": 960000,
+      "cycle_balance": 53077432,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 51625432
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0015-setup/trace.json.gz",
+      "raw_sha256": "632789319b2bc9e72afe167702cf2098e8a205fa25440e4dac3669bafa85a1a8",
+      "gzip_sha256": "fce59ac50cd3ba4380921a0acc89d19f02ea9382e34da4f84c99544bbdc09486",
+      "instructions": 1364483,
+      "page_instructions": 1120000,
+      "cycle_balance": 19496966,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 11768000,
+        "ic.cycles.execution.v1": 7728966
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0015-reference/trace.json.gz",
+      "raw_sha256": "e341cac08524e6c886d0913ed0de6308cc099aaf9d93d812ffc1648e3e4dcff6",
+      "gzip_sha256": "239ab5060627e068a8ff1b0ee28e00e43662fe1a2cdcc585a0c1858e505dd1e3",
+      "instructions": 500732,
+      "page_instructions": 480000,
+      "cycle_balance": 13441464,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 7440000,
+        "ic.cycles.execution.v1": 6001464
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0015-control/trace.json.gz",
+      "raw_sha256": "0585c93c6859a5a975a6db03f37f0ee2bc95ba5558f4da876a757fd824e09e72",
+      "gzip_sha256": "de474bbc9ba8812761c9a9dea692f186b088eadaf15de1c95a4940a2da8b0429",
+      "instructions": 338151,
+      "page_instructions": 320000,
+      "cycle_balance": 7128302,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676302
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0015-warmup/trace.json.gz",
+      "raw_sha256": "025a70de6f78401b8d278041310a41359cae7ea8de2e8a3f5de194a96eba75e2",
+      "gzip_sha256": "2a70623765d4f2b314974e604720ab9e75ee5e3cf78be7ad825337df566414d5",
+      "instructions": 10265239,
+      "page_instructions": 960000,
+      "cycle_balance": 26982478,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 25530478
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0015-s0/trace.json.gz",
+      "raw_sha256": "95e9cbc16d40701131ff6fdbc416e5ab71d5be43a664264c9099c9cc605f0012",
+      "gzip_sha256": "c98ed11f163028a53dae8da20b8f19c2f3527a80ea41cc16b9f2bc1d9780d20b",
+      "instructions": 10265239,
+      "page_instructions": 960000,
+      "cycle_balance": 26982478,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 25530478
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0016-setup/trace.json.gz",
+      "raw_sha256": "184451272f3737dfa49fdaaf51c1729e5374264d65fb24d033ca2aa9d4767a86",
+      "gzip_sha256": "6a048e96d75e1b77b429daf184bbf04e41404189619d1b02c3822c0a797bd847",
+      "instructions": 2891044,
+      "page_instructions": 2240000,
+      "cycle_balance": 41762088,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 30980000,
+        "ic.cycles.execution.v1": 10782088
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0016-control/trace.json.gz",
+      "raw_sha256": "fe2459429e55cc8795c51b3841e52c1c50761b9764ae9b5b71cdbc66a1685024",
+      "gzip_sha256": "45f07e96c31c6e25c2ffffd621ebf440010a7c701666b710f30c52f1592e83a7",
+      "instructions": 417904,
+      "page_instructions": 400000,
+      "cycle_balance": 7287808,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5835808
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0016-warmup/trace.json.gz",
+      "raw_sha256": "1856f46a36f11af659f485c1ad02273e70089e96ed0a8489edf5a8e232ed15be",
+      "gzip_sha256": "91b11d4b9ed001c2290571274c019dce9ccc014f4081e11f51548859a3384e7f",
+      "instructions": 55850014,
+      "page_instructions": 2080000,
+      "cycle_balance": 118152028,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 116700028
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0016-s0/trace.json.gz",
+      "raw_sha256": "47537119e4c6a3890064b501c64e848a7d8e26593eec287fb478d6e714d8e241",
+      "gzip_sha256": "84eda1a89a4d183efe93888dde17d96c351e449516160179737b38456128538f",
+      "instructions": 55850014,
+      "page_instructions": 2080000,
+      "cycle_balance": 118152028,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 116700028
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0017-setup/trace.json.gz",
+      "raw_sha256": "f0bbce68bf9e86ab6d6adb1a374a5e32330e6ad7f7a320fbe8242f4656ebb750",
+      "gzip_sha256": "a406bfed688ebaa1d90afa92bc2cb198316cf7d09c035452bdf04f73aecc119d",
+      "instructions": 2842961,
+      "page_instructions": 2240000,
+      "cycle_balance": 41665922,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 30980000,
+        "ic.cycles.execution.v1": 10685922
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0017-reference/trace.json.gz",
+      "raw_sha256": "88e5045b37a59ef39682dd61b693339d5430babafc0256fb1c6977ff817e901e",
+      "gzip_sha256": "ca9585419716bc28719047086d6ed16313bca43f47c704a8a85fb7276bdc184a",
+      "instructions": 757953,
+      "page_instructions": 720000,
+      "cycle_balance": 21897906,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 15382000,
+        "ic.cycles.execution.v1": 6515906
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0017-control/trace.json.gz",
+      "raw_sha256": "3f90f811978087200ae7c5bf2d689473e22afc6922260d914d2ee830e50018f6",
+      "gzip_sha256": "8c19eb9bce2722bac4d043b72bcf53ccdde28c8ef629dd2b15108f7888062ae7",
+      "instructions": 417918,
+      "page_instructions": 400000,
+      "cycle_balance": 7287836,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5835836
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0017-warmup/trace.json.gz",
+      "raw_sha256": "40d44c4887da4e08c196ce4efe57cb17ad715ee9c2942654db4313810586a7bb",
+      "gzip_sha256": "54508c93961f4f04295f6fc104750e8206adc023756a4d7398a8a4fd41d4b11a",
+      "instructions": 26068782,
+      "page_instructions": 2080000,
+      "cycle_balance": 58589564,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 57137564
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0017-s0/trace.json.gz",
+      "raw_sha256": "e314342b97f6fcb3e8e9e39d2f33f69529ecb16d0b69a05c9c3d321a907c4beb",
+      "gzip_sha256": "c12de504d112662fdef10b74ca2ae075cfaa0d55cb5d892aaf4fbe2a4a90b71c",
+      "instructions": 26068782,
+      "page_instructions": 2080000,
+      "cycle_balance": 58589564,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 57137564
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0018-setup/trace.json.gz",
+      "raw_sha256": "ea632d62e006a0a38a87ac7ae97ca3641a774f8e984465f7aa48f225bf20ffd6",
+      "gzip_sha256": "ab4cbeb63797485375ad414d3f2c2ae8e8dac95f1f35d865157dfb82f7b841c9",
+      "instructions": 8410282,
+      "page_instructions": 6080000,
+      "cycle_balance": 137330564,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 115510000,
+        "ic.cycles.execution.v1": 21820564
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0018-control/trace.json.gz",
+      "raw_sha256": "f16df88b7415536ab0ae5a0aa964b4bc4b8571ff8c49a22e12478c5ff1e39a26",
+      "gzip_sha256": "89925204bab768a41216501068427369a850f51316175adb0f5f8c29cf475898",
+      "instructions": 338173,
+      "page_instructions": 320000,
+      "cycle_balance": 7128346,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676346
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0018-warmup/trace.json.gz",
+      "raw_sha256": "c64b1e9ebfade95ef4d968495a1acc701085156197aa4ba857cef51797c0cc49",
+      "gzip_sha256": "53d39a991ccad65d7f9477e5f6a654a383aecf3f2b00fb889f6ad8df96db29e6",
+      "instructions": 189552373,
+      "page_instructions": 5680000,
+      "cycle_balance": 385556746,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 384104746
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0018-s0/trace.json.gz",
+      "raw_sha256": "9c7112d66bfa513b724a53f19b78b915e6bf5fe8fe3df446c017341378a5a3bd",
+      "gzip_sha256": "fe65faa3f699aa9425e0532c944e381b8573f6165807e6a45be8b8879ab2abd2",
+      "instructions": 189552373,
+      "page_instructions": 5680000,
+      "cycle_balance": 385556746,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 384104746
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0019-setup/trace.json.gz",
+      "raw_sha256": "a607bd4f1f878e0080805b95de03f6ea7185be63a5f466f5907badfc814c6851",
+      "gzip_sha256": "e60822cfa84f5d1522fd84b21e91558420d58b6e00c055667ddd9550c93275fa",
+      "instructions": 8227191,
+      "page_instructions": 6080000,
+      "cycle_balance": 136964382,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 115510000,
+        "ic.cycles.execution.v1": 21454382
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0019-reference/trace.json.gz",
+      "raw_sha256": "0c50c9c847838aca52bd40111c0028154d4667037ddff61b8cf7e50203612098",
+      "gzip_sha256": "1a0d97fb632e4dbabc463a05adf883cdce67d0c133a415d27b4e0d843d28b55e",
+      "instructions": 820814,
+      "page_instructions": 720000,
+      "cycle_balance": 54277628,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 47636000,
+        "ic.cycles.execution.v1": 6641628
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0019-control/trace.json.gz",
+      "raw_sha256": "3fcc7d59c5dfbdfb66252b4d3d0afecbaf6082e769a94c94ca2c9947620befa0",
+      "gzip_sha256": "1ff6318c1b7819e507ab0b905ff93630f66d54d6d94357837901091859622b28",
+      "instructions": 338205,
+      "page_instructions": 320000,
+      "cycle_balance": 7128410,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676410
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0019-warmup/trace.json.gz",
+      "raw_sha256": "ae1889471b523d752d12a55a6f4340119be6cd8b1cbb3c6a529a3c596b4741d6",
+      "gzip_sha256": "401b4f3e464f32a306fcddb177209c0fa93d6b85882dd74766af6dd9a8054d41",
+      "instructions": 91588087,
+      "page_instructions": 5600000,
+      "cycle_balance": 189628174,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 188176174
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0019-s0/trace.json.gz",
+      "raw_sha256": "c40dbd4086f807b02b0eef4c7ad9cf7d7c0a6b8810eb6c55e1e06443e74119a7",
+      "gzip_sha256": "b9da0c14a8aa2fa744a3821190d5cca1a6c7eabecdbdc669e4592e54b6efb236",
+      "instructions": 91588087,
+      "page_instructions": 5600000,
+      "cycle_balance": 189628174,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 188176174
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0020-setup/trace.json.gz",
+      "raw_sha256": "dd20bead4521e654b385aae9a2239f37683000b49be5fa5fec180f8d916f842b",
+      "gzip_sha256": "cb47bcd92b2b5af9f94e58d83703c1ae4bf492ecb5d3029ac2a858097093ef51",
+      "instructions": 31734345,
+      "page_instructions": 22880000,
+      "cycle_balance": 508478690,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 440010000,
+        "ic.cycles.execution.v1": 68468690
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0020-control/trace.json.gz",
+      "raw_sha256": "3d83d99801704ebf2703ed18f5f5bbf5f6ccd3fe5a77a507398956f4c50b88cf",
+      "gzip_sha256": "9b958aebf97350bb880fd6e81578d601edfbefe29fe19137b3d0da1ec5432739",
+      "instructions": 338248,
+      "page_instructions": 320000,
+      "cycle_balance": 7128496,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676496
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0020-warmup/trace.json.gz",
+      "raw_sha256": "3d9cf17a8d58f526dedef05745872ac74aab3df2e44eca6629334d1bee4d9592",
+      "gzip_sha256": "fc8ba33a4133dd816ee3a765dc79665bfaeb56d13babb1fe6862fefb788d3b77",
+      "instructions": 707413654,
+      "page_instructions": 14080000,
+      "cycle_balance": 1421279308,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 1419827308
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0020-s0/trace.json.gz",
+      "raw_sha256": "ba47e288938057186b94f9548a08143ac405d9c18dc61eabd59be294ce7a1557",
+      "gzip_sha256": "eeadf0b0d096752753c6211487663fb93f1da9df66868a96d83f1bf01a8ec3c9",
+      "instructions": 707413654,
+      "page_instructions": 14080000,
+      "cycle_balance": 1421279308,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 1419827308
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0021-setup/trace.json.gz",
+      "raw_sha256": "b661abe6a72bf0d4501bc590aab3af5059660fdac4d2d4520fbfa913e34339fd",
+      "gzip_sha256": "c7f691e4ab4c9ebdd6de6e4b09f6de80ce2cbe70856acc89eb8eab1107e242d3",
+      "instructions": 31032054,
+      "page_instructions": 22880000,
+      "cycle_balance": 507074108,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 440010000,
+        "ic.cycles.execution.v1": 67064108
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0021-reference/trace.json.gz",
+      "raw_sha256": "f36f8b3aac0b7df779deb76960c00843adb31816539c79fde716cd2ca516b380",
+      "gzip_sha256": "068d996e309b62e6f773c90f5caa2d4fe20f31c5c0a62941062918f5d74ba573",
+      "instructions": 1389998,
+      "page_instructions": 1040000,
+      "cycle_balance": 180035996,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 172256000,
+        "ic.cycles.execution.v1": 7779996
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0021-control/trace.json.gz",
+      "raw_sha256": "9bc8fd2e94e0f2fdd0f21a8bcb5c675eced51fb3bb132640dcff0d8cb3712968",
+      "gzip_sha256": "485127c99775594cc04535523dedf5d27c726e8f6817bc8b6612988a769b16b6",
+      "instructions": 338280,
+      "page_instructions": 320000,
+      "cycle_balance": 7128560,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 5676560
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0021-warmup/trace.json.gz",
+      "raw_sha256": "519fb01431f0196da603436d3932eec4547a0058932cde014432df013cd87900",
+      "gzip_sha256": "7e2670247164313e52b0af822eff394d1f1cd92b63d340b1d5fdd7c83b9547b5",
+      "instructions": 345258626,
+      "page_instructions": 21280000,
+      "cycle_balance": 696969252,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 695517252
+      }
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0021-s0/trace.json.gz",
+      "raw_sha256": "4fd4abdb3acb2c4abb6e2b4a748bf903f8e9360430273c9fe826586c751c0988",
+      "gzip_sha256": "70439fe9fd4a3ae86a525621aaeb3fbfd0da8f6a04b2c76fc86c420466722939",
+      "instructions": 345258626,
+      "page_instructions": 21280000,
+      "cycle_balance": 696969252,
+      "cycle_ledger": {
+        "ic.cycles.ingress.v1": 1452000,
+        "ic.cycles.execution.v1": 695517252
+      }
+    }
+  ],
+  "rows": [
+    {
+      "row": {
+        "name": "repeat-128",
+        "length": 128,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0000",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 405691,
+          "prelude_instructions": 161127,
+          "check_instructions": 240141,
+          "whole_instructions": 980823,
+          "whole_page_instructions": 320000,
+          "whole_cycle_debit": 8413646,
+          "written": 47,
+          "output_sha256": "ca86100fe10c06b02579c29e3b125bfeb845bc87397976c7f038a34816f41bc2"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "7168",
+        "scratch_bytes": "128"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "7168",
+        "scratch_bytes": "128"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "repeat-128",
+        "length": 128,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0001",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 40509,
+          "prelude_instructions": 161159,
+          "check_instructions": 158509,
+          "whole_instructions": 540163,
+          "whole_page_instructions": 320000,
+          "whole_cycle_debit": 7532326,
+          "written": 128,
+          "output_sha256": "38e0e9168149d48b2a04bc6d6c8f64976870ae8e678d338b4e7cddc037090aa9"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "6144",
+        "scratch_bytes": "128"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "6144",
+        "scratch_bytes": "128"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "random-128",
+        "length": 128,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0002",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 500731,
+          "prelude_instructions": 161127,
+          "check_instructions": 293389,
+          "whole_instructions": 1135233,
+          "whole_page_instructions": 320000,
+          "whole_cycle_debit": 8722466,
+          "written": 130,
+          "output_sha256": "3c8cd0042354bec5fec8bf0e0d8b60977e2951945f73671dc38a5f618ec0e35d"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "7168",
+        "scratch_bytes": "128"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "7168",
+        "scratch_bytes": "128"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "random-128",
+        "length": 128,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0003",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 19389,
+          "prelude_instructions": 161159,
+          "check_instructions": 158509,
+          "whole_instructions": 519043,
+          "whole_page_instructions": 320000,
+          "whole_cycle_debit": 7490086,
+          "written": 128,
+          "output_sha256": "4c684e1d13c438d21128c4e150e0ecba3a15f1659ffbb76cea91cad33c1c981b"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "6144",
+        "scratch_bytes": "128"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "4096",
+        "output_slots": 32,
+        "output_bytes": "6144",
+        "scratch_bytes": "128"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "repeat-2048",
+        "length": 2048,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0004",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 673499,
+          "prelude_instructions": 161538,
+          "check_instructions": 2048909,
+          "whole_instructions": 3058229,
+          "whole_page_instructions": 480000,
+          "whole_cycle_debit": 12568458,
+          "written": 54,
+          "output_sha256": "77da038b54ad5606090d815ab3cff466203148b418e7118bfca1309e98f3be83"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "74752",
+        "scratch_bytes": "2048"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "74752",
+        "scratch_bytes": "2048"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "repeat-2048",
+        "length": 2048,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0005",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 282685,
+          "prelude_instructions": 161497,
+          "check_instructions": 1878829,
+          "whole_instructions": 2503256,
+          "whole_page_instructions": 480000,
+          "whole_cycle_debit": 11458512,
+          "written": 2048,
+          "output_sha256": "dd129692154066f6968862179819047d1f9d31557fae1467eb6f034edef21a29"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "67584",
+        "scratch_bytes": "2048"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "67584",
+        "scratch_bytes": "2048"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "random-2048",
+        "length": 2048,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0006",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 1556059,
+          "prelude_instructions": 161538,
+          "check_instructions": 3807117,
+          "whole_instructions": 5705194,
+          "whole_page_instructions": 480000,
+          "whole_cycle_debit": 17862388,
+          "written": 2057,
+          "output_sha256": "b4536c979771c04535c84c6867fdc5290c95789ee686b820909975e7d769e383"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "74752",
+        "scratch_bytes": "2048"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "74752",
+        "scratch_bytes": "2048"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "random-2048",
+        "length": 2048,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0007",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 246205,
+          "prelude_instructions": 161570,
+          "check_instructions": 1878829,
+          "whole_instructions": 2467009,
+          "whole_page_instructions": 480000,
+          "whole_cycle_debit": 11386018,
+          "written": 2048,
+          "output_sha256": "77ab521b5970e767d940adaef45c792ca79e1f596c1399a27b9cd381a28faacf"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "67584",
+        "scratch_bytes": "2048"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "65536",
+        "output_slots": 32,
+        "output_bytes": "67584",
+        "scratch_bytes": "2048"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "repeat-65536",
+        "length": 65536,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0008",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 9486587,
+          "prelude_instructions": 161592,
+          "check_instructions": 64608013,
+          "whole_instructions": 74436822,
+          "whole_page_instructions": 8240000,
+          "whole_cycle_debit": 155325644,
+          "written": 303,
+          "output_sha256": "9c8a8f23d0961c14309e11c4c29e31985effe85a03fd7be2348364af89714b2d"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "67",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2309536",
+        "scratch_bytes": "65536"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "67",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2309536",
+        "scratch_bytes": "65536"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "repeat-65536",
+        "length": 65536,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0009",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 13093437,
+          "prelude_instructions": 161768,
+          "check_instructions": 58844077,
+          "whole_instructions": 72282438,
+          "whole_page_instructions": 10640000,
+          "whole_cycle_debit": 151016876,
+          "written": 65536,
+          "output_sha256": "dceeb563f916900f29ed07bfd2dd2863d20382e63ca6ec171a6f7ba70ef4cee5"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "67",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2099200",
+        "scratch_bytes": "65536"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "67",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2099200",
+        "scratch_bytes": "65536"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "random-65536",
+        "length": 65536,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0010",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 19747259,
+          "prelude_instructions": 161592,
+          "check_instructions": 120183565,
+          "whole_instructions": 140275264,
+          "whole_page_instructions": 10800000,
+          "whole_cycle_debit": 287002528,
+          "written": 65794,
+          "output_sha256": "26fed2afb0c6a1ae84c79c063b1dad6c6afe0a62011976fb95be9197e93bd73a"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "67",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2309536",
+        "scratch_bytes": "65536"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "67",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2309536",
+        "scratch_bytes": "65536"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "random-65536",
+        "length": 65536,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0011",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 12709053,
+          "prelude_instructions": 161624,
+          "check_instructions": 58844077,
+          "whole_instructions": 71897602,
+          "whole_page_instructions": 10800000,
+          "whole_cycle_debit": 150247204,
+          "written": 65536,
+          "output_sha256": "0f1c194092e672fda74c37810183553bfe03e91c65624a136ba74de641c542e8"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "69",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2099200",
+        "scratch_bytes": "65536"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "69",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "2097152",
+        "output_slots": 32,
+        "output_bytes": "2099200",
+        "scratch_bytes": "65536"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-1",
+        "length": 2126,
+        "packed_frames": 1,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0012",
+        "logicalBytes": 68032
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 5903003,
+          "prelude_instructions": 161538,
+          "check_instructions": 5968621,
+          "whole_instructions": 12213717,
+          "whole_page_instructions": 480000,
+          "whole_cycle_debit": 30879434,
+          "written": 1590,
+          "output_sha256": "125f053915d5ac8bbbf03277c6b019ccf1cd1fcf1af35dda9fd58c17b04624b0"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "68032",
+        "output_slots": 32,
+        "output_bytes": "77504",
+        "scratch_bytes": "2126"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "68032",
+        "output_slots": 32,
+        "output_bytes": "77504",
+        "scratch_bytes": "2126"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-1",
+        "length": 2126,
+        "packed_frames": 1,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0013",
+        "logicalBytes": 68032
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 2756253,
+          "prelude_instructions": 161608,
+          "check_instructions": 1948717,
+          "whole_instructions": 5047132,
+          "whole_page_instructions": 480000,
+          "whole_cycle_debit": 16546264,
+          "written": 2126,
+          "output_sha256": "ae141702555d9978cfe1eddf6c701c520e9ce9bb3dfcbfadf575719f487847a6"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "68032",
+        "output_slots": 32,
+        "output_bytes": "70080",
+        "scratch_bytes": "2126"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "2",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "68032",
+        "output_slots": 32,
+        "output_bytes": "70080",
+        "scratch_bytes": "2126"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-8",
+        "length": 5149,
+        "packed_frames": 8,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0014",
+        "logicalBytes": 164768
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 10934171,
+          "prelude_instructions": 241465,
+          "check_instructions": 11956685,
+          "whole_instructions": 23312716,
+          "whole_page_instructions": 960000,
+          "whole_cycle_debit": 53077432,
+          "written": 2985,
+          "output_sha256": "1e1dfec1f9d314d8424027ad423d5395540a4a064c543cd8fe7c2dcff9fed295"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "5",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "164768",
+        "output_slots": 32,
+        "output_bytes": "183904",
+        "scratch_bytes": "5149"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "5",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "164768",
+        "output_slots": 32,
+        "output_bytes": "183904",
+        "scratch_bytes": "5149"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-8",
+        "length": 5149,
+        "packed_frames": 8,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0015",
+        "logicalBytes": 164768
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 5265789,
+          "prelude_instructions": 161570,
+          "check_instructions": 4657325,
+          "whole_instructions": 10265239,
+          "whole_page_instructions": 960000,
+          "whole_cycle_debit": 26982478,
+          "written": 5149,
+          "output_sha256": "f4ea5c20a5b08946f100c944dbfeed48db12eddd88f6fbd47f04777a65314836"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "5",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "164768",
+        "output_slots": 32,
+        "output_bytes": "166816",
+        "scratch_bytes": "5149"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "5",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "164768",
+        "output_slots": 32,
+        "output_bytes": "166816",
+        "scratch_bytes": "5149"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-32",
+        "length": 14755,
+        "packed_frames": 32,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0016",
+        "logicalBytes": 472160
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 25229659,
+          "prelude_instructions": 241483,
+          "check_instructions": 30198477,
+          "whole_instructions": 55850014,
+          "whole_page_instructions": 2080000,
+          "whole_cycle_debit": 118152028,
+          "written": 6956,
+          "output_sha256": "cf6f198e7981e3316d3c2a363e7b5c18c48311a5074c400a1a89eda095eee513"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "12",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "472160",
+        "output_slots": 32,
+        "output_bytes": "522048",
+        "scratch_bytes": "14755"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "12",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "472160",
+        "output_slots": 32,
+        "output_bytes": "522048",
+        "scratch_bytes": "14755"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-32",
+        "length": 14755,
+        "packed_frames": 32,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0017",
+        "logicalBytes": 472160
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 12382589,
+          "prelude_instructions": 241497,
+          "check_instructions": 13264301,
+          "whole_instructions": 26068782,
+          "whole_page_instructions": 2080000,
+          "whole_cycle_debit": 58589564,
+          "written": 14755,
+          "output_sha256": "8adba881c597863d48e3aabef93a77fb5354910841990dea62b2136801956581"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "12",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "472160",
+        "output_slots": 32,
+        "output_bytes": "474208",
+        "scratch_bytes": "14755"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "12",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "472160",
+        "output_slots": 32,
+        "output_bytes": "474208",
+        "scratch_bytes": "14755"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-128",
+        "length": 57019,
+        "packed_frames": 128,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0018",
+        "logicalBytes": 1824608
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 82403835,
+          "prelude_instructions": 161592,
+          "check_instructions": 106804173,
+          "whole_instructions": 189552373,
+          "whole_page_instructions": 5680000,
+          "whole_cycle_debit": 385556746,
+          "written": 23082,
+          "output_sha256": "a30804d9d6c24e882819dcb748c8fce342cba714980a863d0fcb1c113ea224a1"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "35",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "1824608",
+        "output_slots": 32,
+        "output_bytes": "2009728",
+        "scratch_bytes": "57019"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "35",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "1824608",
+        "output_slots": 32,
+        "output_bytes": "2009728",
+        "scratch_bytes": "57019"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-128",
+        "length": 57019,
+        "packed_frames": 128,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0019",
+        "logicalBytes": 1824608
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 40030845,
+          "prelude_instructions": 161624,
+          "check_instructions": 51212845,
+          "whole_instructions": 91588087,
+          "whole_page_instructions": 5600000,
+          "whole_cycle_debit": 189628174,
+          "written": 57019,
+          "output_sha256": "0a658d67d5cabdc22f55e6170d475d394465542450121bd1bac38c15c93fee17"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "36",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "1824608",
+        "output_slots": 32,
+        "output_bytes": "1826656",
+        "scratch_bytes": "57019"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "36",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "1824608",
+        "output_slots": 32,
+        "output_bytes": "1826656",
+        "scratch_bytes": "57019"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-500",
+        "length": 219267,
+        "packed_frames": 500,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0020",
+        "logicalBytes": 7016544
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 303406459,
+          "prelude_instructions": 161592,
+          "check_instructions": 403662605,
+          "whole_instructions": 707413654,
+          "whole_page_instructions": 14080000,
+          "whole_cycle_debit": 1421279308,
+          "written": 85390,
+          "output_sha256": "ae1ab377de7183e47cf11cfc74eb46b9d68b40e21dbc4fdf41bf3a655c2bd660"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "137",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "7016544",
+        "output_slots": 32,
+        "output_bytes": "7720864",
+        "scratch_bytes": "219267"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "137",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "7016544",
+        "output_slots": 32,
+        "output_bytes": "7720864",
+        "scratch_bytes": "219267"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    },
+    {
+      "row": {
+        "name": "rrt-packed-500",
+        "length": 219267,
+        "packed_frames": 500,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0021",
+        "logicalBytes": 7016544
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "body_instructions": 148087101,
+          "prelude_instructions": 161624,
+          "check_instructions": 196827053,
+          "whole_instructions": 345258626,
+          "whole_page_instructions": 21280000,
+          "whole_cycle_debit": 696969252,
+          "written": 219267,
+          "output_sha256": "c68690249e3e083918c34c1d32371359741f7d815ab9ca83d6ff234c3250fa46"
+        }
+      ],
+      "footprint_staged": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "139",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "7016544",
+        "output_slots": 32,
+        "output_bytes": "7018592",
+        "scratch_bytes": "219267"
+      },
+      "footprint_after": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "139",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": true,
+        "logical_input_bytes": "7016544",
+        "output_slots": 32,
+        "output_bytes": "7018592",
+        "scratch_bytes": "219267"
+      },
+      "footprint_cleared": {
+        "heap_capacity_bytes": "16842752",
+        "runtime_pages": "1",
+        "store_pages": "1",
+        "control_pages": "34",
+        "active_fixture": false,
+        "logical_input_bytes": "0",
+        "output_slots": 0,
+        "output_bytes": "0",
+        "scratch_bytes": "0"
+      }
+    }
+  ],
+  "scope": "Read-only audit of saved actual-Wasm receipts, checked archive bytes and independently decoded successful LZ4 blocks. Counter0 body includes its recorded loop/codec/probe region; whole updates also include local postvalidation. No phase subtraction, page/object attribution, rerun or extrapolation."
+}

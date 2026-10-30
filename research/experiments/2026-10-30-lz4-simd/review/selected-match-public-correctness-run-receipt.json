@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/audit-micro.py",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-match-correctness-002",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-match-artifacts-002",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/selected-match-public-correctness-audit.json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"status\": \"PASS\", \"artifact_sha256\": \"2138e8ff76ad73274d99a8bd588fb209d64e72d3ee3db057d7f1be3cba204fd0\", \"installed_wasm_bytes\": 306737, \"archived_sources\": 8491, \"checked_artifact_outputs\": 21, \"correctness_cases\": 8128, \"accepted_cases\": 7815, \"rejected_cases\": 313, \"independently_decoded_wasm_blocks\": 7814, \"checked_physical_updates\": 17}\n",
+  "stderr": ""
+}

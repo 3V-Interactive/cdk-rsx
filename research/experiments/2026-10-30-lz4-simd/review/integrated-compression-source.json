@@ -1,0 +1,199 @@
+{
+  "status": "PASS",
+  "tested_source": "945d81c5226f009683fb96a46be4e52e2473701f",
+  "scope": "All compression Rust sources and Cargo manifests/locks match the tested selected worktree; documentation and unrelated pre-existing main WIP are separate.",
+  "files": [
+    {
+      "path": "compression/Cargo.lock",
+      "sha256": "18774e6ddfcb9bade4da10c792f449009d872239678ef6c6e1c5bebf0d0f6af4",
+      "bytes": 15093,
+      "identical": true
+    },
+    {
+      "path": "compression/Cargo.toml",
+      "sha256": "9bd99037c8b0a19339bc2f6ea48999f536113cc8f4df609b9ee18150ab1a04e8",
+      "bytes": 399,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/Cargo.toml",
+      "sha256": "f871232017d0b619e7f456b3987bcd30ab79ce1c49ebc9445f990ee8ac7e0658",
+      "bytes": 480,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/src/lib.rs",
+      "sha256": "91fa8c6e8f34728e29908847bb34df0dd261928778781bc809dc9d1c9b09b3cf",
+      "bytes": 275,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/tests/interoperability.rs",
+      "sha256": "fc06a369b8b56e1fe9d899880e00601cfebc7fa83a4aeb28b7e49075167e2230",
+      "bytes": 2187,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/Cargo.toml",
+      "sha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2",
+      "bytes": 2229,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs",
+      "sha256": "897d7ba2942458165120f8557c62075fc38db89e36e3f00b1da673662bffb73b",
+      "bytes": 38833,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/decompress.rs",
+      "sha256": "e1c00de65ae0c8f94105b7f7dcf1ea12eba87368fb40b29eedc61716ab3d99b9",
+      "bytes": 24330,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/decompress_safe.rs",
+      "sha256": "0cd498a960055366fa5549b12329c85aa080def5f088111d76327382c1d817b5",
+      "bytes": 18526,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/hashtable.rs",
+      "sha256": "5b7cebc20eef3153b359a54528a30df31f61fcb38ea59350b592a0b02e8ac997",
+      "bytes": 5690,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+      "sha256": "6256fd873281e4f546b6595fc4d3deef259e6708aa64cee7e494609d5be9180a",
+      "bytes": 6243,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs",
+      "sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69",
+      "bytes": 4537,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/fastcpy.rs",
+      "sha256": "c3dbe266822f115c526de7a50c4073f1f9ec26e7838ac7959443ca040cb15440",
+      "bytes": 4062,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/fastcpy_unsafe.rs",
+      "sha256": "cfbd64aa10a1511490ea4d67855e9b038bedafd7739335de7e062c23db1576f3",
+      "bytes": 4999,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/compress.rs",
+      "sha256": "e7f3b609aa20d07cea89890b006ba5ee2327fb8c3486aa3db26896cfdc6e7750",
+      "bytes": 18596,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/decompress.rs",
+      "sha256": "de1e237c3d7419259f47a3cec3ae0f2bf005ff59a21d929460c98bb0770a163e",
+      "bytes": 17571,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/header.rs",
+      "sha256": "c9926623a51e20325e717df62bdf1ad0ca24b787e7e04e8122a38d8a28587cc4",
+      "bytes": 13521,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/mod.rs",
+      "sha256": "97f44388951671638b517c3eeeef45a291d85bf9e51446847574b97a6c33e295",
+      "bytes": 3560,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/lib.rs",
+      "sha256": "b0b27d026b8e50f54dac97d8eee5d21e593c97e21cec97f606a0247b9a5e1db9",
+      "bytes": 5664,
+      "identical": true
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/sink.rs",
+      "sha256": "563b4358c3185b8fc1e89ff4924b235c513a5da861e81c2c557dc29158efbc38",
+      "bytes": 10339,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/Cargo.toml",
+      "sha256": "dfd8afb69d2e70b6f03ea7a20bcca51ac3d60fb69b2e0e7d13cc8c2470fb46e3",
+      "bytes": 574,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/api.rs",
+      "sha256": "610afe7d4acd79203d306702e7e540cc9e166bf9ede138bfb463a850e4233e26",
+      "bytes": 1798,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/driver/memory/mod.rs",
+      "sha256": "4d468b512980f6a3335aa2eecddb6883fc168b8276aa0f49f99d4a3384cc5932",
+      "bytes": 209,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/driver/memory/v1.rs",
+      "sha256": "b2a3904a111e747213ecd2021c64bbc42426b0ab9d4ba662c1e5190e88a33ee3",
+      "bytes": 158,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/driver/mod.rs",
+      "sha256": "27a4a267bcfd4e731c9ab19b706f57b066244b5c356f8db76f66dbe65f83e08c",
+      "bytes": 13012,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/lib.rs",
+      "sha256": "671ad7e117de9a47246f39a48b413cfd358cf09ad763424e65c80115e1dff6a9",
+      "bytes": 4743,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bytes": 35,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/root/memory/v1.rs",
+      "sha256": "ec888b608c30981c8d49ce5670197ca2caf05eb0fd9c78bc83aafdc7afb9735c",
+      "bytes": 261,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/root/mod.rs",
+      "sha256": "9c688c850bcea1f5a1f828e66335de08d8172a6edc55bd4ab70247e68ee57d27",
+      "bytes": 1798,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/canister/src/root/tests.rs",
+      "sha256": "ffa7eeac8e910dca211a53e88cdeef75c9509ec6b4f61abab6ba91fa45888b80",
+      "bytes": 1948,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/oracle/Cargo.toml",
+      "sha256": "3113613c099cd86ed2df1282024b2e56b16cb4cfe41ba6ea1d418db875ce9cd0",
+      "bytes": 505,
+      "identical": true
+    },
+    {
+      "path": "compression/bench/oracle/src/main.rs",
+      "sha256": "ccf4f1997a2d4aaa79015f22b29e3ea768c3339ffa1e20f095b3e205ddd4f343",
+      "bytes": 6773,
+      "identical": true
+    }
+  ]
+}

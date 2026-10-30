@@ -1,0 +1,2154 @@
+{
+  "status": "PASS",
+  "factory_candidate": "52301b18b165b6132acbe77062db748667908aa1",
+  "encoder_source_commit": "de0a68403c2ebcc2774d9f83f80d0eb8fedc05b8",
+  "factory_baseline": "314fea66273f754a09ffda6fe07ff5c262bf3dd7",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "features": [],
+  "candidate_results": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002",
+  "baseline_results": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001",
+  "correctness": {
+    "status": "PASS",
+    "cases": 8128,
+    "upstreamCheckedWasmBlocks": 7814,
+    "adversarial": 314,
+    "rejected": 313,
+    "batches": [
+      {
+        "index": 0,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "57962347",
+          "pageAccessInstructions": "6240000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "57962347",
+            "committedAttemptRoundInstructions": "57962347",
+            "allAttemptRoundInstructions": "57962347",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "6240000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "2",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "57962347",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "57962347",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "2",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "71"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "71"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-0/trace.json.gz",
+          "hostMillis": 132.41157899999962,
+          "cycleDebit": "1432662694"
+        }
+      },
+      {
+        "index": 1,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "16381107",
+          "pageAccessInstructions": "800000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "16381107",
+            "committedAttemptRoundInstructions": "16381107",
+            "allAttemptRoundInstructions": "16381107",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "800000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "3",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "16381107",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "16381107",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "3",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "37"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "37"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-1/trace.json.gz",
+          "hostMillis": 52.52256999999918,
+          "cycleDebit": "129602214"
+        }
+      },
+      {
+        "index": 2,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "16805113",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "16805113",
+            "committedAttemptRoundInstructions": "16805113",
+            "allAttemptRoundInstructions": "16805113",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "4",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "16805113",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "16805113",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "4",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-2/trace.json.gz",
+          "hostMillis": 51.27092000000084,
+          "cycleDebit": "134030226"
+        }
+      },
+      {
+        "index": 3,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "17141756",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "17141756",
+            "committedAttemptRoundInstructions": "17141756",
+            "allAttemptRoundInstructions": "17141756",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "5",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "17141756",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "17141756",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "5",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-3/trace.json.gz",
+          "hostMillis": 54.11330899999848,
+          "cycleDebit": "140451512"
+        }
+      },
+      {
+        "index": 4,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "17484699",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "17484699",
+            "committedAttemptRoundInstructions": "17484699",
+            "allAttemptRoundInstructions": "17484699",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "6",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "17484699",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "17484699",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "6",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-4/trace.json.gz",
+          "hostMillis": 55.88308900000084,
+          "cycleDebit": "147469398"
+        }
+      },
+      {
+        "index": 5,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "17737130",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "17737130",
+            "committedAttemptRoundInstructions": "17737130",
+            "allAttemptRoundInstructions": "17737130",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "7",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "17737130",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "17737130",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "7",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-5/trace.json.gz",
+          "hostMillis": 54.490169999999125,
+          "cycleDebit": "154130260"
+        }
+      },
+      {
+        "index": 6,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "18037940",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "18037940",
+            "committedAttemptRoundInstructions": "18037940",
+            "allAttemptRoundInstructions": "18037940",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "8",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "18037940",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "18037940",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "8",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-6/trace.json.gz",
+          "hostMillis": 60.04785699999957,
+          "cycleDebit": "160887880"
+        }
+      },
+      {
+        "index": 7,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "18251890",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "18251890",
+            "committedAttemptRoundInstructions": "18251890",
+            "allAttemptRoundInstructions": "18251890",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "9",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "18251890",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "18251890",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "9",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-7/trace.json.gz",
+          "hostMillis": 61.6933769999996,
+          "cycleDebit": "167339780"
+        }
+      },
+      {
+        "index": 8,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "18624971",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "18624971",
+            "committedAttemptRoundInstructions": "18624971",
+            "allAttemptRoundInstructions": "18624971",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "10",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "18624971",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "18624971",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "10",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-8/trace.json.gz",
+          "hostMillis": 61.77502599999934,
+          "cycleDebit": "172405942"
+        }
+      },
+      {
+        "index": 9,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "18899211",
+          "pageAccessInstructions": "1120000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "18899211",
+            "committedAttemptRoundInstructions": "18899211",
+            "allAttemptRoundInstructions": "18899211",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "1120000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "11",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "18899211",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "18899211",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "11",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "39"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "39"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-9/trace.json.gz",
+          "hostMillis": 60.99375599999985,
+          "cycleDebit": "177882422"
+        }
+      },
+      {
+        "index": 10,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "19114311",
+          "pageAccessInstructions": "1120000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "19114311",
+            "committedAttemptRoundInstructions": "19114311",
+            "allAttemptRoundInstructions": "19114311",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "1120000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "12",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "19114311",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "19114311",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "12",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "39"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "39"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-10/trace.json.gz",
+          "hostMillis": 63.53509600000143,
+          "cycleDebit": "184752622"
+        }
+      },
+      {
+        "index": 11,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "18673639",
+          "pageAccessInstructions": "1120000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "18673639",
+            "committedAttemptRoundInstructions": "18673639",
+            "allAttemptRoundInstructions": "18673639",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "1120000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "13",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "18673639",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "18673639",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "13",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "39"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "39"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-11/trace.json.gz",
+          "hostMillis": 64.11000499999864,
+          "cycleDebit": "174999278"
+        }
+      },
+      {
+        "index": 12,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "15807450",
+          "pageAccessInstructions": "800000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "15807450",
+            "committedAttemptRoundInstructions": "15807450",
+            "allAttemptRoundInstructions": "15807450",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "800000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "14",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "15807450",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "15807450",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "14",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "37"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "37"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-12/trace.json.gz",
+          "hostMillis": 63.17199499999879,
+          "cycleDebit": "125382900"
+        }
+      },
+      {
+        "index": 13,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "18740406",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "18740406",
+            "committedAttemptRoundInstructions": "18740406",
+            "allAttemptRoundInstructions": "18740406",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "15",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "18740406",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "18740406",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "15",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-13/trace.json.gz",
+          "hostMillis": 65.14154499999859,
+          "cycleDebit": "172368812"
+        }
+      },
+      {
+        "index": 14,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "21137929",
+          "pageAccessInstructions": "1440000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "21137929",
+            "committedAttemptRoundInstructions": "21137929",
+            "allAttemptRoundInstructions": "21137929",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "1440000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "16",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "21137929",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "21137929",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "16",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "41"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "41"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-14/trace.json.gz",
+          "hostMillis": 70.98997299999974,
+          "cycleDebit": "211087858"
+        }
+      },
+      {
+        "index": 15,
+        "cases": 500,
+        "endpoint": {
+          "instructions": "14798256",
+          "pageAccessInstructions": "960000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "14798256",
+            "committedAttemptRoundInstructions": "14798256",
+            "allAttemptRoundInstructions": "14798256",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "960000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "17",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "14798256",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "14798256",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "17",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "38"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-15/trace.json.gz",
+          "hostMillis": 68.58146399999896,
+          "cycleDebit": "151740512"
+        }
+      },
+      {
+        "index": 16,
+        "cases": 128,
+        "endpoint": {
+          "instructions": "1343761",
+          "pageAccessInstructions": "320000",
+          "executionAccounting": {
+            "physicalAttempts": 1,
+            "committedMessageInstructions": "1343761",
+            "committedAttemptRoundInstructions": "1343761",
+            "allAttemptRoundInstructions": "1343761",
+            "discardedAttemptRoundInstructions": "0",
+            "allAttemptPageInstructions": "320000",
+            "allAttemptMemoryDetailsAvailable": true,
+            "discardedAttempts": []
+          },
+          "attempt": {
+            "attempt_id": "18",
+            "status": "completed",
+            "slice_count": "1",
+            "total_round_instructions": "1343761",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "finished",
+                "instructions": "1343761",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "18",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "moduleHash": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+          "memoryDetailsAvailable": true,
+          "accessedHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirtyHeapRegions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "tracePath": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/correctness-16/trace.json.gz",
+          "hostMillis": 57.06116799999836,
+          "cycleDebit": "19131522"
+        }
+      }
+    ],
+    "matchProbe": null,
+    "copyProbe": null,
+    "scope": "Actual installed Wasm decodes upstream/crafted standard blocks; host checks every original byte and output canary. Native upstream independently decodes every Wasm-produced block. No native fallback substitutes for this gate."
+  },
+  "measured_rows": 22,
+  "correctness_wasm_blocks_byte_identical": true,
+  "correctness_wasm_blocks_json_sha256": "10e3daae11dc345735787cd211ed67e7c0a9c0629419f6f780e300aac80851b2",
+  "matrix_inputs_byte_identical": true,
+  "matrix_outputs_byte_identical": true,
+  "candidate_wasm": {
+    "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-artifact-001/compression-bench.wasm",
+    "sha256": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+    "bytes": 302782
+  },
+  "baseline_wasm": {
+    "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-artifact-001/compression-bench.wasm",
+    "sha256": "4a95f6b4fd025b271d4114a5f1ab2ee4e928918b8492ea48e373a5503908c155",
+    "bytes": 302364
+  },
+  "final_footprints_equal": true,
+  "candidate_final_footprint": {
+    "heap_capacity_bytes": "16842752",
+    "runtime_pages": "1",
+    "store_pages": "1",
+    "control_pages": "34",
+    "active_fixture": false,
+    "logical_input_bytes": "0",
+    "output_slots": 0,
+    "output_bytes": "0",
+    "scratch_bytes": "0"
+  },
+  "baseline_final_footprint": {
+    "heap_capacity_bytes": "16842752",
+    "runtime_pages": "1",
+    "store_pages": "1",
+    "control_pages": "34",
+    "active_fixture": false,
+    "logical_input_bytes": "0",
+    "output_slots": 0,
+    "output_bytes": "0",
+    "scratch_bytes": "0"
+  },
+  "rows": [
+    {
+      "label": "r0000",
+      "name": "repeat-128",
+      "direction": "compress",
+      "input_bytes": 128,
+      "logical_operations": 32,
+      "output_bytes": 47,
+      "output_sha256": "ca86100fe10c06b02579c29e3b125bfeb845bc87397976c7f038a34816f41bc2",
+      "baseline_body": 406971,
+      "candidate_body": 405691,
+      "delta_body": -1280,
+      "percent_body": -0.31451872492143174,
+      "e1_body": 406363,
+      "e2_vs_e1_percent_body": -0.16536938648449784,
+      "baseline_whole": 982103,
+      "candidate_whole": 980823,
+      "delta_whole": -1280,
+      "percent_whole": -0.1303325618596013,
+      "e1_whole": 981495,
+      "e2_vs_e1_percent_whole": -0.06846698149251906,
+      "baseline_pages": 320000,
+      "candidate_pages": 320000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 320000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 8416206,
+      "candidate_cycles": 8413646,
+      "delta_cycles": -2560,
+      "percent_cycles": -0.030417506415598667,
+      "e1_cycles": 8414990,
+      "e2_vs_e1_percent_cycles": -0.01597149848068744,
+      "baseline_setup_whole": 365892,
+      "candidate_setup_whole": 365892,
+      "baseline_warmup_whole": 982103,
+      "candidate_warmup_whole": 980823,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0000-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0000-s0/trace.json.gz"
+    },
+    {
+      "label": "r0001",
+      "name": "repeat-128",
+      "direction": "decompress",
+      "input_bytes": 128,
+      "logical_operations": 32,
+      "output_bytes": 128,
+      "output_sha256": "38e0e9168149d48b2a04bc6d6c8f64976870ae8e678d338b4e7cddc037090aa9",
+      "baseline_body": 40509,
+      "candidate_body": 40509,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 40509,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 540163,
+      "candidate_whole": 540163,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 540163,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 320000,
+      "candidate_pages": 320000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 320000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 7532326,
+      "candidate_cycles": 7532326,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 7532326,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 364849,
+      "candidate_setup_whole": 364849,
+      "baseline_warmup_whole": 540163,
+      "candidate_warmup_whole": 540163,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0001-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0001-s0/trace.json.gz"
+    },
+    {
+      "label": "r0002",
+      "name": "random-128",
+      "direction": "compress",
+      "input_bytes": 128,
+      "logical_operations": 32,
+      "output_bytes": 130,
+      "output_sha256": "3c8cd0042354bec5fec8bf0e0d8b60977e2951945f73671dc38a5f618ec0e35d",
+      "baseline_body": 500731,
+      "candidate_body": 500731,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 500955,
+      "e2_vs_e1_percent_body": -0.04471459512331447,
+      "baseline_whole": 1135233,
+      "candidate_whole": 1135233,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 1135457,
+      "e2_vs_e1_percent_whole": -0.019727739579746304,
+      "baseline_pages": 320000,
+      "candidate_pages": 320000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 320000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 8722466,
+      "candidate_cycles": 8722466,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 8722914,
+      "e2_vs_e1_percent_cycles": -0.005135898393587281,
+      "baseline_setup_whole": 365892,
+      "candidate_setup_whole": 365892,
+      "baseline_warmup_whole": 1135233,
+      "candidate_warmup_whole": 1135233,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0002-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0002-s0/trace.json.gz"
+    },
+    {
+      "label": "r0003",
+      "name": "random-128",
+      "direction": "decompress",
+      "input_bytes": 128,
+      "logical_operations": 32,
+      "output_bytes": 128,
+      "output_sha256": "4c684e1d13c438d21128c4e150e0ecba3a15f1659ffbb76cea91cad33c1c981b",
+      "baseline_body": 19389,
+      "candidate_body": 19389,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 19389,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 519043,
+      "candidate_whole": 519043,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 519043,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 320000,
+      "candidate_pages": 320000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 320000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 7490086,
+      "candidate_cycles": 7490086,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 7490086,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 364849,
+      "candidate_setup_whole": 364849,
+      "baseline_warmup_whole": 519043,
+      "candidate_warmup_whole": 519043,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0003-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0003-s0/trace.json.gz"
+    },
+    {
+      "label": "r0004",
+      "name": "repeat-2048",
+      "direction": "compress",
+      "input_bytes": 2048,
+      "logical_operations": 32,
+      "output_bytes": 54,
+      "output_sha256": "77da038b54ad5606090d815ab3cff466203148b418e7118bfca1309e98f3be83",
+      "baseline_body": 763099,
+      "candidate_body": 673499,
+      "delta_body": -89600,
+      "percent_body": -11.74159578246073,
+      "e1_body": 674171,
+      "e2_vs_e1_percent_body": -0.09967797487581044,
+      "baseline_whole": 3147829,
+      "candidate_whole": 3058229,
+      "delta_whole": -89600,
+      "percent_whole": -2.8464062056738153,
+      "e1_whole": 3058901,
+      "e2_vs_e1_percent_whole": -0.02196867437030489,
+      "baseline_pages": 480000,
+      "candidate_pages": 480000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 480000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 12747658,
+      "candidate_cycles": 12568458,
+      "delta_cycles": -179200,
+      "percent_cycles": -1.4057484127672706,
+      "e1_cycles": 12569802,
+      "e2_vs_e1_percent_cycles": -0.010692292527758194,
+      "baseline_setup_whole": 763702,
+      "candidate_setup_whole": 763702,
+      "baseline_warmup_whole": 3147829,
+      "candidate_warmup_whole": 3058229,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0004-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0004-s0/trace.json.gz"
+    },
+    {
+      "label": "r0005",
+      "name": "repeat-2048",
+      "direction": "decompress",
+      "input_bytes": 2048,
+      "logical_operations": 32,
+      "output_bytes": 2048,
+      "output_sha256": "dd129692154066f6968862179819047d1f9d31557fae1467eb6f034edef21a29",
+      "baseline_body": 282685,
+      "candidate_body": 282685,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 282685,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 2503256,
+      "candidate_whole": 2503256,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 2503256,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 480000,
+      "candidate_pages": 480000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 480000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 11458512,
+      "candidate_cycles": 11458512,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 11458512,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 756515,
+      "candidate_setup_whole": 756515,
+      "baseline_warmup_whole": 2503256,
+      "candidate_warmup_whole": 2503256,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0005-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0005-s0/trace.json.gz"
+    },
+    {
+      "label": "r0006",
+      "name": "random-2048",
+      "direction": "compress",
+      "input_bytes": 2048,
+      "logical_operations": 32,
+      "output_bytes": 2057,
+      "output_sha256": "b4536c979771c04535c84c6867fdc5290c95789ee686b820909975e7d769e383",
+      "baseline_body": 1556059,
+      "candidate_body": 1556059,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 1556283,
+      "e2_vs_e1_percent_body": -0.014393269090518884,
+      "baseline_whole": 5705194,
+      "candidate_whole": 5705194,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 5705418,
+      "e2_vs_e1_percent_whole": -0.0039260927069673076,
+      "baseline_pages": 480000,
+      "candidate_pages": 480000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 480000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 17862388,
+      "candidate_cycles": 17862388,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 17862836,
+      "e2_vs_e1_percent_cycles": -0.0025080004093414954,
+      "baseline_setup_whole": 763702,
+      "candidate_setup_whole": 763702,
+      "baseline_warmup_whole": 5705194,
+      "candidate_warmup_whole": 5705194,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0006-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0006-s0/trace.json.gz"
+    },
+    {
+      "label": "r0007",
+      "name": "random-2048",
+      "direction": "decompress",
+      "input_bytes": 2048,
+      "logical_operations": 32,
+      "output_bytes": 2048,
+      "output_sha256": "77ab521b5970e767d940adaef45c792ca79e1f596c1399a27b9cd381a28faacf",
+      "baseline_body": 246205,
+      "candidate_body": 246205,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 246205,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 2467009,
+      "candidate_whole": 2467009,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 2467009,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 480000,
+      "candidate_pages": 480000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 480000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 11386018,
+      "candidate_cycles": 11386018,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 11386018,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 756515,
+      "candidate_setup_whole": 756515,
+      "baseline_warmup_whole": 2467009,
+      "candidate_warmup_whole": 2467009,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0007-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0007-s0/trace.json.gz"
+    },
+    {
+      "label": "r0008",
+      "name": "repeat-65536",
+      "direction": "compress",
+      "input_bytes": 65536,
+      "logical_operations": 32,
+      "output_bytes": 303,
+      "output_sha256": "9c8a8f23d0961c14309e11c4c29e31985effe85a03fd7be2348364af89714b2d",
+      "baseline_body": 12496635,
+      "candidate_body": 9486587,
+      "delta_body": -3010048,
+      "percent_body": -24.086868184915378,
+      "e1_body": 9487259,
+      "e2_vs_e1_percent_body": -0.007083183878504845,
+      "baseline_whole": 77446870,
+      "candidate_whole": 74436822,
+      "delta_whole": -3010048,
+      "percent_whole": -3.8865973537729803,
+      "e1_whole": 74437494,
+      "e2_vs_e1_percent_whole": -0.0009027708536238472,
+      "baseline_pages": 8240000,
+      "candidate_pages": 8240000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 8240000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 161345740,
+      "candidate_cycles": 155325644,
+      "delta_cycles": -6020096,
+      "percent_cycles": -3.731177532174075,
+      "e1_cycles": 155326988,
+      "e2_vs_e1_percent_cycles": -0.0008652713976530595,
+      "baseline_setup_whole": 13877918,
+      "candidate_setup_whole": 13877918,
+      "baseline_warmup_whole": 77446870,
+      "candidate_warmup_whole": 74436822,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0008-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0008-s0/trace.json.gz"
+    },
+    {
+      "label": "r0009",
+      "name": "repeat-65536",
+      "direction": "decompress",
+      "input_bytes": 65536,
+      "logical_operations": 32,
+      "output_bytes": 65536,
+      "output_sha256": "dceeb563f916900f29ed07bfd2dd2863d20382e63ca6ec171a6f7ba70ef4cee5",
+      "baseline_body": 13093437,
+      "candidate_body": 13093437,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 13093437,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 72282438,
+      "candidate_whole": 72282438,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 72282438,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 10640000,
+      "candidate_pages": 10640000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 10640000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 151016876,
+      "candidate_cycles": 151016876,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 151016876,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 13667563,
+      "candidate_setup_whole": 13667563,
+      "baseline_warmup_whole": 72282438,
+      "candidate_warmup_whole": 72282438,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0009-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0009-s0/trace.json.gz"
+    },
+    {
+      "label": "r0010",
+      "name": "random-65536",
+      "direction": "compress",
+      "input_bytes": 65536,
+      "logical_operations": 32,
+      "output_bytes": 65794,
+      "output_sha256": "26fed2afb0c6a1ae84c79c063b1dad6c6afe0a62011976fb95be9197e93bd73a",
+      "baseline_body": 19747259,
+      "candidate_body": 19747259,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 19747483,
+      "e2_vs_e1_percent_body": -0.0011343217766031245,
+      "baseline_whole": 140275264,
+      "candidate_whole": 140275264,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 140275488,
+      "e2_vs_e1_percent_whole": -0.0001596857748946131,
+      "baseline_pages": 10800000,
+      "candidate_pages": 10800000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 10800000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 287002528,
+      "candidate_cycles": 287002528,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 287002976,
+      "e2_vs_e1_percent_cycles": -0.00015609594236402622,
+      "baseline_setup_whole": 13877918,
+      "candidate_setup_whole": 13877918,
+      "baseline_warmup_whole": 140275264,
+      "candidate_warmup_whole": 140275264,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0010-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0010-s0/trace.json.gz"
+    },
+    {
+      "label": "r0011",
+      "name": "random-65536",
+      "direction": "decompress",
+      "input_bytes": 65536,
+      "logical_operations": 32,
+      "output_bytes": 65536,
+      "output_sha256": "0f1c194092e672fda74c37810183553bfe03e91c65624a136ba74de641c542e8",
+      "baseline_body": 12709053,
+      "candidate_body": 12709053,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 12709053,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 71897602,
+      "candidate_whole": 71897602,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 71897602,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 10800000,
+      "candidate_pages": 10800000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 10800000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 150247204,
+      "candidate_cycles": 150247204,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 150247204,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 13667563,
+      "candidate_setup_whole": 13667563,
+      "baseline_warmup_whole": 71897602,
+      "candidate_warmup_whole": 71897602,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0011-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0011-s0/trace.json.gz"
+    },
+    {
+      "label": "r0012",
+      "name": "rrt-packed-1",
+      "direction": "compress",
+      "input_bytes": 2126,
+      "logical_operations": 32,
+      "output_bytes": 1590,
+      "output_sha256": "125f053915d5ac8bbbf03277c6b019ccf1cd1fcf1af35dda9fd58c17b04624b0",
+      "baseline_body": 6100571,
+      "candidate_body": 5903003,
+      "delta_body": -197568,
+      "percent_body": -3.2385165257481634,
+      "e1_body": 6392795,
+      "e2_vs_e1_percent_body": -7.661625314123166,
+      "baseline_whole": 12411285,
+      "candidate_whole": 12213717,
+      "delta_whole": -197568,
+      "percent_whole": -1.5918416183336375,
+      "e1_whole": 12703509,
+      "e2_vs_e1_percent_whole": -3.8555646317879573,
+      "baseline_pages": 480000,
+      "candidate_pages": 480000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 480000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 31274570,
+      "candidate_cycles": 30879434,
+      "delta_cycles": -395136,
+      "percent_cycles": -1.2634418314944058,
+      "e1_cycles": 31859018,
+      "e2_vs_e1_percent_cycles": -3.074746371655272,
+      "baseline_setup_whole": 766201,
+      "candidate_setup_whole": 766201,
+      "baseline_warmup_whole": 12411285,
+      "candidate_warmup_whole": 12213717,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0012-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0012-s0/trace.json.gz"
+    },
+    {
+      "label": "r0013",
+      "name": "rrt-packed-1",
+      "direction": "decompress",
+      "input_bytes": 2126,
+      "logical_operations": 32,
+      "output_bytes": 2126,
+      "output_sha256": "ae141702555d9978cfe1eddf6c701c520e9ce9bb3dfcbfadf575719f487847a6",
+      "baseline_body": 2756253,
+      "candidate_body": 2756253,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 2756253,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 5047132,
+      "candidate_whole": 5047132,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 5047132,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 480000,
+      "candidate_pages": 480000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 480000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 16546264,
+      "candidate_cycles": 16546264,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 16546264,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 758762,
+      "candidate_setup_whole": 758762,
+      "baseline_warmup_whole": 5047132,
+      "candidate_warmup_whole": 5047132,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0013-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0013-s0/trace.json.gz"
+    },
+    {
+      "label": "r0014",
+      "name": "rrt-packed-8",
+      "direction": "compress",
+      "input_bytes": 5149,
+      "logical_operations": 32,
+      "output_bytes": 2985,
+      "output_sha256": "1e1dfec1f9d314d8424027ad423d5395540a4a064c543cd8fe7c2dcff9fed295",
+      "baseline_body": 11331803,
+      "candidate_body": 10934171,
+      "delta_body": -397632,
+      "percent_body": -3.50899146411211,
+      "e1_body": 11913019,
+      "e2_vs_e1_percent_body": -8.21662418233363,
+      "baseline_whole": 23710348,
+      "candidate_whole": 23312716,
+      "delta_whole": -397632,
+      "percent_whole": -1.6770399152302615,
+      "e1_whole": 24291564,
+      "e2_vs_e1_percent_whole": -4.029579980934945,
+      "baseline_pages": 960000,
+      "candidate_pages": 960000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 960000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 53872696,
+      "candidate_cycles": 53077432,
+      "delta_cycles": -795264,
+      "percent_cycles": -1.4761912045389376,
+      "e1_cycles": 55035128,
+      "e2_vs_e1_percent_cycles": -3.5571753371773753,
+      "baseline_setup_whole": 1381590,
+      "candidate_setup_whole": 1381590,
+      "baseline_warmup_whole": 23710348,
+      "candidate_warmup_whole": 23312716,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0014-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0014-s0/trace.json.gz"
+    },
+    {
+      "label": "r0015",
+      "name": "rrt-packed-8",
+      "direction": "decompress",
+      "input_bytes": 5149,
+      "logical_operations": 32,
+      "output_bytes": 5149,
+      "output_sha256": "f4ea5c20a5b08946f100c944dbfeed48db12eddd88f6fbd47f04777a65314836",
+      "baseline_body": 5265789,
+      "candidate_body": 5265789,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 5265789,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 10265239,
+      "candidate_whole": 10265239,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 10265239,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 960000,
+      "candidate_pages": 960000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 960000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 26982478,
+      "candidate_cycles": 26982478,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 26982478,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 1364483,
+      "candidate_setup_whole": 1364483,
+      "baseline_warmup_whole": 10265239,
+      "candidate_warmup_whole": 10265239,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0015-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0015-s0/trace.json.gz"
+    },
+    {
+      "label": "r0016",
+      "name": "rrt-packed-32",
+      "direction": "compress",
+      "input_bytes": 14755,
+      "logical_operations": 32,
+      "output_bytes": 6956,
+      "output_sha256": "cf6f198e7981e3316d3c2a363e7b5c18c48311a5074c400a1a89eda095eee513",
+      "baseline_body": 26219259,
+      "candidate_body": 25229659,
+      "delta_body": -989600,
+      "percent_body": -3.774324819782283,
+      "e1_body": 27651579,
+      "e2_vs_e1_percent_body": -8.758704159353794,
+      "baseline_whole": 56839614,
+      "candidate_whole": 55850014,
+      "delta_whole": -989600,
+      "percent_whole": -1.7410392688451404,
+      "e1_whole": 58271934,
+      "e2_vs_e1_percent_whole": -4.156237546534838,
+      "baseline_pages": 2080000,
+      "candidate_pages": 2080000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 2080000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 120131228,
+      "candidate_cycles": 118152028,
+      "delta_cycles": -1979200,
+      "percent_cycles": -1.6475316476411945,
+      "e1_cycles": 122995868,
+      "e2_vs_e1_percent_cycles": -3.938213599175543,
+      "baseline_setup_whole": 2891044,
+      "candidate_setup_whole": 2891044,
+      "baseline_warmup_whole": 56839614,
+      "candidate_warmup_whole": 55850014,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0016-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0016-s0/trace.json.gz"
+    },
+    {
+      "label": "r0017",
+      "name": "rrt-packed-32",
+      "direction": "decompress",
+      "input_bytes": 14755,
+      "logical_operations": 32,
+      "output_bytes": 14755,
+      "output_sha256": "8adba881c597863d48e3aabef93a77fb5354910841990dea62b2136801956581",
+      "baseline_body": 12382589,
+      "candidate_body": 12382589,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 12382589,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 26068782,
+      "candidate_whole": 26068782,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 26068782,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 2080000,
+      "candidate_pages": 2080000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 2080000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 58589564,
+      "candidate_cycles": 58589564,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 58589564,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 2842961,
+      "candidate_setup_whole": 2842961,
+      "baseline_warmup_whole": 26068782,
+      "candidate_warmup_whole": 26068782,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0017-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0017-s0/trace.json.gz"
+    },
+    {
+      "label": "r0018",
+      "name": "rrt-packed-128",
+      "direction": "compress",
+      "input_bytes": 57019,
+      "logical_operations": 32,
+      "output_bytes": 23082,
+      "output_sha256": "a30804d9d6c24e882819dcb748c8fce342cba714980a863d0fcb1c113ea224a1",
+      "baseline_body": 85797659,
+      "candidate_body": 82403835,
+      "delta_body": -3393824,
+      "percent_body": -3.9556137539836604,
+      "e1_body": 90720347,
+      "e2_vs_e1_percent_body": -9.167195976443962,
+      "baseline_whole": 192946197,
+      "candidate_whole": 189552373,
+      "delta_whole": -3393824,
+      "percent_whole": -1.758948376681402,
+      "e1_whole": 197868885,
+      "e2_vs_e1_percent_whole": -4.203041827420213,
+      "baseline_pages": 5680000,
+      "candidate_pages": 5680000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 5680000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 392344394,
+      "candidate_cycles": 385556746,
+      "delta_cycles": -6787648,
+      "percent_cycles": -1.7300229349014224,
+      "e1_cycles": 402189770,
+      "e2_vs_e1_percent_cycles": -4.13561588103049,
+      "baseline_setup_whole": 8410282,
+      "candidate_setup_whole": 8410282,
+      "baseline_warmup_whole": 192946197,
+      "candidate_warmup_whole": 189552373,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0018-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0018-s0/trace.json.gz"
+    },
+    {
+      "label": "r0019",
+      "name": "rrt-packed-128",
+      "direction": "decompress",
+      "input_bytes": 57019,
+      "logical_operations": 32,
+      "output_bytes": 57019,
+      "output_sha256": "0a658d67d5cabdc22f55e6170d475d394465542450121bd1bac38c15c93fee17",
+      "baseline_body": 40030845,
+      "candidate_body": 40030845,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 40030845,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 91588087,
+      "candidate_whole": 91588087,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 91588087,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 5600000,
+      "candidate_pages": 5600000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 5600000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 189628174,
+      "candidate_cycles": 189628174,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 189628174,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 8227191,
+      "candidate_setup_whole": 8227191,
+      "baseline_warmup_whole": 91588087,
+      "candidate_warmup_whole": 91588087,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0019-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0019-s0/trace.json.gz"
+    },
+    {
+      "label": "r0020",
+      "name": "rrt-packed-500",
+      "direction": "compress",
+      "input_bytes": 219267,
+      "logical_operations": 32,
+      "output_bytes": 85390,
+      "output_sha256": "ae1ab377de7183e47cf11cfc74eb46b9d68b40e21dbc4fdf41bf3a655c2bd660",
+      "baseline_body": 315548891,
+      "candidate_body": 303406459,
+      "delta_body": -12142432,
+      "percent_body": -3.848035073588644,
+      "e1_body": 333254683,
+      "e2_vs_e1_percent_body": -8.95658051412889,
+      "baseline_whole": 719556086,
+      "candidate_whole": 707413654,
+      "delta_whole": -12142432,
+      "percent_whole": -1.6874893057328682,
+      "e1_whole": 737261878,
+      "e2_vs_e1_percent_whole": -4.048523990006167,
+      "baseline_pages": 14080000,
+      "candidate_pages": 14080000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 14080000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 1445564172,
+      "candidate_cycles": 1421279308,
+      "delta_cycles": -24284864,
+      "percent_cycles": -1.679957519035689,
+      "e1_cycles": 1480975756,
+      "e2_vs_e1_percent_cycles": -4.030886242272827,
+      "baseline_setup_whole": 31734345,
+      "candidate_setup_whole": 31734345,
+      "baseline_warmup_whole": 719556086,
+      "candidate_warmup_whole": 707413654,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0020-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0020-s0/trace.json.gz"
+    },
+    {
+      "label": "r0021",
+      "name": "rrt-packed-500",
+      "direction": "decompress",
+      "input_bytes": 219267,
+      "logical_operations": 32,
+      "output_bytes": 219267,
+      "output_sha256": "c68690249e3e083918c34c1d32371359741f7d815ab9ca83d6ff234c3250fa46",
+      "baseline_body": 148087101,
+      "candidate_body": 148087101,
+      "delta_body": 0,
+      "percent_body": 0.0,
+      "e1_body": 148087101,
+      "e2_vs_e1_percent_body": 0.0,
+      "baseline_whole": 345258626,
+      "candidate_whole": 345258626,
+      "delta_whole": 0,
+      "percent_whole": 0.0,
+      "e1_whole": 345258626,
+      "e2_vs_e1_percent_whole": 0.0,
+      "baseline_pages": 21280000,
+      "candidate_pages": 21280000,
+      "delta_pages": 0,
+      "percent_pages": 0.0,
+      "e1_pages": 21280000,
+      "e2_vs_e1_percent_pages": 0.0,
+      "baseline_cycles": 696969252,
+      "candidate_cycles": 696969252,
+      "delta_cycles": 0,
+      "percent_cycles": 0.0,
+      "e1_cycles": 696969252,
+      "e2_vs_e1_percent_cycles": 0.0,
+      "baseline_setup_whole": 31032054,
+      "candidate_setup_whole": 31032054,
+      "baseline_warmup_whole": 345258626,
+      "candidate_warmup_whole": 345258626,
+      "candidate_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-002/traces/r0021-s0/trace.json.gz",
+      "baseline_trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-baseline-results-001/traces/r0021-s0/trace.json.gz"
+    }
+  ],
+  "scope": "Actual installed Wasm. Raw body Counter0 and complete validated physical calls are separate; compression whole calls include local post-timer decoding/checks. No control/page subtraction or extrapolation. Temporary host socket root differs only to satisfy existing Unix path-length guard; no source/IC settings change. Host elapsed time is not performance evidence. No Heavy16 or separate match-probe gate."
+}

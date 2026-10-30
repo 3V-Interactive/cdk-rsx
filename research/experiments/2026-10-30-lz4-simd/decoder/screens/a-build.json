@@ -1,0 +1,18 @@
+{
+  "variant": "a",
+  "screen_head": "aeef123bb70b0f437edf753dd0680f805e4e4d36",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001",
+  "bytes": 302261,
+  "sha256": "25da9e7cc48c810bf45d3035282e4141e8065d43b3a3837473a4f53ddd019848",
+  "simd_operators": 853,
+  "canonical": {
+    "target": "wasm64-unknown-unknown",
+    "runtime": "typed-root",
+    "features": [],
+    "feature_options": [],
+    "source_unchanged_during_build": true,
+    "build_seconds": 63.54627838800661
+  },
+  "scope": "A build completed; target owner may build B while this immutable artifact is measured."
+}

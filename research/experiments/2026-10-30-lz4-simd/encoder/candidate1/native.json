@@ -1,0 +1,21 @@
+{
+  "factory_head": "972adb001c64ba0d6338d543b9305b46415871b4",
+  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "source_sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69",
+  "compile_command": [
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "--test",
+    "--edition=2021",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder/rrt/tmp/lz4-encoder-native-972adb/harness.rs",
+    "-o",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder/rrt/tmp/lz4-encoder-native-972adb/native-tests"
+  ],
+  "test_command": [
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder/rrt/tmp/lz4-encoder-native-972adb/native-tests",
+    "--nocapture"
+  ],
+  "compile_exit": 0,
+  "test_exit": 0,
+  "tmpdir": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder/rrt/tmp/lz4-encoder-native-972adb/temp",
+  "scope": "Three direct helper tests on the pinned native x86_64 compiler. This exercises only the safe scalar fallback, not the Wasm64 SIMD path. No Cargo, registry writes, shared target writes, Wasm checks or performance measurement."
+}

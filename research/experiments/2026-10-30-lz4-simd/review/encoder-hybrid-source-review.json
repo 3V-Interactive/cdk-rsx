@@ -1,0 +1,34 @@
+{
+  "status": "PASS_SOURCE_REVIEW",
+  "head": "de0a68403c2ebcc2774d9f83f80d0eb8fedc05b8",
+  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "files": [
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs",
+      "bytes": 38833,
+      "sha256": "897d7ba2942458165120f8557c62075fc38db89e36e3f00b1da673662bffb73b"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs",
+      "bytes": 4537,
+      "sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+      "bytes": 6243,
+      "sha256": "6256fd873281e4f546b6595fc4d3deef259e6708aa64cee7e494609d5be9180a"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/lib.rs",
+      "bytes": 5444,
+      "sha256": "8918bdaf7dcadffbcb71c483ad38a30947372db26448c0d01a030611fb81cd0d"
+    }
+  ],
+  "findings": [
+    "No source correctness or unsafe-access blocker found.",
+    "Both first-word lengths are checked. A mismatch returns the same endian-correct first difference; a full word advances8 before passing checked suffixes to the unchanged bounded helper.",
+    "END_OFFSET6, cursor update and standard LZ4 bytes are preserved.",
+    "inline(always) is a codegen hypothesis; actual-Wasm wrapper call elimination and packed body counters remain pending.",
+    "Read-only review; no compiler, Cargo, server or candidate mutation performed by reviewer."
+  ]
+}

@@ -3,6 +3,11 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
+The [LZ4 SIMD round](../bench-2026-10-30-lz4-simd.md) selects bounded vector
+match extension after an inline scalar prefix. It keeps the upstream decoder,
+exact packet bytes and unchanged complete workload/latency/page costs, with
+separate actual-Wasm correctness and current-image recovery gates.
+
 The [clock and packet-compression round](bench-2026-10-30-tripwire-round4.md)
 selects synchronous turn-time reuse, bounded safe LZ4 and a shared receive
 workspace. It retains the lower-instruction clock-only option, common-route and

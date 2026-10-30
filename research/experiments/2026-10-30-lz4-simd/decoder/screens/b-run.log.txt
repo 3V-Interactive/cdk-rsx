@@ -1,0 +1,23 @@
+r0000 repeat-128 compress N32 cohort: measured
+r0001 repeat-128 decompress N32 cohort: measured
+r0002 random-128 compress N32 cohort: measured
+r0003 random-128 decompress N32 cohort: measured
+r0004 repeat-2048 compress N32 cohort: measured
+r0005 repeat-2048 decompress N32 cohort: measured
+r0006 random-2048 compress N32 cohort: measured
+r0007 random-2048 decompress N32 cohort: measured
+r0008 repeat-65536 compress N32 cohort: measured
+r0009 repeat-65536 decompress N32 cohort: measured
+r0010 random-65536 compress N32 cohort: measured
+r0011 random-65536 decompress N32 cohort: measured
+r0012 rrt-packed-1 compress N32 cohort: measured
+r0013 rrt-packed-1 decompress N32 cohort: measured
+r0014 rrt-packed-8 compress N32 cohort: measured
+r0015 rrt-packed-8 decompress N32 cohort: measured
+r0016 rrt-packed-32 compress N32 cohort: measured
+r0017 rrt-packed-32 decompress N32 cohort: measured
+r0018 rrt-packed-128 compress N32 cohort: measured
+r0019 rrt-packed-128 decompress N32 cohort: measured
+r0020 rrt-packed-500 compress N32 cohort: measured
+r0021 rrt-packed-500 decompress N32 cohort: measured
+PASS: results /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-b-screen-results-001

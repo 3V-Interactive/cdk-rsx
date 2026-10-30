@@ -1,0 +1,130 @@
+{
+  "status": "PASS_SELECTED_FINISH_COMPILED_MATCH_PATH",
+  "reviewed_utc": "2026-10-30T10:59:31.280177+00:00",
+  "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-finish-artifacts-001/reactor_cell.wasm",
+  "artifact_sha256": "0e83f8056472c542ce80db0692b29af39d9ae76022684cf7bb8938081f93e7ac",
+  "installed_wasm_bytes": 3674688,
+  "source_commit": "945d81c5226f009683fb96a46be4e52e2473701f",
+  "features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "source_unchanged_during_build": true,
+  "source_archive_sha256": "12efa6abcc7059726a4328dc73a80466661af99f019a481ae6f27c4e9368fd4c",
+  "algorithm_package_files_matching_current945d_source": [
+    {
+      "path": "compression/algo/lz4/Cargo.toml",
+      "sha256": "f871232017d0b619e7f456b3987bcd30ab79ce1c49ebc9445f990ee8ac7e0658"
+    },
+    {
+      "path": "compression/algo/lz4/PATCHES.md",
+      "sha256": "5f8bb8d8314347a72ff9c4b859c8b8db47b7a3a800c7ef7c5e3a91dfe6d49706"
+    },
+    {
+      "path": "compression/algo/lz4/README.md",
+      "sha256": "117d7a4c0c4fb1089c191e1167e1e2e0cbf8fbf3b2f746473959df63e87f0dfe"
+    },
+    {
+      "path": "compression/algo/lz4/UPSTREAM.json",
+      "sha256": "9bc57df9fa1ec07edbe2e7ce75fd3ea4dacf9d0604b115b8a04596762a3267cf"
+    },
+    {
+      "path": "compression/algo/lz4/src/lib.rs",
+      "sha256": "91fa8c6e8f34728e29908847bb34df0dd261928778781bc809dc9d1c9b09b3cf"
+    },
+    {
+      "path": "compression/algo/lz4/tests/interoperability.rs",
+      "sha256": "fc06a369b8b56e1fe9d899880e00601cfebc7fa83a4aeb28b7e49075167e2230"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/Cargo.toml",
+      "sha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/Cargo.toml.orig",
+      "sha256": "a11cbe1da3df8c4bf75b1580311b9c708bb19b5d5cd6f121fd2cbeed58526eb4"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/LICENSE",
+      "sha256": "0982c33390159842ecce8e9d6ce2e5e39961fe0e0ffbb2eec39c9ba46db6db10"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/README.md",
+      "sha256": "e50ff05d79a74aaa00cab53780978c87764c7a9841302bff8933cd18af304cc9"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs",
+      "sha256": "897d7ba2942458165120f8557c62075fc38db89e36e3f00b1da673662bffb73b"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/decompress.rs",
+      "sha256": "e1c00de65ae0c8f94105b7f7dcf1ea12eba87368fb40b29eedc61716ab3d99b9"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/decompress_safe.rs",
+      "sha256": "0cd498a960055366fa5549b12329c85aa080def5f088111d76327382c1d817b5"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/hashtable.rs",
+      "sha256": "5b7cebc20eef3153b359a54528a30df31f61fcb38ea59350b592a0b02e8ac997"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+      "sha256": "6256fd873281e4f546b6595fc4d3deef259e6708aa64cee7e494609d5be9180a"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs",
+      "sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/fastcpy.rs",
+      "sha256": "c3dbe266822f115c526de7a50c4073f1f9ec26e7838ac7959443ca040cb15440"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/fastcpy_unsafe.rs",
+      "sha256": "cfbd64aa10a1511490ea4d67855e9b038bedafd7739335de7e062c23db1576f3"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/compress.rs",
+      "sha256": "e7f3b609aa20d07cea89890b006ba5ee2327fb8c3486aa3db26896cfdc6e7750"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/decompress.rs",
+      "sha256": "de1e237c3d7419259f47a3cec3ae0f2bf005ff59a21d929460c98bb0770a163e"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/header.rs",
+      "sha256": "c9926623a51e20325e717df62bdf1ad0ca24b787e7e04e8122a38d8a28587cc4"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/frame/mod.rs",
+      "sha256": "97f44388951671638b517c3eeeef45a291d85bf9e51446847574b97a6c33e295"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/lib.rs",
+      "sha256": "b0b27d026b8e50f54dac97d8eee5d21e593c97e21cec97f606a0247b9a5e1db9"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/sink.rs",
+      "sha256": "563b4358c3185b8fc1e89ff4924b235c513a5da861e81c2c557dc29158efbc38"
+    }
+  ],
+  "E2_encoder_algorithm_bytes_preserved": true,
+  "compiled_match_helper": {
+    "header": "1a1d2c func[3159] <_RNvNtNtCsi4cAIR7EZiw_8lz4_flex5block10simd_match16count_same_bytes>:",
+    "disassembly_sha256": "6fc727bc27c91b6a82248f8a1d0bf101b4bd147bf13e239893f128a48ecd6cd7",
+    "opcodes": {
+      "v128.load": 2,
+      "i8x16.ne": 1,
+      "i8x16.bitmask": 1,
+      "i32.ctz": 1
+    }
+  },
+  "compiled_helper_callers": [
+    "1a14c8 func[3158] <_RINvNtNtCsi4cAIR7EZiw_8lz4_flex5block8compress17compress_internalNtNtB4_9hashtable11HashTable4KKb0_NtNtB6_4sink9SliceSinkECslFcZ05dfbGb_15cdk_rsx_reactor>:",
+    "1a215a func[3161] <_RINvNtNtCsi4cAIR7EZiw_8lz4_flex5block8compress17compress_internalNtNtB4_9hashtable14HashTable4KU16Kb0_NtNtB6_4sink9SliceSinkECslFcZ05dfbGb_15cdk_rsx_reactor>:"
+  ],
+  "wasm_objdump_version": "1.0.36",
+  "scope": "Read-only compact compiled sanity check on the actual published final RRT image, not the micro/probe image. Hashes validate installed bytes and source archive; all24 algorithm-package source files match current945d selected source. The named bounded helper contains the intended vector compare/bitmask/ctz sequence and is called from compress_internal. This establishes compiled path retention, not dynamic branch frequencies, isolated instruction attribution or whole-workload performance. No large WAT, profile, Cargo, compiler or server operation."
+}

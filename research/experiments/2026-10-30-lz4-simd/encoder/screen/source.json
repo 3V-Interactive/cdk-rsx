@@ -1,0 +1,46 @@
+{
+  "factory_base": "3c16affafa9c6ac7607fb4dc60fe0644ad8e6952",
+  "factory_head": "dfd9718a41682d956a85fd181c24c7dd41ab6365",
+  "encoder_source_commit": "972adb001c64ba0d6338d543b9305b46415871b4",
+  "common_lint_commit": "b465fbc1a6e3dc9809b893335dccae54c09e0d11",
+  "bench_commits": [
+    "1699727f49d26e8f7b1243d4ff59c0fa1c7d0bd8",
+    "0affbf5940a437fcb774e3c867000fd4826270a2",
+    "314fea66273f754a09ffda6fe07ff5c262bf3dd7"
+  ],
+  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "worktree": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-encoder",
+  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-screen-temp-001",
+  "corpus": {
+    "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/rrt-corpus/manifest.json",
+    "sha256": "429a91896b9364149f30b3fe2454db8a0f9634e70a6285727999ef7fc4a8a435"
+  },
+  "oracle": {
+    "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/compression-oracle",
+    "sha256": "b87c40ec5a9f8b4a9a40ecfdf7b88b00404308c9caeff8e68df382615906fa92"
+  },
+  "source_files": [
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs",
+      "bytes": 38087,
+      "sha256": "b85480855d89c7778f68c99f38d2fbccd05d17f4cce282521cacb5d0acd75dfd"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+      "bytes": 6243,
+      "sha256": "6256fd873281e4f546b6595fc4d3deef259e6708aa64cee7e494609d5be9180a"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs",
+      "bytes": 4537,
+      "sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/lib.rs",
+      "bytes": 5444,
+      "sha256": "8918bdaf7dcadffbcb71c483ad38a30947372db26448c0d01a030611fb81cd0d"
+    }
+  ],
+  "scope": "Frozen before native Cargo gates and actual-Wasm build. Original encoder972 worktree remains unchanged. Common fix only allows unused_features; algorithm source has not changed since native helper tests, whose fallback-only scope remains unchanged."
+}

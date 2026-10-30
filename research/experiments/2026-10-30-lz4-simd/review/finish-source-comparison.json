@@ -1,0 +1,56 @@
+{
+  "status": "PASS_FINISH_ARCHIVED_SOURCE_COMPARISON_WITH_STATIC_LAYOUT_DIFFERENCES",
+  "reviewed_utc": "2026-10-30T11:05:44.009478+00:00",
+  "control": {
+    "source_commit": "3c2609e5b12ab37e20d9adf90c29a1975e6bd6cb",
+    "artifact_sha256": "11786f2e97530c417ed1b3664f9723e686e08de535f80a3201f80848d91894e7",
+    "archive_sha256": "b5d8cea98329c06ebbe039298eb7019deb9c01da58c13800d5e4237c58f5ce36",
+    "source_files": 1023
+  },
+  "selected": {
+    "source_commit": "945d81c5226f009683fb96a46be4e52e2473701f",
+    "artifact_sha256": "0e83f8056472c542ce80db0692b29af39d9ae76022684cf7bb8938081f93e7ac",
+    "archive_sha256": "12efa6abcc7059726a4328dc73a80466661af99f019a481ae6f27c4e9368fd4c",
+    "source_files": 1024
+  },
+  "added_source_files": [
+    "compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs"
+  ],
+  "removed_source_files": [],
+  "changed_source_files": [
+    "compression/algo/lz4/PATCHES.md",
+    "compression/algo/lz4/README.md",
+    "compression/algo/lz4/vendor/lz4_flex/README.md",
+    "compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs",
+    "compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+    "compression/algo/lz4/vendor/lz4_flex/src/lib.rs"
+  ],
+  "identical_common_source_files": 1017,
+  "compiler_and_build_features_identical": true,
+  "features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "public_wire_descriptor": {
+    "bytes": 109260,
+    "sha256": "3d62b8bf552e00111a0225a3f52f6caf0c920850dae9810dbbe913f669254030",
+    "exact_match": true
+  },
+  "artifact_memory_descriptor_differences": {
+    "startup_reset_bytes": {
+      "control": 730697,
+      "selected": 730873
+    },
+    "heap_base": {
+      "control": 1812048,
+      "selected": 1812224
+    },
+    "data_end": {
+      "control": 1812041,
+      "selected": 1812217
+    }
+  },
+  "control_encoder_matches_recorded_upstream": true,
+  "both_decoders_sinks_fastcopies_and_license_match_recorded_upstream": true,
+  "scope": "Read-only comparison of checked canonical source archives and manifest source lists for the fresh final control/selected images. The only Rust changes are scalar-prefix/SIMD matching, module registration and the target-feature/safety documentation boundary; one bounded helper is added. All other application/SDK source files in the build closure are identical, as are public Wire descriptor bytes. Artifact memory descriptors differ by +176 static bytes in data_end, heap_base and startup_reset_bytes; they are not schema-equivalence receipts. These facts do not qualify a historical-image upgrade or unresolved old wire contracts. Lifecycle evidence must retain current-selected-image scope."
+}

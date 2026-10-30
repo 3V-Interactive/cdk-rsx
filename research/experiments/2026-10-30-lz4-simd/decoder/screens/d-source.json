@@ -1,0 +1,44 @@
+{
+  "candidate": "d",
+  "head": "92ff0956f707126498e16376812dfa6b9f42e46c",
+  "parent": "7da49102bbb1bc286d40c1e81338e40a3296c6f4",
+  "branch": "experiment/lz4-simd-20261030-screen-decoder-d",
+  "worktree": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-d",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "files": [
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/lib.rs",
+      "bytes": 5444,
+      "sha256": "8918bdaf7dcadffbcb71c483ad38a30947372db26448c0d01a030611fb81cd0d"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+      "bytes": 6286,
+      "sha256": "dfd28b717158bbedc7bc4e1df16c263d58916ecf013522b54cec6d1bf37a2c96"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/simd_copy.rs",
+      "bytes": 6924,
+      "sha256": "c9eaf6eb21d573aa98e13e0f62bc1c6313cdfe2e0efcb908d4932931c03c46e8"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/fastcpy.rs",
+      "bytes": 4391,
+      "sha256": "a340f054d5f29c60653317fa6faca9e0debdbd7024461c145e1f5390fc89078f"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/sink.rs",
+      "bytes": 11379,
+      "sha256": "e8ec0b2c9ab8ea6e101090162064e6b25391cfa2338dd80239f26d70b0b4e056"
+    },
+    {
+      "path": "compression/algo/lz4/tests/decode_boundaries.rs",
+      "bytes": 4384,
+      "sha256": "9ed826ddf62b2209946d6878f4f888fc27880a09f55719a6c8dd7487601191cb"
+    }
+  ],
+  "threshold": 64,
+  "changes": "Preserve upstream short fastcpy specializations and fixed wild18/32/64 match windows; select bounded explicit helpers only for long runs; force helper and forwarding-wrapper inlining.",
+  "native": "d-native-rustc.json",
+  "status": "Frozen source; four pinned native integration checks pass. Cargo lease and actual-Wasm/WAT checks pending."
+}

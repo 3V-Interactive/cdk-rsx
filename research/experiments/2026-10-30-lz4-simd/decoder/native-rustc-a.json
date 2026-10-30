@@ -1,0 +1,117 @@
+{
+  "source": "bcd420c38ccad6498392095dea66446bce3134f8",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "elapsed_seconds": 1.0833525657653809,
+  "checks": [
+    {
+      "command": [
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2021",
+        "--crate-name",
+        "lz4_flex",
+        "--crate-type=rlib",
+        "--cfg",
+        "feature=\"safe-encode\"",
+        "--cfg",
+        "feature=\"safe-decode\"",
+        "--cfg",
+        "feature=\"checked-decode\"",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/compression/algo/lz4/vendor/lz4_flex/src/lib.rs",
+        "-o",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/liblz4_flex.rlib"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2021",
+        "--crate-name",
+        "upstream_lz4",
+        "--crate-type=rlib",
+        "--cfg",
+        "feature=\"safe-encode\"",
+        "--cfg",
+        "feature=\"safe-decode\"",
+        "--cfg",
+        "feature=\"checked-decode\"",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/lz4_flex-0.14.0/src/lib.rs",
+        "-o",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/libupstream_lz4.rlib"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2021",
+        "--crate-name",
+        "cdk_rsx_compression_lz4",
+        "--crate-type=rlib",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/compression/algo/lz4/src/lib.rs",
+        "--extern",
+        "lz4_flex=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/liblz4_flex.rlib",
+        "-L",
+        "dependency=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a",
+        "-o",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/libcdk_rsx_compression_lz4.rlib"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2021",
+        "--test",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/compression/algo/lz4/tests/decode_boundaries.rs",
+        "--extern",
+        "cdk_rsx_compression_lz4=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/libcdk_rsx_compression_lz4.rlib",
+        "--extern",
+        "upstream_lz4=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/libupstream_lz4.rlib",
+        "-L",
+        "dependency=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a",
+        "-o",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/decode_boundaries"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/decode_boundaries",
+        "--nocapture"
+      ],
+      "returncode": 0,
+      "output": "\nrunning 2 tests\ntest forward_expansion_matches_upstream_at_vector_tails_and_alignments ... ok\ntest corrupt_blocks_preserve_checked_errors_and_output_bounds ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s\n\n"
+    },
+    {
+      "command": [
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2021",
+        "--test",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder/compression/algo/lz4/tests/interoperability.rs",
+        "--extern",
+        "cdk_rsx_compression_lz4=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/libcdk_rsx_compression_lz4.rlib",
+        "--extern",
+        "upstream_lz4=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/libupstream_lz4.rlib",
+        "-L",
+        "dependency=/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a",
+        "-o",
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/interoperability"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-native-a/interoperability",
+        "--nocapture"
+      ],
+      "returncode": 0,
+      "output": "\nrunning 2 tests\ntest invalid_offsets_and_short_destinations_reject ... ok\ntest upstream_and_local_blocks_decode_each_others_output ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s\n\n"
+    }
+  ]
+}

@@ -1,0 +1,2656 @@
+diff --git a/compression/Cargo.lock b/compression/Cargo.lock
+index 8c8ae88b..cf168e02 100644
+--- a/compression/Cargo.lock
++++ b/compression/Cargo.lock
+@@ -2,6 +2,79 @@
+ # It is not intended for manual editing.
+ version = 4
+ 
++[[package]]
++name = "block-buffer"
++version = "0.10.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
++dependencies = [
++ "generic-array",
++]
++
++[[package]]
++name = "bytemuck"
++version = "1.25.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
++
++[[package]]
++name = "cdk-rsx"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-executor",
++ "cdk-rsx-macros",
++ "cdk-rsx-page-profile",
++ "cdk-rsx-platform",
++ "cdk-rsx-sys",
++ "cdk-rsx-timers",
++ "cdk-rsx-tripwire",
++ "cdk-rsx-wire",
++ "ic-error-types",
++ "ic_principal",
++ "inventory",
++ "pin-project-lite",
++ "serde",
++ "serde_json",
++ "thiserror 2.0.21",
++]
++
++[[package]]
++name = "cdk-rsx-collections"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-collections-derive",
++ "cdk-rsx-engine-hylix",
++ "cdk-rsx-engine-nyxus",
++ "cdk-rsx-source-policy",
++ "serde",
++]
++
++[[package]]
++name = "cdk-rsx-collections-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "cdk-rsx-common"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-store",
++]
++
++[[package]]
++name = "cdk-rsx-compression-bench"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx",
++ "cdk-rsx-compression-lz4",
++ "cdk-rsx-platform",
++ "cdk-rsx-store",
++]
++
+ [[package]]
+ name = "cdk-rsx-compression-lz4"
+ version = "0.1.0"
+@@ -10,6 +83,365 @@ dependencies = [
+  "lz4_flex 0.14.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ ]
+ 
++[[package]]
++name = "cdk-rsx-compression-oracle"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx",
++ "cdk-rsx-reactor",
++ "lz4_flex 0.14.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "serde_json",
++]
++
++[[package]]
++name = "cdk-rsx-const-sha256"
++version = "0.1.0"
++
++[[package]]
++name = "cdk-rsx-engine-hylix"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-engine-hylix-derive",
++ "cdk-rsx-platform",
++ "cdk-rsx-source-policy",
++ "ic_principal",
++]
++
++[[package]]
++name = "cdk-rsx-engine-hylix-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "cdk-rsx-engine-nyxus"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-engine-nyxus-derive",
++ "cdk-rsx-platform",
++ "cdk-rsx-source-policy",
++ "ic_principal",
++]
++
++[[package]]
++name = "cdk-rsx-engine-nyxus-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "cdk-rsx-executor"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-platform",
++ "cdk-rsx-sys",
++ "slotmap",
++ "smallvec",
++]
++
++[[package]]
++name = "cdk-rsx-macros"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "cdk-rsx-memory-abi"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-const-sha256",
++ "cdk-rsx-engine-hylix",
++ "cdk-rsx-engine-nyxus",
++ "cdk-rsx-memory-abi-derive",
++ "cdk-rsx-platform",
++ "serde",
++ "serde_json",
++ "sha2",
++]
++
++[[package]]
++name = "cdk-rsx-memory-abi-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++ "unicode-ident",
++]
++
++[[package]]
++name = "cdk-rsx-page-profile"
++version = "0.1.0"
++
++[[package]]
++name = "cdk-rsx-platform"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-page-profile",
++]
++
++[[package]]
++name = "cdk-rsx-reactor"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx",
++ "cdk-rsx-collections",
++ "cdk-rsx-common",
++ "cdk-rsx-compression-lz4",
++ "cdk-rsx-engine-nyxus",
++ "cdk-rsx-memory-abi",
++ "cdk-rsx-store",
++ "cdk-rsx-timers",
++ "serde",
++]
++
++[[package]]
++name = "cdk-rsx-source-policy"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "serde",
++ "serde_json",
++ "sha2",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "cdk-rsx-store"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-engine-hylix",
++ "cdk-rsx-engine-nyxus",
++ "cdk-rsx-executor",
++ "cdk-rsx-memory-abi",
++ "cdk-rsx-platform",
++ "cdk-rsx-source-policy",
++ "cdk-rsx-store-derive",
++]
++
++[[package]]
++name = "cdk-rsx-store-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "cdk-rsx-sys"
++version = "0.1.0"
++
++[[package]]
++name = "cdk-rsx-timers"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-executor",
++ "cdk-rsx-sys",
++ "cdk-rsx-wire",
++ "slotmap",
++]
++
++[[package]]
++name = "cdk-rsx-tripwire"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-const-sha256",
++ "cdk-rsx-sys",
++ "cdk-rsx-tripwire-derive",
++]
++
++[[package]]
++name = "cdk-rsx-tripwire-derive"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-const-sha256",
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "cdk-rsx-wire"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-macros",
++ "ic-wire",
++ "ic_principal",
++ "serde",
++ "serde_bytes",
++ "serde_derive",
++ "serde_json",
++ "sha2",
++]
++
++[[package]]
++name = "cfg-if"
++version = "1.0.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
++
++[[package]]
++name = "cobs"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
++dependencies = [
++ "thiserror 2.0.21",
++]
++
++[[package]]
++name = "cpufeatures"
++version = "0.2.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
++dependencies = [
++ "libc",
++]
++
++[[package]]
++name = "crc32fast"
++version = "1.5.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0ba106e844045ddc02c20768ac4b0b7cb45f2cc2ecbd833ac9f5dacb183c2055"
++dependencies = [
++ "cfg-if",
++]
++
++[[package]]
++name = "crypto-common"
++version = "0.1.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
++dependencies = [
++ "generic-array",
++ "typenum",
++]
++
++[[package]]
++name = "data-encoding"
++version = "2.11.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"
++
++[[package]]
++name = "digest"
++version = "0.10.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
++dependencies = [
++ "block-buffer",
++ "crypto-common",
++]
++
++[[package]]
++name = "embedded-io"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ef1a6892d9eef45c8fa6b9e0086428a2cca8491aca8f787c534a3d6d0bcb3ced"
++
++[[package]]
++name = "embedded-io"
++version = "0.6.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
++
++[[package]]
++name = "generic-array"
++version = "0.14.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
++dependencies = [
++ "typenum",
++ "version_check",
++]
++
++[[package]]
++name = "heck"
++version = "0.5.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
++
++[[package]]
++name = "ic-error-types"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bbeeb3d91aa179d6496d7293becdacedfc413c825cac79fd54ea1906f003ee55"
++dependencies = [
++ "serde",
++ "strum",
++ "strum_macros",
++]
++
++[[package]]
++name = "ic-wire"
++version = "0.7.21"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7d9d4dbea25193bd0b891080e44a0fb8a4538d1d7f695423499fe4d8110a40e3"
++dependencies = [
++ "bytemuck",
++ "ic-wire-derive",
++ "postcard",
++ "serde",
++ "serde_bytes",
++ "serde_json",
++]
++
++[[package]]
++name = "ic-wire-derive"
++version = "0.7.21"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "26896f2c980e27ce375eefd8846fce6d1c5924a96eed0c252b779f5f7af5e12a"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.9",
++]
++
++[[package]]
++name = "ic_principal"
++version = "0.1.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0c2732829022822ec69021c336d23b32a053e07abdd08553c71407d6e2d1675d"
++dependencies = [
++ "crc32fast",
++ "data-encoding",
++ "serde",
++ "sha2",
++ "thiserror 1.0.69",
++]
++
++[[package]]
++name = "inventory"
++version = "0.3.25"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6928282826c822ad91bf1c9a1cb90a30ba1c26770749929b4656cd6be829cd7c"
++dependencies = [
++ "rustversion",
++]
++
++[[package]]
++name = "itoa"
++version = "1.0.18"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
++
++[[package]]
++name = "libc"
++version = "0.2.191"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
++
+ [[package]]
+ name = "lz4_flex"
+ version = "0.14.0"
+@@ -19,3 +451,238 @@ name = "lz4_flex"
+ version = "0.14.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226"
++
++[[package]]
++name = "memchr"
++version = "2.8.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
++
++[[package]]
++name = "pin-project-lite"
++version = "0.2.17"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
++
++[[package]]
++name = "postcard"
++version = "1.1.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6764c3b5dd454e283a30e6dfe78e9b31096d9e32036b5d1eaac7a6119ccb9a24"
++dependencies = [
++ "cobs",
++ "embedded-io 0.4.0",
++ "embedded-io 0.6.1",
++ "serde",
++]
++
++[[package]]
++name = "proc-macro2"
++version = "1.0.107"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
++dependencies = [
++ "unicode-ident",
++]
++
++[[package]]
++name = "quote"
++version = "1.0.47"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
++dependencies = [
++ "proc-macro2",
++]
++
++[[package]]
++name = "rustversion"
++version = "1.0.23"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
++
++[[package]]
++name = "serde"
++version = "1.0.229"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
++dependencies = [
++ "serde_core",
++ "serde_derive",
++]
++
++[[package]]
++name = "serde_bytes"
++version = "0.11.19"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8"
++dependencies = [
++ "serde",
++ "serde_core",
++]
++
++[[package]]
++name = "serde_core"
++version = "1.0.229"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
++dependencies = [
++ "serde_derive",
++]
++
++[[package]]
++name = "serde_derive"
++version = "1.0.229"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.9",
++]
++
++[[package]]
++name = "serde_json"
++version = "1.0.149"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "83fc039473c5595ace860d8c4fafa220ff474b3fc6bfdb4293327f1a37e94d86"
++dependencies = [
++ "itoa",
++ "memchr",
++ "serde",
++ "serde_core",
++ "zmij",
++]
++
++[[package]]
++name = "sha2"
++version = "0.10.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
++dependencies = [
++ "cfg-if",
++ "cpufeatures",
++ "digest",
++]
++
++[[package]]
++name = "slotmap"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bdd58c3c93c3d278ca835519292445cb4b0d4dc59ccfdf7ceadaab3f8aeb4038"
++dependencies = [
++ "version_check",
++]
++
++[[package]]
++name = "smallvec"
++version = "1.16.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d0d5d4b1981b8bbbb7aed204cae5726d683d5d6ac7e74ec54122ea28f315e7c8"
++
++[[package]]
++name = "strum"
++version = "0.26.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8fec0f0aef304996cf250b31b5a10dee7980c85da9d759361292b8bca5a18f06"
++dependencies = [
++ "strum_macros",
++]
++
++[[package]]
++name = "strum_macros"
++version = "0.26.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4c6bee85a5a24955dc440386795aa378cd9cf82acd5f764469152d2270e581be"
++dependencies = [
++ "heck",
++ "proc-macro2",
++ "quote",
++ "rustversion",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "syn"
++version = "2.0.119"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "unicode-ident",
++]
++
++[[package]]
++name = "syn"
++version = "3.0.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d78c8dee4c7bf0e14673097256fed6142ce9d3b85a408189d07482442145823b"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "unicode-ident",
++]
++
++[[package]]
++name = "thiserror"
++version = "1.0.69"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52"
++dependencies = [
++ "thiserror-impl 1.0.69",
++]
++
++[[package]]
++name = "thiserror"
++version = "2.0.21"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
++dependencies = [
++ "thiserror-impl 2.0.21",
++]
++
++[[package]]
++name = "thiserror-impl"
++version = "1.0.69"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "thiserror-impl"
++version = "2.0.21"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.9",
++]
++
++[[package]]
++name = "typenum"
++version = "1.20.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
++
++[[package]]
++name = "unicode-ident"
++version = "1.0.27"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
++
++[[package]]
++name = "version_check"
++version = "0.9.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
++
++[[package]]
++name = "zmij"
++version = "1.0.23"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+diff --git a/compression/Cargo.toml b/compression/Cargo.toml
+index 4709a413..fc6903b7 100644
+--- a/compression/Cargo.toml
++++ b/compression/Cargo.toml
+@@ -1,6 +1,6 @@
+ [workspace]
+ resolver = "3"
+-members = ["algo/*"]
++members = ["algo/*", "bench/canister", "bench/oracle"]
+ exclude = ["algo/lz4/vendor/lz4_flex"]
+ 
+ [workspace.package]
+diff --git a/compression/algo/lz4/PATCHES.md b/compression/algo/lz4/PATCHES.md
+new file mode 100644
+index 00000000..95b043fe
+--- /dev/null
++++ b/compression/algo/lz4/PATCHES.md
+@@ -0,0 +1,10 @@
++# Local changes to LZ4 0.14.0
++
++The original file hashes remain frozen in [UPSTREAM.json](UPSTREAM.json).
++
++- Allow the `unused_features` lint in the vendored crate. The canonical SDK
++  injects `feature(used_with_arg)` into local producers, including this crate,
++  which has no linker-retained statics. Upstream's other denied warnings and
++  missing-documentation checks remain enabled. This changes no algorithm code.
++
++SIMD candidates are experiments until their actual Wasm and workload gates pass.
+diff --git a/compression/algo/lz4/README.md b/compression/algo/lz4/README.md
+index 5f2d9ca9..b5b960f6 100644
+--- a/compression/algo/lz4/README.md
++++ b/compression/algo/lz4/README.md
+@@ -6,5 +6,6 @@ policy. Decoding remains checked, including malformed lengths and offsets.
+ 
+ [UPSTREAM.json](UPSTREAM.json) records the exact initial 0.14.0 source hashes;
+ the vendored source retains its MIT [license](vendor/lz4_flex/LICENSE).
++Selected integration changes are listed in [PATCHES.md](PATCHES.md).
+ The registry implementation is used independently in interoperability tests.
+ Local Wasm SIMD128 work will be documented here when selected and measured.
+diff --git a/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs b/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs
+index 2fc85b9d..2b71888f 100644
+--- a/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs
++++ b/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs
+@@ -107,41 +107,9 @@ fn token_from_literal_and_match_length(lit_len: usize, duplicate_length: usize)
+ #[inline]
+ #[cfg(feature = "safe-encode")]
+ fn count_same_bytes(input: &[u8], cur: &mut usize, source: &[u8], candidate: usize) -> usize {
+-    const USIZE_SIZE: usize = core::mem::size_of::<usize>();
+     let cur_slice = &input[*cur..input.len() - END_OFFSET];
+     let cand_slice = &source[candidate..];
+-
+-    let mut num = 0;
+-    for (block1, block2) in cur_slice
+-        .chunks_exact(USIZE_SIZE)
+-        .zip(cand_slice.chunks_exact(USIZE_SIZE))
+-    {
+-        let input_block = usize::from_ne_bytes(block1.try_into().unwrap());
+-        let match_block = usize::from_ne_bytes(block2.try_into().unwrap());
+-
+-        if input_block == match_block {
+-            num += USIZE_SIZE;
+-        } else {
+-            let diff = input_block ^ match_block;
+-            num += (diff.to_le().trailing_zeros() / 8) as usize;
+-            *cur += num;
+-            return num;
+-        }
+-    }
+-
+-    // If we're here we may have 1 to 7 bytes left to check close to the end of input
+-    // or source slices. Since this is rare occurrence we mark it cold to get better
+-    // ~5% better performance.
+-    #[cold]
+-    fn count_same_bytes_tail(a: &[u8], b: &[u8], offset: usize) -> usize {
+-        a.iter()
+-            .zip(b)
+-            .skip(offset)
+-            .take_while(|(a, b)| a == b)
+-            .count()
+-    }
+-    num += count_same_bytes_tail(cur_slice, cand_slice, num);
+-
++    let num = super::simd_match::count_same_bytes(cur_slice, cand_slice);
+     *cur += num;
+     num
+ }
+diff --git a/compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs b/compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs
+index 523bea0e..1baadb8e 100644
+--- a/compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs
++++ b/compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs
+@@ -18,6 +18,8 @@
+ #[cfg_attr(feature = "safe-encode", forbid(unsafe_code))]
+ pub(crate) mod compress;
+ pub(crate) mod hashtable;
++#[cfg(feature = "safe-encode")]
++mod simd_match;
+ 
+ #[cfg(feature = "safe-decode")]
+ #[cfg_attr(feature = "safe-decode", forbid(unsafe_code))]
+diff --git a/compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs b/compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs
+new file mode 100644
+index 00000000..cccffd3f
+--- /dev/null
++++ b/compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs
+@@ -0,0 +1,130 @@
++//! Bounded matching over initialized immutable slices.
++//!
++//! The 16-byte comparison approach was informed by the MIT-licensed
++//! addmaple/lz4_flex_wasm_simd encoder at
++//! 8f0e78a91be7e7e76afd86eaa4aa97da3e389294. This helper preserves the
++//! safe encoder boundary and targets Wasm64; the scalar code is from lz4_flex.
++
++#![cfg_attr(
++    not(all(target_arch = "wasm64", target_feature = "simd128")),
++    forbid(unsafe_code)
++)]
++
++#[cfg(all(target_arch = "wasm64", target_feature = "simd128"))]
++use core::arch::wasm64::{i8x16_bitmask, i8x16_ne, v128, v128_load};
++
++/// Count the common prefix without reading beyond either initialized slice.
++/// The caller owns LZ4's final-literal restriction and passes a truncated input.
++#[inline]
++pub(super) fn count_same_bytes(a: &[u8], b: &[u8]) -> usize {
++    const USIZE_SIZE: usize = core::mem::size_of::<usize>();
++    let mut num = 0;
++
++    #[cfg(all(target_arch = "wasm64", target_feature = "simd128"))]
++    {
++        let common_len = a.len().min(b.len());
++        while common_len - num >= 16 {
++            // SAFETY: num <= common_len and at least 16 initialized bytes
++            // remain in both borrowed slices. v128_load permits alignment 1.
++            // These are immutable loads, including when the slices overlap.
++            let (left, right) = unsafe {
++                (
++                    v128_load(a.as_ptr().add(num).cast::<v128>()),
++                    v128_load(b.as_ptr().add(num).cast::<v128>()),
++                )
++            };
++            let different = i8x16_bitmask(i8x16_ne(left, right));
++            if different != 0 {
++                return num + different.trailing_zeros() as usize;
++            }
++            num += 16;
++        }
++    }
++
++    // Retain the native word comparison for the scalar fallback and for up to
++    // 15 remaining bytes after SIMD. A mismatch returns its exact byte index.
++    for (block1, block2) in a[num..]
++        .chunks_exact(USIZE_SIZE)
++        .zip(b[num..].chunks_exact(USIZE_SIZE))
++    {
++        let input_block = usize::from_ne_bytes(block1.try_into().unwrap());
++        let match_block = usize::from_ne_bytes(block2.try_into().unwrap());
++        if input_block == match_block {
++            num += USIZE_SIZE;
++        } else {
++            let diff = input_block ^ match_block;
++            return num + (diff.to_le().trailing_zeros() / 8) as usize;
++        }
++    }
++
++    #[cold]
++    fn count_same_bytes_tail(a: &[u8], b: &[u8], offset: usize) -> usize {
++        a.iter()
++            .zip(b)
++            .skip(offset)
++            .take_while(|(a, b)| a == b)
++            .count()
++    }
++    num + count_same_bytes_tail(a, b, num)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::count_same_bytes;
++
++    #[test]
++    fn each_mismatch_and_tail_at_every_alignment() {
++        let mut a = [0; 96];
++        for (index, byte) in a.iter_mut().enumerate() {
++            *byte = (index * 11 + 3) as u8;
++        }
++        let mut b = [0; 96];
++        for a_start in 0..16 {
++            for b_start in 0..16 {
++                for len in 0..=65 {
++                    b[b_start..b_start + len].copy_from_slice(&a[a_start..a_start + len]);
++                    for first_difference in 0..=len {
++                        if first_difference < len {
++                            b[b_start + first_difference] ^= 1;
++                        }
++                        assert_eq!(
++                            count_same_bytes(
++                                &a[a_start..a_start + len],
++                                &b[b_start..b_start + len],
++                            ),
++                            first_difference,
++                            "a={a_start}, b={b_start}, len={len}"
++                        );
++                        if first_difference < len {
++                            b[b_start + first_difference] ^= 1;
++                        }
++                    }
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn either_slice_can_limit_the_match() {
++        let bytes = [0x5a; 96];
++        for a_len in 0..=65 {
++            for b_len in 0..=65 {
++                assert_eq!(
++                    count_same_bytes(&bytes[..a_len], &bytes[..b_len]),
++                    a_len.min(b_len)
++                );
++            }
++        }
++    }
++
++    #[test]
++    fn overlapping_immutable_slices_count_to_the_shorter_end() {
++        let bytes = [0x5a; 96];
++        for offset in 1..=31 {
++            assert_eq!(
++                count_same_bytes(&bytes[offset..], &bytes),
++                bytes.len() - offset
++            );
++        }
++    }
++}
+diff --git a/compression/algo/lz4/vendor/lz4_flex/src/lib.rs b/compression/algo/lz4/vendor/lz4_flex/src/lib.rs
+index 1140cadf..3a72908c 100644
+--- a/compression/algo/lz4/vendor/lz4_flex/src/lib.rs
++++ b/compression/algo/lz4/vendor/lz4_flex/src/lib.rs
+@@ -77,10 +77,17 @@
+ //!
+ //!
+ #![deny(warnings)]
++// The SDK injects used_with_arg into local producers; this block-only crate
++// has no linker-retained statics. Keep all other upstream warning checks.
++#![allow(unused_features)]
+ #![deny(missing_docs)]
+ #![cfg_attr(not(feature = "std"), no_std)]
+ #![cfg_attr(docsrs, feature(doc_cfg))]
+ #![cfg_attr(feature = "nightly", feature(optimize_attribute))]
++#![cfg_attr(
++    all(target_arch = "wasm64", target_feature = "simd128"),
++    feature(simd_wasm64)
++)]
+ 
+ #[cfg(feature = "alloc")]
+ #[cfg_attr(test, macro_use)]
+diff --git a/compression/bench/README.md b/compression/bench/README.md
+index bdd02b31..0a493d8a 100644
+--- a/compression/bench/README.md
++++ b/compression/bench/README.md
+@@ -1,15 +1,111 @@
+ # IC compression measurement
+ 
+-Stage inputs in an earlier update. Measure compression and decompression in
+-bulk, with reusable output buffers, a warm-up call, actual output validation and
+-separate loop controls. Include short/long, repeated/random and overlapping-match
+-cases. A native timing result cannot establish an IC instruction improvement.
+-
+-Report raw body Counter 0 intervals and complete physical-message instructions
+-separately. The latter include page admissions and work outside the timer. Keep
+-page fees, copied bytes, scratch layout, output size and installed Wasm explicit.
+-Do not extrapolate an unmeasured batch or label non-page charges as pure CPU.
+-
+-The canister and runner are being added alongside the SIMD128 experiments.
+-Current complete application qualification is in the
+-[Heavy16 catalog](../../research/benchmarks/heavy16/README.md).
++The [canister](canister/) uses the ordinary prepared wasm64 SDK runtime,
++bounded Wire and the SDK allocator. Its typed-root fixture service is transient:
++restoration creates an empty slot. This benchmark makes no persistent staging
++or application upgrade claim. Algorithms remain independent of the benchmark.
++
++Use the pinned environment and an exclusively owned Cargo target. Resolve the
++workspace lockfile before locked offline commands; experiment coordinators own
++shared target leases and dependency resolution:
++
++```sh
++export CARGO_TARGET_DIR=/absolute/exclusively-owned-target
++export TMPDIR=/absolute/temporary-directory
++source tools/env.sh
++cargo test --manifest-path compression/Cargo.toml --workspace --locked --offline
++cargo build --manifest-path compression/Cargo.toml -p cdk-rsx-compression-oracle --locked --offline
++node --test compression/bench/*.test.mjs
++python3 cdk-rsx/ver1/tools/build-app.py \
++  --manifest-path compression/Cargo.toml --package cdk-rsx-compression-bench \
++  --name compression-bench --out-dir /absolute/fresh-artifact \
++  --debug-artifacts --offline --locked
++```
++
++Use the existing locked `tests/pocketic` host package. Generate its generic
++runtime with `cdk-rsx/ver1/tools/wire_runtime.py` and an already built SDK Wasm
++tool as described in [the host guide](../../tests/pocketic/README.md). The runner
++reuses its Wire actor and the existing owned session, canonical artifact
++verifier, complete trace ledger and bounded profile helpers. It creates one
++server and instance and shuts down only its own server. Raw Cargo Wasm is not
++accepted; preserve canonical artifacts at their recorded absolute paths.
++
++```sh
++node compression/bench/run.mjs \
++  --artifact /absolute/fresh-artifact \
++  --oracle "$CARGO_TARGET_DIR/$CARGO_BUILD_TARGET/debug/cdk-rsx-compression-oracle" \
++  --out /absolute/fresh-results --pocket-ic /absolute/qualified-pocket-ic
++```
++
++The compact screen measures compression/decompression of repeated and
++reproducible random 128/2048/65536-byte inputs at exactly 32 logical operations
++per update, plus production-packed mixed Reactor batches with 1/8/32/128/500
++frames. Its producer uses `tripwire::encode_envelope(SharedBatch::from(Batch))`;
++registry `lz4_flex` 0.14.0 independently extracts the exact inner packed bytes.
++Public synthetic bodies do not claim to be captured application traffic. Exact
++raw bytes, upstream blocks and metadata are archived. `--corpus MANIFEST` reuses
++the same producer corpus for matched candidates.
++
++`--suite full` selects sizes 32/128/512/2048/16384/65536/262144/1900000 and
++batches 1/8/32/128/500, both patterns and directions. Dimensions exceeding the
++64 MiB logical-input or initialized-output bound remain explicit rejected rows.
++Other filters are `--sizes`, `--batches`, `--patterns repeat,random`,
++`--directions compress,decompress`, `--buffers cohort,single` and `--samples`.
++`--dry-run` prints synthetic dimensions without an artifact or server; the five
++actual producer sizes are added when its corpus is loaded. `--help` lists options.
++
++Each scenario has separate traced updates for raw setup, upstream block staging
++(decompression), loop control, one full warmup and every measured sample. Raw
++and encoded bytes arrive in separate updates so near-2 MiB incompressible inputs
++stay within ingress limits. Setup refuses an occupied fixture; reference staging
++cannot replace saved bytes. A prior update preserves allocated buffers but does
++not warm the next physical execution's page tracking.
++
++The default cohort retains one initialized output slot per logical operation and
++reuses those slots across warmup and measurement. Every output is checked after
++the ending counter, including canaries around its exact destination span.
++Compression reuses a decoding scratch buffer for its local check; the host also
++decodes the actual Wasm block with registry upstream. Every decoded byte is
++compared to the original. The labelled `single` diagnostic reuses one slot
++within the loop and checks only its final output. Both layouts black-box full
++inputs/outputs and returned lengths. The body executes exactly `batch` codec
++calls, never `batch * batch`.
++
++Counter 0 covers the loop, codec, result writes, ending probe and faults between
++probes. Borrowing, report-vector allocation/zeroing, checks, reply and cleanup
++sit outside that interval and stay in their actual complete physical-call traces.
++Output allocation/initialization is charged in setup. Footprints report slot and
++scratch bytes, heap capacity and runtime/Store/control pages outside captures;
++these are not live payload size or host RSS. Observer sample queries run after
++measured updates and are labelled separately. Complete instructions/page fees,
++cycles, latency and body counters are independent. Non-page charges include API,
++copies and computation; no baseline or page subtraction is applied.
++
++The default actual-Wasm correctness gate batches independent upstream and crafted
++standard blocks: short lengths, table thresholds 65534/65535/65536, offsets 1–31,
++literal/match boundaries around 16/32/48, all 256 source/destination alignment
++pairs, malformed offsets/truncation, short destinations and canaries. The host
++checks every decoded byte and independently decodes every actual Wasm-produced
++block. `--suite correctness` runs that gate alone; `--correctness 0` skips it for
++a diagnostic measurement and does not qualify SIMD correctness. Near-2 MiB
++blocks use staged bulk calls: select `--sizes 1900000 --batches 1,8` in both
++directions. Canaries detect out-of-span writes; absence of overreads also needs
++source review and exact bounded-access arguments.
++
++Experiment-only features compile exact vendor helper sources into a separate
++correctness image without extending the production API. Encoder commits with
++`simd_match.rs` support `--features match-probe`: every first mismatch 0–65
++across 16×16 alignments. Decoder commits with `simd_copy.rs` support
++`--features copy-probe`: literal copies and forward overlap at offsets 16–31.
++The periodic decoder also supports `--features copy-powers-probe` for offsets
++1/2/4/8. The bench crate supplies the necessary `simd_wasm64` gate. Keep
++performance artifacts featureless and matched. Native fallback execution does
++not establish that an installed Wasm SIMD path ran.
++
++`--profiles N` adds at most N bounded matched unprofiled/profiled pairs with
++sizes <=2048 and batches <=128; default 0. `--symbolize auto|none|PATH` uses
++canonical debug sidecars. Outputs retain source/artifact/host/server receipts,
++installation transport hash, plan, raw traces, cycle snapshots, setup/warmup/
++control records, all results, interoperability corpora and actual output bytes.
++Failures stay explicit; incomplete traces stop the run. Complete application
++selection remains the matched [Heavy16 gate](../../research/benchmarks/heavy16/README.md).
+diff --git a/compression/bench/canister/Cargo.toml b/compression/bench/canister/Cargo.toml
+new file mode 100644
+index 00000000..f931313e
+--- /dev/null
++++ b/compression/bench/canister/Cargo.toml
+@@ -0,0 +1,22 @@
++[package]
++name = "cdk-rsx-compression-bench"
++version = "0.1.0"
++edition.workspace = true
++rust-version.workspace = true
++license = "MIT OR Apache-2.0"
++publish = false
++
++[features]
++# Exact source probe for encoder experiment commits containing simd_match.rs.
++match-probe = []
++copy-probe = []
++copy-powers-probe = ["copy-probe"]
++
++[lib]
++crate-type = ["cdylib", "rlib"]
++
++[dependencies]
++cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
++cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
++cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
++cdk-rsx-compression-lz4 = { path = "../../algo/lz4" }
+diff --git a/compression/bench/canister/src/api.rs b/compression/bench/canister/src/api.rs
+new file mode 100644
+index 00000000..53b8b05e
+--- /dev/null
++++ b/compression/bench/canister/src/api.rs
+@@ -0,0 +1,63 @@
++use cdk_rsx::wire::bytes::ByteBuf;
++
++#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
++#[serde(crate = "cdk_rsx::serde")]
++pub struct Setup {
++    pub ok: bool,
++    pub error: String,
++    pub fixture_id: u64,
++    pub batch: u16,
++    pub output_slots: u16,
++    pub output_bytes: u64,
++    pub scratch_bytes: u64,
++}
++
++#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
++#[serde(crate = "cdk_rsx::serde")]
++pub struct Report {
++    pub ok: bool,
++    pub error: String,
++    pub control: bool,
++    pub logical_operations: u16,
++    pub verified_outputs: u16,
++    pub full_cohort_checked: bool,
++    pub logical_input_bytes: u64,
++    pub written: Vec<u32>,
++    pub body_instructions: u64,
++    pub prelude_instructions: u64,
++    pub check_instructions: u64,
++}
++
++#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
++#[serde(crate = "cdk_rsx::serde")]
++pub struct Footprint {
++    pub heap_capacity_bytes: u64,
++    pub runtime_pages: u64,
++    pub store_pages: u64,
++    pub control_pages: u64,
++    pub active_fixture: bool,
++    pub logical_input_bytes: u64,
++    pub output_slots: u16,
++    pub output_bytes: u64,
++    pub scratch_bytes: u64,
++}
++
++#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
++#[serde(crate = "cdk_rsx::serde")]
++pub struct Probe {
++    pub raw: ByteBuf,
++    pub encoded: ByteBuf,
++    pub input_offset: u8,
++    pub output_offset: u8,
++    pub capacity: u32,
++    pub compress: bool,
++}
++
++#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
++#[serde(crate = "cdk_rsx::serde")]
++pub struct ProbeResult {
++    pub compressed: ByteBuf,
++    pub decoded: ByteBuf,
++    pub decode_ok: bool,
++    pub guards_ok: bool,
++}
+diff --git a/compression/bench/canister/src/driver/memory/mod.rs b/compression/bench/canister/src/driver/memory/mod.rs
+new file mode 100644
+index 00000000..e3d6176e
+--- /dev/null
++++ b/compression/bench/canister/src/driver/memory/mod.rs
+@@ -0,0 +1,7 @@
++pub mod v1;
++pub use v1 as current;
++pub(crate) fn new<'s>(
++    scope: &cdk_rsx_store::Scope<'s>,
++) -> cdk_rsx_store::Result<cdk_rsx_store::Detached<'s, current::Memory>> {
++    scope.create(&current::KEY, ())
++}
+diff --git a/compression/bench/canister/src/driver/memory/v1.rs b/compression/bench/canister/src/driver/memory/v1.rs
+new file mode 100644
+index 00000000..6106df47
+--- /dev/null
++++ b/compression/bench/canister/src/driver/memory/v1.rs
+@@ -0,0 +1,3 @@
++//! Fixture byte buffers belong to the transient service, not persisted memory.
++#[cdk_rsx_store::memory(owner = crate::driver, data = ())]
++pub struct Memory;
+diff --git a/compression/bench/canister/src/driver/mod.rs b/compression/bench/canister/src/driver/mod.rs
+new file mode 100644
+index 00000000..f92e28fb
+--- /dev/null
++++ b/compression/bench/canister/src/driver/mod.rs
+@@ -0,0 +1,378 @@
++//! One transient fixture, bounded admission, reusable initialized output slots.
++pub mod memory;
++use crate::api;
++use cdk_rsx::wire::bytes::ByteBuf;
++use cdk_rsx_compression_lz4::block;
++use cdk_rsx_store::{Access, Result, Scope};
++use memory::current as Mem;
++use std::{cell::RefCell, hint::black_box};
++
++const MAX: usize = 2_000_000;
++const MAX_BYTES: usize = 64 * 1024 * 1024;
++const GUARD: usize = 32;
++const CANARY: u8 = 0xa5;
++
++struct Fixture {
++    id: u64,
++    raw: Vec<u8>,
++    raw_len: usize,
++    encoded: Option<Vec<u8>>,
++    input_offset: usize,
++    output_offset: usize,
++    output_len: usize,
++    outputs: Vec<Vec<u8>>,
++    scratch: Vec<u8>,
++    batch: u16,
++    direction: u8,
++    single: bool,
++    last_written: usize,
++}
++#[derive(Default)]
++pub(crate) struct Driver {
++    fixture: Option<Fixture>,
++    next_id: u64,
++}
++
++#[cdk_rsx::service(memory=Mem,view=View)]
++pub(crate) struct Bench {
++    driver: RefCell<Driver>,
++}
++
++pub(crate) fn instructions() -> u64 {
++    #[cfg(target_family = "wasm")]
++    {
++        cdk_rsx::api::performance_counter(0)
++    }
++    #[cfg(not(target_family = "wasm"))]
++    {
++        0
++    }
++}
++fn padded(input: &[u8], offset: usize) -> Vec<u8> {
++    let mut result = vec![CANARY; offset + input.len()];
++    result[offset..].copy_from_slice(input);
++    result
++}
++fn guards(output: &[u8], offset: usize, length: usize) -> bool {
++    output[..offset]
++        .iter()
++        .chain(&output[offset + length..])
++        .all(|&b| b == CANARY)
++}
++fn setup_error(error: &str) -> api::Setup {
++    api::Setup {
++        ok: false,
++        error: error.into(),
++        fixture_id: 0,
++        batch: 0,
++        output_slots: 0,
++        output_bytes: 0,
++        scratch_bytes: 0,
++    }
++}
++fn report_error(error: &str) -> api::Report {
++    api::Report {
++        ok: false,
++        error: error.into(),
++        control: false,
++        logical_operations: 0,
++        verified_outputs: 0,
++        full_cohort_checked: false,
++        logical_input_bytes: 0,
++        written: vec![],
++        body_instructions: 0,
++        prelude_instructions: 0,
++        check_instructions: 0,
++    }
++}
++
++impl<A: Access> View<'_, A> {
++    pub(crate) fn sample(&self, fixture_id: u64) -> Result<ByteBuf> {
++        let driver = self.service.driver.borrow();
++        let fixture = driver.fixture.as_ref().expect("stage a fixture");
++        assert_eq!(fixture.id, fixture_id, "stale fixture");
++        let start = fixture.output_offset;
++        Ok(fixture.outputs[0][start..start + fixture.last_written]
++            .to_vec()
++            .into())
++    }
++    pub(crate) fn footprint(&self) -> Result<api::Footprint> {
++        let driver = self.service.driver.borrow();
++        #[cfg(target_family = "wasm")]
++        let (heap_capacity_bytes, runtime_pages, store_pages, control_pages) = {
++            let pages = cdk_rsx_platform::shared_page_stats();
++            (
++                pages.committed_pages as u64 * 65536,
++                pages.runtime_pages as u64,
++                pages.store_pages as u64,
++                pages.control_pages as u64,
++            )
++        };
++        #[cfg(not(target_family = "wasm"))]
++        let (heap_capacity_bytes, runtime_pages, store_pages, control_pages) = (0, 0, 0, 0);
++        let f = driver.fixture.as_ref();
++        Ok(api::Footprint {
++            heap_capacity_bytes,
++            runtime_pages,
++            store_pages,
++            control_pages,
++            active_fixture: f.is_some(),
++            logical_input_bytes: f.map_or(0, |f| f.raw_len as u64 * u64::from(f.batch)),
++            output_slots: f.map_or(0, |f| f.outputs.len() as u16),
++            output_bytes: f.map_or(0, |f| f.outputs.iter().map(|v| v.len() as u64).sum()),
++            scratch_bytes: f.map_or(0, |f| f.scratch.len() as u64),
++        })
++    }
++}
++impl View<'_, Scope<'_>> {
++    pub(crate) fn clear(&self) -> Result<()> {
++        self.service.driver.borrow_mut().fixture = None;
++        Ok(())
++    }
++    pub(crate) fn setup(
++        &self,
++        raw: Vec<u8>,
++        batch: u16,
++        direction: u8,
++        input_offset: u8,
++        output_offset: u8,
++        single: bool,
++    ) -> Result<api::Setup> {
++        let mut driver = self.service.driver.borrow_mut();
++        if driver.fixture.is_some() {
++            return Ok(setup_error("clear the active fixture first"));
++        }
++        if raw.len() > MAX
++            || !(1..=500).contains(&batch)
++            || direction > 1
++            || input_offset > 15
++            || output_offset > 15
++        {
++            return Ok(setup_error(
++                "input, batch, direction or alignment exceeds bounds",
++            ));
++        }
++        if raw
++            .len()
++            .checked_mul(usize::from(batch))
++            .is_none_or(|n| n > MAX_BYTES)
++        {
++            return Ok(setup_error("aggregate logical input exceeds64MiB"));
++        }
++        let output_len = if direction == 0 {
++            block::get_maximum_output_size(raw.len())
++        } else {
++            raw.len()
++        };
++        let output_offset = GUARD + usize::from(output_offset);
++        let slot_bytes = output_len + output_offset + GUARD;
++        let slots = if single { 1 } else { usize::from(batch) };
++        if slot_bytes.checked_mul(slots).is_none_or(|n| n > MAX_BYTES) {
++            return Ok(setup_error("initialized output cohort exceeds64MiB"));
++        }
++        driver.next_id = driver
++            .next_id
++            .checked_add(1)
++            .expect("fixture IDs exhausted");
++        let id = driver.next_id;
++        let result = api::Setup {
++            ok: true,
++            error: String::new(),
++            fixture_id: id,
++            batch,
++            output_slots: slots as u16,
++            output_bytes: (slot_bytes * slots) as u64,
++            scratch_bytes: raw.len() as u64,
++        };
++        driver.fixture = Some(Fixture {
++            id,
++            raw: padded(&raw, usize::from(input_offset)),
++            raw_len: raw.len(),
++            encoded: None,
++            input_offset: usize::from(input_offset),
++            output_offset,
++            output_len,
++            outputs: (0..slots).map(|_| vec![CANARY; slot_bytes]).collect(),
++            scratch: vec![0; raw.len()],
++            batch,
++            direction,
++            single,
++            last_written: 0,
++        });
++        Ok(result)
++    }
++    pub(crate) fn reference(&self, fixture_id: u64, encoded: Vec<u8>) -> Result<bool> {
++        let mut driver = self.service.driver.borrow_mut();
++        let Some(f) = driver.fixture.as_mut() else {
++            return Ok(false);
++        };
++        if f.id != fixture_id || f.encoded.is_some() || encoded.len() > MAX + MAX / 255 + 16 {
++            return Ok(false);
++        }
++        f.encoded = Some(padded(&encoded, f.input_offset));
++        Ok(true)
++    }
++    pub(crate) fn run(&self, fixture_id: u64, control: bool, entered: u64) -> Result<api::Report> {
++        let mut driver = self.service.driver.borrow_mut();
++        let Some(f) = driver.fixture.as_mut() else {
++            return Ok(report_error("no fixture"));
++        };
++        if f.id != fixture_id {
++            return Ok(report_error("stale fixture"));
++        }
++        if f.direction == 1 && f.encoded.is_none() {
++            return Ok(report_error("stage independent encoded block first"));
++        }
++        let raw = &f.raw[f.input_offset..];
++        let input = if f.direction == 0 {
++            raw
++        } else {
++            &f.encoded.as_ref().unwrap()[f.input_offset..]
++        };
++        // All report allocation/zeroing, fixture borrowing and output preparation
++        // precedes Counter0. Setup allocated/initialized the reusable cohort.
++        let mut written = vec![0u32; usize::from(f.batch)];
++        let started = instructions();
++        kernel(
++            input,
++            &mut f.outputs,
++            f.output_offset,
++            f.output_len,
++            f.direction,
++            control,
++            &mut written,
++        );
++        let ended = instructions();
++        let mut ok = true;
++        let mut verified = 0;
++        if !control {
++            for (index, &length) in written.iter().enumerate() {
++                if f.single && index + 1 != written.len() {
++                    continue;
++                }
++                let output = &f.outputs[index % f.outputs.len()];
++                let length = length as usize;
++                if length > f.output_len || !guards(output, f.output_offset, f.output_len) {
++                    ok = false;
++                    continue;
++                }
++                let bytes = &output[f.output_offset..f.output_offset + length];
++                ok &= if f.direction == 0 {
++                    block::decompress_into(bytes, &mut f.scratch).ok() == Some(f.raw_len)
++                        && f.scratch == raw
++                        && (f.single
++                            || (written[0] == length as u32
++                                && bytes
++                                    == &f.outputs[0][f.output_offset..f.output_offset + length]))
++                } else {
++                    bytes == raw
++                };
++                verified += 1;
++            }
++            let sample_index = if f.single { written.len() - 1 } else { 0 };
++            f.last_written = written[sample_index].min(f.output_len as u32) as usize;
++        }
++        let checked = instructions();
++        Ok(api::Report {
++            ok,
++            error: if ok {
++                String::new()
++            } else {
++                "output/guard verification failed".into()
++            },
++            control,
++            logical_operations: f.batch,
++            verified_outputs: verified,
++            full_cohort_checked: !f.single && !control,
++            logical_input_bytes: f.raw_len as u64 * u64::from(f.batch),
++            written,
++            body_instructions: ended - started,
++            prelude_instructions: started - entered,
++            check_instructions: checked - ended,
++        })
++    }
++}
++
++#[inline(never)]
++fn kernel(
++    input: &[u8],
++    outputs: &mut [Vec<u8>],
++    offset: usize,
++    capacity: usize,
++    direction: u8,
++    control: bool,
++    written: &mut [u32],
++) {
++    for (index, length) in written.iter_mut().enumerate() {
++        let slot = index % outputs.len();
++        let output = &mut outputs[slot][offset..offset + capacity];
++        *length = if control {
++            black_box(black_box(index) as u32)
++        } else {
++            let result = if direction == 0 {
++                block::compress_into(black_box(input), black_box(&mut *output)).ok()
++            } else {
++                block::decompress_into(black_box(input), black_box(&mut *output)).ok()
++            };
++            black_box(&*output);
++            black_box(result.map_or(u32::MAX, |n| n as u32))
++        };
++    }
++}
++
++pub(crate) fn probe(cases: Vec<api::Probe>) -> Vec<api::ProbeResult> {
++    assert!(cases.len() <= 500, "at most500 probes per call");
++    let budget: usize = cases
++        .iter()
++        .map(|c| {
++            c.capacity as usize
++                + if c.compress {
++                    block::get_maximum_output_size(c.raw.len())
++                } else {
++                    0
++                }
++        })
++        .sum();
++    assert!(budget <= 2_000_000, "bounded probe output");
++    cases
++        .into_iter()
++        .map(|case| {
++            assert!(
++                case.input_offset <= 15
++                    && case.output_offset <= 15
++                    && case.capacity as usize <= MAX
++            );
++            let input = padded(&case.encoded, usize::from(case.input_offset));
++            let offset = GUARD + usize::from(case.output_offset);
++            let mut output = vec![CANARY; offset + case.capacity as usize + GUARD];
++            let decoded = block::decompress_into(
++                &input[usize::from(case.input_offset)..],
++                &mut output[offset..offset + case.capacity as usize],
++            )
++            .ok();
++            let mut guards_ok = guards(&output, offset, case.capacity as usize);
++            let decoded_bytes =
++                decoded.map_or_else(Vec::new, |n| output[offset..offset + n].to_vec());
++            let compressed = if case.compress {
++                let raw = padded(&case.raw, usize::from(case.input_offset));
++                let maximum = block::get_maximum_output_size(case.raw.len());
++                let mut encoded = vec![CANARY; offset + maximum + GUARD];
++                let n = block::compress_into(
++                    &raw[usize::from(case.input_offset)..],
++                    &mut encoded[offset..offset + maximum],
++                )
++                .expect("bounded encode buffer");
++                guards_ok &= guards(&encoded, offset, maximum);
++                encoded[offset..offset + n].to_vec()
++            } else {
++                Vec::new()
++            };
++            api::ProbeResult {
++                compressed: compressed.into(),
++                decoded: decoded_bytes.into(),
++                decode_ok: decoded.is_some(),
++                guards_ok,
++            }
++        })
++        .collect()
++}
+diff --git a/compression/bench/canister/src/lib.rs b/compression/bench/canister/src/lib.rs
+new file mode 100644
+index 00000000..a8e617f0
+--- /dev/null
++++ b/compression/bench/canister/src/lib.rs
+@@ -0,0 +1,240 @@
++//! Transient staged compression measurements through the ordinary SDK runtime.
++#![cfg_attr(
++    all(
++        any(feature = "match-probe", feature = "copy-probe"),
++        target_arch = "wasm64",
++        target_feature = "simd128"
++    ),
++    feature(simd_wasm64)
++)]
++pub mod api;
++mod driver;
++pub mod root;
++
++#[cfg(feature = "match-probe")]
++#[rustfmt::skip]
++#[path = "../../../algo/lz4/vendor/lz4_flex/src/block/simd_match.rs"]
++mod simd_match_probe;
++
++#[cfg(all(feature = "copy-probe", target_arch = "wasm64"))]
++#[rustfmt::skip]
++#[path = "../../../algo/lz4/vendor/lz4_flex/src/block/simd_copy.rs"]
++mod simd_copy_probe;
++
++const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
++    bytes: 32768,
++    allocation: 1048576,
++    nodes: 8192,
++    depth: 16,
++};
++// ByteBuf visits once. Probe batches admit at most500 records/4000 fields;
++// 32768 nodes covers four native encoding nodes per visited value. The
++// conservative decoder allowance covers byte buffers and256-byte DTO visits.
++const LARGE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
++    bytes: 2 * 1024 * 1024,
++    allocation: 2 * 1024 * 1024 + 8 * (2 * 1024 * 1024 + 32768 * 256),
++    nodes: 32768,
++    depth: 16,
++};
++
++/// direction0 compresses; direction1 decodes an independently produced block.
++/// single_output is a separately labelled diagnostic checking only the last output.
++#[cdk_rsx::update(request_limits=LARGE,response_limits=SMALL)]
++fn setup(
++    raw: cdk_rsx::wire::bytes::ByteBuf,
++    batch: u16,
++    direction: u8,
++    input_offset: u8,
++    output_offset: u8,
++    single_output: bool,
++) -> api::Setup {
++    root::with(|app| {
++        app.bench().setup(
++            raw.into_vec(),
++            batch,
++            direction,
++            input_offset,
++            output_offset,
++            single_output,
++        )
++    })
++}
++
++#[cdk_rsx::update(request_limits=LARGE,response_limits=SMALL)]
++fn reference(fixture_id: u64, encoded: cdk_rsx::wire::bytes::ByteBuf) -> bool {
++    root::with(|app| app.bench().reference(fixture_id, encoded.into_vec()))
++}
++
++#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
++fn run(fixture_id: u64, control: bool) -> api::Report {
++    let entered = driver::instructions();
++    root::with(|app| app.bench().run(fixture_id, control, entered))
++}
++
++#[cdk_rsx::query(request_limits=SMALL,response_limits=LARGE)]
++fn sample(fixture_id: u64) -> cdk_rsx::wire::bytes::ByteBuf {
++    root::read(|app| app.bench().sample(fixture_id))
++}
++
++#[cdk_rsx::query(request_limits=SMALL,response_limits=SMALL)]
++fn footprint() -> api::Footprint {
++    root::read(|app| app.bench().footprint())
++}
++
++#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
++fn clear() {
++    root::with(|app| app.bench().clear());
++}
++
++#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
++fn noop() {}
++
++/// Actual Wasm interoperability, including malformed checked-decode inputs.
++#[cdk_rsx::update(request_limits=LARGE,response_limits=LARGE)]
++fn probe(cases: Vec<api::Probe>) -> Vec<api::ProbeResult> {
++    driver::probe(cases)
++}
++
++#[cfg(feature = "match-probe")]
++#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
++fn match_probe() -> u32 {
++    let mut checked = 0;
++    for left in 0..16 {
++        for right in 0..16 {
++            for mismatch in 0..=65 {
++                let mut a = [0u8; 128];
++                let mut b = [0u8; 128];
++                for index in 0..66 {
++                    a[left + index] = (index * 17 + 3) as u8;
++                    b[right + index] = a[left + index];
++                }
++                b[right + mismatch] ^= 1;
++                let a = std::hint::black_box(&a[left..left + 66]);
++                let b = std::hint::black_box(&b[right..right + 66]);
++                assert_eq!(simd_match_probe::count_same_bytes(a, b), mismatch);
++                checked += 1;
++            }
++        }
++    }
++    checked
++}
++
++#[cfg(feature = "copy-probe")]
++#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
++fn copy_probe() -> u32 {
++    #[cfg(not(target_arch = "wasm64"))]
++    {
++        0
++    }
++    #[cfg(target_arch = "wasm64")]
++    {
++        let mut checked = 0;
++        for length in [16, 17, 31, 32, 33, 255, 256, 257] {
++            for source in 0..16 {
++                for target in 0..16 {
++                    let input = (0..length + 32)
++                        .map(|n| (n * 17 + 3) as u8)
++                        .collect::<Vec<_>>();
++                    let mut output = vec![0xa5; target + length + 32];
++                    simd_copy_probe::slice_copy(
++                        std::hint::black_box(&input[source..source + length]),
++                        std::hint::black_box(&mut output[target..target + length]),
++                    );
++                    assert_eq!(
++                        &output[target..target + length],
++                        &input[source..source + length]
++                    );
++                    assert!(
++                        output[..target]
++                            .iter()
++                            .chain(&output[target + length..])
++                            .all(|&b| b == 0xa5)
++                    );
++                    checked += 1;
++                }
++            }
++        }
++        for offset in 16..32 {
++            for align in 0..16 {
++                for length in [0, 7, 8, 15, 16, 17, 31, 32, 33, 47, 48, 49, 255, 256, 257] {
++                    let pos = 32 + align;
++                    let start = pos - offset;
++                    let mut output = vec![0xa5; pos + length + 32];
++                    for (i, byte) in output[..pos].iter_mut().enumerate() {
++                        *byte = (i * 17 + 3) as u8;
++                    }
++                    let mut expected = output.clone();
++                    for i in 0..length {
++                        expected[pos + i] = expected[start + i];
++                    }
++                    simd_copy_probe::copy_match(
++                        std::hint::black_box(&mut output[..pos + length]),
++                        start,
++                        pos,
++                        length,
++                    );
++                    assert_eq!(output, expected);
++                    checked += 1;
++                }
++            }
++        }
++        #[cfg(feature = "copy-powers-probe")]
++        for offset in [1, 2, 4, 8] {
++            for align in 0..16 {
++                for length in [16, 17, 31, 32, 33, 255, 256, 257] {
++                    let pos = 32 + align;
++                    let start = pos - offset;
++                    let mut output = (0..pos + length)
++                        .map(|i| (i * 17 + 3) as u8)
++                        .collect::<Vec<_>>();
++                    let mut expected = output.clone();
++                    for i in 0..length {
++                        expected[pos + i] = expected[start + i];
++                    }
++                    assert!(simd_copy_probe::copy_periodic(
++                        std::hint::black_box(&mut output),
++                        start,
++                        pos,
++                        length
++                    ));
++                    assert_eq!(output, expected);
++                    checked += 1;
++                }
++            }
++        }
++        checked
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn wire_limits_admit_largest_staging_and_probe_cohort() {
++        let request = (
++            cdk_rsx::wire::bytes::ByteBuf::from(vec![255; 2_000_000]),
++            500u16,
++            1u8,
++            15u8,
++            15u8,
++            true,
++        );
++        let bytes = cdk_rsx::wire::encode(&request, LARGE).unwrap();
++        let (raw, ..): (cdk_rsx::wire::bytes::ByteBuf, u16, u8, u8, u8, bool) =
++            cdk_rsx::wire::decode(&bytes, LARGE).unwrap();
++        assert_eq!(raw.len(), 2_000_000);
++        let cases = (0..500)
++            .map(|_| api::Probe {
++                raw: vec![255; 1024].into(),
++                encoded: vec![255; 1100].into(),
++                input_offset: 15,
++                output_offset: 15,
++                capacity: 1024,
++                compress: true,
++            })
++            .collect::<Vec<_>>();
++        let bytes = cdk_rsx::wire::encode(&(cases,), LARGE).unwrap();
++        let (decoded,): (Vec<api::Probe>,) = cdk_rsx::wire::decode(&bytes, LARGE).unwrap();
++        assert_eq!(decoded.len(), 500);
++    }
++}
+diff --git a/compression/bench/canister/src/root/memory/mod.rs b/compression/bench/canister/src/root/memory/mod.rs
+new file mode 100644
+index 00000000..68b13df0
+--- /dev/null
++++ b/compression/bench/canister/src/root/memory/mod.rs
+@@ -0,0 +1,2 @@
++pub mod v1;
++pub use v1 as current;
+diff --git a/compression/bench/canister/src/root/memory/v1.rs b/compression/bench/canister/src/root/memory/v1.rs
+new file mode 100644
+index 00000000..53d29ce0
+--- /dev/null
++++ b/compression/bench/canister/src/root/memory/v1.rs
+@@ -0,0 +1,7 @@
++cdk_rsx_store::module_children! {
++    pub struct Children {
++        pub(in crate::root) bench: cdk_rsx_store::ChildSlot<crate::driver::memory::v1::Memory>,
++    }
++}
++#[cdk_rsx_store::memory(owner = crate::root, data = (), children = Children)]
++pub struct Memory;
+diff --git a/compression/bench/canister/src/root/mod.rs b/compression/bench/canister/src/root/mod.rs
+new file mode 100644
+index 00000000..c0de4420
+--- /dev/null
++++ b/compression/bench/canister/src/root/mod.rs
+@@ -0,0 +1,61 @@
++//! Declarative composition; restoration creates a fresh transient fixture slot.
++#[cdk_rsx::root(state = App, init = install, restore = reopen)]
++pub mod memory;
++use crate::driver::{self, Bench};
++use cdk_rsx_store::{Actor, Error, Result, Store};
++use memory::current as Mem;
++
++#[cfg(test)]
++mod tests;
++
++#[cdk_rsx::service(actor = actor)]
++pub(crate) struct App {
++    actor: Actor<Mem::Memory>,
++    #[service]
++    bench: Bench,
++}
++impl App {
++    fn install(store: &Store) -> Result<Self> {
++        let actor = store.install(&Mem::KEY, |scope| {
++            let root = scope.create(&Mem::KEY, ())?;
++            root.reference()
++                .children(scope, &Mem::KEY)?
++                .bench
++                .attach(scope, driver::memory::new(scope)?)?;
++            Ok(root)
++        })?;
++        Self::bind(actor)
++    }
++    fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
++        let bench = actor.read(|scope, root| {
++            let reference = root
++                .children(scope, &Mem::KEY)?
++                .bench
++                .reference(scope)?
++                .ok_or(Error::NotInstalled)?;
++            Ok(Bench::bind(reference, Default::default()))
++        })?;
++        Ok(Self::new(actor, bench))
++    }
++}
++fn install((): ()) -> Result<()> {
++    #[cfg(target_family = "wasm")]
++    let store = Store::initialize()?;
++    #[cfg(not(target_family = "wasm"))]
++    let store = Store::default();
++    save(App::install(&store)?);
++    Ok(())
++}
++fn reopen() -> Result<()> {
++    #[cfg(target_family = "wasm")]
++    {
++        // SAFETY: generated startup has admitted the exact memory catalog.
++        let store = unsafe { Store::reopen() }?;
++        save(App::bind(store.open(&Mem::KEY)?)?);
++        Ok(())
++    }
++    #[cfg(not(target_family = "wasm"))]
++    {
++        Err(Error::NotInstalled)
++    }
++}
+diff --git a/compression/bench/canister/src/root/tests.rs b/compression/bench/canister/src/root/tests.rs
+new file mode 100644
+index 00000000..2d2178f1
+--- /dev/null
++++ b/compression/bench/canister/src/root/tests.rs
+@@ -0,0 +1,44 @@
++#[test]
++fn staged_cohort_checks_exact_batch_and_refuses_replacement() {
++    use cdk_rsx_compression_lz4::block;
++    super::install(()).unwrap();
++    let raw = b"0123456789abcdef0123456789abcdef".repeat(64);
++    let mut encoded = vec![0; block::get_maximum_output_size(raw.len())];
++    let length = block::compress_into(&raw, &mut encoded).unwrap();
++    encoded.truncate(length);
++    let setup = super::with(|app| app.bench().setup(raw.clone(), 8, 1, 15, 15, false));
++    assert!(setup.ok, "{}", setup.error);
++    assert_eq!(setup.output_slots, 8);
++    let occupied = super::with(|app| app.bench().setup(vec![], 1, 0, 0, 0, false));
++    assert!(!occupied.ok);
++    assert!(super::with(|app| app
++        .bench()
++        .reference(setup.fixture_id, encoded.clone())));
++    assert!(!super::with(|app| app
++        .bench()
++        .reference(setup.fixture_id, encoded)));
++    for _ in 0..2 {
++        let report = super::with(|app| app.bench().run(setup.fixture_id, false, 0));
++        assert!(report.ok);
++        assert_eq!(report.logical_operations, 8);
++        assert_eq!(report.verified_outputs, 8);
++        assert_eq!(report.written, vec![raw.len() as u32; 8]);
++        assert_eq!(report.logical_input_bytes, raw.len() as u64 * 8);
++        assert!(report.full_cohort_checked);
++        assert_eq!(
++            &*super::read(|app| app.bench().sample(setup.fixture_id)),
++            &raw
++        );
++    }
++    super::with(|app| app.bench().clear());
++    let setup = super::with(|app| app.bench().setup(raw.clone(), 500, 0, 0, 0, true));
++    assert!(setup.ok);
++    assert_eq!(setup.output_slots, 1);
++    let report = super::with(|app| app.bench().run(setup.fixture_id, false, 0));
++    assert!(report.ok);
++    assert_eq!(report.verified_outputs, 1);
++    assert_eq!(report.written.len(), 500);
++    assert!(!report.full_cohort_checked);
++    super::with(|app| app.bench().clear());
++    assert!(!super::read(|app| app.bench().footprint()).active_fixture);
++}
+diff --git a/compression/bench/correctness.mjs b/compression/bench/correctness.mjs
+new file mode 100644
+index 00000000..2f6b028e
+--- /dev/null
++++ b/compression/bench/correctness.mjs
+@@ -0,0 +1,148 @@
++import assert from 'node:assert/strict';
++import {spawnSync} from 'node:child_process';
++import {readFile, writeFile} from 'node:fs/promises';
++import {join} from 'node:path';
++import {gzipSync} from 'node:zlib';
++import {synthetic} from './matrix.mjs';
++
++export function oracle(executable, args) {
++  const result = spawnSync(executable, args, {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024});
++  assert.equal(result.status, 0, result.stderr || String(result.error));
++  return result.stdout;
++}
++const extension = length => {
++  const bytes = [];
++  while (length >= 255) {bytes.push(255); length -= 255;}
++  bytes.push(length); return bytes;
++};
++
++// Standard block with exact scalar-forward expected expansion and final5 literals.
++export function matchBlock(offset, length, prefixLength = offset, seed = offset) {
++  assert.ok(offset > 0 && offset <= prefixLength && length >= 7);
++  const prefix = synthetic(prefixLength, 'random', seed);
++  const encoded = [Math.min(prefix.length, 15) * 16 + Math.min(length - 4, 15)];
++  if (prefix.length >= 15) encoded.push(...extension(prefix.length - 15));
++  encoded.push(...prefix, offset & 255, offset >>> 8);
++  if (length >= 19) encoded.push(...extension(length - 19));
++  encoded.push(0x50, 11, 22, 33, 44, 55);
++  const raw = [...prefix];
++  for (let i = 0; i < length; i++) raw.push(raw[raw.length - offset]);
++  raw.push(11, 22, 33, 44, 55);
++  return {raw: Buffer.from(raw), encoded: Buffer.from(encoded)};
++}
++
++export function fixtures() {
++  const rows = [];
++  for (const length of [...Array.from({length: 41}, (_, i) => i), 63,64,65,127,128,129,255,256,257,511,512,513,
++    2047,2048,2049,65534,65535,65536]) {
++    for (const pattern of ['repeat', 'random']) rows.push({name: `${pattern}-${length}`,
++      raw: synthetic(length, pattern), input_offset: length % 16, output_offset: (length + 7) % 16, compress: true});
++  }
++  for (let offset = 1; offset <= 31; offset++) for (const length of [7,8,15,16,17,31,32,33,47,48,49]) {
++    for (let align = 0; align < 16; align++) rows.push({name: `offset${offset}-match${length}-align${align}`,
++      ...matchBlock(offset, length, offset + 16, offset * 31 + length), input_offset: (align + offset) % 16,
++      output_offset: align, compress: true});
++  }
++  for (let input = 0; input < 16; input++) for (let output = 0; output < 16; output++) {
++    rows.push({name: `alignment-${input}-${output}`, ...matchBlock(17, 33, 49),
++      input_offset: input, output_offset: output, compress: true});
++  }
++  // A short literal/match token with a long initialized final literal sequence
++  // reaches the decoder's fast-token path. Larger offsets get an earlier
++  // sequence so their backreferences remain valid despite the short literals.
++  for (let offset = 1; offset <= 31; offset++) for (const length of [4,5,6,18]) for (let align = 0; align < 16; align++) {
++    const intro = offset <= 14 ? null : matchBlock(1, 7, 32, offset);
++    const prefix = synthetic(14, 'random', offset + 99), tail = synthetic(20, 'random', offset + 123);
++    const encoded = [...(intro ? intro.encoded.subarray(0, -6) : []), 0xe0 + length - 4, ...prefix, offset, 0, 0xf0, 5, ...tail];
++    const raw = [...(intro ? intro.raw.subarray(0, -5) : []), ...prefix];
++    for (let i = 0; i < length; i++) raw.push(raw[raw.length - offset]);
++    raw.push(...tail);
++    rows.push({name: `fast-token-offset${offset}-length${length}-align${align}`, raw: Buffer.from(raw), encoded: Buffer.from(encoded),
++      input_offset: align, output_offset: (align + offset) % 16, compress: true});
++  }
++  return rows.map(row => ({...row, capacity: row.raw.length}));
++}
++
++export function malformed() {
++  const rows = [Buffer.from([0,0,0]), Buffer.from([0,255,255]), Buffer.from([255,255]),
++    Buffer.from([0x10, 65, 0, 0]), Buffer.from([0xf0, 255]), Buffer.from([0xf0]),
++    Buffer.from([0x0f,1,0,255]), Buffer.from([0x20,65])].map((encoded, i) =>
++      ({name: `malformed-${i}`, raw: Buffer.alloc(0), encoded, capacity: 64, compress: false, expected_reject: true}));
++  for (const capacity of [0,1,7,15,16,31]) rows.push({name: `short-output-${capacity}`,
++    ...matchBlock(1, 64), capacity, compress: false, expected_reject: true});
++  const complete = matchBlock(17, 49, 33).encoded;
++  for (let length = 0; length < complete.length; length++) rows.push({name: `truncated-${length}`,
++    raw: Buffer.alloc(0), encoded: complete.subarray(0, length), capacity: 128, compress: false});
++  for (let token = 0; token < 256; token++) rows.push({name: `adversarial-token-${token}`,
++    raw: Buffer.alloc(0), encoded: Buffer.concat([Buffer.from([token]), synthetic(31, 'random', token + 1)]),
++    capacity: 128, compress: false});
++  return rows.map((row, i) => ({...row, input_offset: i % 16, output_offset: (i + 3) % 16}));
++}
++
++export async function runCorrectness({actor, executable, output, capture}) {
++  const cases = fixtures();
++  const rawPath = join(output, 'correctness-raw.json'), encodedPath = join(output, 'correctness-upstream.json');
++  await writeFile(rawPath, JSON.stringify(cases.map(row => row.raw.toString('hex'))), {flag: 'wx'});
++  oracle(executable, ['encode-batch', rawPath, encodedPath]);
++  const encoded = JSON.parse(await readFile(encodedPath, 'utf8'));
++  cases.forEach((row, i) => {row.encoded ??= Buffer.from(encoded[i], 'hex'); row.expected_ok = true;});
++  const invalid = malformed();
++  for (const [i, row] of invalid.entries()) {
++    const path = join(output, `malformed-${i}.lz4`);
++    await writeFile(path, row.encoded, {flag: 'wx'});
++    const expected = JSON.parse(oracle(executable, ['probe', path, String(row.capacity)]));
++    row.expected_ok = expected.ok;
++    if (row.expected_reject) assert.equal(row.expected_ok, false, row.name);
++    if (expected.ok) row.raw = Buffer.from(expected.decoded, 'hex');
++  }
++  cases.push(...invalid);
++  // Batch at actual bytes, not a guessed row count. Each batch also stays under
++  // the endpoint's2MB aggregate output capacity including encoder reserve.
++  const groups = []; let group = [], bytes = 0;
++  for (const row of cases) {
++    const size = row.raw.length * 2.1 + row.encoded.length + row.capacity + 128;
++    if (group.length && (group.length === 500 || bytes + size > 1_700_000)) {groups.push(group); group = []; bytes = 0;}
++    group.push(row); bytes += size;
++  }
++  if (group.length) groups.push(group);
++  const receipts = [], verified = [];
++  for (const [index, group] of groups.entries()) {
++    const request = group.map(({raw, encoded, input_offset, output_offset, capacity, compress}) =>
++      ({raw, encoded, input_offset, output_offset, capacity, compress}));
++    const measured = await capture(`correctness-${index}`, 'probe', () => actor.probe(request));
++    assert.ok(measured.ok, measured.error);
++    const answers = measured.measured.value;
++    assert.equal(answers.length, group.length);
++    for (let i = 0; i < answers.length; i++) {
++      const row = group[i], answer = answers[i];
++      assert.equal(answer.guards_ok, true, row.name);
++      assert.equal(answer.decode_ok, row.expected_ok, row.name);
++      if (row.expected_ok) assert.deepEqual(Buffer.from(answer.decoded), row.raw, row.name);
++      if (row.compress) verified.push([row.raw.toString('hex'), Buffer.from(answer.compressed).toString('hex')]);
++    }
++    const archive = group.map((row, i) => ({...row, raw: row.raw.toString('hex'), encoded: row.encoded.toString('hex'),
++      reply: {...answers[i], compressed: Buffer.from(answers[i].compressed).toString('hex'), decoded: Buffer.from(answers[i].decoded).toString('hex')}}));
++    await writeFile(join(output, `correctness-${index}.json.gz`), gzipSync(JSON.stringify(archive), {mtime: 0}), {flag: 'wx'});
++    receipts.push({index, cases: group.length, endpoint: measured.endpoint});
++  }
++  const verifyPath = join(output, 'correctness-wasm-outputs.json');
++  await writeFile(verifyPath, JSON.stringify(verified), {flag: 'wx'});
++  const upstream = JSON.parse(oracle(executable, ['verify-batch', verifyPath]));
++  assert.equal(upstream.checked, verified.length);
++  let matchProbe = null;
++  if (typeof actor.match_probe === 'function') {
++    const result = await capture('correctness-match-helper', 'match_probe', () => actor.match_probe());
++    assert.ok(result.ok, result.error); assert.equal(result.measured.value, 16 * 16 * 66);
++    matchProbe = {cases: result.measured.value, endpoint: result.endpoint};
++  }
++  let copyProbe = null;
++  if (typeof actor.copy_probe === 'function') {
++    const result = await capture('correctness-copy-helper', 'copy_probe', () => actor.copy_probe());
++    assert.ok(result.ok, result.error); assert.ok(result.measured.value >= 5888);
++    copyProbe = {cases: result.measured.value, endpoint: result.endpoint};
++  }
++  return {status: 'PASS', cases: cases.length, upstreamCheckedWasmBlocks: upstream.checked,
++    adversarial: invalid.length, rejected: invalid.filter(row => !row.expected_ok).length,
++    batches: receipts, matchProbe, copyProbe,
++    scope: 'Actual installed Wasm decodes upstream/crafted standard blocks; host checks every original byte and output canary. Native upstream independently decodes every Wasm-produced block. No native fallback substitutes for this gate.'};
++}
+diff --git a/compression/bench/matrix.mjs b/compression/bench/matrix.mjs
+new file mode 100644
+index 00000000..df98c548
+--- /dev/null
++++ b/compression/bench/matrix.mjs
+@@ -0,0 +1,60 @@
++import assert from 'node:assert/strict';
++
++export const MAX_LOGICAL_BYTES = 64 * 1024 * 1024;
++export const ALL_SIZES = [32, 128, 512, 2048, 16384, 65536, 262144, 1_900_000];
++const FIELDS = new Set(['artifact', 'oracle', 'out', 'pocket-ic', 'suite', 'sizes', 'batches',
++  'patterns', 'directions', 'buffers', 'samples', 'profiles', 'symbolize', 'corpus', 'correctness', 'help', 'dry-run']);
++const list = (value, fallback) => value === undefined ? fallback : value.split(',');
++export function options(argv) {
++  const opt = {suite: 'screen', samples: 1, profiles: 0, symbolize: 'auto', correctness: true};
++  for (let i = 0; i < argv.length; i++) {
++    assert.ok(argv[i].startsWith('--'), `Expected option: ${argv[i]}`);
++    const name = argv[i].slice(2);
++    assert.ok(FIELDS.has(name), `Unknown option: ${name}`);
++    if (['help', 'dry-run'].includes(name)) opt[name] = true;
++    else { assert.ok(argv[i + 1] && !argv[i + 1].startsWith('--'), `Missing --${name} value`); opt[name] = argv[++i]; }
++  }
++  assert.ok(['screen', 'full', 'correctness'].includes(opt.suite));
++  for (const name of ['samples', 'profiles']) {
++    opt[name] = Number(opt[name]);
++    assert.ok(Number.isInteger(opt[name]) && opt[name] >= (name === 'samples' ? 1 : 0) && opt[name] <= 8);
++  }
++  if (typeof opt.correctness === 'string') { assert.ok(['0', '1'].includes(opt.correctness)); opt.correctness = opt.correctness === '1'; }
++  opt.sizes = list(opt.sizes, opt.suite === 'full' ? ALL_SIZES : [128, 2048, 65536]).map(Number);
++  opt.batches = list(opt.batches, opt.suite === 'full' ? [1, 8, 32, 128, 500] : [32]).map(Number);
++  opt.patterns = list(opt.patterns, ['repeat', 'random']);
++  opt.directions = list(opt.directions, ['compress', 'decompress']);
++  opt.buffers = list(opt.buffers, ['cohort']);
++  for (const size of opt.sizes) assert.ok(Number.isInteger(size) && size >= 0 && size <= 2_000_000);
++  for (const batch of opt.batches) assert.ok(Number.isInteger(batch) && batch >= 1 && batch <= 500);
++  for (const pattern of opt.patterns) assert.ok(['repeat', 'random'].includes(pattern));
++  for (const direction of opt.directions) assert.ok(['compress', 'decompress'].includes(direction));
++  for (const buffer of opt.buffers) assert.ok(['cohort', 'single'].includes(buffer));
++  return opt;
++}
++
++export function synthetic(length, pattern, seed = 1) {
++  const bytes = Buffer.alloc(length);
++  let word = seed >>> 0 || 1;
++  const text = Buffer.from('reactor/observe:actor:route:payload\0');
++  for (let i = 0; i < length; i++) {
++    word ^= word << 13; word ^= word >>> 17; word ^= word << 5;
++    bytes[i] = pattern === 'random' ? word & 255 : text[i % text.length];
++  }
++  return bytes;
++}
++
++export function matrix(opt, packed = []) {
++  if (opt.suite === 'correctness') return [];
++  const inputs = opt.sizes.flatMap(length => opt.patterns.map(pattern => ({name: `${pattern}-${length}`, length, pattern})));
++  inputs.push(...packed);
++  const rows = [];
++  for (const input of inputs) for (const batch of opt.batches) for (const direction of opt.directions) for (const buffer of opt.buffers) {
++    const maximum = direction === 'compress' ? Math.floor(input.length * 110 / 100) + 20 : input.length;
++    const slots = buffer === 'single' ? 1 : batch;
++    const admitted = input.length * batch <= MAX_LOGICAL_BYTES && (maximum + 64) * slots <= MAX_LOGICAL_BYTES;
++    rows.push({...input, batch, direction, buffer, admitted, label: `r${String(rows.length).padStart(4, '0')}`,
++      logicalBytes: input.length * batch});
++  }
++  return rows;
++}
+diff --git a/compression/bench/matrix.test.mjs b/compression/bench/matrix.test.mjs
+new file mode 100644
+index 00000000..90d5f338
+--- /dev/null
++++ b/compression/bench/matrix.test.mjs
+@@ -0,0 +1,24 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {ALL_SIZES, matrix, options, synthetic} from './matrix.mjs';
++
++test('screen is compact; full matrix retains explicit bounded or rejected actual workloads', () => {
++  assert.equal(matrix(options([])).length, 12);
++  const rows = matrix(options(['--suite', 'full']));
++  assert.equal(rows.length, ALL_SIZES.length * 5 * 2 * 2);
++  assert.ok(rows.some(r => r.length === 1_900_000 && r.batch === 500 && !r.admitted));
++  assert.ok(rows.some(r => r.length === 1_900_000 && r.batch === 1 && r.admitted));
++  for (const row of rows) assert.equal(row.logicalBytes, row.length * row.batch);
++});
++test('fixtures are deterministic and pattern-distinct at actual lengths', () => {
++  assert.deepEqual(synthetic(65536, 'random'), synthetic(65536, 'random'));
++  assert.notDeepEqual(synthetic(65536, 'repeat'), synthetic(65536, 'random'));
++  assert.equal(synthetic(1_900_000, 'random').length, 1_900_000);
++});
++test('reject malformed dimensions and keep single-output diagnostic explicit', () => {
++  assert.throws(() => options(['--batches', '0']));
++  assert.throws(() => options(['--sizes', '2000001']));
++  assert.throws(() => options(['--patterns', 'unknown']));
++  const rows = matrix(options(['--buffers', 'cohort,single', '--sizes', '32', '--batches', '500']));
++  assert.deepEqual(new Set(rows.map(row => row.buffer)), new Set(['cohort', 'single']));
++});
+diff --git a/compression/bench/oracle/Cargo.toml b/compression/bench/oracle/Cargo.toml
+new file mode 100644
+index 00000000..4e70c7bd
+--- /dev/null
++++ b/compression/bench/oracle/Cargo.toml
+@@ -0,0 +1,13 @@
++[package]
++name = "cdk-rsx-compression-oracle"
++version = "0.1.0"
++edition.workspace = true
++rust-version.workspace = true
++license = "MIT OR Apache-2.0"
++publish = false
++
++[dependencies]
++upstream-lz4 = { package = "lz4_flex", version = "=0.14.0", default-features = false, features = ["safe-encode", "safe-decode", "checked-decode"] }
++cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
++cdk-rsx-reactor = { path = "../../../rrt/crates/cdk-rsx-reactor", features = ["tripwire"] }
++serde_json = "=1.0.149"
+diff --git a/compression/bench/oracle/src/main.rs b/compression/bench/oracle/src/main.rs
+new file mode 100644
+index 00000000..018323a1
+--- /dev/null
++++ b/compression/bench/oracle/src/main.rs
+@@ -0,0 +1,159 @@
++//! Native registry oracle and exact production packed-frame corpus producer.
++use std::{error::Error, fs, path::Path};
++use upstream_lz4::block;
++
++fn compress(raw: &[u8]) -> Vec<u8> {
++    let mut output = vec![0; block::get_maximum_output_size(raw.len())];
++    let length = block::compress_into(raw, &mut output).unwrap();
++    output.truncate(length);
++    output
++}
++fn main() -> Result<(), Box<dyn Error>> {
++    let args = std::env::args().skip(1).collect::<Vec<_>>();
++    match args.first().map(String::as_str) {
++        Some("encode") if args.len() == 3 => {
++            fs::write(&args[2], compress(&fs::read(&args[1])?))?;
++        }
++        Some("decode") if args.len() == 4 => {
++            let mut output = vec![0; args[3].parse()?];
++            let length = block::decompress_into(&fs::read(&args[1])?, &mut output)?;
++            output.truncate(length);
++            fs::write(&args[2], output)?;
++        }
++        Some("probe") if args.len() == 3 => {
++            let mut output = vec![0; args[2].parse()?];
++            match block::decompress_into(&fs::read(&args[1])?, &mut output) {
++                Ok(length) => println!("{{\"ok\":true,\"length\":{length},\"decoded\":\"{}\"}}", hex(&output[..length])),
++                Err(error) => println!("{{\"ok\":false,\"error\":{}}}", serde_json::to_string(&error.to_string())?),
++            }
++        }
++        Some("produce") if args.len() == 2 => produce(Path::new(&args[1]))?,
++        Some("encode-batch") if args.len() == 3 => {
++            let rows: Vec<String> = serde_json::from_slice(&fs::read(&args[1])?)?;
++            let encoded = rows.iter().map(|raw| Ok(hex(&compress(&unhex(raw)?))))
++                .collect::<Result<Vec<_>, Box<dyn Error>>>()?;
++            fs::write(&args[2], serde_json::to_vec(&encoded)?)?;
++        }
++        Some("verify-batch") if args.len() == 2 => {
++            let rows: Vec<(String, String)> = serde_json::from_slice(&fs::read(&args[1])?)?;
++            for (raw, encoded) in &rows {
++                let raw = unhex(raw)?;
++                let mut output = vec![0; raw.len()];
++                assert_eq!(block::decompress_into(&unhex(encoded)?, &mut output)?, raw.len());
++                assert_eq!(output, raw, "independent upstream output mismatch");
++            }
++            println!("{{\"checked\":{}}}", rows.len());
++        }
++        _ => return Err("usage: oracle encode RAW BLOCK | decode BLOCK RAW CAPACITY | probe BLOCK CAPACITY | produce NEW_DIR".into()),
++    }
++    Ok(())
++}
++
++fn hex(bytes: &[u8]) -> String {
++    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
++}
++fn unhex(text: &str) -> Result<Vec<u8>, Box<dyn Error>> {
++    if text.len() % 2 != 0 {
++        return Err("odd hex length".into());
++    }
++    text.as_bytes()
++        .chunks_exact(2)
++        .map(|pair| Ok(u8::from_str_radix(std::str::from_utf8(pair)?, 16)?))
++        .collect()
++}
++
++fn produce(destination: &Path) -> Result<(), Box<dyn Error>> {
++    use cdk_rsx::Principal;
++    use cdk_rsx_reactor::wire::{
++        Batch, Frame, Origin, Outcome, Payload, Priority, Segment, WIRE_VERSION,
++    };
++    use cdk_rsx_reactor::{
++        SharedBatch,
++        tripwire::{EnvelopePacket, MAX_ENVELOPE_BYTES, encode_envelope},
++    };
++    fs::create_dir(destination)?;
++    let mut manifest = vec![];
++    for count in [1, 8, 32, 128, 500] {
++        let frames = (0..count)
++            .map(|index| {
++                let body = (0..if index % 7 == 0 { 2048 } else { 128 })
++                    .map(|j| {
++                        if j % 17 < 8 {
++                            (index & 255) as u8
++                        } else {
++                            (j % 251) as u8
++                        }
++                    })
++                    .collect();
++                let origin = Origin {
++                    caller: Principal::anonymous(),
++                    issuer: Principal::from_slice(&[1]),
++                    operation: (index as u64).to_le_bytes().to_vec(),
++                };
++                let payload = match index % 4 {
++                    0 => Payload::Request {
++                        origin,
++                        id: index as u64,
++                        route: "ledger/reserve".into(),
++                        body,
++                        expires_at: Some(1_800_000_000_000_000_000),
++                    },
++                    1 => Payload::Response {
++                        id: index as u64,
++                        route: "ledger/reserve".into(),
++                        outcome: Outcome::Reply(body),
++                    },
++                    2 => Payload::Notify {
++                        origin,
++                        route: "rechain/committed".into(),
++                        body,
++                    },
++                    _ => Payload::Event {
++                        id: index as u64,
++                        body,
++                    },
++                };
++                Frame {
++                    sequence: index as u64 + 1,
++                    required_reader: 1,
++                    payload,
++                }
++            })
++            .collect();
++        let batch = Batch {
++            version: WIRE_VERSION,
++            segments: vec![Segment {
++                priority: Priority::Interactive,
++                frames,
++            }],
++        };
++        // Exercise the real current encoder and unwrap its envelope with an
++        // independent registry decoder. No handwritten packed-row serializer.
++        let envelope = encode_envelope(&SharedBatch::from(batch));
++        let raw = EnvelopePacket::with_slice(&envelope, MAX_ENVELOPE_BYTES, |packet| {
++            let data = packet.data().unwrap();
++            let bytes = data.as_slice().expect("slice-backed envelope");
++            if packet.codec() == 0 {
++                bytes.to_vec()
++            } else {
++                assert_eq!(packet.codec(), 1);
++                let mut raw = vec![0; packet.uncompressed_len() as usize];
++                let length = block::decompress_into(bytes, &mut raw).unwrap();
++                assert_eq!(length, raw.len());
++                raw
++            }
++        })
++        .unwrap();
++        let name = format!("rrt-packed-{count}");
++        fs::write(destination.join(format!("{name}.raw")), &raw)?;
++        fs::write(destination.join(format!("{name}.lz4")), compress(&raw))?;
++        manifest.push(serde_json::json!({"name":name,"frames":count,"raw":format!("{name}.raw"),
++            "encoded":format!("{name}.lz4"),"rawBytes":raw.len(),"producer":"Reactor tripwire::encode_envelope(SharedBatch::from(Batch))",
++            "population":"deterministic mixed real Request/Response/Notify/Event packed frames with public synthetic bodies"}));
++    }
++    fs::write(
++        destination.join("manifest.json"),
++        serde_json::to_vec_pretty(&manifest)?,
++    )?;
++    Ok(())
++}
+diff --git a/compression/bench/run.mjs b/compression/bench/run.mjs
+new file mode 100644
+index 00000000..1f715b33
+--- /dev/null
++++ b/compression/bench/run.mjs
+@@ -0,0 +1,254 @@
++#!/usr/bin/env node
++import assert from 'node:assert/strict';
++import {spawnSync} from 'node:child_process';
++import {createHash} from 'node:crypto';
++import {appendFile, mkdir, readFile, writeFile} from 'node:fs/promises';
++import {dirname, join, resolve} from 'node:path';
++import {fileURLToPath, pathToFileURL} from 'node:url';
++import {gzipSync} from 'node:zlib';
++import {matrix, options, synthetic} from './matrix.mjs';
++import {oracle, runCorrectness} from './correctness.mjs';
++
++const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, '../..');
++const json = (_, value) => typeof value === 'bigint' ? value.toString() : value;
++const save = (path, value) => writeFile(path, JSON.stringify(value, json, 2) + '\n', {flag: 'wx'});
++const sha = bytes => createHash('sha256').update(bytes).digest('hex');
++const HELP = `Usage: node compression/bench/run.mjs --artifact DIR --oracle EXECUTABLE --out NEW_DIR --pocket-ic BINARY [options]
++  --suite screen|full|correctness  Default screen:128/2048/65536B x32, repeat/random,
++                                  compression/decompression plus5 real packed-frame sizes.
++  --sizes 32,128,512,2048,16384,65536,262144,1900000
++  --batches 1,8,32,128,500         Actual logical operations;64MiB admission bound
++  --patterns repeat,random         --directions compress,decompress
++  --buffers cohort,single          Single-output diagnostic checks only final output
++  --samples 1..8                   --profiles 0..8 (default0 bounded matched pairs)
++  --correctness 1|0                Actual Wasm bidirectional gate (default1)
++  --corpus MANIFEST                Reuse exact packed producer corpus; otherwise create it
++  --symbolize auto|none|PATH        --dry-run --help
++Full retains rejected dimensions. No extrapolation, page subtraction or loop subtraction.
++Setup, reference, control, warmup and measured updates each have separate complete traces.
++`;
++
++async function sources(executable) {
++  const files = ['run.mjs', 'matrix.mjs', 'correctness.mjs', '../../tests/pocketic/wire-client.mjs',
++    '../../tests/pocketic/wire-runtime.mjs', '../../tests/pocketic/package-lock.json',
++    '../../tests/pocketic/.generated/wire-runtime.mjs', '../../tests/pocketic/.generated/wire-codec.mjs',
++    '../../bench/minima-graph/measurement.mjs', '../../bench/minima-graph/artifacts.mjs',
++    '../../bench/minima/measurement.mjs', '../../bench/minima/pic-http.mjs',
++    '../../crypto/bench/profile.mjs', '../../bench/minima-papers/profile.mjs'];
++  const records = Object.fromEntries(await Promise.all(files.map(async name => {
++    const path = resolve(HERE, name), bytes = await readFile(path);
++    return [name, {path, bytes: bytes.length, sha256: sha(bytes)}];
++  })));
++  const commit = directory => {
++    const result = spawnSync('git', ['-C', directory, 'rev-parse', 'HEAD'], {encoding: 'utf8'});
++    assert.equal(result.status, 0); return result.stdout.trim();
++  };
++  const bytes = await readFile(executable);
++  return {factoryCommit: commit(ROOT), sdkCommit: commit(join(ROOT, 'cdk-rsx')), files: records,
++    oracle: {path: executable, bytes: bytes.length, sha256: sha(bytes), reference: 'registry lz4_flex0.14.0 (bench only)'}};
++}
++
++function compact(measurement, method, execution) {
++  const row = execution(measurement, method);
++  return {instructions: row.instructions, pageAccessInstructions: row.page_access_instructions,
++    executionAccounting: row.executionAccounting, attempt: row.attempt, disposition: row.disposition,
++    moduleHash: row.module_hash, memoryDetailsAvailable: row.attempt.memory_details_available && !row.detail_truncated,
++    accessedHeapRegions: row.accessed_pages, dirtyHeapRegions: row.dirty_pages,
++    tracePath: measurement.tracePath, hostMillis: measurement.hostMillis, cycleDebit: measurement.metadata.cycleDebit};
++}
++
++function validate(reply, row, control = false) {
++  assert.equal(reply.ok, true, reply.error);
++  assert.equal(reply.control, control);
++  assert.equal(reply.logical_operations, row.batch);
++  assert.equal(reply.written.length, row.batch);
++  assert.equal(BigInt(reply.logical_input_bytes), BigInt(row.length) * BigInt(row.batch));
++  assert.equal(reply.verified_outputs, control ? 0 : row.buffer === 'single' ? 1 : row.batch);
++  assert.equal(reply.full_cohort_checked, !control && row.buffer === 'cohort');
++  if (!control) {
++    assert.ok(reply.written.every(length => length === reply.written[0]));
++    if (row.direction === 'decompress') assert.equal(reply.written[0], row.length);
++  }
++}
++
++export async function main(argv = process.argv.slice(2)) {
++  const opt = options(argv);
++  if (opt.help) {console.log(HELP); return;}
++  if (opt['dry-run']) {const rows = matrix(opt); console.log(JSON.stringify({rows, count: rows.length}, json, 2)); return;}
++  assert.ok(opt.artifact && opt.oracle && opt.out && opt['pocket-ic'], HELP);
++  const [{createSession, traceCall, inspectCanister, PINNED_POCKET_IC_SHA256}, {loadArtifact},
++    {createWireActor, encodeWireArgs}, {execution, profile, symbolize}] = await Promise.all([
++    import('../../bench/minima-graph/measurement.mjs'), import('../../bench/minima-graph/artifacts.mjs'),
++    import('../../tests/pocketic/wire-client.mjs'), import('../../crypto/bench/profile.mjs')]);
++  const output = resolve(opt.out), executable = resolve(opt.oracle);
++  await mkdir(dirname(output), {recursive: true}); await mkdir(output);
++  await mkdir(join(output, 'inputs')); await mkdir(join(output, 'outputs'));
++  const results = [], diagnostics = [];
++  let session, artifact, correctness, plan;
++  try {
++    await save(join(output, 'host-receipt.json'), {started: new Date().toISOString(), argv, options: opt,
++      node: process.version, source: await sources(executable), pocketIcSha256: PINNED_POCKET_IC_SHA256});
++    artifact = await loadArtifact(opt.artifact, 'compression', iface => {
++      const names = ['setup','reference','run','sample','footprint','clear','noop','probe'];
++      if (iface.methods.some(method => method.name === 'match_probe')) names.push('match_probe');
++      if (iface.methods.some(method => method.name === 'copy_probe')) names.push('copy_probe');
++      assert.deepEqual(iface.methods.map(method => method.name).sort(), names.sort());
++      for (const method of iface.methods) assert.equal(method.mode, ['sample','footprint'].includes(method.name) ? 'query' : 'update');
++    });
++    artifact.manifestPath = artifact.receipt.manifestPath;
++    const canonical = JSON.parse(await readFile(artifact.manifestPath, 'utf8')).canonicalBuild;
++    assert.equal(canonical.target, 'wasm64-unknown-unknown');
++    assert.equal(canonical.runtime, 'typed-root');
++    if (artifact.iface.methods.some(method => ['match_probe', 'copy_probe'].includes(method.name))) {
++      assert.equal(opt.suite, 'correctness', 'Direct-helper images are reserved for separate correctness runs');
++    }
++    artifact.receipt.debugArtifacts = canonical.debug_artifacts === true;
++    await save(join(output, 'artifact.json'), artifact.receipt);
++    session = await createSession({outputDir: output, binaryPath: resolve(opt['pocket-ic'])});
++    const id = await session.pic.createCanister({cycles: 10_000_000_000_000_000n});
++    const installed = gzipSync(artifact.wasm, {mtime: 0});
++    await save(join(output, 'installation.json'), {transport: 'gzip', transportSha256: sha(installed),
++      transportBytes: installed.length, canonicalWasmSha256: sha(artifact.wasm),
++      scope: 'Management hash identifies submitted gzip bytes; execution-profile hash identifies uncompressed canonical module.'});
++    await session.pic.installCode({canisterId: id, wasm: installed, arg: artifact.init});
++    const actor = createWireActor({pic: session.pic, canisterId: id, interface: artifact.iface});
++    const installedStatus = await inspectCanister(session, id, {label: 'installed'});
++    assert.equal(Buffer.from(installedStatus.status.module_hash[0]).toString('hex'), sha(installed));
++    await save(join(output, 'footprint-installed.json'), await actor.footprint());
++    async function capture(label, method, invoke, profiling = false) {
++      try {
++        const measured = await traceCall(session, {canisterId: id, label, invoke, profile: profiling, expectedCalls: 1});
++        return {ok: true, measured, endpoint: compact(measured, method, execution)};
++      } catch (error) {
++        const measured = error.measurement;
++        if (!measured?.summary.instructionTotalsComplete) throw error;
++        return {ok: false, error: String(error.stack ?? error), measured, endpoint: {
++          tracePath: measured.tracePath, summary: measured.summary, hostMillis: measured.hostMillis,
++          cycleDebit: measured.metadata.cycleDebit}};
++      }
++    }
++    const noop = await capture('noop', 'noop', () => actor.noop());
++    await save(join(output, 'noop.json'), {ok: noop.ok, endpoint: noop.endpoint, error: noop.error ?? null});
++    assert.ok(noop.ok, noop.error);
++    if (opt.correctness || opt.suite === 'correctness') {
++      correctness = await runCorrectness({actor, executable, output, capture});
++      await save(join(output, 'correctness.json'), correctness);
++    }
++    const corpusPath = opt.corpus ? resolve(opt.corpus) : join(output, 'inputs', 'rrt', 'manifest.json');
++    if (!opt.corpus) oracle(executable, ['produce', dirname(corpusPath)]);
++    const packed = JSON.parse(await readFile(corpusPath, 'utf8'));
++    const inputs = new Map();
++    for (const item of packed) {
++      const raw = await readFile(resolve(dirname(corpusPath), item.raw));
++      const encoded = await readFile(resolve(dirname(corpusPath), item.encoded));
++      inputs.set(item.name, {raw, encoded, metadata: {...item, rawSha256: sha(raw), encodedSha256: sha(encoded)}});
++    }
++    plan = matrix(opt, [...inputs].map(([name, item]) => ({name, length: item.raw.length, packed_frames: item.metadata.frames})));
++    await save(join(output, 'plan.json'), {rows: plan, count: plan.length, sourceCorpus: corpusPath,
++      packedInputs: [...inputs.values()].map(item => item.metadata)});
++    // Freeze exact input bytes even when an external corpus was selected.
++    for (const row of plan) if (!inputs.has(row.name)) inputs.set(row.name, {raw: synthetic(row.length, row.pattern)});
++    for (const [name, item] of inputs) {
++      item.rawPath = join(output, 'inputs', `${name}.raw`);
++      item.encodedPath = join(output, 'inputs', `${name}.lz4`);
++      await writeFile(item.rawPath, item.raw, {flag: 'wx'});
++      if (!item.encoded) {oracle(executable, ['encode', item.rawPath, item.encodedPath]); item.encoded = await readFile(item.encodedPath);}
++      else await writeFile(item.encodedPath, item.encoded, {flag: 'wx'});
++    }
++    await writeFile(join(output, 'rows.jsonl'), '', {flag: 'wx'});
++    const summary = captured => ({ok: captured.ok, endpoint: captured.endpoint,
++      reply: captured.measured.value ?? null, error: captured.error ?? null});
++    async function stage(row, prefix) {
++      await actor.clear();
++      const input = inputs.get(row.name);
++      const args = [input.raw, row.batch, row.direction === 'decompress' ? 1 : 0, 0, 0, row.buffer === 'single'];
++      await writeFile(join(output, 'inputs', `${prefix}-setup.wire`), encodeWireArgs(artifact.iface, 'setup', args), {flag: 'wx'});
++      const staged = await capture(`${prefix}-setup`, 'setup', () => actor.setup(...args));
++      const fixture = staged.measured.value;
++      let reference = null;
++      if (staged.ok && fixture.ok && row.direction === 'decompress') {
++        const args = [fixture.fixture_id, input.encoded];
++        await writeFile(join(output, 'inputs', `${prefix}-reference.wire`), encodeWireArgs(artifact.iface, 'reference', args), {flag: 'wx'});
++        reference = await capture(`${prefix}-reference`, 'reference', () => actor.reference(...args));
++        assert.ok(reference.ok && reference.measured.value === true, reference.error);
++      }
++      return {fixture, setup: summary(staged), reference: reference ? summary(reference) : null};
++    }
++    async function checkSample(row, fixture, label) {
++      const bytes = Buffer.from(await actor.sample(fixture.fixture_id));
++      const path = join(output, 'outputs', `${label}.${row.direction === 'compress' ? 'lz4' : 'raw'}`);
++      await writeFile(path, bytes, {flag: 'wx'});
++      const input = inputs.get(row.name);
++      if (row.direction === 'compress') {
++        const decoded = join(output, 'outputs', `${label}.upstream.raw`);
++        oracle(executable, ['decode', path, decoded, String(row.length)]);
++        assert.deepEqual(await readFile(decoded), input.raw);
++      } else assert.deepEqual(bytes, input.raw);
++      return {path, bytes: bytes.length, sha256: sha(bytes), independent: row.direction === 'compress' ? 'registry upstream decode' : 'bytewise exact original',
++        scope: 'Observer sample query after complete measured update; sample serialization is not part of that update.'};
++    }
++    for (const row of plan) {
++      const staged = await stage(row, row.label);
++      const result = {row, ...staged, footprintStaged: await actor.footprint(), samples: []};
++      if (!staged.setup.ok || !staged.fixture.ok) result.status = staged.setup.ok ? 'admission-rejected' : 'setup-error';
++      else {
++        const control = await capture(`${row.label}-control`, 'run', () => actor.run(staged.fixture.fixture_id, true));
++        result.control = summary(control); if (control.ok) validate(control.measured.value, row, true);
++        const warmup = await capture(`${row.label}-warmup`, 'run', () => actor.run(staged.fixture.fixture_id, false));
++        result.warmup = summary(warmup); if (warmup.ok) validate(warmup.measured.value, row);
++        result.status = control.ok && warmup.ok ? 'measured' : 'warmup-or-control-error';
++        for (let sample = 0; sample < opt.samples; sample++) {
++          const measured = await capture(`${row.label}-s${sample}`, 'run', () => actor.run(staged.fixture.fixture_id, false));
++          const entry = {sample, ...summary(measured)};
++          if (measured.ok && entry.reply.ok) {
++            validate(entry.reply, row);
++            entry.output = await checkSample(row, staged.fixture, `${row.label}-s${sample}`);
++            entry.instructionsPerOperation = {numerator: String(entry.endpoint.instructions), denominator: String(row.batch)};
++          } else result.status = measured.ok ? 'check-failed' : 'endpoint-error';
++          result.samples.push(entry);
++        }
++      }
++      result.footprintAfter = await actor.footprint();
++      await actor.clear(); result.footprintCleared = await actor.footprint();
++      assert.equal(result.footprintCleared.active_fixture, false);
++      results.push(result); await appendFile(join(output, 'rows.jsonl'), JSON.stringify(result, json) + '\n');
++      console.log(`${row.label} ${row.name} ${row.direction} N${row.batch} ${row.buffer}: ${result.status}`);
++    }
++    const selected = plan.filter(row => row.admitted && row.length <= 2048 && row.batch <= 128).slice(0, opt.profiles);
++    for (const [index, row] of selected.entries()) {
++      const pair = [];
++      for (const profiling of [false, true]) {
++        const prefix = `p${index}-${profiling ? 'profile' : 'reference'}`;
++        const staged = await stage(row, prefix); assert.ok(staged.fixture.ok, staged.fixture.error);
++        const warm = await actor.run(staged.fixture.fixture_id, false); validate(warm, row);
++        const measured = await capture(prefix, 'run', () => actor.run(staged.fixture.fixture_id, false), profiling);
++        const entry = summary(measured);
++        if (measured.ok && entry.reply.ok) {
++          validate(entry.reply, row); entry.output = await checkSample(row, staged.fixture, prefix);
++          if (profiling) {entry.profile = profile(measured.measured); entry.source = await symbolize(artifact, measured.measured.tracePath,
++            join(output, `${prefix}-source.json`), opt.symbolize);}
++        }
++        pair.push(entry);
++      }
++      if (pair.every(item => item.ok && item.reply.ok)) assert.equal(pair[0].output.sha256, pair[1].output.sha256);
++      diagnostics.push({row, pair, scope: 'Matched newly staged fixtures and one prior warmup; observer differences are diagnostic, never subtracted.'});
++    }
++    await actor.clear();
++    await save(join(output, 'profiles.json'), diagnostics);
++    const passed = results.every(result => result.status === (result.row.admitted ? 'measured' : 'admission-rejected')) &&
++      diagnostics.every(row => row.pair.every(item => item.ok && item.reply.ok));
++    const status = passed ? 'PASS' : 'PARTIAL';
++    await save(join(output, 'results.json'), {status, correctness, plannedRows: plan.length,
++      measuredRows: results.filter(row => row.status === 'measured').length, results, diagnostics,
++      finalFootprint: await actor.footprint(), scope: 'Raw Counter0 body and complete physical-update traces are separate. Body includes loop/algorithm/results/probes; setup allocation/zeroing, Wire decode/reply/checks remain outside body and in their actual whole calls. Non-page instructions include API/copies/compute. No subtraction or extrapolation.'});
++    await inspectCanister(session, id, {label: 'finished'});
++    console.log(`${status}: results ${output}`); if (!passed) process.exitCode = 1;
++  } catch (error) {
++    await save(join(output, 'failure.json'), {error: String(error.stack ?? error), results, diagnostics, correctness, plannedRows: plan?.length});
++    throw error;
++  } finally { if (session) await session.shutdown(); }
++}
++
++if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
++  main().catch(error => {console.error(error.stack ?? error); process.exitCode = 1;});
++}

@@ -1,0 +1,7 @@
+{
+  "transport": "gzip",
+  "transportSha256": "2f55082b8eec2b4b71f0411998b0a89b5514ca595f2e60bd6a5c9c3fca6f53e8",
+  "transportBytes": 84299,
+  "canonicalWasmSha256": "2138e8ff76ad73274d99a8bd588fb209d64e72d3ee3db057d7f1be3cba204fd0",
+  "scope": "Management hash identifies submitted gzip bytes; execution-profile hash identifies uncompressed canonical module."
+}

@@ -1,0 +1,67 @@
+{
+  "format": "lz4-final-selected-heavy-artifact-v1",
+  "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-finish-artifacts-001",
+  "factory": "945d81c5226f009683fb96a46be4e52e2473701f",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "wasm_sha256": "0e83f8056472c542ce80db0692b29af39d9ae76022684cf7bb8938081f93e7ac",
+  "wasm_bytes": 3674688,
+  "published_manifest_records_verified": 1050,
+  "source_unchanged_during_build": true,
+  "copied_receipts": [
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/manifest.json",
+      "bytes": 558007,
+      "sha256": "f613616b442ecb8a62f0e640867bd0e4588df7b1ccd0815cc19893936a029a9e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/reactor_cell.manifest.json",
+      "bytes": 554547,
+      "sha256": "8d47f12838a41a99370decef8573df4cf5e9b733f4df9991aec7b507b89f0999"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/reactor_cell.build.json",
+      "bytes": 276334,
+      "sha256": "c414ce4d5aa63c9d7f29d45e1e54c7f487187cedf25f2af5ae102349654bf531"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/reactor_cell.SHA256SUMS",
+      "bytes": 1762,
+      "sha256": "e89ba697c40797fea899e53b0cf04176730ddb216d1d6c61064f6d561b325e9e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/reactor_cell.inspect.json",
+      "bytes": 224,
+      "sha256": "b805dd4defc3562fd45f2dca43d22423feef5a3f0f80eb0ad904be74cce2abfd"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/reactor_cell.memory.json",
+      "bytes": 1355,
+      "sha256": "0ac9c257a46bbc12f72e569f5e0816fb6672b2cb3ce0a3f3208adc78f1764a30"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/reactor_cell.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/reactor_cell.wire.json",
+      "bytes": 109260,
+      "sha256": "3d62b8bf552e00111a0225a3f52f6caf0c920850dae9810dbbe913f669254030"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/tripwire-header.json",
+      "bytes": 1189,
+      "sha256": "d9c0fee7fcac61b201aaeeffc77c11c3eceaffb7d11b0ae46bb26ec9facb5896"
+    },
+    {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-build/tripwire-ingress.json",
+      "bytes": 1477,
+      "sha256": "4505bb8f8dfee09ae01bd21022af06d955aec896d93ef7c6432d6cd2dc0bc94a"
+    }
+  ],
+  "root_run_window_grant": "Root granted lifecycle after canonical selected publication; selected full Heavy uses the same image. Callback publication remains separate."
+}
