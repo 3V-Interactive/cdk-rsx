@@ -5,6 +5,7 @@
 //! Accepted fields still enter RetainedPacket's bounded Nyxus chunks; neither
 //! compressed nor decompressed temporary storage can enter durable state.
 use super::*;
+use cdk_rsx_compression_lz4 as lz4;
 use cdk_rsx::tripwire::Message;
 
 const RAW: u8 = 0;
@@ -34,11 +35,11 @@ pub(super) struct Encoded<'a> {
 pub fn encode_envelope(batch: &SharedBatch) -> Vec<u8> {
     let mut raw = encode_batch(batch);
     let raw_len = raw.len();
-    let maximum = lz4_flex::block::get_maximum_output_size(raw_len);
+    let maximum = lz4::block::get_maximum_output_size(raw_len);
     let mut output = cdk_rsx::tripwire::allocate(EnvelopePacket::FIXED_LEN + maximum)
         .expect("bounded compressed peer allocation");
     let compressed_len =
-        lz4_flex::block::compress_into(&raw, &mut output[EnvelopePacket::FIXED_LEN..])
+        lz4::block::compress_into(&raw, &mut output[EnvelopePacket::FIXED_LEN..])
             .expect("bounded LZ4 output capacity");
     let codec = if compressed_len < raw_len {
         output.truncate(EnvelopePacket::FIXED_LEN + compressed_len);
@@ -132,7 +133,7 @@ impl<'a> BatchRef<'a> {
                     encoded.data.read_into(input).map_err(|_| invalid())?
                 };
                 let length =
-                    lz4_flex::block::decompress_into(compressed, decoded).map_err(|_| invalid())?;
+                    lz4::block::decompress_into(compressed, decoded).map_err(|_| invalid())?;
                 if length != encoded.uncompressed_len {
                     return Err(invalid());
                 }
@@ -367,7 +368,7 @@ mod tests {
                         assert!(encoded.len() < inner.len());
                         let mut decoded = vec![0; packet.uncompressed_len() as usize];
                         assert_eq!(
-                            lz4_flex::block::decompress_into(encoded, &mut decoded).unwrap(),
+                            lz4::block::decompress_into(encoded, &mut decoded).unwrap(),
                             inner.len()
                         );
                         decoded
@@ -392,11 +393,11 @@ mod tests {
                 pseudorandom(length),
                 (0..length).map(|index| b"ababaa"[index % 6]).collect(),
             ] {
-                let mut encoded = vec![0; lz4_flex::block::get_maximum_output_size(length)];
-                let encoded_len = lz4_flex::block::compress_into(&input, &mut encoded).unwrap();
+                let mut encoded = vec![0; lz4::block::get_maximum_output_size(length)];
+                let encoded_len = lz4::block::compress_into(&input, &mut encoded).unwrap();
                 let mut decoded = vec![0; length];
                 assert_eq!(
-                    lz4_flex::block::decompress_into(&encoded[..encoded_len], &mut decoded)
+                    lz4::block::decompress_into(&encoded[..encoded_len], &mut decoded)
                         .unwrap(),
                     length
                 );

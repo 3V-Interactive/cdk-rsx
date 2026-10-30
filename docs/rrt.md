@@ -84,7 +84,8 @@ alters stored row fields or application workflow authoring.
 The Tripwire peer endpoint uses one fresh-install outer envelope containing
 version, segment count, codec and the complete inner byte length. It sends either
 the exact inner bytes or one independent LZ4 block, selecting compression only
-when it reduces payload length. Raw mode belongs to this same current envelope;
+when it reduces payload length. LZ4 comes from the reusable
+[compression workspace](../compression/README.md). Raw mode belongs to this same current envelope;
 there is no earlier-format reader or codec negotiation. Every communicating peer
 must install the same contract. Existing receive authorization and version checks
 precede decompression. The original length is bounded at 2,000,000 bytes before

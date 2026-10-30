@@ -1,0 +1,9 @@
+{
+  "scope": "Initial extraction; algorithm source unchanged; native checks only; actual IC performance remains to be measured.",
+  "upstream_files_verified": 17,
+  "interoperability_tests": 2,
+  "reactor_native_and_doc_checks": 81,
+  "metadata": "compression and RRT resolve offline; locks retained",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "original_user_files_preserved": 44
+}

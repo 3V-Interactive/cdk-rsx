@@ -230,6 +230,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-compression-lz4"
+version = "0.1.0"
+dependencies = [
+ "lz4_flex",
+]
+
+[[package]]
 name = "cdk-rsx-const-sha256"
 version = "0.1.0"
 
@@ -358,11 +365,11 @@ dependencies = [
  "cdk-rsx",
  "cdk-rsx-collections",
  "cdk-rsx-common",
+ "cdk-rsx-compression-lz4",
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-store",
  "cdk-rsx-timers",
- "lz4_flex",
  "serde",
 ]
 
@@ -969,8 +976,6 @@ dependencies = [
 [[package]]
 name = "lz4_flex"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ecbdfe44b1bd960b68170b417450a628c43f7cf56bb3c5317e61cb230ee7f226"
 
 [[package]]
 name = "memchr"

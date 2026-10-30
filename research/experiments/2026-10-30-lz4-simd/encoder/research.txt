@@ -1,0 +1,63 @@
+Encoder SIMD128 experiment, 2026-10-30
+
+Scope
+  Candidate code will live in an isolated factory worktree based on the
+  published LZ4 extraction, with a real nested SDK worktree at d0e53afc.
+  Root owns Cargo resolution, target/cache leases and complete Heavy16 runs.
+  No performance conclusion follows from the source relocation or native tests.
+
+Source inspection
+  The extracted lz4_flex 0.14.0 safe encoder extends an already verified
+  four-byte match with native usize comparisons. On Wasm64 this is eight
+  bytes per comparison. Hashing, candidate selection and backtracking remain
+  scalar and are outside this first candidate.
+  count_same_bytes excludes the last END_OFFSET=6 input bytes. Its candidate
+  may be in the same immutable input or an external immutable dictionary.
+  A safe-encode forbid(unsafe_code) attribute protects block::compress.
+
+Reference
+  https://github.com/addmaple/lz4_flex_wasm_simd
+  Inspected main/HEAD: 8f0e78a91be7e7e76afd86eaa4aa97da3e389294
+  src/block/compress.rs has an explicit wasm32 SIMD implementation only when
+  safe-encode is disabled. It loads bounded 16-byte blocks, uses equality plus
+  a byte bitmask, and counts the first differing byte. Its scalar byte tail
+  and cfg selection do not fit the extracted safe-encode Wasm64 setup.
+  License: MIT, copyright 2020 Pascal Seitz. The extraction already preserves
+  the upstream MIT license. The local helper will be a fresh bounded-slice
+  implementation, with this reference credited in its source and local notes.
+  https://github.com/addmaple/lz4_flex_wasm_simd/blob/8f0e78a91be7e7e76afd86eaa4aa97da3e389294/src/block/compress.rs
+  https://github.com/addmaple/lz4_flex_wasm_simd/blob/8f0e78a91be7e7e76afd86eaa4aa97da3e389294/LICENSE
+
+Planned candidate
+  A block::simd_match sibling will expose a safe function over immutable
+  borrowed slices. Its only unsafe statements are Wasm64 SIMD loads after
+  the remaining common slice length has been checked to contain 16 bytes.
+  The safe encoder retains its forbid(unsafe_code) boundary and slices its
+  input at the existing END_OFFSET before invoking the helper.
+  The Wasm64 +simd128 loop uses i8x16.ne -> i8x16.bitmask. A nonzero mask
+  locates the first differing byte with trailing_zeros; zero advances 16.
+  It consumes only initialized bytes within both slice lengths. Overlapping
+  immutable source/input regions do not introduce decoder-style expansion.
+  The remaining native word and byte tail preserve exact first-mismatch
+  behavior and the same final literal boundary. No hash/search changes,
+  output-size contract changes, output overreads or memory format changes.
+  The native host keeps a safe scalar fallback. Native success is not evidence
+  that actual Wasm SIMD executed.
+
+IC reviewer advice
+  The reviewer found no tariff advantage for xor/any_true over ne/bitmask:
+  i8x16.ne and i8x16.bitmask each cost 1 instruction and a Wasm64 v128.load
+  costs 2 in the reviewed tables. bitmask(xor) is incorrect for arbitrary
+  unequal bytes without a high-bit difference. Measured complete costs are
+  still required because pointer/bounds/loop work and page fees matter.
+
+Verification required
+  Differential decode in both directions against registry lz4_flex 0.14.0;
+  byte-exact local/upstream compression for unchanged matching semantics;
+  first mismatches 0..16 and 31/32/33, every input/candidate alignment;
+  short tails and exact END_OFFSET; input and dictionary exhaustion;
+  lengths at 65,534/65,535/65,536; 2,000,000-byte random and repeated data;
+  caller maximum-output-size allocation and rejection on smaller capacity.
+  The benchmark lane will run an explicit correctness suite in actual Wasm,
+  export Wasm-produced blocks for the independent host decoder, and preserve
+  those checks separately from the compact IC measurement screen.

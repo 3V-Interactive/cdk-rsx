@@ -12,6 +12,7 @@ and client-generation tools.
 | [RRts](rrts/README.md) | Stable-storage implementation of the orchestration workload | Hylix, with retained kernel anchors |
 | [HRRT](hrrt/README.md) | Heap-only runtime comparison | Ordinary Rust heap; no supported upgrades |
 | [Crypto](crypto/README.md) | Reusable algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
+| [Compression](compression/README.md) | LZ4 algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
 
 The orchestration workspaces were extracted from cdk-rsx revision `f5efb53c` on
 25 October 2026. Historical research and artifact receipts retain their original
@@ -76,6 +77,7 @@ cdk-rsx-harness/
   rrts/       # Hylix orchestration workspace
   hrrt/       # ordinary-heap orchestration workspace
   crypto/     # algorithm crates, vectors and crypto benchmark
+  compression/ # compression algorithms, interoperability and IC benchmarks
   tests/      # standalone fixtures, PocketIC host package and test-only tools
   bench/      # collection, graph and allocator fixtures, controls and publishers
   research/   # current catalogs and preserved evidence
