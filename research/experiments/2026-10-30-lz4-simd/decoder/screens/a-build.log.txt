@@ -1,0 +1,463 @@
++ rustup which --toolchain nightly-2026-10-15 rustc
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc -Vv
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --offline --locked --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-wasm)
+    Finished `release` profile [optimized] target(s) in 12.57s
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/Cargo.toml --package cdk-rsx-compression-bench --lib --release --offline --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics
+   Compiling cdk-rsx-page-profile v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-page-profile)
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-executor)
+   Compiling cdk-rsx-source-policy v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-source-policy)
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-const-sha256)
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-sys)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-engine-nyxus-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive)
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling cdk-rsx-engine-hylix-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive)
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-macros)
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-timers)
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-tripwire-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-memory-abi-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive)
+   Compiling cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-tripwire)
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-store-derive)
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+   Compiling lz4_flex v0.14.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/algo/lz4/vendor/lz4_flex)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-compression-lz4 v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/algo/lz4)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-compression-bench v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/bench/canister)
+warning: constant `MAX` is never used
+  --> bench/canister/src/driver/mod.rs:10:7
+   |
+10 | const MAX: usize = 2_000_000;
+   |       ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MAX_BYTES` is never used
+  --> bench/canister/src/driver/mod.rs:11:7
+   |
+11 | const MAX_BYTES: usize = 64 * 1024 * 1024;
+   |       ^^^^^^^^^
+
+warning: constant `GUARD` is never used
+  --> bench/canister/src/driver/mod.rs:12:7
+   |
+12 | const GUARD: usize = 32;
+   |       ^^^^^
+
+warning: constant `CANARY` is never used
+  --> bench/canister/src/driver/mod.rs:13:7
+   |
+13 | const CANARY: u8 = 0xa5;
+   |       ^^^^^^
+
+warning: multiple fields are never read
+  --> bench/canister/src/driver/mod.rs:16:5
+   |
+15 | struct Fixture {
+   |        ------- fields in this struct
+16 |     id: u64,
+   |     ^^
+17 |     raw: Vec<u8>,
+   |     ^^^
+18 |     raw_len: usize,
+   |     ^^^^^^^
+19 |     encoded: Option<Vec<u8>>,
+   |     ^^^^^^^
+20 |     input_offset: usize,
+   |     ^^^^^^^^^^^^
+21 |     output_offset: usize,
+   |     ^^^^^^^^^^^^^
+22 |     output_len: usize,
+   |     ^^^^^^^^^^
+23 |     outputs: Vec<Vec<u8>>,
+   |     ^^^^^^^
+24 |     scratch: Vec<u8>,
+   |     ^^^^^^^
+25 |     batch: u16,
+   |     ^^^^^
+26 |     direction: u8,
+   |     ^^^^^^^^^
+27 |     single: bool,
+   |     ^^^^^^
+28 |     last_written: usize,
+   |     ^^^^^^^^^^^^
+
+warning: fields `fixture` and `next_id` are never read
+  --> bench/canister/src/driver/mod.rs:32:5
+   |
+31 | pub(crate) struct Driver {
+   |                   ------ fields in this struct
+32 |     fixture: Option<Fixture>,
+   |     ^^^^^^^
+33 |     next_id: u64,
+   |     ^^^^^^^
+
+warning: field `driver` is never read
+  --> bench/canister/src/driver/mod.rs:38:5
+   |
+37 | pub(crate) struct Bench {
+   |                   ----- field in this struct
+38 |     driver: RefCell<Driver>,
+   |     ^^^^^^
+
+warning: function `instructions` is never used
+  --> bench/canister/src/driver/mod.rs:41:15
+   |
+41 | pub(crate) fn instructions() -> u64 {
+   |               ^^^^^^^^^^^^
+
+warning: function `padded` is never used
+  --> bench/canister/src/driver/mod.rs:51:4
+   |
+51 | fn padded(input: &[u8], offset: usize) -> Vec<u8> {
+   |    ^^^^^^
+
+warning: function `guards` is never used
+  --> bench/canister/src/driver/mod.rs:56:4
+   |
+56 | fn guards(output: &[u8], offset: usize, length: usize) -> bool {
+   |    ^^^^^^
+
+warning: function `setup_error` is never used
+  --> bench/canister/src/driver/mod.rs:62:4
+   |
+62 | fn setup_error(error: &str) -> api::Setup {
+   |    ^^^^^^^^^^^
+
+warning: function `report_error` is never used
+  --> bench/canister/src/driver/mod.rs:73:4
+   |
+73 | fn report_error(error: &str) -> api::Report {
+   |    ^^^^^^^^^^^^
+
+warning: methods `sample` and `footprint` are never used
+  --> bench/canister/src/driver/mod.rs:90:19
+   |
+89 | impl<A: Access> View<'_, A> {
+   | --------------------------- methods in this implementation
+90 |     pub(crate) fn sample(&self, fixture_id: u64) -> Result<ByteBuf> {
+   |                   ^^^^^^
+...
+99 |     pub(crate) fn footprint(&self) -> Result<api::Footprint> {
+   |                   ^^^^^^^^^
+
+warning: methods `clear`, `setup`, `reference`, and `run` are never used
+   --> bench/canister/src/driver/mod.rs:128:19
+    |
+127 | impl View<'_, Scope<'_>> {
+    | ------------------------ methods in this implementation
+128 |     pub(crate) fn clear(&self) -> Result<()> {
+    |                   ^^^^^
+...
+132 |     pub(crate) fn setup(
+    |                   ^^^^^
+...
+204 |     pub(crate) fn reference(&self, fixture_id: u64, encoded: Vec<u8>) -> Result<bool> {
+    |                   ^^^^^^^^^
+...
+215 |     pub(crate) fn run(&self, fixture_id: u64, control: bool, entered: u64) -> Result<api::Report> {
+    |                   ^^^
+
+warning: function `kernel` is never used
+   --> bench/canister/src/driver/mod.rs:297:4
+    |
+297 | fn kernel(
+    |    ^^^^^^
+
+warning: function `probe` is never used
+   --> bench/canister/src/driver/mod.rs:323:15
+    |
+323 | pub(crate) fn probe(cases: Vec<api::Probe>) -> Vec<api::ProbeResult> {
+    |               ^^^^^
+
+warning: function `new` is never used
+ --> bench/canister/src/driver/memory/mod.rs:3:15
+  |
+3 | pub(crate) fn new<'s>(
+  |               ^^^
+
+warning: fields `actor` and `bench` are never read
+  --> bench/canister/src/root/mod.rs:13:5
+   |
+12 | pub(crate) struct App {
+   |                   --- fields in this struct
+13 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+14 |     #[service]
+15 |     bench: Bench,
+   |     ^^^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> bench/canister/src/root/mod.rs:18:8
+   |
+17 | impl App {
+   | -------- associated functions in this implementation
+18 |     fn install(store: &Store) -> Result<Self> {
+   |        ^^^^^^^
+...
+29 |     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> bench/canister/src/root/mod.rs:41:4
+   |
+41 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> bench/canister/src/root/mod.rs:49:4
+   |
+49 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: `cdk-rsx-compression-bench` (lib) generated 21 warnings
+    Finished `release` profile [optimized] target(s) in 6.84s
++ link generated native Wire descriptor driver
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-temp-001/cdk-rsx-wire-o9spzcm5/wire-interface
+warning: /payloads/SdkPayload11/fields/written/list/u32: consider Packed<u32>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/Cargo.toml --package cdk-rsx-compression-bench --lib --release --offline --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics
+   Compiling compiler_builtins v0.1.160 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.189
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.229
+   Compiling crc32fast v1.5.3
+   Compiling thiserror v1.0.69
+   Compiling thiserror v2.0.21
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-executor)
+   Compiling slotmap v1.1.1
+   Compiling cdk-rsx-source-policy v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-source-policy)
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling cdk-rsx-engine-nyxus-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus-derive)
+   Compiling cdk-rsx-engine-hylix-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix-derive)
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-macros)
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-const-sha256)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-tripwire-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive)
+   Compiling cdk-rsx-memory-abi-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-memory-abi-derive)
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-store-derive)
+   Compiling rustc-std-workspace-core v1.99.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc)
+   Compiling unwind v0.0.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+   Compiling cfg-if v1.0.4
+   Compiling memchr v2.8.3
+   Compiling adler2 v2.0.1
+   Compiling dlmalloc v0.2.14
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling rustc-std-workspace-alloc v1.99.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling panic_abort v0.0.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_abort)
+   Compiling gimli v0.34.0
+   Compiling std_detect v0.1.5 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+   Compiling miniz_oxide v0.9.1
+   Compiling hashbrown v0.17.1
+   Compiling addr2line v0.27.1
+   Compiling proc_macro v0.0.0 (/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling typenum v1.20.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling cfg-if v1.0.5
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling cdk-rsx-page-profile v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-page-profile)
+warning: feature `used_with_arg` is declared but not used
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(used_with_arg)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-page-profile` (lib) generated 1 warning
+   Compiling data-encoding v2.11.1
+   Compiling ic_principal v0.1.5
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-platform)
+warning: `cdk-rsx-platform` (lib) generated 1 warning (1 duplicate)
+   Compiling cobs v0.3.0
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-sys)
+warning: `cdk-rsx-sys` (lib) generated 1 warning (1 duplicate)
+   Compiling postcard v1.1.3
+   Compiling serde_bytes v0.11.19
+   Compiling smallvec v1.16.4
+   Compiling bytemuck v1.25.2
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling ic-wire v0.7.21
+warning: unused import: `Reclaimable`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:1:24
+  |
+1 | use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
+  |                        ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `MethodRegistry`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:2:40
+  |
+2 | use crate::method_registry::{MethodId, MethodRegistry};
+  |                                        ^^^^^^^^^^^^^^
+
+warning: unused import: `SlotMap`
+  --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:12:15
+   |
+12 | use slotmap::{SlotMap, new_key_type};
+   |               ^^^^^^^
+
+warning: `cdk-rsx-wire` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+warning: `cdk-rsx-const-sha256` (lib) generated 1 warning (1 duplicate)
+   Compiling strum v0.26.3
+   Compiling ic-error-types v0.2.0
+warning: `cdk-rsx-executor` (lib) generated 4 warnings (1 duplicate) (run `cargo fix --lib -p cdk-rsx-executor` to apply 3 suggestions)
+   Compiling cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-tripwire)
+   Compiling lz4_flex v0.14.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/algo/lz4/vendor/lz4_flex)
+warning: feature `allocator_ext` is declared but not used
+  --> /icrustmem/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+
+warning: `cdk-rsx-tripwire` (lib) generated 2 warnings (1 duplicate)
+   Compiling pin-project-lite v0.2.17
+   Compiling cdk-rsx-compression-lz4 v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/algo/lz4)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx)
+warning: `cdk-rsx-compression-lz4` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/cdk-rsx/ver1/crates/cdk-rsx-store)
+warning: `cdk-rsx` (lib) generated 1 warning (1 duplicate)
+warning: field `store` is never read
+   --> /icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs:496:5
+    |
+495 | pub(crate) struct ConversionGuard<'a> {
+    |                   --------------- field in this struct
+496 |     store: &'a Store,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `set` and `replace` are never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:42:8
+   |
+37 | impl DisposingKey {
+   | ----------------- methods in this implementation
+...
+42 |     fn set(&self, value: bool) {
+   |        ^^^
+...
+46 |     fn replace(&self, value: bool) -> bool {
+   |        ^^^^^^^
+
+warning: struct `Disposing` is never constructed
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:51:19
+   |
+51 | pub(crate) struct Disposing(bool);
+   |                   ^^^^^^^^^
+
+warning: associated function `enter` is never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:53:19
+   |
+52 | impl Disposing {
+   | -------------- associated function in this implementation
+53 |     pub(crate) fn enter() -> Self {
+   |                   ^^^^^
+
+warning: `cdk-rsx-timers` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx-store` (lib) generated 4 warnings
+   Compiling cdk-rsx-compression-bench v0.1.0 (/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-a/compression/bench/canister)
+warning: `cdk-rsx-compression-bench` (lib) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 23.88s
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool compatibility /dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/cdk_rsx_compression_bench.wasm
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --strip-debug /dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/cdk_rsx_compression_bench.wasm /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool check-debug-strip /dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/cdk_rsx_compression_bench.wasm /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool compatibility /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool prepare /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.stripped.raw.wasm /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm --wire-interface /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wire.json
+warning: /payloads/SdkPayload11/fields/written/list/u32: consider Packed<u32>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+validated and prepared /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm (302261 bytes)
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool compatibility /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool origin-map /dev/shm/newstack-rrt-parity-20261027/target/wasm64-unknown-unknown/release/cdk_rsx_compression_bench.wasm /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.origin.json
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool inspect /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool check-wire /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wire.json
+warning: /payloads/SdkPayload11/fields/written/list/u32: consider Packed<u32>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+PASS: typed Wire metadata matches /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm
++ /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wasm-tool wire-bindings /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wire.json /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/.cdk-rsx-build-iyexgacr/compression-bench.wire.ts
+warning: /payloads/SdkPayload11/fields/written/list/u32: consider Packed<u32>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/written/list/u32: consider Packed<u32>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --version
+Prepared /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/compression-bench.wasm
+Wire   /srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-a-screen-artifact-001/compression-bench.wire.json

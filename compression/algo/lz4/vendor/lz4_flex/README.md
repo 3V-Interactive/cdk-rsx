@@ -41,8 +41,14 @@ AMD Ryzen 7 5900HX, rustc 1.69.0 (84c898d65 2023-04-16), Manjaro, CPU Boost Disa
 - no-std support with block format (thanks @coolreader18)
 - 32-bit support
 
-## Usage: 
-Compression and decompression uses no unsafe via the default feature flags "safe-encode" and "safe-decode". If you need more performance you can disable them (e.g. with no-default-features).
+## Usage:
+This vendored fork keeps the checked encoder core under `safe-encode`, with a
+bounded private SIMD128 helper using audited unsafe intrinsics on Wasm64.
+`safe-decode` retains the upstream safe Rust decoder. The cdk-rsx wrapper selects
+these checked paths; its current API and local changes are documented in
+[the algorithm guide](../../README.md) and [PATCHES.md](../../PATCHES.md).
+The version examples and native throughput figures below are preserved upstream
+reference material, not IC measurements of this fork.
 
 Safe:
 ```

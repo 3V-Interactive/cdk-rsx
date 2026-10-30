@@ -1,0 +1,92 @@
+Independent micro/source follow-up — 2026-10-30
+
+This is an addendum to the frozen measurement-review.txt. Earlier receipts and
+narratives are unchanged. No build, Cargo command, compiler, server, cleanup or
+product-source mutation was performed by this reviewer.
+
+E2 encoder and decoder D
+
+encoder-hybrid-micro-audit.json and decoder-d-micro-audit.json independently
+check the persistent canonical artifacts, complete source archives, all 116
+physical-update traces per image, source/module/server identities, trace
+checksums, 64 KiB page geometry and complete cycle balance. Each passes 8,128
+cases: 7,814 actual Wasm-produced blocks independently decoded by the review
+decoder, plus 314 adversarial cases (313 rejected and 1 valid). Both have 22
+measured rows with 32 operations and fully checked cohorts. All measured output
+bytes, staged/after/cleared footprints and whole-message page counts exactly
+match baseline. The existing auditor and comparison scripts were reused without
+editing them; the new run receipts record their commands and results.
+
+E2 source artifact 52301b18, image 09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912,
+302,782 B: +418 B (+0.138244%) over the 302,364 B micro baseline.
+
+Packed frames       encode BODY change       encode WHOLE change
+1                     -3.238517%                 -1.591842%
+8                     -3.508991%                 -1.677040%
+32                    -3.774325%                 -1.741039%
+128                   -3.955614%                 -1.758948%
+500                   -3.848035%                 -1.687489%
+
+E2's random encode rows, all decode BODY/WHOLE rows and all postcheck counters
+remain exactly baseline. Repeated encode BODY changes at 128/2048/65536 bytes are
+-0.314519/-11.741596/-24.086868%. These are matched screen facts, not a sum of
+workload savings or application qualification.
+
+Decoder D source/image 92ff0956 / 8a771f8a2e74107949e16acfe3fd582054f6180afb489489bca2edae34502807,
+305,866 B: +3,502 B (+1.158207%). Packed decode BODY regresses by
++0.010449/+0.012762/+0.005685/+0.002238/+0.012555% at 1/8/32/128/500 frames.
+Random decode also regresses; repeated decode improves. Reject this form for
+application selection. D changes shared copies and local decoder postvalidation;
+its WHOLE compression deltas cannot all be called compressor overhead.
+
+Counter interpretation remains unchanged: BODY is the saved Counter0 region;
+compression WHOLE includes a separate local decode check for every output after
+the ending counter. Keep raw BODY, postcheck, WHOLE and WHOLE-page counters
+separate. Never subtract page charges twice or extrapolate the micro matrix into
+Heavy16 performance.
+
+Selected source
+
+selected-source-review.json freezes the clean 7efbba36/d0e53afc source review.
+The selected compress.rs, simd_match.rs and block/mod.rs exactly match the E2
+artifact's checked source archive. Vendor lib.rs differs only in documentation.
+The checked decoder, sink, safe and unsafe fast-copy, and MIT license bytes match
+UPSTREAM.json. SIMD loads remain bounded by both initialized immutable slices;
+short scalar mismatch handling, END_OFFSET and search/hash logic are preserved.
+No selected decoder helper or decoder/copy probe feature remains.
+
+The README caveat identified there was corrected in 945d81c5. The separate
+selected-documentation-followup-review.json verifies that only PATCHES.md and
+the vendor README changed; all 22 other algorithm-package files retain the exact
+reviewed bytes. Earlier 7ef source/probe receipts keep their original identity.
+Fresh Heavy16 and current-image KEEP evidence remain separate required gates.
+
+The separate 7efbba36 match-probe image 2138e8ff passed a new independent audit:
+the 8,128 public cases and 7,814 independently decoded Wasm-produced blocks pass
+over 17 physical updates. selected-match-helper-independent-review.json adds the
+18th traced update, 16,896 direct helper assertions at every 16x16 alignment and
+first-mismatch position 0..65 over 66 initialized bytes. Its compiled match_probe
+endpoint contains the inlined two v128 loads, i8x16.ne, i8x16.bitmask and ctz;
+the trace replies successfully with complete details and balanced cycle fees.
+This is correctness evidence for the separate feature image, not its selection
+as an application performance artifact.
+
+Pricing/source recheck
+
+ic-pricing-and-binary-recheck.json freshly hashes the persistent 320,847,376 B
+PocketIC binary as 6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6.
+The captured configuration is Normal, Application, 13/reference 13 nodes, 64 KiB
+Wasm regions, 4 KiB OS pages and 5,000 I per OS-page unit: 80,000 I per first-access
+or first-dirty 64 KiB event. Those page instructions are already included in the
+complete execution count. All 232 E2/D physical-update execution ledgers satisfy
+5,000,000 + 2*complete_update_I exactly. Request/response byte pricing is 1,000
+cycles per byte in this captured configuration.
+
+The current dirty /srv/shared/ic instrumentation cost function's normalized
+hash remains 556bcaf5ce526ebf819c7643f85b70731347d57e435d8da0222fb46e9be736a3,
+matching the prior pinned public-table proof. The full current instrumentation
+and cycles-account-manager files differ from the selected trace source hashes;
+those differences and snippet comparisons are recorded explicitly. This is not
+a claim that the dirty checkout built the selected binary, nor a universal claim
+about current or future IC pricing. Captured rules/configuration and actual
+balanced ledgers belong to the selected frozen binary.

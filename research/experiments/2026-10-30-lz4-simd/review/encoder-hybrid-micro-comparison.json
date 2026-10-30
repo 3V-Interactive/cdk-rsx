@@ -1,0 +1,1230 @@
+{
+  "status": "PASS",
+  "control_audit": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/baseline-micro-audit.json",
+  "candidate_audit": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/encoder-hybrid-micro-audit.json",
+  "control_artifact": "4a95f6b4fd025b271d4114a5f1ab2ee4e928918b8492ea48e373a5503908c155",
+  "candidate_artifact": "09ddbe6766522d6278a09772cb9e4bfda71678431f4399804356faa35ce75912",
+  "control_commit": "314fea66273f754a09ffda6fe07ff5c262bf3dd7",
+  "candidate_commit": "52301b18b165b6132acbe77062db748667908aa1",
+  "installed_wasm_bytes": {
+    "control": 302364,
+    "candidate": 302782,
+    "delta": 418,
+    "change_percent": 0.1382439708430898
+  },
+  "all_sample_outputs_match": true,
+  "all_footprints_match": true,
+  "rows": [
+    {
+      "row": {
+        "name": "repeat-128",
+        "length": 128,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0000",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 406971,
+            "prelude_instructions": 161127,
+            "check_instructions": 240141,
+            "whole_instructions": 982103,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 8416206,
+            "written": 47,
+            "output_sha256": "ca86100fe10c06b02579c29e3b125bfeb845bc87397976c7f038a34816f41bc2"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 405691,
+            "prelude_instructions": 161127,
+            "check_instructions": 240141,
+            "whole_instructions": 980823,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 8413646,
+            "written": 47,
+            "output_sha256": "ca86100fe10c06b02579c29e3b125bfeb845bc87397976c7f038a34816f41bc2"
+          },
+          "delta": {
+            "body_instructions": -1280,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -1280,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -2560,
+            "written": 0
+          },
+          "body_change_percent": -0.31451872492143174,
+          "whole_change_percent": -0.1303325618596013,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "repeat-128",
+        "length": 128,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0001",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 40509,
+            "prelude_instructions": 161159,
+            "check_instructions": 158509,
+            "whole_instructions": 540163,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 7532326,
+            "written": 128,
+            "output_sha256": "38e0e9168149d48b2a04bc6d6c8f64976870ae8e678d338b4e7cddc037090aa9"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 40509,
+            "prelude_instructions": 161159,
+            "check_instructions": 158509,
+            "whole_instructions": 540163,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 7532326,
+            "written": 128,
+            "output_sha256": "38e0e9168149d48b2a04bc6d6c8f64976870ae8e678d338b4e7cddc037090aa9"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "random-128",
+        "length": 128,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0002",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 500731,
+            "prelude_instructions": 161127,
+            "check_instructions": 293389,
+            "whole_instructions": 1135233,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 8722466,
+            "written": 130,
+            "output_sha256": "3c8cd0042354bec5fec8bf0e0d8b60977e2951945f73671dc38a5f618ec0e35d"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 500731,
+            "prelude_instructions": 161127,
+            "check_instructions": 293389,
+            "whole_instructions": 1135233,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 8722466,
+            "written": 130,
+            "output_sha256": "3c8cd0042354bec5fec8bf0e0d8b60977e2951945f73671dc38a5f618ec0e35d"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "random-128",
+        "length": 128,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0003",
+        "logicalBytes": 4096
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 19389,
+            "prelude_instructions": 161159,
+            "check_instructions": 158509,
+            "whole_instructions": 519043,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 7490086,
+            "written": 128,
+            "output_sha256": "4c684e1d13c438d21128c4e150e0ecba3a15f1659ffbb76cea91cad33c1c981b"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 19389,
+            "prelude_instructions": 161159,
+            "check_instructions": 158509,
+            "whole_instructions": 519043,
+            "whole_page_instructions": 320000,
+            "whole_cycle_debit": 7490086,
+            "written": 128,
+            "output_sha256": "4c684e1d13c438d21128c4e150e0ecba3a15f1659ffbb76cea91cad33c1c981b"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "repeat-2048",
+        "length": 2048,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0004",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 763099,
+            "prelude_instructions": 161538,
+            "check_instructions": 2048909,
+            "whole_instructions": 3147829,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 12747658,
+            "written": 54,
+            "output_sha256": "77da038b54ad5606090d815ab3cff466203148b418e7118bfca1309e98f3be83"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 673499,
+            "prelude_instructions": 161538,
+            "check_instructions": 2048909,
+            "whole_instructions": 3058229,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 12568458,
+            "written": 54,
+            "output_sha256": "77da038b54ad5606090d815ab3cff466203148b418e7118bfca1309e98f3be83"
+          },
+          "delta": {
+            "body_instructions": -89600,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -89600,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -179200,
+            "written": 0
+          },
+          "body_change_percent": -11.74159578246073,
+          "whole_change_percent": -2.8464062056738153,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "repeat-2048",
+        "length": 2048,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0005",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 282685,
+            "prelude_instructions": 161497,
+            "check_instructions": 1878829,
+            "whole_instructions": 2503256,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 11458512,
+            "written": 2048,
+            "output_sha256": "dd129692154066f6968862179819047d1f9d31557fae1467eb6f034edef21a29"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 282685,
+            "prelude_instructions": 161497,
+            "check_instructions": 1878829,
+            "whole_instructions": 2503256,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 11458512,
+            "written": 2048,
+            "output_sha256": "dd129692154066f6968862179819047d1f9d31557fae1467eb6f034edef21a29"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "random-2048",
+        "length": 2048,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0006",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 1556059,
+            "prelude_instructions": 161538,
+            "check_instructions": 3807117,
+            "whole_instructions": 5705194,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 17862388,
+            "written": 2057,
+            "output_sha256": "b4536c979771c04535c84c6867fdc5290c95789ee686b820909975e7d769e383"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 1556059,
+            "prelude_instructions": 161538,
+            "check_instructions": 3807117,
+            "whole_instructions": 5705194,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 17862388,
+            "written": 2057,
+            "output_sha256": "b4536c979771c04535c84c6867fdc5290c95789ee686b820909975e7d769e383"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "random-2048",
+        "length": 2048,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0007",
+        "logicalBytes": 65536
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 246205,
+            "prelude_instructions": 161570,
+            "check_instructions": 1878829,
+            "whole_instructions": 2467009,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 11386018,
+            "written": 2048,
+            "output_sha256": "77ab521b5970e767d940adaef45c792ca79e1f596c1399a27b9cd381a28faacf"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 246205,
+            "prelude_instructions": 161570,
+            "check_instructions": 1878829,
+            "whole_instructions": 2467009,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 11386018,
+            "written": 2048,
+            "output_sha256": "77ab521b5970e767d940adaef45c792ca79e1f596c1399a27b9cd381a28faacf"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "repeat-65536",
+        "length": 65536,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0008",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 12496635,
+            "prelude_instructions": 161592,
+            "check_instructions": 64608013,
+            "whole_instructions": 77446870,
+            "whole_page_instructions": 8240000,
+            "whole_cycle_debit": 161345740,
+            "written": 303,
+            "output_sha256": "9c8a8f23d0961c14309e11c4c29e31985effe85a03fd7be2348364af89714b2d"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 9486587,
+            "prelude_instructions": 161592,
+            "check_instructions": 64608013,
+            "whole_instructions": 74436822,
+            "whole_page_instructions": 8240000,
+            "whole_cycle_debit": 155325644,
+            "written": 303,
+            "output_sha256": "9c8a8f23d0961c14309e11c4c29e31985effe85a03fd7be2348364af89714b2d"
+          },
+          "delta": {
+            "body_instructions": -3010048,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -3010048,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -6020096,
+            "written": 0
+          },
+          "body_change_percent": -24.086868184915378,
+          "whole_change_percent": -3.8865973537729803,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "repeat-65536",
+        "length": 65536,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0009",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 13093437,
+            "prelude_instructions": 161768,
+            "check_instructions": 58844077,
+            "whole_instructions": 72282438,
+            "whole_page_instructions": 10640000,
+            "whole_cycle_debit": 151016876,
+            "written": 65536,
+            "output_sha256": "dceeb563f916900f29ed07bfd2dd2863d20382e63ca6ec171a6f7ba70ef4cee5"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 13093437,
+            "prelude_instructions": 161768,
+            "check_instructions": 58844077,
+            "whole_instructions": 72282438,
+            "whole_page_instructions": 10640000,
+            "whole_cycle_debit": 151016876,
+            "written": 65536,
+            "output_sha256": "dceeb563f916900f29ed07bfd2dd2863d20382e63ca6ec171a6f7ba70ef4cee5"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "random-65536",
+        "length": 65536,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0010",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 19747259,
+            "prelude_instructions": 161592,
+            "check_instructions": 120183565,
+            "whole_instructions": 140275264,
+            "whole_page_instructions": 10800000,
+            "whole_cycle_debit": 287002528,
+            "written": 65794,
+            "output_sha256": "26fed2afb0c6a1ae84c79c063b1dad6c6afe0a62011976fb95be9197e93bd73a"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 19747259,
+            "prelude_instructions": 161592,
+            "check_instructions": 120183565,
+            "whole_instructions": 140275264,
+            "whole_page_instructions": 10800000,
+            "whole_cycle_debit": 287002528,
+            "written": 65794,
+            "output_sha256": "26fed2afb0c6a1ae84c79c063b1dad6c6afe0a62011976fb95be9197e93bd73a"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "random-65536",
+        "length": 65536,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0011",
+        "logicalBytes": 2097152
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 12709053,
+            "prelude_instructions": 161624,
+            "check_instructions": 58844077,
+            "whole_instructions": 71897602,
+            "whole_page_instructions": 10800000,
+            "whole_cycle_debit": 150247204,
+            "written": 65536,
+            "output_sha256": "0f1c194092e672fda74c37810183553bfe03e91c65624a136ba74de641c542e8"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 12709053,
+            "prelude_instructions": 161624,
+            "check_instructions": 58844077,
+            "whole_instructions": 71897602,
+            "whole_page_instructions": 10800000,
+            "whole_cycle_debit": 150247204,
+            "written": 65536,
+            "output_sha256": "0f1c194092e672fda74c37810183553bfe03e91c65624a136ba74de641c542e8"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-1",
+        "length": 2126,
+        "packed_frames": 1,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0012",
+        "logicalBytes": 68032
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 6100571,
+            "prelude_instructions": 161538,
+            "check_instructions": 5968621,
+            "whole_instructions": 12411285,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 31274570,
+            "written": 1590,
+            "output_sha256": "125f053915d5ac8bbbf03277c6b019ccf1cd1fcf1af35dda9fd58c17b04624b0"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 5903003,
+            "prelude_instructions": 161538,
+            "check_instructions": 5968621,
+            "whole_instructions": 12213717,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 30879434,
+            "written": 1590,
+            "output_sha256": "125f053915d5ac8bbbf03277c6b019ccf1cd1fcf1af35dda9fd58c17b04624b0"
+          },
+          "delta": {
+            "body_instructions": -197568,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -197568,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -395136,
+            "written": 0
+          },
+          "body_change_percent": -3.2385165257481634,
+          "whole_change_percent": -1.5918416183336375,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-1",
+        "length": 2126,
+        "packed_frames": 1,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0013",
+        "logicalBytes": 68032
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 2756253,
+            "prelude_instructions": 161608,
+            "check_instructions": 1948717,
+            "whole_instructions": 5047132,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 16546264,
+            "written": 2126,
+            "output_sha256": "ae141702555d9978cfe1eddf6c701c520e9ce9bb3dfcbfadf575719f487847a6"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 2756253,
+            "prelude_instructions": 161608,
+            "check_instructions": 1948717,
+            "whole_instructions": 5047132,
+            "whole_page_instructions": 480000,
+            "whole_cycle_debit": 16546264,
+            "written": 2126,
+            "output_sha256": "ae141702555d9978cfe1eddf6c701c520e9ce9bb3dfcbfadf575719f487847a6"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-8",
+        "length": 5149,
+        "packed_frames": 8,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0014",
+        "logicalBytes": 164768
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 11331803,
+            "prelude_instructions": 241465,
+            "check_instructions": 11956685,
+            "whole_instructions": 23710348,
+            "whole_page_instructions": 960000,
+            "whole_cycle_debit": 53872696,
+            "written": 2985,
+            "output_sha256": "1e1dfec1f9d314d8424027ad423d5395540a4a064c543cd8fe7c2dcff9fed295"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 10934171,
+            "prelude_instructions": 241465,
+            "check_instructions": 11956685,
+            "whole_instructions": 23312716,
+            "whole_page_instructions": 960000,
+            "whole_cycle_debit": 53077432,
+            "written": 2985,
+            "output_sha256": "1e1dfec1f9d314d8424027ad423d5395540a4a064c543cd8fe7c2dcff9fed295"
+          },
+          "delta": {
+            "body_instructions": -397632,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -397632,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -795264,
+            "written": 0
+          },
+          "body_change_percent": -3.50899146411211,
+          "whole_change_percent": -1.6770399152302615,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-8",
+        "length": 5149,
+        "packed_frames": 8,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0015",
+        "logicalBytes": 164768
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 5265789,
+            "prelude_instructions": 161570,
+            "check_instructions": 4657325,
+            "whole_instructions": 10265239,
+            "whole_page_instructions": 960000,
+            "whole_cycle_debit": 26982478,
+            "written": 5149,
+            "output_sha256": "f4ea5c20a5b08946f100c944dbfeed48db12eddd88f6fbd47f04777a65314836"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 5265789,
+            "prelude_instructions": 161570,
+            "check_instructions": 4657325,
+            "whole_instructions": 10265239,
+            "whole_page_instructions": 960000,
+            "whole_cycle_debit": 26982478,
+            "written": 5149,
+            "output_sha256": "f4ea5c20a5b08946f100c944dbfeed48db12eddd88f6fbd47f04777a65314836"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-32",
+        "length": 14755,
+        "packed_frames": 32,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0016",
+        "logicalBytes": 472160
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 26219259,
+            "prelude_instructions": 241483,
+            "check_instructions": 30198477,
+            "whole_instructions": 56839614,
+            "whole_page_instructions": 2080000,
+            "whole_cycle_debit": 120131228,
+            "written": 6956,
+            "output_sha256": "cf6f198e7981e3316d3c2a363e7b5c18c48311a5074c400a1a89eda095eee513"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 25229659,
+            "prelude_instructions": 241483,
+            "check_instructions": 30198477,
+            "whole_instructions": 55850014,
+            "whole_page_instructions": 2080000,
+            "whole_cycle_debit": 118152028,
+            "written": 6956,
+            "output_sha256": "cf6f198e7981e3316d3c2a363e7b5c18c48311a5074c400a1a89eda095eee513"
+          },
+          "delta": {
+            "body_instructions": -989600,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -989600,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -1979200,
+            "written": 0
+          },
+          "body_change_percent": -3.774324819782283,
+          "whole_change_percent": -1.7410392688451404,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-32",
+        "length": 14755,
+        "packed_frames": 32,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0017",
+        "logicalBytes": 472160
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 12382589,
+            "prelude_instructions": 241497,
+            "check_instructions": 13264301,
+            "whole_instructions": 26068782,
+            "whole_page_instructions": 2080000,
+            "whole_cycle_debit": 58589564,
+            "written": 14755,
+            "output_sha256": "8adba881c597863d48e3aabef93a77fb5354910841990dea62b2136801956581"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 12382589,
+            "prelude_instructions": 241497,
+            "check_instructions": 13264301,
+            "whole_instructions": 26068782,
+            "whole_page_instructions": 2080000,
+            "whole_cycle_debit": 58589564,
+            "written": 14755,
+            "output_sha256": "8adba881c597863d48e3aabef93a77fb5354910841990dea62b2136801956581"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-128",
+        "length": 57019,
+        "packed_frames": 128,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0018",
+        "logicalBytes": 1824608
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 85797659,
+            "prelude_instructions": 161592,
+            "check_instructions": 106804173,
+            "whole_instructions": 192946197,
+            "whole_page_instructions": 5680000,
+            "whole_cycle_debit": 392344394,
+            "written": 23082,
+            "output_sha256": "a30804d9d6c24e882819dcb748c8fce342cba714980a863d0fcb1c113ea224a1"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 82403835,
+            "prelude_instructions": 161592,
+            "check_instructions": 106804173,
+            "whole_instructions": 189552373,
+            "whole_page_instructions": 5680000,
+            "whole_cycle_debit": 385556746,
+            "written": 23082,
+            "output_sha256": "a30804d9d6c24e882819dcb748c8fce342cba714980a863d0fcb1c113ea224a1"
+          },
+          "delta": {
+            "body_instructions": -3393824,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -3393824,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -6787648,
+            "written": 0
+          },
+          "body_change_percent": -3.9556137539836604,
+          "whole_change_percent": -1.758948376681402,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-128",
+        "length": 57019,
+        "packed_frames": 128,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0019",
+        "logicalBytes": 1824608
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 40030845,
+            "prelude_instructions": 161624,
+            "check_instructions": 51212845,
+            "whole_instructions": 91588087,
+            "whole_page_instructions": 5600000,
+            "whole_cycle_debit": 189628174,
+            "written": 57019,
+            "output_sha256": "0a658d67d5cabdc22f55e6170d475d394465542450121bd1bac38c15c93fee17"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 40030845,
+            "prelude_instructions": 161624,
+            "check_instructions": 51212845,
+            "whole_instructions": 91588087,
+            "whole_page_instructions": 5600000,
+            "whole_cycle_debit": 189628174,
+            "written": 57019,
+            "output_sha256": "0a658d67d5cabdc22f55e6170d475d394465542450121bd1bac38c15c93fee17"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-500",
+        "length": 219267,
+        "packed_frames": 500,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0020",
+        "logicalBytes": 7016544
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 315548891,
+            "prelude_instructions": 161592,
+            "check_instructions": 403662605,
+            "whole_instructions": 719556086,
+            "whole_page_instructions": 14080000,
+            "whole_cycle_debit": 1445564172,
+            "written": 85390,
+            "output_sha256": "ae1ab377de7183e47cf11cfc74eb46b9d68b40e21dbc4fdf41bf3a655c2bd660"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 303406459,
+            "prelude_instructions": 161592,
+            "check_instructions": 403662605,
+            "whole_instructions": 707413654,
+            "whole_page_instructions": 14080000,
+            "whole_cycle_debit": 1421279308,
+            "written": 85390,
+            "output_sha256": "ae1ab377de7183e47cf11cfc74eb46b9d68b40e21dbc4fdf41bf3a655c2bd660"
+          },
+          "delta": {
+            "body_instructions": -12142432,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": -12142432,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": -24284864,
+            "written": 0
+          },
+          "body_change_percent": -3.848035073588644,
+          "whole_change_percent": -1.6874893057328682,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    },
+    {
+      "row": {
+        "name": "rrt-packed-500",
+        "length": 219267,
+        "packed_frames": 500,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0021",
+        "logicalBytes": 7016544
+      },
+      "samples": [
+        {
+          "sample": 0,
+          "control": {
+            "sample": 0,
+            "body_instructions": 148087101,
+            "prelude_instructions": 161624,
+            "check_instructions": 196827053,
+            "whole_instructions": 345258626,
+            "whole_page_instructions": 21280000,
+            "whole_cycle_debit": 696969252,
+            "written": 219267,
+            "output_sha256": "c68690249e3e083918c34c1d32371359741f7d815ab9ca83d6ff234c3250fa46"
+          },
+          "candidate": {
+            "sample": 0,
+            "body_instructions": 148087101,
+            "prelude_instructions": 161624,
+            "check_instructions": 196827053,
+            "whole_instructions": 345258626,
+            "whole_page_instructions": 21280000,
+            "whole_cycle_debit": 696969252,
+            "written": 219267,
+            "output_sha256": "c68690249e3e083918c34c1d32371359741f7d815ab9ca83d6ff234c3250fa46"
+          },
+          "delta": {
+            "body_instructions": 0,
+            "prelude_instructions": 0,
+            "check_instructions": 0,
+            "whole_instructions": 0,
+            "whole_page_instructions": 0,
+            "whole_cycle_debit": 0,
+            "written": 0
+          },
+          "body_change_percent": 0.0,
+          "whole_change_percent": 0.0,
+          "exact_sample_output_match": true
+        }
+      ],
+      "footprint_staged_match": true,
+      "footprint_after_match": true,
+      "footprint_cleared_match": true
+    }
+  ],
+  "scope": "Paired identical declared row populations. Raw Counter0 body, postcheck, whole update and whole page costs are separate. Compression postcheck executes the candidate local decoder, so its delta cannot be attributed to compression. No matrix-sum extrapolation to Heavy16."
+}

@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "scope": "LZ4 source integration and scoped documentation checks",
+  "original_local_files_preserved": 44,
+  "compression_Rust_and_Cargo_files_identical_to_tested_source": 32,
+  "tested_source": "945d81c5226f009683fb96a46be4e52e2473701f",
+  "host_matrix_tests": {
+    "passed": 3,
+    "failed": 0
+  },
+  "current_scoped_documentation": {
+    "files": 12,
+    "checked_local_links": 163,
+    "errors": 0
+  },
+  "research_navigation": "PASS",
+  "broader_documentation": "16 pre-existing missing crypto receipt links; see global-docs-check.json. No suppression or allowlist added.",
+  "runtime_selection": "control-vs-selected-finish.json",
+  "actual_ic_recovery": "../final-qualification/qualification.json",
+  "SDK_runtime_source_changes": false,
+  "frozen_evidence_whitespace": "whitespace-check.json",
+  "archived_source_guards": "../final-qualification/input-guards-archive.json"
+}

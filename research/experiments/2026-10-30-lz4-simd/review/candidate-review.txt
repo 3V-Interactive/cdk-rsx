@@ -1,0 +1,112 @@
+Frozen candidate source review — 2026-10-30
+
+Result: no correctness or unsafe-access blocker found in the four source
+candidates below. This is a read-only source review. It neither executes SIMD
+nor qualifies performance. candidate-review.json independently records source
+hashes and verifies every reviewed working file equals its frozen commit.
+
+Encoder: 972adb001c64ba0d6338d543b9305b46415871b4
+Decoder A: 29b4e39a4b3798651b970bea6bc096d43a605f99
+Decoder B: 5e2aa0f1a3b284fce03ca0a258205c4204e864fb
+Decoder C: 8f86abdd90d22fe50dee7ae8af55581c7e10d048
+SDK in all four trees: d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b
+
+Encoder proof
+
+The safe compress module retains its forbid(unsafe_code) boundary. Its caller
+still truncates input at END_OFFSET=6, passes the candidate suffix, and updates
+cur exactly once by the returned length. The sibling helper has no writes.
+Starting with num=0, each vector iteration requires common_len-num>=16, loads
+within both immutable initialized slices, and either returns the first unequal
+byte or advances num by16. Thus num remains at most both lengths. Overlapping
+immutable slices are allowed. i8x16.ne produces bytewise all-one/all-zero lanes;
+bitmask lane order and ctz identify the first unequal byte, including low-bit
+differences. The subsequent native-word loop begins at num in both slices; its
+num updates remain relative to the original complete slices. The cold tail's
+skip(num) therefore has the correct origin.
+
+The recorded three native tests qualify only the scalar fallback. SIMD gate:
+wasm64+simd128 with the wasm64 intrinsic namespace and crate-level nightly
+feature. The source review found no reason to prefer xor/any_true: both cost1I,
+but bitmask(xor) is not a valid first-differing-byte mask when a differing byte
+has no high bit set. ne+bitmask avoids a second mismatch-localization sequence.
+
+Decoder A proof
+
+The literal helper receives disjoint &[u8] / &mut[u8] slices of equal length>=16.
+Every loop vector fits the exact slice, and the final vector begins at len-16,
+so its end is exactly the slice end. It re-copies valid bytes without padding.
+The fastcpy hook applies only at lengths>=16; smaller cases remain upstream.
+
+Nonoverlapping match hooks form disjoint slices using split_at_mut(pos). Both
+safe-decoder callsites select this hook only if match_length<=offset; therefore
+start+copy_len<=pos. They copy the logical match length, ignoring the older
+wild_len argument on this target. Source and destination slicing retains
+checked panics for any internal contract error.
+
+For offset d=pos-start>=16 and copied=c, a loop load ends at start+c+16<=pos+c.
+It reads the original produced prefix or prior completed stores. The load and
+store are interleaved and use one raw base, with no nonoverlap-copy precondition
+that would forbid later chunks reading earlier writes. At exit, remaining
+r=len-c is below16. If r>0, the final source vector ends at start+len, and
+start+len=pos+len-d<=pos+c. Its entire source is already produced; its store
+ends exactly at pos+len. For len<16 the scalar loop is bounded by the same
+checked destination limit. All arithmetic stays within the valid output slice.
+
+The existing fast-token literal path still passes a 16-byte initialized source
+and destination window with logical literal length<=14. It may write past that
+logical prefix but remains inside the advertised initialized output slice. It
+is an explicitly permitted upstream window, distinct from exact match copies.
+No caller padding or mapped-memory speculation is introduced.
+
+Decoder B proof
+
+Only scalar source periods1/2/4/8 are read before splatting. All such source
+bytes precede pos. Their little-endian interpretation matches Wasm byte order.
+Because each period divides16, reusing the same splat for every full store
+preserves phase. Every store fits the exact destination. After at least one
+store, a scalar tail at index t>=16 reads index t-period>=8, which is already
+produced. Offset-one fill uses the same bounded store loop; lengths<16 retain
+the prior fill path. Other offsets retain A or scalar recurrence.
+
+Decoder C proof
+
+For general period d in1..15 and len>=16, start=pos-d<pos and the checked match
+extent guarantees pos+16<=output.len(). Thus the full seed load at start is
+within initialized storage, including any ignored bytes beyond pos. Every
+table selector is i%d<d, so only produced bytes[start..pos] affect the first
+16-byte result. The mask load stays within the initialized17-byte table row.
+
+Let M=ceil(16/d)*d, as generated at compile time. Then 16<=M<=d+15 and M is a
+multiple of d. After the bootstrap store, next=pos+16 and next-M>=start+1,
+while next-M<=pos. The next source is within the original prefix/bootstrap
+output; its effective offset is M>=16. Since M is a multiple of d, its phase
+matches the next output byte. A's checked copy_match therefore applies to all
+remaining bytes, including a zero-length remainder. No runtime division or
+modulo is introduced, and the table is272 bytes of read-only source data.
+
+Scope and remaining gates
+
+Safe decoder/sink modules retain their forbid(unsafe_code) policy. The helpers
+are selected only for wasm64+simd128; safe-encode/safe-decode/checked-decode
+remain enabled by the wrapper. Decoder parser checks and wire bytes are not
+changed. Different scratch bytes after the current produced prefix are not a
+public decoded-result promise. Guard checks must surround the actual advertised
+output slice, not an interior logical prefix or a smaller hidden capacity.
+
+The new boundary corpus checks offsets1..31, vector tails, alignments, guarded
+declared outputs, truncations, mutations and undersized destinations against an
+independently resolved upstream decoder. On native targets it executes only the
+portable path. An optional gap is valid match lengths4..6: use at least8 final
+literals to satisfy LZ4's end restrictions; the existing generator uses only
+final5 and therefore starts match lengths at7. This is a coverage suggestion,
+not a source-safety blocker, because those short lengths take bounded scalar
+paths.
+
+Actual-Wasm execution must establish SIMD branch coverage and malformed-input
+behavior. Actual instruction counters, residual memory.copy/fill, installed
+size and matched Heavy16 remain separate gates. The SIMD tariff supports the
+experiments, but per-loop address/local/branch overhead and added checks can
+reverse a predicted saving, especially on short runs. No benchmark claim is
+made by this review. Pinned primary references and IC tariff evidence are in
+research.txt and sourcehashes.json.

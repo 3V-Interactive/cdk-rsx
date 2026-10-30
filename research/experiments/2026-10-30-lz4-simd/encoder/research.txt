@@ -61,3 +61,65 @@ Verification required
   The benchmark lane will run an explicit correctness suite in actual Wasm,
   export Wasm-produced blocks for the independent host decoder, and preserve
   those checks separately from the compact IC measurement screen.
+
+Candidate 1, frozen before gates
+  Factory base 3c16affafa9c6ac7607fb4dc60fe0644ad8e6952
+  Factory candidate 972adb001c64ba0d6338d543b9305b46415871b4
+  SDK d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b
+  Worktree playground/lz4-simd-20261030/encoder, with a real nested SDK
+  worktree. Only the two compiler/Cargo caches and three approved host
+  node_modules directories are linked. No source symlink is used.
+  candidate1/candidate.patch, source.tar.gz and source.json preserve the
+  four changed files before any compilation or behavior gate.
+
+Native helper gate
+  Root authorized an isolated direct rustc --test harness while retaining the
+  Cargo lease for the fresh control. All three helper tests passed with the
+  pinned nightly-2026-10-15 compiler. This exercises the native scalar fallback
+  only; it establishes neither actual Wasm SIMD behavior nor IC performance.
+  Tests cover each first difference 0..65 for all 16x16 slice alignments,
+  unequal available lengths and immutable source/input overlap. Native receipt,
+  compiler identity and full logs are in candidate1/native*.
+  The harness's output and TMPDIR are private to the encoder worktree. This
+  gate used no Cargo, registry writes or shared target writes.
+
+Pending at this point
+  Wrapper/upstream interoperability with the candidate; actual Wasm64 direct
+  helper correctness and public encoder output checks; named-function compiled
+  compare/bitmask evidence; matched body/physical-message IC screens; Heavy16.
+
+Measured screens
+  Candidate 1, union dfd9718a, passed 8,128 actual-Wasm cases and all 22 rows.
+  All 7,814 Wasm compressed blocks were independently decoded upstream and
+  byte-identical to baseline. However, packed Reactor compression body cost
+  rose 4.790–5.738%; this candidate is rejected for integration. Static WAT
+  showed that the old inline scan had become a six-parameter function call.
+  Full evidence and the rejected report remain under screen/.
+
+  Candidate 2, source de0a6840 and benchmark union 52301b18, forces the safe
+  count wrapper inline and first compares one original bounded native word.
+  On Wasm64 this is eight bytes. A mismatch returns before the unchanged
+  vector helper; a full first word passes the checked suffix to that helper.
+  Source review passed; four isolated native tests and four locked workspace
+  tests passed. The actual artifact removes the six-parameter wrapper call,
+  keeps scalar mismatch exits inside both compressor specializations and
+  retains the explicit vector comparison sequence in the long path helper.
+
+  Candidate 2 passes 8,128 actual-Wasm cases and all 22 screen rows. Its 7,814
+  compressed blocks remain byte-identical. Packed body cost falls 3.239–3.956%,
+  while repeated 65,536-byte input body cost falls 24.087%. Random compression
+  and all decoder controls are exactly unchanged. All pages, output sizes and
+  final footprints match. Canonical Wasm grows by 418 bytes, or 0.138%.
+  These are matched microbenchmark observations, not a Heavy16 result.
+
+  Candidate 2's first host launch exceeded the existing Unix-socket path
+  length guard before any server or IC case. The same immutable artifact was
+  rerun in fresh results002 with the existing short private temporary-root
+  setting, without source or IC settings changes. The failure is preserved.
+  Full candidate 2 receipts, raw archive and report are under hybrid/screen/.
+  Both private successful measurement servers exited cleanly and removed
+  their own state. The Cargo target was released before each Node run.
+
+Still parent-owned
+  Actual-Wasm direct match-probe image, combined selection, complete Heavy16
+  and final application acceptance. No Cargo lease remains held by this lane.

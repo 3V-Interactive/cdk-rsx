@@ -1,0 +1,22 @@
+{
+  "factory_head": "de0a68403c2ebcc2774d9f83f80d0eb8fedc05b8",
+  "compile_command": [
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "--test",
+    "--edition=2021",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid/rrt/tmp/lz4-encoder-hybrid-native-de0a6840/harness.rs",
+    "-o",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid/rrt/tmp/lz4-encoder-hybrid-native-de0a6840/tests"
+  ],
+  "test_command": [
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid/rrt/tmp/lz4-encoder-hybrid-native-de0a6840/tests",
+    "--nocapture"
+  ],
+  "compile_exit": 0,
+  "test_exit": 0,
+  "source_file_sha256": "897d7ba2942458165120f8557c62075fc38db89e36e3f00b1da673662bffb73b",
+  "extracted_production_function_sha256": "fc81771d4974b00d986931d15612acde8591e26015b6dbd3f587d87efdacdef5",
+  "extracted_existing_upstream_test_sha256": "be495ee2c108d138d457d94cc038f0b4c27579f0d16c7c4d9712fa45b1c52665",
+  "harness_sha256": "9aa479f994fa1359a8a2be8759567390091a8f9ad2e120e07b4b6c9897f659e3",
+  "scope": "Standalone pinned native harness compiles the unchanged helper source plus the exact extracted production count_same_bytes function and its existing upstream test. Four tests exercise native scalar behavior including the new first-word branch; no Wasm SIMD or performance claim. No Cargo, registry or shared target writes."
+}

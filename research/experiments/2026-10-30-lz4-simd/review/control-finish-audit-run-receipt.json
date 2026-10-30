@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-30T11:00:49.005594+00:00",
+  "command": [
+    "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/audit-frozen.py",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/control-finish-results-001/heavy16-audit.json",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/control-finish-artifacts-001/reactor_cell.manifest.json",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/control-finish-raw-audit.json"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/audit-frozen.py\", line 176, in <module>\n    main()\n  File \"/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/audit-frozen.py\", line 28, in main\n    run = result[\"runs\"][0]\n          ~~~~~~^^^^^^^^\nKeyError: 'runs'\n"
+}

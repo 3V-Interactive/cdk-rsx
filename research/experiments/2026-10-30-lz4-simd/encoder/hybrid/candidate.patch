@@ -1,0 +1,44 @@
+commit de0a68403c2ebcc2774d9f83f80d0eb8fedc05b8
+Author:     Anvil <vtsukev@gmail.com>
+AuthorDate: Fri Oct 30 10:11:48 2026 +0000
+Commit:     Anvil <vtsukev@gmail.com>
+CommitDate: Fri Oct 30 10:11:48 2026 +0000
+
+    Try inline scalar prefix before LZ4 SIMD match extension
+
+diff --git a/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs b/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs
+index 2b71888f..11cb68cd 100644
+--- a/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs
++++ b/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs
+@@ -104,12 +104,29 @@ fn token_from_literal_and_match_length(lit_len: usize, duplicate_length: usize)
+ /// `candidate` is the candidate position in `source`
+ ///
+ /// The function ignores the last END_OFFSET bytes in input as those should be literals.
+-#[inline]
++#[inline(always)]
+ #[cfg(feature = "safe-encode")]
+ fn count_same_bytes(input: &[u8], cur: &mut usize, source: &[u8], candidate: usize) -> usize {
++    const USIZE_SIZE: usize = core::mem::size_of::<usize>();
+     let cur_slice = &input[*cur..input.len() - END_OFFSET];
+     let cand_slice = &source[candidate..];
+-    let num = super::simd_match::count_same_bytes(cur_slice, cand_slice);
++
++    // Keep short matches on the original scalar word path. Only a full first
++    // word reaches the SIMD helper, and this fast return stays in the caller.
++    let mut num = 0;
++    if cur_slice.len() >= USIZE_SIZE && cand_slice.len() >= USIZE_SIZE {
++        let input_block = usize::from_ne_bytes(cur_slice[..USIZE_SIZE].try_into().unwrap());
++        let match_block = usize::from_ne_bytes(cand_slice[..USIZE_SIZE].try_into().unwrap());
++        let diff = input_block ^ match_block;
++        if diff != 0 {
++            num = (diff.to_le().trailing_zeros() / 8) as usize;
++            *cur += num;
++            return num;
++        }
++        num = USIZE_SIZE;
++    }
++
++    num += super::simd_match::count_same_bytes(&cur_slice[num..], &cand_slice[num..]);
+     *cur += num;
+     num
+ }

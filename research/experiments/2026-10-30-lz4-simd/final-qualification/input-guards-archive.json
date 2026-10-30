@@ -1,0 +1,39 @@
+{
+  "format": "lz4-input-guard-archive-v1",
+  "scope": "Byte-for-byte immutable guard snapshots; extract alongside qualification.json before replaying its original file references.",
+  "archive": "input-guards.tar.gz",
+  "bytes": 7610288,
+  "sha256": "553fa94e8a876cd1eae8fe02f450dfa99ebcb8c37ac28fbd2e16a647b4539072",
+  "members": [
+    {
+      "path": "inputs-after-callback-build.json",
+      "bytes": 10640931,
+      "sha256": "d6edbf41e76c8f0d402a108e0e25d01ea5afb653a8ddccca9049dc0be5c54833"
+    },
+    {
+      "path": "inputs-after.json",
+      "bytes": 10640931,
+      "sha256": "491b01c70c44bba593923ded76fb9d428d79f68f4c991989abba9affec683db6"
+    },
+    {
+      "path": "inputs-before-lifecycle.json",
+      "bytes": 10640931,
+      "sha256": "5a3a0d42dcb4d2c8287761c0da2bfc0ed743d004edc05d54cc695f2e23177410"
+    },
+    {
+      "path": "inputs-before-pre-doc-7efbba36.json",
+      "bytes": 10640931,
+      "sha256": "291c16a337d77a978ed6a806e22139bf5ae8ef5a8f4456cc0b5da9d2caeee187"
+    },
+    {
+      "path": "inputs-before.json",
+      "bytes": 10640931,
+      "sha256": "12485aaeffcdac2e49ab1b8cefb8ba6d68d05b720e3d515dad1fca24b01f6fca"
+    },
+    {
+      "path": "preparation-inputs.json",
+      "bytes": 10640932,
+      "sha256": "bc9e5d5432a65f4064773fa1302ad7dd3d36e47d99b2cb9aa79f190d58b53c9d"
+    }
+  ]
+}

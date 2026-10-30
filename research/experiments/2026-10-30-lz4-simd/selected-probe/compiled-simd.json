@@ -1,0 +1,36 @@
+{
+  "tool": {
+    "path": "/nix/store/dgqaq6v1saj6nrd6dprq0ni7d77mlac2-wabt-1.0.37/bin/wasm-objdump",
+    "bytes": 1075600,
+    "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4",
+    "version": "1.0.36"
+  },
+  "artifacts": [
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-match-artifacts-002/compression-bench.wasm",
+      "sha256": "2138e8ff76ad73274d99a8bd588fb209d64e72d3ee3db057d7f1be3cba204fd0",
+      "function": "00f941 func[116] <canister_update match_probe>:",
+      "disassembly": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-evidence/match-probe-direct-wasm-disassembly-002.txt",
+      "boundedHelperSIMDInstructions": [
+        "00ff2d: fd 00 00 00                |                       v128.load 0 0",
+        "00ff36: fd 00 00 00                |                       v128.load 0 0",
+        "00ff3a: fd 24                      |                       i8x16.ne",
+        "00ff3c: fd 64                      |                       i8x16.bitmask"
+      ],
+      "scope": "The direct match_probe endpoint contains vector loads, byte inequality and bitmask instructions. Its completed actual-Wasm case count is recorded separately; this static check alone is not runtime or performance evidence."
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-match-artifacts-002/compression-bench.raw.wasm",
+      "sha256": "7e6c031b9e84ee99d910cac050cfe9a56601fb0682e9b8952e73b7e81dd5b3ce",
+      "function": "00f953 func[116] <canister_update match_probe>:",
+      "disassembly": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-evidence/match-probe-direct-raw-wasm-disassembly-002.txt",
+      "boundedHelperSIMDInstructions": [
+        "00ff3f: fd 00 00 00                |                       v128.load 0 0",
+        "00ff48: fd 00 00 00                |                       v128.load 0 0",
+        "00ff4c: fd 24                      |                       i8x16.ne",
+        "00ff4e: fd 64                      |                       i8x16.bitmask"
+      ],
+      "scope": "The direct match_probe endpoint contains vector loads, byte inequality and bitmask instructions. Its completed actual-Wasm case count is recorded separately; this static check alone is not runtime or performance evidence."
+    }
+  ]
+}

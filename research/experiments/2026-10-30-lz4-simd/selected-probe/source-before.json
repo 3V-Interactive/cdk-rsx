@@ -1,0 +1,116 @@
+{
+  "at": "2026-10-30T10:42:09.399358+00:00",
+  "newstack": "7efbba3656565791ce11c20fe54a7d0ef33ec49f",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "status": "",
+  "cargoTarget": "/dev/shm/lz4-finish-target",
+  "tmpdir": "/dev/shm/lz4-probe-build",
+  "algorithmReference": "de0a6840",
+  "files": [
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs",
+      "bytes": 38833,
+      "sha256": "897d7ba2942458165120f8557c62075fc38db89e36e3f00b1da673662bffb73b"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/block/decompress.rs",
+      "bytes": 24330,
+      "sha256": "e1c00de65ae0c8f94105b7f7dcf1ea12eba87368fb40b29eedc61716ab3d99b9"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/block/decompress_safe.rs",
+      "bytes": 18526,
+      "sha256": "0cd498a960055366fa5549b12329c85aa080def5f088111d76327382c1d817b5"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/block/hashtable.rs",
+      "bytes": 5690,
+      "sha256": "5b7cebc20eef3153b359a54528a30df31f61fcb38ea59350b592a0b02e8ac997"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+      "bytes": 6243,
+      "sha256": "6256fd873281e4f546b6595fc4d3deef259e6708aa64cee7e494609d5be9180a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs",
+      "bytes": 4537,
+      "sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/fastcpy.rs",
+      "bytes": 4062,
+      "sha256": "c3dbe266822f115c526de7a50c4073f1f9ec26e7838ac7959443ca040cb15440"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/fastcpy_unsafe.rs",
+      "bytes": 4999,
+      "sha256": "cfbd64aa10a1511490ea4d67855e9b038bedafd7739335de7e062c23db1576f3"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/frame/compress.rs",
+      "bytes": 18596,
+      "sha256": "e7f3b609aa20d07cea89890b006ba5ee2327fb8c3486aa3db26896cfdc6e7750"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/frame/decompress.rs",
+      "bytes": 17571,
+      "sha256": "de1e237c3d7419259f47a3cec3ae0f2bf005ff59a21d929460c98bb0770a163e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/frame/header.rs",
+      "bytes": 13521,
+      "sha256": "c9926623a51e20325e717df62bdf1ad0ca24b787e7e04e8122a38d8a28587cc4"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/frame/mod.rs",
+      "bytes": 3560,
+      "sha256": "97f44388951671638b517c3eeeef45a291d85bf9e51446847574b97a6c33e295"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/algo/lz4/vendor/lz4_flex/src/sink.rs",
+      "bytes": 10339,
+      "sha256": "563b4358c3185b8fc1e89ff4924b235c513a5da861e81c2c557dc29158efbc38"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/Cargo.toml",
+      "bytes": 399,
+      "sha256": "9bd99037c8b0a19339bc2f6ea48999f536113cc8f4df609b9ee18150ab1a04e8"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/Cargo.lock",
+      "bytes": 15093,
+      "sha256": "18774e6ddfcb9bade4da10c792f449009d872239678ef6c6e1c5bebf0d0f6af4"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/bench/run.mjs",
+      "bytes": 17467,
+      "sha256": "b6b082136bfce9bf72a2246537f1973db61e2e364824e0a3772386b1b787e6d9"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/compression/bench/canister/src/lib.rs",
+      "bytes": 4743,
+      "sha256": "671ad7e117de9a47246f39a48b413cfd358cf09ad763424e65c80115e1dff6a9"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/cdk-rsx/ver1/tools/build-app.py",
+      "bytes": 39377,
+      "sha256": "b31eca4262d6f12458eb3cbf4d0e007666a8e53f51dc8aebbe7af5579895c782"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/cdk-rsx/ver1/tools/wire_runtime.py",
+      "bytes": 2938,
+      "sha256": "6d3ef958a9e4e9c86e69f0630fc640721b55eb94e987cba6d66fd918bb5aab7d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/compression-oracle",
+      "bytes": 1601008,
+      "sha256": "b87c40ec5a9f8b4a9a40ecfdf7b88b00404308c9caeff8e68df382615906fa92"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "bytes": 320847376,
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+    }
+  ]
+}

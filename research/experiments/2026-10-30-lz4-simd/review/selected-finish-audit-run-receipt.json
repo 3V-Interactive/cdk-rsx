@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-30T11:06:51.507459+00:00",
+  "command": [
+    "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/audit-frozen.py",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-finish-results-001/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-0e83f805-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+    "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-finish-artifacts-001/reactor_cell.manifest.json",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/selected-finish-raw-audit.json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"status\": \"PASS\", \"indexed_shards\": 1648, \"checked_execution_rows\": 44252, \"source_archive_files\": 1024, \"totals\": {\"replicated\": {\"executions\": 25073, \"instructions\": 81283413097, \"pageAccessInstructions\": 42588960000, \"access64\": 287868, \"dirty64\": 244494, \"errors\": 0}, \"discarded\": {\"executions\": 19179, \"instructions\": 8835341349, \"pageAccessInstructions\": 7966080000, \"access64\": 99576, \"dirty64\": 0, \"errors\": 0}}, \"cycle_ledger\": {\"ic.cycles.ingress.v1\": 30123776000, \"ic.cycles.execution.v1\": 287931826194, \"ic.cycles.transmission.v1\": 9638167000, \"ic.cycles.response_transmission.v1\": 33696000}, \"cycle_residual\": 0, \"request_bytes\": {\"<cdk-rsx internal> timer_executor\": 42704, \"reactor_receive\": 8741623}, \"request_calls\": {\"<cdk-rsx internal> timer_executor\": 856, \"reactor_receive\": 2428}, \"actual_reply_bytes\": {\"all\": 33696}, \"failure_count\": 0, \"first_failures\": []}\n",
+  "stderr": ""
+}

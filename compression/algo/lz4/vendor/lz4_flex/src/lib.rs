@@ -58,8 +58,11 @@
 //!
 //! ## Feature Flags
 //!
-//! - `safe-encode` uses only safe rust for encode. _enabled by default_
-//! - `safe-decode` uses only safe rust for encode. _enabled by default_
+//! - `safe-encode` keeps checked buffer access and a `forbid(unsafe_code)` encoder core.
+//!   The selected private Wasm64 SIMD128 match helper uses reviewed intrinsics
+//!   over initialized in-bounds slices. Other targets use its safe scalar path.
+//!   _enabled by default_
+//! - `safe-decode` uses the unchanged upstream safe Rust decoder. _enabled by default_
 //! - `frame` support for LZ4 frame format. _implies `std`, enabled by default_
 //! - `std` enables dependency on the standard library. _implies `alloc`, enabled by default_
 //! - `alloc` enables APIs that allocate, e.g. [`compress`](block/fn.compress.html) returning a
@@ -84,6 +87,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(feature = "nightly", feature(optimize_attribute))]
+#![cfg_attr(
+    all(target_arch = "wasm64", target_feature = "simd128"),
+    feature(simd_wasm64)
+)]
 
 #[cfg(feature = "alloc")]
 #[cfg_attr(test, macro_use)]

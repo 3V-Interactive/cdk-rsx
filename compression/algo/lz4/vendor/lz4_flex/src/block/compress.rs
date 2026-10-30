@@ -104,44 +104,29 @@ fn token_from_literal_and_match_length(lit_len: usize, duplicate_length: usize) 
 /// `candidate` is the candidate position in `source`
 ///
 /// The function ignores the last END_OFFSET bytes in input as those should be literals.
-#[inline]
+#[inline(always)]
 #[cfg(feature = "safe-encode")]
 fn count_same_bytes(input: &[u8], cur: &mut usize, source: &[u8], candidate: usize) -> usize {
     const USIZE_SIZE: usize = core::mem::size_of::<usize>();
     let cur_slice = &input[*cur..input.len() - END_OFFSET];
     let cand_slice = &source[candidate..];
 
+    // Keep short matches on the original scalar word path. Only a full first
+    // word reaches the SIMD helper, and this fast return stays in the caller.
     let mut num = 0;
-    for (block1, block2) in cur_slice
-        .chunks_exact(USIZE_SIZE)
-        .zip(cand_slice.chunks_exact(USIZE_SIZE))
-    {
-        let input_block = usize::from_ne_bytes(block1.try_into().unwrap());
-        let match_block = usize::from_ne_bytes(block2.try_into().unwrap());
-
-        if input_block == match_block {
-            num += USIZE_SIZE;
-        } else {
-            let diff = input_block ^ match_block;
-            num += (diff.to_le().trailing_zeros() / 8) as usize;
+    if cur_slice.len() >= USIZE_SIZE && cand_slice.len() >= USIZE_SIZE {
+        let input_block = usize::from_ne_bytes(cur_slice[..USIZE_SIZE].try_into().unwrap());
+        let match_block = usize::from_ne_bytes(cand_slice[..USIZE_SIZE].try_into().unwrap());
+        let diff = input_block ^ match_block;
+        if diff != 0 {
+            num = (diff.to_le().trailing_zeros() / 8) as usize;
             *cur += num;
             return num;
         }
+        num = USIZE_SIZE;
     }
 
-    // If we're here we may have 1 to 7 bytes left to check close to the end of input
-    // or source slices. Since this is rare occurrence we mark it cold to get better
-    // ~5% better performance.
-    #[cold]
-    fn count_same_bytes_tail(a: &[u8], b: &[u8], offset: usize) -> usize {
-        a.iter()
-            .zip(b)
-            .skip(offset)
-            .take_while(|(a, b)| a == b)
-            .count()
-    }
-    num += count_same_bytes_tail(cur_slice, cand_slice, num);
-
+    num += super::simd_match::count_same_bytes(&cur_slice[num..], &cand_slice[num..]);
     *cur += num;
     num
 }

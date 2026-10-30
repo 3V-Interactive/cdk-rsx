@@ -18,6 +18,8 @@
 #[cfg_attr(feature = "safe-encode", forbid(unsafe_code))]
 pub(crate) mod compress;
 pub(crate) mod hashtable;
+#[cfg(feature = "safe-encode")]
+mod simd_match;
 
 #[cfg(feature = "safe-decode")]
 #[cfg_attr(feature = "safe-decode", forbid(unsafe_code))]

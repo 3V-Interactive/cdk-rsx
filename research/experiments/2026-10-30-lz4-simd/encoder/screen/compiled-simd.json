@@ -1,0 +1,13 @@
+{
+  "raw_wasm_sha256": "4cb186c55e2c960adbfdd107252cd68faa276050ecd8a775d8e36fc4e2f45bf6",
+  "functions": [
+    {
+      "header": "  (func $_RNvNtNtCs4k4VhOz49bl_8lz4_flex5block8compress16count_same_bytes (type 16) (param i64 i64 i64 i64 i64 i64) (result i64)",
+      "v128_load": 2,
+      "i8x16_ne": 1,
+      "i8x16_bitmask": 1,
+      "i32_ctz": 1,
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/encoder/screen/simd-function-0.wat.txt"
+    }
+  ]
+}

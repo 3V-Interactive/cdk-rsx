@@ -1,0 +1,29 @@
+{
+  "factory_base": "3c16affafa9c6ac7607fb4dc60fe0644ad8e6952",
+  "factory_head": "972adb001c64ba0d6338d543b9305b46415871b4",
+  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "worktree": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder",
+  "source_files": [
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/compress.rs",
+      "bytes": 38087,
+      "sha256": "b85480855d89c7778f68c99f38d2fbccd05d17f4cce282521cacb5d0acd75dfd"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/mod.rs",
+      "bytes": 6243,
+      "sha256": "6256fd873281e4f546b6595fc4d3deef259e6708aa64cee7e494609d5be9180a"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/block/simd_match.rs",
+      "bytes": 4537,
+      "sha256": "2eff33dedde1122bab19066e1aca1654137a6b99636292d1e844c31822bc0a69"
+    },
+    {
+      "path": "compression/algo/lz4/vendor/lz4_flex/src/lib.rs",
+      "bytes": 5265,
+      "sha256": "5f2f737df57c55154f55f5ea33b755151d2faf136579cff0c7dd7f1c36f90e7f"
+    }
+  ],
+  "gate_status": "source frozen before compilation, native checks or actual-Wasm gates"
+}

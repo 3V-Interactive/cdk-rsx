@@ -1,0 +1,1583 @@
+{
+  "status": "PASS",
+  "selection": "Reject D for this round: no meaningful production-packed improvement, with +3502B installed micro-image growth. Retain upstream decoder.",
+  "scope": "Matched featureless microbenchmarks only, not Heavy16. Compression whole updates include decoder verification after the body. No baseline/page/control subtraction; raw latency is diagnostic. Existing8128-case suite plus source review and WAT proof; no direct-helper feature image was built for this rejected candidate.",
+  "variant": "d",
+  "screen_head": "92ff0956f707126498e16376812dfa6b9f42e46c",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "results": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/results.json",
+  "results_sha256": "29e921b86538117c6b8d244785903df505cf0f8c3750e155aea7f8136f1f8383",
+  "build": {
+    "variant": "d",
+    "screen_head": "92ff0956f707126498e16376812dfa6b9f42e46c",
+    "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+    "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-artifact-001",
+    "bytes": 305866,
+    "sha256": "8a771f8a2e74107949e16acfe3fd582054f6180afb489489bca2edae34502807",
+    "simd_operators": 916,
+    "canonical": {
+      "target": "wasm64-unknown-unknown",
+      "runtime": "typed-root",
+      "features": [],
+      "feature_options": [],
+      "source_unchanged_during_build": true,
+      "build_seconds": 62.79551632516086
+    },
+    "scope": "D canonical build completed; shared Cargo target/cache lease explicitly released to root before Node execution."
+  },
+  "size_delta_bytes": 3502,
+  "correctness": {
+    "status": "PASS",
+    "cases": 8128,
+    "upstreamCheckedWasmBlocks": 7814,
+    "adversarial": 314,
+    "rejected": 313,
+    "matchProbe": null,
+    "copyProbe": null,
+    "scope": "Actual installed Wasm decodes upstream/crafted standard blocks; host checks every original byte and output canary. Native upstream independently decodes every Wasm-produced block. No native fallback substitutes for this gate."
+  },
+  "groups": {
+    "all-compress": {
+      "rows": 11,
+      "totals": {
+        "body_instructions": {
+          "baseline": 480468937,
+          "candidate": 480470249,
+          "delta": 1312,
+          "percent": 0.00027306656038827336
+        },
+        "instructions": {
+          "baseline": 1234156023,
+          "candidate": 1233755799,
+          "delta": -400224,
+          "percent": -0.032428962995062094
+        },
+        "pageAccessInstructions": {
+          "baseline": 43920000,
+          "candidate": 43920000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 2539284046,
+          "candidate": 2538483598,
+          "delta": -800448,
+          "percent": -0.03152258611087261
+        },
+        "check_instructions": {
+          "baseline": 749771695,
+          "candidate": 749370159,
+          "delta": -401536,
+          "percent": -0.053554435660577986
+        }
+      }
+    },
+    "packed-compress": {
+      "rows": 5,
+      "totals": {
+        "body_instructions": {
+          "baseline": 444998183,
+          "candidate": 444997863,
+          "delta": -320,
+          "percent": -7.191040598024195e-05
+        },
+        "instructions": {
+          "baseline": 1005463530,
+          "candidate": 1005484362,
+          "delta": 20832,
+          "percent": 0.002071880220260202
+        },
+        "pageAccessInstructions": {
+          "baseline": 23280000,
+          "candidate": 23280000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 2043187060,
+          "candidate": 2043228724,
+          "delta": 41664,
+          "percent": 0.0020391671822745394
+        },
+        "check_instructions": {
+          "baseline": 558590561,
+          "candidate": 558611713,
+          "delta": 21152,
+          "percent": 0.0037866733662905556
+        }
+      }
+    },
+    "synthetic-compress": {
+      "rows": 6,
+      "totals": {
+        "body_instructions": {
+          "baseline": 35470754,
+          "candidate": 35472386,
+          "delta": 1632,
+          "percent": 0.004600973523145293
+        },
+        "instructions": {
+          "baseline": 228692493,
+          "candidate": 228271437,
+          "delta": -421056,
+          "percent": -0.18411448249855758
+        },
+        "pageAccessInstructions": {
+          "baseline": 20640000,
+          "candidate": 20640000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 496096986,
+          "candidate": 495254874,
+          "delta": -842112,
+          "percent": -0.16974745337396588
+        },
+        "check_instructions": {
+          "baseline": 191181134,
+          "candidate": 190758446,
+          "delta": -422688,
+          "percent": -0.22109294529030254
+        }
+      }
+    },
+    "all-decompress": {
+      "rows": 11,
+      "totals": {
+        "body_instructions": {
+          "baseline": 234913855,
+          "candidate": 234512319,
+          "delta": -401536,
+          "percent": -0.170929041201082
+        },
+        "instructions": {
+          "baseline": 628437377,
+          "candidate": 628035841,
+          "delta": -401536,
+          "percent": -0.06389435362944684
+        },
+        "pageAccessInstructions": {
+          "baseline": 53440000,
+          "candidate": 53440000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 1327846754,
+          "candidate": 1327043682,
+          "delta": -803072,
+          "percent": -0.060479268227363533
+        },
+        "check_instructions": {
+          "baseline": 389673071,
+          "candidate": 389673071,
+          "delta": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    "packed-decompress": {
+      "rows": 5,
+      "totals": {
+        "body_instructions": {
+          "baseline": 208522577,
+          "candidate": 208543729,
+          "delta": 21152,
+          "percent": 0.010143745729748967
+        },
+        "instructions": {
+          "baseline": 478227866,
+          "candidate": 478249018,
+          "delta": 21152,
+          "percent": 0.004422996128795221
+        },
+        "pageAccessInstructions": {
+          "baseline": 30400000,
+          "candidate": 30400000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 988715732,
+          "candidate": 988758036,
+          "delta": 42304,
+          "percent": 0.0042786817920279635
+        },
+        "check_instructions": {
+          "baseline": 267910241,
+          "candidate": 267910241,
+          "delta": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    "synthetic-decompress": {
+      "rows": 6,
+      "totals": {
+        "body_instructions": {
+          "baseline": 26391278,
+          "candidate": 25968590,
+          "delta": -422688,
+          "percent": -1.6016200503817966
+        },
+        "instructions": {
+          "baseline": 150209511,
+          "candidate": 149786823,
+          "delta": -422688,
+          "percent": -0.28139895881826016
+        },
+        "pageAccessInstructions": {
+          "baseline": 23040000,
+          "candidate": 23040000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 339131022,
+          "candidate": 338285646,
+          "delta": -845376,
+          "percent": -0.2492771068286404
+        },
+        "check_instructions": {
+          "baseline": 121762830,
+          "candidate": 121762830,
+          "delta": 0,
+          "percent": 0.0
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "row": {
+        "name": "repeat-128",
+        "length": 128,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0000",
+        "logicalBytes": 4096
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 406971,
+          "candidate": 406971,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "prelude_instructions": {
+          "baseline": 161127,
+          "candidate": 161127,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 240141,
+          "candidate": 233261,
+          "delta": -6880,
+          "percent": -2.864983488866957
+        },
+        "instructions": {
+          "baseline": 982103,
+          "candidate": 975223,
+          "delta": -6880,
+          "percent": -0.7005375199953568
+        },
+        "pageAccessInstructions": {
+          "baseline": 320000,
+          "candidate": 320000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 8416206,
+          "candidate": 8402446,
+          "delta": -13760,
+          "percent": -0.16349409698384285
+        },
+        "hostMillis": {
+          "baseline": 55.46361700000125,
+          "candidate": 55.850900000001275,
+          "delta": 0.3872830000000249,
+          "percent": 0.6982649544836144
+        }
+      },
+      "output_sha256": "ca86100fe10c06b02579c29e3b125bfeb845bc87397976c7f038a34816f41bc2",
+      "output_bytes": 47,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0000-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "repeat-128",
+        "length": 128,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0001",
+        "logicalBytes": 4096
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 40509,
+          "candidate": 33629,
+          "delta": -6880,
+          "percent": -16.98388012540423
+        },
+        "prelude_instructions": {
+          "baseline": 161159,
+          "candidate": 161159,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 158509,
+          "candidate": 158509,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 540163,
+          "candidate": 533283,
+          "delta": -6880,
+          "percent": -1.2736896085070617
+        },
+        "pageAccessInstructions": {
+          "baseline": 320000,
+          "candidate": 320000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 7532326,
+          "candidate": 7518566,
+          "delta": -13760,
+          "percent": -0.18267929454991724
+        },
+        "hostMillis": {
+          "baseline": 53.223956000001635,
+          "candidate": 54.707729999998264,
+          "delta": 1.4837739999966288,
+          "percent": 2.7877935266528917
+        }
+      },
+      "output_sha256": "38e0e9168149d48b2a04bc6d6c8f64976870ae8e678d338b4e7cddc037090aa9",
+      "output_bytes": 128,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0001-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "random-128",
+        "length": 128,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0002",
+        "logicalBytes": 4096
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 500731,
+          "candidate": 501275,
+          "delta": 544,
+          "percent": 0.10864116661440973
+        },
+        "prelude_instructions": {
+          "baseline": 161127,
+          "candidate": 161127,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 293389,
+          "candidate": 294029,
+          "delta": 640,
+          "percent": 0.21814042107918155
+        },
+        "instructions": {
+          "baseline": 1135233,
+          "candidate": 1136417,
+          "delta": 1184,
+          "percent": 0.10429577011943804
+        },
+        "pageAccessInstructions": {
+          "baseline": 320000,
+          "candidate": 320000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 8722466,
+          "candidate": 8724834,
+          "delta": 2368,
+          "percent": 0.02714828581733652
+        },
+        "hostMillis": {
+          "baseline": 53.7903269999988,
+          "candidate": 54.71986000000106,
+          "delta": 0.9295330000022659,
+          "percent": 1.7280672043549516
+        }
+      },
+      "output_sha256": "3c8cd0042354bec5fec8bf0e0d8b60977e2951945f73671dc38a5f618ec0e35d",
+      "output_bytes": 130,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0002-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "random-128",
+        "length": 128,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0003",
+        "logicalBytes": 4096
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 19389,
+          "candidate": 20029,
+          "delta": 640,
+          "percent": 3.3008406828614163
+        },
+        "prelude_instructions": {
+          "baseline": 161159,
+          "candidate": 161159,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 158509,
+          "candidate": 158509,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 519043,
+          "candidate": 519683,
+          "delta": 640,
+          "percent": 0.12330384958471649
+        },
+        "pageAccessInstructions": {
+          "baseline": 320000,
+          "candidate": 320000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 7490086,
+          "candidate": 7491366,
+          "delta": 1280,
+          "percent": 0.01708925638504017
+        },
+        "hostMillis": {
+          "baseline": 53.21667699999671,
+          "candidate": 54.66778999999951,
+          "delta": 1.451113000002806,
+          "percent": 2.726801224365993
+        }
+      },
+      "output_sha256": "4c684e1d13c438d21128c4e150e0ecba3a15f1659ffbb76cea91cad33c1c981b",
+      "output_bytes": 128,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0003-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "repeat-2048",
+        "length": 2048,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0004",
+        "logicalBytes": 65536
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 763099,
+          "candidate": 763099,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "prelude_instructions": {
+          "baseline": 161538,
+          "candidate": 161538,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 2048909,
+          "candidate": 2030509,
+          "delta": -18400,
+          "percent": -0.898038907535669
+        },
+        "instructions": {
+          "baseline": 3147829,
+          "candidate": 3129429,
+          "delta": -18400,
+          "percent": -0.5845298458080156
+        },
+        "pageAccessInstructions": {
+          "baseline": 480000,
+          "candidate": 480000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 12747658,
+          "candidate": 12710858,
+          "delta": -36800,
+          "percent": -0.28868047762185023
+        },
+        "hostMillis": {
+          "baseline": 55.61610699999801,
+          "candidate": 56.2439200000008,
+          "delta": 0.6278130000027886,
+          "percent": 1.128833055508202
+        }
+      },
+      "output_sha256": "77da038b54ad5606090d815ab3cff466203148b418e7118bfca1309e98f3be83",
+      "output_bytes": 54,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0004-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "repeat-2048",
+        "length": 2048,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0005",
+        "logicalBytes": 65536
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 282685,
+          "candidate": 264285,
+          "delta": -18400,
+          "percent": -6.5090117975838835
+        },
+        "prelude_instructions": {
+          "baseline": 161497,
+          "candidate": 161497,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 1878829,
+          "candidate": 1878829,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 2503256,
+          "candidate": 2484856,
+          "delta": -18400,
+          "percent": -0.7350426804130301
+        },
+        "pageAccessInstructions": {
+          "baseline": 480000,
+          "candidate": 480000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 11458512,
+          "candidate": 11421712,
+          "delta": -36800,
+          "percent": -0.32115862862472894
+        },
+        "hostMillis": {
+          "baseline": 53.32045599999765,
+          "candidate": 55.95289000000048,
+          "delta": 2.6324340000028315,
+          "percent": 4.937005790053535
+        }
+      },
+      "output_sha256": "dd129692154066f6968862179819047d1f9d31557fae1467eb6f034edef21a29",
+      "output_bytes": 2048,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0005-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "random-2048",
+        "length": 2048,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0006",
+        "logicalBytes": 65536
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 1556059,
+          "candidate": 1556603,
+          "delta": 544,
+          "percent": 0.03496011398025396
+        },
+        "prelude_instructions": {
+          "baseline": 161538,
+          "candidate": 161538,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 3807117,
+          "candidate": 3807757,
+          "delta": 640,
+          "percent": 0.016810620740050804
+        },
+        "instructions": {
+          "baseline": 5705194,
+          "candidate": 5706378,
+          "delta": 1184,
+          "percent": 0.020753019091024776
+        },
+        "pageAccessInstructions": {
+          "baseline": 480000,
+          "candidate": 480000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 17862388,
+          "candidate": 17864756,
+          "delta": 2368,
+          "percent": 0.013256906075492257
+        },
+        "hostMillis": {
+          "baseline": 55.922506999999314,
+          "candidate": 57.20648900000015,
+          "delta": 1.283982000000833,
+          "percent": 2.2960022160681186
+        }
+      },
+      "output_sha256": "b4536c979771c04535c84c6867fdc5290c95789ee686b820909975e7d769e383",
+      "output_bytes": 2057,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0006-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "random-2048",
+        "length": 2048,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0007",
+        "logicalBytes": 65536
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 246205,
+          "candidate": 246845,
+          "delta": 640,
+          "percent": 0.25994597997603625
+        },
+        "prelude_instructions": {
+          "baseline": 161570,
+          "candidate": 161570,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 1878829,
+          "candidate": 1878829,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 2467009,
+          "candidate": 2467649,
+          "delta": 640,
+          "percent": 0.025942345569067646
+        },
+        "pageAccessInstructions": {
+          "baseline": 480000,
+          "candidate": 480000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 11386018,
+          "candidate": 11387298,
+          "delta": 1280,
+          "percent": 0.01124185821592764
+        },
+        "hostMillis": {
+          "baseline": 55.852028000001155,
+          "candidate": 57.76356900000246,
+          "delta": 1.9115410000013071,
+          "percent": 3.42250956402383
+        }
+      },
+      "output_sha256": "77ab521b5970e767d940adaef45c792ca79e1f596c1399a27b9cd381a28faacf",
+      "output_bytes": 2048,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0007-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "repeat-65536",
+        "length": 65536,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0008",
+        "logicalBytes": 2097152
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 12496635,
+          "candidate": 12496635,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "prelude_instructions": {
+          "baseline": 161592,
+          "candidate": 161592,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 64608013,
+          "candidate": 64208685,
+          "delta": -399328,
+          "percent": -0.6180781321970078
+        },
+        "instructions": {
+          "baseline": 77446870,
+          "candidate": 77047542,
+          "delta": -399328,
+          "percent": -0.5156154147998493
+        },
+        "pageAccessInstructions": {
+          "baseline": 8240000,
+          "candidate": 8240000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 161345740,
+          "candidate": 160547084,
+          "delta": -798656,
+          "percent": -0.4949966450927059
+        },
+        "hostMillis": {
+          "baseline": 74.40616399999999,
+          "candidate": 73.9209230000015,
+          "delta": -0.4852409999984957,
+          "percent": -0.6521516147486057
+        }
+      },
+      "output_sha256": "9c8a8f23d0961c14309e11c4c29e31985effe85a03fd7be2348364af89714b2d",
+      "output_bytes": 303,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0008-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "repeat-65536",
+        "length": 65536,
+        "pattern": "repeat",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0009",
+        "logicalBytes": 2097152
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 13093437,
+          "candidate": 12694109,
+          "delta": -399328,
+          "percent": -3.0498332867069204
+        },
+        "prelude_instructions": {
+          "baseline": 161768,
+          "candidate": 161768,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 58844077,
+          "candidate": 58844077,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 72282438,
+          "candidate": 71883110,
+          "delta": -399328,
+          "percent": -0.5524550790608364
+        },
+        "pageAccessInstructions": {
+          "baseline": 10640000,
+          "candidate": 10640000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 151016876,
+          "candidate": 150218220,
+          "delta": -798656,
+          "percent": -0.5288521529209755
+        },
+        "hostMillis": {
+          "baseline": 72.46965300000011,
+          "candidate": 71.79601399999956,
+          "delta": -0.6736390000005485,
+          "percent": -0.9295463302419118
+        }
+      },
+      "output_sha256": "dceeb563f916900f29ed07bfd2dd2863d20382e63ca6ec171a6f7ba70ef4cee5",
+      "output_bytes": 65536,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0009-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "random-65536",
+        "length": 65536,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0010",
+        "logicalBytes": 2097152
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 19747259,
+          "candidate": 19747803,
+          "delta": 544,
+          "percent": 0.0027548127059051587
+        },
+        "prelude_instructions": {
+          "baseline": 161592,
+          "candidate": 161592,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 120183565,
+          "candidate": 120184205,
+          "delta": 640,
+          "percent": 0.0005325187349867679
+        },
+        "instructions": {
+          "baseline": 140275264,
+          "candidate": 140276448,
+          "delta": 1184,
+          "percent": 0.0008440547294211473
+        },
+        "pageAccessInstructions": {
+          "baseline": 10800000,
+          "candidate": 10800000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 287002528,
+          "candidate": 287004896,
+          "delta": 2368,
+          "percent": 0.0008250798404117193
+        },
+        "hostMillis": {
+          "baseline": 84.47354600000108,
+          "candidate": 84.36852999999974,
+          "delta": -0.10501600000134204,
+          "percent": -0.12431820963374818
+        }
+      },
+      "output_sha256": "26fed2afb0c6a1ae84c79c063b1dad6c6afe0a62011976fb95be9197e93bd73a",
+      "output_bytes": 65794,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0010-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "random-65536",
+        "length": 65536,
+        "pattern": "random",
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0011",
+        "logicalBytes": 2097152
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 12709053,
+          "candidate": 12709693,
+          "delta": 640,
+          "percent": 0.005035780400003053
+        },
+        "prelude_instructions": {
+          "baseline": 161624,
+          "candidate": 161624,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 58844077,
+          "candidate": 58844077,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 71897602,
+          "candidate": 71898242,
+          "delta": 640,
+          "percent": 0.0008901548621885887
+        },
+        "pageAccessInstructions": {
+          "baseline": 10800000,
+          "candidate": 10800000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 150247204,
+          "candidate": 150248484,
+          "delta": 1280,
+          "percent": 0.0008519293310776019
+        },
+        "hostMillis": {
+          "baseline": 70.60647199999948,
+          "candidate": 70.46161500000017,
+          "delta": -0.14485699999931967,
+          "percent": -0.20516107928366784
+        }
+      },
+      "output_sha256": "0f1c194092e672fda74c37810183553bfe03e91c65624a136ba74de641c542e8",
+      "output_bytes": 65536,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0011-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-1",
+        "length": 2126,
+        "packed_frames": 1,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0012",
+        "logicalBytes": 68032
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 6100571,
+          "candidate": 6100571,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "prelude_instructions": {
+          "baseline": 161538,
+          "candidate": 161538,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 5968621,
+          "candidate": 5968909,
+          "delta": 288,
+          "percent": 0.00482523517576338
+        },
+        "instructions": {
+          "baseline": 12411285,
+          "candidate": 12411573,
+          "delta": 288,
+          "percent": 0.002320468831390142
+        },
+        "pageAccessInstructions": {
+          "baseline": 480000,
+          "candidate": 480000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 31274570,
+          "candidate": 31275146,
+          "delta": 576,
+          "percent": 0.0018417519409539443
+        },
+        "hostMillis": {
+          "baseline": 62.649648999999044,
+          "candidate": 56.135449999997945,
+          "delta": -6.514199000001099,
+          "percent": -10.397822021319223
+        }
+      },
+      "output_sha256": "125f053915d5ac8bbbf03277c6b019ccf1cd1fcf1af35dda9fd58c17b04624b0",
+      "output_bytes": 1590,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0012-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-1",
+        "length": 2126,
+        "packed_frames": 1,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0013",
+        "logicalBytes": 68032
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 2756253,
+          "candidate": 2756541,
+          "delta": 288,
+          "percent": 0.010448968218810101
+        },
+        "prelude_instructions": {
+          "baseline": 161608,
+          "candidate": 161608,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 1948717,
+          "candidate": 1948717,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 5047132,
+          "candidate": 5047420,
+          "delta": 288,
+          "percent": 0.005706210972885195
+        },
+        "pageAccessInstructions": {
+          "baseline": 480000,
+          "candidate": 480000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 16546264,
+          "candidate": 16546840,
+          "delta": 576,
+          "percent": 0.0034811483728290566
+        },
+        "hostMillis": {
+          "baseline": 51.47568600000159,
+          "candidate": 56.05745999999999,
+          "delta": 4.581773999998404,
+          "percent": 8.900850782247492
+        }
+      },
+      "output_sha256": "ae141702555d9978cfe1eddf6c701c520e9ce9bb3dfcbfadf575719f487847a6",
+      "output_bytes": 2126,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0013-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-8",
+        "length": 5149,
+        "packed_frames": 8,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0014",
+        "logicalBytes": 164768
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 11331803,
+          "candidate": 11332155,
+          "delta": 352,
+          "percent": 0.0031063017950453253
+        },
+        "prelude_instructions": {
+          "baseline": 241465,
+          "candidate": 241465,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 11956685,
+          "candidate": 11957357,
+          "delta": 672,
+          "percent": 0.005620286893900776
+        },
+        "instructions": {
+          "baseline": 23710348,
+          "candidate": 23711372,
+          "delta": 1024,
+          "percent": 0.004318789416334168
+        },
+        "pageAccessInstructions": {
+          "baseline": 960000,
+          "candidate": 960000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 53872696,
+          "candidate": 53874744,
+          "delta": 2048,
+          "percent": 0.003801554687368904
+        },
+        "hostMillis": {
+          "baseline": 58.18052800000078,
+          "candidate": 58.02118899999914,
+          "delta": -0.15933900000163703,
+          "percent": -0.2738699793196014
+        }
+      },
+      "output_sha256": "1e1dfec1f9d314d8424027ad423d5395540a4a064c543cd8fe7c2dcff9fed295",
+      "output_bytes": 2985,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0014-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-8",
+        "length": 5149,
+        "packed_frames": 8,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0015",
+        "logicalBytes": 164768
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 5265789,
+          "candidate": 5266461,
+          "delta": 672,
+          "percent": 0.012761620338376642
+        },
+        "prelude_instructions": {
+          "baseline": 161570,
+          "candidate": 161570,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 4657325,
+          "candidate": 4657325,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 10265239,
+          "candidate": 10265911,
+          "delta": 672,
+          "percent": 0.006546364872751623
+        },
+        "pageAccessInstructions": {
+          "baseline": 960000,
+          "candidate": 960000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 26982478,
+          "candidate": 26983822,
+          "delta": 1344,
+          "percent": 0.004981010268960471
+        },
+        "hostMillis": {
+          "baseline": 57.80866799999785,
+          "candidate": 57.724928999999975,
+          "delta": -0.08373899999787682,
+          "percent": -0.1448554393224904
+        }
+      },
+      "output_sha256": "f4ea5c20a5b08946f100c944dbfeed48db12eddd88f6fbd47f04777a65314836",
+      "output_bytes": 5149,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0015-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-32",
+        "length": 14755,
+        "packed_frames": 32,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0016",
+        "logicalBytes": 472160
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 26219259,
+          "candidate": 26219259,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "prelude_instructions": {
+          "baseline": 241483,
+          "candidate": 241483,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 30198477,
+          "candidate": 30199181,
+          "delta": 704,
+          "percent": 0.0023312433934996124
+        },
+        "instructions": {
+          "baseline": 56839614,
+          "candidate": 56840318,
+          "delta": 704,
+          "percent": 0.0012385728024120642
+        },
+        "pageAccessInstructions": {
+          "baseline": 2080000,
+          "candidate": 2080000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 120131228,
+          "candidate": 120132636,
+          "delta": 1408,
+          "percent": 0.0011720516167536387
+        },
+        "hostMillis": {
+          "baseline": 62.65636000000086,
+          "candidate": 66.55383599999914,
+          "delta": 3.897475999998278,
+          "percent": 6.220399652961366
+        }
+      },
+      "output_sha256": "cf6f198e7981e3316d3c2a363e7b5c18c48311a5074c400a1a89eda095eee513",
+      "output_bytes": 6956,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0016-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-32",
+        "length": 14755,
+        "packed_frames": 32,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0017",
+        "logicalBytes": 472160
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 12382589,
+          "candidate": 12383293,
+          "delta": 704,
+          "percent": 0.0056854023015703746
+        },
+        "prelude_instructions": {
+          "baseline": 241497,
+          "candidate": 241497,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 13264301,
+          "candidate": 13264301,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 26068782,
+          "candidate": 26069486,
+          "delta": 704,
+          "percent": 0.002700548111530489
+        },
+        "pageAccessInstructions": {
+          "baseline": 2080000,
+          "candidate": 2080000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 58589564,
+          "candidate": 58590972,
+          "delta": 1408,
+          "percent": 0.0024031583508626214
+        },
+        "hostMillis": {
+          "baseline": 59.32633799999894,
+          "candidate": 61.242018000000826,
+          "delta": 1.9156800000018848,
+          "percent": 3.2290548592463586
+        }
+      },
+      "output_sha256": "8adba881c597863d48e3aabef93a77fb5354910841990dea62b2136801956581",
+      "output_bytes": 14755,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0017-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-128",
+        "length": 57019,
+        "packed_frames": 128,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0018",
+        "logicalBytes": 1824608
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 85797659,
+          "candidate": 85797659,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "prelude_instructions": {
+          "baseline": 161592,
+          "candidate": 161592,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 106804173,
+          "candidate": 106805069,
+          "delta": 896,
+          "percent": 0.0008389185317693533
+        },
+        "instructions": {
+          "baseline": 192946197,
+          "candidate": 192947093,
+          "delta": 896,
+          "percent": 0.0004643781603013404
+        },
+        "pageAccessInstructions": {
+          "baseline": 5680000,
+          "candidate": 5680000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 392344394,
+          "candidate": 392346186,
+          "delta": 1792,
+          "percent": 0.0004567415840278324
+        },
+        "hostMillis": {
+          "baseline": 91.43342800000391,
+          "candidate": 91.31789700000081,
+          "delta": -0.11553100000310224,
+          "percent": -0.1263553194167644
+        }
+      },
+      "output_sha256": "a30804d9d6c24e882819dcb748c8fce342cba714980a863d0fcb1c113ea224a1",
+      "output_bytes": 23082,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0018-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-128",
+        "length": 57019,
+        "packed_frames": 128,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0019",
+        "logicalBytes": 1824608
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 40030845,
+          "candidate": 40031741,
+          "delta": 896,
+          "percent": 0.0022382740109533035
+        },
+        "prelude_instructions": {
+          "baseline": 161624,
+          "candidate": 161624,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 51212845,
+          "candidate": 51212845,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 91588087,
+          "candidate": 91588983,
+          "delta": 896,
+          "percent": 0.00097829317037706
+        },
+        "pageAccessInstructions": {
+          "baseline": 5600000,
+          "candidate": 5600000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 189628174,
+          "candidate": 189629966,
+          "delta": 1792,
+          "percent": 0.0009450072540381051
+        },
+        "hostMillis": {
+          "baseline": 72.43592199999694,
+          "candidate": 73.22278400000141,
+          "delta": 0.7868620000044757,
+          "percent": 1.086286994461821
+        }
+      },
+      "output_sha256": "0a658d67d5cabdc22f55e6170d475d394465542450121bd1bac38c15c93fee17",
+      "output_bytes": 57019,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0019-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-500",
+        "length": 219267,
+        "packed_frames": 500,
+        "batch": 32,
+        "direction": "compress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0020",
+        "logicalBytes": 7016544
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 315548891,
+          "candidate": 315548219,
+          "delta": -672,
+          "percent": -0.00021296224425646927
+        },
+        "prelude_instructions": {
+          "baseline": 161592,
+          "candidate": 161592,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 403662605,
+          "candidate": 403681197,
+          "delta": 18592,
+          "percent": 0.004605826690337095
+        },
+        "instructions": {
+          "baseline": 719556086,
+          "candidate": 719574006,
+          "delta": 17920,
+          "percent": 0.002490424353105951
+        },
+        "pageAccessInstructions": {
+          "baseline": 14080000,
+          "candidate": 14080000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 1445564172,
+          "candidate": 1445600012,
+          "delta": 35840,
+          "percent": 0.0024793088189515532
+        },
+        "hostMillis": {
+          "baseline": 192.21512799999618,
+          "candidate": 193.0902120000028,
+          "delta": 0.8750840000066091,
+          "percent": 0.4552628136566995
+        }
+      },
+      "output_sha256": "ae1ab377de7183e47cf11cfc74eb46b9d68b40e21dbc4fdf41bf3a655c2bd660",
+      "output_bytes": 85390,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0020-s0/trace.json.gz"
+    },
+    {
+      "row": {
+        "name": "rrt-packed-500",
+        "length": 219267,
+        "packed_frames": 500,
+        "batch": 32,
+        "direction": "decompress",
+        "buffer": "cohort",
+        "admitted": true,
+        "label": "r0021",
+        "logicalBytes": 7016544
+      },
+      "metrics": {
+        "body_instructions": {
+          "baseline": 148087101,
+          "candidate": 148105693,
+          "delta": 18592,
+          "percent": 0.012554773423513774
+        },
+        "prelude_instructions": {
+          "baseline": 161624,
+          "candidate": 161624,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "check_instructions": {
+          "baseline": 196827053,
+          "candidate": 196827053,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "instructions": {
+          "baseline": 345258626,
+          "candidate": 345277218,
+          "delta": 18592,
+          "percent": 0.005384948731157842
+        },
+        "pageAccessInstructions": {
+          "baseline": 21280000,
+          "candidate": 21280000,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "cycleDebit": {
+          "baseline": 696969252,
+          "candidate": 697006436,
+          "delta": 37184,
+          "percent": 0.00533509905828672
+        },
+        "hostMillis": {
+          "baseline": 125.92548900000111,
+          "candidate": 125.90029600000707,
+          "delta": -0.025192999994033016,
+          "percent": -0.02000627529350535
+        }
+      },
+      "output_sha256": "c68690249e3e083918c34c1d32371359741f7d815ab9ca83d6ff234c3250fa46",
+      "output_bytes": 219267,
+      "trace": "/srv/shared/code/newstack/playground/lz4-simd-20261030/decoder-d-screen-results-001/traces/r0021-s0/trace.json.gz"
+    }
+  ],
+  "footprint_differences": [],
+  "shutdown": {
+    "time": "2026-10-30T10:21:21.384Z",
+    "serverPid": 2968966,
+    "temporaryDirectory": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-decoder-d/playground/.pic-fqK39j",
+    "temporaryDirectoryRemoved": true,
+    "exitCode": 0,
+    "signal": null
+  },
+  "wat_proof": "d-wat-proof.json"
+}

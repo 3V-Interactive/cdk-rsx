@@ -1,0 +1,203 @@
+constant18-copy
+3171:                                                                                       local.get 5
+3172:                                                                                       i64.add
+3173:                                                                                       local.tee 5
+3174:                                                                                       v128.load align=1
+3175:                                                                                       local.set 28
+3176:                                                                                       local.get 12
+3177:                                                                                       local.get 24
+3178:                                                                                       i64.add
+3179:                                                                                       local.tee 21
+3180:                                                                                       local.get 5
+3181:                                                                                       i32.load16_u offset=16 align=1
+3182:                                                                                       i32.store16 offset=16 align=1
+3183:                                                                                       local.get 21
+3184:                                                                                       local.get 28
+3185:                                                                                       v128.store align=1
+3186:                                                                                       local.get 24
+3187:                                                                                       local.get 31
+3188:                                                                                       i64.add
+3189:                                                                                       local.set 15
+3190:                                                                                     end
+
+upstream-short-copy-dispatch
+5050:             local.get 8
+5051:             i64.add
+5052:             local.set 8
+5053:             block  ;; label = @5
+5054:               block  ;; label = @6
+5055:                 block  ;; label = @7
+5056:                   local.get 7
+5057:                   i64.const 4
+5058:                   i64.lt_u
+5059:                   br_if 0 (;@7;)
+5060:                   local.get 7
+5061:                   i64.const 8
+5062:                   i64.lt_u
+5063:                   br_if 4 (;@3;)
+5064:                   local.get 7
+5065:                   i64.const 17
+5066:                   i64.lt_u
+5067:                   br_if 1 (;@6;)
+5068:                   local.get 7
+5069:                   i64.const 33
+5070:                   i64.ge_u
+5071:                   br_if 2 (;@5;)
+5072:                   local.get 8
+5073:                   local.get 9
+5074:                   v128.load align=1
+5075:                   v128.store align=1
+5076:                   local.get 8
+5077:                   local.get 7
+5078:                   i64.const -16
+5079:                   i64.add
+5080:                   local.tee 6
+5081:                   i64.add
+5082:                   local.get 9
+5083:                   local.get 6
+5084:                   i64.add
+5085:                   v128.load align=1
+5086:                   v128.store align=1
+5087:                   local.get 0
+5088:                   local.get 4
+5089:                   i64.store offset=16
+5090:                   return
+5091:                 end
+5092:                 local.get 8
+5093:                 local.get 9
+5094:                 i32.load8_u
+5095:                 i32.store8
+5096:                 local.get 7
+5097:                 i64.const 2
+5098:                 i64.lt_u
+5099:                 br_if 4 (;@2;)
+5100:                 local.get 8
+5101:                 local.get 9
+5102:                 i32.load16_u align=1
+5103:                 i32.store16 align=1
+5104:                 local.get 8
+5105:                 local.get 7
+5106:                 i64.const -2
+5107:                 i64.add
+5108:                 local.tee 6
+5109:                 i64.add
+5110:                 local.get 9
+5111:                 local.get 6
+5112:                 i64.add
+5113:                 i32.load16_u align=1
+5114:                 i32.store16 align=1
+5115:                 local.get 0
+5116:                 local.get 4
+5117:                 i64.store offset=16
+5118:                 return
+5119:               end
+5120:               local.get 8
+5121:               local.get 9
+5122:               i64.load align=1
+5123:               i64.store align=1
+5124:               local.get 8
+5125:               local.get 7
+5126:               i64.const -8
+5127:               i64.add
+5128:               local.tee 6
+5129:               i64.add
+5130:               local.get 9
+5131:               local.get 6
+5132:               i64.add
+5133:               i64.load align=1
+5134:               i64.store align=1
+5135:               local.get 0
+5136:               local.get 4
+5137:               i64.store offset=16
+5138:               return
+5139:             end
+5140:             block  ;; label = @5
+5141:               local.get 7
+5142:               i64.const 64
+5143:               i64.lt_u
+5144:               br_if 0 (;@5;)
+5145:               block  ;; label = @6
+5146:                 local.get 7
+5147:                 i64.const -16
+5148:                 i64.add
+5149:                 i64.const -16
+5150:                 i64.and
+5151:                 i64.const 16
+5152:                 i64.add
+5153:                 local.tee 6
+5154:                 i64.eqz
+5155:                 br_if 0 (;@6;)
+5156:                 local.get 8
+5157:                 local.get 9
+5158:                 local.get 6
+5159:                 memory.copy
+5160:               end
+5161:               local.get 6
+5162:               local.get 7
+5163:               i64.eq
+5164:               br_if 3 (;@2;)
+5165:               local.get 8
+5166:               local.get 7
+5167:               i64.const -16
+5168:               i64.add
+5169:               local.tee 6
+5170:               i64.add
+5171:               local.get 9
+5172:               local.get 6
+5173:               i64.add
+5174:               v128.load align=1
+5175:               v128.store align=1
+5176:               local.get 0
+5177:               local.get 4
+5178:               i64.store offset=16
+5179:               return
+5180:             end
+5181:             local.get 7
+5182:             i64.eqz
+5183:             br_if 2 (;@2;)
+5184:             local.get 8
+5185:             local.get 9
+5186:             local.get 7
+5187:             memory.copy
+5188:             local.get 0
+5189:             local.get 4
+5190:             i64.store offset=16
+5191:             return
+5192:           end
+5193:           local.get 8
+5194:           local.get 4
+5195:           local.get 5
+5196:           i64.const 1096904
+5197:           call $_RNvNtNtCs34b9DZVPvSl_4core5slice5index16slice_index_fail
+
+periodic-bootstrap
+2418:                                                                                                       br_table 1 (;@48;) 2 (;@47;) 3 (;@46;) 4 (;@45;) 1 (;@48;)
+2419:                                                                                                     end
+2420:                                                                                                     local.get 12
+2421:                                                                                                     local.get 20
+2422:                                                                                                     i64.add
+2423:                                                                                                     local.tee 29
+2424:                                                                                                     local.get 12
+2425:                                                                                                     local.get 27
+2426:                                                                                                     i64.add
+2427:                                                                                                     v128.load align=1
+2428:                                                                                                     local.get 22
+2429:                                                                                                     i64.const 17
+2430:                                                                                                     i64.mul
+2431:                                                                                                     local.tee 22
+2432:                                                                                                     v128.load offset=1095824 align=1
+2433:                                                                                                     i8x16.swizzle
+2434:                                                                                                     v128.store align=1
+2435:                                                                                                     local.get 7
+2436:                                                                                                     local.get 20
+2437:                                                                                                     i64.const 16
+2438:                                                                                                     i64.add
+2439:                                                                                                     local.tee 5
+2440:                                                                                                     i64.lt_u
+2441:                                                                                                     br_if 18 (;@30;)
+2442:                                                                                                     local.get 5
+2443:                                                                                                     local.get 22
+2444:                                                                                                     i64.load8_u offset=1095840
+2445:                                                                                                     local.tee 24
+2446:                                                                                                     i64.lt_u
+2447:                                                                                                     br_if 19 (;@29;)

@@ -1,0 +1,69 @@
+Independent final review — 2026-10-30
+
+ACCEPT the selected bounded SIMD128 encoder with the upstream decoder.
+
+Fresh complete Heavy16 evidence
+
+Control: source 3c2609e5, installed image 11786f2e, 3,674,180 B.
+Selected: source 945d81c5, installed image 0e83f805, 3,674,688 B.
+Both use SDK d0e53afc and frozen PocketIC 6a9a75ad.
+
+Each independent raw audit checks all 1,648 indexed shards, 44,252 execution
+rows, every canonical output and every archived source file. Both have zero
+errors and zero cycle-ledger residual. control-vs-selected-finish.json records:
+
+Complete replicated I: 81,295,083,464 -> 81,283,413,097
+Change: -11,670,367 I (-0.0143556%).
+Complete cycles: 327,750,805,928 -> 327,727,465,194
+Change: -23,340,734 cycles (-0.00712149%).
+Installed Wasm: +508 B (+0.0138262%).
+
+Page instructions remain 42,588,960,000; first-access/dirty region counts match.
+Exact work, peer/timer/reply bytes and calls, all root/workflow/queue latency
+distributions, 29,400 ms model time, captured configuration and drained capacity
+match. Wasm capacity after drain is 269,484,032 B, stable capacity 0. The entire
+instruction difference is in timer_executor; other mapped function aggregates
+and discarded/query totals are exact. These are simulated IC latency facts,
+not a claim about host wall-time throughput.
+
+Source, correctness and compiled path
+
+finish-source-comparison.json checks the complete archived build closures:
+1,017 common files are identical; the only added file is the bounded helper.
+Three Rust files and three documentation files differ. Other application/SDK
+inputs are identical. Decoder, sink, fast-copy and MIT license bytes match
+upstream. Public Wire descriptors match exactly. Static data_end/heap_base and
+startup_reset_bytes each grow by 176 B; memory descriptors are not identical.
+
+selected-finish-codegen-review.json verifies the named helper's vector loads,
+ne/bitmask/ctz and calls from both real RRT encoder monomorphs. E2's 8,128-case
+actual-Wasm micro corpus and separate 7efbba36 feature image's 16,896 direct
+helper assertions pass independent review. The latter includes inlined SIMD in
+the actual endpoint; the documentation-only 945d follow-up preserves its Rust
+bytes. Reject the recorded decoder experiments. Micro BODY results and whole
+messages remain separate; whole compression also includes local decode checks.
+
+Final lifecycle and integration QA
+
+finish-qualification-review.json verifies qualification.json at cd71309d,
+all referenced receipt hashes, four strict guards, and freshly rehashes 2,479
+selected/SDK source files plus fixture/generated-runtime inputs. Five lifecycle
+checks pass on the selected Heavy image. Fifteen callback checks pass on the
+separate 974e3a70 fixture; actual callback trap backtraces have counts 1/1/2.
+Both fixture source archives and canonical outputs were independently checked.
+All 32 integrated compression Rust/Cargo files equal the tested selection. All
+44 original tracked WIP files and all 44 original-local path hashes, including
+the PDF, remain intact. The SDK remains clean at d0e53afc.
+
+KEEP qualification is for fresh installs and drained self-KEEP of the current
+selected image. No historical class ABI, old codec/contract or migration claim
+is made. Callback exclusions remain explicit in the qualification receipt.
+Main's unrelated preexisting WIP is preserved separately; its bytes are not
+reinterpreted as the clean measured artifact. Historical pre-restart receipts
+retain their original identities and were not overwritten.
+
+This review performed no Cargo/build/compiler/server/rerun/cleanup or product
+mutation. It authored only new files under review/. Pricing source research,
+current dirty IC source differences and exact frozen binary rechecks remain
+separate in ic-pricing-and-binary-recheck.json; no universal IC pricing claim is
+inferred from this captured Normal13 configuration.

@@ -1,0 +1,30 @@
+{
+  "format": "lz4-final-fixture-command-v1",
+  "command": [
+    "node",
+    "rrt/tools/fourcans-lifecycle.mjs",
+    "--source-root=/srv/shared/code/newstack/playground/lz4-simd-20261030/selected",
+    "--artifact=/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-finish-artifacts-001",
+    "--output=/srv/shared/code/newstack/playground/lz4-simd-20261030/selected/rrt/tmp/lz4-final-lifecycle-001"
+  ],
+  "cwd": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected",
+  "started_at": "2026-10-30T10:59:26.194898+00:00",
+  "private_state_root": "/dev/shm/lz4life",
+  "external_server_url_unset": true,
+  "environment_overrides": {
+    "RRT_PIC_STATE_DIR": "/dev/shm/lz4life"
+  },
+  "factory": "945d81c5226f009683fb96a46be4e52e2473701f",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "artifact_sha256": "0e83f8056472c542ce80db0692b29af39d9ae76022684cf7bb8938081f93e7ac",
+  "node": "v24.11.1",
+  "scope": "Fresh-install/current-image self-KEEP lifecycle only; no performance or old-contract compatibility claim.",
+  "finished_at": "2026-10-30T11:00:24.236969+00:00",
+  "elapsed_seconds": 58.04208097800006,
+  "exit": 0,
+  "stdout": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-lifecycle.log",
+    "bytes": 321,
+    "sha256": "9c4b0aebd036d468245212e8fcc9d5ef45430db5505149e63b63459a70e6b9ff"
+  }
+}

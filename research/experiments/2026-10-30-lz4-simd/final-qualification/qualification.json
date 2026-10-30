@@ -1,0 +1,207 @@
+{
+  "format": "lz4-simd-final-qualification-v1",
+  "recorded_at": "2026-10-30T11:03:15.432535+00:00",
+  "status": "PASS",
+  "selection_scope": "Actual lifecycle/callback gate only; performance selection remains root/reviewer decision",
+  "factory": "945d81c5226f009683fb96a46be4e52e2473701f",
+  "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "sdk_gitlink": "160000 commit d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b\tcdk-rsx",
+  "sdk_index_gitlink": "160000 d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b 0\tcdk-rsx",
+  "source_sha256": "2ec2150586cf02365351efac1376c745ef79c792629b41bdcb8f4cd5241e34e2",
+  "inventory_sha256": "61fdfd586b5635ac4714716334a80693442b66d0e12fcf0b14ae6af369323522",
+  "source_counts": {
+    "factory": 2050,
+    "sdk": 429
+  },
+  "tracked_counts": {
+    "factory": 40874,
+    "sdk": 429
+  },
+  "source_unchanged": true,
+  "generated_host_runtime_unchanged": true,
+  "fixture_files_unchanged": true,
+  "both_selected_git_roots_clean": true,
+  "started_at": "2026-10-30T10:59:26.194898+00:00",
+  "finished_at": "2026-10-30T11:01:24.855479+00:00",
+  "fourcans_lifecycle": {
+    "exit": 0,
+    "elapsed_seconds": 58.04208097800006,
+    "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-finish-artifacts-001",
+    "artifact_sha256": "0e83f8056472c542ce80db0692b29af39d9ae76022684cf7bb8938081f93e7ac",
+    "artifact_bytes": 3674688,
+    "features": [
+      "tripwire",
+      "tripwire-workload"
+    ],
+    "checks": {
+      "heavy_graphs_and_typed_block_bytes": true,
+      "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+      "fresh_heavy_work_after_keep": true,
+      "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+      "original_wait_continues_then_drained_keep_succeeds": true
+    },
+    "manifest_records_verified_before_and_after": 1050,
+    "result": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-lifecycle/result.json",
+      "bytes": 7323,
+      "sha256": "c4b1c2315e6c64cfcdfa173948b1dd689763f4276cbdcd786c6ac113f6410be9"
+    },
+    "command_receipt": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-lifecycle-command.json",
+      "bytes": 1395,
+      "sha256": "4d8a9df7d4a4241fbb64735cdd626a03d1b0d7edb8da14e2e68587424e0ba250"
+    },
+    "artifact_receipt": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/fourcans-artifact-receipt.json",
+      "bytes": 3323,
+      "sha256": "7face8cda5e7bfd8d5487f4a7577127ea3f7165594bfd1a6be051d9f33900f16"
+    }
+  },
+  "callback_safety": {
+    "exit": 0,
+    "elapsed_seconds": 24.54382456999997,
+    "artifact": "/srv/shared/code/newstack/playground/lz4-simd-20261030/selected-callback-finish-artifacts-001",
+    "artifact_sha256": "974e3a70269135d1dd26050f52a69975e13ea223b3f94066fec5751cee41004d",
+    "artifact_bytes": 1652427,
+    "features": [
+      "tripwire"
+    ],
+    "different_fixture_image": true,
+    "checks": 15,
+    "check_names": [
+      "real reject reports DefiniteReject; retry reports ReplyReceived with a decoded ACK and dispatches the exact saved packet once",
+      "real Reactor callback trap rolls back mutation; cleanup reports UnknownOrAbandoned in a fresh frame and returns permits once",
+      "pending transport KEEP rejects atomically; original retry later drains without duplicate dispatch",
+      "real malformed ACK reports ReplyReceived without an ACK, releases permits, retains exact bytes and retries without duplicate dispatch",
+      "real ACK byte limit reports ReplyReceived without an ACK, releases permits, retains exact bytes and retries without duplicate dispatch",
+      "real cycle preflight reports NotDispatched and sends no native request",
+      "real eight-byte native reply exceeds the four-byte CDK cap and still reports ReplyReceived",
+      "live native callback KEEP rejects and preserves exact original Calling/request/deadline",
+      "native mapper callback trap rolls back sentinel; cleanup reports uncertainty and releases logical/physical slots once",
+      "capacity-one native slot is reusable while original uncertain request remains unchanged and unretried",
+      "explicit original-operation reconciliation permits drained KEEP and preserved state",
+      "real handler callback trap drops owned future in recovery, opens a fresh frame and finalizes Unknown once",
+      "early handler sink ends logical work; callback trap retains result and releases only physical lifetime",
+      "normal handler return without sink reports Unknown and releases physical slot without trap cleanup",
+      "drained KEEP after callback recovery rebinds services and accepts a fresh real native operation"
+    ],
+    "trap_counts": {
+      "intentional real Reactor finalization callback trap": 1,
+      "intentional real native mapper callback trap": 1,
+      "intentional real handler callback trap": 2
+    },
+    "manifest_records_verified_before_and_after": 1047,
+    "result": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/callback-safety/actual-ic.json",
+      "bytes": 18426,
+      "sha256": "0cd652b923a1921b513b48082a8c24082c18cb5c5d2823c7f697707e07c6e7a6"
+    },
+    "trap_log": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/callback-safety/callback-trap-logs.json",
+      "bytes": 4866,
+      "sha256": "8e52dfb2c7cd2ec081c148cba8afb50a4ce48233dbcf2f3820e19be6cb4b8673"
+    },
+    "command_receipt": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/callback-safety-command.json",
+      "bytes": 1384,
+      "sha256": "49822aaead84fb1225f5c820e225cdfb5bc01ebfef71c79bc99581c779c2d04e"
+    },
+    "build_receipt": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/callback-build-receipt.json",
+      "bytes": 4244,
+      "sha256": "8bbc6a5e1e4a92b6c95ca12a5015977a238cd20472039ae9d41bad99e18fdee3"
+    },
+    "scope": "Actual RRT reply/reject callbacks, trap cleanup, ACK validation/retry, and CDK response-cap/cycle-preflight classification; excludes SYS_UNKNOWN timing, call_perform failure, pre-first-poll cancellation, delivery-tail bounds and application financial accounting"
+  },
+  "owned_cleanup": [
+    {
+      "path": "/dev/shm/lz4life",
+      "private_server_absent": true,
+      "owned_servers_remaining": [],
+      "state_children_remaining": [],
+      "removed_empty_state_parent": true,
+      "session_shutdown_removed_private_state_children": true,
+      "no_other_process_or_state_touched": true
+    },
+    {
+      "path": "/dev/shm/lz4cb",
+      "private_server_absent": true,
+      "owned_servers_remaining": [],
+      "state_children_remaining": [],
+      "removed_empty_state_parent": true,
+      "session_shutdown_removed_private_state_children": true,
+      "no_other_process_or_state_touched": true
+    }
+  ],
+  "guards": {
+    "inputs-before.json": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/inputs-before.json",
+      "bytes": 10640931,
+      "sha256": "12485aaeffcdac2e49ab1b8cefb8ba6d68d05b720e3d515dad1fca24b01f6fca"
+    },
+    "inputs-before-lifecycle.json": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/inputs-before-lifecycle.json",
+      "bytes": 10640931,
+      "sha256": "5a3a0d42dcb4d2c8287761c0da2bfc0ed743d004edc05d54cc695f2e23177410"
+    },
+    "inputs-after-callback-build.json": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/inputs-after-callback-build.json",
+      "bytes": 10640931,
+      "sha256": "d6edbf41e76c8f0d402a108e0e25d01ea5afb653a8ddccca9049dc0be5c54833"
+    },
+    "inputs-after.json": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/inputs-after.json",
+      "bytes": 10640931,
+      "sha256": "491b01c70c44bba593923ded76fb9d428d79f68f4c991989abba9affec683db6"
+    }
+  },
+  "guard_helper": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/capture-inputs.py",
+    "bytes": 4655,
+    "sha256": "732c89459473b461363e436d89e1bcf4cf34dc116a1a93c6c4e005c43b770e74"
+  },
+  "guard_comparison": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/compare-inputs.py",
+    "bytes": 878,
+    "sha256": "88a462e303e35f35f7b145b24fe3dfdaf96d7b646a23f537a9c7e10d6620d243"
+  },
+  "manifest_reverification": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/manifest-verification-after.json",
+    "bytes": 1089,
+    "sha256": "d86a3590c4f809b0fb92022f01ce4079b0eccc304088bce17b4ea6e4d8d4de74"
+  },
+  "preserved_documentation_followup": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/documentation-followup-945d81c5.json",
+    "bytes": 1629,
+    "sha256": "440d8f6a4f15c4731e35ac8c47206e27354a2fa5b87f91c81a50603e77907402"
+  },
+  "preflight_feature_assumption_note": {
+    "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/preflight-feature-assumption.json",
+    "bytes": 578,
+    "sha256": "0367b5e9cae45ad63a98c25a44b22856dc98ab9333b18d440c008fd17791b321"
+  },
+  "main_preservation": {
+    "factory": "b465fbc1a6e3dc9809b893335dccae54c09e0d11",
+    "sdk": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+    "preexisting_tracked_files": 44,
+    "all_preexisting_tracked_wip_bytes_unchanged": true,
+    "before": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/main-tracked-wip-before.json",
+      "bytes": 14781,
+      "sha256": "6a43e3157b2616cb8d8f8455e178a55d1afed504619ba488684547dcc7395b4c"
+    },
+    "after": {
+      "path": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/final-qualification/main-tracked-wip-after.json",
+      "bytes": 15979,
+      "sha256": "50e58689d19d1f8411ca50f798156991a7a3aba91df0882cc7bcaadbbcc38cda"
+    }
+  },
+  "server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "external_server_url_unset": true,
+  "fixtures_serial": true,
+  "lane_cargo_builds": 0,
+  "lane_heavy16_runs": 0,
+  "production_or_fixture_source_edits": false,
+  "upgrade_scope": "Fresh installs and same current image drained KEEP only. No old-class-ABI, old-contract, other-codec or migration qualification.",
+  "performance_scope": "No instruction/cycle/page/latency/memory performance claim inferred from these fixtures; root matched Heavy and independent IC audit are separate."
+}

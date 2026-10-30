@@ -1,0 +1,20 @@
+{
+  "factory_head": "52301b18b165b6132acbe77062db748667908aa1",
+  "encoder_source_commit": "de0a68403c2ebcc2774d9f83f80d0eb8fedc05b8",
+  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "worktree": "/srv/shared/code/newstack/playground/lz4-simd-20261030/screen-encoder-hybrid",
+  "bench_commits": [
+    "1699727f49d26e8f7b1243d4ff59c0fa1c7d0bd8",
+    "0affbf5940a437fcb774e3c867000fd4826270a2",
+    "314fea66273f754a09ffda6fe07ff5c262bf3dd7"
+  ],
+  "corpus": {
+    "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/rrt-corpus/manifest.json",
+    "sha256": "429a91896b9364149f30b3fe2454db8a0f9634e70a6285727999ef7fc4a8a435"
+  },
+  "oracle": {
+    "path": "/srv/shared/code/newstack/playground/lz4-simd-20261030/bench-evidence/compression-oracle",
+    "sha256": "b87c40ec5a9f8b4a9a40ecfdf7b88b00404308c9caeff8e68df382615906fa92"
+  },
+  "gate_status": "Frozen before Cargo compilation and actual-Wasm qualification; no Cargo lease is held. Source peer review pending; native standalone tests are source-only scalar scope."
+}

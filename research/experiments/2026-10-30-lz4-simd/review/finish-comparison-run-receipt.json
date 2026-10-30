@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-30T11:06:57.417785+00:00",
+  "command": [
+    "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/compare-heavy.py",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/control-finish-raw-audit.json",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/selected-finish-raw-audit.json",
+    "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/review/control-vs-selected-finish.json"
+  ],
+  "returncode": 0,
+  "stdout": "{\"status\": \"PASS\", \"work_differences\": {}, \"complete_replicated_delta\": {\"executions\": 0, \"instructions\": -11670367, \"pageAccessInstructions\": 0, \"access64\": 0, \"dirty64\": 0, \"errors\": 0, \"otherInstructionsBySubtraction\": -11670367}, \"instruction_change_percent\": -0.014355563095236876, \"complete_cycles_delta\": -23340734, \"cycle_change_percent\": -0.007121487904175427, \"model_millis\": {\"control\": 29400, \"candidate\": 29400}, \"root_latency\": {\"control\": {\"scope\": \"request receipt to completion; excludes IC ingress queue\", \"samples\": 18000, \"total\": 18000, \"p50\": 4800, \"p95\": 12600, \"maximum\": 19800}, \"candidate\": {\"scope\": \"request receipt to completion; excludes IC ingress queue\", \"samples\": 18000, \"total\": 18000, \"p50\": 4800, \"p95\": 12600, \"maximum\": 19800}}, \"memory_after_drain\": {\"control\": {\"wasm_memory_size\": 269484032, \"stable_memory_size\": 0}, \"candidate\": {\"wasm_memory_size\": 269484032, \"stable_memory_size\": 0}}, \"installed_wasm_change_percent\": 0.013826214284547845}\n",
+  "stderr": ""
+}
