@@ -41,19 +41,19 @@ pub fn fetch_full(field: BytesView<'_, 1048576>) -> Vec<u8> {
         .expect("complete body copy")
 }
 
-#[cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024)]
+#[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024))]
 pub fn compute(request: Input<'_>) -> [u8; Report::FIXED_LEN] {
     let body = fetch_full(request.body().expect("selected body descriptor"));
     reply(model::sample(request.nonce(), &body))
 }
 
-#[cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024)]
+#[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024))]
 pub fn reject(request: Input<'_>) -> [u8; Report::FIXED_LEN] {
     assert_eq!(request.user_id(), 0, "reject profile requires user zero");
     reply(model::rejected(request.nonce()))
 }
 
-#[cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024)]
+#[cfg_attr(target_family = "wasm", cdk_rsx::update(tripwire, max_arg_bytes = 2 * 1024 * 1024))]
 pub fn prefix16(request: Input<'_>) -> [u8; Report::FIXED_LEN] {
     let field = request.body().expect("selected body descriptor");
     let mut workspace = [0; 16];
