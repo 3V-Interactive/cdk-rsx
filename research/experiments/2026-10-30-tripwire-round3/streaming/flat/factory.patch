@@ -1,0 +1,19 @@
+From 403ef79ba754e7dafc195b920303b6d772cf9348 Mon Sep 17 00:00:00 2001
+From: Anvil <4953655+furs@users.noreply.github.com>
+Date: Fri, 30 Oct 2026 04:54:15 +0000
+Subject: [PATCH] Select flattened outgoing argument carrier experiment
+
+---
+ cdk-rsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cdk-rsx b/cdk-rsx
+index 6f9b0805..87586913 160000
+--- a/cdk-rsx
++++ b/cdk-rsx
+@@ -1 +1 @@
+-Subproject commit 6f9b0805bc1d8e0440730e31c5e31b0fd7033084
++Subproject commit 8758691374c3769e37ada878a44fd965e064154a
+-- 
+2.50.1
+

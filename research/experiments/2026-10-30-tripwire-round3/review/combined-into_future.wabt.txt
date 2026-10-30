@@ -1,0 +1,52 @@
+1ca5f3 func[3719] <_RNvXsn_NtCsjwWCajpvUcq_7cdk_rsx4callNtB5_4CallNtNtNtCsbj3OgJ0fL7e_4core6future11into_future10IntoFuture11into_future>:
+ 1ca5f4: 01 7e                      | local[1] type=i64
+ 1ca5f6: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 1ca5fc: 42 90 01                   | i64.const 144
+ 1ca5ff: 7d                         | i64.sub
+ 1ca600: 22 01                      | local.tee 1
+ 1ca602: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1ca608: 20 01                      | local.get 1
+ 1ca60a: 42 10                      | i64.const 16
+ 1ca60c: 7c                         | i64.add
+ 1ca60d: 20 00                      | local.get 0
+ 1ca60f: 42 80 01                   | i64.const 128
+ 1ca612: fc 0a 00 00                | memory.copy 0 0
+ 1ca616: 10 d1 93 80 80 00          | call 2513 <_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2>
+ 1ca61c: 02 40                      | block
+ 1ca61e: 42 80 e3 ed 80 80 80 80 80 |   i64.const 1798528
+ 1ca627: 80 00                      | 
+ 1ca629: 42 10                      |   i64.const 16
+ 1ca62b: 42 a0 01                   |   i64.const 160
+ 1ca62e: 10 8b 9e 80 80 00          |   call 3851 <_RNvXs5_NtCs6HEDzh7pBte_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCsbj3OgJ0fL7e_4core5alloc6global11GlobalAlloc5alloc>
+ 1ca634: 22 00                      |   local.tee 0
+ 1ca636: 42 00                      |   i64.const 0
+ 1ca638: 52                         |   i64.ne
+ 1ca639: 0d 00                      |   br_if 0
+ 1ca63b: 42 10                      |   i64.const 16
+ 1ca63d: 42 a0 01                   |   i64.const 160
+ 1ca640: 10 c1 9e 80 80 00          |   call 3905 <_RNvNtCs2diQjrjJmtQ_5alloc5alloc18handle_alloc_error>
+ 1ca646: 00                         |   unreachable
+ 1ca647: 0b                         | end
+ 1ca648: 20 00                      | local.get 0
+ 1ca64a: 42 00                      | i64.const 0
+ 1ca64c: 37 03 10                   | i64.store 3 16
+ 1ca64f: 20 00                      | local.get 0
+ 1ca651: 42 01                      | i64.const 1
+ 1ca653: 37 03 08                   | i64.store 3 8
+ 1ca656: 20 00                      | local.get 0
+ 1ca658: 42 01                      | i64.const 1
+ 1ca65a: 37 03 00                   | i64.store 3 0
+ 1ca65d: 20 00                      | local.get 0
+ 1ca65f: 42 18                      | i64.const 24
+ 1ca661: 7c                         | i64.add
+ 1ca662: 20 01                      | local.get 1
+ 1ca664: 42 08                      | i64.const 8
+ 1ca666: 7c                         | i64.add
+ 1ca667: 42 88 01                   | i64.const 136
+ 1ca66a: fc 0a 00 00                | memory.copy 0 0
+ 1ca66e: 20 01                      | local.get 1
+ 1ca670: 42 90 01                   | i64.const 144
+ 1ca673: 7c                         | i64.add
+ 1ca674: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1ca67a: 20 00                      | local.get 0
+ 1ca67c: 0b                         | end

@@ -1,0 +1,570 @@
+{
+  "control": {
+    "save_node": {
+      "function_index": 190,
+      "body_bytes": 701,
+      "direct_calls": 11,
+      "bulk_sites": [
+        {
+          "instruction": " 02a630: fc 0a 00 00                |               memory.copy 0 0",
+          "preceding": [
+            " 02a628: 42 b0 03                   |               i64.const 432",
+            " 02a62b: 7c                         |               i64.add",
+            " 02a62c: 20 03                      |               local.get 3",
+            " 02a62e: 20 01                      |               local.get 1"
+          ]
+        },
+        {
+          "instruction": " 02a646: fc 0a 00 00                |             memory.copy 0 0",
+          "preceding": [
+            " 02a63e: 42 04                      |             i64.const 4",
+            " 02a640: 7c                         |             i64.add",
+            " 02a641: 20 07                      |             local.get 7",
+            " 02a643: 42 ac 03                   |             i64.const 428"
+          ]
+        },
+        {
+          "instruction": " 02a668: fc 0a 00 00                |           memory.copy 0 0",
+          "preceding": [
+            " 02a660: 42 28                      |           i64.const 40",
+            " 02a662: 7c                         |           i64.add",
+            " 02a663: 20 01                      |           local.get 1",
+            " 02a665: 42 b0 03                   |           i64.const 432"
+          ]
+        },
+        {
+          "instruction": " 02a676: fc 0a 00 00                |           memory.copy 0 0",
+          "preceding": [
+            " 02a66e: 42 04                      |           i64.const 4",
+            " 02a670: 7c                         |           i64.add",
+            " 02a671: 20 07                      |           local.get 7",
+            " 02a673: 42 ac 03                   |           i64.const 428"
+          ]
+        }
+      ]
+    },
+    "save_execution": {
+      "function_index": 191,
+      "body_bytes": 4236,
+      "direct_calls": 22,
+      "bulk_sites": [
+        {
+          "instruction": " 02a884: fc 0a 00 00                |                           memory.copy 0 0",
+          "preceding": [
+            " 02a87b: 42 d8 00                   |                           i64.const 88",
+            " 02a87e: 7c                         |                           i64.add",
+            " 02a87f: 20 08                      |                           local.get 8",
+            " 02a881: 42 b8 01                   |                           i64.const 184"
+          ]
+        },
+        {
+          "instruction": " 02a88f: fc 0a 00 00                |                           memory.copy 0 0",
+          "preceding": [
+            " 02a884: fc 0a 00 00                |                           memory.copy 0 0",
+            " 02a888: 20 08                      |                           local.get 8",
+            " 02a88a: 20 03                      |                           local.get 3",
+            " 02a88c: 42 b8 01                   |                           i64.const 184"
+          ]
+        },
+        {
+          "instruction": " 02a9c6: fc 0a 00 00                |                                               memory.copy 0 0",
+          "preceding": [
+            " 02a9be: 20 08                      |                                               local.get 8",
+            " 02a9c0: 42 0d                      |                                               i64.const 13",
+            " 02a9c2: 7c                         |                                               i64.add",
+            " 02a9c3: 42 ab 01                   |                                               i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02a9f3: fc 0a 00 00                |                                                 memory.copy 0 0",
+          "preceding": [
+            " 02a9ed: 42 03                      |                                                 i64.const 3",
+            " 02a9ef: 86                         |                                                 i64.shl",
+            " 02a9f0: 7c                         |                                                 i64.add",
+            " 02a9f1: 20 0a                      |                                                 local.get 10"
+          ]
+        },
+        {
+          "instruction": " 02aa16: fc 0a 00 00                |                                                 memory.copy 0 0",
+          "preceding": [
+            " 02aa0f: 42 b8 01                   |                                                 i64.const 184",
+            " 02aa12: 7e                         |                                                 i64.mul",
+            " 02aa13: 7c                         |                                                 i64.add",
+            " 02aa14: 20 10                      |                                                 local.get 16"
+          ]
+        },
+        {
+          "instruction": " 02aa4d: fc 0a 00 00                |                                               memory.copy 0 0",
+          "preceding": [
+            " 02aa44: 20 04                      |                                               local.get 4",
+            " 02aa46: 42 d5 06                   |                                               i64.const 853",
+            " 02aa49: 7c                         |                                               i64.add",
+            " 02aa4a: 42 ab 01                   |                                               i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02aaf1: fc 0a 00 00                |                                           memory.copy 0 0",
+          "preceding": [
+            " 02aae9: 20 01                      |                                           local.get 1",
+            " 02aaeb: 42 0d                      |                                           i64.const 13",
+            " 02aaed: 7c                         |                                           i64.add",
+            " 02aaee: 42 ab 01                   |                                           i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02ab1e: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02ab18: 42 03                      |                                             i64.const 3",
+            " 02ab1a: 86                         |                                             i64.shl",
+            " 02ab1b: 7c                         |                                             i64.add",
+            " 02ab1c: 20 0a                      |                                             local.get 10"
+          ]
+        },
+        {
+          "instruction": " 02ab41: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02ab3a: 42 b8 01                   |                                             i64.const 184",
+            " 02ab3d: 7e                         |                                             i64.mul",
+            " 02ab3e: 7c                         |                                             i64.add",
+            " 02ab3f: 20 02                      |                                             local.get 2"
+          ]
+        },
+        {
+          "instruction": " 02ab75: fc 0a 00 00                |                                           memory.copy 0 0",
+          "preceding": [
+            " 02ab6c: 20 04                      |                                           local.get 4",
+            " 02ab6e: 42 d5 06                   |                                           i64.const 853",
+            " 02ab71: 7c                         |                                           i64.add",
+            " 02ab72: 42 ab 01                   |                                           i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02abc2: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02abbb: 42 08                      |                                             i64.const 8",
+            " 02abbd: 7c                         |                                             i64.add",
+            " 02abbe: 20 08                      |                                             local.get 8",
+            " 02abc0: 20 0f                      |                                             local.get 15"
+          ]
+        },
+        {
+          "instruction": " 02abe9: fc 0a 00 00                |                                           memory.copy 0 0",
+          "preceding": [
+            " 02abe1: 20 0f                      |                                           local.get 15",
+            " 02abe3: 42 e0 00                   |                                           i64.const 96",
+            " 02abe6: 7c                         |                                           i64.add",
+            " 02abe7: 20 10                      |                                           local.get 16"
+          ]
+        },
+        {
+          "instruction": " 02ac07: fc 0a 00 00                |                                         memory.copy 0 0",
+          "preceding": [
+            " 02abfe: 42 e0 00                   |                                         i64.const 96",
+            " 02ac01: 7c                         |                                         i64.add",
+            " 02ac02: 20 03                      |                                         local.get 3",
+            " 02ac04: 42 b8 01                   |                                         i64.const 184"
+          ]
+        },
+        {
+          "instruction": " 02ac3d: fc 0a 00 00                |                                         memory.copy 0 0",
+          "preceding": [
+            " 02ac34: 20 04                      |                                         local.get 4",
+            " 02ac36: 42 9d 05                   |                                         i64.const 669",
+            " 02ac39: 7c                         |                                         i64.add",
+            " 02ac3a: 42 ab 01                   |                                         i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02ac73: fc 0a 00 00                |                                         memory.copy 0 0",
+          "preceding": [
+            " 02ac6a: 20 04                      |                                         local.get 4",
+            " 02ac6c: 42 95 02                   |                                         i64.const 277",
+            " 02ac6f: 7c                         |                                         i64.add",
+            " 02ac70: 42 ab 01                   |                                         i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02ad1a: fc 0a 00 00                |                                                     memory.copy 0 0",
+          "preceding": [
+            " 02ad14: 86                         |                                                     i64.shl",
+            " 02ad15: 7c                         |                                                     i64.add",
+            " 02ad16: 20 02                      |                                                     local.get 2",
+            " 02ad18: 20 0b                      |                                                     local.get 11"
+          ]
+        },
+        {
+          "instruction": " 02ad44: fc 0a 00 00                |                                                   memory.copy 0 0",
+          "preceding": [
+            " 02ad3d: 42 b8 01                   |                                                   i64.const 184",
+            " 02ad40: 7e                         |                                                   i64.mul",
+            " 02ad41: 7c                         |                                                   i64.add",
+            " 02ad42: 20 07                      |                                                   local.get 7"
+          ]
+        },
+        {
+          "instruction": " 02ad8c: fc 0a 00 00                |                                                 memory.copy 0 0",
+          "preceding": [
+            " 02ad83: 20 04                      |                                                 local.get 4",
+            " 02ad85: 42 cd 03                   |                                                 i64.const 461",
+            " 02ad88: 7c                         |                                                 i64.add",
+            " 02ad89: 42 ab 01                   |                                                 i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02adca: fc 0a 00 00                |                                                   memory.copy 0 0",
+          "preceding": [
+            " 02adc4: 42 03                      |                                                   i64.const 3",
+            " 02adc6: 86                         |                                                   i64.shl",
+            " 02adc7: 7c                         |                                                   i64.add",
+            " 02adc8: 20 07                      |                                                   local.get 7"
+          ]
+        },
+        {
+          "instruction": " 02af9c: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02af94: 20 03                      |                                             local.get 3",
+            " 02af96: 42 0d                      |                                             i64.const 13",
+            " 02af98: 7c                         |                                             i64.add",
+            " 02af99: 42 ab 01                   |                                             i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02afc9: fc 0a 00 00                |                                               memory.copy 0 0",
+          "preceding": [
+            " 02afc3: 42 03                      |                                               i64.const 3",
+            " 02afc5: 86                         |                                               i64.shl",
+            " 02afc6: 7c                         |                                               i64.add",
+            " 02afc7: 20 18                      |                                               local.get 24"
+          ]
+        },
+        {
+          "instruction": " 02afec: fc 0a 00 00                |                                               memory.copy 0 0",
+          "preceding": [
+            " 02afe5: 42 b8 01                   |                                               i64.const 184",
+            " 02afe8: 7e                         |                                               i64.mul",
+            " 02afe9: 7c                         |                                               i64.add",
+            " 02afea: 20 07                      |                                               local.get 7"
+          ]
+        },
+        {
+          "instruction": " 02b020: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02b017: 20 04                      |                                             local.get 4",
+            " 02b019: 42 d5 06                   |                                             i64.const 853",
+            " 02b01c: 7c                         |                                             i64.add",
+            " 02b01d: 42 ab 01                   |                                             i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02b060: fc 0a 00 00                |                                               memory.copy 0 0",
+          "preceding": [
+            " 02b059: 7c                         |                                               i64.add",
+            " 02b05a: 42 d8 10                   |                                               i64.const 2136",
+            " 02b05d: 7c                         |                                               i64.add",
+            " 02b05e: 20 02                      |                                               local.get 2"
+          ]
+        },
+        {
+          "instruction": " 02b188: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02b17f: 20 04                      |                                             local.get 4",
+            " 02b181: 42 9d 05                   |                                             i64.const 669",
+            " 02b184: 7c                         |                                             i64.add",
+            " 02b185: 42 ab 01                   |                                             i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02b206: fc 0a 00 00                |                                                 memory.copy 0 0",
+          "preceding": [
+            " 02b1fd: 20 04                      |                                                 local.get 4",
+            " 02b1ff: 42 cd 03                   |                                                 i64.const 461",
+            " 02b202: 7c                         |                                                 i64.add",
+            " 02b203: 42 ab 01                   |                                                 i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02b230: fc 0a 00 00                |                                                 memory.copy 0 0",
+          "preceding": [
+            " 02b229: 20 0b                      |                                                 local.get 11",
+            " 02b22b: 7c                         |                                                 i64.add",
+            " 02b22c: 20 10                      |                                                 local.get 16",
+            " 02b22e: 20 18                      |                                                 local.get 24"
+          ]
+        },
+        {
+          "instruction": " 02b260: fc 0a 00 00                |                                                 memory.copy 0 0",
+          "preceding": [
+            " 02b25a: 7e                         |                                                 i64.mul",
+            " 02b25b: 7c                         |                                                 i64.add",
+            " 02b25c: 20 08                      |                                                 local.get 8",
+            " 02b25e: 20 16                      |                                                 local.get 22"
+          ]
+        },
+        {
+          "instruction": " 02b290: fc 0a 00 00                |                                               memory.copy 0 0",
+          "preceding": [
+            " 02b287: 20 04                      |                                               local.get 4",
+            " 02b289: 42 cd 03                   |                                               i64.const 461",
+            " 02b28c: 7c                         |                                               i64.add",
+            " 02b28d: 42 ab 01                   |                                               i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02b2ad: fc 0a 00 00                |                                               memory.copy 0 0",
+          "preceding": [
+            " 02b2a6: 20 08                      |                                               local.get 8",
+            " 02b2a8: 20 0b                      |                                               local.get 11",
+            " 02b2aa: 7c                         |                                               i64.add",
+            " 02b2ab: 20 18                      |                                               local.get 24"
+          ]
+        },
+        {
+          "instruction": " 02b3e3: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02b3da: 20 04                      |                                             local.get 4",
+            " 02b3dc: 42 d5 06                   |                                             i64.const 853",
+            " 02b3df: 7c                         |                                             i64.add",
+            " 02b3e0: 42 ab 01                   |                                             i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02b420: fc 0a 00 00                |                                             memory.copy 0 0",
+          "preceding": [
+            " 02b417: 20 04                      |                                             local.get 4",
+            " 02b419: 42 95 02                   |                                             i64.const 277",
+            " 02b41c: 7c                         |                                             i64.add",
+            " 02b41d: 42 ab 01                   |                                             i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02b50e: fc 0a 00 00                |                                         memory.copy 0 0",
+          "preceding": [
+            " 02b505: 20 04                      |                                         local.get 4",
+            " 02b507: 42 cd 03                   |                                         i64.const 461",
+            " 02b50a: 7c                         |                                         i64.add",
+            " 02b50b: 42 ab 01                   |                                         i64.const 171"
+          ]
+        },
+        {
+          "instruction": " 02b672: fc 0a 00 00                |                   memory.copy 0 0",
+          "preceding": [
+            " 02b66b: 42 08                      |                   i64.const 8",
+            " 02b66d: 7c                         |                   i64.add",
+            " 02b66e: 20 01                      |                   local.get 1",
+            " 02b670: 20 10                      |                   local.get 16"
+          ]
+        },
+        {
+          "instruction": " 02b699: fc 0a 00 00                |                 memory.copy 0 0",
+          "preceding": [
+            " 02b691: 20 10                      |                 local.get 16",
+            " 02b693: 42 e0 00                   |                 i64.const 96",
+            " 02b696: 7c                         |                 i64.add",
+            " 02b697: 20 08                      |                 local.get 8"
+          ]
+        },
+        {
+          "instruction": " 02b6b7: fc 0a 00 00                |               memory.copy 0 0",
+          "preceding": [
+            " 02b6ae: 42 e0 00                   |               i64.const 96",
+            " 02b6b1: 7c                         |               i64.add",
+            " 02b6b2: 20 03                      |               local.get 3",
+            " 02b6b4: 42 b8 01                   |               i64.const 184"
+          ]
+        },
+        {
+          "instruction": " 02b733: fc 0a 00 00                |         memory.copy 0 0",
+          "preceding": [
+            " 02b72a: 42 e0 00                   |         i64.const 96",
+            " 02b72d: 7c                         |         i64.add",
+            " 02b72e: 20 03                      |         local.get 3",
+            " 02b730: 42 b8 01                   |         i64.const 184"
+          ]
+        }
+      ]
+    }
+  },
+  "state-copy": {
+    "save_node": {
+      "function_index": 192,
+      "body_bytes": 1168,
+      "direct_calls": 5,
+      "bulk_sites": []
+    },
+    "save_execution": {
+      "function_index": 194,
+      "body_bytes": 868,
+      "direct_calls": 5,
+      "bulk_sites": []
+    }
+  },
+  "streaming-flat": {
+    "into_future": {
+      "header": "1c8e65 func[3715] <_RNvXsn_NtCsf3OHb3CozPY_7cdk_rsx4callNtB5_4CallNtNtNtCsbj3OgJ0fL7e_4core6future11into_future10IntoFuture11into_future>:",
+      "initial_instructions": [
+        " 1c8e66: 01 7e                      | local[1] type=i64",
+        " 1c8e68: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>",
+        " 1c8e6e: 42 90 01                   | i64.const 144",
+        " 1c8e71: 7d                         | i64.sub",
+        " 1c8e72: 22 01                      | local.tee 1",
+        " 1c8e74: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>",
+        " 1c8e7a: 20 01                      | local.get 1",
+        " 1c8e7c: 42 10                      | i64.const 16",
+        " 1c8e7e: 7c                         | i64.add",
+        " 1c8e7f: 20 00                      | local.get 0",
+        " 1c8e81: 42 80 01                   | i64.const 128",
+        " 1c8e84: fc 0a 00 00                | memory.copy 0 0",
+        " 1c8e88: 10 c8 93 80 80 00          | call 2504 <_RNvCsliXqPUoegt5_7___rustc35___rust_no_alloc_shim_is_unstable_v2>",
+        " 1c8e8e: 02 40                      | block",
+        " 1c8e90: 42 f0 e5 ed 80 80 80 80 80 |   i64.const 1798896",
+        " 1c8e99: 80 00                      | ",
+        " 1c8e9b: 42 10                      |   i64.const 16"
+      ],
+      "allocator_context": [
+        [
+          " 1c8e90: 42 f0 e5 ed 80 80 80 80 80 |   i64.const 1798896",
+          " 1c8e99: 80 00                      | ",
+          " 1c8e9b: 42 10                      |   i64.const 16",
+          " 1c8e9d: 42 a0 01                   |   i64.const 160",
+          " 1c8ea0: 10 87 9e 80 80 00          |   call 3847 <_RNvXs5_NtCs5odYG5uzqfg_16cdk_rsx_platform4wasmNtB5_16RuntimeAllocatorNtNtNtCsbj3OgJ0fL7e_4core5alloc6global11GlobalAlloc5alloc>"
+        ]
+      ]
+    },
+    "parts_append": {
+      "header": "1c732e func[3674] <_RINvMNtNtCsf3OHb3CozPY_7cdk_rsx4call8raw_argsNtB3_11RawArgParts9append_toNvCsgIWZ6E9lsCI_11cdk_rsx_sys16call_data_appendEB7_>:",
+      "function_index": 3674,
+      "prologue": [
+        "1c732e func[3674] <_RINvMNtNtCsf3OHb3CozPY_7cdk_rsx4call8raw_argsNtB3_11RawArgParts9append_toNvCsgIWZ6E9lsCI_11cdk_rsx_sys16call_data_appendEB7_>:",
+        " 1c732f: 07 7e                      | local[1..7] type=i64",
+        " 1c7331: 01 7f                      | local[8] type=i32",
+        " 1c7333: 02 7e                      | local[9..10] type=i64",
+        " 1c7335: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>",
+        " 1c733b: 42 80 20                   | i64.const 4096",
+        " 1c733e: 7d                         | i64.sub",
+        " 1c733f: 22 01                      | local.tee 1",
+        " 1c7341: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>",
+        " 1c7347: 42 00                      | i64.const 0",
+        " 1c7349: 21 02                      | local.set 2",
+        " 1c734b: 02 40                      | block",
+        " 1c734d: 02 40                      |   block",
+        " 1c734f: 20 00                      |     local.get 0"
+      ],
+      "callers": [
+        {
+          "header": "175d43 func[2869] <_RNCNvMs2_NtCs8LgudZUiMIL_12cdk_rsx_takt6driverNtB7_6Driver4step0B9_>:",
+          "initial_instructions": [
+            "175d43 func[2869] <_RNCNvMs2_NtCs8LgudZUiMIL_12cdk_rsx_takt6driverNtB7_6Driver4step0B9_>:",
+            " 175d44: 07 7e                      | local[2..8] type=i64",
+            " 175d46: 02 7f                      | local[9..10] type=i32",
+            " 175d48: 02 7e                      | local[11..12] type=i64",
+            " 175d4a: 02 7f                      | local[13..14] type=i32",
+            " 175d4c: 01 7e                      | local[15] type=i64",
+            " 175d4e: 02 7b                      | local[16..17] type=v128",
+            " 175d50: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>",
+            " 175d56: 42 b0 03                   | i64.const 432",
+            " 175d59: 7d                         | i64.sub",
+            " 175d5a: 22 02                      | local.tee 2",
+            " 175d5c: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>",
+            " 175d62: 02 40                      | block",
+            " 175d64: 02 40                      |   block",
+            " 175d66: 02 40                      |     block",
+            " 175d68: 02 40                      |       block"
+          ],
+          "call_sites": [
+            [
+              " 1761db: 42 01                      |                           i64.const 1",
+              " 1761dd: 20 05                      |                           local.get 5",
+              " 1761df: 42 00                      |                           i64.const 0",
+              " 1761e1: 53                         |                           i64.lt_s",
+              " 1761e2: 1b                         |                           select",
+              " 1761e3: a7                         |                           i32.wrap_i64",
+              " 1761e4: 0e 03 01 02 00 01          |                           br_table 1 2 0 1",
+              " 1761ea: 0b                         |                         end",
+              " 1761eb: 20 02                      |                         local.get 2",
+              " 1761ed: 29 03 80 02                |                         i64.load 3 256",
+              " 1761f1: 10 da 9c 80 80 00          |                         call 3674 <_RINvMNtNtCsf3OHb3CozPY_7cdk_rsx4call8raw_argsNtB3_11RawArgParts9append_toNvCsgIWZ6E9lsCI_11cdk_rsx_sys16call_data_appendEB7_>",
+              " 1761f7: 0c 02                      |                         br 2",
+              " 1761f9: 0b                         |                       end"
+            ]
+          ]
+        },
+        {
+          "header": "1a1690 func[3162] <_RNCNvMs_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB6_10Controller4pump0B8_>:",
+          "initial_instructions": [
+            "1a1690 func[3162] <_RNCNvMs_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB6_10Controller4pump0B8_>:",
+            " 1a1691: 02 7e                      | local[2..3] type=i64",
+            " 1a1693: 02 7f                      | local[4..5] type=i32",
+            " 1a1695: 05 7e                      | local[6..10] type=i64",
+            " 1a1697: 02 7f                      | local[11..12] type=i32",
+            " 1a1699: 04 7e                      | local[13..16] type=i64",
+            " 1a169b: 02 7f                      | local[17..18] type=i32",
+            " 1a169d: 01 7e                      | local[19] type=i64",
+            " 1a169f: 02 7f                      | local[20..21] type=i32",
+            " 1a16a1: 02 7b                      | local[22..23] type=v128",
+            " 1a16a3: 01 7e                      | local[24] type=i64",
+            " 1a16a5: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>",
+            " 1a16ab: 42 e0 02                   | i64.const 352",
+            " 1a16ae: 7d                         | i64.sub",
+            " 1a16af: 22 02                      | local.tee 2",
+            " 1a16b1: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>"
+          ],
+          "call_sites": [
+            [
+              " 1a1a7a: 42 01                      |                                 i64.const 1",
+              " 1a1a7c: 20 0f                      |                                 local.get 15",
+              " 1a1a7e: 42 00                      |                                 i64.const 0",
+              " 1a1a80: 53                         |                                 i64.lt_s",
+              " 1a1a81: 1b                         |                                 select",
+              " 1a1a82: a7                         |                                 i32.wrap_i64",
+              " 1a1a83: 0e 03 01 02 00 01          |                                 br_table 1 2 0 1",
+              " 1a1a89: 0b                         |                               end",
+              " 1a1a8a: 20 02                      |                               local.get 2",
+              " 1a1a8c: 29 03 80 02                |                               i64.load 3 256",
+              " 1a1a90: 10 da 9c 80 80 00          |                               call 3674 <_RINvMNtNtCsf3OHb3CozPY_7cdk_rsx4call8raw_argsNtB3_11RawArgParts9append_toNvCsgIWZ6E9lsCI_11cdk_rsx_sys16call_data_appendEB7_>",
+              " 1a1a96: 0c 02                      |                               br 2",
+              " 1a1a98: 0b                         |                             end"
+            ]
+          ]
+        },
+        {
+          "header": "1a2d75 func[3167] <_RNCNvXs2_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB7_15TransportDriverNtNtB9_9scheduler6Driver4step0B9_>:",
+          "initial_instructions": [
+            "1a2d75 func[3167] <_RNCNvXs2_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB7_15TransportDriverNtNtB9_9scheduler6Driver4step0B9_>:",
+            " 1a2d76: 02 7e                      | local[2..3] type=i64",
+            " 1a2d78: 02 7f                      | local[4..5] type=i32",
+            " 1a2d7a: 04 7e                      | local[6..9] type=i64",
+            " 1a2d7c: 02 7f                      | local[10..11] type=i32",
+            " 1a2d7e: 03 7e                      | local[12..14] type=i64",
+            " 1a2d80: 02 7b                      | local[15..16] type=v128",
+            " 1a2d82: 01 7e                      | local[17] type=i64",
+            " 1a2d84: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>",
+            " 1a2d8a: 42 a0 05                   | i64.const 672",
+            " 1a2d8d: 7d                         | i64.sub",
+            " 1a2d8e: 22 02                      | local.tee 2",
+            " 1a2d90: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>",
+            " 1a2d96: 02 40                      | block",
+            " 1a2d98: 02 40                      |   block",
+            " 1a2d9a: 02 40                      |     block"
+          ],
+          "call_sites": [
+            [
+              " 1a31ec: 42 01                      |                           i64.const 1",
+              " 1a31ee: 20 01                      |                           local.get 1",
+              " 1a31f0: 42 00                      |                           i64.const 0",
+              " 1a31f2: 53                         |                           i64.lt_s",
+              " 1a31f3: 1b                         |                           select",
+              " 1a31f4: a7                         |                           i32.wrap_i64",
+              " 1a31f5: 0e 03 01 02 00 01          |                           br_table 1 2 0 1",
+              " 1a31fb: 0b                         |                         end",
+              " 1a31fc: 20 02                      |                         local.get 2",
+              " 1a31fe: 29 03 e0 04                |                         i64.load 3 608",
+              " 1a3202: 10 da 9c 80 80 00          |                         call 3674 <_RINvMNtNtCsf3OHb3CozPY_7cdk_rsx4call8raw_argsNtB3_11RawArgParts9append_toNvCsgIWZ6E9lsCI_11cdk_rsx_sys16call_data_appendEB7_>",
+              " 1a3208: 0c 02                      |                         br 2",
+              " 1a320a: 0b                         |                       end"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

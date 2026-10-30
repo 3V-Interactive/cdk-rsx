@@ -1,0 +1,42 @@
+[
+  {
+    "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+    "sha256": "ada8929894c1cf4b3031dc9dcecba14699e2318d87f5910dfc2ee72ca9cc5630",
+    "bytes": 23361
+  },
+  {
+    "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+    "sha256": "c96ac7851ecb5c925ec9356b3fa6472b4f02e4808c175201cadeea23edbd4dc3",
+    "bytes": 36066
+  },
+  {
+    "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs",
+    "sha256": "e68de5eec71182212ec803d653843ba5c40824d75050feed3e10fe09c97e2236",
+    "bytes": 43908
+  },
+  {
+    "path": "rrt/tests/callback-probe/src/probe.rs",
+    "sha256": "103fabb0f08c4a20595c4b8549f519d8f1d19908980f45946a07382ff2cf918a",
+    "bytes": 5168
+  },
+  {
+    "path": "cdk-rsx/docs/initpath.md",
+    "sha256": "9b9704b5365264ee69328226b31bdb7bd77d2664cf192b236442248203480d0b",
+    "bytes": 14452
+  },
+  {
+    "path": "cdk-rsx/docs/wire.md",
+    "sha256": "acb64347f7c67143445d3c02d83455cf7b015a28bf2421c4c87cbbfae108e582",
+    "bytes": 11284
+  },
+  {
+    "path": "cdk-rsx/ver1/crates/cdk-rsx/src/call.rs",
+    "sha256": "b85799098ecea209213c62278965f0eeda093f5b9700d71627ebd8a71e6e058e",
+    "bytes": 53850
+  },
+  {
+    "path": "cdk-rsx/ver1/crates/cdk-rsx/src/call/raw_args.rs",
+    "sha256": "43c733e6ae021146094a97dc396ed6c9f7f0c40b140c98874c2543b5a275ec75",
+    "bytes": 9891
+  }
+]

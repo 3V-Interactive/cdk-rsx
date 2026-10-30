@@ -1,0 +1,371 @@
+1d578a func[3828] <_RNvMs_NtNtCsj2VIljr4rIn_16cdk_rsx_platform6memory9page_poolINtB4_4PoolNtNtB8_4wasm11WasmBackingE5claimB8_>:
+ 1d578b: 0a 7e                      | local[5..14] type=i64
+ 1d578d: 02 40                      | block
+ 1d578f: 02 40                      |   block
+ 1d5791: 20 03                      |     local.get 3
+ 1d5793: 50                         |     i64.eqz
+ 1d5794: 0d 00                      |     br_if 0
+ 1d5796: 20 04                      |     local.get 4
+ 1d5798: 7b                         |     i64.popcnt
+ 1d5799: 42 01                      |     i64.const 1
+ 1d579b: 51                         |     i64.eq
+ 1d579c: 0d 01                      |     br_if 1
+ 1d579e: 0b                         |   end
+ 1d579f: 20 00                      |   local.get 0
+ 1d57a1: 41 00                      |   i32.const 0
+ 1d57a3: 3a 00 01                   |   i32.store8 0 1
+ 1d57a6: 20 00                      |   local.get 0
+ 1d57a8: 41 01                      |   i32.const 1
+ 1d57aa: 3a 00 00                   |   i32.store8 0 0
+ 1d57ad: 0f                         |   return
+ 1d57ae: 0b                         | end
+ 1d57af: 02 40                      | block
+ 1d57b1: 20 01                      |   local.get 1
+ 1d57b3: 29 03 20                   |   i64.load 3 32
+ 1d57b6: 22 05                      |   local.tee 5
+ 1d57b8: 20 03                      |   local.get 3
+ 1d57ba: 54                         |   i64.lt_u
+ 1d57bb: 0d 00                      |   br_if 0
+ 1d57bd: 20 01                      |   local.get 1
+ 1d57bf: 29 03 18                   |   i64.load 3 24
+ 1d57c2: 22 06                      |   local.tee 6
+ 1d57c4: 20 05                      |   local.get 5
+ 1d57c6: 5a                         |   i64.ge_u
+ 1d57c7: 0d 00                      |   br_if 0
+ 1d57c9: 20 05                      |   local.get 5
+ 1d57cb: 20 03                      |   local.get 3
+ 1d57cd: 7d                         |   i64.sub
+ 1d57ce: 21 07                      |   local.set 7
+ 1d57d0: 42 00                      |   i64.const 0
+ 1d57d2: 20 04                      |   local.get 4
+ 1d57d4: 7d                         |   i64.sub
+ 1d57d5: 21 08                      |   local.set 8
+ 1d57d7: 20 04                      |   local.get 4
+ 1d57d9: 42 7f                      |   i64.const 18446744073709551615
+ 1d57db: 7c                         |   i64.add
+ 1d57dc: 21 09                      |   local.set 9
+ 1d57de: 20 01                      |   local.get 1
+ 1d57e0: 29 03 28                   |   i64.load 3 40
+ 1d57e3: 21 0a                      |   local.set 10
+ 1d57e5: 03 40                      |   loop
+ 1d57e7: 02 40                      |     block
+ 1d57e9: 02 40                      |       block
+ 1d57eb: 20 06                      |         local.get 6
+ 1d57ed: 42 05                      |         i64.const 5
+ 1d57ef: 88                         |         i64.shr_u
+ 1d57f0: 22 01                      |         local.tee 1
+ 1d57f2: 42 03                      |         i64.const 3
+ 1d57f4: 86                         |         i64.shl
+ 1d57f5: 29 03 80 85 80 01          |         i64.load 3 2097792
+ 1d57fb: 22 04                      |         local.tee 4
+ 1d57fd: 42 01                      |         i64.const 1
+ 1d57ff: 88                         |         i64.shr_u
+ 1d5800: 20 04                      |         local.get 4
+ 1d5802: 84                         |         i64.or
+ 1d5803: 42 7f                      |         i64.const 18446744073709551615
+ 1d5805: 85                         |         i64.xor
+ 1d5806: 42 7f                      |         i64.const 18446744073709551615
+ 1d5808: 20 06                      |         local.get 6
+ 1d580a: 42 01                      |         i64.const 1
+ 1d580c: 86                         |         i64.shl
+ 1d580d: 86                         |         i64.shl
+ 1d580e: 83                         |         i64.and
+ 1d580f: 42 d5 aa d5 aa d5 aa d5 aa |         i64.const 6148914691236517205
+ 1d5818: d5 00                      | 
+ 1d581a: 83                         |         i64.and
+ 1d581b: 22 04                      |         local.tee 4
+ 1d581d: 42 00                      |         i64.const 0
+ 1d581f: 52                         |         i64.ne
+ 1d5820: 0d 00                      |         br_if 0
+ 1d5822: 20 06                      |         local.get 6
+ 1d5824: 42 df ff 05                |         i64.const 98271
+ 1d5828: 56                         |         i64.gt_u
+ 1d5829: 0d 03                      |         br_if 3
+ 1d582b: 20 01                      |         local.get 1
+ 1d582d: 42 01                      |         i64.const 1
+ 1d582f: 7c                         |         i64.add
+ 1d5830: 21 04                      |         local.set 4
+ 1d5832: 02 40                      |         block
+ 1d5834: 03 40                      |           loop
+ 1d5836: 20 04                      |             local.get 4
+ 1d5838: 42 c0 1f                   |             i64.const 4032
+ 1d583b: 83                         |             i64.and
+ 1d583c: 21 01                      |             local.set 1
+ 1d583e: 42 7f                      |             i64.const 18446744073709551615
+ 1d5840: 20 04                      |             local.get 4
+ 1d5842: 86                         |             i64.shl
+ 1d5843: 20 04                      |             local.get 4
+ 1d5845: 42 03                      |             i64.const 3
+ 1d5847: 88                         |             i64.shr_u
+ 1d5848: 42 f8 03                   |             i64.const 504
+ 1d584b: 83                         |             i64.and
+ 1d584c: 29 03 80 85 83 01          |             i64.load 3 2146944
+ 1d5852: 83                         |             i64.and
+ 1d5853: 22 04                      |             local.tee 4
+ 1d5855: 42 00                      |             i64.const 0
+ 1d5857: 52                         |             i64.ne
+ 1d5858: 0d 01                      |             br_if 1
+ 1d585a: 20 01                      |             local.get 1
+ 1d585c: 42 c0 00                   |             i64.const 64
+ 1d585f: 7c                         |             i64.add
+ 1d5860: 21 04                      |             local.set 4
+ 1d5862: 20 01                      |             local.get 1
+ 1d5864: 42 c0 17                   |             i64.const 3008
+ 1d5867: 54                         |             i64.lt_u
+ 1d5868: 0d 00                      |             br_if 0
+ 1d586a: 0c 05                      |             br 5
+ 1d586c: 0b                         |           end
+ 1d586d: 0b                         |         end
+ 1d586e: 20 04                      |         local.get 4
+ 1d5870: 7a                         |         i64.ctz
+ 1d5871: 20 01                      |         local.get 1
+ 1d5873: 84                         |         i64.or
+ 1d5874: 22 04                      |         local.tee 4
+ 1d5876: 42 03                      |         i64.const 3
+ 1d5878: 86                         |         i64.shl
+ 1d5879: 29 03 80 85 80 01          |         i64.load 3 2097792
+ 1d587f: 22 01                      |         local.tee 1
+ 1d5881: 42 01                      |         i64.const 1
+ 1d5883: 88                         |         i64.shr_u
+ 1d5884: 20 01                      |         local.get 1
+ 1d5886: 84                         |         i64.or
+ 1d5887: 42 7f                      |         i64.const 18446744073709551615
+ 1d5889: 85                         |         i64.xor
+ 1d588a: 42 d5 aa d5 aa d5 aa d5 aa |         i64.const 6148914691236517205
+ 1d5893: d5 00                      | 
+ 1d5895: 83                         |         i64.and
+ 1d5896: 7a                         |         i64.ctz
+ 1d5897: 42 01                      |         i64.const 1
+ 1d5899: 88                         |         i64.shr_u
+ 1d589a: 20 04                      |         local.get 4
+ 1d589c: 42 05                      |         i64.const 5
+ 1d589e: 86                         |         i64.shl
+ 1d589f: 7c                         |         i64.add
+ 1d58a0: 21 04                      |         local.set 4
+ 1d58a2: 0c 01                      |         br 1
+ 1d58a4: 0b                         |       end
+ 1d58a5: 20 04                      |       local.get 4
+ 1d58a7: 7a                         |       i64.ctz
+ 1d58a8: 42 01                      |       i64.const 1
+ 1d58aa: 88                         |       i64.shr_u
+ 1d58ab: 20 06                      |       local.get 6
+ 1d58ad: 42 60                      |       i64.const 18446744073709551584
+ 1d58af: 83                         |       i64.and
+ 1d58b0: 84                         |       i64.or
+ 1d58b1: 21 04                      |       local.set 4
+ 1d58b3: 0b                         |     end
+ 1d58b4: 20 0a                      |     local.get 10
+ 1d58b6: 20 04                      |     local.get 4
+ 1d58b8: 7c                         |     i64.add
+ 1d58b9: 22 04                      |     local.tee 4
+ 1d58bb: 20 0a                      |     local.get 10
+ 1d58bd: 54                         |     i64.lt_u
+ 1d58be: 0d 01                      |     br_if 1
+ 1d58c0: 20 09                      |     local.get 9
+ 1d58c2: 20 04                      |     local.get 4
+ 1d58c4: 7c                         |     i64.add
+ 1d58c5: 22 04                      |     local.tee 4
+ 1d58c7: 20 09                      |     local.get 9
+ 1d58c9: 54                         |     i64.lt_u
+ 1d58ca: 0d 01                      |     br_if 1
+ 1d58cc: 20 04                      |     local.get 4
+ 1d58ce: 20 08                      |     local.get 8
+ 1d58d0: 83                         |     i64.and
+ 1d58d1: 22 04                      |     local.tee 4
+ 1d58d3: 20 0a                      |     local.get 10
+ 1d58d5: 54                         |     i64.lt_u
+ 1d58d6: 0d 01                      |     br_if 1
+ 1d58d8: 20 04                      |     local.get 4
+ 1d58da: 20 0a                      |     local.get 10
+ 1d58dc: 7d                         |     i64.sub
+ 1d58dd: 22 0b                      |     local.tee 11
+ 1d58df: 20 07                      |     local.get 7
+ 1d58e1: 56                         |     i64.gt_u
+ 1d58e2: 0d 01                      |     br_if 1
+ 1d58e4: 20 0b                      |     local.get 11
+ 1d58e6: 21 04                      |     local.set 4
+ 1d58e8: 02 40                      |     block
+ 1d58ea: 20 0b                      |       local.get 11
+ 1d58ec: 20 0b                      |       local.get 11
+ 1d58ee: 20 03                      |       local.get 3
+ 1d58f0: 7c                         |       i64.add
+ 1d58f1: 22 0c                      |       local.tee 12
+ 1d58f3: 5a                         |       i64.ge_u
+ 1d58f4: 0d 00                      |       br_if 0
+ 1d58f6: 03 40                      |       loop
+ 1d58f8: 42 7f                      |         i64.const 18446744073709551615
+ 1d58fa: 21 01                      |         local.set 1
+ 1d58fc: 02 40                      |         block
+ 1d58fe: 42 20                      |           i64.const 32
+ 1d5900: 20 04                      |           local.get 4
+ 1d5902: 42 1f                      |           i64.const 31
+ 1d5904: 83                         |           i64.and
+ 1d5905: 22 0d                      |           local.tee 13
+ 1d5907: 7d                         |           i64.sub
+ 1d5908: 22 06                      |           local.tee 6
+ 1d590a: 20 0c                      |           local.get 12
+ 1d590c: 20 04                      |           local.get 4
+ 1d590e: 7d                         |           i64.sub
+ 1d590f: 22 0e                      |           local.tee 14
+ 1d5911: 20 06                      |           local.get 6
+ 1d5913: 20 0e                      |           local.get 14
+ 1d5915: 54                         |           i64.lt_u
+ 1d5916: 1b                         |           select
+ 1d5917: 22 06                      |           local.tee 6
+ 1d5919: 42 20                      |           i64.const 32
+ 1d591b: 51                         |           i64.eq
+ 1d591c: 0d 00                      |           br_if 0
+ 1d591e: 42 7f                      |           i64.const 18446744073709551615
+ 1d5920: 20 06                      |           local.get 6
+ 1d5922: 42 01                      |           i64.const 1
+ 1d5924: 86                         |           i64.shl
+ 1d5925: 86                         |           i64.shl
+ 1d5926: 42 7f                      |           i64.const 18446744073709551615
+ 1d5928: 85                         |           i64.xor
+ 1d5929: 20 0d                      |           local.get 13
+ 1d592b: 42 01                      |           i64.const 1
+ 1d592d: 86                         |           i64.shl
+ 1d592e: 86                         |           i64.shl
+ 1d592f: 21 01                      |           local.set 1
+ 1d5931: 0b                         |         end
+ 1d5932: 02 40                      |         block
+ 1d5934: 20 04                      |           local.get 4
+ 1d5936: 42 02                      |           i64.const 2
+ 1d5938: 88                         |           i64.shr_u
+ 1d5939: 42 f8 ff ff ff ff ff ff ff |           i64.const 4611686018427387896
+ 1d5942: 3f                         | 
+ 1d5943: 83                         |           i64.and
+ 1d5944: 29 03 80 85 80 01          |           i64.load 3 2097792
+ 1d594a: 20 01                      |           local.get 1
+ 1d594c: 83                         |           i64.and
+ 1d594d: 22 01                      |           local.tee 1
+ 1d594f: 50                         |           i64.eqz
+ 1d5950: 45                         |           i32.eqz
+ 1d5951: 0d 00                      |           br_if 0
+ 1d5953: 20 06                      |           local.get 6
+ 1d5955: 20 04                      |           local.get 4
+ 1d5957: 7c                         |           i64.add
+ 1d5958: 22 04                      |           local.tee 4
+ 1d595a: 20 0c                      |           local.get 12
+ 1d595c: 5a                         |           i64.ge_u
+ 1d595d: 0d 02                      |           br_if 2
+ 1d595f: 0c 01                      |           br 1
+ 1d5961: 0b                         |         end
+ 1d5962: 0b                         |       end
+ 1d5963: 20 01                      |       local.get 1
+ 1d5965: 7a                         |       i64.ctz
+ 1d5966: 42 01                      |       i64.const 1
+ 1d5968: 88                         |       i64.shr_u
+ 1d5969: 20 04                      |       local.get 4
+ 1d596b: 42 60                      |       i64.const 18446744073709551584
+ 1d596d: 83                         |       i64.and
+ 1d596e: 7c                         |       i64.add
+ 1d596f: 42 01                      |       i64.const 1
+ 1d5971: 7c                         |       i64.add
+ 1d5972: 22 06                      |       local.tee 6
+ 1d5974: 20 05                      |       local.get 5
+ 1d5976: 54                         |       i64.lt_u
+ 1d5977: 0d 01                      |       br_if 1
+ 1d5979: 0c 02                      |       br 2
+ 1d597b: 0b                         |     end
+ 1d597c: 0b                         |   end
+ 1d597d: 02 40                      |   block
+ 1d597f: 20 0c                      |     local.get 12
+ 1d5981: 42 00                      |     i64.const 0
+ 1d5983: 29 03 c0 84 80 01          |     i64.load 3 2097728
+ 1d5989: 22 04                      |     local.tee 4
+ 1d598b: 58                         |     i64.le_u
+ 1d598c: 0d 00                      |     br_if 0
+ 1d598e: 20 0c                      |     local.get 12
+ 1d5990: 42 e0 ff 05                |     i64.const 98272
+ 1d5994: 56                         |     i64.gt_u
+ 1d5995: 0d 01                      |     br_if 1
+ 1d5997: 02 40                      |     block
+ 1d5999: 20 0c                      |       local.get 12
+ 1d599b: 42 20                      |       i64.const 32
+ 1d599d: 7c                         |       i64.add
+ 1d599e: 22 01                      |       local.tee 1
+ 1d59a0: 3f 00                      |       memory.size 0
+ 1d59a2: 22 06                      |       local.tee 6
+ 1d59a4: 58                         |       i64.le_u
+ 1d59a5: 0d 00                      |       br_if 0
+ 1d59a7: 20 01                      |       local.get 1
+ 1d59a9: 20 06                      |       local.get 6
+ 1d59ab: 7d                         |       i64.sub
+ 1d59ac: 40 00                      |       memory.grow 0
+ 1d59ae: 42 7f                      |       i64.const 18446744073709551615
+ 1d59b0: 51                         |       i64.eq
+ 1d59b1: 0d 02                      |       br_if 2
+ 1d59b3: 0b                         |     end
+ 1d59b4: 42 00                      |     i64.const 0
+ 1d59b6: 20 0c                      |     local.get 12
+ 1d59b8: 37 03 c0 84 80 01          |     i64.store 3 2097728
+ 1d59be: 42 00                      |     i64.const 0
+ 1d59c0: 20 0c                      |     local.get 12
+ 1d59c2: 42 7f                      |     i64.const 18446744073709551615
+ 1d59c4: 85                         |     i64.xor
+ 1d59c5: 37 03 c8 84 80 01          |     i64.store 3 2097736
+ 1d59cb: 0b                         |   end
+ 1d59cc: 02 40                      |   block
+ 1d59ce: 20 02                      |     local.get 2
+ 1d59d0: 41 ff 01                   |     i32.const 255
+ 1d59d3: 71                         |     i32.and
+ 1d59d4: 41 02                      |     i32.const 2
+ 1d59d6: 47                         |     i32.ne
+ 1d59d7: 0d 00                      |     br_if 0
+ 1d59d9: 20 0b                      |     local.get 11
+ 1d59db: 20 04                      |     local.get 4
+ 1d59dd: 5a                         |     i64.ge_u
+ 1d59de: 0d 00                      |     br_if 0
+ 1d59e0: 42 00                      |     i64.const 0
+ 1d59e2: 20 0c                      |     local.get 12
+ 1d59e4: 20 04                      |     local.get 4
+ 1d59e6: 20 0c                      |     local.get 12
+ 1d59e8: 20 04                      |     local.get 4
+ 1d59ea: 54                         |     i64.lt_u
+ 1d59eb: 1b                         |     select
+ 1d59ec: 42 10                      |     i64.const 16
+ 1d59ee: 86                         |     i64.shl
+ 1d59ef: 22 04                      |     local.tee 4
+ 1d59f1: 20 0b                      |     local.get 11
+ 1d59f3: 42 10                      |     i64.const 16
+ 1d59f5: 86                         |     i64.shl
+ 1d59f6: 22 06                      |     local.tee 6
+ 1d59f8: 7d                         |     i64.sub
+ 1d59f9: 22 01                      |     local.tee 1
+ 1d59fb: 20 01                      |     local.get 1
+ 1d59fd: 20 04                      |     local.get 4
+ 1d59ff: 56                         |     i64.gt_u
+ 1d5a00: 1b                         |     select
+ 1d5a01: 22 04                      |     local.tee 4
+ 1d5a03: 50                         |     i64.eqz
+ 1d5a04: 0d 00                      |     br_if 0
+ 1d5a06: 20 06                      |     local.get 6
+ 1d5a08: 42 80 80 80 01             |     i64.const 2097152
+ 1d5a0d: 7c                         |     i64.add
+ 1d5a0e: 41 00                      |     i32.const 0
+ 1d5a10: 20 04                      |     local.get 4
+ 1d5a12: fc 0b 00                   |     memory.fill 0
+ 1d5a15: 0b                         |   end
+ 1d5a16: 20 02                      |   local.get 2
+ 1d5a18: 20 0b                      |   local.get 11
+ 1d5a1a: 20 03                      |   local.get 3
+ 1d5a1c: 10 fa 9d 80 80 00          |   call 3834 <_RNvMs_NtNtCsj2VIljr4rIn_16cdk_rsx_platform6memory9page_poolINtB4_4PoolNtNtB8_4wasm11WasmBackingE4markB8_>
+ 1d5a22: 20 00                      |   local.get 0
+ 1d5a24: 20 03                      |   local.get 3
+ 1d5a26: 37 03 10                   |   i64.store 3 16
+ 1d5a29: 20 00                      |   local.get 0
+ 1d5a2b: 20 0b                      |   local.get 11
+ 1d5a2d: 37 03 08                   |   i64.store 3 8
+ 1d5a30: 20 00                      |   local.get 0
+ 1d5a32: 41 00                      |   i32.const 0
+ 1d5a34: 3a 00 00                   |   i32.store8 0 0
+ 1d5a37: 0f                         |   return
+ 1d5a38: 0b                         | end
+ 1d5a39: 20 00                      | local.get 0
+ 1d5a3b: 41 01                      | i32.const 1
+ 1d5a3d: 3a 00 01                   | i32.store8 0 1
+ 1d5a40: 20 00                      | local.get 0
+ 1d5a42: 41 01                      | i32.const 1
+ 1d5a44: 3a 00 00                   | i32.store8 0 0
+ 1d5a47: 0b                         | end

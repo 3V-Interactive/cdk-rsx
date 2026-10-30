@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "Local exact raw-Wasm pure catalog/admission execution; no IC imports, server, install or KEEP.",
+  "all_compiled_catalog_digests_equal": true,
+  "images": [
+    {
+      "role": "receive",
+      "installed_sha256": "b827bbeb67a93f85ca8fd62e6a43e9569317df5d8f80ee9f2e7c8b144836730c",
+      "raw_sha256": "7dd1cb13574865862b0a55f5d5c40eb86106a2c7f00294ea37448a6b78791525",
+      "normalized_admission_sha256": "65ec18b876dbc1e4b549ba4724963e5c1545980fa6010a08a7ec819019db0fe1",
+      "raw_installed_admission_operations_equal": true,
+      "node_version": "v24.11.1",
+      "fresh_admission": 1,
+      "matching_saved_admission": 1,
+      "compiled_catalog_digest": "a38fcd69babca38d473a8d14733f6855bb26a4ce8c10fb53e6933e0049af3655",
+      "memory_bytes": 16842752,
+      "stack_before_after": 1081344,
+      "attempted_ic_imports": []
+    },
+    {
+      "role": "combined",
+      "installed_sha256": "12f01f912ba783fd001a8644b2d5a657cdf496f911b3d869cd8f24f5cf842e7a",
+      "raw_sha256": "b10e6927ffa96f8df60f3caf8f63bfaffccba1852d3c7f08d05e2c7d9fcdb395",
+      "normalized_admission_sha256": "33533fdbfcfa49683d8f68d51243ba176d7afc278740b3d6b37b5f6499b0e387",
+      "raw_installed_admission_operations_equal": true,
+      "node_version": "v24.11.1",
+      "fresh_admission": 1,
+      "matching_saved_admission": 1,
+      "compiled_catalog_digest": "a38fcd69babca38d473a8d14733f6855bb26a4ce8c10fb53e6933e0049af3655",
+      "memory_bytes": 16842752,
+      "stack_before_after": 1081344,
+      "attempted_ic_imports": []
+    }
+  ],
+  "cross": [
+    {
+      "role": "combined",
+      "admission_with_control_saved_digest": 1
+    }
+  ],
+  "caveat": "Equal compiled catalog digest is an admission contract observation, not actual IC KEEP/recovery qualification. Physical calls and application drain rules remain unchanged."
+}

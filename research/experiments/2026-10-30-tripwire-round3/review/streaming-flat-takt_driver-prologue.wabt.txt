@@ -1,0 +1,25 @@
+175d43 func[2869] <_RNCNvMs2_NtCs8LgudZUiMIL_12cdk_rsx_takt6driverNtB7_6Driver4step0B9_>:
+ 175d44: 07 7e                      | local[2..8] type=i64
+ 175d46: 02 7f                      | local[9..10] type=i32
+ 175d48: 02 7e                      | local[11..12] type=i64
+ 175d4a: 02 7f                      | local[13..14] type=i32
+ 175d4c: 01 7e                      | local[15] type=i64
+ 175d4e: 02 7b                      | local[16..17] type=v128
+ 175d50: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 175d56: 42 b0 03                   | i64.const 432
+ 175d59: 7d                         | i64.sub
+ 175d5a: 22 02                      | local.tee 2
+ 175d5c: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 175d62: 02 40                      | block
+ 175d64: 02 40                      |   block
+ 175d66: 02 40                      |     block
+ 175d68: 02 40                      |       block
+ 175d6a: 02 40                      |         block
+ 175d6c: 02 40                      |           block
+ 175d6e: 02 40                      |             block
+ 175d70: 02 40                      |               block
+ 175d72: 02 40                      |                 block
+ 175d74: 02 40                      |                   block
+ 175d76: 02 40                      |                     block
+ 175d78: 20 00                      |                       local.get 0
+ 175d7a: 31 00 c0 02                |                       i64.load8_u 0 320

@@ -1,0 +1,68 @@
+{
+  "status": "DEPLOYED_WASM_REVIEW_PASS_WITH_SHARED_COST_RISK",
+  "control_wasm_sha256": "6160b8fb71ebe323f89cd7cd32b1ae5a95fdf4408312ed4fd404159e5db9f695",
+  "candidate_wasm_sha256": "8669fb73065e4a5303b7b4c94ce3f84194893330386b499ec231c3659bbd4a58",
+  "scope": "Exact deployed Wasm; no native-layout inference and no completed Heavy16 performance claim.",
+  "ordinary_call_into_future": {
+    "control_function_index": 3709,
+    "candidate_function_index": 3714,
+    "body_bytes_each": 138,
+    "stack_frame_bytes": {
+      "control": 144,
+      "candidate": 176
+    },
+    "call_copy_bytes": {
+      "control": 128,
+      "candidate": 160
+    },
+    "runtime_allocator_request_bytes": {
+      "control": 160,
+      "candidate": 192
+    },
+    "runtime_allocator_alignment_each": 16,
+    "state_copy_bytes": {
+      "control": 136,
+      "candidate": 168
+    },
+    "interpretation": "Common ordinary-response future construction changes its actual Wasm allocation/copy footprint, including contiguous arguments."
+  },
+  "shared_raw_args_append": {
+    "candidate_function_index": 3008,
+    "candidate_body_bytes": 463,
+    "stack_frame_bytes": 4096,
+    "stack_reservation_precedes_variant_branch": true,
+    "scratch_zero_fill_present": false,
+    "scratch_copy_site_count": 1,
+    "length_comparison_small": 256,
+    "capacity": 4096,
+    "interpretation": "The common helper reserves scratch before selecting Bytes or Parts. Stack-pointer arithmetic is instruction work but does not itself prove an accessed/dirty region. Actual page effects require full trace comparison."
+  },
+  "actual_append_contract": [
+    "Contiguous Bytes arm skips an empty slice and submits one nonempty slice.",
+    "Parts loops through prefix then immutable descriptors, sends >256-byte spans directly, coalesces smaller spans into bounded stack scratch and flushes before direct spans.",
+    "Only initialized used bytes reach host append; no whole uninitialized scratch tail or zero-fill is emitted.",
+    "Existing frozen tariff remains500I per append +50I per byte. Identical concatenation preserves byte tariff and transmission byte cycles; extra append count remains a real base instruction cost."
+  ],
+  "required_if_selected": [
+    "Matched full Tripwire Heavy16 including page and traffic/call ledgers",
+    "Actual callback/retry/recovery qualification",
+    "Ordinary Wire/RRts shared-path performance guard; source append equivalence cannot prove unchanged compiled cost"
+  ],
+  "evidence": [
+    {
+      "path": "control-call-into-future.wabt.txt",
+      "bytes": 2998,
+      "sha256": "82c3212eb1e3cc526381c313c352248d5bf5668776c8bab7ee801f2f7caa4663"
+    },
+    {
+      "path": "streaming-call-into-future.wabt.txt",
+      "bytes": 2998,
+      "sha256": "1798235d3dbafe80ec5cf2f3a4b4784c0dec6afac619e7241eb7b2d7028b7539"
+    },
+    {
+      "path": "streaming-args-append-0.wabt.txt",
+      "bytes": 13485,
+      "sha256": "9921d01caf917911ed7539beabc2a9a36c35eb8b107d9c12929f6a43eaab36f2"
+    }
+  ]
+}

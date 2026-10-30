@@ -1,0 +1,28 @@
+{
+  "factory": "4305fc0f4b72a99c82d071a4467fb4a1f4048ccb",
+  "sdk": "6f9b0805bc1d8e0440730e31c5e31b0fd7033084",
+  "worktrees_clean": true,
+  "pinned_rustfmt": "nightly-2026-10-15; all edited Rust files formatted successfully",
+  "diff_check": "pass in factory and SDK",
+  "workspace_members_present": [
+    "rrt",
+    "rrts",
+    "hrrt",
+    "cdk-rsx/ver1"
+  ],
+  "sparse_patterns": "byte-identical to main combined/info/sparse-checkout",
+  "original_test_oracle_bodies_verbatim": {
+    "fn append_field": true,
+    "fn encode_row": true,
+    "pub fn encode_batch": true
+  },
+  "sdk_docs_check": {
+    "links": 383,
+    "markdown_files": 64,
+    "result": "pass"
+  },
+  "cargo_metadata": "not run; native lease pending",
+  "native_tests": "not run; native lease pending",
+  "canonical_wasm": "not built; root owns qualification",
+  "heavy16": "not run; root owns comparison"
+}

@@ -1,0 +1,55 @@
+{
+  "source": "actual unmodified flat SDK native test executable DWARF",
+  "executable": "/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx/be3a06bc020bcee5/out/cdk_rsx-be3a06bc020bcee5",
+  "sizes": {
+    "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>": {
+      "bytes": 144,
+      "alignment": 16
+    },
+    "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>": {
+      "bytes": 144,
+      "alignment": 16
+    },
+    "CallFutureState<cdk_rsx::call::BufferedResponse<60>>": {
+      "bytes": 128,
+      "alignment": 16
+    },
+    "Call": {
+      "bytes": 128,
+      "alignment": 16
+    },
+    "RawArgs": {
+      "bytes": 24,
+      "alignment": 8
+    },
+    "RawArgParts": {
+      "bytes": 56,
+      "alignment": 8
+    },
+    "CallFutureState<cdk_rsx::call::Response>": {
+      "bytes": 128,
+      "alignment": 16
+    },
+    "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>": {
+      "bytes": 160,
+      "alignment": 16
+    },
+    "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>": {
+      "bytes": 160,
+      "alignment": 16
+    },
+    "CallFuture<cdk_rsx::call::BufferedResponse<60>>": {
+      "bytes": 8,
+      "alignment": 8
+    },
+    "CallFuture<cdk_rsx::call::Response>": {
+      "bytes": 8,
+      "alignment": 8
+    },
+    "Cow<[u8]>": {
+      "bytes": 24,
+      "alignment": 8
+    }
+  },
+  "baseline_cow": "original streaming binary measured24B; no mirrored declaration used"
+}

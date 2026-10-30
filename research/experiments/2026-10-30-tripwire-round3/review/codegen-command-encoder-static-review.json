@@ -1,0 +1,68 @@
+{
+  "control": {
+    "header": "0078df func[61] <_RNvMst_NtCs9dPVX9KajVc_21rrt_fourcans_canister8protocolNtB5_18CommandMessageArgs11encode_into>:",
+    "disassembly_lines": 327,
+    "calls": 6,
+    "memory_copy": 4,
+    "stores": {
+      "i32.store": 4,
+      "i32.store8": 7,
+      "i32.store16": 0,
+      "i64.store": 10,
+      "v128.store": 2
+    },
+    "zero_constant_lines": [
+      " 007945: 42 00                      |     i64.const 0",
+      " 00794c: 41 00                      |     i32.const 0",
+      " 007976: 42 00                      |     i64.const 0",
+      " 007987: 41 00                      |   i32.const 0",
+      " 007a94: 41 00                      |               i32.const 0",
+      " 007b2e: 42 00                      |             i64.const 0"
+    ],
+    "function_index": 61,
+    "body_bytes": 743,
+    "exact_symbol": "_RNvMst_NtCs9dPVX9KajVc_21rrt_fourcans_canister8protocolNtB5_18CommandMessageArgs11encode_into",
+    "call_targets": [
+      "call 60 <_RINvMs0_NtCs5q0vEzJghyf_16cdk_rsx_tripwire7builderINtB6_7BuilderKj24_E5bytesKj100_ECs9dPVX9KajVc_21rrt_fourcans_canister>",
+      "call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>",
+      "call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>",
+      "call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>",
+      "call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>",
+      "call 3915 <_RNvNtNtCsbj3OgJ0fL7e_4core5slice5index16slice_index_fail>"
+    ]
+  },
+  "codegen": {
+    "header": "0079c5 func[62] <_RNvMst_NtCs5YXie1zbrIw_21rrt_fourcans_canister8protocolNtB5_18CommandMessageArgs11encode_into>:",
+    "disassembly_lines": 237,
+    "calls": 2,
+    "memory_copy": 3,
+    "stores": {
+      "i32.store": 2,
+      "i32.store8": 5,
+      "i32.store16": 1,
+      "i64.store": 10,
+      "v128.store": 0
+    },
+    "zero_constant_lines": [
+      " 007a29: 42 00                      |     i64.const 0",
+      " 007a30: 41 00                      |     i32.const 0",
+      " 007a58: 42 00                      |     i64.const 0",
+      " 007b48: 41 00                      |     i32.const 0",
+      " 007ba8: 42 00                      |   i64.const 0"
+    ],
+    "function_index": 62,
+    "body_bytes": 508,
+    "exact_symbol": "_RNvMst_NtCs5YXie1zbrIw_21rrt_fourcans_canister8protocolNtB5_18CommandMessageArgs11encode_into",
+    "call_targets": [
+      "call 61 <_RINvMs0_NtCs9Ltq7SI17EK_16cdk_rsx_tripwire7builderINtB6_7BuilderKj24_E5bytesKjf4240_ECs5YXie1zbrIw_21rrt_fourcans_canister>",
+      "call 60 <_RINvMs0_NtCs9Ltq7SI17EK_16cdk_rsx_tripwire7builderINtB6_7BuilderKj24_E5bytesKj100_ECs5YXie1zbrIw_21rrt_fourcans_canister>"
+    ]
+  },
+  "review": {
+    "status": "CONFIRMED_GENERATED_CODE_CHANGE",
+    "fixed_zero_stores_removed": "Control zero i32.store offset32 and v128.store offsets17/1 cover bytes1..35 before overwrite; candidate has no corresponding zero-write sequence.",
+    "bounds_preserved": "Complete field lengths/output preflight remains before first generated data write.",
+    "call_change": "Five control slice_index_fail calls disappear. Payload helper calls increase1to2 through outlining.",
+    "performance_claim": false
+  }
+}

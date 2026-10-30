@@ -1,0 +1,123 @@
+{
+  "status": "SOURCE_REVIEW_PASS",
+  "factory": "4305fc0f4b72a99c82d071a4467fb4a1f4048ccb",
+  "sdk": "6f9b0805bc1d8e0440730e31c5e31b0fd7033084",
+  "reviewed_against_factory": "c58f99e2b32d8f8eb08455253633440dafe77adc",
+  "reviewed_against_sdk": "ca57c29142bb71a427f379d04dbde19eabb5be72",
+  "native_or_build_run_by_reviewer": false,
+  "performance_qualification": false,
+  "files": [
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx/src/call.rs",
+      "bytes": 53850,
+      "sha256": "b85799098ecea209213c62278965f0eeda093f5b9700d71627ebd8a71e6e058e"
+    },
+    {
+      "path": "cdk-rsx/ver1/crates/cdk-rsx/src/call/raw_args.rs",
+      "bytes": 9891,
+      "sha256": "43c733e6ae021146094a97dc396ed6c9f7f0c40b140c98874c2543b5a275ec75"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+      "bytes": 23361,
+      "sha256": "ada8929894c1cf4b3031dc9dcecba14699e2318d87f5910dfc2ee72ca9cc5630"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+      "bytes": 36066,
+      "sha256": "c96ac7851ecb5c925ec9356b3fa6472b4f02e4808c175201cadeea23edbd4dc3"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs",
+      "bytes": 43908,
+      "sha256": "e68de5eec71182212ec803d653843ba5c40824d75050feed3e10fe09c97e2236"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/probe.rs",
+      "bytes": 5168,
+      "sha256": "103fabb0f08c4a20595c4b8549f519d8f1d19908980f45946a07382ff2cf918a"
+    }
+  ],
+  "proofs": [
+    "RawArgParts owns its metadata prefix and descriptor Vec without self-reference. Private fields preserve immutable exact total bytes after checked_add and caller cap validation.",
+    "CallFuture::poll moves Prepared Call into a local, performs submission synchronously and replaces state with Executing/PostComplete. The local Call then drops prefix/descriptors on success, perform failure or insufficient-cycle return. Executing retains no header or scratch borrow.",
+    "ExchangeGuard owns the original immutable SharedBatch payload spans through await. No Store Scope/ReadScope, guard, memory view or temporary metadata borrow crosses await.",
+    "Scratch is local to synchronous append_to. used advances only after each complete write_copy_of_slice. flush exposes only scratch[..used] after initialization; its FnMut slice loan cannot escape safely. No uninitialized tail is passed to IC.",
+    "Pieces <=256 bytes coalesce into <=4096-byte scratch; larger pieces flush preceding small bytes then append directly. Empty pieces are removed, and argument order is preserved.",
+    "Production row encoders retain the same sizing, integer width, principal tail and cumulative field-end logic. The metadata-only allocation ends before data, followed by exact immutable fields in existing order. Byte cap and descriptor count remain bounded by admitted batch geometry.",
+    "RawArgs::Bytes still submits its single nonempty slice once and no slice when empty. get_cost uses exact concatenated argument length. Cycle attachment, timeout, perform return, callback Arc ownership and PENDING_CALLBACKS logic remain unchanged.",
+    "Generic RawArgs clone owns a new metadata/descriptor copy while borrowing the same immutable source owners; retry payload bytes are unchanged.",
+    "Frozen append tariff remains 500+50I per byte stream append and transmission remains1000cycles/byte: same bytes preserve variable tariff, extra append calls add500I apiece. These costs are not removed by eliminating guest buffering."
+  ],
+  "shared_cost_risks": [
+    "RawArgParts contains two Vecs plus usize, versus the former Cow of three native words. RawArgs/Call/max-sized CallFutureState allocations can grow for default Bytes as well as Parts. Actual native and Wasm sizes/allocation classes must be recorded rather than inferred.",
+    "The shared perform/append code may change default path branches, stack reservation or placement even when the Parts branch is not executed. Source-equivalent append behavior does not prove equal compiled cost.",
+    "If selected, require matched ordinary Wire and RRts performance guards or exact compiled proof that the affected default paths/allocations are unchanged, in addition to Tripwire Heavy16 and callback/recovery gates."
+  ],
+  "remaining_gates": [
+    "Root-leased focused native and callback/recovery qualification",
+    "Canonical artifact and exact source/bytes/append accounting audit",
+    "Matched complete Tripwire Heavy16 work/instructions/cycles/latency/memory/artifact size",
+    "Default ordinary Wire and RRts shared-Call cost guard if selected"
+  ],
+  "native_followup": {
+    "scope": "Reviewer rehashed frozen native executable, parsed saved exact DWARF sizes and rechecked reviewed source hashes; reviewer ran no native tests or Cargo.",
+    "summary_sha256": "bfa67f41c46de787d6ff152a3dbd0c1b691fd49fc7dd0bc854f66acbb2ac1d95",
+    "executable_sha256": "653cbcc63d6790365951c794c16da02240301181df63cd8f279045ba506c0569",
+    "native_tests_reported_passed": 181,
+    "native_tests_ignored": 1,
+    "source_unchanged": true,
+    "measured_x86_64_sizes": {
+      "CallFutureState<cdk_rsx::call::BufferedResponse<60>>": {
+        "bytes": 160,
+        "alignment": 16
+      },
+      "Call": {
+        "bytes": 160,
+        "alignment": 16
+      },
+      "RawArgs": {
+        "bytes": 56,
+        "alignment": 8
+      },
+      "RawArgParts": {
+        "bytes": 56,
+        "alignment": 8
+      },
+      "CallFutureState<cdk_rsx::call::Response>": {
+        "bytes": 160,
+        "alignment": 16
+      },
+      "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>": {
+        "bytes": 176,
+        "alignment": 16
+      },
+      "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>": {
+        "bytes": 176,
+        "alignment": 16
+      },
+      "Cow<[u8]>": {
+        "bytes": 24,
+        "alignment": 8
+      },
+      "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>": {
+        "bytes": 192,
+        "alignment": 16
+      },
+      "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>": {
+        "bytes": 192,
+        "alignment": 16
+      },
+      "CallFuture<cdk_rsx::call::BufferedResponse<60>>": {
+        "bytes": 8,
+        "alignment": 8
+      },
+      "CallFuture<cdk_rsx::call::Response>": {
+        "bytes": 8,
+        "alignment": 8
+      }
+    },
+    "baseline_sizes": "Cow24B is measured in this binary. Prior Call/state/Arc allocation sizes have not been independently measured;128B baselineCall remains an inference.",
+    "wasm_cost_scope": "Native sizes do not establish Wasm allocation class, stack placement, page charges or default Wire/RRts cost."
+  }
+}

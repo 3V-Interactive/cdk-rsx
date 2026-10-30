@@ -1,0 +1,7 @@
+{
+  "recorded_at": "2026-10-30T05:43:58.157073+00:00",
+  "exit": 1,
+  "error": "ENOENT: output parent rrt/tmp absent; fixture runner failed before createSession",
+  "correction": "Create only the ignored output parent directory and rerun the unchanged fixture script. No private server started and no source was changed.",
+  "log": "fourcans-lifecycle-setup-failure.log"
+}

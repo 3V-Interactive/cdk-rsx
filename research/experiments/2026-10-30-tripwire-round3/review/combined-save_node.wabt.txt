@@ -1,0 +1,435 @@
+028ed2 func[192] <_RNvMs2_NtCsioaiH7afBNm_12cdk_rsx_takt6engineINtB5_10EngineViewNtNtCslBtF9dKFapP_13cdk_rsx_store5scope5ScopeNtNtNtNtNtCs1jnNkb7bysS_21rrt_fourcans_canister9workflows6fanout6memory2v18ProgressNtB1J_5ErrorE9save_nodeB1R_>:
+ 028ed3: 04 7e                      | local[4..7] type=i64
+ 028ed5: 01 7f                      | local[8] type=i32
+ 028ed7: 03 7e                      | local[9..11] type=i64
+ 028ed9: 03 7b                      | local[12..14] type=v128
+ 028edb: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 028ee1: 42 b0 03                   | i64.const 432
+ 028ee4: 7d                         | i64.sub
+ 028ee5: 22 04                      | local.tee 4
+ 028ee7: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 028eed: 02 40                      | block
+ 028eef: 02 40                      |   block
+ 028ef1: 20 02                      |     local.get 2
+ 028ef3: 29 03 10                   |     i64.load 3 16
+ 028ef6: 50                         |     i64.eqz
+ 028ef7: 0d 00                      |     br_if 0
+ 028ef9: 20 00                      |     local.get 0
+ 028efb: 41 8a 12                   |     i32.const 2314
+ 028efe: 3b 01 00                   |     i32.store16 1 0
+ 028f01: 0c 01                      |     br 1
+ 028f03: 0b                         |   end
+ 028f04: 20 01                      |   local.get 1
+ 028f06: 29 03 00                   |   i64.load 3 0
+ 028f09: 21 05                      |   local.set 5
+ 028f0b: 20 02                      |   local.get 2
+ 028f0d: 42 7f                      |   i64.const 18446744073709551615
+ 028f0f: 37 03 10                   |   i64.store 3 16
+ 028f12: 20 05                      |   local.get 5
+ 028f14: 10 a5 9c 80 80 00          |   call 3621 <_RNvMs2_NtCslBtF9dKFapP_13cdk_rsx_store5scopeNtB5_7Context4loan>
+ 028f1a: 20 04                      |   local.get 4
+ 028f1c: 20 05                      |   local.get 5
+ 028f1e: 37 03 10                   |   i64.store 3 16
+ 028f21: 20 04                      |   local.get 4
+ 028f23: 20 02                      |   local.get 2
+ 028f25: 42 10                      |   i64.const 16
+ 028f27: 7c                         |   i64.add
+ 028f28: 37 03 08                   |   i64.store 3 8
+ 028f2b: 20 04                      |   local.get 4
+ 028f2d: 20 02                      |   local.get 2
+ 028f2f: 42 18                      |   i64.const 24
+ 028f31: 7c                         |   i64.add
+ 028f32: 37 03 00                   |   i64.store 3 0
+ 028f35: 20 02                      |   local.get 2
+ 028f37: 42 20                      |   i64.const 32
+ 028f39: 7c                         |   i64.add
+ 028f3a: 29 03 00                   |   i64.load 3 0
+ 028f3d: 21 06                      |   local.set 6
+ 028f3f: 20 04                      |   local.get 4
+ 028f41: 42 10                      |   i64.const 16
+ 028f43: 7c                         |   i64.add
+ 028f44: 21 07                      |   local.set 7
+ 028f46: 20 03                      |   local.get 3
+ 028f48: 28 02 00                   |   i32.load 2 0
+ 028f4b: 21 08                      |   local.set 8
+ 028f4d: 02 40                      |   block
+ 028f4f: 02 40                      |     block
+ 028f51: 02 40                      |       block
+ 028f53: 02 40                      |         block
+ 028f55: 20 02                      |           local.get 2
+ 028f57: 42 28                      |           i64.const 40
+ 028f59: 7c                         |           i64.add
+ 028f5a: 29 03 00                   |           i64.load 3 0
+ 028f5d: 22 05                      |           local.tee 5
+ 028f5f: 42 01                      |           i64.const 1
+ 028f61: 56                         |           i64.gt_u
+ 028f62: 0d 00                      |           br_if 0
+ 028f64: 20 05                      |           local.get 5
+ 028f66: a7                         |           i32.wrap_i64
+ 028f67: 0e 02 02 01 02             |           br_table 2 1 2
+ 028f6c: 0b                         |         end
+ 028f6d: 42 00                      |         i64.const 0
+ 028f6f: 21 09                      |         local.set 9
+ 028f71: 03 40                      |         loop
+ 028f73: 20 09                      |           local.get 9
+ 028f75: 20 05                      |           local.get 5
+ 028f77: 42 01                      |           i64.const 1
+ 028f79: 88                         |           i64.shr_u
+ 028f7a: 22 0a                      |           local.tee 10
+ 028f7c: 20 09                      |           local.get 9
+ 028f7e: 7c                         |           i64.add
+ 028f7f: 22 0b                      |           local.tee 11
+ 028f81: 20 06                      |           local.get 6
+ 028f83: 20 0b                      |           local.get 11
+ 028f85: 42 b0 03                   |           i64.const 432
+ 028f88: 7e                         |           i64.mul
+ 028f89: 7c                         |           i64.add
+ 028f8a: 28 02 00                   |           i32.load 2 0
+ 028f8d: 20 08                      |           local.get 8
+ 028f8f: 4b                         |           i32.gt_u
+ 028f90: 1b                         |           select
+ 028f91: 21 09                      |           local.set 9
+ 028f93: 20 05                      |           local.get 5
+ 028f95: 20 0a                      |           local.get 10
+ 028f97: 7d                         |           i64.sub
+ 028f98: 22 05                      |           local.tee 5
+ 028f9a: 42 01                      |           i64.const 1
+ 028f9c: 56                         |           i64.gt_u
+ 028f9d: 0d 00                      |           br_if 0
+ 028f9f: 0b                         |         end
+ 028fa0: 20 06                      |         local.get 6
+ 028fa2: 20 09                      |         local.get 9
+ 028fa4: 42 b0 03                   |         i64.const 432
+ 028fa7: 7e                         |         i64.mul
+ 028fa8: 7c                         |         i64.add
+ 028fa9: 22 06                      |         local.tee 6
+ 028fab: 28 02 00                   |         i32.load 2 0
+ 028fae: 20 08                      |         local.get 8
+ 028fb0: 47                         |         i32.ne
+ 028fb1: 0d 01                      |         br_if 1
+ 028fb3: 0c 02                      |         br 2
+ 028fb5: 0b                         |       end
+ 028fb6: 20 06                      |       local.get 6
+ 028fb8: 28 02 00                   |       i32.load 2 0
+ 028fbb: 20 08                      |       local.get 8
+ 028fbd: 46                         |       i32.eq
+ 028fbe: 0d 01                      |       br_if 1
+ 028fc0: 0b                         |     end
+ 028fc1: 20 02                      |     local.get 2
+ 028fc3: 20 02                      |     local.get 2
+ 028fc5: 29 03 10                   |     i64.load 3 16
+ 028fc8: 42 01                      |     i64.const 1
+ 028fca: 7c                         |     i64.add
+ 028fcb: 37 03 10                   |     i64.store 3 16
+ 028fce: 20 07                      |     local.get 7
+ 028fd0: 10 ce 9c 80 80 00          |     call 3662 <_RNvXs5_NtCslBtF9dKFapP_13cdk_rsx_store5scopeNtB5_4LoanNtNtNtCsbj3OgJ0fL7e_4core3ops4drop4Drop4drop>
+ 028fd6: 20 04                      |     local.get 4
+ 028fd8: 20 03                      |     local.get 3
+ 028fda: 10 88 88 80 80 00          |     call 1032 <_RNvXs2T_NtNtCsioaiH7afBNm_12cdk_rsx_takt6memory2v1INtB6_4NodeNtNtNtNtNtCs1jnNkb7bysS_21rrt_fourcans_canister9workflows5child6memory2v18ProgressNtBZ_5ErrorENtNtCsbj3OgJ0fL7e_4core5clone5Clone5cloneB17_>
+ 028fe0: 20 00                      |     local.get 0
+ 028fe2: 20 01                      |     local.get 1
+ 028fe4: 20 02                      |     local.get 2
+ 028fe6: 20 04                      |     local.get 4
+ 028fe8: 10 dc 81 80 80 00          |     call 220 <_RNvMs2_NtCsioaiH7afBNm_12cdk_rsx_takt6engineINtB5_10EngineViewNtNtCslBtF9dKFapP_13cdk_rsx_store5scope5ScopeNtNtNtNtNtCs1jnNkb7bysS_21rrt_fourcans_canister9workflows6fanout6memory2v18ProgressNtB1J_5ErrorE11insert_nodeB1R_>
+ 028fee: 0c 01                      |     br 1
+ 028ff0: 0b                         |   end
+ 028ff1: 20 06                      |   local.get 6
+ 028ff3: 20 08                      |   local.get 8
+ 028ff5: 36 02 00                   |   i32.store 2 0
+ 028ff8: 20 06                      |   local.get 6
+ 028ffa: fd 00 03 30                |   v128.load 3 48
+ 028ffe: 21 0c                      |   local.set 12
+ 029000: 20 06                      |   local.get 6
+ 029002: 20 03                      |   local.get 3
+ 029004: fd 00 03 30                |   v128.load 3 48
+ 029008: fd 0b 03 30                |   v128.store 3 48
+ 02900c: 20 06                      |   local.get 6
+ 02900e: fd 00 03 40                |   v128.load 3 64
+ 029012: 21 0d                      |   local.set 13
+ 029014: 20 06                      |   local.get 6
+ 029016: 20 03                      |   local.get 3
+ 029018: fd 00 03 40                |   v128.load 3 64
+ 02901c: fd 0b 03 40                |   v128.store 3 64
+ 029020: 20 03                      |   local.get 3
+ 029022: 20 0c                      |   local.get 12
+ 029024: fd 0b 03 30                |   v128.store 3 48
+ 029028: 20 03                      |   local.get 3
+ 02902a: 20 0d                      |   local.get 13
+ 02902c: fd 0b 03 40                |   v128.store 3 64
+ 029030: 20 06                      |   local.get 6
+ 029032: fd 00 03 50                |   v128.load 3 80
+ 029036: 21 0c                      |   local.set 12
+ 029038: 20 06                      |   local.get 6
+ 02903a: 20 03                      |   local.get 3
+ 02903c: fd 00 03 50                |   v128.load 3 80
+ 029040: fd 0b 03 50                |   v128.store 3 80
+ 029044: 20 06                      |   local.get 6
+ 029046: fd 00 03 60                |   v128.load 3 96
+ 02904a: 21 0d                      |   local.set 13
+ 02904c: 20 06                      |   local.get 6
+ 02904e: 20 03                      |   local.get 3
+ 029050: fd 00 03 60                |   v128.load 3 96
+ 029054: fd 0b 03 60                |   v128.store 3 96
+ 029058: 20 03                      |   local.get 3
+ 02905a: 20 0c                      |   local.get 12
+ 02905c: fd 0b 03 50                |   v128.store 3 80
+ 029060: 20 03                      |   local.get 3
+ 029062: 20 0d                      |   local.get 13
+ 029064: fd 0b 03 60                |   v128.store 3 96
+ 029068: 20 06                      |   local.get 6
+ 02906a: 20 03                      |   local.get 3
+ 02906c: fd 00 02 04                |   v128.load 2 4
+ 029070: fd 0b 02 04                |   v128.store 2 4
+ 029074: 20 03                      |   local.get 3
+ 029076: fd 00 03 18                |   v128.load 3 24
+ 02907a: 21 0c                      |   local.set 12
+ 02907c: 20 03                      |   local.get 3
+ 02907e: 20 06                      |   local.get 6
+ 029080: 29 03 18                   |   i64.load 3 24
+ 029083: 37 03 18                   |   i64.store 3 24
+ 029086: 20 06                      |   local.get 6
+ 029088: 20 0c                      |   local.get 12
+ 02908a: fd 0b 03 18                |   v128.store 3 24
+ 02908e: 20 06                      |   local.get 6
+ 029090: 20 03                      |   local.get 3
+ 029092: 2d 00 28                   |   i32.load8_u 0 40
+ 029095: 3a 00 28                   |   i32.store8 0 40
+ 029098: 20 06                      |   local.get 6
+ 02909a: 20 03                      |   local.get 3
+ 02909c: 2f 00 29                   |   i32.load16_u 0 41
+ 02909f: 3b 00 29                   |   i32.store16 0 41
+ 0290a2: 20 06                      |   local.get 6
+ 0290a4: fd 00 03 80 01             |   v128.load 3 128
+ 0290a9: 21 0c                      |   local.set 12
+ 0290ab: 20 06                      |   local.get 6
+ 0290ad: 20 03                      |   local.get 3
+ 0290af: fd 00 03 80 01             |   v128.load 3 128
+ 0290b4: fd 0b 03 80 01             |   v128.store 3 128
+ 0290b9: 20 06                      |   local.get 6
+ 0290bb: fd 00 03 70                |   v128.load 3 112
+ 0290bf: 21 0d                      |   local.set 13
+ 0290c1: 20 06                      |   local.get 6
+ 0290c3: 20 03                      |   local.get 3
+ 0290c5: fd 00 03 70                |   v128.load 3 112
+ 0290c9: fd 0b 03 70                |   v128.store 3 112
+ 0290cd: 20 03                      |   local.get 3
+ 0290cf: 20 0c                      |   local.get 12
+ 0290d1: fd 0b 03 80 01             |   v128.store 3 128
+ 0290d6: 20 03                      |   local.get 3
+ 0290d8: 20 0d                      |   local.get 13
+ 0290da: fd 0b 03 70                |   v128.store 3 112
+ 0290de: 20 06                      |   local.get 6
+ 0290e0: fd 00 03 90 01             |   v128.load 3 144
+ 0290e5: 21 0c                      |   local.set 12
+ 0290e7: 20 06                      |   local.get 6
+ 0290e9: 20 03                      |   local.get 3
+ 0290eb: fd 00 03 90 01             |   v128.load 3 144
+ 0290f0: fd 0b 03 90 01             |   v128.store 3 144
+ 0290f5: 20 06                      |   local.get 6
+ 0290f7: fd 00 03 a0 01             |   v128.load 3 160
+ 0290fc: 21 0d                      |   local.set 13
+ 0290fe: 20 06                      |   local.get 6
+ 029100: 20 03                      |   local.get 3
+ 029102: fd 00 03 a0 01             |   v128.load 3 160
+ 029107: fd 0b 03 a0 01             |   v128.store 3 160
+ 02910c: 20 03                      |   local.get 3
+ 02910e: 20 0c                      |   local.get 12
+ 029110: fd 0b 03 90 01             |   v128.store 3 144
+ 029115: 20 03                      |   local.get 3
+ 029117: 20 0d                      |   local.get 13
+ 029119: fd 0b 03 a0 01             |   v128.store 3 160
+ 02911e: 20 06                      |   local.get 6
+ 029120: fd 00 03 b0 01             |   v128.load 3 176
+ 029125: 21 0c                      |   local.set 12
+ 029127: 20 06                      |   local.get 6
+ 029129: 20 03                      |   local.get 3
+ 02912b: fd 00 03 b0 01             |   v128.load 3 176
+ 029130: fd 0b 03 b0 01             |   v128.store 3 176
+ 029135: 20 06                      |   local.get 6
+ 029137: fd 00 03 c0 01             |   v128.load 3 192
+ 02913c: 21 0d                      |   local.set 13
+ 02913e: 20 06                      |   local.get 6
+ 029140: 20 03                      |   local.get 3
+ 029142: fd 00 03 c0 01             |   v128.load 3 192
+ 029147: fd 0b 03 c0 01             |   v128.store 3 192
+ 02914c: 20 03                      |   local.get 3
+ 02914e: 20 0d                      |   local.get 13
+ 029150: fd 0b 03 c0 01             |   v128.store 3 192
+ 029155: 20 03                      |   local.get 3
+ 029157: 20 0c                      |   local.get 12
+ 029159: fd 0b 03 b0 01             |   v128.store 3 176
+ 02915e: 20 06                      |   local.get 6
+ 029160: fd 00 03 d0 01             |   v128.load 3 208
+ 029165: 21 0c                      |   local.set 12
+ 029167: 20 06                      |   local.get 6
+ 029169: fd 00 03 e0 01             |   v128.load 3 224
+ 02916e: 21 0d                      |   local.set 13
+ 029170: 20 03                      |   local.get 3
+ 029172: fd 00 03 d0 01             |   v128.load 3 208
+ 029177: 21 0e                      |   local.set 14
+ 029179: 20 06                      |   local.get 6
+ 02917b: 20 03                      |   local.get 3
+ 02917d: fd 00 03 e0 01             |   v128.load 3 224
+ 029182: fd 0b 03 e0 01             |   v128.store 3 224
+ 029187: 20 06                      |   local.get 6
+ 029189: 20 0e                      |   local.get 14
+ 02918b: fd 0b 03 d0 01             |   v128.store 3 208
+ 029190: 20 03                      |   local.get 3
+ 029192: 20 0d                      |   local.get 13
+ 029194: fd 0b 03 e0 01             |   v128.store 3 224
+ 029199: 20 03                      |   local.get 3
+ 02919b: 20 0c                      |   local.get 12
+ 02919d: fd 0b 03 d0 01             |   v128.store 3 208
+ 0291a2: 20 06                      |   local.get 6
+ 0291a4: fd 00 03 f0 01             |   v128.load 3 240
+ 0291a9: 21 0c                      |   local.set 12
+ 0291ab: 20 06                      |   local.get 6
+ 0291ad: fd 00 03 80 02             |   v128.load 3 256
+ 0291b2: 21 0d                      |   local.set 13
+ 0291b4: 20 03                      |   local.get 3
+ 0291b6: fd 00 03 f0 01             |   v128.load 3 240
+ 0291bb: 21 0e                      |   local.set 14
+ 0291bd: 20 06                      |   local.get 6
+ 0291bf: 20 03                      |   local.get 3
+ 0291c1: fd 00 03 80 02             |   v128.load 3 256
+ 0291c6: fd 0b 03 80 02             |   v128.store 3 256
+ 0291cb: 20 06                      |   local.get 6
+ 0291cd: 20 0e                      |   local.get 14
+ 0291cf: fd 0b 03 f0 01             |   v128.store 3 240
+ 0291d4: 20 03                      |   local.get 3
+ 0291d6: 20 0d                      |   local.get 13
+ 0291d8: fd 0b 03 80 02             |   v128.store 3 256
+ 0291dd: 20 03                      |   local.get 3
+ 0291df: 20 0c                      |   local.get 12
+ 0291e1: fd 0b 03 f0 01             |   v128.store 3 240
+ 0291e6: 20 06                      |   local.get 6
+ 0291e8: fd 00 03 90 02             |   v128.load 3 272
+ 0291ed: 21 0c                      |   local.set 12
+ 0291ef: 20 06                      |   local.get 6
+ 0291f1: fd 00 03 a0 02             |   v128.load 3 288
+ 0291f6: 21 0d                      |   local.set 13
+ 0291f8: 20 03                      |   local.get 3
+ 0291fa: fd 00 03 90 02             |   v128.load 3 272
+ 0291ff: 21 0e                      |   local.set 14
+ 029201: 20 06                      |   local.get 6
+ 029203: 20 03                      |   local.get 3
+ 029205: fd 00 03 a0 02             |   v128.load 3 288
+ 02920a: fd 0b 03 a0 02             |   v128.store 3 288
+ 02920f: 20 06                      |   local.get 6
+ 029211: 20 0e                      |   local.get 14
+ 029213: fd 0b 03 90 02             |   v128.store 3 272
+ 029218: 20 03                      |   local.get 3
+ 02921a: 20 0d                      |   local.get 13
+ 02921c: fd 0b 03 a0 02             |   v128.store 3 288
+ 029221: 20 03                      |   local.get 3
+ 029223: 20 0c                      |   local.get 12
+ 029225: fd 0b 03 90 02             |   v128.store 3 272
+ 02922a: 20 06                      |   local.get 6
+ 02922c: 29 03 b0 02                |   i64.load 3 304
+ 029230: 21 05                      |   local.set 5
+ 029232: 20 06                      |   local.get 6
+ 029234: 20 03                      |   local.get 3
+ 029236: 29 03 b0 02                |   i64.load 3 304
+ 02923a: 37 03 b0 02                |   i64.store 3 304
+ 02923e: 20 03                      |   local.get 3
+ 029240: 20 05                      |   local.get 5
+ 029242: 37 03 b0 02                |   i64.store 3 304
+ 029246: 20 06                      |   local.get 6
+ 029248: 29 03 b8 02                |   i64.load 3 312
+ 02924c: 21 05                      |   local.set 5
+ 02924e: 20 06                      |   local.get 6
+ 029250: 20 03                      |   local.get 3
+ 029252: 29 03 b8 02                |   i64.load 3 312
+ 029256: 37 03 b8 02                |   i64.store 3 312
+ 02925a: 20 03                      |   local.get 3
+ 02925c: 20 05                      |   local.get 5
+ 02925e: 37 03 b8 02                |   i64.store 3 312
+ 029262: 20 06                      |   local.get 6
+ 029264: 20 03                      |   local.get 3
+ 029266: 29 03 d0 02                |   i64.load 3 336
+ 02926a: 37 03 d0 02                |   i64.store 3 336
+ 02926e: 20 06                      |   local.get 6
+ 029270: 20 03                      |   local.get 3
+ 029272: fd 00 03 c0 02             |   v128.load 3 320
+ 029277: fd 0b 03 c0 02             |   v128.store 3 320
+ 02927c: 20 06                      |   local.get 6
+ 02927e: 20 03                      |   local.get 3
+ 029280: 2d 00 d8 02                |   i32.load8_u 0 344
+ 029284: 3a 00 d8 02                |   i32.store8 0 344
+ 029288: 20 03                      |   local.get 3
+ 02928a: 2d 00 dc 02                |   i32.load8_u 0 348
+ 02928e: 21 08                      |   local.set 8
+ 029290: 20 06                      |   local.get 6
+ 029292: 20 03                      |   local.get 3
+ 029294: 28 02 e0 02                |   i32.load 2 352
+ 029298: 36 02 e0 02                |   i32.store 2 352
+ 02929c: 20 06                      |   local.get 6
+ 02929e: 20 08                      |   local.get 8
+ 0292a0: 3a 00 dc 02                |   i32.store8 0 348
+ 0292a4: 20 06                      |   local.get 6
+ 0292a6: 20 03                      |   local.get 3
+ 0292a8: 29 00 fb 02                |   i64.load 0 379
+ 0292ac: 37 00 fb 02                |   i64.store 0 379
+ 0292b0: 20 06                      |   local.get 6
+ 0292b2: 20 03                      |   local.get 3
+ 0292b4: 29 02 f4 02                |   i64.load 2 372
+ 0292b8: 37 02 f4 02                |   i64.store 2 372
+ 0292bc: 20 06                      |   local.get 6
+ 0292be: 20 03                      |   local.get 3
+ 0292c0: fd 00 02 e4 02             |   v128.load 2 356
+ 0292c5: fd 0b 02 e4 02             |   v128.store 2 356
+ 0292ca: 20 06                      |   local.get 6
+ 0292cc: 2d 00 88 03                |   i32.load8_u 0 392
+ 0292d0: 21 08                      |   local.set 8
+ 0292d2: 20 06                      |   local.get 6
+ 0292d4: 29 03 90 03                |   i64.load 3 400
+ 0292d8: 21 05                      |   local.set 5
+ 0292da: 20 06                      |   local.get 6
+ 0292dc: 20 03                      |   local.get 3
+ 0292de: fd 00 03 88 03             |   v128.load 3 392
+ 0292e3: fd 0b 03 88 03             |   v128.store 3 392
+ 0292e8: 20 03                      |   local.get 3
+ 0292ea: 20 05                      |   local.get 5
+ 0292ec: 37 03 90 03                |   i64.store 3 400
+ 0292f0: 20 03                      |   local.get 3
+ 0292f2: 20 08                      |   local.get 8
+ 0292f4: 3a 00 88 03                |   i32.store8 0 392
+ 0292f8: 20 06                      |   local.get 6
+ 0292fa: 2d 00 98 03                |   i32.load8_u 0 408
+ 0292fe: 21 08                      |   local.set 8
+ 029300: 20 06                      |   local.get 6
+ 029302: 29 03 a0 03                |   i64.load 3 416
+ 029306: 21 05                      |   local.set 5
+ 029308: 20 06                      |   local.get 6
+ 02930a: 20 03                      |   local.get 3
+ 02930c: fd 00 03 98 03             |   v128.load 3 408
+ 029311: fd 0b 03 98 03             |   v128.store 3 408
+ 029316: 20 03                      |   local.get 3
+ 029318: 20 05                      |   local.get 5
+ 02931a: 37 03 a0 03                |   i64.store 3 416
+ 02931e: 20 03                      |   local.get 3
+ 029320: 20 08                      |   local.get 8
+ 029322: 3a 00 98 03                |   i32.store8 0 408
+ 029326: 20 06                      |   local.get 6
+ 029328: 20 03                      |   local.get 3
+ 02932a: 28 02 a8 03                |   i32.load 2 424
+ 02932e: 36 02 a8 03                |   i32.store 2 424
+ 029332: 20 00                      |   local.get 0
+ 029334: 41 ff 01                   |   i32.const 255
+ 029337: 3a 00 00                   |   i32.store8 0 0
+ 02933a: 20 04                      |   local.get 4
+ 02933c: 29 03 08                   |   i64.load 3 8
+ 02933f: 22 05                      |   local.tee 5
+ 029341: 20 05                      |   local.get 5
+ 029343: 29 03 00                   |   i64.load 3 0
+ 029346: 42 01                      |   i64.const 1
+ 029348: 7c                         |   i64.add
+ 029349: 37 03 00                   |   i64.store 3 0
+ 02934c: 20 07                      |   local.get 7
+ 02934e: 10 ce 9c 80 80 00          |   call 3662 <_RNvXs5_NtCslBtF9dKFapP_13cdk_rsx_store5scopeNtB5_4LoanNtNtNtCsbj3OgJ0fL7e_4core3ops4drop4Drop4drop>
+ 029354: 0b                         | end
+ 029355: 20 04                      | local.get 4
+ 029357: 42 b0 03                   | i64.const 432
+ 02935a: 7c                         | i64.add
+ 02935b: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 029361: 0b                         | end

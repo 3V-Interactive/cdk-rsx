@@ -1,13 +1,13 @@
 # Benchmark evidence
 
-[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/ca57c29142bb71a427f379d04dbde19eabb5be72/docs/benchmarks.md) and
-[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/ca57c29142bb71a427f379d04dbde19eabb5be72/docs/profiling.md) explain how to produce and interpret results.
+[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/benchmarks.md) and
+[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
-| RRT Heavy16, optional Tripwire | [Compact integers and stack-backed admission](heavy16/bench-2026-10-30-tripwire-optimization.md) | Matched complete Tripwire instructions/cycles, exact work and latency, source-pinned alternatives and raw/installed Wasm sizes |
+| RRT Heavy16, optional Tripwire | [Validated rows and borrowed state publication](heavy16/bench-2026-10-30-tripwire-round3.md) | Matched complete cost/latency/work, actual lifecycle scopes, source-pinned rejected alternatives and raw/installed Wasm sizes |
 | RRT Heavy16, default Wire | [Compact borrowing and row validation](heavy16/bench-2026-10-29-tripwire-round2.md) | Last complete Wire comparison; later Tripwire-specific results do not requalify this mode |
 | Input preparation and persistent uploads | [Direct Tripwire initialization](bench-2026-10-29-tripwire-path.md) | 768 checksum-free input calls and 180 Nyxus/Hylix uploads; before/after zeroing, exact readback, same-artifact KEEP and rollback |
 | Twenty argument/return scenarios | [Tripwire, IC Wire and SDK Candid](bench-2026-10-29-tripwire-20.md) | 540 complete physical updates, full response checks, selective/full reads and replies; four separately built Wasm images and preserved failed host runs |

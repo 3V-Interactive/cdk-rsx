@@ -1,0 +1,72 @@
+warning: unused workspace dependency `candid`
+  --> Cargo.toml:46:1
+   |
+46 | candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `candid`
+warning: workspace (manifest) generated 1 warning
+    Checking cdk-rsx-page-profile v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-page-profile)
+    Checking cdk-rsx-const-sha256 v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-const-sha256)
+    Checking cdk-rsx-sys v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-sys)
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+    Checking cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-wire)
+    Checking cdk-rsx-platform v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-platform)
+    Checking cdk-rsx-executor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-executor)
+    Checking cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-tripwire)
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+    Checking cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-timers)
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+    Checking cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+    Checking cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+    Checking cdk-rsx v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx)
+    Checking cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+    Checking cdk-rsx-collections v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-collections)
+    Checking cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/cdk-rsx/ver1/crates/cdk-rsx-store)
+    Checking cdk-rsx-common v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/rrt/crates/cdk-rsx-common)
+    Checking cdk-rsx-reactor v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/rrt/crates/cdk-rsx-reactor)
+warning: unused imports: `FrameRef`, `OutcomeRef`, and `PayloadRef`
+  --> crates/cdk-rsx-reactor/src/wire.rs:12:27
+   |
+12 | pub(crate) use borrowed::{FrameRef, OutcomeRef, PayloadRef};
+   |                           ^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: feature `allocator_ext` is declared but not used
+ --> crates/cdk-rsx-reactor/src/lib.rs:2:43
+  |
+2 | #![feature(arbitrary_self_types_pointers, allocator_ext)]
+  |                                           ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-reactor` (lib) generated 2 warnings (run `cargo fix --lib -p cdk-rsx-reactor` to apply 1 suggestion)
+    Checking cdk-rsx-takt v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/rrt/crates/cdk-rsx-takt)
+    Checking rrt-callback-probe-canister v0.1.0 (/srv/shared/code/newstack/playground/tripwire-r3-20261030/streaming-flat/rrt/tests/callback-probe)
+    Finished `dev` profile [unoptimized] target(s) in 9.56s

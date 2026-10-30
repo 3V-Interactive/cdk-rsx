@@ -1,0 +1,88 @@
+{
+  "scope": "actual pinned native test binary DWARF, no hand-mirrored enum or struct",
+  "initial_sdk": "6f9b0805bc1d8e0440730e31c5e31b0fd7033084",
+  "flat_sdk": "8758691374c3769e37ada878a44fd965e064154a",
+  "initial_binary_sha256": "653cbcc63d6790365951c794c16da02240301181df63cd8f279045ba506c0569",
+  "flat_binary_sha256": "9fff5c102436edb589c8565cf173f0e5875a0d74c94d5ffbda4ae07f12379c2f",
+  "sizes": {
+    "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>": {
+      "initial_streaming_bytes": 176,
+      "flat_bytes": 144,
+      "change": -32,
+      "flat_alignment": 16
+    },
+    "RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>": {
+      "initial_streaming_bytes": 176,
+      "flat_bytes": 144,
+      "change": -32,
+      "flat_alignment": 16
+    },
+    "CallFutureState<cdk_rsx::call::BufferedResponse<60>>": {
+      "initial_streaming_bytes": 160,
+      "flat_bytes": 128,
+      "change": -32,
+      "flat_alignment": 16
+    },
+    "Call": {
+      "initial_streaming_bytes": 160,
+      "flat_bytes": 128,
+      "change": -32,
+      "flat_alignment": 16
+    },
+    "RawArgs": {
+      "initial_streaming_bytes": 56,
+      "flat_bytes": 24,
+      "change": -32,
+      "flat_alignment": 8
+    },
+    "RawArgParts": {
+      "initial_streaming_bytes": 56,
+      "flat_bytes": 56,
+      "change": 0,
+      "flat_alignment": 8
+    },
+    "CallFutureState<cdk_rsx::call::Response>": {
+      "initial_streaming_bytes": 160,
+      "flat_bytes": 128,
+      "change": -32,
+      "flat_alignment": 16
+    },
+    "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::Response>>>": {
+      "initial_streaming_bytes": 192,
+      "flat_bytes": 160,
+      "change": -32,
+      "flat_alignment": 16
+    },
+    "ArcInner<std::sync::poison::rwlock::RwLock<cdk_rsx::call::CallFutureState<cdk_rsx::call::BufferedResponse<60>>>>": {
+      "initial_streaming_bytes": 192,
+      "flat_bytes": 160,
+      "change": -32,
+      "flat_alignment": 16
+    },
+    "CallFuture<cdk_rsx::call::BufferedResponse<60>>": {
+      "initial_streaming_bytes": 8,
+      "flat_bytes": 8,
+      "change": 0,
+      "flat_alignment": 8
+    },
+    "CallFuture<cdk_rsx::call::Response>": {
+      "initial_streaming_bytes": 8,
+      "flat_bytes": 8,
+      "change": 0,
+      "flat_alignment": 8
+    },
+    "Cow<[u8]>": {
+      "initial_streaming_bytes": 24,
+      "flat_bytes": 24,
+      "change": 0,
+      "flat_alignment": 8
+    }
+  },
+  "standard_cow_fixture": {
+    "Cow<[u8]>": 24,
+    "Cow_alignment": 8,
+    "Vec<u8>": 24,
+    "&[u8]": 16
+  },
+  "warning": "The shared target executable path is reused between candidates; compare receipt hashes and captured DWARF, not its current path contents. Native restoration does not prove Wasm stack or workload cost."
+}

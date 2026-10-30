@@ -1,0 +1,259 @@
+{
+  "format": "tripwire-codegen-canonical-wabt-v1",
+  "sdk": "08d687941f23e18a9ecdf1961cf7f6af170d5e50",
+  "factory": "f60ed8b8a8cee4d1dc0fe9bfcfabd9722d942add",
+  "tracked_sdk_source_sha256": "b66772488c0f3d35406455f1693e2cfd96767befbb9f0b818c45c6fb274958cb",
+  "source_unchanged": true,
+  "tools": [
+    "wasm2wat --enable-memory64",
+    "wasm-objdump -h",
+    "wasm-objdump -x"
+  ],
+  "records": [
+    {
+      "name": "control",
+      "artifact": "/dev/shm/tripwire-r3-20261030/control-artifacts/reactor_cell.wasm",
+      "artifact_bytes": 3649180,
+      "artifact_sha256": "6160b8fb71ebe323f89cd7cd32b1ae5a95fdf4408312ed4fd404159e5db9f695",
+      "build_receipt_sha256": "ed18a857f645ee765b63a96d1e367ff3263f3da4fd012a7c5dadeb8a8b80992b",
+      "sections": [
+        {
+          "section": "Type",
+          "bytes": 598,
+          "details": "count: 76"
+        },
+        {
+          "section": "Import",
+          "bytes": 695,
+          "details": "count: 30"
+        },
+        {
+          "section": "Function",
+          "bytes": 3968,
+          "details": "count: 3966"
+        },
+        {
+          "section": "Table",
+          "bytes": 7,
+          "details": "count: 1"
+        },
+        {
+          "section": "Memory",
+          "bytes": 7,
+          "details": "count: 1"
+        },
+        {
+          "section": "Global",
+          "bytes": 25,
+          "details": "count: 3"
+        },
+        {
+          "section": "Export",
+          "bytes": 694,
+          "details": "count: 24"
+        },
+        {
+          "section": "Elem",
+          "bytes": 4902,
+          "details": "count: 1"
+        },
+        {
+          "section": "DataCount",
+          "bytes": 1,
+          "details": "count: 3"
+        },
+        {
+          "section": "Code",
+          "bytes": 1957657,
+          "details": "count: 3966"
+        },
+        {
+          "section": "Data",
+          "bytes": 724914,
+          "details": "count: 3"
+        },
+        {
+          "section": "Custom",
+          "bytes": 117,
+          "details": "\"cdk-rsx:raw-methods\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 41284,
+          "details": "\"icp:private cdk-rsx-compatibility\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 803469,
+          "details": "\"name\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 70,
+          "details": "\"producers\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 167,
+          "details": "\"target_features\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 45,
+          "details": "\"icp:private enhanced-orthogonal-persistence\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 1213,
+          "details": "\"icp:public cdk-rsx-memory-profile\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 109284,
+          "details": "\"icp:public cdk-rsx:wire\""
+        }
+      ],
+      "selected_functions": {
+        "command_encode_into": {
+          "body_bytes": 743,
+          "symbol": "_RNvMst_NtCs9dPVX9KajVc_21rrt_fourcans_canister8protocolNtB5_18CommandMessageArgs11encode_into"
+        },
+        "encode_batch": {
+          "body_bytes": 4651,
+          "symbol": "_RNvNtNtCsdbveJRsxwEZ_15cdk_rsx_reactor9transport8tripwire12encode_batch"
+        },
+        "batch_open_window": {
+          "body_bytes": 351,
+          "symbol": "_RNvXs9_NtNtCsdbveJRsxwEZ_15cdk_rsx_reactor9transport8tripwireNtB5_11BatchPacketNtNtCs5q0vEzJghyf_16cdk_rsx_tripwire7message7Message11open_window"
+        }
+      }
+    },
+    {
+      "name": "candidate",
+      "artifact": "/dev/shm/tripwire-r3-20261030/codegen-artifacts/reactor_cell.wasm",
+      "artifact_bytes": 3649854,
+      "artifact_sha256": "6d0df8b1120ad37b48c8c157aa54bdac124118d20459979c1d0887fd327f1066",
+      "build_receipt_sha256": "f2cf0ee8cb27f5ba2cade7e5cd11f33b2b4b67093348490482c055bf2d680dae",
+      "sections": [
+        {
+          "section": "Type",
+          "bytes": 598,
+          "details": "count: 76"
+        },
+        {
+          "section": "Import",
+          "bytes": 695,
+          "details": "count: 30"
+        },
+        {
+          "section": "Function",
+          "bytes": 3971,
+          "details": "count: 3969"
+        },
+        {
+          "section": "Table",
+          "bytes": 7,
+          "details": "count: 1"
+        },
+        {
+          "section": "Memory",
+          "bytes": 7,
+          "details": "count: 1"
+        },
+        {
+          "section": "Global",
+          "bytes": 25,
+          "details": "count: 3"
+        },
+        {
+          "section": "Export",
+          "bytes": 694,
+          "details": "count: 24"
+        },
+        {
+          "section": "Elem",
+          "bytes": 4902,
+          "details": "count: 1"
+        },
+        {
+          "section": "DataCount",
+          "bytes": 1,
+          "details": "count: 3"
+        },
+        {
+          "section": "Code",
+          "bytes": 1958248,
+          "details": "count: 3969"
+        },
+        {
+          "section": "Data",
+          "bytes": 724906,
+          "details": "count: 3"
+        },
+        {
+          "section": "Custom",
+          "bytes": 117,
+          "details": "\"cdk-rsx:raw-methods\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 41284,
+          "details": "\"icp:private cdk-rsx-compatibility\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 803557,
+          "details": "\"name\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 70,
+          "details": "\"producers\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 167,
+          "details": "\"target_features\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 45,
+          "details": "\"icp:private enhanced-orthogonal-persistence\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 1213,
+          "details": "\"icp:public cdk-rsx-memory-profile\""
+        },
+        {
+          "section": "Custom",
+          "bytes": 109284,
+          "details": "\"icp:public cdk-rsx:wire\""
+        }
+      ],
+      "selected_functions": {
+        "command_encode_into": {
+          "body_bytes": 508,
+          "symbol": "_RNvMst_NtCs5YXie1zbrIw_21rrt_fourcans_canister8protocolNtB5_18CommandMessageArgs11encode_into"
+        },
+        "encode_batch": {
+          "body_bytes": 4651,
+          "symbol": "_RNvNtNtCslvMYvDA3yV9_15cdk_rsx_reactor9transport8tripwire12encode_batch"
+        },
+        "batch_open_window": {
+          "body_bytes": 351,
+          "symbol": "_RNvXs9_NtNtCslvMYvDA3yV9_15cdk_rsx_reactor9transport8tripwireNtB5_11BatchPacketNtNtCs9Ltq7SI17EK_16cdk_rsx_tripwire7message7Message11open_window"
+        }
+      }
+    }
+  ],
+  "artifact_bytes_delta": 674,
+  "artifact_percent_delta": 0.018469902827484532,
+  "command_observations": [
+    "Control has preliminary zero stores at fixed destination offsets1,17 and32, covering bytes1..35 of the36-byte region (the first scalar byte clear is already eliminated). Candidate has no corresponding zero stores.",
+    "Five scalar slice_index_fail calls and their unreachable trap branches are removed from the command encoder.",
+    "The compiler outlines one additional payload byte helper: command payload helper calls1->2. Total static calls6->2; these are body counts, not dynamic workload costs.",
+    "encode_batch and BatchPacket::open_window keep the same body byte sizes. This is not an identity claim for all their instructions."
+  ],
+  "scope": "Bounded WABT inspection of exact prepared artifacts. No dynamic performance, page, install or KEEP claim; full Heavy16 remains separate."
+}

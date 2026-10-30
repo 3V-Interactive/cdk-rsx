@@ -1,0 +1,41 @@
+{
+  "status": "REJECTED: matched instructions and charged cycles regress",
+  "factory": "4305fc0f4b72a99c82d071a4467fb4a1f4048ccb",
+  "sdk": "6f9b0805bc1d8e0440730e31c5e31b0fd7033084",
+  "instructions": 82698118508,
+  "instruction_delta": 381279044,
+  "instruction_change_percent": 0.46318474625929545,
+  "cycle_delta": 762558088,
+  "cycle_change_percent": 0.22140364869442003,
+  "page_instruction_delta": 269440000,
+  "non_page_instruction_delta": 111839044,
+  "cycle_residual": 0,
+  "work_differences": {},
+  "request_bytes": {
+    "candidate": {
+      "<cdk-rsx internal> timer_executor": 42704,
+      "reactor_receive": 23367143
+    },
+    "control": {
+      "<cdk-rsx internal> timer_executor": 42704,
+      "reactor_receive": 23367143
+    }
+  },
+  "request_calls": {
+    "candidate": {
+      "<cdk-rsx internal> timer_executor": 856,
+      "reactor_receive": 2428
+    },
+    "control": {
+      "<cdk-rsx internal> timer_executor": 856,
+      "reactor_receive": 2428
+    }
+  },
+  "equal_root_and_workflow_latency": true,
+  "equal_grown_capacity": true,
+  "comparison": "../review/streaming-matched-comparison.json",
+  "audit": "../review/streaming-raw-audit.json",
+  "wasm_review": "../review/streaming-wasm-review.json",
+  "attribution_limit": "Page totals do not identify a particular faulting object; no unprofiled callback object attribution is claimed.",
+  "flat_variant": "separate experiment; native proof does not qualify its workload performance"
+}

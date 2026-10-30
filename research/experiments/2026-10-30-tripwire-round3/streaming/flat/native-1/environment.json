@@ -1,0 +1,15 @@
+{
+  "CARGO_TARGET_DIR": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "CARGO_HOME": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+  "RUSTUP_HOME": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup",
+  "RUSTC": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+  "RUSTDOC": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustdoc",
+  "ICRUSTMEM_TOOLCHAIN": "nightly-2026-10-15",
+  "CARGO_BUILD_TARGET": "x86_64-unknown-linux-gnu",
+  "CARGO_BUILD_FINGERPRINT": "content",
+  "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+  "TMPDIR": "/dev/shm/tripwire-r3-20261030/streaming-flat-native-temp",
+  "RUSTFLAGS": null,
+  "rustc_vV": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "cargo_vV": "cargo 1.101.0-nightly (3960fa69b 2026-10-12)\nrelease: 1.101.0-nightly\ncommit-hash: 3960fa69bb617e3d93c4ddc087c1b32bf12ad907\ncommit-date: 2026-10-12\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: NixOS 25.5.0 (warbler) [64-bit]\n"
+}

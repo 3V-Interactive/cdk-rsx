@@ -1,0 +1,25 @@
+
+reactor_cell.wasm:	file format wasm 0x1
+module name: <rrt_fourcans_canister.wasm>
+
+Sections:
+
+     Type start=0x0000000b end=0x00000261 (size=0x00000256) count: 76
+   Import start=0x00000264 end=0x0000051b (size=0x000002b7) count: 30
+ Function start=0x0000051e end=0x000014a1 (size=0x00000f83) count: 3969
+    Table start=0x000014a3 end=0x000014aa (size=0x00000007) count: 1
+   Memory start=0x000014ac end=0x000014b3 (size=0x00000007) count: 1
+   Global start=0x000014b5 end=0x000014ce (size=0x00000019) count: 3
+   Export start=0x000014d1 end=0x00001787 (size=0x000002b6) count: 24
+     Elem start=0x0000178a end=0x00002ab0 (size=0x00001326) count: 1
+DataCount start=0x00002ab2 end=0x00002ab3 (size=0x00000001) count: 3
+     Code start=0x00002ab7 end=0x001e0c1f (size=0x001de168) count: 3969
+     Data start=0x001e0c23 end=0x00291bcd (size=0x000b0faa) count: 3
+   Custom start=0x00291bcf end=0x00291c44 (size=0x00000075) "cdk-rsx:raw-methods"
+   Custom start=0x00291c48 end=0x0029bd8c (size=0x0000a144) "icp:private cdk-rsx-compatibility"
+   Custom start=0x0029bd90 end=0x00360075 (size=0x000c42e5) "name"
+   Custom start=0x00360077 end=0x003600bd (size=0x00000046) "producers"
+   Custom start=0x003600c0 end=0x00360167 (size=0x000000a7) "target_features"
+   Custom start=0x00360169 end=0x00360196 (size=0x0000002d) "icp:private enhanced-orthogonal-persistence"
+   Custom start=0x00360199 end=0x00360656 (size=0x000004bd) "icp:public cdk-rsx-memory-profile"
+   Custom start=0x0036065a end=0x0037b13e (size=0x0001aae4) "icp:public cdk-rsx:wire"

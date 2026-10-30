@@ -1,0 +1,25 @@
+1a2d75 func[3167] <_RNCNvXs2_NtCs4rKJaIipGBM_15cdk_rsx_reactor2icNtB7_15TransportDriverNtNtB9_9scheduler6Driver4step0B9_>:
+ 1a2d76: 02 7e                      | local[2..3] type=i64
+ 1a2d78: 02 7f                      | local[4..5] type=i32
+ 1a2d7a: 04 7e                      | local[6..9] type=i64
+ 1a2d7c: 02 7f                      | local[10..11] type=i32
+ 1a2d7e: 03 7e                      | local[12..14] type=i64
+ 1a2d80: 02 7b                      | local[15..16] type=v128
+ 1a2d82: 01 7e                      | local[17] type=i64
+ 1a2d84: 23 80 80 80 80 00          | global.get 0 <__stack_pointer>
+ 1a2d8a: 42 a0 05                   | i64.const 672
+ 1a2d8d: 7d                         | i64.sub
+ 1a2d8e: 22 02                      | local.tee 2
+ 1a2d90: 24 80 80 80 80 00          | global.set 0 <__stack_pointer>
+ 1a2d96: 02 40                      | block
+ 1a2d98: 02 40                      |   block
+ 1a2d9a: 02 40                      |     block
+ 1a2d9c: 02 40                      |       block
+ 1a2d9e: 02 40                      |         block
+ 1a2da0: 02 40                      |           block
+ 1a2da2: 02 40                      |             block
+ 1a2da4: 02 40                      |               block
+ 1a2da6: 02 40                      |                 block
+ 1a2da8: 02 40                      |                   block
+ 1a2daa: 02 40                      |                     block
+ 1a2dac: 20 00                      |                       local.get 0

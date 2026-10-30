@@ -1,0 +1,159 @@
+From 8758691374c3769e37ada878a44fd965e064154a Mon Sep 17 00:00:00 2001
+From: Anvil <4953655+furs@users.noreply.github.com>
+Date: Fri, 30 Oct 2026 04:54:11 +0000
+Subject: [PATCH] Keep multipart argument storage out of contiguous Call
+ headers
+
+---
+ docs/initpath.md                         |  4 ++++
+ ver1/crates/cdk-rsx/src/call.rs          | 15 +++++++--------
+ ver1/crates/cdk-rsx/src/call/raw_args.rs | 20 +++++++++++++-------
+ 3 files changed, 24 insertions(+), 15 deletions(-)
+
+diff --git a/docs/initpath.md b/docs/initpath.md
+index 93b4560..c2b35ce 100644
+--- a/docs/initpath.md
++++ b/docs/initpath.md
+@@ -199,6 +199,10 @@ cap before opening the IC builder. First-poll submission appends large slices
+ directly and coalesces pieces up to 256 bytes through 4 KiB of stack scratch.
+ Only the initialized scratch prefix reaches `call_data_append`; the IC copies
+ each append synchronously. Neither scratch nor its loans enter callback state.
++The parts carrier has its own small boxed header; contiguous borrowed/owned
++arguments remain direct enum variants. Multipart append is a separate function
++so its scratch frame is entered only for parts. Compiled layouts and allocator
++costs still need qualification on the selected target.
+ The first poll releases Call's prepared owned prefix and argument descriptors
+ on successful or failed `call_perform`. Borrowed owners remain in the task
+ until its continuation. Store scopes and guards still end before awaiting a call. This
+diff --git a/ver1/crates/cdk-rsx/src/call.rs b/ver1/crates/cdk-rsx/src/call.rs
+index b6f1a59..9140421 100644
+--- a/ver1/crates/cdk-rsx/src/call.rs
++++ b/ver1/crates/cdk-rsx/src/call.rs
+@@ -53,7 +53,6 @@ use crate::Principal;
+ use crate::wire::{DEFAULT_LIMITS, Limits};
+ use cdk_rsx_executor::{MethodHandle, TaskHandle};
+ use serde::{Serialize, de::DeserializeOwned};
+-use std::borrow::Cow;
+ mod raw_args;
+ use raw_args::RawArgs;
+ pub use raw_args::{RawArgParts, RawArgPartsTooLarge};
+@@ -200,7 +199,7 @@ impl<'m> Call<'m, '_> {
+             // Default to 300-second timeout.
+             timeout_seconds: Some(300),
+             // Bytes for empty arguments.
+-            encoded_args: RawArgs::Bytes(Cow::Borrowed(&[])),
++            encoded_args: RawArgs::Borrowed(&[]),
+             response_limits: DEFAULT_LIMITS,
+         }
+     }
+@@ -216,7 +215,7 @@ impl<'m> Call<'m, '_> {
+             cycles: 0,
+             timeout_seconds: None,
+             // Bytes for empty arguments.
+-            encoded_args: RawArgs::Bytes(Cow::Borrowed(&[])),
++            encoded_args: RawArgs::Borrowed(&[]),
+             response_limits: DEFAULT_LIMITS,
+         }
+     }
+@@ -242,9 +241,9 @@ impl<'a> Call<'_, 'a> {
+     #[must_use]
+     pub fn with_args_with_limits<A: Serialize + ?Sized>(self, args: &A, limits: Limits) -> Self {
+         Self {
+-            encoded_args: RawArgs::Bytes(Cow::Owned(
++            encoded_args: RawArgs::Owned(
+                 crate::wire::encode(args, limits).unwrap_or_else(panic_when_encode_fails),
+-            )),
++            ),
+             ..self
+         }
+     }
+@@ -278,7 +277,7 @@ impl<'a> Call<'_, 'a> {
+     #[must_use]
+     pub fn with_raw_args(self, raw_args: &'a [u8]) -> Self {
+         Self {
+-            encoded_args: RawArgs::Bytes(Cow::Borrowed(raw_args)),
++            encoded_args: RawArgs::Borrowed(raw_args),
+             ..self
+         }
+     }
+@@ -295,7 +294,7 @@ impl<'a> Call<'_, 'a> {
+     #[must_use]
+     pub fn take_raw_args(self, raw_args: Vec<u8>) -> Self {
+         Self {
+-            encoded_args: RawArgs::Bytes(Cow::Owned(raw_args)),
++            encoded_args: RawArgs::Owned(raw_args),
+             ..self
+         }
+     }
+@@ -310,7 +309,7 @@ impl<'a> Call<'_, 'a> {
+     #[must_use]
+     pub fn with_raw_arg_parts(self, raw_args: RawArgParts<'a>) -> Self {
+         Self {
+-            encoded_args: RawArgs::Parts(raw_args),
++            encoded_args: RawArgs::Parts(Box::new(raw_args)),
+             ..self
+         }
+     }
+diff --git a/ver1/crates/cdk-rsx/src/call/raw_args.rs b/ver1/crates/cdk-rsx/src/call/raw_args.rs
+index 0a0179d..339ed82 100644
+--- a/ver1/crates/cdk-rsx/src/call/raw_args.rs
++++ b/ver1/crates/cdk-rsx/src/call/raw_args.rs
+@@ -1,4 +1,4 @@
+-use std::{borrow::Cow, mem::MaybeUninit};
++use std::mem::MaybeUninit;
+ 
+ /// Raw argument slices whose concatenation has passed an explicit byte cap.
+ ///
+@@ -66,6 +66,9 @@ impl<'a> RawArgParts<'a> {
+             .chain(self.slices.iter().copied())
+     }
+ 
++    // Keep the scratch frame exclusive to multipart submission, including when
++    // LTO inlines the ordinary Call/RawArgs path into its first poll.
++    #[inline(never)]
+     fn append_to(&self, mut append: impl FnMut(&[u8])) {
+         // A contiguous argument needs no scratch or additional append.
+         if self.slices.len() + usize::from(!self.prefix.is_empty()) <= 1 {
+@@ -125,22 +128,25 @@ fn flush(scratch: &[MaybeUninit<u8>], used: &mut usize, append: &mut impl FnMut(
+ 
+ #[derive(Clone, Debug)]
+ pub(super) enum RawArgs<'a> {
+-    Bytes(Cow<'a, [u8]>),
+-    Parts(RawArgParts<'a>),
++    Borrowed(&'a [u8]),
++    Owned(Vec<u8>),
++    Parts(Box<RawArgParts<'a>>),
+ }
+ 
+ impl RawArgs<'_> {
+     pub fn len(&self) -> usize {
+         match self {
+-            Self::Bytes(bytes) => bytes.len(),
++            Self::Borrowed(bytes) => bytes.len(),
++            Self::Owned(bytes) => bytes.len(),
+             Self::Parts(parts) => parts.len(),
+         }
+     }
+ 
+     pub fn append_to(&self, mut append: impl FnMut(&[u8])) {
+         match self {
+-            Self::Bytes(bytes) if !bytes.is_empty() => append(bytes),
+-            Self::Bytes(_) => (),
++            Self::Borrowed(bytes) if !bytes.is_empty() => append(bytes),
++            Self::Owned(bytes) if !bytes.is_empty() => append(bytes),
++            Self::Borrowed(_) | Self::Owned(_) => (),
+             Self::Parts(parts) => parts.append_to(append),
+         }
+     }
+@@ -254,7 +260,7 @@ mod tests {
+         // codes after appending the full request, without changing retry bytes.
+         for perform_code in [1, 2, u32::MAX, 0] {
+             let request = std::cell::RefCell::new(Vec::new());
+-            let result = RawArgs::Parts(parts.clone()).submit_with(
++            let result = RawArgs::Parts(Box::new(parts.clone())).submit_with(
+                 |slice| request.borrow_mut().extend_from_slice(slice),
+                 || {
+                     assert_eq!(*request.borrow(), expected);
+-- 
+2.50.1
+
