@@ -1,0 +1,97 @@
+{
+  "reviewed_utc": "2026-10-30T09:23:58.383778+00:00",
+  "scope": "Read-only research, no build or runtime measurements; only files in review/ authored.",
+  "local_ic_head": "49a94778d9aff90139cadc4f9c14b98b2aae42a4",
+  "local_ic_dirty": true,
+  "remote_heads_at_review": {
+    "addmaple/lz4_flex_wasm_simd": "8f0e78a91be7e7e76afd86eaa4aa97da3e389294",
+    "ClickHouse/ClickHouse": "ca9786f6b0cbd4e1d96554ba083f78d32f92dc7b",
+    "dfinity/ic": "84f1e4c32b3fe0c521823cbd4cb19f7d31afb67b"
+  },
+  "remote_files": [
+    {
+      "url": "https://raw.githubusercontent.com/addmaple/lz4_flex_wasm_simd/8f0e78a91be7e7e76afd86eaa4aa97da3e389294/src/block/compress.rs",
+      "bytes": 35514,
+      "sha256": "385d7de8b176838636ae5532e10b3846b38b387373b045de41c9e5f4170f682a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/addmaple/lz4_flex_wasm_simd/8f0e78a91be7e7e76afd86eaa4aa97da3e389294/src/block/decompress.rs",
+      "bytes": 32081,
+      "sha256": "14d35bb6a694c542cc519ef5a5ebc9d5d8c68758500755fe3ab6805ce795af42"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/addmaple/lz4_flex_wasm_simd/8f0e78a91be7e7e76afd86eaa4aa97da3e389294/src/sink.rs",
+      "bytes": 10151,
+      "sha256": "545d4e0c98eaf1da9e5853300fe6789f5a814a7ef8f95874ea8c54656ef6cb73"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/addmaple/lz4_flex_wasm_simd/8f0e78a91be7e7e76afd86eaa4aa97da3e389294/PROVENANCE.toml",
+      "bytes": 1251,
+      "sha256": "2040a5c349fa87976b470e55fc93f6007501dff79dcccbca1636980ef02677db"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/ca9786f6b0cbd4e1d96554ba083f78d32f92dc7b/src/Compression/LZ4_decompress_faster.cpp",
+      "bytes": 31300,
+      "sha256": "6977787c18fd78afe6fc3247725798135b0e73fb7a4d4499256338fcfbef9f38"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/ca9786f6b0cbd4e1d96554ba083f78d32f92dc7b/src/Compression/LZ4_decompress_faster.h",
+      "bytes": 5075,
+      "sha256": "b27c7239b305d709172dc080aa8f6a61c5239d91955b5710a7dc22a258e88f19"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dfinity/ic/84f1e4c32b3fe0c521823cbd4cb19f7d31afb67b/rs/embedders/src/wasm_utils/instrumentation.rs",
+      "bytes": 64230,
+      "sha256": "75cec6d586c81326bfcbfd12ed9b2c3d43b56a8f89b3ee4defd6462436016091"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lz4/lz4/v1.10.0/lib/lz4.c",
+      "bytes": 118145,
+      "sha256": "9396f7de527bc8435de9c7569fb7998e56545a84b4f3c2d808c0235c01774539"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lz4/lz4/v1.10.0/doc/lz4_Block_format.md",
+      "bytes": 10683,
+      "sha256": "dce3c34a8738c44ed1dffb48c73e30297fca98ba7881408dc228865912c9a42e"
+    }
+  ],
+  "local_files": [
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/lz4_flex-0.14.0/Cargo.toml",
+      "bytes": 2229,
+      "sha256": "efdd72c2f1dbf2967c6ce36371e48950c50daddd1fa1634467d362a9224687c2"
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/lz4_flex-0.14.0/src/block/compress.rs",
+      "bytes": 39129,
+      "sha256": "08225a806718562f053637f32e2aa7020897d569aba01b6357c7e44b747b55b1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/lz4_flex-0.14.0/src/block/decompress_safe.rs",
+      "bytes": 18526,
+      "sha256": "0cd498a960055366fa5549b12329c85aa080def5f088111d76327382c1d817b5"
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/lz4_flex-0.14.0/src/sink.rs",
+      "bytes": 10339,
+      "sha256": "563b4358c3185b8fc1e89ff4924b235c513a5da861e81c2c557dc29158efbc38"
+    },
+    {
+      "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/lz4_flex-0.14.0/src/fastcpy.rs",
+      "bytes": 4062,
+      "sha256": "c3dbe266822f115c526de7a50c4073f1f9ec26e7838ac7959443ca040cb15440"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasm_utils/instrumentation.rs",
+      "bytes": 110744,
+      "sha256": "a3cffc8f1069cf1a62f77a12c768e476f54eed6ac39f523ecfcf53d4381a347f"
+    }
+  ],
+  "metering_comparison": {
+    "local_ic_sha": "49a94778d9aff90139cadc4f9c14b98b2aae42a4",
+    "remote_ic_sha": "84f1e4c32b3fe0c521823cbd4cb19f7d31afb67b",
+    "instruction_to_cost_token_identity": true,
+    "local_normalized_cost_fn_sha256": "556bcaf5ce526ebf819c7643f85b70731347d57e435d8da0222fb46e9be736a3",
+    "remote_normalized_cost_fn_sha256": "556bcaf5ce526ebf819c7643f85b70731347d57e435d8da0222fb46e9be736a3"
+  }
+}
