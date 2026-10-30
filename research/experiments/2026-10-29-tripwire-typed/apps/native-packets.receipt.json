@@ -1,0 +1,6 @@
+{
+  "source": "/dev/shm/newstack-rrt-parity-20261027/target/x86_64-unknown-linux-gnu/debug/packets",
+  "published": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts/native-packets",
+  "bytes": 18383624,
+  "sha256": "2ffbd6ade6a89bd754ae045a8f4205af236b79d6ef61bd00b9b0f270cd305805"
+}

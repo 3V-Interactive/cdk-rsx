@@ -1,0 +1,74 @@
+{
+  "format": "tripwire-typed-heavy-compact-evidence-v1",
+  "factory_commit": "74097538053e61286544fc120b5d3518e52181f0",
+  "sdk_commit": "54d7c40cd69aaa6d0c97fa84f780515a500a6c03",
+  "installed_wasm_sha256": "ae0023042551eaec4a45bb153853d0147716d5db9d9c73463e956e03b85b03ae",
+  "source_artifact_directory": "/dev/shm/tripwire-typed-heavy-20261030/inline2-artifacts",
+  "source_results_directory": "/dev/shm/tripwire-typed-heavy-20261030/inline2-results",
+  "copied_artifact_and_run_files": [
+    "reactor_cell.wire.json",
+    "reactor_cell.wire.ts",
+    "reactor_cell.memory.json",
+    "reactor_cell.inspect.json",
+    "reactor_cell.toolchain.txt",
+    "reactor_cell.build.json",
+    "reactor_cell.metadata.json.gz",
+    "reactor_cell.source-before.json",
+    "reactor_cell.source-archive.json.gz",
+    "reactor_cell.raw.policies.json",
+    "reactor_cell.policies.json",
+    "reactor_cell.wire.runtime.mts",
+    "reactor_cell.wire.codec.mts",
+    "reactor_cell.wire.runtime.mjs",
+    "reactor_cell.wire.codec.mjs",
+    "reactor_cell.manifest.json",
+    "reactor_cell.SHA256SUMS",
+    "tripwire-header.json",
+    "tripwire-ingress.json",
+    "manifest.json",
+    "launch.json",
+    "process-receipt.json",
+    "heavy16-audit.json"
+  ],
+  "result": {
+    "original_file": "heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ae002304-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+    "raw": {
+      "bytes": 6162015,
+      "sha256": "153007078e58f624551bd4ed787b34a984b79838ad007515929f9064712a0a48"
+    },
+    "gzip": {
+      "bytes": 534823,
+      "sha256": "980e73c3cfac29ca561f832bf368f732e81fe5efa89f9b0fa701d6921c73854a"
+    }
+  },
+  "source_archive_files_checked": 994,
+  "source_archive_contains_only_utf8_text": true,
+  "omitted_executable_outputs": [
+    {
+      "name": "reactor_cell.wasm",
+      "bytes": 3644159,
+      "sha256": "ae0023042551eaec4a45bb153853d0147716d5db9d9c73463e956e03b85b03ae"
+    },
+    {
+      "name": "reactor_cell.raw.wasm",
+      "bytes": 3533138,
+      "sha256": "783374271febfdbe986569d79d8a4b7ec094ffa7b0d90130d40ce24c4e01ff61"
+    },
+    {
+      "name": "reactor_cell.wasm-tool",
+      "bytes": 4566120,
+      "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+    },
+    {
+      "name": "cdk-rsx-wasm",
+      "bytes": 4566120,
+      "sha256": "cd68ddb86c270684f7212a09e6d484529d5f6cc956cd7c27f2ec7eb1a77c6c48"
+    },
+    {
+      "name": "rrt-fourcans-wire-verify",
+      "bytes": 1858336,
+      "sha256": "409d540df99f993fd70a7f07795e60a0dcaaa3a50f9e6f61548438847d9413f0"
+    }
+  ],
+  "scope": "Exact compact source/build/launch/result/audit receipts. Compiled binaries and full raw traces remain local; the completed index preserves every raw/gzip shard hash and original path."
+}

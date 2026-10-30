@@ -1,0 +1,66 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling cdk-rsx-tripwire-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/typed-sdk/ver1/crates/cdk-rsx-tripwire-derive)
+   Compiling cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/typed-sdk/ver1/crates/cdk-rsx-tripwire)
+warning: feature `allocator_ext` is declared but not used
+  --> crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+error[E0391]: cycle detected when simplifying constant for the type system `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN`
+   --> crates/cdk-rsx-tripwire/tests/nested.rs:75:1
+    |
+ 75 | #[message]
+    | ^^^^^^^^^^
+    |
+    = note: ...which requires const-evaluating + checking `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN`...
+    = note: ...which requires caching mir of `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN` for CTFE...
+    = note: ...which requires elaborating drops for `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN`...
+    = note: ...which requires simplifying constant for the type system `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN::promoted[0]`...
+    = note: ...which requires const-evaluating + checking `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN::promoted[0]`...
+    = note: ...which requires optimizing promoted MIR for `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN`...
+note: ...which requires simplifying constant for the type system `<cdk_rsx_tripwire::list::List<M, MAX> as cdk_rsx_tripwire::message::Message>::FIXED_ENCODED_LEN`...
+   --> crates/cdk-rsx-tripwire/src/list/mod.rs:187:5
+    |
+187 |     const FIXED_ENCODED_LEN: Option<usize> = if MAX == 0 {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: ...which requires const-evaluating + checking `<cdk_rsx_tripwire::list::List<M, MAX> as cdk_rsx_tripwire::message::Message>::FIXED_ENCODED_LEN`...
+   --> crates/cdk-rsx-tripwire/src/list/mod.rs:190:15
+    |
+190 |         match M::FIXED_ENCODED_LEN {
+    |               ^^^^^^^^^^^^^^^^^^^^
+    = note: ...which again requires simplifying constant for the type system `<impl at crates/cdk-rsx-tripwire/tests/nested.rs:75:1: 75:11>::FIXED_ENCODED_LEN`, completing the cycle
+note: cycle used when const-evaluating + checking `<cdk_rsx_tripwire::list::List<M, MAX> as cdk_rsx_tripwire::message::Message>::MAX_ENCODED_LEN`
+   --> crates/cdk-rsx-tripwire/src/list/mod.rs:45:27
+    |
+ 45 |     let directory = match M::FIXED_ENCODED_LEN {
+    |                           ^^^^^^^^^^^^^^^^^^^^
+    = note: for more information, see <https://rustc-dev-guide.rust-lang.org/overview.html#queries> and <https://rustc-dev-guide.rust-lang.org/query.html>
+    = note: this error originates in the attribute macro `message` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0391`.
+error: could not compile `cdk-rsx-tripwire` (test "nested") due to 1 previous error

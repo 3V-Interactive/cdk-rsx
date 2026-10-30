@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "stage": "B matched Wire",
+  "scope": "Read-only actual artifact and exact archived source/native metadata audit; no Cargo, build, server or canister run by reviewer.",
+  "artifact_directory": "/dev/shm/tripwire-compact-20261029/wire-b-artifacts",
+  "factory_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+  "sdk_commit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "wasm_sha256": "86699d8e110a7986aad48c2981249650dcf026402a2610c6c8b83b2dab655d09",
+  "features": [],
+  "target": "wasm64-unknown-unknown",
+  "source_unchanged_during_build": true,
+  "verified_manifest_outputs": 22,
+  "verified_canonical_hashes": 19,
+  "verified_archived_source_before_manifest_live_files": 983,
+  "sdk_archived_files_identical_to_stage_a": 384,
+  "source_rows_identical_to_stage_b_tripwire": true,
+  "reviewed_source_receipts_match_actual_archive": 15,
+  "source_alias_count": 0,
+  "embedded_policy_count": 16,
+  "all_policy_ids_equal_raw": true,
+  "canonical_inspect_and_policy_extraction_match_saved": true,
+  "canonical_check_wire": "PASS",
+  "wire_dto_and_retained_origins": [
+    "Request",
+    "Notify"
+  ],
+  "row_layout": "Wire uses its bounded typed codec; Tripwire fixed descriptor rows are not used in this build.",
+  "memory": {
+    "active_data_segments": 3,
+    "address_limit": 6442450944,
+    "bootstrap_address": 16777216,
+    "control_base": 2097152,
+    "data_end": 1806009,
+    "heap_base": 1806016,
+    "hot_control_base": 1081344,
+    "hot_control_bytes": 4096,
+    "initial_memory_bytes": 16842752,
+    "memory64": true,
+    "page_size": 65536,
+    "platform_format": 3,
+    "pointer_width": 64,
+    "profile": "cdk-rsx-shared-pages-wasm64-v1",
+    "raw_methods": {
+      "<cdk-rsx internal> timer_executor": "update",
+      "reactor_receive": "update",
+      "reactor_turn": "update"
+    },
+    "stack_bytes": 1081344,
+    "startup": "guard-bootstrap-and-clean-then-static-replay-then-catalog-admission",
+    "startup_reset_bytes": 724665,
+    "startup_reset_offset": 1081344,
+    "static_data_base": 1085440,
+    "static_limit": 2097152,
+    "typed_root": {
+      "admission_hook": "__cdk_rsx_memory_abi_admit",
+      "clean_marker_address": 16777296,
+      "clean_marker_magic": 3696964110005785683,
+      "contract": "cdk-rsx-closed-catalog-v1",
+      "digest_check": "after-new-static-replay-before-retained-pointers",
+      "handoff_policy": "quiescent-owners-runtime-recovery-v1",
+      "saved_catalog_address": 16777344,
+      "target_publication": "root-lifecycle-after-successful-conversion"
+    },
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "artifact_receipts": {
+    "manifest.json": "91d11a45b5cd327ecbda26d4023c1d187950342ec1f43a171179f351221518dc",
+    "reactor_cell.build.json": "cf5bed1f2007d853c87a65a39ecdcb8a5f1637aa8d83972796ce8c65a324b8cf",
+    "reactor_cell.source-archive.json.gz": "4ebf6f7088fe6935ccd1c608a53eb2b4c96ddf91019ff9690b7de163e80c8fb3",
+    "reactor_cell.memory.json": "abddf81e0fdf247b7713b60cb6f3cbb863db0c28816e60ca4181c0a3e0f8b8f7",
+    "reactor_cell.policies.json": "b434e5f5d2589182cfb5b8f32002c1ac6436903905c1e398c55d0bf69d5a74cc"
+  },
+  "pending": [],
+  "root_graph_evidence_limit": "Emitted memory metadata reports geometry/lifecycle plus embedded source policies, not serialized physical graph nodes. No physical graph dump is claimed.",
+  "frozen_measured_server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "launch_matches_stage_a": {
+    "normalized_command": true,
+    "runner_sha256": "937c9b602e81052b262e0852446575cf1b0dc7f3bfe31c5f5ebb5de1dafb7596",
+    "auditor_sha256": "358b6a7d8f7a1ec95547718e04b286e933ec93371320f9ce1fd6aad1ba47a014",
+    "host_dependencies_identical": true,
+    "launch_sha256": "4542f4d8535cd1a5934e7079f2061414bd24dfd2685783894b22fa3edeb35373"
+  },
+  "separate_callback_qualification": {
+    "status": "PASS reported by fixture lane, compact evidence independently hash-verified",
+    "checks": 15,
+    "summary_path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/summary.json",
+    "summary_sha256": "f1822963f811f9b6767e37ff3e8951806e0bc77374e9c17d65907f3e0d1f8cff",
+    "evidence_files_verified": 26,
+    "scope": "Actual Stage B callback/recovery qualification, unchanged 15-check runner plus read-only IC trap-log evidence.",
+    "features": [
+      "tripwire"
+    ]
+  },
+  "heavy16_review": {
+    "status": "PASS",
+    "trace": "stage-b-wire-trace-audit.json",
+    "cost": "stage-b-wire-cost.json",
+    "cycle_residual": 0
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "head": "b549c89e2b788a24f7a2472684c5b1e4a50cdf89",
+  "base": "54d7c40cd69aaa6d0c97fa84f780515a500a6c03",
+  "files": [
+    "docs/tripwire.md"
+  ],
+  "code_changed": false,
+  "clean": true,
+  "docs_links": "Checked 381 local links in 64 Markdown files.",
+  "diff_check": "PASS",
+  "cargo_run": false,
+  "saved_main_patch": "inspected; fixed-field/distinct-carrier/no-automatic-Option-enum guidance already present in b8; no duplicate paragraph added"
+}

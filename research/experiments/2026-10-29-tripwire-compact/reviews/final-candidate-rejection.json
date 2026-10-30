@@ -1,0 +1,91 @@
+{
+  "status": "REJECTED for shared instruction priority",
+  "scope": "Actual combined SDK5c candidate against frozen Stage B SDK484; no size-based selection. Separate205eb83 hygiene+cold-rejection experiments exclude cold control outlining and shared writer f8.",
+  "candidate_sdk": "5c9a67f287aacdf8159aa5cc5505b3ce846e8074",
+  "baseline_sdk": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "wire_sdk5c": "Compiled artifact only; no Heavy run, no invented performance comparison.",
+  "callback_sdk5c": "Additional actual callback qualification cancelled; none claimed.",
+  "tripwire": {
+    "status": "PASS trace/cost audit; instruction regression",
+    "baseline_receipts": {
+      "result": {
+        "path": "/dev/shm/tripwire-compact-20261029/b-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7b325efa-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+        "sha256": "f26ecaf818492bfdb67449fa6ef75f52d1ce2e0f51e839fa6c9732906f375e5b"
+      },
+      "audit": {
+        "path": "/dev/shm/tripwire-compact-20261029/b-results/heavy16-audit.json",
+        "sha256": "814639708614205d00d603c768696765d4bb0b0f695c34e3d928e15af4c71d32"
+      },
+      "index": {
+        "path": "/dev/shm/tripwire-compact-20261029/b-results/memory-trace/1000load-1024batch/completed/index.json",
+        "sha256": "7c5dd6f82c7758d9d9660f1aeca828c2efe004c26a5b5d4e9b156527bf0f78aa"
+      },
+      "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "wasm_sha256": "7b325efa05752e12aa3a70031d76b2bee9730211552ba374e85d4c055d4c2d81",
+      "factory_source_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+      "source_closure_sha256": "24a997e41809c1bf95d087a7260cba6b86f713a48dc2f6fa57c61a36d7a3212f",
+      "artifact_sha256": "7b325efa05752e12aa3a70031d76b2bee9730211552ba374e85d4c055d4c2d81"
+    },
+    "candidate_receipts": {
+      "result": {
+        "path": "/dev/shm/tripwire-compact-20261029/final-trip-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4ea7526a-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+        "sha256": "5d8d4f97183e8c0a404eef1ef8a4d04a10159422de7dfe9c36d05f10847528b2"
+      },
+      "audit": {
+        "path": "/dev/shm/tripwire-compact-20261029/final-trip-results/heavy16-audit.json",
+        "sha256": "a6a460619270030897509134364a6550a5766ce32df237d90471c4baf6d65675"
+      },
+      "index": {
+        "path": "/dev/shm/tripwire-compact-20261029/final-trip-results/memory-trace/1000load-1024batch/completed/index.json",
+        "sha256": "2b795b753c58c629a67af641fbc106b7a44b0f09cdc9060fc6f5993cbd0fd224"
+      },
+      "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "wasm_sha256": "4ea7526a33aa9a945e6aaae28d165d4d56a32ea9ab9522148056633ae2c9ce20",
+      "factory_source_commit": "c1268f62ddcce5a3461b5b9bb5b01cba0df8146e",
+      "source_closure_sha256": "b603343088e1af9a4c7988c478c220ff5bfc93e968ef480495c8e215a0cee000",
+      "artifact_sha256": "4ea7526a33aa9a945e6aaae28d165d4d56a32ea9ab9522148056633ae2c9ce20"
+    },
+    "instruction_deltas": {
+      "instructions": {
+        "baseline": 84808319769,
+        "candidate": 84811205992,
+        "change": 2886223,
+        "percent_change": 0.0034032309658550758
+      },
+      "pageAccessInstructions": {
+        "baseline": 43165360000,
+        "candidate": 43165360000,
+        "change": 0,
+        "percent_change": 0.0
+      },
+      "other_instructions_by_subtraction": {
+        "baseline": 41642959769,
+        "candidate": 41645845992,
+        "change": 2886223,
+        "percent_change": 0.006930878631130759
+      }
+    },
+    "cycle_delta": {
+      "baseline": 374359683538,
+      "candidate": 374365455984,
+      "change": 5772446,
+      "percent_change": 0.0015419518323783546
+    },
+    "traffic_exactly_equal": true,
+    "work_exactly_equal": true,
+    "latencies_model_time_memory_calls_exactly_equal": true,
+    "cycle_residual": 0,
+    "evidence": {
+      "baseline_cost": "stage-b-tripwire-cost.json",
+      "candidate_cost": "final-tripwire-cost.json",
+      "candidate_trace": "final-tripwire-trace-audit.json"
+    }
+  },
+  "hylix": "final-hylix-comparison.json",
+  "conclusion": "Combined SDK5c offers no instruction benefit in either measured workload: Hylix+0.0221076%, Tripwire+0.0034032%. Root rejected control outlining from the next205eb83 hygiene+cold-rejection base. These complete Heavy runs compare the combined5c source to484; they do not independently isolate each SDK patch contribution.",
+  "actual_qualification_heavy_captures": [
+    "Hylix control SDK484",
+    "Hylix candidate SDK5c",
+    "Tripwire candidate SDK5c"
+  ]
+}

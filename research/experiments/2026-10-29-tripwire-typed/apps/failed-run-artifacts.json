@@ -1,0 +1,40 @@
+{
+  "wire": {
+    "codec": "wire",
+    "manifestPath": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts/wire/typed-orders.manifest.json",
+    "manifest": {
+      "bytes": 295507,
+      "sha256": "7722d3de67e435db666bab05dce50a5bba05170a0a644409b81b7384f543d84f"
+    },
+    "preparedWasm": {
+      "bytes": 257431,
+      "sha256": "dc4d535176a4f185168bf47a9157cc27aa4d996415039072a11bf64a5064a075"
+    },
+    "commit": "bc364317f85e8510de477e45447bf7fefc7ab489",
+    "features": [
+      "default",
+      "wire"
+    ],
+    "sourceFiles": 437,
+    "filesChecked": 455
+  },
+  "tripwire": {
+    "codec": "tripwire",
+    "manifestPath": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts/tripwire/typed-orders.manifest.json",
+    "manifest": {
+      "bytes": 289064,
+      "sha256": "e773bc527a41d9d18bd63d2d27edc34b14b7055bf1b378af71f5fb10a5127747"
+    },
+    "preparedWasm": {
+      "bytes": 246292,
+      "sha256": "a84bf907bca1e44e5a6c294e328d8b371db64010c0b78db65490e50e237423d1"
+    },
+    "commit": "bc364317f85e8510de477e45447bf7fefc7ab489",
+    "features": [
+      "default",
+      "tripwire"
+    ],
+    "sourceFiles": 415,
+    "filesChecked": 433
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "callback-actual-ic-short-state",
+  "command": [
+    "node",
+    "rrt/tools/callback-safety-logs.mjs",
+    "/dev/shm/tripwire-final-20261029/callback54-artifacts",
+    "/srv/shared/code/newstack/playground/tripwire-typed-20261029/inline2-usage/rrt/tmp/tripwire-final54-callback-results-short",
+    "/srv/shared/code/newstack/playground/tripwire-typed-20261029/inline2-usage"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793323692.350364,
+  "elapsed_seconds": 21.5106942653656,
+  "source_unchanged_during_command": true,
+  "cargo_target_dir": null,
+  "tmpdir": "/dev/shm/cb54-run",
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

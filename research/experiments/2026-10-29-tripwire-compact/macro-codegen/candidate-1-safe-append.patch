@@ -1,0 +1,74 @@
+diff --git a/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs b/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs
+index 6c1154a..e17d001 100644
+--- a/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs
++++ b/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs
+@@ -324,6 +324,8 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
+     let mut args_fields = Vec::new();
+     let mut checks = Vec::new();
+     let mut writes = Vec::new();
++    let mut owned_fixed_writes = Vec::new();
++    let mut owned_payload_writes = Vec::new();
+     let mut descriptors = Vec::new();
+     for (field, field_name, kind, start, previous) in &parsed {
+         let ident = field.ident.as_ref().expect("named field");
+@@ -378,6 +380,30 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
+                 )
+             }
+         };
++        match kind {
++            Kind::Scalar { name, .. } => {
++                owned_fixed_writes.push(if name == "bool" {
++                    quote!(output.push(u8::from(self.#ident));)
++                } else if name.starts_with("[u8;") {
++                    quote!(output.extend_from_slice(&self.#ident);)
++                } else {
++                    quote!(output.extend_from_slice(&self.#ident.to_le_bytes());)
++                });
++            }
++            Kind::Bytes(_) | Kind::Text(_) => {
++                if start.is_some() {
++                    owned_fixed_writes.push(quote! {
++                        payload_end += self.#ident.len();
++                        output.extend_from_slice(&(payload_end as u32).to_le_bytes());
++                    });
++                }
++                owned_payload_writes.push(if matches!(kind, Kind::Text(_)) {
++                    quote!(output.extend_from_slice(self.#ident.as_bytes());)
++                } else {
++                    quote!(output.extend_from_slice(self.#ident);)
++                });
++            }
++        }
+         if matches!(kind, Kind::Scalar { name, .. } if name != "bool") {
+             getters.push(quote! {
+                 #(#docs)*
+@@ -394,6 +420,14 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
+         args_fields.push(quote!(#(#docs)* pub #ident: #input_ty));
+         writes.push(write);
+     }
++    let payload_end = if parsed
++        .iter()
++        .any(|(_, _, kind, offset, _)| kind.borrowed() && offset.is_some())
++    {
++        quote!(let mut payload_end: usize = 0;)
++    } else {
++        quote!()
++    };
+     Ok(quote! {
+         #(#docs)*
+         #visibility struct #name<'msg> {
+@@ -464,8 +498,12 @@ fn expand(attr: Tokens, item: Tokens, default_runtime: Path) -> syn::Result<Toke
+             }
+             /// Allocate a complete message fallibly, borrowing every input field.
+             pub fn encode(&self) -> ::core::result::Result<#runtime::Encoded, #runtime::Error> {
+-                let mut output = #runtime::allocate(self.encoded_len()?)?;
+-                self.encode_into(&mut output)?;
++                let length = self.encoded_len()?;
++                let mut output = #runtime::Encoded::new();
++                output.try_reserve_exact(length).map_err(|_| #runtime::Error::Allocation)?;
++                #payload_end
++                #(#owned_fixed_writes)*
++                #(#owned_payload_writes)*
+                 Ok(output)
+             }
+         }

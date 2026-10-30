@@ -1,0 +1,49 @@
+1cfac1 func[3750] <_RNvMNtCsbDjYCN6krOA_16cdk_rsx_tripwire6windowNtB2_12SourceWindow10copy_range>:
+ 1cfac2: 01 7f                      | local[4] type=i32
+ 1cfac4: 01 7e                      | local[5] type=i64
+ 1cfac6: 41 02                      | i32.const 2
+ 1cfac8: 21 04                      | local.set 4
+ 1cfaca: 02 40                      | block
+ 1cfacc: 20 03                      |   local.get 3
+ 1cface: 20 01                      |   local.get 1
+ 1cfad0: 7c                         |   i64.add
+ 1cfad1: 22 05                      |   local.tee 5
+ 1cfad3: 20 03                      |   local.get 3
+ 1cfad5: 54                         |   i64.lt_u
+ 1cfad6: 0d 00                      |   br_if 0
+ 1cfad8: 20 05                      |   local.get 5
+ 1cfada: 20 00                      |   local.get 0
+ 1cfadc: 29 03 18                   |   i64.load 3 24
+ 1cfadf: 56                         |   i64.gt_u
+ 1cfae0: 0d 00                      |   br_if 0
+ 1cfae2: 20 00                      |   local.get 0
+ 1cfae4: 29 03 10                   |   i64.load 3 16
+ 1cfae7: 22 05                      |   local.tee 5
+ 1cfae9: 20 01                      |   local.get 1
+ 1cfaeb: 7c                         |   i64.add
+ 1cfaec: 22 01                      |   local.tee 1
+ 1cfaee: 20 05                      |   local.get 5
+ 1cfaf0: 54                         |   i64.lt_u
+ 1cfaf1: 0d 00                      |   br_if 0
+ 1cfaf3: 02 40                      |   block
+ 1cfaf5: 20 03                      |     local.get 3
+ 1cfaf7: 50                         |     i64.eqz
+ 1cfaf8: 45                         |     i32.eqz
+ 1cfaf9: 0d 00                      |     br_if 0
+ 1cfafb: 41 ff 01                   |     i32.const 255
+ 1cfafe: 0f                         |     return
+ 1cfaff: 0b                         |   end
+ 1cfb00: 20 00                      |   local.get 0
+ 1cfb02: 29 03 00                   |   i64.load 3 0
+ 1cfb05: 20 01                      |   local.get 1
+ 1cfb07: 20 02                      |   local.get 2
+ 1cfb09: 20 03                      |   local.get 3
+ 1cfb0b: 20 00                      |   local.get 0
+ 1cfb0d: 29 03 08                   |   i64.load 3 8
+ 1cfb10: 29 03 28                   |   i64.load 3 40
+ 1cfb13: 11 83 80 80 80 00 80 80 80 |   call_indirect 0 (type 3)
+ 1cfb1c: 80 00                      | 
+ 1cfb1e: 21 04                      |   local.set 4
+ 1cfb20: 0b                         | end
+ 1cfb21: 20 04                      | local.get 4
+ 1cfb23: 0b                         | end

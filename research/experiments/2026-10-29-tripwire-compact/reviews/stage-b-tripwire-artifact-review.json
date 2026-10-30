@@ -1,0 +1,117 @@
+{
+  "status": "PASS",
+  "stage": "B Tripwire",
+  "scope": "Read-only actual artifact and exact archived source/native metadata audit; no Cargo, build, server or canister run by reviewer.",
+  "artifact_directory": "/dev/shm/tripwire-compact-20261029/b-artifacts",
+  "factory_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+  "sdk_commit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "wasm_sha256": "7b325efa05752e12aa3a70031d76b2bee9730211552ba374e85d4c055d4c2d81",
+  "features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "target": "wasm64-unknown-unknown",
+  "source_unchanged_during_build": true,
+  "verified_manifest_outputs": 24,
+  "verified_canonical_hashes": 19,
+  "verified_archived_source_before_manifest_live_files": 983,
+  "sdk_archived_files_identical_to_stage_a": 384,
+  "reviewed_source_receipts_match_actual_archive": 15,
+  "source_alias_count": 0,
+  "embedded_policy_count": 16,
+  "all_policy_ids_equal_raw": true,
+  "canonical_inspect_and_policy_extraction_match_saved": true,
+  "canonical_check_wire": "PASS",
+  "generated_row_layout": {
+    "common": {
+      "sequence": 0,
+      "required_reader": 8,
+      "kind": 12
+    },
+    "widths": {
+      "Request": 114,
+      "Reply": 37,
+      "Expired": 29,
+      "Notify": 97,
+      "Event": 29
+    },
+    "principal_representation": "unchanged 30-byte padded values on Request/Notify only",
+    "per_frame_index": false
+  },
+  "row_layout_evidence": "Exact archived rows.rs matches source review; all 5 FIXED_LEN const assertions compiled in the actual target; native generated FIELDS tests pin every raw offset. No serialized row schema or runtime registry is emitted.",
+  "native_ingress_header_metadata_matches_reviewed_exports": true,
+  "memory": {
+    "active_data_segments": 3,
+    "address_limit": 6442450944,
+    "bootstrap_address": 16777216,
+    "control_base": 2097152,
+    "data_end": 1810121,
+    "heap_base": 1810128,
+    "hot_control_base": 1081344,
+    "hot_control_bytes": 4096,
+    "initial_memory_bytes": 16842752,
+    "memory64": true,
+    "page_size": 65536,
+    "platform_format": 3,
+    "pointer_width": 64,
+    "profile": "cdk-rsx-shared-pages-wasm64-v1",
+    "raw_methods": {
+      "<cdk-rsx internal> timer_executor": "update",
+      "reactor_receive": "update",
+      "reactor_turn": "update",
+      "start": "update"
+    },
+    "stack_bytes": 1081344,
+    "startup": "guard-bootstrap-and-clean-then-static-replay-then-catalog-admission",
+    "startup_reset_bytes": 728777,
+    "startup_reset_offset": 1081344,
+    "static_data_base": 1085440,
+    "static_limit": 2097152,
+    "typed_root": {
+      "admission_hook": "__cdk_rsx_memory_abi_admit",
+      "clean_marker_address": 16777296,
+      "clean_marker_magic": 3696964110005785683,
+      "contract": "cdk-rsx-closed-catalog-v1",
+      "digest_check": "after-new-static-replay-before-retained-pointers",
+      "handoff_policy": "quiescent-owners-runtime-recovery-v1",
+      "saved_catalog_address": 16777344,
+      "target_publication": "root-lifecycle-after-successful-conversion"
+    },
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "artifact_receipts": {
+    "manifest.json": "af6898b2ac480811112f55b06dd3fb0af57091fc725da79444ad394894a1cc5d",
+    "reactor_cell.build.json": "429d3cbf6827c560db87d528bec46b628307e45a2618e07b6fe9ac4685da3629",
+    "reactor_cell.source-archive.json.gz": "4ebf6f7088fe6935ccd1c608a53eb2b4c96ddf91019ff9690b7de163e80c8fb3",
+    "reactor_cell.memory.json": "80d923b0d2bbc3db6c147718d7887305b3b6fade82791565af451f8371ec7325",
+    "reactor_cell.policies.json": "9deb63c5389bc1352d089b6e34da075e5c7a9c00536ec5ff6d5d0c8d7a960202"
+  },
+  "pending": [],
+  "root_graph_evidence_limit": "Emitted memory metadata reports geometry/lifecycle plus embedded source policies, not serialized physical graph nodes. No physical graph dump is claimed.",
+  "frozen_measured_server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "launch_matches_stage_a": {
+    "normalized_command": true,
+    "runner_sha256": "937c9b602e81052b262e0852446575cf1b0dc7f3bfe31c5f5ebb5de1dafb7596",
+    "auditor_sha256": "358b6a7d8f7a1ec95547718e04b286e933ec93371320f9ce1fd6aad1ba47a014",
+    "host_dependencies_identical": true,
+    "launch_sha256": "8bc29e2cbb9807bd2310a57fdf202f8d050fca37306625c775494049dc1dac5d"
+  },
+  "heavy16_review": {
+    "status": "PASS",
+    "trace": "stage-b-tripwire-trace-audit.json",
+    "cost": "stage-b-tripwire-cost.json",
+    "cycle_residual": 0
+  },
+  "separate_callback_qualification": {
+    "status": "PASS reported by fixture lane, compact evidence independently hash-verified",
+    "checks": 15,
+    "summary_path": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/ic-b/summary.json",
+    "summary_sha256": "f1822963f811f9b6767e37ff3e8951806e0bc77374e9c17d65907f3e0d1f8cff",
+    "evidence_files_verified": 26,
+    "scope": "Actual Stage B callback/recovery qualification, unchanged 15-check runner plus read-only IC trap-log evidence.",
+    "features": [
+      "tripwire"
+    ]
+  }
+}

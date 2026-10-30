@@ -1,0 +1,47 @@
+
+> test
+> bun test bench/runtime-metrics.test.mjs && node --test bench/run-io.test.mjs bench/page-profile.test.mjs bench/admission.test.mjs bench/maintenance-tail.test.mjs bench/rechain-client.test.mjs bench/tripwire-client.test.mjs
+
+bun test v1.2.13 (64ed68c9)
+✔ a queued receipt is not an execution ID or drained work (0.810889ms)
+✔ cache ingress acknowledgement before workflow admission advances (0.81084ms)
+✔ receipt inspection resolves workflow IDs and preserves receive timestamps (1.830119ms)
+✔ receipt trace export waits for settled batches and preserves every receipt (7.165298ms)
+✔ failed receipt trace export stops before the next query batch (1.14326ms)
+✔ latency samples identify empty and partial retained sets (0.23578ms)
+✔ certification requires the final committed index, never a valid older prefix (1.22261ms)
+✔ region boundary preserves lazy pending debt but requires all seven observed regions (1.33857ms)
+✔ combined costs add separate intervals and do not mutate primary metrics (0.16677ms)
+✔ normal ticks discharge scheduled maintenance while retaining pending flags (4.717189ms)
+✔ uncertified committed work stops at the finite limit and cannot silently pass (0.913589ms)
+✔ Store debt must drain even after business work and publication finish (1.73526ms)
+✔ tail traps retain a failed tail receipt even when the stopping predicate passed (1.460649ms)
+✔ raw ABI preserves u64 precision, byte offsets and independent dirty ownership (3.408369ms)
+✔ rejects malformed schemas, truncation/trailing data and flagged coverage (3.22501ms)
+✔ exclusive first-event rows reconcile while ancestors overlap (0.777369ms)
+✔ counter deltas preserve interval sums and lifetime maximum semantics (3.657139ms)
+✔ validates read/access/dirty sets without imposing per-scope subset assumptions (0.61861ms)
+✔ stable modeled columns preserve helper exemption and write tracking separately (1.41689ms)
+✔ query snapshots save raw evidence, preserve boundaries and reject invalid coverage (12.283656ms)
+✔ Rechain advertises the V3 header/body commitment contract (0.663339ms)
+✔ canonical header/body framing matches the independent byte vector (4.950569ms)
+✔ restricted and redacted views verify the same public hash but cannot substitute bodies (4.321329ms)
+✔ header metadata, parent digest size and exact opening are enforced (1.590799ms)
+✔ both argument forms select the same value and reject ambiguity (1.37522ms)
+✔ artifact intent rejects an environment/CLI mismatch and wrong Wasm (0.973979ms)
+✔ block validation selects the artifact-pinned verifier and rejects changed bytes (15.439906ms)
+✔ reserved files support multi-workload updates while rejecting another writer before dispatch (4.140339ms)
+✔ concurrent reservations have one winner; existing Markdown is untouched (2.385369ms)
+✔ compact fields match reference bytes and use the exact child source length (12.209247ms)
+✔ empty messages and fixed replies transmit only their fields (1.131459ms)
+✔ native metadata checks its compact identity and complete compiled slots (1.89132ms)
+✔ Fourcans ingress retains padded principals and arbitrary width natural values (1.332359ms)
+✔ Rechain header client matches the compact record hash input (0.4188ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 305.747773

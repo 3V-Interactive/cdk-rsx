@@ -1,0 +1,124 @@
+{
+  "status": "PASS",
+  "source_commit": "141868539bca907f58d2a259dd662556bc5a76ec",
+  "sdk_commit": "b8a844092dc47fa36fc7d3065d0a3fdb03d05c07",
+  "artifact_sha256": "ae1d4e04fbeae4fe529eabb172471a0ec7f4288653c3f9f3cff154f671091a9c",
+  "independent_canonical_audit_exactly_matches_saved": true,
+  "raw_and_gzip_shards_verified": 1648,
+  "cycle_residual": 0,
+  "identical_to_stage_c": {
+    "work": true,
+    "complete_model_millis": true,
+    "workflow_latency_millis": true,
+    "root_latency_millis": true,
+    "queue_delay_millis": true,
+    "memory_after_drain": true,
+    "physical_peer_calls": true,
+    "traffic": true
+  },
+  "changes": {
+    "stage_c": {
+      "instructions": {
+        "before": 82758138650,
+        "after": 83003300813,
+        "delta": 245162163,
+        "change_percent": 0.2962393391142322
+      },
+      "included_page_instructions": {
+        "before": 42319040000,
+        "after": 42513280000,
+        "delta": 194240000,
+        "change_percent": 0.4589896179119375
+      },
+      "other_instructions": {
+        "before": 40439098650,
+        "after": 40490020813,
+        "delta": 50922163,
+        "change_percent": 0.12592309101825147
+      },
+      "cycles": {
+        "before": 350695721300,
+        "after": 351186045626,
+        "delta": 490324326,
+        "change_percent": 0.13981474429810786
+      }
+    },
+    "stage_b": {
+      "instructions": {
+        "before": 84808319769,
+        "after": 83003300813,
+        "delta": -1805018956,
+        "change_percent": -2.1283512760499104
+      },
+      "included_page_instructions": {
+        "before": 43165360000,
+        "after": 42513280000,
+        "delta": -652080000,
+        "change_percent": -1.510655766568378
+      },
+      "other_instructions": {
+        "before": 41642959769,
+        "after": 40490020813,
+        "delta": -1152938956,
+        "change_percent": -2.7686287487621737
+      },
+      "cycles": {
+        "before": 374359683538,
+        "after": 351186045626,
+        "delta": -23173637912,
+        "change_percent": -6.190206619738133
+      }
+    }
+  },
+  "function_deltas": [
+    {
+      "function": "canister_update start",
+      "before_instructions": 13267064251,
+      "after_instructions": 13272914251,
+      "delta_instructions": 5850000,
+      "delta_included_page_instructions": 0,
+      "same_executions": true
+    },
+    {
+      "function": "canister_global_timer",
+      "before_instructions": 323189947,
+      "after_instructions": 323189947,
+      "delta_instructions": 0,
+      "delta_included_page_instructions": 0,
+      "same_executions": true
+    },
+    {
+      "function": "canister_update <cdk-rsx internal> timer_executor",
+      "before_instructions": 45275789381,
+      "after_instructions": 45278579064,
+      "delta_instructions": 2789683,
+      "delta_included_page_instructions": 0,
+      "same_executions": true
+    },
+    {
+      "function": "canister_update reactor_receive",
+      "before_instructions": 10424808936,
+      "after_instructions": 10660969644,
+      "delta_instructions": 236160708,
+      "delta_included_page_instructions": 194240000,
+      "same_executions": true
+    },
+    {
+      "function": "all callbacks",
+      "period": "before",
+      "instructions": 13467286135,
+      "included_page_instructions": 12932640000,
+      "executions": 3284
+    },
+    {
+      "function": "all callbacks",
+      "period": "after",
+      "instructions": 13467647907,
+      "included_page_instructions": 12932640000,
+      "executions": 3284
+    }
+  ],
+  "interpretation": "Full candidate includes typed SDK, maintained direct-child usage migration and caller-order hardening after frozen Stage C. It is a measured 0.296% instruction regression, not an isolated speedup from the typed API; bytes and behavioral work are exact. Included page costs explain 194,240,000 of the 245,162,163 additional instructions.",
+  "scope": "Primary plus ordinary maintenance tail, frozen6a actual binary; queries and scheduler work separate. Source/artifact/functional fixture qualification PASS does not imply instruction improvement.",
+  "instruction_goal": "REGRESSION; frozen b8 usage candidate is not accepted for the instruction goal pending a measured fix."
+}

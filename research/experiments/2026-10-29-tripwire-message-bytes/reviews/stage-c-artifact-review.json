@@ -1,0 +1,142 @@
+{
+  "status": "PASS",
+  "stage": "Stage C message bytes and structural admission",
+  "scope": "Read-only actual canonical artifact/source/policy audit. No Cargo, build, server or canister run by reviewer.",
+  "artifact_directory": "/dev/shm/tripwire-message-bytes-20261029/artifacts",
+  "factory_commit": "9cdb5baeca2bca0060d2e93b7c80eb24c9fc5cfa",
+  "sdk_commit": "4af0ec83b12d107dfc9ac77462767faf2fe83959",
+  "wasm_sha256": "97de4c5bbc0982e4c0501a6f40c744d8e9b14439f062ccb0376adc795f51acf7",
+  "wasm_bytes": 3646038,
+  "features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "target": "wasm64-unknown-unknown",
+  "source_unchanged_during_build": true,
+  "verified_manifest_outputs": 24,
+  "verified_canonical_hashes": 19,
+  "verified_archived_source_before_manifest_live_files": 985,
+  "sdk_archived_files": 386,
+  "factory_gitlink_matches_sdk_commit": true,
+  "source_alias_count": 0,
+  "embedded_policy_count": 16,
+  "all_policy_ids_equal_raw": true,
+  "canonical_inspect_and_policy_extraction_match_saved": true,
+  "canonical_check_wire": "PASS: typed Wire metadata matches /dev/shm/tripwire-message-bytes-20261029/artifacts/reactor_cell.wasm",
+  "memory": {
+    "active_data_segments": 3,
+    "address_limit": 6442450944,
+    "bootstrap_address": 16777216,
+    "control_base": 2097152,
+    "data_end": 1810745,
+    "heap_base": 1810752,
+    "hot_control_base": 1081344,
+    "hot_control_bytes": 4096,
+    "initial_memory_bytes": 16842752,
+    "memory64": true,
+    "page_size": 65536,
+    "platform_format": 3,
+    "pointer_width": 64,
+    "profile": "cdk-rsx-shared-pages-wasm64-v1",
+    "raw_methods": {
+      "<cdk-rsx internal> timer_executor": "update",
+      "reactor_receive": "update",
+      "reactor_turn": "update",
+      "start": "update"
+    },
+    "stack_bytes": 1081344,
+    "startup": "guard-bootstrap-and-clean-then-static-replay-then-catalog-admission",
+    "startup_reset_bytes": 729401,
+    "startup_reset_offset": 1081344,
+    "static_data_base": 1085440,
+    "static_limit": 2097152,
+    "typed_root": {
+      "admission_hook": "__cdk_rsx_memory_abi_admit",
+      "clean_marker_address": 16777296,
+      "clean_marker_magic": 3696964110005785683,
+      "contract": "cdk-rsx-closed-catalog-v1",
+      "digest_check": "after-new-static-replay-before-retained-pointers",
+      "handoff_policy": "quiescent-owners-runtime-recovery-v1",
+      "saved_catalog_address": 16777344,
+      "target_publication": "root-lifecycle-after-successful-conversion"
+    },
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "artifact_receipts": {
+    "manifest.json": "907cfe1ece2dd38619b1716739268b5ded0a7a4675891a9dc8c5390a729ffde3",
+    "reactor_cell.build.json": "784ae8a52409cf6f0ca55cf5a633bb0d7fcd514df9266abf62382505dda0f210",
+    "reactor_cell.source-archive.json.gz": "9568df345e98a7adbe5b3af422e3671c8b0b0a229018e8dffb95c2b705020c56",
+    "reactor_cell.memory.json": "a32aa5b0b6cddb2843a82e20200d79f318db544a01c055ed67093eb7ee12c580",
+    "reactor_cell.policies.json": "e35aeefefc2941d04a5bb7dbb44f431507e6e83b438e48892d995916ac623112"
+  },
+  "frozen_measured_server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "root_graph_evidence_limit": "Emitted metadata reports memory geometry/lifecycle and embedded source policies, not serialized physical graph nodes.",
+  "pending": [],
+  "changed_archived_source_paths_vs_stage_b": [
+    "cdk-rsx/ver1/crates/cdk-rsx-macros/src/export.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/SCOPE.md",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/message.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/primitive_hygiene.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/slice.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/structure.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx/src/lib.rs",
+    "cdk-rsx/ver1/crates/cdk-rsx/tests/tripwire.rs",
+    "rrt/bench/fourcans/src/protocol.rs",
+    "rrt/bench/fourcans/src/protocol/tests.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs",
+    "rrt/tests/fourcans-wire-verify/src/main.rs"
+  ],
+  "native_ingress_header_exports_byte_identical_to_stage_b": {
+    "tripwire-ingress.json": "4505bb8f8dfee09ae01bd21022af06d955aec896d93ef7c6432d6cd2dc0bc94a",
+    "tripwire-header.json": "d9c0fee7fcac61b201aaeeffc77c11c3eceaffb7d11b0ae46bb26ec9facb5896"
+  },
+  "excluded_from_this_artifact": [
+    "cold executor control outlining",
+    "shared writer f8",
+    "in-development typed SourceWindow/Nested/List foundation",
+    "separately source-reviewed caller-order hardening3cb99"
+  ],
+  "generated_row_layout": {
+    "Request": "44-byte fixed control +exact caller/issuer tails",
+    "Reply": 29,
+    "Expired": 25,
+    "Notify": "27-byte fixed control +exact caller/issuer tails",
+    "Event": 25,
+    "principal_domain": "Each exact length0..29; independent explicit caller and issuer preserved",
+    "data_directory": "Monotone u32 cumulative data ends; exact final consumption; at most3 segment starts, no frame index"
+  },
+  "operation_reply_layout": {
+    "None": "1-byte bool tag +1-byte caller length +exact caller +unchanged nested value",
+    "Some": "same +two full u64 metrics",
+    "maximum_value_bytes": 1000000,
+    "no_temporary_joined_tail": true,
+    "full_nat_domains_and_borrowed_reply_numbers": true,
+    "scope": "Fresh internal reply contract. Current malformed caller lengths reject before any state commit; a metadata-first check can additionally avoid parsing value first."
+  },
+  "source_proof": {
+    "authority_wire_ic_memory_files_unchanged": true,
+    "tripwire_runtime_and_hot_control_unchanged_from_stage_b": true,
+    "row_source_matches_reviewed_d207": true,
+    "structural_admission_sdk": "4af0ec83b12d107dfc9ac77462767faf2fe83959"
+  },
+  "heavy16_review": {
+    "status": "PASS",
+    "verified_shards": 1648,
+    "cost": "stage-c-cost.json",
+    "trace": "stage-c-trace-audit.json",
+    "comparison": "stage-c-comparison.json",
+    "cycle_residual": 0
+  },
+  "combined_native_gate": {
+    "status": "PASS standard combined invocation",
+    "tests_and_docs": 168,
+    "summary_path": "research/experiments/2026-10-29-tripwire-message-bytes/combined-native/summary.json",
+    "summary_sha256": "c53654f35d584b0c77a0b5293f56458ebbff9552fc7d7d34c8bb1e20d52beb6e",
+    "log_sha256": "a163e6cc9a10129d23854cb29dc37308a3ea399fd9dfe506131b44877b228565",
+    "source_guard_scope": "Worktree was clean after composition and remained unchanged through native tests and the subsequent canonical build/Heavy16 source guards. Native invocation did not separately capture before/after per-file checksums; canonical source receipts are archived in ../evidence/c."
+  }
+}

@@ -1,0 +1,36 @@
+Future compact enum / Option views — design recommendation, not an implementation
+
+Current Stage A/B keeps every declared scalar at its full fixed width and always
+transmits it, including zero/false values. Empty Bytes/Text add no payload bytes;
+only their necessary cumulative boundaries remain. Omitting an encoded request
+header does not make a wide product record sparse. These experiments add no
+Option, enum or sentinel convention.
+
+Prefer a generated tagged enum for semantically different requests: e.g.
+Command::Transfer { account, amount, memo } and Command::Cancel { id }. Encode
+one actual variant tag followed only by that variant's compact positional data.
+Generate a scoped CommandView enum whose variants carry named field views:
+match request.view()? { CommandView::Transfer(tx) => tx.amount(), ... }.
+Each selected variant keeps compiled scalar offsets and lazy payload getters;
+inactive variant fields occupy no bytes. Reading the tag before the selected
+fixed area costs an explicit bounded source read. Do not erase the scalar domain
+or encode absent variants as all-zero dummy records.
+
+For genuinely optional fields, expose request.memo()? as Result<Option<BytesView>>
+(and corresponding typed scalar/record views). Use an explicit None/Some tag;
+Some(empty bytes) and None must remain distinct. A conditional value belongs to
+an exact lazy payload span so its absence does not reserve the full T storage
+or shift unconditional scalar offsets. None carries the tag only; Some carries
+the tag and the selected value, with no schema/header prefix. The surrounding
+packed directory has a real byte cost (up to four bytes per non-final span);
+measure many-optional-field records before selecting this encoding. Avoid
+combinatorial per-presence layouts, sentinel integers, dummy payload fields and
+an eagerly decoded/cached ownership graph.
+
+Freeze each tag mapping, variant layout and nested positional contract while its
+saved bytes or unresolved effects remain live. Producer/consumer deployment must
+agree; native schema metadata and root persistence admission provide no wire
+compatibility. Compare future designs on a many-variant, many-optional-field
+fixture: exact bytes, full scalar extremes, None vs Some(empty), selected-read
+ranges, instruction cost and 100-method Wasm code size. No new format or API is
+introduced during the current compact codec A/B runs.

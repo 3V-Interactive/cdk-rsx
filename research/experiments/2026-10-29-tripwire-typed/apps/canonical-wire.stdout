@@ -1,0 +1,4 @@
+validated and prepared /srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts/wire/.cdk-rsx-build-zs1j4meg/typed-orders.wasm (257431 bytes)
+PASS: typed Wire metadata matches /srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts/wire/.cdk-rsx-build-zs1j4meg/typed-orders.wasm
+Prepared /srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts/wire/typed-orders.wasm
+Wire   /srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts/wire/typed-orders.wire.json

@@ -1,0 +1,25 @@
+
+tripwire_methods.wasm:	file format wasm 0x1
+module name: <tripwire_methods.wasm>
+
+Sections:
+
+     Type start=0x0000000b end=0x00000152 (size=0x00000147) count: 46
+   Import start=0x00000155 end=0x0000035e (size=0x00000209) count: 23
+ Function start=0x00000361 end=0x0000052d (size=0x000001cc) count: 458
+    Table start=0x0000052f end=0x00000536 (size=0x00000007) count: 1
+   Memory start=0x00000538 end=0x0000053f (size=0x00000007) count: 1
+   Global start=0x00000541 end=0x0000055a (size=0x00000019) count: 3
+   Export start=0x0000055d end=0x0000113c (size=0x00000bdf) count: 109
+     Elem start=0x0000113f end=0x00001233 (size=0x000000f4) count: 1
+DataCount start=0x00001235 end=0x00001236 (size=0x00000001) count: 3
+     Code start=0x0000123a end=0x0006b4a3 (size=0x0006a269) count: 458
+     Data start=0x0006b4a7 end=0x00074a69 (size=0x000095c2) count: 3
+   Custom start=0x00074a6c end=0x0007514d (size=0x000006e1) "cdk-rsx:raw-methods"
+   Custom start=0x00075150 end=0x00076326 (size=0x000011d6) "icp:private cdk-rsx-compatibility"
+   Custom start=0x0007632a end=0x0007f7a0 (size=0x00009476) "name"
+   Custom start=0x0007f7a2 end=0x0007f7e8 (size=0x00000046) "producers"
+   Custom start=0x0007f7eb end=0x0007f892 (size=0x000000a7) "target_features"
+   Custom start=0x0007f894 end=0x0007f8c1 (size=0x0000002d) "icp:private enhanced-orthogonal-persistence"
+   Custom start=0x0007f8c4 end=0x00080570 (size=0x00000cac) "icp:public cdk-rsx-memory-profile"
+   Custom start=0x00080573 end=0x0008069d (size=0x0000012a) "icp:public cdk-rsx:wire"

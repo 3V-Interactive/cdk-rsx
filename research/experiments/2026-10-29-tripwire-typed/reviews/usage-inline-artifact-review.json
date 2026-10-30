@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "stage": "typed-usage-inline-candidate",
+  "scope": "Read-only actual canonical artifact/source/policy audit. No Cargo, build, server or canister run by reviewer.",
+  "artifact_directory": "/dev/shm/tripwire-typed-heavy-20261030/inline-artifacts",
+  "factory_commit": "7b53e663af997ae93eb7cb7f8fcea58be8f42a3e",
+  "sdk_commit": "1e069fe36808a562b084f561e94ecaf02ade0285",
+  "wasm_sha256": "b589aedb930720fa9bace3851c612a67d23b18df93e4649507b1fde0780a4acc",
+  "wasm_bytes": 3647922,
+  "features": [
+    "tripwire",
+    "tripwire-workload"
+  ],
+  "target": "wasm64-unknown-unknown",
+  "source_unchanged_during_build": true,
+  "verified_manifest_outputs": 24,
+  "verified_canonical_hashes": 19,
+  "verified_archived_source_before_manifest_live_files": 994,
+  "sdk_archived_files": 393,
+  "factory_gitlink_matches_sdk_commit": true,
+  "source_alias_count": 0,
+  "embedded_policy_count": 16,
+  "all_policy_ids_equal_raw": true,
+  "canonical_inspect_and_policy_extraction_match_saved": true,
+  "canonical_check_wire": "PASS: typed Wire metadata matches /dev/shm/tripwire-typed-heavy-20261030/inline-artifacts/reactor_cell.wasm",
+  "memory": {
+    "active_data_segments": 3,
+    "address_limit": 6442450944,
+    "bootstrap_address": 16777216,
+    "control_base": 2097152,
+    "data_end": 1810473,
+    "heap_base": 1810480,
+    "hot_control_base": 1081344,
+    "hot_control_bytes": 4096,
+    "initial_memory_bytes": 16842752,
+    "memory64": true,
+    "page_size": 65536,
+    "platform_format": 3,
+    "pointer_width": 64,
+    "profile": "cdk-rsx-shared-pages-wasm64-v1",
+    "raw_methods": {
+      "<cdk-rsx internal> timer_executor": "update",
+      "reactor_receive": "update",
+      "reactor_turn": "update",
+      "start": "update"
+    },
+    "stack_bytes": 1081344,
+    "startup": "guard-bootstrap-and-clean-then-static-replay-then-catalog-admission",
+    "startup_reset_bytes": 729129,
+    "startup_reset_offset": 1081344,
+    "static_data_base": 1085440,
+    "static_limit": 2097152,
+    "typed_root": {
+      "admission_hook": "__cdk_rsx_memory_abi_admit",
+      "clean_marker_address": 16777296,
+      "clean_marker_magic": 3696964110005785683,
+      "contract": "cdk-rsx-closed-catalog-v1",
+      "digest_check": "after-new-static-replay-before-retained-pointers",
+      "handoff_policy": "quiescent-owners-runtime-recovery-v1",
+      "saved_catalog_address": 16777344,
+      "target_publication": "root-lifecycle-after-successful-conversion"
+    },
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "artifact_receipts": {
+    "manifest.json": "56e9f1c89911b68811d92adae3a7fc8a07b7718e15062b76d6bd9bab80d68935",
+    "reactor_cell.build.json": "da140b9e513d960c04c887745fef08b105670560649da2d06636548a3df921ac",
+    "reactor_cell.source-archive.json.gz": "42dd2536850719f7420fcebbd212d6c5e9b6dc8366bc60d99c12a78a4dfb9652",
+    "reactor_cell.memory.json": "87769778733af7e54d247c63bdb1c9be3d943e19750f591e1e4e1b1c3a69b12e",
+    "reactor_cell.policies.json": "0da3cfd1fc0348e674ca7b5c17d24e1898049b8ee5806523b182ef5b123f7ad3"
+  },
+  "frozen_measured_server_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "root_graph_evidence_limit": "Emitted metadata reports memory geometry/lifecycle and embedded source policies, not serialized physical graph nodes.",
+  "pending": [
+    "Complete workload trace and cycle-event audit"
+  ],
+  "source_comparison_to_frozen_b8_usage": {
+    "changed_source_files": [
+      "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/window/mod.rs"
+    ],
+    "exact_change": "One #[inline] annotation on SourceWindow::from_source; all other canonical source inputs byte-identical.",
+    "all_non_sdk_sources_byte_identical": true
+  }
+}

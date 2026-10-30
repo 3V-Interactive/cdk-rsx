@@ -1,0 +1,14 @@
+✔ one variable field is exactly its payload, including empty bytes (8.696069ms)
+✔ mixed fields use cumulative payload ends and an implicit final end (1.873952ms)
+✔ fixed-only and zero-sized messages reject trailing bytes (1.343742ms)
+✔ native metadata rejects invalid fixed-area placements (0.941191ms)
+✔ all fixed integer widths preserve signed values and numeric limits (1.131371ms)
+✔ independent mixed-value checksum matches the native golden case (3.498954ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.784673

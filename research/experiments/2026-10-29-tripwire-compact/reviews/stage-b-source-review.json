@@ -1,0 +1,187 @@
+{
+  "status": "SOURCE_REVIEW_PASS",
+  "factory_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+  "parent_before_envelope_change": "473cc7be",
+  "stage_a_commit": "98534b453104890c534132b38c8785d20baa0eb0",
+  "sdk_commit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "source_clean_at_review": true,
+  "reviewer_ran_cargo_build_server_canister": false,
+  "row_layout": {
+    "common": {
+      "sequence": 0,
+      "required_reader": 8,
+      "kind": 12
+    },
+    "widths": {
+      "Request": 114,
+      "Reply": 37,
+      "Expired": 29,
+      "Notify": 97,
+      "Event": 29
+    },
+    "principal_representation": "unchanged 30-byte padded values on Request/Notify only",
+    "per_frame_index": false
+  },
+  "retained_origin_variants": [
+    "Request",
+    "Notify"
+  ],
+  "control_origin_representation": "absent by type, with no constructor or copy",
+  "publication_origin": "removed from memory/API/callers",
+  "unchanged_critical_regions": [
+    {
+      "region": "completion authority",
+      "unchanged_from_stage_a": true,
+      "sha256": "68eb3ad236537dc31bf1b540dd338fc05549b273488e4053f58942bdca4c38cb"
+    },
+    {
+      "region": "admission and retention ordering",
+      "unchanged_from_stage_a": true,
+      "sha256": "139472d6fcd039cb3efe3b23487b3617f244ce2af35d8e6da4dd559632353a4a"
+    },
+    {
+      "region": "outgoing queue",
+      "unchanged_from_stage_a": true,
+      "sha256": "630be1ef7e3ce9d7a6856e6c49bde228932acd040316fc6a530f5334c950f488"
+    },
+    {
+      "region": "completion identity allocation",
+      "unchanged_from_stage_a": true,
+      "sha256": "96c62cebe6efb3860fb17c2b8b3c9041c6607853a7c5a19f47cc02d851c9be52"
+    },
+    {
+      "region": "exchange snapshots retries acknowledgements",
+      "unchanged_from_stage_a": true,
+      "sha256": "84be451785e1554d45b36424ac1458dd73e535c0e1c5025683a5d8d19a6f5617"
+    }
+  ],
+  "source_receipts": [
+    {
+      "path": "rrt/bench/fourcans/src/ledger/mod.rs",
+      "bytes": 12276,
+      "sha256": "a9f49ab49be8b769c33fc314e16d2cd0dfee88a0fbf8e9421f21fe7e04067837"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/ledger/tests.rs",
+      "bytes": 9708,
+      "sha256": "2ddaeafcf785987a3fe9f2031b13d0deb6690f77a1ca001d917dc073e93e09b0"
+    },
+    {
+      "path": "rrt/bench/fourcans/src/root/mod.rs",
+      "bytes": 13570,
+      "sha256": "439654d77610fc02abd69d6e0dec6c0402ac03a0a5408abedb64badb0c39287b"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/tests.rs",
+      "bytes": 50187,
+      "sha256": "b3ba71f353637572847abc9532212eaf20c9714d2e8c4b6fc65c3e02b102c01a"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport.rs",
+      "bytes": 92933,
+      "sha256": "50d93c533e31275150c03b5d0d8d7c2458c058af4eb5aa3e207eb504a7a71da2"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs",
+      "bytes": 12147,
+      "sha256": "5fd4ee4c54a24c92a363b66f27059624b3d651927566ec622c9cce059e8ed8f8"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+      "bytes": 31679,
+      "sha256": "14f730781045ac2e073c451dafbba661ce2398797d4e191dcb22b3706f088a0e"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs",
+      "bytes": 4461,
+      "sha256": "beff7089d850c5eed642f608b5c7c0206bc9644a34aef02e70eab617e2f98074"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs",
+      "bytes": 18184,
+      "sha256": "7196f8dee4a3bfd0f0c2dc699e607ce1bb3d7b4a811aa383fda09ce5eb59734d"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/wire.rs",
+      "bytes": 4839,
+      "sha256": "a0f67a6bd11562b1db8721ffd1872f0f1273be628e88bf3e389c50182272e397"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/wire/borrowed.rs",
+      "bytes": 10902,
+      "sha256": "bbfcd9a1045f2cc8df33df3e8029c4bc76df25da0e9e874a31c3f7596b67550a"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/coordination.rs",
+      "bytes": 19346,
+      "sha256": "0f9e49bb432698122f2d45d1490d91da114a385180b6aa91ad9e64d95d73c9d2"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/coordinated_inline.rs",
+      "bytes": 21033,
+      "sha256": "9f4984fc0baf58ddb88e45e405ad06660c311093517e0d26061128eaa0c596d5"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/tests/coordination.rs",
+      "bytes": 11528,
+      "sha256": "08939568c9665bbae17854cc1aa21280a9ad236d46e65e2caae3d46da48c7b41"
+    },
+    {
+      "path": "rrt/tests/callback-probe/src/lib.rs",
+      "bytes": 12853,
+      "sha256": "989d8e283868606672d651ced8efe773724d86e00ef8a883258229c7d320912b"
+    }
+  ],
+  "qualification_pending": [
+    "actual Tripwire and Wire target/artifact/policy metadata",
+    "actual callbacks and same-artifact recovery",
+    "separate matched complete Heavy16 Tripwire and Wire captures"
+  ],
+  "verdict": "Source and native qualification PASS. Actual Tripwire/Wire artifacts, callback/recovery and separate matched captures remain pending.",
+  "initial_source_review_commit": "d176170ec6964fdbe8322a698112572a0183464b",
+  "final_source_change": "Only obsolete unused Origin import removed from Takt coordination; core source proofs unchanged.",
+  "native_qualification": {
+    "status": "PASS",
+    "verified_evidence_files": 52,
+    "evidence_summary": "/srv/shared/code/newstack/research/experiments/2026-10-29-tripwire-compact/app-b-native/summary.json",
+    "evidence_summary_sha256": "44bdf00488a32a9496686e77d01a3d06a5dadebdc64f26481d96aedafc8a64d7",
+    "gates": [
+      {
+        "gate": "default-final-tests",
+        "exit_code": 0,
+        "rust_tests_and_docs": 200,
+        "stdout_sha256": "d00a772fd751d5d47338f79381c705f94b585fa4423c46958ef52973767ba25d"
+      },
+      {
+        "gate": "tripwire-tests",
+        "exit_code": 0,
+        "rust_tests_and_docs": 226,
+        "stdout_sha256": "62d25921a296699c2e190bae2bb6a621bb15b13ba6e9486e831c5d48120cba29"
+      },
+      {
+        "gate": "tripwire-verifier-build",
+        "exit_code": 0,
+        "rust_tests_and_docs": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "gate": "host-package-tests",
+        "exit_code": 0,
+        "rust_tests_and_docs": 0,
+        "stdout_sha256": "8840443782a38e6b7a1876f8ae5fdadb3b139c4d123c5f5dba9823b5f021307d"
+      },
+      {
+        "gate": "native-host-metadata",
+        "exit_code": 0,
+        "rust_tests_and_docs": 0,
+        "stdout_sha256": "5c529d4d58aa2ee4c270226665adaa36b40e579fe5ac01472ff12b0495ddaa68"
+      }
+    ],
+    "source_preserved_during_all_gates": true,
+    "host_node_and_bun_checks_reported": [
+      34,
+      2
+    ],
+    "native_metadata_matches_stage_a": true
+  }
+}

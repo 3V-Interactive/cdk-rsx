@@ -1,0 +1,666 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "path compute 0 returns every expected field"
+    },
+    {
+      "name": "path compute 32 returns every expected field"
+    },
+    {
+      "name": "path compute 1048576 returns every expected field"
+    },
+    {
+      "name": "path prefix16 1048576 returns every expected field"
+    },
+    {
+      "name": "path reject 1048576 returns every expected field"
+    },
+    {
+      "name": "path early business rejection leaves an over-bound body unselected"
+    },
+    {
+      "name": "path selected-body bound and fixed-area truncation reject"
+    },
+    {
+      "name": "twenty case01 full logical roundtrip"
+    },
+    {
+      "name": "twenty case02 full logical roundtrip"
+    },
+    {
+      "name": "twenty case03 full logical roundtrip"
+    },
+    {
+      "name": "twenty case04 full logical roundtrip"
+    },
+    {
+      "name": "twenty case05 full logical roundtrip"
+    },
+    {
+      "name": "twenty case06 full logical roundtrip"
+    },
+    {
+      "name": "twenty case07 full logical roundtrip"
+    },
+    {
+      "name": "twenty case08 full logical roundtrip"
+    },
+    {
+      "name": "twenty case09 full logical roundtrip"
+    },
+    {
+      "name": "twenty case10 full logical roundtrip"
+    },
+    {
+      "name": "twenty case11 full logical roundtrip"
+    },
+    {
+      "name": "twenty case12 full logical roundtrip"
+    },
+    {
+      "name": "twenty case13 full logical roundtrip"
+    },
+    {
+      "name": "twenty case14 full logical roundtrip"
+    },
+    {
+      "name": "twenty case15 full logical roundtrip"
+    },
+    {
+      "name": "twenty case16 full logical roundtrip"
+    },
+    {
+      "name": "twenty case17 full logical roundtrip"
+    },
+    {
+      "name": "twenty case18 full logical roundtrip"
+    },
+    {
+      "name": "twenty case19 full logical roundtrip"
+    },
+    {
+      "name": "twenty case20 full logical roundtrip"
+    },
+    {
+      "name": "twenty selected middle boundary outside exact source rejects"
+    },
+    {
+      "name": "storage nyxus 1048576 insert/replacement has exact complete readback",
+      "stored": {
+        "bytes": 1048576,
+        "sha256": "d91d1942d0f48c9e28437818f5a180cf5050f182cf719d6cbbaecb3a6186232d"
+      }
+    },
+    {
+      "name": "storage nyxus 4097 insert/replacement has exact complete readback",
+      "stored": {
+        "bytes": 4097,
+        "sha256": "01e96fd31ca5de02925fe3eaac45f6a401d943052d72c6c74678f4a0a8a79344"
+      }
+    },
+    {
+      "name": "storage nyxus early rejection skips over-bound body and preserves prior owner"
+    },
+    {
+      "name": "storage nyxus selected bound and truncation leave prior owner unchanged"
+    },
+    {
+      "name": "storage nyxus empty payload is stored and retired"
+    },
+    {
+      "name": "storage hylix 1048576 insert/replacement has exact complete readback",
+      "stored": {
+        "bytes": 1048576,
+        "sha256": "d91d1942d0f48c9e28437818f5a180cf5050f182cf719d6cbbaecb3a6186232d"
+      }
+    },
+    {
+      "name": "storage hylix 4097 insert/replacement has exact complete readback",
+      "stored": {
+        "bytes": 4097,
+        "sha256": "01e96fd31ca5de02925fe3eaac45f6a401d943052d72c6c74678f4a0a8a79344"
+      }
+    },
+    {
+      "name": "storage hylix early rejection skips over-bound body and preserves prior owner"
+    },
+    {
+      "name": "storage hylix selected bound and truncation leave prior owner unchanged"
+    },
+    {
+      "name": "storage hylix empty payload is stored and retired"
+    },
+    {
+      "name": "storage nyxus same-artifact KEEP preserves every stored byte"
+    },
+    {
+      "name": "storage nyxus real post-Store-frame trap rolls back replacement"
+    },
+    {
+      "name": "storage hylix same-artifact KEEP preserves every stored byte"
+    },
+    {
+      "name": "storage hylix real post-Store-frame trap rolls back replacement"
+    }
+  ],
+  "requests": [
+    {
+      "method": "compute",
+      "request": {
+        "bytes": 16,
+        "sha256": "bd30c5e80aba4350aba2734fcefe7b2c4646e0f737338761263dcc138070a6e5"
+      },
+      "reply": {
+        "bytes": 20,
+        "sha256": "fe6e62633ba6003b54de48fd569679547f4bf3c97ac9105c8e2a7fd559c4e972"
+      }
+    },
+    {
+      "method": "compute",
+      "request": {
+        "bytes": 48,
+        "sha256": "c6cd7aa99085a6232a4732a788e95dbd3260bf859e798574fc5f04ad08ca02c0"
+      },
+      "reply": {
+        "bytes": 20,
+        "sha256": "86d849051aede172ccb0c7ca63ba9d1e5cca1bfb5a3c5f3a1db1a6228110bb19"
+      }
+    },
+    {
+      "method": "compute",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "aa6a2802c3cc3d1911e9139c679a3f566aace87c14e9bf5466011c5a05a3aa4d"
+      },
+      "reply": {
+        "bytes": 20,
+        "sha256": "3413214492f263b654774fc5aa46662687d9c3aa36f8326dbbaa8eb080e32aff"
+      }
+    },
+    {
+      "method": "prefix16",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "aa6a2802c3cc3d1911e9139c679a3f566aace87c14e9bf5466011c5a05a3aa4d"
+      },
+      "reply": {
+        "bytes": 20,
+        "sha256": "716e7d4957bd9da433900ff5c74e040eb046b2d20a3305d3e3eaac300f317a08"
+      }
+    },
+    {
+      "method": "reject",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "4a38c966d885f155af549ffe0d25c5e9cfb85ea798c2516017538caeb819401f"
+      },
+      "reply": {
+        "bytes": 20,
+        "sha256": "28efb47de4c1e097634b23340b616dc98d456c08947a2144386f1f456bce9726"
+      }
+    },
+    {
+      "method": "reject",
+      "request": {
+        "bytes": 1048593,
+        "sha256": "5617916c6e917a4609a691d7a2432d3f6e7027bc6b3eb294d535d593e767c3e5"
+      },
+      "reply": {
+        "bytes": 20,
+        "sha256": "0f2abc833edfec0ef615572965e3b403d66c69e0f25e10493fb1172bc351a409"
+      }
+    },
+    {
+      "method": "case01",
+      "request": {
+        "bytes": 8,
+        "sha256": "e6ad6c9a3a3b7658c35bacf6553fcb8ffe34387534a648fe18f875b8f7a86ddb"
+      },
+      "reply": {
+        "bytes": 8,
+        "sha256": "a43055f8bd67768dd864754d821ba89c8379418f1c93347514fad2169d9ee378"
+      }
+    },
+    {
+      "method": "case02",
+      "request": {
+        "bytes": 32,
+        "sha256": "21a3a717e2aa1f3d0f40a0d6c122301f886d63d45ca37f322d0af6a7b985af55"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "2a9be5753ee782bc1c16270f501301bb64e505df4689ebafd259f96b34c13f49"
+      }
+    },
+    {
+      "method": "case03",
+      "request": {
+        "bytes": 40,
+        "sha256": "430d590f4683b5ea4b187a78e54251776e46461f0ff5c434d2327e01fba8ccf6"
+      },
+      "reply": {
+        "bytes": 32,
+        "sha256": "db361176c29712e1f30f5d3e8a14b4d3c9b2e9ffbb19690eb5993d7fdb648528"
+      }
+    },
+    {
+      "method": "case04",
+      "request": {
+        "bytes": 27,
+        "sha256": "e9f7cd13bb14bb40d1c99cb9752f661590322f98314a5d5e8bc3dab78c6e026c"
+      },
+      "reply": {
+        "bytes": 27,
+        "sha256": "e9f7cd13bb14bb40d1c99cb9752f661590322f98314a5d5e8bc3dab78c6e026c"
+      }
+    },
+    {
+      "method": "case05",
+      "request": {
+        "bytes": 8192,
+        "sha256": "d2ee699b83d504d5fec32a26d881de5fe8e68c685b3f2435dde7f1ae79bfa78a"
+      },
+      "reply": {
+        "bytes": 24,
+        "sha256": "5d147e6da477fbb8bd8682434938690da155b7eafe80a0a02fc14032a8bc5650"
+      }
+    },
+    {
+      "method": "case06",
+      "request": {
+        "bytes": 32784,
+        "sha256": "3ebf8d64406246700ca8724b734c8a32cb4ec8be16a5a872308192da739e44dc"
+      },
+      "reply": {
+        "bytes": 24,
+        "sha256": "d06a8f57ef40e1fa9d82e4621b5fa0097047a667c5f134e1adb13152956a6901"
+      }
+    },
+    {
+      "method": "case07",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "837e94d50de3e7b4df4eaa0da018f4518e94704277c2bb8b35beb931537f0be8"
+      },
+      "reply": {
+        "bytes": 24,
+        "sha256": "f6219e0fd80bb17bbac6bb7b4e8f4a223aac35bc4eec4ae2813ec613936c4234"
+      }
+    },
+    {
+      "method": "case08",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "a3ac1d7478ee3fa4ba07dced2b87f2a24fb6c1cb952be0880e2256b0bd702a51"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "d327a8088fa0d1088b5215f882c51a8c680da63aed946f69e2a7a25eba35a479"
+      }
+    },
+    {
+      "method": "case09",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "4fd6fb1d52c2391ec89634485073d520ac964fb461ee2cd29ada36df2c47d2ff"
+      },
+      "reply": {
+        "bytes": 24,
+        "sha256": "55fe1c2da115ef6c7f64d0842ded46b1b9c56ce51a8bbf33d10820c10080fbfa"
+      }
+    },
+    {
+      "method": "case10",
+      "request": {
+        "bytes": 786448,
+        "sha256": "c7675c391d508c8e540db1c2f9530c30d9715a9207b694de000cc364f2296dd7"
+      },
+      "reply": {
+        "bytes": 24,
+        "sha256": "3e2ad424a8d517fbe5fcc1891c945336995fc263ddb753112feca6e581d5f7b9"
+      }
+    },
+    {
+      "method": "case11",
+      "request": {
+        "bytes": 270362,
+        "sha256": "e8ac8f234477641b9b3182fcb2bce6144c0ac883e7d42c8addab33d1a3f5136f"
+      },
+      "reply": {
+        "bytes": 34,
+        "sha256": "b9b0be4fc45b96899030598b8fc8b48abd6d7180c29044a8993f1f124c4a0979"
+      }
+    },
+    {
+      "method": "case12",
+      "request": {
+        "bytes": 270362,
+        "sha256": "9774b716ccbc11eceaa444c93d1476f1f565a2fdb278b2525e7fe33365f72180"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "43e8847d418bd3fe12aaaa92c558b32cc2255a39bcc3d0cf8e8d2d4eec2c5d92"
+      }
+    },
+    {
+      "method": "case13",
+      "request": {
+        "bytes": 16396,
+        "sha256": "9a4efa6889658ff9e8b669782cd95d5aee6767b7a1124d697336a739021a55e1"
+      },
+      "reply": {
+        "bytes": 24,
+        "sha256": "8eb70c6953f65b3316df895600113ab170fba69d7d3fbf3229263988b13bae2a"
+      }
+    },
+    {
+      "method": "case14",
+      "request": {
+        "bytes": 131084,
+        "sha256": "4eb1ac09770ae4a35fe6e42b9a18af2e672fb99500b4dfad2225c5a2cb9443a9"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "d327a8088fa0d1088b5215f882c51a8c680da63aed946f69e2a7a25eba35a479"
+      }
+    },
+    {
+      "method": "case15",
+      "request": {
+        "bytes": 8,
+        "sha256": "e6ad6c9a3a3b7658c35bacf6553fcb8ffe34387534a648fe18f875b8f7a86ddb"
+      },
+      "reply": {
+        "bytes": 32,
+        "sha256": "ba6cd1a2ce6f9e35b43c2b1df39404331d3c3bbececef613d02fcfacec8a0dee"
+      }
+    },
+    {
+      "method": "case16",
+      "request": {
+        "bytes": 8,
+        "sha256": "e6ad6c9a3a3b7658c35bacf6553fcb8ffe34387534a648fe18f875b8f7a86ddb"
+      },
+      "reply": {
+        "bytes": 4096,
+        "sha256": "6006aafe93fb260fe75a79917012fd00cb6d582e4302702c63fe13a5e30cb233"
+      }
+    },
+    {
+      "method": "case17",
+      "request": {
+        "bytes": 8,
+        "sha256": "e6ad6c9a3a3b7658c35bacf6553fcb8ffe34387534a648fe18f875b8f7a86ddb"
+      },
+      "reply": {
+        "bytes": 65536,
+        "sha256": "7e1f77f21da8ad5424120e1183550d60ef732c4226bfcb808c66e61296de0a0e"
+      }
+    },
+    {
+      "method": "case18",
+      "request": {
+        "bytes": 8,
+        "sha256": "e6ad6c9a3a3b7658c35bacf6553fcb8ffe34387534a648fe18f875b8f7a86ddb"
+      },
+      "reply": {
+        "bytes": 1048576,
+        "sha256": "90cf4b75b9abb7019f9116369d3b6e966cc21dbae7a7c4074c5add471d5be42c"
+      }
+    },
+    {
+      "method": "case19",
+      "request": {
+        "bytes": 32784,
+        "sha256": "cc7e2bc58a0b7c7027366ed209e04a4f52fa2934f7ca6f8f366a938d9f73bc5b"
+      },
+      "reply": {
+        "bytes": 32768,
+        "sha256": "04f4114b5d11075caa54fd5c05ee0e8bf236df7353781c8b76c732baa0de0dd9"
+      }
+    },
+    {
+      "method": "case20",
+      "request": {
+        "bytes": 262160,
+        "sha256": "81460579fb4ade75d8d2addb0e39a89adb31ee5f044995e995cef356f9897956"
+      },
+      "reply": {
+        "bytes": 262144,
+        "sha256": "0cdcdee8f81a51f98946fb5bdddfa2ff3cc0812a6caa3d70f27d4d4717df52da"
+      }
+    },
+    {
+      "method": "upload_nyxus",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "72feb621fabd824e15fe41467a9be0a133c2f6017a5c5a30ad0d0b12138493eb"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "271d4dd0595e66d8846526b60c55eb9ccc4dc744b28a0cccd506ae6fdd4842e3"
+      }
+    },
+    {
+      "method": "upload_nyxus",
+      "request": {
+        "bytes": 4113,
+        "sha256": "d482912cd73b21f28aa6e8180ddf609900ee67df172ad1a66605d4c240883cbe"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "a6019787f99ba9f3b7be8b242b8236b5dfd5ca7c3372497b780879f842887ab4"
+      }
+    },
+    {
+      "method": "upload_nyxus",
+      "request": {
+        "bytes": 1048593,
+        "sha256": "348537df8465b3296e7cade80103f03db3bff77252ef4b2f3d11a4f0162bc7bf"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "035391aaa1b2041ec27033fae77786ac94435abc62b3e84f4f2c4ef785d2f546"
+      }
+    },
+    {
+      "method": "upload_nyxus",
+      "request": {
+        "bytes": 16,
+        "sha256": "53d07e31fa89846280423557bf917e054ec108365efe52f3b924580448c2eaf3"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "96040c8dbcc45a7f0a1557ad61f47028ce124810f6850254cce6551ee3f7ba9a"
+      }
+    },
+    {
+      "method": "upload_hylix",
+      "request": {
+        "bytes": 1048592,
+        "sha256": "72feb621fabd824e15fe41467a9be0a133c2f6017a5c5a30ad0d0b12138493eb"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "271d4dd0595e66d8846526b60c55eb9ccc4dc744b28a0cccd506ae6fdd4842e3"
+      }
+    },
+    {
+      "method": "upload_hylix",
+      "request": {
+        "bytes": 4113,
+        "sha256": "d482912cd73b21f28aa6e8180ddf609900ee67df172ad1a66605d4c240883cbe"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "a6019787f99ba9f3b7be8b242b8236b5dfd5ca7c3372497b780879f842887ab4"
+      }
+    },
+    {
+      "method": "upload_hylix",
+      "request": {
+        "bytes": 1048593,
+        "sha256": "348537df8465b3296e7cade80103f03db3bff77252ef4b2f3d11a4f0162bc7bf"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "035391aaa1b2041ec27033fae77786ac94435abc62b3e84f4f2c4ef785d2f546"
+      }
+    },
+    {
+      "method": "upload_hylix",
+      "request": {
+        "bytes": 16,
+        "sha256": "53d07e31fa89846280423557bf917e054ec108365efe52f3b924580448c2eaf3"
+      },
+      "reply": {
+        "bytes": 17,
+        "sha256": "96040c8dbcc45a7f0a1557ad61f47028ce124810f6850254cce6551ee3f7ba9a"
+      }
+    }
+  ],
+  "rejections": [
+    {
+      "method": "compute",
+      "request": {
+        "bytes": 1048593,
+        "sha256": "5617916c6e917a4609a691d7a2432d3f6e7027bc6b3eb294d535d593e767c3e5"
+      },
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'selected body descriptor: Limit', src/tripwire.rs:46:42'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::result::unwrap_failed::unwrap_failed_inner\ncore::result::unwrap_failed::<cdk_rsx_tripwire::error::Error>\ntripwire_path::tripwire::compute\ncanister_update compute\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "compute",
+      "request": {
+        "bytes": 15,
+        "sha256": "56fc7b824fb8fcbf94d3e904d2c8d4bf3391fc82faad07ff47ebbbd8b50bd0a1"
+      },
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Truncated'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update compute\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "case10",
+      "request": {
+        "bytes": 786448,
+        "sha256": "2cb3afa07c2ccfc35977b89e431da87bae30afc47d873057df922fe0d9483462"
+      },
+      "message": "Error: Canister call failed: Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister called `ic0.trap` with message: 'Panicked at 'middle field: Bounds', src/tripwire.rs:163:34'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::result::unwrap_failed::unwrap_failed_inner\ncore::result::unwrap_failed::<cdk_rsx_tripwire::error::Error>\ncanister_update case10\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "upload_nyxus",
+      "request": {
+        "bytes": 1048593,
+        "sha256": "b7b57da2d5e3d686ae2a42561fdf4e603c478d247fafc612aea4aa2006be5b17"
+      },
+      "message": "Error: Canister call failed: Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'Panicked at 'bounded upload body: Limit', src/tripwire.rs:35:31'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::result::unwrap_failed::unwrap_failed_inner\ncore::result::unwrap_failed::<cdk_rsx_tripwire::error::Error>\ntripwire_storage::tripwire::store_nyxus\ncanister_update upload_nyxus\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "upload_nyxus",
+      "request": {
+        "bytes": 15,
+        "sha256": "e94176a7dd3c9bfd42b1d3ffdec26b577a93a13a6996a411e1643b4c1fa20c2b"
+      },
+      "message": "Error: Canister call failed: Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Truncated'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update upload_nyxus\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "upload_hylix",
+      "request": {
+        "bytes": 1048593,
+        "sha256": "b7b57da2d5e3d686ae2a42561fdf4e603c478d247fafc612aea4aa2006be5b17"
+      },
+      "message": "Error: Canister call failed: Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'Panicked at 'bounded upload body: Limit', src/tripwire.rs:50:31'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::result::unwrap_failed::unwrap_failed_inner\ncore::result::unwrap_failed::<cdk_rsx_tripwire::error::Error>\ntripwire_storage::tripwire::store_hylix\ncanister_update upload_hylix\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "upload_hylix",
+      "request": {
+        "bytes": 15,
+        "sha256": "e94176a7dd3c9bfd42b1d3ffdec26b577a93a13a6996a411e1643b4c1fa20c2b"
+      },
+      "message": "Error: Canister call failed: Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'Tripwire request rejected: Tripwire Truncated'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_update upload_hylix\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "upload_nyxus_trap",
+      "request": {
+        "bytes": 65553,
+        "sha256": "f2b76643cbc4d8d38b7f7c9267b7f4ca1bf5b6e58a7504d52351538dae1b3973"
+      },
+      "message": "Error: Canister call failed: Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional storage rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ntripwire_storage::tripwire::upload_nyxus_trap\ncanister_update upload_nyxus_trap\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "method": "upload_hylix_trap",
+      "request": {
+        "bytes": 65553,
+        "sha256": "f2b76643cbc4d8d38b7f7c9267b7f4ca1bf5b6e58a7504d52351538dae1b3973"
+      },
+      "message": "Error: Canister call failed: Error from Canister xbze6-vd777-77777-aaaba-cai: Canister called `ic0.trap` with message: 'intentional storage rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ntripwire_storage::tripwire::upload_hylix_trap\ncanister_update upload_hylix_trap\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    }
+  ],
+  "artifacts": [
+    {
+      "family": "path",
+      "manifestPath": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/path/tripwire_path.manifest.json",
+      "manifest": {
+        "bytes": 288222,
+        "sha256": "c8c529c376e2fa01fc5c849db935d921521140eabec216960af7a4e85db86c02"
+      },
+      "wasm": {
+        "bytes": 209517,
+        "sha256": "07ed14d762aee69798814928c74e77d0c1029a43febee8c22b0e5759dfd95a58"
+      },
+      "layout": {
+        "bytes": 1330,
+        "sha256": "cff6176bc474df1995b9af49a36d66073b971d55d57be17b3a951639db745bb5"
+      },
+      "filesChecked": 418,
+      "sourceFiles": 400,
+      "sourceCommit": "98534b453104890c534132b38c8785d20baa0eb0"
+    },
+    {
+      "family": "20",
+      "manifestPath": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/20/tripwire_20.manifest.json",
+      "manifest": {
+        "bytes": 288619,
+        "sha256": "41ca6f97c2228f0b3a509ed986b4afee2c87ae4640fa36ed83ddb692a3c469b2"
+      },
+      "wasm": {
+        "bytes": 266381,
+        "sha256": "b2317ab0749675c68f16ad3826081918b48441018d669eaa4bc7702428762dc8"
+      },
+      "layout": {
+        "bytes": 23498,
+        "sha256": "f72e304380d801bae2199a6f4318d769b79105ccec5383cb71f0bacaad32cdcd"
+      },
+      "filesChecked": 420,
+      "sourceFiles": 402,
+      "sourceCommit": "98534b453104890c534132b38c8785d20baa0eb0"
+    },
+    {
+      "family": "storage",
+      "manifestPath": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/storage/tripwire_storage.manifest.json",
+      "manifest": {
+        "bytes": 287967,
+        "sha256": "9937bdd8ec864ee6e5f9f06816e6f71b07b61cf3dcdd609e66770e5de7d22ab0"
+      },
+      "wasm": {
+        "bytes": 403563,
+        "sha256": "912586aec5e522a412919e485c6072bf142685722aa80086c3efd32829ebb0a5"
+      },
+      "layout": {
+        "bytes": 1103,
+        "sha256": "6c1228c2f9edfa34db8eba3cdad6c6d648f53ffc5d395747eb92c76d37cc2b43"
+      },
+      "filesChecked": 421,
+      "sourceFiles": 403,
+      "sourceCommit": "98534b453104890c534132b38c8785d20baa0eb0"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "ownedInstance": "/instances/0",
+  "runner": {
+    "bytes": 10267,
+    "sha256": "737120396a9b43279cf5e42ce6367407c6edf85e2ef4a17651b5800f00bdb0c5"
+  },
+  "scope": "Actual Tripwire-only wasm64 smoke: logical roundtrips, lazy early rejection, selected-range/admission failures, exact Nyxus/Hylix storage readback, same-artifact KEEP and real trap rollback. No performance comparison or IC copy syscall counter; direct/no-copy properties are source and native-spy qualified separately."
+}

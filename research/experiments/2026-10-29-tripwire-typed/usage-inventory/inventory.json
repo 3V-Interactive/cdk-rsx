@@ -1,0 +1,2077 @@
+{
+  "generated_utc": "2026-10-30T01:20:23.518732+00:00",
+  "scope": "Read-only maintained SDK and harness bench/rrt/tests/docs. Dated research, playground source copies, generated/OUT_DIR outputs, targets/caches/artifacts, vendor sources excluded. Frozen Git commits supply pending maintained overlays; their research location does not make intended maintained paths historical.",
+  "product_source_changes": false,
+  "cargo_or_build_calls": false,
+  "main_sdk_before_typed": "4af0ec83b12d107dfc9ac77462767faf2fe83959",
+  "typed_runtime": "b8a844092dc47fa36fc7d3065d0a3fdb03d05c07",
+  "runtime_inline_candidate": "54d7c40cd69aaa6d0c97fa84f780515a500a6c03",
+  "runtime_candidate_delta": "b8..54d changes only three inline annotations in SourceWindow; declaration/caller API and schema layout are unchanged.",
+  "snapshots": [
+    {
+      "label": "main-before-typed",
+      "revision": "4b21ee5276c3bcac7ca97070da3a055384505af2",
+      "repository": "factory",
+      "file_count": 94,
+      "files": [
+        {
+          "path": "bench/README.md",
+          "sha256": "3444312487aa381fb63c1041495e1c43021d9214c9eed4955118e853a903ec05",
+          "bytes": 3171,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/CONTRACT.md",
+          "sha256": "7c6a6f39d4119031cab7ed7e408edde84bfe898d5a06bb802908bb09876aa30c",
+          "bytes": 6727,
+          "relevant_lines": [
+            35
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/Cargo.toml",
+          "sha256": "a561e7c9de2d46e3a9db2c35dfd032bcad39fd1b8b596dc84b9223dd3e98d8a1",
+          "bytes": 860,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/README.md",
+          "sha256": "8dea6e8753701dc6d2662c5390924eaab19cf4ad96539ae21bcb5b491e1ddcfa",
+          "bytes": 3694,
+          "relevant_lines": [
+            31
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/codecs.mjs",
+          "sha256": "dd6763c11f16dfa19f20344be444904668a18b947788b6594bd57fc5a27752b3",
+          "bytes": 4931,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/oracles.mjs",
+          "sha256": "c12c635e514ea58256f8830e553462dc20fa0bcf22cfdc8782d86d076a68296b",
+          "bytes": 7205,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/oracles.test.mjs",
+          "sha256": "a2e9aab06cd03880bec708c7e727c946cc73e378669fafc1416675fd01a50cd4",
+          "bytes": 2208,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/run.mjs",
+          "sha256": "3dbb3553acaa31a5c521d713885e687be6c87526d21d43b455434eedfa51d385",
+          "bytes": 17851,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/bin/layout.rs",
+          "sha256": "c1571b0ce7f41e843382d741178b5e755b0e4c11e8d533a53b81ebf157f62b4a",
+          "bytes": 660,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/lib.rs",
+          "sha256": "ef46856ccafbcc1ce3de4ffc18cf120dbdea595c6d292965665df4e88f08c3ad",
+          "bytes": 619,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/tripwire.rs",
+          "sha256": "fc452f82431981f5aeab7eb41e91de1dbd109a35b92b72ca39fa1af3b07626c6",
+          "bytes": 26895,
+          "relevant_lines": [
+            303,
+            309,
+            315,
+            328,
+            332,
+            346,
+            361,
+            363,
+            383,
+            400,
+            418,
+            443,
+            472,
+            511,
+            526,
+            546,
+            583,
+            633,
+            655,
+            656,
+            664,
+            688,
+            690,
+            716,
+            720,
+            724,
+            729,
+            730,
+            758
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/tripwire_types.rs",
+          "sha256": "bc5b1d55e33949ba9d5760f687764c26017145674de4bc591f68813440737dff",
+          "bytes": 4153,
+          "relevant_lines": [
+            67
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-codec.mjs",
+          "sha256": "597db1a5f8f8acee0d098bc766d5dc9e9ac4b05cc20329bd4c4da2bba4ecf8c8",
+          "bytes": 12091,
+          "relevant_lines": [],
+          "disposition": "Pending shared host helper composes native nested/list schema references once; tests include independent literal goldens and malformed structures."
+        },
+        {
+          "path": "bench/protocols/tripwire-codec.test.mjs",
+          "sha256": "e452707d6b943f369bf0ee0bc5990f482be13d41628699bc23a6f1cfc0833a44",
+          "bytes": 9100,
+          "relevant_lines": [],
+          "disposition": "Pending shared host helper composes native nested/list schema references once; tests include independent literal goldens and malformed structures."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/Cargo.toml",
+          "sha256": "fa807d2bb12ff7df82f665dc0c0b4e4de1d9086a35f83e65188e98ef605ab3af",
+          "bytes": 620,
+          "relevant_lines": [],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/README.md",
+          "sha256": "acb391b3cca9cba7937f64304fe0bcdd5169e28aed03394403ce371c44b5e035",
+          "bytes": 4507,
+          "relevant_lines": [],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/build.rs",
+          "sha256": "c6a68e56e5e8ca6862e65c06c42ae8095b3cc7a5c978be686c53af73cbbfc917",
+          "bytes": 6649,
+          "relevant_lines": [],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/oracles.mjs",
+          "sha256": "0aa3095ffd8a7b1ccd8079f9758d859e8ac6a4765d7bd6f5966e5c32c79680cd",
+          "bytes": 4644,
+          "relevant_lines": [],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/run.mjs",
+          "sha256": "d746ac37eae7c6793b4ebf06cd3dfd1aa71e6346b9d26bc08ecb305f39af5ca6",
+          "bytes": 14261,
+          "relevant_lines": [],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/src/bin/layout.rs",
+          "sha256": "0a2aa72d00ba0947c5916f2ed09aa720022844b49b2cc0524d6de0d1a4799a0c",
+          "bytes": 208,
+          "relevant_lines": [],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/src/lib.rs",
+          "sha256": "468012568b6f836cba23d2010505ed9487232e84b998e16f1641fd340d61f0dd",
+          "bytes": 1307,
+          "relevant_lines": [],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-methods/src/tests.rs",
+          "sha256": "34ccaad2239a709d34fd589fa90a56c3f51addcca2b442649d46931d95e07177",
+          "bytes": 5383,
+          "relevant_lines": [
+            28,
+            29,
+            92,
+            94,
+            110,
+            154
+          ],
+          "disposition": "Intentional100 distinct primitive request layouts and primitive varied replies; checked-in build.rs owns generated source. Sparse selected scalar payload test is an explicit variant span."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/Cargo.toml",
+          "sha256": "29b23f827933110daa9ea9e524c41912c9286e1222c19f5099bf823ca4326c2c",
+          "bytes": 769,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/README.md",
+          "sha256": "382f0e4d1fb10f84b5defeb8d7a6953b643883e3a15aefc07a8be94cddcc5e07",
+          "bytes": 3765,
+          "relevant_lines": [
+            17,
+            18
+          ],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/run.mjs",
+          "sha256": "aa9581561447351f9671cf8e287060a33dcdd5594d71fe14e8af4b63619eacbd",
+          "bytes": 12014,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/bin/packets.rs",
+          "sha256": "0dc5750ab2f6d2495b05ed842ed127bd49b4010466f27b8cea3e3420a707a986",
+          "bytes": 381,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/lib.rs",
+          "sha256": "d57595bbe886a4883274702abd4ae5bba39983886043fc0b10267fff1d134bc3",
+          "bytes": 1858,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/packets.rs",
+          "sha256": "cca3774fb98a4217023f199188832e15f6b2971b197d6a18584bc127fa431985",
+          "bytes": 7700,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/tripwire.rs",
+          "sha256": "df1080fe9f93de51cea78ee68a0c37ece6d39421996e487e2c8e098a7376908c",
+          "bytes": 7742,
+          "relevant_lines": [
+            32,
+            33,
+            40,
+            41,
+            263
+          ],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/tripwire/tests.rs",
+          "sha256": "c89476bfeae24674d90e304e14b043390dd61030e5949faef0cab3bb705de9a1",
+          "bytes": 11039,
+          "relevant_lines": [
+            40,
+            45,
+            60,
+            73,
+            80,
+            88,
+            100,
+            139,
+            141,
+            163,
+            168,
+            187,
+            239,
+            248
+          ],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/CONTRACT.md",
+          "sha256": "c58483495fec3d21dd045a51ae71a1607e35032f2d05113748d57a8a60242919",
+          "bytes": 4684,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/Cargo.toml",
+          "sha256": "93a1de919ba4bd815eacb0bf339439b7c904b2a825f748c7bed95c3881be5c1e",
+          "bytes": 673,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/README.md",
+          "sha256": "6bddadd2f59891f453ff788b389d420de0d3bcc6ceb66c1a262ccf5b45acaba8",
+          "bytes": 2800,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/codecs.mjs",
+          "sha256": "a9eec8d2916d93565a9196ea5b1ad14e25460e251497253adbc673262c8fdd85",
+          "bytes": 1152,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/run.mjs",
+          "sha256": "80399f726bdd06a86a0bf10c45286e64443f19cb0d0c49190722e0c019a01456",
+          "bytes": 11343,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/src/bin/layout.rs",
+          "sha256": "6480d5a7ee1e524f4bbd3f6182d99aa6adfd4fcb7a8c3f345b5469e75cc19fbb",
+          "bytes": 381,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/src/lib.rs",
+          "sha256": "fbda2193c8bb9b318226eba3f89fcb3dc397c2060590d87379e0dcdef411cc70",
+          "bytes": 379,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/src/tripwire.rs",
+          "sha256": "1dbcf89f1c2d761dc13fd4a38f94a078d105a07c2f1f7eb6611e2de8a785996f",
+          "bytes": 5678,
+          "relevant_lines": [
+            111,
+            137,
+            144,
+            152,
+            162,
+            163
+          ],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/CONTRACT.md",
+          "sha256": "2af0385cb0f2dace5999cb74620775b5b49ac836a4329ff474af775434466cb7",
+          "bytes": 2999,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/Cargo.toml",
+          "sha256": "8c58cba5fa2d79ca639d10e51bf24ed9d6edef6ab5e93922c989132084645962",
+          "bytes": 1092,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/codec.mjs",
+          "sha256": "cb4fc0142b98391fae9821ca0217941aea66851478ed2a9f446bfbf0c7b5780a",
+          "bytes": 965,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/run.mjs",
+          "sha256": "6b1fccae597c7fcb80bddf7b7f665e4df9992f38c4b73b3b51d6091876f60e0c",
+          "bytes": 18061,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/src/bin/layout.rs",
+          "sha256": "3ecde2770569c3673de3dabd8f638c40818b91f5454dff055cf2fb02be237dcf",
+          "bytes": 143,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/src/lib.rs",
+          "sha256": "baa585243fb3764dd43f3d74e9e7787d70688c356e3abfb707934586180c8b7e",
+          "bytes": 846,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/src/tripwire.rs",
+          "sha256": "728043b6d9492889bce65e8799f3d5cead92cce3107eac39c498b71efd3684fe",
+          "bytes": 2781,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "docs/rrt.md",
+          "sha256": "69dfdde3e668f03056d9d368f268b1fd7fd669345d4c8bce2430db35fb749aad",
+          "bytes": 21151,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/README.md",
+          "sha256": "d1d4944cab5ca7c33007498427b65299fc615fd9b217befcb03505883ced77d1",
+          "bytes": 5735,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/bench/benchmark.mjs",
+          "sha256": "17589e76926f46480a6c19093ce2194bc2a0fab3223ab28db1b8ca9722383558",
+          "bytes": 39443,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/bench/rechain-client.test.mjs",
+          "sha256": "e998487fce42c6d9794658309716e9f870d45d877d8fcd6ee7e24fd4d3b5c81c",
+          "bytes": 10638,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/bench/tripwire-client.test.mjs",
+          "sha256": "36a4f2420b8fc199b8e312b310df8b03f6b1089c59fbb9641767752f4bf6d079",
+          "bytes": 10070,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/package.json",
+          "sha256": "e1599b47f1d128503d5a996e2ecfe986fee5b4d17e0fcc475729506fe4c03f07",
+          "bytes": 548,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/support/harness.mjs",
+          "sha256": "c91ad4e9244a166fcf1b88d21adc264651fe6202608646ff600b4a25c6f858b2",
+          "bytes": 3584,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/support/rechain-client.mjs",
+          "sha256": "df7edbd885bd87d533bd24aea138267fc60182c0e98c4ea5b23062de3a950bad",
+          "bytes": 14590,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/support/tripwire-client.mjs",
+          "sha256": "6ceb20a399200c42e5ef1463fe26a3583bc716393ed483ee89595146a2af8b8d",
+          "bytes": 8526,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans/Cargo.toml",
+          "sha256": "cba6d51879300eb94e0be056271dd40ab3c095bad3625173e3a7a2a49404f6b0",
+          "bytes": 1097,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/ingress.rs",
+          "sha256": "528afdba7354573dc264f09e5774bc14836e70c3b815576d08aa52655d6900a0",
+          "bytes": 3029,
+          "relevant_lines": [],
+          "disposition": "Flat ingress schema with arbitrary-width Nat magnitudes and explicit principal representation; no embedded generated child frame."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/ledger/mod.rs",
+          "sha256": "a9f49ab49be8b769c33fc314e16d2cd0dfee88a0fbf8e9421f21fe7e04067837",
+          "bytes": 12276,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/lib.rs",
+          "sha256": "64fd8eb61f6b9e0bc1eca6acea2f9251f4833adcc2e228790b571916b543121e",
+          "bytes": 15377,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/protocol.rs",
+          "sha256": "1806b44d35ac935aa9f0ed169de5e40ef5108402c0805fc87d0c596a14677ee7",
+          "bytes": 35752,
+          "relevant_lines": [
+            133,
+            220,
+            234,
+            266,
+            322,
+            327,
+            459,
+            470,
+            576,
+            586,
+            622,
+            625,
+            640,
+            642,
+            650,
+            680,
+            739,
+            783,
+            796,
+            848,
+            882,
+            914,
+            1037
+          ],
+          "disposition": "Pending14186853 typed known Some/error children, direct final output writers and original-window selected readers; opaque/variant/packed spans intentionally remain bytes."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/protocol/tests.rs",
+          "sha256": "98632aa576928ae7678189a67487744924619fe7c80608c2230485e51eb37648",
+          "bytes": 31991,
+          "relevant_lines": [
+            627,
+            725,
+            800
+          ],
+          "disposition": "Pending14186853 typed known Some/error children, direct final output writers and original-window selected readers; opaque/variant/packed spans intentionally remain bytes."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/protocol/tests/golden.rs",
+          "sha256": "108069d78e3b021d326234d535c83ab82bc6535544b7e67e3c2a9bd6e2baeced",
+          "bytes": 3793,
+          "relevant_lines": [],
+          "disposition": "Pending14186853 typed known Some/error children, direct final output writers and original-window selected readers; opaque/variant/packed spans intentionally remain bytes."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/wire.rs",
+          "sha256": "dd7bee3693916a5b34f2dc4b25bb7be8a2bf2dfe017840375703fc36b999d926",
+          "bytes": 7859,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/workflows/fanout/operations.rs",
+          "sha256": "995bb0585380962d9f4cbd1d71e276b048be0cad8ba4bd4e96cb1dfaddeca979",
+          "bytes": 4450,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/workflows/mod.rs",
+          "sha256": "ca851496c21eb4aa1e6428eea113cac713dc6b561393c1753f6728176700b1ba",
+          "bytes": 8067,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/workflows/tests.rs",
+          "sha256": "175746e28ae011787bbf4cee966bee5e800ba0ead65d81d8c2ce69406a707e21",
+          "bytes": 20077,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-common/Cargo.toml",
+          "sha256": "cff4f0e4fa8aac47a07edc4a47c305b381f5520febe4ccdd61427d6aa1485d6d",
+          "bytes": 252,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-common/src/lib.rs",
+          "sha256": "dedbbfa408eac76ba012a8681e4ab8ae8315bf56a5b23ae89adad23b52d6770b",
+          "bytes": 2803,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-common/src/tripwire/mod.rs",
+          "sha256": "b1489388f6a9d4b763ec5fb46a7322a3ebdf3f4792532c740d2d8616964ad2e5",
+          "bytes": 8176,
+          "relevant_lines": [
+            92,
+            106,
+            126,
+            145,
+            188,
+            223
+          ],
+          "disposition": "Pending typed overlay exports shared magnitude contract and removes whole-child nested Decode copier; raw magnitudes/unit/u64 remain leaf contracts."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/Cargo.toml",
+          "sha256": "09c44c49a50a9a3e8c17670b5142588d8a6d31f6d410ca1753e8a32a6041c734",
+          "bytes": 494,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/README.md",
+          "sha256": "18d6d3b093e3930b3272b753e4cc8e4dc0de232b5dac2bff8dc181ba69abc78e",
+          "bytes": 2487,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+          "sha256": "1fae2239db2de8f4eb0e15691be5ec615fd7249b6ebce867785b7ecb922662e8",
+          "bytes": 22939,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/tests.rs",
+          "sha256": "b3ba71f353637572847abc9532212eaf20c9714d2e8c4b6fc65c3e02b102c01a",
+          "bytes": 50187,
+          "relevant_lines": [
+            1206
+          ],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport.rs",
+          "sha256": "50d93c533e31275150c03b5d0d8d7c2458c058af4eb5aa3e207eb504a7a71da2",
+          "bytes": 92933,
+          "relevant_lines": [
+            2063
+          ],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs",
+          "sha256": "5fd4ee4c54a24c92a363b66f27059624b3d651927566ec622c9cce059e8ed8f8",
+          "bytes": 12147,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+          "sha256": "1a7d0bbcfc610c30274e666ce0aae1940b256848813257d42c02d0fe3fc00a37",
+          "bytes": 33798,
+          "relevant_lines": [
+            227,
+            230,
+            241,
+            292,
+            540,
+            564,
+            580,
+            592,
+            610,
+            874,
+            915,
+            926
+          ],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs",
+          "sha256": "0976f2c4b960e3418b51caef6fb1535b9a51d706112471d8764f5104165e85f0",
+          "bytes": 3814,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/wire.rs",
+          "sha256": "a0f67a6bd11562b1db8721ffd1872f0f1273be628e88bf3e389c50182272e397",
+          "bytes": 4839,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/Cargo.toml",
+          "sha256": "8d00ead086003f3f5be7020c5e66e1014c1d10d63531d044f36e823994db9976",
+          "bytes": 608,
+          "relevant_lines": [],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/src/block.rs",
+          "sha256": "970f6d5a1b4e4ca54513c65877774dec65104a9de4e08768354f378060ee393c",
+          "bytes": 10161,
+          "relevant_lines": [],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/src/block/tripwire.rs",
+          "sha256": "8191cff386262d4853d09efa627f01a7c4eead129d6ce4d8e633ec86b4a0fbd9",
+          "bytes": 3696,
+          "relevant_lines": [
+            49
+          ],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/src/wire.rs",
+          "sha256": "da23db8f68e4dc1e0c482fb422f813f88e70189b283b4da35714bf036700470f",
+          "bytes": 10293,
+          "relevant_lines": [],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/Cargo.toml",
+          "sha256": "ab429d456fee439bae7df218063e8a16a2d6315bfc4798e96d354bcb47596696",
+          "bytes": 576,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/src/coordination.rs",
+          "sha256": "0f9e49bb432698122f2d45d1490d91da114a385180b6aa91ad9e64d95d73c9d2",
+          "bytes": 19346,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/src/coordination/tripwire.rs",
+          "sha256": "821b30ebcc3c375fd42d9ea5742cd2e0509c5fc854b8ccc0779d4beeaaeb87be",
+          "bytes": 5049,
+          "relevant_lines": [
+            22,
+            56,
+            93,
+            125,
+            167
+          ],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/src/types.rs",
+          "sha256": "7f4089e647343c99adc4e4158d3232a53d13cd76077b2c3bff7b2fe7a08aa675",
+          "bytes": 19543,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/tests/coordination.rs",
+          "sha256": "08939568c9665bbae17854cc1aa21280a9ad236d46e65e2caae3d46da48c7b41",
+          "bytes": 11528,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/tests/callback-probe/Cargo.toml",
+          "sha256": "7ecbe09e812a798f7261836e8a5eadc549d16990b208f208cba674babd993e28",
+          "bytes": 779,
+          "relevant_lines": [],
+          "disposition": "Complete Batch/Turn frames use ordinary with_slice; native_echo raw-u64 and malformed ACK bytes intentionally exercise the actual callback boundary."
+        },
+        {
+          "path": "rrt/tests/callback-probe/src/lib.rs",
+          "sha256": "989d8e283868606672d651ced8efe773724d86e00ef8a883258229c7d320912b",
+          "bytes": 12853,
+          "relevant_lines": [
+            258,
+            342
+          ],
+          "disposition": "Complete Batch/Turn frames use ordinary with_slice; native_echo raw-u64 and malformed ACK bytes intentionally exercise the actual callback boundary."
+        },
+        {
+          "path": "rrt/tests/callback-probe/src/probe.rs",
+          "sha256": "67aa3d4b4b107a9fed2f37d3a44d9da08432732485fa61af66ded6f8f72ab346",
+          "bytes": 5074,
+          "relevant_lines": [],
+          "disposition": "Complete Batch/Turn frames use ordinary with_slice; native_echo raw-u64 and malformed ACK bytes intentionally exercise the actual callback boundary."
+        },
+        {
+          "path": "rrt/tests/fourcans-wire-verify/Cargo.toml",
+          "sha256": "5520b7e158c0fc228aec7c95382cc2d54886a1b749ce33771c9030b8c015b6de",
+          "bytes": 413,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/tests/fourcans-wire-verify/src/main.rs",
+          "sha256": "a1ceac24c69db71963655388dde73573466aa58e6aa2438bb722e59dfbd7072e",
+          "bytes": 3483,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/tools/build.py",
+          "sha256": "e1bf9733429faadbb852e8a6a35bba880d11ec1c46281bf3bae7c9913b17fd65",
+          "bytes": 8989,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/tools/heavy-artifact.mjs",
+          "sha256": "8b3833d870a39c859bce01db21571f5307b9966d9762040fa2a4c9ea200d2379",
+          "bytes": 2956,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/tools/run-heavy.py",
+          "sha256": "937c9b602e81052b262e0852446575cf1b0dc7f3bfe31c5f5ebb5de1dafb7596",
+          "bytes": 9411,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        }
+      ]
+    },
+    {
+      "label": "pending-rrt-usage",
+      "revision": "141868539bca907f58d2a259dd662556bc5a76ec",
+      "repository": "factory",
+      "file_count": 48,
+      "files": [
+        {
+          "path": "rrt/bench/fourcans-rsx/README.md",
+          "sha256": "d1d4944cab5ca7c33007498427b65299fc615fd9b217befcb03505883ced77d1",
+          "bytes": 5735,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/bench/benchmark.mjs",
+          "sha256": "17589e76926f46480a6c19093ce2194bc2a0fab3223ab28db1b8ca9722383558",
+          "bytes": 39443,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/bench/rechain-client.test.mjs",
+          "sha256": "e998487fce42c6d9794658309716e9f870d45d877d8fcd6ee7e24fd4d3b5c81c",
+          "bytes": 10638,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/bench/tripwire-client.test.mjs",
+          "sha256": "36a4f2420b8fc199b8e312b310df8b03f6b1089c59fbb9641767752f4bf6d079",
+          "bytes": 10070,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/package.json",
+          "sha256": "e1599b47f1d128503d5a996e2ecfe986fee5b4d17e0fcc475729506fe4c03f07",
+          "bytes": 548,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/support/harness.mjs",
+          "sha256": "c91ad4e9244a166fcf1b88d21adc264651fe6202608646ff600b4a25c6f858b2",
+          "bytes": 3584,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/support/rechain-client.mjs",
+          "sha256": "df7edbd885bd87d533bd24aea138267fc60182c0e98c4ea5b23062de3a950bad",
+          "bytes": 14590,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans-rsx/support/tripwire-client.mjs",
+          "sha256": "6ceb20a399200c42e5ef1463fe26a3583bc716393ed483ee89595146a2af8b8d",
+          "bytes": 8526,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/bench/fourcans/Cargo.toml",
+          "sha256": "cba6d51879300eb94e0be056271dd40ab3c095bad3625173e3a7a2a49404f6b0",
+          "bytes": 1097,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/ingress.rs",
+          "sha256": "528afdba7354573dc264f09e5774bc14836e70c3b815576d08aa52655d6900a0",
+          "bytes": 3029,
+          "relevant_lines": [],
+          "disposition": "Flat ingress schema with arbitrary-width Nat magnitudes and explicit principal representation; no embedded generated child frame."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/ledger/mod.rs",
+          "sha256": "a9f49ab49be8b769c33fc314e16d2cd0dfee88a0fbf8e9421f21fe7e04067837",
+          "bytes": 12276,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/lib.rs",
+          "sha256": "64fd8eb61f6b9e0bc1eca6acea2f9251f4833adcc2e228790b571916b543121e",
+          "bytes": 15377,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/protocol.rs",
+          "sha256": "1806b44d35ac935aa9f0ed169de5e40ef5108402c0805fc87d0c596a14677ee7",
+          "bytes": 35752,
+          "relevant_lines": [
+            133,
+            220,
+            234,
+            266,
+            322,
+            327,
+            459,
+            470,
+            576,
+            586,
+            622,
+            625,
+            640,
+            642,
+            650,
+            680,
+            739,
+            783,
+            796,
+            848,
+            882,
+            914,
+            1037
+          ],
+          "disposition": "Pending14186853 typed known Some/error children, direct final output writers and original-window selected readers; opaque/variant/packed spans intentionally remain bytes."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/protocol/tests.rs",
+          "sha256": "98632aa576928ae7678189a67487744924619fe7c80608c2230485e51eb37648",
+          "bytes": 31991,
+          "relevant_lines": [
+            627,
+            725,
+            800
+          ],
+          "disposition": "Pending14186853 typed known Some/error children, direct final output writers and original-window selected readers; opaque/variant/packed spans intentionally remain bytes."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/protocol/tests/golden.rs",
+          "sha256": "108069d78e3b021d326234d535c83ab82bc6535544b7e67e3c2a9bd6e2baeced",
+          "bytes": 3793,
+          "relevant_lines": [],
+          "disposition": "Pending14186853 typed known Some/error children, direct final output writers and original-window selected readers; opaque/variant/packed spans intentionally remain bytes."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/wire.rs",
+          "sha256": "dd7bee3693916a5b34f2dc4b25bb7be8a2bf2dfe017840375703fc36b999d926",
+          "bytes": 7859,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/workflows/fanout/operations.rs",
+          "sha256": "995bb0585380962d9f4cbd1d71e276b048be0cad8ba4bd4e96cb1dfaddeca979",
+          "bytes": 4450,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/workflows/mod.rs",
+          "sha256": "ca851496c21eb4aa1e6428eea113cac713dc6b561393c1753f6728176700b1ba",
+          "bytes": 8067,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/bench/fourcans/src/workflows/tests.rs",
+          "sha256": "175746e28ae011787bbf4cee966bee5e800ba0ead65d81d8c2ce69406a707e21",
+          "bytes": 20077,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-common/Cargo.toml",
+          "sha256": "cff4f0e4fa8aac47a07edc4a47c305b381f5520febe4ccdd61427d6aa1485d6d",
+          "bytes": 252,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-common/src/lib.rs",
+          "sha256": "dedbbfa408eac76ba012a8681e4ab8ae8315bf56a5b23ae89adad23b52d6770b",
+          "bytes": 2803,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-common/src/tripwire/mod.rs",
+          "sha256": "b1489388f6a9d4b763ec5fb46a7322a3ebdf3f4792532c740d2d8616964ad2e5",
+          "bytes": 8176,
+          "relevant_lines": [
+            92,
+            106,
+            126,
+            145,
+            188,
+            223
+          ],
+          "disposition": "Pending typed overlay exports shared magnitude contract and removes whole-child nested Decode copier; raw magnitudes/unit/u64 remain leaf contracts."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/Cargo.toml",
+          "sha256": "09c44c49a50a9a3e8c17670b5142588d8a6d31f6d410ca1753e8a32a6041c734",
+          "bytes": 494,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/README.md",
+          "sha256": "18d6d3b093e3930b3272b753e4cc8e4dc0de232b5dac2bff8dc181ba69abc78e",
+          "bytes": 2487,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/ic.rs",
+          "sha256": "1fae2239db2de8f4eb0e15691be5ec615fd7249b6ebce867785b7ecb922662e8",
+          "bytes": 22939,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/tests.rs",
+          "sha256": "b3ba71f353637572847abc9532212eaf20c9714d2e8c4b6fc65c3e02b102c01a",
+          "bytes": 50187,
+          "relevant_lines": [
+            1206
+          ],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport.rs",
+          "sha256": "50d93c533e31275150c03b5d0d8d7c2458c058af4eb5aa3e207eb504a7a71da2",
+          "bytes": 92933,
+          "relevant_lines": [
+            2063
+          ],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs",
+          "sha256": "5fd4ee4c54a24c92a363b66f27059624b3d651927566ec622c9cce059e8ed8f8",
+          "bytes": 12147,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs",
+          "sha256": "1a7d0bbcfc610c30274e666ce0aae1940b256848813257d42c02d0fe3fc00a37",
+          "bytes": 33798,
+          "relevant_lines": [
+            227,
+            230,
+            241,
+            292,
+            540,
+            564,
+            580,
+            592,
+            610,
+            874,
+            915,
+            926
+          ],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs",
+          "sha256": "0976f2c4b960e3418b51caef6fb1535b9a51d706112471d8764f5104165e85f0",
+          "bytes": 3814,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-reactor/src/wire.rs",
+          "sha256": "a0f67a6bd11562b1db8721ffd1872f0f1273be628e88bf3e389c50182272e397",
+          "bytes": 4839,
+          "relevant_lines": [],
+          "disposition": "Specialized heterogenous packed transport rows/segments/ACK prefixes, shared data cursor, current-format bounds and recovery tests; preserve layout and direct retention."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/Cargo.toml",
+          "sha256": "8d00ead086003f3f5be7020c5e66e1014c1d10d63531d044f36e823994db9976",
+          "bytes": 608,
+          "relevant_lines": [],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/src/block.rs",
+          "sha256": "970f6d5a1b4e4ca54513c65877774dec65104a9de4e08768354f378060ee393c",
+          "bytes": 10161,
+          "relevant_lines": [],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/src/block/tripwire.rs",
+          "sha256": "8191cff386262d4853d09efa627f01a7c4eead129d6ce4d8e633ec86b4a0fbd9",
+          "bytes": 3696,
+          "relevant_lines": [
+            49
+          ],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-rechain/src/wire.rs",
+          "sha256": "da23db8f68e4dc1e0c482fb422f813f88e70189b283b4da35714bf036700470f",
+          "bytes": 10293,
+          "relevant_lines": [],
+          "disposition": "Flat fixed record-header contract and opaque history/read-policy bytes; regrouping Rust DTO fields into Nested would change bytes."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/Cargo.toml",
+          "sha256": "ab429d456fee439bae7df218063e8a16a2d6315bfc4798e96d354bcb47596696",
+          "bytes": 576,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/src/coordination.rs",
+          "sha256": "0f9e49bb432698122f2d45d1490d91da114a385180b6aa91ad9e64d95d73c9d2",
+          "bytes": 19346,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/src/coordination/tripwire.rs",
+          "sha256": "821b30ebcc3c375fd42d9ea5742cd2e0509c5fc854b8ccc0779d4beeaaeb87be",
+          "bytes": 5049,
+          "relevant_lines": [
+            22,
+            56,
+            93,
+            125,
+            167
+          ],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/src/types.rs",
+          "sha256": "7f4089e647343c99adc4e4158d3232a53d13cd76077b2c3bff7b2fe7a08aa675",
+          "bytes": 19543,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/crates/cdk-rsx-takt/tests/coordination.rs",
+          "sha256": "08939568c9665bbae17854cc1aa21280a9ad236d46e65e2caae3d46da48c7b41",
+          "bytes": 11528,
+          "relevant_lines": [],
+          "disposition": "Flat coordination records; workflow/route-selected input/topic/event bytes stay opaque; no generated Takt edits."
+        },
+        {
+          "path": "rrt/tests/callback-probe/Cargo.toml",
+          "sha256": "7ecbe09e812a798f7261836e8a5eadc549d16990b208f208cba674babd993e28",
+          "bytes": 779,
+          "relevant_lines": [],
+          "disposition": "Complete Batch/Turn frames use ordinary with_slice; native_echo raw-u64 and malformed ACK bytes intentionally exercise the actual callback boundary."
+        },
+        {
+          "path": "rrt/tests/callback-probe/src/lib.rs",
+          "sha256": "989d8e283868606672d651ced8efe773724d86e00ef8a883258229c7d320912b",
+          "bytes": 12853,
+          "relevant_lines": [
+            258,
+            342
+          ],
+          "disposition": "Complete Batch/Turn frames use ordinary with_slice; native_echo raw-u64 and malformed ACK bytes intentionally exercise the actual callback boundary."
+        },
+        {
+          "path": "rrt/tests/callback-probe/src/probe.rs",
+          "sha256": "67aa3d4b4b107a9fed2f37d3a44d9da08432732485fa61af66ded6f8f72ab346",
+          "bytes": 5074,
+          "relevant_lines": [],
+          "disposition": "Complete Batch/Turn frames use ordinary with_slice; native_echo raw-u64 and malformed ACK bytes intentionally exercise the actual callback boundary."
+        },
+        {
+          "path": "rrt/tests/fourcans-wire-verify/Cargo.toml",
+          "sha256": "5520b7e158c0fc228aec7c95382cc2d54886a1b749ce33771c9030b8c015b6de",
+          "bytes": 413,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/tests/fourcans-wire-verify/src/main.rs",
+          "sha256": "a1ceac24c69db71963655388dde73573466aa58e6aa2438bb722e59dfbd7072e",
+          "bytes": 3483,
+          "relevant_lines": [],
+          "disposition": "Host/public metadata and verification; exported ingress/header/output schemas remain primitive-only. Internal typed carriers add no second host child codec."
+        },
+        {
+          "path": "rrt/tools/build.py",
+          "sha256": "e1bf9733429faadbb852e8a6a35bba880d11ec1c46281bf3bae7c9913b17fd65",
+          "bytes": 8989,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/tools/heavy-artifact.mjs",
+          "sha256": "8b3833d870a39c859bce01db21571f5307b9966d9762040fa2a4c9ea200d2379",
+          "bytes": 2956,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        },
+        {
+          "path": "rrt/tools/run-heavy.py",
+          "sha256": "937c9b602e81052b262e0852446575cf1b0dc7f3bfe31c5f5ebb5de1dafb7596",
+          "bytes": 9411,
+          "relevant_lines": [],
+          "disposition": "Maintained feature selection, host/orchestration tool or guide; no additional concrete generated child frame/list found."
+        }
+      ]
+    },
+    {
+      "label": "pending-bench-guests",
+      "revision": "96d20d0b5ff002bcd2aa959f0c774b538f5fea9d",
+      "repository": "factory",
+      "file_count": 28,
+      "files": [
+        {
+          "path": "bench/protocols/tripwire-20/CONTRACT.md",
+          "sha256": "7c6a6f39d4119031cab7ed7e408edde84bfe898d5a06bb802908bb09876aa30c",
+          "bytes": 6727,
+          "relevant_lines": [
+            35
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/Cargo.toml",
+          "sha256": "a561e7c9de2d46e3a9db2c35dfd032bcad39fd1b8b596dc84b9223dd3e98d8a1",
+          "bytes": 860,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/README.md",
+          "sha256": "8dea6e8753701dc6d2662c5390924eaab19cf4ad96539ae21bcb5b491e1ddcfa",
+          "bytes": 3694,
+          "relevant_lines": [
+            31
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/codecs.mjs",
+          "sha256": "dd6763c11f16dfa19f20344be444904668a18b947788b6594bd57fc5a27752b3",
+          "bytes": 4931,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/oracles.mjs",
+          "sha256": "c12c635e514ea58256f8830e553462dc20fa0bcf22cfdc8782d86d076a68296b",
+          "bytes": 7205,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/oracles.test.mjs",
+          "sha256": "a2e9aab06cd03880bec708c7e727c946cc73e378669fafc1416675fd01a50cd4",
+          "bytes": 2208,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/run.mjs",
+          "sha256": "3dbb3553acaa31a5c521d713885e687be6c87526d21d43b455434eedfa51d385",
+          "bytes": 17851,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/bin/layout.rs",
+          "sha256": "c1571b0ce7f41e843382d741178b5e755b0e4c11e8d533a53b81ebf157f62b4a",
+          "bytes": 660,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/lib.rs",
+          "sha256": "ef46856ccafbcc1ce3de4ffc18cf120dbdea595c6d292965665df4e88f08c3ad",
+          "bytes": 619,
+          "relevant_lines": [],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/tripwire.rs",
+          "sha256": "fc452f82431981f5aeab7eb41e91de1dbd109a35b92b72ca39fa1af3b07626c6",
+          "bytes": 26895,
+          "relevant_lines": [
+            303,
+            309,
+            315,
+            328,
+            332,
+            346,
+            361,
+            363,
+            383,
+            400,
+            418,
+            443,
+            472,
+            511,
+            526,
+            546,
+            583,
+            633,
+            655,
+            656,
+            664,
+            688,
+            690,
+            716,
+            720,
+            724,
+            729,
+            730,
+            758
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-20/src/tripwire_types.rs",
+          "sha256": "bc5b1d55e33949ba9d5760f687764c26017145674de4bc591f68813440737dff",
+          "bytes": 4153,
+          "relevant_lines": [
+            67
+          ],
+          "disposition": "Pending96d20d0b rows are List<Row,4096>; other blob/profile fields remain flat/opaque. Raw expected rows in tests/model are independent cross-codec oracles."
+        },
+        {
+          "path": "bench/protocols/tripwire-codec.mjs",
+          "sha256": "597db1a5f8f8acee0d098bc766d5dc9e9ac4b05cc20329bd4c4da2bba4ecf8c8",
+          "bytes": 12091,
+          "relevant_lines": [],
+          "disposition": "Pending shared host helper composes native nested/list schema references once; tests include independent literal goldens and malformed structures."
+        },
+        {
+          "path": "bench/protocols/tripwire-codec.test.mjs",
+          "sha256": "403ef3073fb8d77bec0dd0a151aaf2cdd89d263412e83a8036f586c1f474daa1",
+          "bytes": 8038,
+          "relevant_lines": [],
+          "disposition": "Pending shared host helper composes native nested/list schema references once; tests include independent literal goldens and malformed structures."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/CONTRACT.md",
+          "sha256": "c58483495fec3d21dd045a51ae71a1607e35032f2d05113748d57a8a60242919",
+          "bytes": 4684,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/Cargo.toml",
+          "sha256": "93a1de919ba4bd815eacb0bf339439b7c904b2a825f748c7bed95c3881be5c1e",
+          "bytes": 673,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/README.md",
+          "sha256": "6bddadd2f59891f453ff788b389d420de0d3bcc6ceb66c1a262ccf5b45acaba8",
+          "bytes": 2800,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/codecs.mjs",
+          "sha256": "a9eec8d2916d93565a9196ea5b1ad14e25460e251497253adbc673262c8fdd85",
+          "bytes": 1152,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/run.mjs",
+          "sha256": "80399f726bdd06a86a0bf10c45286e64443f19cb0d0c49190722e0c019a01456",
+          "bytes": 11343,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/src/bin/layout.rs",
+          "sha256": "6480d5a7ee1e524f4bbd3f6182d99aa6adfd4fcb7a8c3f345b5469e75cc19fbb",
+          "bytes": 381,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/src/lib.rs",
+          "sha256": "fbda2193c8bb9b318226eba3f89fcb3dc397c2060590d87379e0dcdef411cc70",
+          "bytes": 379,
+          "relevant_lines": [],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-path/src/tripwire.rs",
+          "sha256": "1dbcf89f1c2d761dc13fd4a38f94a078d105a07c2f1f7eb6611e2de8a785996f",
+          "bytes": 5678,
+          "relevant_lines": [
+            111,
+            137,
+            144,
+            152,
+            162,
+            163
+          ],
+          "disposition": "Opaque upload/sample body, full or bounded range reads and early reject. No known child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/CONTRACT.md",
+          "sha256": "2af0385cb0f2dace5999cb74620775b5b49ac836a4329ff474af775434466cb7",
+          "bytes": 2999,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/Cargo.toml",
+          "sha256": "8c58cba5fa2d79ca639d10e51bf24ed9d6edef6ab5e93922c989132084645962",
+          "bytes": 1092,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/codec.mjs",
+          "sha256": "cb4fc0142b98391fae9821ca0217941aea66851478ed2a9f446bfbf0c7b5780a",
+          "bytes": 965,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/run.mjs",
+          "sha256": "6b1fccae597c7fcb80bddf7b7f665e4df9992f38c4b73b3b51d6091876f60e0c",
+          "bytes": 18061,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/src/bin/layout.rs",
+          "sha256": "3ecde2770569c3673de3dabd8f638c40818b91f5454dff055cf2fb02be237dcf",
+          "bytes": 143,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/src/lib.rs",
+          "sha256": "baa585243fb3764dd43f3d74e9e7787d70688c356e3abfb707934586180c8b7e",
+          "bytes": 846,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        },
+        {
+          "path": "bench/protocols/tripwire-storage/src/tripwire.rs",
+          "sha256": "728043b6d9492889bce65e8799f3d5cead92cce3107eac39c498b71efd3684fe",
+          "bytes": 2781,
+          "relevant_lines": [],
+          "disposition": "Opaque upload body copied directly into Nyxus/stable destinations with recovery probes; no child schema."
+        }
+      ]
+    },
+    {
+      "label": "pending-typed-order-fixture",
+      "revision": "c20304fe7cb28cf47bd5e79a1fbe4e766b20b2e4",
+      "repository": "factory",
+      "file_count": 8,
+      "files": [
+        {
+          "path": "bench/protocols/tripwire-nested-lists/Cargo.toml",
+          "sha256": "29b23f827933110daa9ea9e524c41912c9286e1222c19f5099bf823ca4326c2c",
+          "bytes": 769,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/README.md",
+          "sha256": "382f0e4d1fb10f84b5defeb8d7a6953b643883e3a15aefc07a8be94cddcc5e07",
+          "bytes": 3765,
+          "relevant_lines": [
+            17,
+            18
+          ],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/run.mjs",
+          "sha256": "aa9581561447351f9671cf8e287060a33dcdd5594d71fe14e8af4b63619eacbd",
+          "bytes": 12014,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/bin/packets.rs",
+          "sha256": "0dc5750ab2f6d2495b05ed842ed127bd49b4010466f27b8cea3e3420a707a986",
+          "bytes": 381,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/lib.rs",
+          "sha256": "d57595bbe886a4883274702abd4ae5bba39983886043fc0b10267fff1d134bc3",
+          "bytes": 1858,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/packets.rs",
+          "sha256": "cca3774fb98a4217023f199188832e15f6b2971b197d6a18584bc127fa431985",
+          "bytes": 7700,
+          "relevant_lines": [],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/tripwire.rs",
+          "sha256": "df1080fe9f93de51cea78ee68a0c37ece6d39421996e487e2c8e098a7376908c",
+          "bytes": 7742,
+          "relevant_lines": [
+            32,
+            33,
+            40,
+            41,
+            263
+          ],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        },
+        {
+          "path": "bench/protocols/tripwire-nested-lists/src/tripwire/tests.rs",
+          "sha256": "c89476bfeae24674d90e304e14b043390dd61030e5949faef0cab3bb705de9a1",
+          "bytes": 11039,
+          "relevant_lines": [
+            40,
+            45,
+            60,
+            73,
+            80,
+            88,
+            100,
+            139,
+            141,
+            163,
+            168,
+            187,
+            239,
+            248
+          ],
+          "disposition": "New direct Nested<Address> plus List<FixedItem/Line,128> fixture; raw mutations are negative test/oracle inputs, not production parsing."
+        }
+      ]
+    },
+    {
+      "label": "sdk-typed-docs",
+      "revision": "b549c89e2b788a24f7a2472684c5b1e4a50cdf89",
+      "repository": "sdk",
+      "file_count": 41,
+      "files": [
+        {
+          "path": "cdk-rsx/docs/README.md",
+          "sha256": "4946f2a6e412a62b4ef4a7796a2c9458d6fee0306c0b9394e7b03d4da34bfaee",
+          "bytes": 2574,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/docs/crates.md",
+          "sha256": "cfc95b4d1d776c2d3d7be4f70a4ee56c219bb415e5a76e5a60ce1b5e9f756a9f",
+          "bytes": 4589,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/docs/initpath.md",
+          "sha256": "99fdabcc78eef4b1aabc62a3c95c36b2350967597c93b2fc853b1ed153be6a53",
+          "bytes": 12954,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/docs/kernel.md",
+          "sha256": "b8efcc4aa25586fb406418d3c3c417681244427bdc64f6ea1fdf35bdafe68382",
+          "bytes": 24181,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/docs/runtime-memory.md",
+          "sha256": "4a0641a2f6dbedbc12365bbc1af3332dbe2948aeaa54272e8a1c436dc5f58e92",
+          "bytes": 10041,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/docs/status.md",
+          "sha256": "db53c67bbbbc04c8c5ffd15f917415b298d24db48ce77c30fbb4716deabe6f80",
+          "bytes": 8834,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/docs/tripwire.md",
+          "sha256": "0f7ea4690dbcc5887b76748b73721431e3090155069c0dab2e67cb2f73156330",
+          "bytes": 20937,
+          "relevant_lines": [
+            52,
+            61,
+            86,
+            110,
+            111,
+            121,
+            122,
+            132,
+            148,
+            157,
+            254,
+            344,
+            345
+          ],
+          "disposition": "b549 leads known parent fields with Nested and tag-selected spans with open_window; owned complete-span with_slice remains correct."
+        },
+        {
+          "path": "cdk-rsx/docs/wire.md",
+          "sha256": "aff8f9fa09949032110cdab770a3a743aef6072e27861dc8b1471db3999210d0",
+          "bytes": 10734,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/Cargo.toml",
+          "sha256": "73bee3475284a1e25d2c7ccf4c41ab2a47eefe4240c31028e198fed22073f319",
+          "bytes": 1260,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/README.md",
+          "sha256": "3b5301c4173541c967e9d2b983cee284971b96b70a823623f0ee7faf8a8a9e09",
+          "bytes": 1630,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-macros/src/export.rs",
+          "sha256": "4ef571026985057b89a6364ea100b7674f0df80719a10231e8cb9dc63b7a3d92",
+          "bytes": 25623,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/Cargo.toml",
+          "sha256": "c4352ee85b4d5aa787707a9263816cb15a0c13211dba7c799730d75576037329",
+          "bytes": 340,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/README.md",
+          "sha256": "9b06dcffc064980e11137fcd3d85d32b2f2adfaa0be5278c52788e01554eb80c",
+          "bytes": 420,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive/src/lib.rs",
+          "sha256": "a7841a16337344af37bdee8caea881da2e1ca61fae603af1fccc663434a43bad",
+          "bytes": 40722,
+          "relevant_lines": [
+            17,
+            167,
+            175,
+            241,
+            287,
+            303,
+            598,
+            734,
+            745,
+            772,
+            944,
+            952,
+            960,
+            968,
+            976,
+            1001,
+            1002
+          ],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/Cargo.toml",
+          "sha256": "4236488fe156f98ea3473ad486244d68a9fee5907ddfa7e8de196e3fbf381bd7",
+          "bytes": 469,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/README.md",
+          "sha256": "5c6972b6ccc665fd79125955d2ad8846e2f20fa3b7e7c377d71822f7ae483211",
+          "bytes": 586,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/SCOPE.md",
+          "sha256": "c86c77a4957da6ba582afd5e636b472182e3d5e9569b512fa2ae691de834ced9",
+          "bytes": 9421,
+          "relevant_lines": [
+            14,
+            33,
+            39,
+            53,
+            61,
+            71,
+            82,
+            94,
+            106,
+            121,
+            149,
+            176,
+            201,
+            203,
+            216,
+            218,
+            235,
+            238,
+            251,
+            254,
+            269
+          ],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/builder/mod.rs",
+          "sha256": "67017ed3c60e23642f88070ccb29054a3631c7b99c52f8f1d40f58780c0e5071",
+          "bytes": 6623,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/error/mod.rs",
+          "sha256": "d8ed96abe4dad9606d3c4bc127c3f8e0766843f6ae858a435ba7e5f0a69418a1",
+          "bytes": 980,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs",
+          "sha256": "d9ca5baef356f93846c7978cbcff32a142f09ff3dc70be39b39b81b40d81f651",
+          "bytes": 2370,
+          "relevant_lines": [
+            63
+          ],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/list/mod.rs",
+          "sha256": "3f04d710490ab29ac0fed7cbc4ade8e01a32493d3df7dd58b3cf0665784b40dc",
+          "bytes": 13660,
+          "relevant_lines": [
+            38,
+            91,
+            183,
+            353
+          ],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/message/mod.rs",
+          "sha256": "cfa8d1a8141c0d56799cdcd5990b6068714356796d14014f510a631658bf7639",
+          "bytes": 2643,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/metadata/mod.rs",
+          "sha256": "d3db37b5ecbbabb1d21d94c25ed3a2f2bea96f8f4001f174583b3e45f727983e",
+          "bytes": 2583,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/request/mod.rs",
+          "sha256": "de53c24ef587d701684f670de2ab1d2c1beeb2bcfd3455f15d7311481f55a2ca",
+          "bytes": 4808,
+          "relevant_lines": [
+            22,
+            26
+          ],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/scalar/mod.rs",
+          "sha256": "71eaf83995ee1d40b8f19147075e8f695829a0851b890834505b793446cd88f6",
+          "bytes": 2695,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/source/mod.rs",
+          "sha256": "0fdebd888d1487bbb388766f87bc1d9e053906578b45ad1156dc86dea1848e29",
+          "bytes": 6126,
+          "relevant_lines": [
+            163
+          ],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/view/mod.rs",
+          "sha256": "37a7bf6e2568e3c682047c7ab34036826cef818a75246d77433a76eadc5965c1",
+          "bytes": 9024,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/window/mod.rs",
+          "sha256": "c1ce9b12517f047b703ad144a5cd67d8390d55418415b0a263bfe062f5a36aae",
+          "bytes": 3888,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/bounds.rs",
+          "sha256": "8a248e72b6c7b2e548a26b17144911f6c37c59ea54443f2678b873a5b09f3b3d",
+          "bytes": 21497,
+          "relevant_lines": [
+            106,
+            128,
+            577
+          ],
+          "disposition": "Primitive bounds/source-copy/allocator/structure/hygiene regression; byte fields exercise actual byte primitives or negative frames."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/list.rs",
+          "sha256": "9523f0be25847f54f4a8ca038c7950d06d91afa89ba74f40e2ff82bae5f14934",
+          "bytes": 14427,
+          "relevant_lines": [
+            33,
+            179,
+            201,
+            203,
+            207,
+            233
+          ],
+          "disposition": "Typed fixed/variable lists, exact source spans, zero width/count, fallible Args and final destination checks."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/message.rs",
+          "sha256": "883365f7523cc32d10ff3977bac58fc2ebb791872403d00621e529e606086851",
+          "bytes": 12045,
+          "relevant_lines": [
+            90,
+            125,
+            140,
+            168,
+            178,
+            188,
+            242,
+            252,
+            275,
+            286,
+            319,
+            347,
+            367,
+            404
+          ],
+          "disposition": "Primitive bounds/source-copy/allocator/structure/hygiene regression; byte fields exercise actual byte primitives or negative frames."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/nested.rs",
+          "sha256": "bc6f36b5ec13372fb014c85be147491785674c8e3af91d0fa3e3916de08bd278",
+          "bytes": 14905,
+          "relevant_lines": [
+            22,
+            36,
+            46,
+            57,
+            61,
+            65,
+            69,
+            73,
+            77,
+            81,
+            85,
+            86,
+            118,
+            219,
+            250,
+            253,
+            269,
+            291,
+            294,
+            309,
+            340,
+            356,
+            394,
+            404,
+            452
+          ],
+          "disposition": "Typed children/caps/schema traversal; RawOrder is an independent current-format byte-equivalence reference."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/nested_source.rs",
+          "sha256": "7c584612ed2c862b501db258083e2d55cf3c215d0ce0ddddb7687d15574b58b0",
+          "bytes": 3820,
+          "relevant_lines": [
+            71,
+            73,
+            104
+          ],
+          "disposition": "Test-only followup: known positive Outer.frame to bounded Nested/Args; preserve separate raw Source copy/uninit bounds regression."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/primitive_hygiene.rs",
+          "sha256": "db2056d199f33283d65dc66cefd6ef1894c40ff835502c0b02494fe108ab95d1",
+          "bytes": 4729,
+          "relevant_lines": [
+            80,
+            115
+          ],
+          "disposition": "Primitive bounds/source-copy/allocator/structure/hygiene regression; byte fields exercise actual byte primitives or negative frames."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/read_in.rs",
+          "sha256": "f1c34c1c6a68f3d982698ba3f479a40672e3ef55e2d68b410a1074f13ed556c6",
+          "bytes": 11935,
+          "relevant_lines": [
+            91,
+            118,
+            140,
+            161,
+            182,
+            199,
+            214,
+            286,
+            304,
+            322,
+            353
+          ],
+          "disposition": "Primitive bounds/source-copy/allocator/structure/hygiene regression; byte fields exercise actual byte primitives or negative frames."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/slice.rs",
+          "sha256": "77243e4357d915624e30eff870cc30771b147949bb6a927ce7fa04e700cd2176",
+          "bytes": 5611,
+          "relevant_lines": [
+            26,
+            76,
+            99,
+            131,
+            136,
+            144,
+            152,
+            169,
+            171
+          ],
+          "disposition": "Intentional low-level BytesView borrowing/Source interoperability; Packet.body is arbitrary bytes in the primary fixtures."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/structure.rs",
+          "sha256": "bfa8948432c60b89573af233c622858adaae125943d0e3f78c8e74be387ad4ea",
+          "bytes": 8102,
+          "relevant_lines": [
+            69,
+            87,
+            99,
+            132,
+            139,
+            159,
+            163,
+            169,
+            188,
+            224,
+            226
+          ],
+          "disposition": "Test-only followup: raw malformed child injection stays Bytes; selected Partition opens original SourceWindow."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/windows.rs",
+          "sha256": "315ac95abccfb26c191e565ab566361458ebdc1f46f69889952426c490b1add4",
+          "bytes": 8354,
+          "relevant_lines": [
+            56,
+            59,
+            108,
+            113,
+            137
+          ],
+          "disposition": "Intentional BytesView.window and SourceWindow range/lifetime/direct-writer regression; not a product child decoder."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx/Cargo.toml",
+          "sha256": "53c54afcb6ce1ea29d8980c129713c1ca23d1dcdf5f539cce9c6a876eee1e15f",
+          "bytes": 1080,
+          "relevant_lines": [],
+          "disposition": "Maintained guide/manifest/build tool; no further concrete known-child migration found."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx/src/lib.rs",
+          "sha256": "f9fff51ac9d38b0612e884f1d397b4f569e429c8f072a04739bbcc443a5ec301",
+          "bytes": 5669,
+          "relevant_lines": [],
+          "disposition": "Codec/derive/endpoint implementation, not an application serialization callsite; source-known primitive contracts remain foundational."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx/tests/tripwire.rs",
+          "sha256": "c65397286fe3015f43e2f71e10fbf551c582341dee110dd0141ea04e0190810e",
+          "bytes": 3190,
+          "relevant_lines": [
+            13,
+            61,
+            89,
+            94,
+            104
+          ],
+          "disposition": "SDK facade Envelope.nested is Nested<Payload>; no known-child gap."
+        }
+      ]
+    },
+    {
+      "label": "sdk-test-usage-followup",
+      "revision": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+      "repository": "sdk",
+      "file_count": 2,
+      "files": [
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/nested_source.rs",
+          "sha256": "b4fa5b97356c4a740ddd01a2d564f7db0024d19371caab64b14aa64aed571559",
+          "bytes": 3998,
+          "relevant_lines": [
+            15,
+            95,
+            99,
+            109,
+            133
+          ],
+          "disposition": "Completed74b: positive fixture uses bounded Nested/directArgs; separate RawEnvelope is genuinely opaque Source bounds/uninit coverage."
+        },
+        {
+          "path": "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/structure.rs",
+          "sha256": "823f4affc3d8f8897644eecf5cae517924c232d549bb54cbcc5c705be2ef8b2c",
+          "bytes": 8141,
+          "relevant_lines": [
+            226
+          ],
+          "disposition": "Completed74b: malformed raw frame injection retained; selected known Partition opens original SourceWindow before entered flag."
+        }
+      ],
+      "supersedes_files_in": "sdk-typed-docs"
+    }
+  ],
+  "conclusions": {
+    "missed_maintained_runtime_app_known_child_or_list": [],
+    "pending_maintained_integrations": [
+      "RRT14186853/3eca typed usage and75-case corpus",
+      "Bench96d20d0b typed row cases and generic native-schema host composition",
+      "Typed order fixture c20304fe/bc364317",
+      "SDKb8 typed API plus selected inline runtime candidate and b549 guide"
+    ],
+    "two_sdk_test_only_followups": {
+      "status": "COMPLETED and read-only reviewed at74b4e6c; focused native9 PASS; before/after428-file source maps identical and both final Git blob hashes match.",
+      "revision": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+      "paths": [
+        "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/nested_source.rs",
+        "cdk-rsx/ver1/crates/cdk-rsx-tripwire/tests/structure.rs"
+      ],
+      "qualification": "../sdk-test-usage/summary.json"
+    },
+    "docs": "The stale Inner::with_source(field) recommendation is already replaced in b549. No rewrite of complete owned-source with_slice examples is needed.",
+    "remaining_concrete_candidates": [],
+    "main_integration_pending": true
+  },
+  "selected_source_precedence": "Main-before-typed is context only. Pending RRT/bench/order overlays supply maintained caller source; SDK b549 supplies typed/docs source with two test files superseded by74b.",
+  "reviewed_source_hash_count": 221
+}

@@ -1,0 +1,77 @@
+{
+  "status": "SOURCE REVIEW PASS; native evidence hashes verified; actual IC/performance pending",
+  "factory_source_commit": "d207a47ec1fa4be26998e17db7340b7afd668834",
+  "actual_native_sdk_checkout": "205eb83824b586d4e2798849d1d5fd61aac27638",
+  "gitlink_provenance": "Reactor-only commit intentionally excludes SDK gitlink; committed parent gitlink remains5c while native tests use exact205 checkout. Actual integration/artifact must pin its real SDK separately.",
+  "verified_native_evidence_files": 20,
+  "qualification_receipt": {
+    "path": "research/experiments/2026-10-29-tripwire-message-bytes/rows-native/qualification.json",
+    "sha256": "93a7c88fcac4ef9ca4465a6a391be3acbd7ea8bace551ac25261c28b99f9b0f5"
+  },
+  "owned_source_receipts": {
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/mod.rs": "1a7d0bbcfc610c30274e666ce0aae1940b256848813257d42c02d0fe3fc00a37",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/rows.rs": "0976f2c4b960e3418b51caef6fb1535b9a51d706112471d8764f5104165e85f0",
+    "rrt/crates/cdk-rsx-reactor/src/transport/tripwire/tests.rs": "8208ca3d33ab48b5a95f708605213a80805a89ce10e1480cc45d105c1374ed4b"
+  },
+  "whole_authority_wire_ic_memory_files_independently_byte_equal_to_base": true,
+  "layout": {
+    "common": {
+      "sequence": 0,
+      "required_reader": 8,
+      "kind": 12
+    },
+    "Request": {
+      "fixed": 44,
+      "caller_length": 30,
+      "issuer_length": 31,
+      "operation_end": 32,
+      "route_end": 36,
+      "body_end": 40,
+      "principal_tail_start": 44
+    },
+    "Reply": {
+      "fixed": 29,
+      "id": 13,
+      "route_end": 21,
+      "body_end": 25
+    },
+    "Expired": {
+      "fixed": 25,
+      "id": 13,
+      "route_end": 21
+    },
+    "Notify": {
+      "fixed": 27,
+      "caller_length": 13,
+      "issuer_length": 14,
+      "operation_end": 15,
+      "route_end": 19,
+      "body_end": 23,
+      "principal_tail_start": 27
+    },
+    "Event": {
+      "fixed": 25,
+      "id": 13,
+      "body_end": 21
+    },
+    "principal_lengths": "u8, checked <=29, exact 0..29 raw bytes following each Request/Notify fixed prefix",
+    "data_ends": "u32 absolute into shared data, monotone from previous row end; exact final data consumption"
+  },
+  "reviewed_proofs": [
+    "Minimum complete fixed prefix checked before principal length reads; each length<=29 and complete tail row range established before principal construction. Fixed widths<=44 plus<=58 tail bytes prove ordinary row-width addition cannot overflow supported targets.",
+    "Single full row scan establishes metadata geometry, monotone shared data ends, exact final row/count/data consumption and cached last sequences before normal admission.",
+    "At most three per-segment data starts are captured in original wire order and move with headers during priority sorting; no per-frame index.",
+    "Private iterator owns no source and trusts immutable validated metadata; selected lazy data subranges retain ordinary checked slice behavior.",
+    "Origin authority values, full scalar domains, exact expiry/retry fields,512 accounting and accepted-only direct final retained payload copies preserved.",
+    "Independent golden request vector, every principal length pair for Request/Notify, segment reorder, malformed geometry, scratch/chunk and suffix no-read tests cover the meaningful boundaries."
+  ],
+  "non_blocking_resource_note": "Existing configured max_batch_items check follows materialization; denser 25-byte rows permit more metadata rows within unchanged 2 MB outer byte bound. No admission reordering made in this change.",
+  "projection_only": {
+    "source": "reviewer frozen Stage B row census; not a measured new benchmark",
+    "stage_b_descriptor_bytes": 27150000,
+    "new_descriptor_bytes_with_caller2_issuer10": 15274800,
+    "principal_padding_removed": 8280000,
+    "span_starts_removed": 3595200,
+    "total_descriptor_bytes_removed": 11875200
+  }
+}

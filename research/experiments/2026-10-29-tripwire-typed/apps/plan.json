@@ -1,0 +1,45 @@
+{
+  "status": "PASS: native, matched canonical source closures and complete actual IC qualification",
+  "factory_root": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/apps",
+  "factory_base": "c1268f62ddcce5a3461b5b9bb5b01cba0df8146e",
+  "prepared_sdk": "205eb83824b586d4e2798849d1d5fd61aac27638",
+  "factory_sdk_source_independent": true,
+  "fixture": "bench/protocols/tripwire-nested-lists",
+  "codecs": [
+    "wire",
+    "tripwire"
+  ],
+  "kinds": [
+    "fixed",
+    "variable"
+  ],
+  "counts": [
+    1,
+    8,
+    32,
+    128
+  ],
+  "profiles": [
+    "full",
+    "early budget rejection"
+  ],
+  "recorded_calls": 256,
+  "warmup_calls": 2,
+  "caller_authority": "actual IC caller compared with persisted installer principal",
+  "native_host_oracle_tests_passed": 3,
+  "cargo_run": true,
+  "ic_run": true,
+  "canonical_artifacts": "/dev/shm/tripwire-typed-20261029/artifacts-v2",
+  "results": "/dev/shm/tripwire-typed-20261029/results-v2",
+  "pocket_ic_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "no_sdk_or_rrt_production_edits": true,
+  "source_review": "accepted by compact_codec_ic_review; source-only, native/IC pending",
+  "native_compilation_run": true,
+  "source_commit": "c20304fe7cb28cf47bd5e79a1fbe4e766b20b2e4",
+  "selected_sdk": "b8a844092dc47fa36fc7d3065d0a3fdb03d05c07",
+  "old_artifacts_preserved": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp/typed-artifacts",
+  "excluded_generated_directory": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/apps/bench/protocols/tripwire-nested-lists/tmp",
+  "first_run_scope": "256 valid timed replies passed; functional oracle failed on decoded object prototype; no final qualification claim",
+  "actual_final_pass": true,
+  "frozen_capture_receipt": "frozen-capture.receipt.json"
+}

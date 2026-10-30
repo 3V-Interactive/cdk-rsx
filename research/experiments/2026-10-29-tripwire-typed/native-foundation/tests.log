@@ -1,0 +1,41 @@
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling cdk-rsx-tripwire-derive v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/typed-sdk/ver1/crates/cdk-rsx-tripwire-derive)
+   Compiling cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/playground/tripwire-compact-20261029/typed-sdk/ver1/crates/cdk-rsx-tripwire)
+error[E0309]: the parameter type `M` may not live long enough
+   --> crates/cdk-rsx-tripwire/src/list/mod.rs:181:23
+    |
+181 |     type View<'msg> = ListView<'msg, M, MAX>;
+    |               ----    ^^^^^^^^^^^^^^^^^^^^^^ ...so that the type `ListView<'msg, M, MAX>` will meet its required lifetime bounds
+    |               |
+    |               the parameter type `M` must be valid for the lifetime `'msg` as defined here...
+    |
+help: consider adding an explicit lifetime bound
+    |
+181 |     type View<'msg> = ListView<'msg, M, MAX> where M: 'msg;
+    |                                              +++++++++++++
+
+For more information about this error, try `rustc --explain E0309`.
+error: could not compile `cdk-rsx-tripwire` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `cdk-rsx-tripwire` (lib test) due to 1 previous error

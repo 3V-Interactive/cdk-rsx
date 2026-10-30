@@ -1,0 +1,46 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "-p",
+    "rrt-fourcans-canister",
+    "--features",
+    "tripwire-workload",
+    "--locked",
+    "--offline"
+  ],
+  "cwd": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/usage",
+  "returncode": 0,
+  "elapsed_seconds": 53.583590666996315,
+  "source_preserved": true,
+  "changed_files": [],
+  "tracked_and_untracked_input_files": 1391,
+  "identities": {
+    "factory": {
+      "head": "aa9f6853ba2d698813b964cf9a61ba8ca9124b70",
+      "status": [
+        " M rrt/bench/fourcans/src/protocol/tests.rs",
+        "?? rrt/bench/fourcans/src/protocol/tests/"
+      ]
+    },
+    "sdk": {
+      "head": "4af0ec83b12d107dfc9ac77462767faf2fe83959",
+      "status": []
+    }
+  },
+  "environment": {
+    "CARGO_TARGET_DIR": "/dev/shm/newstack-rrt-parity-20261027/target",
+    "CARGO_HOME": "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+    "RUSTUP_HOME": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup",
+    "TMPDIR": "/dev/shm/newstack-tripwire-usage-native-20261030",
+    "RUSTC": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "rlimit_nofile": [
+    524288,
+    524288
+  ]
+}

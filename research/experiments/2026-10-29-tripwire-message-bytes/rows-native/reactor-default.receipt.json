@@ -1,0 +1,20 @@
+{
+  "name": "reactor-default",
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "--locked",
+    "--offline",
+    "-p",
+    "cdk-rsx-reactor"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793315308.2112937,
+  "elapsed_seconds": 5.25828218460083,
+  "source_unchanged_during_command": true,
+  "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-message-rows-native",
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

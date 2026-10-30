@@ -1,0 +1,30 @@
+{
+  "status": "CANCELLED before build",
+  "factory_commit": "c1268f62ddcce5a3461b5b9bb5b01cba0df8146e",
+  "sdk_commit": "5c9a67f287aacdf8159aa5cc5505b3ce846e8074",
+  "artifact_output": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/final/rrt/tmp/tripwire-compact-final-callback-artifacts",
+  "runner_output": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/final/rrt/tmp/tripwire-compact-final-callback-results",
+  "features": [
+    "tripwire"
+  ],
+  "pocket_ic": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "runner_sha256": "205dea364764a3017c897d84e54db8ea7631b244e6f76b0defc3d172e1877e1f",
+  "collector_sha256": "922e64f2333f95e963c4ad94d7a340b8f1d057619d799243525168219f0e135c",
+  "runner_equal_to_stage_b": true,
+  "required_checks": 15,
+  "required_traps": {
+    "intentional real Reactor finalization callback trap": 1,
+    "intentional real native mapper callback trap": 1,
+    "intentional real handler callback trap": 2
+  },
+  "private_owned_server": true,
+  "research_policy": "Compact source/build/hash receipts plus result JSON/logs; large binaries and full source archive remain at the ignored artifact directory.",
+  "cargo_run": false,
+  "no_source_edits": true,
+  "cancelled_by": "Root/user instruction-priority steering",
+  "reason": "SDK5c coldControl candidate rejected: matched Tripwire instructions +2,886,223 against StageB and Hylix +81.8M, with same pages/latency. No callback build or IC run started."
+}

@@ -1,0 +1,97 @@
+{
+  "run.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/run.mjs",
+    "bytes": 20943,
+    "sha256": "b7c0ab85ae0728023da89683d24467dea18b16d8535da09f25a221d2a41c46a5"
+  },
+  "codecs.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/codecs.mjs",
+    "bytes": 4931,
+    "sha256": "dd6763c11f16dfa19f20344be444904668a18b947788b6594bd57fc5a27752b3"
+  },
+  "../tripwire-codec.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-codec.mjs",
+    "bytes": 12091,
+    "sha256": "597db1a5f8f8acee0d098bc766d5dc9e9ac4b05cc20329bd4c4da2bba4ecf8c8"
+  },
+  "oracles.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/oracles.mjs",
+    "bytes": 8540,
+    "sha256": "ced6440eabd05d18802dca4d6941651f540d76681296ba4130ccda148d8ac63c"
+  },
+  "README.md": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/README.md",
+    "bytes": 4614,
+    "sha256": "bcd4c5b4d7ccaeb36395aaaaf21e69399df5ac1f1049237aae47484495eed4d3"
+  },
+  "CONTRACT.md": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/protocols/tripwire-20/CONTRACT.md",
+    "bytes": 7745,
+    "sha256": "3a4b90db39e2be73470441f85f8d338a92c3ec42e7bc4c4849e3a682ce105db0"
+  },
+  "../../nyxus-graph/artifacts.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/nyxus-graph/artifacts.mjs",
+    "bytes": 5630,
+    "sha256": "4ec26f41251bbce50c15ba09544d787f890960dfbfb7d01b193efe242c95f0e7"
+  },
+  "../../minima-graph/measurement.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/minima-graph/measurement.mjs",
+    "bytes": 7835,
+    "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+  },
+  "../../minima/measurement.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/minima/measurement.mjs",
+    "bytes": 17463,
+    "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+  },
+  "../../minima/pic-http.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/minima/pic-http.mjs",
+    "bytes": 2642,
+    "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+  },
+  "../../minima-writes/executions.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/bench/minima-writes/executions.mjs",
+    "bytes": 6050,
+    "sha256": "401e88de3eb3ca5e80bf65fa2dd64fe892c7b222460d0684ac970a061f1d548c"
+  },
+  "../../../tests/pocketic/binary.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/binary.mjs",
+    "bytes": 1640,
+    "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+  },
+  "../../../tests/pocketic/verify-build.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/verify-build.mjs",
+    "bytes": 1797,
+    "sha256": "3fbeee08997f450b2968709d42ebab7e87ad9d69dbe97e650aa4ab99c68f04dc"
+  },
+  "../../../tests/pocketic/wire-client.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/wire-client.mjs",
+    "bytes": 5377,
+    "sha256": "7a9fda124e0a84cca65d80650375f8b8fda48eb287ec68b701c7eb8a3d3c06e2"
+  },
+  "../../../tests/pocketic/wire-runtime.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/wire-runtime.mjs",
+    "bytes": 680,
+    "sha256": "0750fcc78a498688d50fe8b2c762678c330320b6d446dc6baa6ed4b70e67bf76"
+  },
+  "../../../tests/pocketic/.generated/wire-runtime.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/.generated/wire-runtime.mjs",
+    "bytes": 16339,
+    "sha256": "f5e47cb1b7bff118f235140e2a3b49d8f3402268eba1e7c9d224c5a05e1f793e"
+  },
+  "../../../tests/pocketic/.generated/wire-codec.mjs": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/.generated/wire-codec.mjs",
+    "bytes": 20610,
+    "sha256": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167"
+  },
+  "../../../tests/pocketic/package.json": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/package.json",
+    "bytes": 252,
+    "sha256": "7390a6e8bea7b9dadc6c86d87eb4b10e9dbb567a046a8b401a69a7fbb2a5860d"
+  },
+  "../../../tests/pocketic/package-lock.json": {
+    "path": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/bench/tests/pocketic/package-lock.json",
+    "bytes": 10560,
+    "sha256": "4d7440366b79227705db3486337af2c851edfcfd3b0306bfcac2e1654bd2c074"
+  }
+}

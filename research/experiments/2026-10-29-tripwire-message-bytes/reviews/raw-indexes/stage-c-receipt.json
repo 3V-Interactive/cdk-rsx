@@ -1,0 +1,8 @@
+{
+  "file": "stage-c.completed-index.json.gz",
+  "original_path": "/dev/shm/tripwire-message-bytes-20261029/results/memory-trace/1000load-1024batch/completed/index.json",
+  "raw_sha256": "3885d0206ac6bb1958447b4ab6cb55abc95767fb3c511c5aefffb3cbfc2e300d",
+  "gzip_sha256": "a21bba822c8ee2888de3173b9edce01c4dbbba5df2386d8b68a570c2a820cc0b",
+  "raw_bytes": 2602757,
+  "gzip_bytes": 236725
+}

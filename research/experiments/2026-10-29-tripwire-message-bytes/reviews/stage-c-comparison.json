@@ -1,0 +1,245 @@
+{
+  "format": "tripwire-message-bytes-stage-c-review-v1",
+  "status": "PASS: actual artifacts, complete raw trace/work and captured cycle events independently verified",
+  "scope": "Combined principal tails/cumulative row ends/compact output caller and optional metrics plus generated structural admission. Complete primary and ordinary maintenance. No isolated per-change instruction attribution.",
+  "baseline_source": {
+    "result": {
+      "path": "/dev/shm/tripwire-compact-20261029/b-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7b325efa-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+      "sha256": "f26ecaf818492bfdb67449fa6ef75f52d1ce2e0f51e839fa6c9732906f375e5b"
+    },
+    "audit": {
+      "path": "/dev/shm/tripwire-compact-20261029/b-results/heavy16-audit.json",
+      "sha256": "814639708614205d00d603c768696765d4bb0b0f695c34e3d928e15af4c71d32"
+    },
+    "index": {
+      "path": "/dev/shm/tripwire-compact-20261029/b-results/memory-trace/1000load-1024batch/completed/index.json",
+      "sha256": "7c5dd6f82c7758d9d9660f1aeca828c2efe004c26a5b5d4e9b156527bf0f78aa"
+    },
+    "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "wasm_sha256": "7b325efa05752e12aa3a70031d76b2bee9730211552ba374e85d4c055d4c2d81",
+    "factory_source_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+    "source_closure_sha256": "24a997e41809c1bf95d087a7260cba6b86f713a48dc2f6fa57c61a36d7a3212f",
+    "artifact_sha256": "7b325efa05752e12aa3a70031d76b2bee9730211552ba374e85d4c055d4c2d81"
+  },
+  "candidate_source": {
+    "result": {
+      "path": "/dev/shm/tripwire-message-bytes-20261029/results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-97de4c5b-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+      "sha256": "e0edae4f4d54bc77b64a83f850162f38670b3f41d1dcbc8b251268437c91afcb"
+    },
+    "audit": {
+      "path": "/dev/shm/tripwire-message-bytes-20261029/results/heavy16-audit.json",
+      "sha256": "07eda3f83e7d66936431385462f8131e0ca23f06e02d268626be28e0de76ff6a"
+    },
+    "index": {
+      "path": "/dev/shm/tripwire-message-bytes-20261029/results/memory-trace/1000load-1024batch/completed/index.json",
+      "sha256": "3885d0206ac6bb1958447b4ab6cb55abc95767fb3c511c5aefffb3cbfc2e300d"
+    },
+    "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "wasm_sha256": "97de4c5bbc0982e4c0501a6f40c744d8e9b14439f062ccb0376adc795f51acf7",
+    "factory_source_commit": "9cdb5baeca2bca0060d2e93b7c80eb24c9fc5cfa",
+    "source_closure_sha256": "f28c9a16369813e9226b8029bf5a83a416e270a3e901787035b27e88dc4bac50",
+    "artifact_sha256": "97de4c5bbc0982e4c0501a6f40c744d8e9b14439f062ccb0376adc795f51acf7"
+  },
+  "candidate_factory": "9cdb5baeca2bca0060d2e93b7c80eb24c9fc5cfa",
+  "candidate_sdk": "4af0ec83b12d107dfc9ac77462767faf2fe83959",
+  "baseline_sdk": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "instruction_deltas": {
+    "instructions": {
+      "baseline": 84808319769,
+      "candidate": 82758138650,
+      "change": -2050181119,
+      "percent_change": -2.417429238763675
+    },
+    "pageAccessInstructions": {
+      "baseline": 43165360000,
+      "candidate": 42319040000,
+      "change": -846320000,
+      "percent_change": -1.9606462218779133
+    },
+    "other_instructions_by_subtraction": {
+      "baseline": 41642959769,
+      "candidate": 40439098650,
+      "change": -1203861119,
+      "percent_change": -2.8909115146425846
+    },
+    "executions": {
+      "baseline": 25073,
+      "candidate": 25073,
+      "change": 0,
+      "percent_change": 0.0
+    }
+  },
+  "cycle_deltas": {
+    "sum_captured": {
+      "baseline": 374359683538,
+      "candidate": 350695721300,
+      "change": -23663962238,
+      "percent_change": -6.321183417604303
+    },
+    "instruction_component": {
+      "baseline": 169616639538,
+      "candidate": 165516277300,
+      "change": -4100362238,
+      "percent_change": -2.417429238763675
+    },
+    "fixed_execution_component": {
+      "baseline": 125365000000,
+      "candidate": 125365000000,
+      "change": 0,
+      "percent_change": 0.0
+    },
+    "ingress": {
+      "baseline": 30123776000,
+      "candidate": 30123776000,
+      "change": 0,
+      "percent_change": 0.0
+    },
+    "call_base_component": {
+      "baseline": 853840000,
+      "candidate": 853840000,
+      "change": 0,
+      "percent_change": 0.0
+    },
+    "request_byte_component": {
+      "baseline": 48366732000,
+      "candidate": 28803132000,
+      "change": -19563600000,
+      "percent_change": -40.44846362578311
+    },
+    "settled_reply_transmission": {
+      "baseline": 33696000,
+      "candidate": 33696000,
+      "change": 0,
+      "percent_change": 0.0
+    }
+  },
+  "byte_deltas": {
+    "request_charged_bytes_including_methods": {
+      "baseline": 48366732,
+      "candidate": 28803132,
+      "change": -19563600,
+      "percent_change": -40.44846362578311
+    },
+    "settled_reply_bytes": {
+      "baseline": 33696,
+      "candidate": 33696,
+      "change": 0,
+      "percent_change": 0.0
+    },
+    "ingress_signed_envelope_bytes_inferred_from_exact_fee": {
+      "baseline": 4261888,
+      "candidate": 4261888,
+      "change": 0,
+      "percent_change": 0.0
+    }
+  },
+  "peer_byte_delta": {
+    "baseline": 48324028,
+    "candidate": 28760428,
+    "change": -19563600,
+    "percent_change": -40.484207980344685
+  },
+  "work_exactly_equal": true,
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "root_latency_millis": {
+    "scope": "request receipt to completion; excludes IC ingress queue",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 4800,
+    "p95": 12600,
+    "maximum": 19800
+  },
+  "workflow_latency_millis": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 4800,
+    "p95": 11400,
+    "maximum": 18600
+  },
+  "queue_delay_millis": {
+    "scope": "durable request receipt to workflow start",
+    "samples": 18000,
+    "total": 18000,
+    "p50": 600,
+    "p95": 600,
+    "maximum": 1200
+  },
+  "complete_model_millis": 29400,
+  "memory_after_drain": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  },
+  "all_model_latency_memory_calls_exactly_equal_to_b": true,
+  "physical_peer_calls": 2428,
+  "all_calls_including_self": 3284,
+  "cycle_residual": 0,
+  "verified_shards": 1648,
+  "matched_source_projection": {
+    "row_bytes_saved": 11875200,
+    "output_bytes_saved": 7688400,
+    "sum": 19563600,
+    "actual_request_bytes_saved": 19563600
+  },
+  "historical_wire_b_reference": {
+    "scope": "Frozen Stage B Wire f756/484, not a new matched SDK4af Wire run",
+    "receipts": {
+      "result": {
+        "path": "/dev/shm/tripwire-compact-20261029/wire-b-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-86699d8e-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+        "sha256": "d12de9c55c48475e71acad4efcfe5b2017f75c1638b04fe0eab723c3ff832d2d"
+      },
+      "audit": {
+        "path": "/dev/shm/tripwire-compact-20261029/wire-b-results/heavy16-audit.json",
+        "sha256": "8ff085c6a415f109a87215d8d4062fa4be60f2fb85ed88c194b5a89f16f4f841"
+      },
+      "index": {
+        "path": "/dev/shm/tripwire-compact-20261029/wire-b-results/memory-trace/1000load-1024batch/completed/index.json",
+        "sha256": "08512f715e9daac799faa24242da26d7b9b15426e659b391fda620aaa5cec4e5"
+      },
+      "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "wasm_sha256": "86699d8e110a7986aad48c2981249650dcf026402a2610c6c8b83b2dab655d09",
+      "factory_source_commit": "f756fca53a40f6271bf0b5d22ac0e1d1d769f6b1",
+      "source_closure_sha256": "24a997e41809c1bf95d087a7260cba6b86f713a48dc2f6fa57c61a36d7a3212f",
+      "artifact_sha256": "86699d8e110a7986aad48c2981249650dcf026402a2610c6c8b83b2dab655d09"
+    },
+    "instructions": {
+      "baseline": 93281376994,
+      "candidate": 82758138650,
+      "change": -10523238344,
+      "percent_change": -11.281178176300797
+    },
+    "cycles": {
+      "baseline": 360489265988,
+      "candidate": 350695721300,
+      "change": -9793544688,
+      "percent_change": -2.7167368385182398
+    },
+    "peer_byte_ratio": 1.456905960753888
+  },
+  "excluded": [
+    "Rejected cold executor control outlining and shared writer f8",
+    "In-development typed SourceWindow/Nested/List APIs",
+    "Caller-order hardening follow-up3cb99, which is separately source-reviewed and not in this frozen measurement"
+  ],
+  "evidence": {
+    "artifact": "stage-c-artifact-review.json",
+    "cost": "stage-c-cost.json",
+    "trace": "stage-c-trace-audit.json",
+    "baseline_cost": "../../2026-10-29-tripwire-compact/reviews/stage-b-tripwire-cost.json",
+    "wire_b_cost": "../../2026-10-29-tripwire-compact/reviews/stage-b-wire-cost.json"
+  }
+}

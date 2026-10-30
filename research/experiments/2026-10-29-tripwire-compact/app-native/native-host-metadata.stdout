@@ -1,0 +1,1 @@
+{"status":"passed","native_descriptor_hashes_verified":3,"request_fixed_len":103,"response_fixed_len":2,"header_fixed_len":219,"literal_ingress_reference_matches":true,"arbitrary_width_nat_roundtrip":true,"native_header_byte_cases":[0,3,4096]}

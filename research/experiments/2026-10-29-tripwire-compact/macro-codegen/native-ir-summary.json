@@ -1,0 +1,37 @@
+{
+  "scope": "Optimized native LLVM IR, not IC instructions or a Wasm size measurement. Thin LTO may specialize probe constants; nonce and payload lengths remain variable. Native System allocator differs from the canister runtime allocator.",
+  "functions": {
+    "baseline": {
+      "encode_owned": {
+        "llvm_instructions": 45,
+        "branches": 5,
+        "memsets": 1,
+        "memcpys": 3,
+        "growth_calls": 0
+      },
+      "encode_reusable": {
+        "llvm_instructions": 39,
+        "branches": 5,
+        "memsets": 0,
+        "memcpys": 3,
+        "growth_calls": 0
+      }
+    },
+    "candidate": {
+      "encode_owned": {
+        "llvm_instructions": 192,
+        "branches": 29,
+        "memsets": 0,
+        "memcpys": 4,
+        "growth_calls": 7
+      },
+      "encode_reusable": {
+        "llvm_instructions": 39,
+        "branches": 5,
+        "memsets": 0,
+        "memcpys": 3,
+        "growth_calls": 0
+      }
+    }
+  }
+}

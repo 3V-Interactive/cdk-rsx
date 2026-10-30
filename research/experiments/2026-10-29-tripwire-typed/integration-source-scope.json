@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "selected_sdk": "74b4e6c93212dd927525aeb70a293509b557fb8d",
+  "measured_rrt_factory": "74097538053e61286544fc120b5d3518e52181f0",
+  "measured_sdk": "54d7c40cd69aaa6d0c97fa84f780515a500a6c03",
+  "sdk_followup_paths": [
+    "docs/tripwire.md",
+    "ver1/crates/cdk-rsx-tripwire/tests/nested_source.rs",
+    "ver1/crates/cdk-rsx-tripwire/tests/structure.rs"
+  ],
+  "sdk_runtime_implementation_changes_after_measurement": [],
+  "committed_rrt_paths_differing_from_measured_factory": [
+    "rrt/AGENTS.md",
+    "rrt/README.md",
+    "rrt/bench/chat-rsx/README.md"
+  ],
+  "note": "Docs/test-only SDK follow-ups do not constitute a new measured artifact. Reports retain exact measured source and Wasm pins. Current RRT working tree additionally preserves an unrelated user edit in chat memory/v1.rs; it is excluded from this integration.",
+  "compared_factory_head": "ccd017c610f4de13aaf40f53cb6b38cfdcf8a03a"
+}

@@ -4,7 +4,7 @@ Designs, simulations, profiles and implementation attempts are retained here,
 including rejected, incomplete and superseded work. Titles are historical;
 words such as ‘current’ or ‘selected’ apply to the recorded revision.
 
-Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/4af0ec83b12d107dfc9ac77462767faf2fe83959/docs/README.md) and the
+Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/74b4e6c93212dd927525aeb70a293509b557fb8d/docs/README.md) and the
 [orchestration guide](../../docs/rrt.md) for today's implementation. The
 [benchmark catalog](../benchmarks/README.md) selects recorded results.
 Frozen inputs and receipts keep their original paths and hashes. A local
@@ -32,11 +32,15 @@ directory with a README stating method, source identity, result and limits.
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
 | [2026-10-29-trusted-wire-encoding](2026-10-29-trusted-wire-encoding/README.md) | Stopped IC Wire encoding-options experiment |
+| [2026-10-29-tripwire-typed](2026-10-29-tripwire-typed/README.md) | Typed Tripwire children and bounded lists |
+| [2026-10-29-tripwire-structure](2026-10-29-tripwire-structure/README.md) | Generated Tripwire structural admission |
 | [2026-10-29-tripwire-round2](2026-10-29-tripwire-round2/README.md) | Tripwire and RRT optimization round 2 — 29 October 2026 |
 | [2026-10-29-tripwire-reuse](2026-10-29-tripwire-reuse/README.md) | Explicit Tripwire byte reuse — 2026-10-29 |
 | [2026-10-29-tripwire-path](2026-10-29-tripwire-path/README.md) | Tripwire input and final-storage qualification |
 | [2026-10-29-tripwire-packets](2026-10-29-tripwire-packets/README.md) | Retained packet spans and borrowed dispatch — 29 October 2026 |
+| [2026-10-29-tripwire-message-bytes](2026-10-29-tripwire-message-bytes/README.md) | Tripwire message bytes — 29 October 2026 |
 | [2026-10-29-tripwire-heavy16](2026-10-29-tripwire-heavy16/README.md) | RRT Heavy16 Tripwire experiment — 2026-10-29 |
+| [2026-10-29-tripwire-compact](2026-10-29-tripwire-compact/README.md) | Compact generated Tripwire — 29 October 2026 |
 | [2026-10-29-tripwire-20](2026-10-29-tripwire-20/README.md) | Twenty-case protocol qualification |
 | [2026-10-29-tripwire](2026-10-29-tripwire/README.md) | Tripwire header-first request access |
 | [2026-10-29-published-ic-wire](2026-10-29-published-ic-wire/README.md) | Published IC Wire adoption |

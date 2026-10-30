@@ -1,0 +1,240 @@
+{
+  "status": "PASS: exact work, artifact/source checks, raw traces and cycle reconstruction; no instruction benefit",
+  "selection": "Combined SDK5c cold-control candidate REJECTED for shared instruction priority. No instruction win in Hylix or Tripwire. Next experiments use205eb83 hygiene+cold-rejection without control outlining.",
+  "scope": "Single paired deterministic Heavy16 captures on frozen6a server; no general statistical speedup or mainnet capacity claim.",
+  "control_source": {
+    "result": {
+      "path": "/dev/shm/tripwire-compact-20261029/hylix-control-results-v2-host/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-27a3e3fa-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+      "sha256": "d4bc6faaa6d6d7aebc36029e27dd7a6572f7bc650e859be4276e8bf1e2718ba4"
+    },
+    "audit": {
+      "path": "/dev/shm/tripwire-compact-20261029/hylix-control-results-v2-host/heavy16-audit.json",
+      "sha256": "6d9b35fa1767d35746b0d4d99493eb8bb72e505d372d19ffd0163685a9bc415a"
+    },
+    "index": {
+      "path": "/dev/shm/tripwire-compact-20261029/hylix-control-results-v2-host/memory-trace/1000load-1024batch/completed/index.json",
+      "sha256": "406fd620ddd906f2f0eba31f5f76a6c61b0381ecdef312dbb1134ef963bc86f4"
+    },
+    "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "wasm_sha256": "27a3e3fabe352489919da70b23d06f5ce51f335de14ff47e818aeac5d97bb252",
+    "factory_source_commit": "f3a8cbeb2dca269c2a3587a27386e02518d222af",
+    "source_closure_sha256": "7cbaaa8b726e434b55045fb95fa9226090f1d297bd2d3cfbb5c48aeb7ac01929",
+    "artifact_sha256": "27a3e3fabe352489919da70b23d06f5ce51f335de14ff47e818aeac5d97bb252"
+  },
+  "candidate_source": {
+    "result": {
+      "path": "/dev/shm/tripwire-compact-20261029/hylix-final-results/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ba7fb262-native-trace-complete-pic6a9a75ad-rounddefault-nddefault.json",
+      "sha256": "3468a1290fab1683d1a09746db732011b03ef54663254e809dbd2e6228d6b388"
+    },
+    "audit": {
+      "path": "/dev/shm/tripwire-compact-20261029/hylix-final-results/heavy16-audit.json",
+      "sha256": "d9516c52b43426da56c730d98d704aa06b91bbea703243efae93eef38af6dac4"
+    },
+    "index": {
+      "path": "/dev/shm/tripwire-compact-20261029/hylix-final-results/memory-trace/1000load-1024batch/completed/index.json",
+      "sha256": "ded2309589460a005bbb511c3f5289a22805258960a1a37b2a5798f881c0f640"
+    },
+    "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "wasm_sha256": "ba7fb262ecd9e69b76756dcdd4d30bd2089e750b0b07e97c1472eddb08adcc0a",
+    "factory_source_commit": "c823264b7546cc9d223705e5a44959d1d79ce750",
+    "source_closure_sha256": "93d8b1e9b110b4cbdf647dbd3c807cda8e6a67d96c5497734fdf1f8681abe13a",
+    "artifact_sha256": "ba7fb262ecd9e69b76756dcdd4d30bd2089e750b0b07e97c1472eddb08adcc0a"
+  },
+  "control_sdk": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "candidate_sdk": "5c9a67f287aacdf8159aa5cc5505b3ce846e8074",
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "pricing_identical": true,
+  "normalized_launch_commands_and_host_dependencies_identical": true,
+  "cycle_residuals": [
+    0,
+    0
+  ],
+  "instruction_deltas": {
+    "instructions": {
+      "control": 370092289418,
+      "candidate": 370174107765,
+      "change": 81818347,
+      "percent_change": 0.02210755245094837
+    },
+    "pageAccessInstructions": {
+      "control": 52755120000,
+      "candidate": 52804000000,
+      "change": 48880000,
+      "percent_change": 0.09265451391258327
+    },
+    "other_instructions_by_subtraction": {
+      "control": 317337169418,
+      "candidate": 317370107765,
+      "change": 32938347,
+      "percent_change": 0.010379605723593395
+    },
+    "executions": {
+      "control": 24291,
+      "candidate": 24270,
+      "change": -21,
+      "percent_change": -0.08645177226133136
+    }
+  },
+  "cycle_deltas": {
+    "sum_captured": {
+      "control": 917787615763,
+      "candidate": 917843406956,
+      "change": 55791193,
+      "percent_change": 0.00607887838556398
+    },
+    "instruction_component": {
+      "control": 740184578836,
+      "candidate": 740348215530,
+      "change": 163636694,
+      "percent_change": 0.02210755245094837
+    },
+    "fixed_execution_component": {
+      "control": 121455000000,
+      "candidate": 121350000000,
+      "change": -105000000,
+      "percent_change": -0.08645177226133136
+    },
+    "ingress": {
+      "control": 27783776000,
+      "candidate": 27783776000,
+      "change": 0,
+      "percent_change": 0.0
+    },
+    "call_base_component": {
+      "control": 773500000,
+      "candidate": 771160000,
+      "change": -2340000,
+      "percent_change": -0.3025210084033613
+    },
+    "request_byte_component": {
+      "control": 27536240000,
+      "candidate": 27535840000,
+      "change": -400000,
+      "percent_change": -0.0014526311508034503
+    },
+    "settled_reply_transmission": {
+      "control": 43491000,
+      "candidate": 43386000,
+      "change": -105000,
+      "percent_change": -0.24142926122646063
+    }
+  },
+  "other_cycle_rules": {
+    "ic.cycles.compute_allocation.v1": {
+      "control": 0,
+      "candidate": 0,
+      "change": 0,
+      "percent_change": null
+    },
+    "ic.cycles.message_memory.v1": {
+      "control": 34,
+      "candidate": 220,
+      "change": 186,
+      "percent_change": 547.0588235294117
+    },
+    "ic.cycles.storage.v1": {
+      "control": 11029893,
+      "candidate": 11029206,
+      "change": -687,
+      "percent_change": -0.006228528236855969
+    }
+  },
+  "peer_calls": {
+    "control": 2080,
+    "candidate": 2079,
+    "change": -1,
+    "percent_change": -0.04807692307692308
+  },
+  "model_millis": {
+    "control": 39600,
+    "candidate": 39000,
+    "change": -600,
+    "percent_change": -1.5151515151515151
+  },
+  "latencies": {
+    "root_latency_millis": {
+      "control": {
+        "scope": "request receipt to completion; excludes IC ingress queue",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 20400,
+        "p95": 27600,
+        "maximum": 33000
+      },
+      "candidate": {
+        "scope": "request receipt to completion; excludes IC ingress queue",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 20400,
+        "p95": 28200,
+        "maximum": 32400
+      }
+    },
+    "workflow_latency_millis": {
+      "control": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 19200,
+        "p95": 27000,
+        "maximum": 31200
+      },
+      "candidate": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 19200,
+        "p95": 27000,
+        "maximum": 30600
+      }
+    },
+    "queue_delay_millis": {
+      "control": {
+        "scope": "durable request receipt to workflow start",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 600,
+        "p95": 1800,
+        "maximum": 2400
+      },
+      "candidate": {
+        "scope": "durable request receipt to workflow start",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 600,
+        "p95": 1800,
+        "maximum": 2400
+      }
+    }
+  },
+  "grown_fleet_memory": {
+    "control": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 239403008
+    },
+    "candidate": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 239271936
+    }
+  },
+  "evidence": {
+    "control_cost": "final-hylix-control-cost.json",
+    "candidate_cost": "final-hylix-cost.json",
+    "control_trace": "final-hylix-control-trace-audit.json",
+    "candidate_trace": "final-hylix-trace-audit.json"
+  }
+}

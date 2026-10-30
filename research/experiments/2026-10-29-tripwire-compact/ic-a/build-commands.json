@@ -1,0 +1,132 @@
+[
+  {
+    "name": "callback-build",
+    "command": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/fixtures/rrt/tools/build.py",
+      "--app",
+      "callback-probe",
+      "--features",
+      "tripwire",
+      "--output",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/fixtures/rrt/tmp/tripwire-compact-ic-a/callback",
+      "--target-dir",
+      "/dev/shm/newstack-rrt-parity-20261027/target",
+      "--pocket-ic",
+      "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic"
+    ],
+    "exit_code": 0,
+    "seconds": 62.04686903953552
+  },
+  {
+    "name": "path-build",
+    "command": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/bench/protocols/tripwire-path/Cargo.toml",
+      "--name",
+      "tripwire_path",
+      "--features",
+      "tripwire",
+      "--out-dir",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/path",
+      "--offline",
+      "--locked"
+    ],
+    "exit_code": 0,
+    "seconds": 14.6267569065094
+  },
+  {
+    "name": "path-layout",
+    "command": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/bench/protocols/tripwire-path/Cargo.toml",
+      "--release",
+      "--features",
+      "tripwire",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 8.115541219711304
+  },
+  {
+    "name": "storage-build",
+    "command": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/bench/protocols/tripwire-storage/Cargo.toml",
+      "--name",
+      "tripwire_storage",
+      "--features",
+      "tripwire",
+      "--out-dir",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/storage",
+      "--offline",
+      "--locked"
+    ],
+    "exit_code": 0,
+    "seconds": 17.07353186607361
+  },
+  {
+    "name": "storage-layout",
+    "command": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/bench/protocols/tripwire-storage/Cargo.toml",
+      "--release",
+      "--features",
+      "tripwire",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 8.720944881439209
+  },
+  {
+    "name": "20-build",
+    "command": [
+      "python3",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/cdk-rsx/ver1/tools/build-app.py",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/bench/protocols/tripwire-20/Cargo.toml",
+      "--name",
+      "tripwire_20",
+      "--features",
+      "tripwire",
+      "--out-dir",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/20",
+      "--offline",
+      "--locked"
+    ],
+    "exit_code": 0,
+    "seconds": 16.33171796798706
+  },
+  {
+    "name": "20-layout",
+    "command": [
+      "cargo",
+      "run",
+      "--manifest-path",
+      "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/bench/protocols/tripwire-20/Cargo.toml",
+      "--release",
+      "--features",
+      "tripwire",
+      "--bin",
+      "layout",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 8.990347385406494
+  }
+]

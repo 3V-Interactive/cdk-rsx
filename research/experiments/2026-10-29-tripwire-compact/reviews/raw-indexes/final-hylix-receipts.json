@@ -1,0 +1,20 @@
+[
+  {
+    "cohort": "final-hylix-control",
+    "file": "final-hylix-control.completed-index.json.gz",
+    "original_path": "/dev/shm/tripwire-compact-20261029/hylix-control-results-v2-host/memory-trace/1000load-1024batch/completed/index.json",
+    "raw_sha256": "406fd620ddd906f2f0eba31f5f76a6c61b0381ecdef312dbb1134ef963bc86f4",
+    "gzip_sha256": "b5b328e70f991bab0b2ea2c5c57fb048470b771a6ffa1b97dd2b39d936c80ae6",
+    "raw_bytes": 3092333,
+    "gzip_bytes": 298064
+  },
+  {
+    "cohort": "final-hylix",
+    "file": "final-hylix.completed-index.json.gz",
+    "original_path": "/dev/shm/tripwire-compact-20261029/hylix-final-results/memory-trace/1000load-1024batch/completed/index.json",
+    "raw_sha256": "ded2309589460a005bbb511c3f5289a22805258960a1a37b2a5798f881c0f640",
+    "gzip_sha256": "6678684c79bd7d4b8c2b217f663efb44c7fa36e655a1bf8c2105338439c5b71f",
+    "raw_bytes": 3059946,
+    "gzip_bytes": 296556
+  }
+]

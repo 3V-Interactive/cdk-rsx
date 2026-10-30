@@ -1,0 +1,64 @@
+diff --git a/docs/tripwire.md b/docs/tripwire.md
+index 7a6338e..41e40a3 100644
+--- a/docs/tripwire.md
++++ b/docs/tripwire.md
+@@ -53,15 +53,15 @@ For a message already in caller-owned bytes, use the generated
+ Byte fields expose `field.as_slice()` to borrow the validated original range
+ without a payload copy. Sources opt into this through `Source::borrow_range`;
+ current IC arguments and default custom sources return `None` without fetching
+-data. The borrowed range keeps the request's scoped lifetime. A selected byte
+-field forwards this optional borrowing access for nested messages.
++data. The borrowed range keeps the request's scoped lifetime. Typed child
++getters preserve that access through the original source window.
+ 
+ Payload reads are explicit: reading the same field twice copies it twice. Fetch
+ once into caller storage and reuse that slice when the same bytes are needed
+-again. A `BytesView` also implements `Source`, so a nested generated message can
+-open directly over a selected field with `Inner::with_source(&field, limit, ...)`.
+-This copies its fixed area and fetches only selected child payloads, without a
+-temporary complete frame or an automatic cache.
++again. Declare known child fields as `Nested<Child>` and select them with their
++typed getter, such as `request.address()?`. This copies only the child's fixed
++area and keeps its payload on the original source; see
++[typed children and lists](#typed-children-and-lists).
+ 
+ `body.slice(start..end)?` creates a checked child view without fetching bytes or
+ allocating. Its offsets are relative to the selected field, and it keeps the
+@@ -76,6 +76,25 @@ checks a child range without copying. This supports typed child factories that
+ return a view after the temporary byte-field handle has been dropped; the child
+ still borrows the original call source, and owns only its fixed header.
+ 
++An explicit tag may select a known child contract inside an opaque byte field.
++Within that tag's branch, open the selected frame through its original-source
++window:
++
++```rust,ignore
++let child = {
++    let field = request.child_frame()?;
++    <Child<'static> as cdk_rsx::tripwire::Message>::open_window(
++        field.window(), CHILD_BYTE_LIMIT,
++    )?
++};
++// child keeps the original source lifetime after the local field handle drops.
++```
++
++The tag and compiled route determine the child contract; the window supplies
++its exact frame and the byte cap is checked before its fixed-area copy.
++`BytesView` also implements `Source` for low-level scoped readers that consume
++the child entirely within a borrowed adapter's callback.
++
+ `Message` associates each compiled contract with its source-backed `View`,
+ borrowed client `Args`, finite `MAX_ENCODED_LEN`, and optional exact canonical
+ `FIXED_ENCODED_LEN`. Its static encoders write into caller storage. Bounds stay
+@@ -129,8 +148,9 @@ Order::with_slice(&bytes, 4096, |order| {
+ Child paths may be module-qualified, for example `Nested<contacts::Address>`.
+ They must name a generated `#[message]` record without lifetime or type
+ arguments. A plain `address: Address`, primitive type aliases, arbitrary Rust
+-containers, `Option` and enums are not inferred or automatically encoded. All
+-declared scalar fields are always present; empty bytes occupy no payload bytes.
++containers, `Option` and enums are not inferred or automatically encoded. Every
++declared fixed field is transmitted, including fields an application case does
++not use; empty bytes occupy no payload bytes.
+ Use distinct message carriers for distinct application cases while sharing
+ typed child records where useful. Cyclic unbounded contracts fail compilation.
+ 

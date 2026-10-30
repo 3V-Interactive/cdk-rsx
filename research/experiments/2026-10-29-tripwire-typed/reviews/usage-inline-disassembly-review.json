@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "scope": "Offline named function/disassembly inspection of actual inline candidate; not a measured instruction/page outcome.",
+  "factory_commit": "7b53e663af997ae93eb7cb7f8fcea58be8f42a3e",
+  "sdk_commit": "1e069fe36808a562b084f561e94ecaf02ade0285",
+  "raw_iterator_function": "1beefe func[3547] <_RNvXs3_NtNtCs1LQ9eKVQ6Ca_15cdk_rsx_reactor9transport8tripwireNtB5_13FrameListIterNtNtNtNtCsbj3OgJ0fL7e_4core4iter6traits8iterator8Iterator4next>:",
+  "iterator_disassembly_lines": 1412,
+  "iterator_page25_constant_references": [
+    1689288,
+    1689288,
+    1689288,
+    1689288,
+    1689288
+  ],
+  "from_source_named_function_entries": 0,
+  "comparison": "Out-of-line from_source len dispatch is removed, but out-of-line copy_range still loads the same SliceSource readonly vtable region. The from_source-only annotation is a partial dispatch improvement; the known region25 access path remains.",
+  "actual_heavy": "PENDING",
+  "remaining_read_path": {
+    "window_copy_range_function_index": 3750,
+    "slice_source_vtable_base": 1689288,
+    "copy_range_vtable_slot_offset": 40,
+    "copy_range_vtable_load_address": 1689328,
+    "region_index": 25,
+    "iterator_fixed_header29_call_offset_hex": "1bf11d",
+    "callee_vtable_load_offset_hex": "1cfb10",
+    "callee_call_indirect_offset_hex": "1cfb13",
+    "condition": "Nonempty row fixed-header copy after successful range checks.",
+    "proof_files": [
+      "usage-inline-frame-list-iter.disasm",
+      "usage-inline-window-copy-range.disasm"
+    ]
+  }
+}

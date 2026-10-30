@@ -1,0 +1,4707 @@
+{
+  "format": "tripwire-methods-layout-v1",
+  "method_count": 100,
+  "methods": [
+    {
+      "builder": "encode",
+      "method": "method001",
+      "ordinal": 1,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request001\",\"header_len\":25,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1}]}",
+        "schema": [
+          29,
+          157,
+          152,
+          26,
+          111,
+          37,
+          95,
+          22,
+          17,
+          130,
+          179,
+          252,
+          59,
+          185,
+          19,
+          37
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply001\",\"header_len\":35,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;1]\",\"offset\":34,\"bound\":1}]}",
+        "schema": [
+          113,
+          135,
+          85,
+          88,
+          99,
+          90,
+          72,
+          30,
+          104,
+          134,
+          46,
+          23,
+          78,
+          212,
+          180,
+          191
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method002",
+      "ordinal": 2,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request002\",\"header_len\":29,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;4]\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":28,\"bound\":1}]}",
+        "schema": [
+          249,
+          203,
+          180,
+          97,
+          242,
+          98,
+          119,
+          148,
+          124,
+          149,
+          247,
+          128,
+          25,
+          203,
+          106,
+          19
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply002\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          1,
+          126,
+          175,
+          217,
+          224,
+          204,
+          145,
+          46,
+          167,
+          251,
+          39,
+          170,
+          171,
+          54,
+          154,
+          101
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method003",
+      "ordinal": 3,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request003\",\"header_len\":53,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;12]\",\"offset\":40,\"bound\":12},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":52,\"bound\":1}]}",
+        "schema": [
+          25,
+          122,
+          189,
+          89,
+          146,
+          250,
+          28,
+          106,
+          188,
+          178,
+          197,
+          168,
+          232,
+          95,
+          216,
+          196
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply003\",\"header_len\":43,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;3]\",\"offset\":24,\"bound\":3},{\"name\":\"label\",\"kind\":\"text\",\"offset\":27,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":35,\"bound\":8}]}",
+        "schema": [
+          139,
+          29,
+          64,
+          214,
+          202,
+          76,
+          51,
+          221,
+          74,
+          93,
+          152,
+          195,
+          165,
+          111,
+          216,
+          33
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method004",
+      "ordinal": 4,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request004\",\"header_len\":63,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;20]\",\"offset\":42,\"bound\":20},{\"name\":\"field03\",\"kind\":\"u8\",\"offset\":62,\"bound\":1}]}",
+        "schema": [
+          51,
+          111,
+          241,
+          138,
+          145,
+          145,
+          107,
+          144,
+          118,
+          63,
+          220,
+          7,
+          21,
+          211,
+          164,
+          138
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply004\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          92,
+          57,
+          183,
+          135,
+          8,
+          32,
+          9,
+          117,
+          199,
+          25,
+          107,
+          67,
+          83,
+          165,
+          61,
+          121
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method005",
+      "ordinal": 5,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request005\",\"header_len\":55,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":32},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16},{\"name\":\"field03\",\"kind\":\"[u8;4]\",\"offset\":50,\"bound\":4},{\"name\":\"field04\",\"kind\":\"u8\",\"offset\":54,\"bound\":1}]}",
+        "schema": [
+          56,
+          53,
+          239,
+          176,
+          55,
+          249,
+          127,
+          120,
+          92,
+          172,
+          120,
+          204,
+          20,
+          246,
+          227,
+          233
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply005\",\"header_len\":61,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;5]\",\"offset\":56,\"bound\":5}]}",
+        "schema": [
+          168,
+          97,
+          41,
+          148,
+          185,
+          41,
+          160,
+          40,
+          204,
+          35,
+          20,
+          66,
+          235,
+          55,
+          23,
+          254
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method006",
+      "ordinal": 6,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request006\",\"header_len\":71,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":48},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2},{\"name\":\"field03\",\"kind\":\"u128\",\"offset\":42,\"bound\":16},{\"name\":\"field04\",\"kind\":\"[u8;12]\",\"offset\":58,\"bound\":12},{\"name\":\"field05\",\"kind\":\"u8\",\"offset\":70,\"bound\":1}]}",
+        "schema": [
+          47,
+          71,
+          225,
+          110,
+          190,
+          93,
+          237,
+          178,
+          75,
+          81,
+          141,
+          152,
+          183,
+          144,
+          216,
+          167
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply006\",\"header_len\":54,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;6]\",\"offset\":32,\"bound\":6},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":38,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":46,\"bound\":8}]}",
+        "schema": [
+          184,
+          132,
+          209,
+          191,
+          7,
+          212,
+          31,
+          117,
+          86,
+          156,
+          62,
+          137,
+          12,
+          85,
+          79,
+          192
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method007",
+      "ordinal": 7,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request007\",\"header_len\":83,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":64},{\"name\":\"field03\",\"kind\":\"u16\",\"offset\":44,\"bound\":2},{\"name\":\"field04\",\"kind\":\"u128\",\"offset\":46,\"bound\":16},{\"name\":\"field05\",\"kind\":\"[u8;20]\",\"offset\":62,\"bound\":20},{\"name\":\"field06\",\"kind\":\"u8\",\"offset\":82,\"bound\":1}]}",
+        "schema": [
+          191,
+          58,
+          240,
+          183,
+          29,
+          78,
+          26,
+          173,
+          78,
+          18,
+          39,
+          163,
+          173,
+          73,
+          237,
+          16
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply007\",\"header_len\":41,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;7]\",\"offset\":34,\"bound\":7}]}",
+        "schema": [
+          10,
+          15,
+          66,
+          35,
+          169,
+          181,
+          1,
+          162,
+          183,
+          40,
+          138,
+          160,
+          203,
+          104,
+          52,
+          142
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method008",
+      "ordinal": 8,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request008\",\"header_len\":75,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":48},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bytes\",\"offset\":44,\"bound\":80},{\"name\":\"field04\",\"kind\":\"u16\",\"offset\":52,\"bound\":2},{\"name\":\"field05\",\"kind\":\"u128\",\"offset\":54,\"bound\":16},{\"name\":\"field06\",\"kind\":\"[u8;4]\",\"offset\":70,\"bound\":4},{\"name\":\"field07\",\"kind\":\"u8\",\"offset\":74,\"bound\":1}]}",
+        "schema": [
+          6,
+          159,
+          161,
+          157,
+          131,
+          126,
+          206,
+          88,
+          77,
+          27,
+          117,
+          74,
+          12,
+          63,
+          237,
+          85
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply008\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          54,
+          72,
+          97,
+          208,
+          54,
+          225,
+          108,
+          2,
+          32,
+          59,
+          126,
+          43,
+          119,
+          118,
+          4,
+          85
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method009",
+      "ordinal": 9,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request009\",\"header_len\":84,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":24},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4},{\"name\":\"field03\",\"kind\":\"i64\",\"offset\":37,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bytes\",\"offset\":45,\"bound\":32},{\"name\":\"field05\",\"kind\":\"u16\",\"offset\":53,\"bound\":2},{\"name\":\"field06\",\"kind\":\"u128\",\"offset\":55,\"bound\":16},{\"name\":\"field07\",\"kind\":\"[u8;12]\",\"offset\":71,\"bound\":12},{\"name\":\"field08\",\"kind\":\"u8\",\"offset\":83,\"bound\":1}]}",
+        "schema": [
+          206,
+          40,
+          141,
+          101,
+          216,
+          72,
+          106,
+          133,
+          121,
+          215,
+          46,
+          115,
+          116,
+          79,
+          235,
+          88
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply009\",\"header_len\":49,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;9]\",\"offset\":24,\"bound\":9},{\"name\":\"label\",\"kind\":\"text\",\"offset\":33,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":41,\"bound\":8}]}",
+        "schema": [
+          153,
+          208,
+          46,
+          130,
+          101,
+          180,
+          240,
+          191,
+          229,
+          138,
+          19,
+          130,
+          168,
+          178,
+          173,
+          118
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method010",
+      "ordinal": 10,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request010\",\"header_len\":100,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":32},{\"name\":\"field03\",\"kind\":\"u32\",\"offset\":41,\"bound\":4},{\"name\":\"field04\",\"kind\":\"i64\",\"offset\":45,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bytes\",\"offset\":53,\"bound\":48},{\"name\":\"field06\",\"kind\":\"u16\",\"offset\":61,\"bound\":2},{\"name\":\"field07\",\"kind\":\"u128\",\"offset\":63,\"bound\":16},{\"name\":\"field08\",\"kind\":\"[u8;20]\",\"offset\":79,\"bound\":20},{\"name\":\"field09\",\"kind\":\"u8\",\"offset\":99,\"bound\":1}]}",
+        "schema": [
+          239,
+          158,
+          169,
+          165,
+          125,
+          56,
+          16,
+          173,
+          72,
+          120,
+          233,
+          178,
+          132,
+          0,
+          73,
+          143
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply010\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          251,
+          138,
+          235,
+          144,
+          221,
+          115,
+          120,
+          57,
+          190,
+          25,
+          177,
+          44,
+          220,
+          121,
+          231,
+          120
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method011",
+      "ordinal": 11,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request011\",\"header_len\":26,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2}]}",
+        "schema": [
+          206,
+          50,
+          21,
+          189,
+          28,
+          7,
+          109,
+          98,
+          98,
+          240,
+          145,
+          49,
+          39,
+          99,
+          138,
+          225
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply011\",\"header_len\":67,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;11]\",\"offset\":56,\"bound\":11}]}",
+        "schema": [
+          198,
+          204,
+          246,
+          78,
+          42,
+          24,
+          199,
+          234,
+          59,
+          215,
+          59,
+          134,
+          122,
+          251,
+          54,
+          176
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method012",
+      "ordinal": 12,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request012\",\"header_len\":34,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":80},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2}]}",
+        "schema": [
+          21,
+          161,
+          130,
+          77,
+          202,
+          169,
+          250,
+          229,
+          140,
+          209,
+          16,
+          15,
+          129,
+          92,
+          151,
+          216
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply012\",\"header_len\":60,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;12]\",\"offset\":32,\"bound\":12},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":44,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":52,\"bound\":8}]}",
+        "schema": [
+          135,
+          8,
+          154,
+          82,
+          184,
+          86,
+          9,
+          101,
+          151,
+          137,
+          85,
+          22,
+          187,
+          3,
+          51,
+          143
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method013",
+      "ordinal": 13,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request013\",\"header_len\":42,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":32},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2}]}",
+        "schema": [
+          155,
+          104,
+          34,
+          41,
+          85,
+          12,
+          182,
+          246,
+          142,
+          203,
+          131,
+          192,
+          44,
+          247,
+          62,
+          235
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply013\",\"header_len\":47,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;13]\",\"offset\":34,\"bound\":13}]}",
+        "schema": [
+          255,
+          26,
+          90,
+          68,
+          250,
+          89,
+          148,
+          148,
+          142,
+          72,
+          160,
+          240,
+          198,
+          175,
+          167,
+          242
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method014",
+      "ordinal": 14,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request014\",\"header_len\":46,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":48},{\"name\":\"field03\",\"kind\":\"u16\",\"offset\":44,\"bound\":2}]}",
+        "schema": [
+          237,
+          5,
+          197,
+          76,
+          52,
+          101,
+          58,
+          95,
+          164,
+          99,
+          162,
+          65,
+          234,
+          230,
+          126,
+          74
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply014\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          194,
+          125,
+          39,
+          70,
+          185,
+          139,
+          52,
+          216,
+          176,
+          113,
+          86,
+          119,
+          136,
+          49,
+          242,
+          190
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method015",
+      "ordinal": 15,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request015\",\"header_len\":54,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":40},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bytes\",\"offset\":44,\"bound\":64},{\"name\":\"field04\",\"kind\":\"u16\",\"offset\":52,\"bound\":2}]}",
+        "schema": [
+          142,
+          113,
+          243,
+          73,
+          125,
+          176,
+          230,
+          30,
+          213,
+          112,
+          228,
+          22,
+          96,
+          62,
+          61,
+          148
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply015\",\"header_len\":55,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;15]\",\"offset\":24,\"bound\":15},{\"name\":\"label\",\"kind\":\"text\",\"offset\":39,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":47,\"bound\":8}]}",
+        "schema": [
+          165,
+          9,
+          55,
+          94,
+          123,
+          7,
+          63,
+          39,
+          28,
+          229,
+          235,
+          237,
+          122,
+          129,
+          115,
+          75
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method016",
+      "ordinal": 16,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request016\",\"header_len\":55,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":48},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4},{\"name\":\"field03\",\"kind\":\"i64\",\"offset\":37,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bytes\",\"offset\":45,\"bound\":80},{\"name\":\"field05\",\"kind\":\"u16\",\"offset\":53,\"bound\":2}]}",
+        "schema": [
+          138,
+          255,
+          100,
+          219,
+          241,
+          149,
+          187,
+          89,
+          49,
+          170,
+          229,
+          131,
+          137,
+          249,
+          91,
+          144
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply016\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          204,
+          46,
+          196,
+          122,
+          98,
+          127,
+          28,
+          93,
+          255,
+          69,
+          169,
+          196,
+          199,
+          53,
+          236,
+          133
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method017",
+      "ordinal": 17,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request017\",\"header_len\":63,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":24},{\"name\":\"field03\",\"kind\":\"u32\",\"offset\":41,\"bound\":4},{\"name\":\"field04\",\"kind\":\"i64\",\"offset\":45,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bytes\",\"offset\":53,\"bound\":32},{\"name\":\"field06\",\"kind\":\"u16\",\"offset\":61,\"bound\":2}]}",
+        "schema": [
+          44,
+          160,
+          185,
+          190,
+          165,
+          145,
+          132,
+          250,
+          114,
+          137,
+          32,
+          85,
+          12,
+          189,
+          242,
+          177
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply017\",\"header_len\":57,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;1]\",\"offset\":56,\"bound\":1}]}",
+        "schema": [
+          28,
+          228,
+          161,
+          58,
+          229,
+          87,
+          66,
+          68,
+          56,
+          207,
+          176,
+          194,
+          108,
+          98,
+          175,
+          39
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method018",
+      "ordinal": 18,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request018\",\"header_len\":64,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1},{\"name\":\"field03\",\"kind\":\"text\",\"offset\":34,\"bound\":32},{\"name\":\"field04\",\"kind\":\"u32\",\"offset\":42,\"bound\":4},{\"name\":\"field05\",\"kind\":\"i64\",\"offset\":46,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bytes\",\"offset\":54,\"bound\":48},{\"name\":\"field07\",\"kind\":\"u16\",\"offset\":62,\"bound\":2}]}",
+        "schema": [
+          38,
+          108,
+          119,
+          14,
+          145,
+          196,
+          31,
+          165,
+          55,
+          242,
+          76,
+          200,
+          184,
+          76,
+          72,
+          216
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply018\",\"header_len\":50,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;2]\",\"offset\":32,\"bound\":2},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":42,\"bound\":8}]}",
+        "schema": [
+          104,
+          15,
+          62,
+          230,
+          134,
+          239,
+          92,
+          145,
+          83,
+          184,
+          198,
+          250,
+          21,
+          46,
+          30,
+          179
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method019",
+      "ordinal": 19,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request019\",\"header_len\":71,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;7]\",\"offset\":24,\"bound\":7},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":31,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"field04\",\"kind\":\"text\",\"offset\":41,\"bound\":40},{\"name\":\"field05\",\"kind\":\"u32\",\"offset\":49,\"bound\":4},{\"name\":\"field06\",\"kind\":\"i64\",\"offset\":53,\"bound\":8},{\"name\":\"field07\",\"kind\":\"bytes\",\"offset\":61,\"bound\":64},{\"name\":\"field08\",\"kind\":\"u16\",\"offset\":69,\"bound\":2}]}",
+        "schema": [
+          88,
+          116,
+          233,
+          219,
+          158,
+          139,
+          37,
+          61,
+          187,
+          67,
+          8,
+          246,
+          28,
+          20,
+          119,
+          25
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply019\",\"header_len\":37,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;3]\",\"offset\":34,\"bound\":3}]}",
+        "schema": [
+          45,
+          168,
+          222,
+          8,
+          89,
+          138,
+          178,
+          123,
+          118,
+          67,
+          73,
+          192,
+          150,
+          162,
+          184,
+          194
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method020",
+      "ordinal": 20,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request020\",\"header_len\":95,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;15]\",\"offset\":40,\"bound\":15},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":55,\"bound\":1},{\"name\":\"field03\",\"kind\":\"u64\",\"offset\":56,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bool\",\"offset\":64,\"bound\":1},{\"name\":\"field05\",\"kind\":\"text\",\"offset\":65,\"bound\":48},{\"name\":\"field06\",\"kind\":\"u32\",\"offset\":73,\"bound\":4},{\"name\":\"field07\",\"kind\":\"i64\",\"offset\":77,\"bound\":8},{\"name\":\"field08\",\"kind\":\"bytes\",\"offset\":85,\"bound\":80},{\"name\":\"field09\",\"kind\":\"u16\",\"offset\":93,\"bound\":2}]}",
+        "schema": [
+          113,
+          31,
+          153,
+          173,
+          197,
+          47,
+          135,
+          127,
+          7,
+          223,
+          95,
+          91,
+          168,
+          245,
+          132,
+          146
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply020\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          179,
+          8,
+          195,
+          224,
+          158,
+          85,
+          251,
+          56,
+          183,
+          10,
+          6,
+          24,
+          207,
+          209,
+          144,
+          219
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method021",
+      "ordinal": 21,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request021\",\"header_len\":28,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4}]}",
+        "schema": [
+          250,
+          93,
+          11,
+          144,
+          240,
+          174,
+          57,
+          66,
+          54,
+          42,
+          0,
+          137,
+          28,
+          239,
+          195,
+          253
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply021\",\"header_len\":45,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;5]\",\"offset\":24,\"bound\":5},{\"name\":\"label\",\"kind\":\"text\",\"offset\":29,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":37,\"bound\":8}]}",
+        "schema": [
+          178,
+          99,
+          176,
+          143,
+          238,
+          245,
+          48,
+          114,
+          28,
+          69,
+          169,
+          93,
+          162,
+          255,
+          70,
+          239
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method022",
+      "ordinal": 22,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request022\",\"header_len\":36,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":32},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4}]}",
+        "schema": [
+          74,
+          78,
+          182,
+          134,
+          104,
+          166,
+          23,
+          92,
+          15,
+          17,
+          107,
+          196,
+          223,
+          9,
+          37,
+          141
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply022\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          235,
+          151,
+          7,
+          73,
+          61,
+          8,
+          32,
+          102,
+          14,
+          236,
+          27,
+          52,
+          1,
+          104,
+          128,
+          187
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method023",
+      "ordinal": 23,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request023\",\"header_len\":37,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":40},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4}]}",
+        "schema": [
+          45,
+          40,
+          212,
+          251,
+          152,
+          10,
+          117,
+          116,
+          86,
+          94,
+          57,
+          113,
+          120,
+          164,
+          50,
+          205
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply023\",\"header_len\":63,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;7]\",\"offset\":56,\"bound\":7}]}",
+        "schema": [
+          39,
+          62,
+          65,
+          224,
+          124,
+          23,
+          110,
+          89,
+          232,
+          156,
+          41,
+          111,
+          98,
+          20,
+          146,
+          164
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method024",
+      "ordinal": 24,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request024\",\"header_len\":45,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":48},{\"name\":\"field03\",\"kind\":\"u32\",\"offset\":41,\"bound\":4}]}",
+        "schema": [
+          207,
+          252,
+          59,
+          236,
+          249,
+          71,
+          32,
+          107,
+          41,
+          216,
+          133,
+          71,
+          179,
+          130,
+          4,
+          108
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply024\",\"header_len\":56,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;8]\",\"offset\":32,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":40,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8}]}",
+        "schema": [
+          14,
+          242,
+          79,
+          52,
+          207,
+          2,
+          120,
+          112,
+          202,
+          104,
+          22,
+          78,
+          90,
+          228,
+          138,
+          98
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method025",
+      "ordinal": 25,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request025\",\"header_len\":46,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1},{\"name\":\"field03\",\"kind\":\"text\",\"offset\":34,\"bound\":24},{\"name\":\"field04\",\"kind\":\"u32\",\"offset\":42,\"bound\":4}]}",
+        "schema": [
+          134,
+          10,
+          125,
+          217,
+          77,
+          221,
+          142,
+          230,
+          229,
+          6,
+          232,
+          206,
+          28,
+          206,
+          76,
+          54
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply025\",\"header_len\":43,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;9]\",\"offset\":34,\"bound\":9}]}",
+        "schema": [
+          215,
+          37,
+          239,
+          41,
+          143,
+          2,
+          146,
+          115,
+          231,
+          88,
+          162,
+          51,
+          88,
+          151,
+          242,
+          186
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method026",
+      "ordinal": 26,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request026\",\"header_len\":50,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;4]\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":28,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":29,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bool\",\"offset\":37,\"bound\":1},{\"name\":\"field04\",\"kind\":\"text\",\"offset\":38,\"bound\":32},{\"name\":\"field05\",\"kind\":\"u32\",\"offset\":46,\"bound\":4}]}",
+        "schema": [
+          252,
+          178,
+          42,
+          160,
+          182,
+          244,
+          128,
+          37,
+          162,
+          158,
+          255,
+          250,
+          139,
+          174,
+          94,
+          135
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply026\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          76,
+          183,
+          174,
+          181,
+          175,
+          162,
+          204,
+          38,
+          4,
+          0,
+          243,
+          218,
+          113,
+          98,
+          227,
+          68
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method027",
+      "ordinal": 27,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request027\",\"header_len\":74,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;12]\",\"offset\":40,\"bound\":12},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":52,\"bound\":1},{\"name\":\"field03\",\"kind\":\"u64\",\"offset\":53,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bool\",\"offset\":61,\"bound\":1},{\"name\":\"field05\",\"kind\":\"text\",\"offset\":62,\"bound\":40},{\"name\":\"field06\",\"kind\":\"u32\",\"offset\":70,\"bound\":4}]}",
+        "schema": [
+          103,
+          69,
+          206,
+          167,
+          169,
+          56,
+          18,
+          255,
+          204,
+          111,
+          96,
+          200,
+          192,
+          247,
+          129,
+          198
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply027\",\"header_len\":51,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;11]\",\"offset\":24,\"bound\":11},{\"name\":\"label\",\"kind\":\"text\",\"offset\":35,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":43,\"bound\":8}]}",
+        "schema": [
+          147,
+          92,
+          105,
+          7,
+          123,
+          168,
+          67,
+          113,
+          103,
+          120,
+          183,
+          183,
+          67,
+          139,
+          41,
+          118
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method028",
+      "ordinal": 28,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request028\",\"header_len\":84,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;20]\",\"offset\":42,\"bound\":20},{\"name\":\"field03\",\"kind\":\"u8\",\"offset\":62,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u64\",\"offset\":63,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bool\",\"offset\":71,\"bound\":1},{\"name\":\"field06\",\"kind\":\"text\",\"offset\":72,\"bound\":48},{\"name\":\"field07\",\"kind\":\"u32\",\"offset\":80,\"bound\":4}]}",
+        "schema": [
+          143,
+          110,
+          153,
+          211,
+          118,
+          10,
+          182,
+          218,
+          127,
+          100,
+          238,
+          151,
+          147,
+          166,
+          130,
+          96
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply028\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          47,
+          101,
+          19,
+          238,
+          36,
+          242,
+          193,
+          70,
+          122,
+          196,
+          223,
+          249,
+          188,
+          19,
+          202,
+          206
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method029",
+      "ordinal": 29,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request029\",\"header_len\":76,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":32},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16},{\"name\":\"field03\",\"kind\":\"[u8;4]\",\"offset\":50,\"bound\":4},{\"name\":\"field04\",\"kind\":\"u8\",\"offset\":54,\"bound\":1},{\"name\":\"field05\",\"kind\":\"u64\",\"offset\":55,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bool\",\"offset\":63,\"bound\":1},{\"name\":\"field07\",\"kind\":\"text\",\"offset\":64,\"bound\":24},{\"name\":\"field08\",\"kind\":\"u32\",\"offset\":72,\"bound\":4}]}",
+        "schema": [
+          51,
+          109,
+          56,
+          174,
+          1,
+          163,
+          166,
+          240,
+          157,
+          74,
+          82,
+          119,
+          140,
+          32,
+          158,
+          85
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply029\",\"header_len\":69,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;13]\",\"offset\":56,\"bound\":13}]}",
+        "schema": [
+          124,
+          248,
+          108,
+          215,
+          223,
+          117,
+          148,
+          245,
+          60,
+          63,
+          115,
+          213,
+          211,
+          19,
+          223,
+          51
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method030",
+      "ordinal": 30,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request030\",\"header_len\":92,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":48},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2},{\"name\":\"field03\",\"kind\":\"u128\",\"offset\":42,\"bound\":16},{\"name\":\"field04\",\"kind\":\"[u8;12]\",\"offset\":58,\"bound\":12},{\"name\":\"field05\",\"kind\":\"u8\",\"offset\":70,\"bound\":1},{\"name\":\"field06\",\"kind\":\"u64\",\"offset\":71,\"bound\":8},{\"name\":\"field07\",\"kind\":\"bool\",\"offset\":79,\"bound\":1},{\"name\":\"field08\",\"kind\":\"text\",\"offset\":80,\"bound\":32},{\"name\":\"field09\",\"kind\":\"u32\",\"offset\":88,\"bound\":4}]}",
+        "schema": [
+          70,
+          255,
+          181,
+          208,
+          21,
+          162,
+          140,
+          155,
+          209,
+          45,
+          87,
+          227,
+          170,
+          67,
+          109,
+          218
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply030\",\"header_len\":62,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;14]\",\"offset\":32,\"bound\":14},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":46,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":54,\"bound\":8}]}",
+        "schema": [
+          224,
+          243,
+          66,
+          226,
+          94,
+          115,
+          105,
+          55,
+          147,
+          81,
+          169,
+          12,
+          200,
+          3,
+          15,
+          184
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method031",
+      "ordinal": 31,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request031\",\"header_len\":32,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8}]}",
+        "schema": [
+          80,
+          223,
+          72,
+          31,
+          255,
+          150,
+          31,
+          174,
+          83,
+          44,
+          221,
+          133,
+          244,
+          10,
+          23,
+          16
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply031\",\"header_len\":49,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;15]\",\"offset\":34,\"bound\":15}]}",
+        "schema": [
+          9,
+          148,
+          168,
+          229,
+          88,
+          231,
+          98,
+          236,
+          226,
+          67,
+          254,
+          164,
+          236,
+          206,
+          13,
+          53
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method032",
+      "ordinal": 32,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request032\",\"header_len\":33,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8}]}",
+        "schema": [
+          85,
+          128,
+          201,
+          67,
+          124,
+          184,
+          100,
+          205,
+          20,
+          106,
+          18,
+          167,
+          145,
+          180,
+          58,
+          232
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply032\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          31,
+          232,
+          182,
+          58,
+          204,
+          62,
+          49,
+          120,
+          153,
+          93,
+          152,
+          252,
+          96,
+          83,
+          246,
+          111
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method033",
+      "ordinal": 33,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request033\",\"header_len\":34,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;1]\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":25,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":26,\"bound\":8}]}",
+        "schema": [
+          106,
+          129,
+          146,
+          33,
+          74,
+          254,
+          251,
+          217,
+          234,
+          50,
+          216,
+          140,
+          240,
+          134,
+          168,
+          139
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply033\",\"header_len\":41,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;1]\",\"offset\":24,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":25,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":33,\"bound\":8}]}",
+        "schema": [
+          149,
+          246,
+          24,
+          169,
+          70,
+          130,
+          98,
+          142,
+          182,
+          53,
+          129,
+          195,
+          128,
+          7,
+          141,
+          188
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method034",
+      "ordinal": 34,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request034\",\"header_len\":58,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;9]\",\"offset\":40,\"bound\":9},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":49,\"bound\":1},{\"name\":\"field03\",\"kind\":\"u64\",\"offset\":50,\"bound\":8}]}",
+        "schema": [
+          177,
+          53,
+          23,
+          83,
+          233,
+          196,
+          136,
+          136,
+          111,
+          121,
+          144,
+          210,
+          237,
+          42,
+          13,
+          51
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply034\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          195,
+          175,
+          41,
+          68,
+          165,
+          87,
+          98,
+          2,
+          102,
+          233,
+          62,
+          135,
+          169,
+          69,
+          181,
+          85
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method035",
+      "ordinal": 35,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request035\",\"header_len\":68,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;17]\",\"offset\":42,\"bound\":17},{\"name\":\"field03\",\"kind\":\"u8\",\"offset\":59,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u64\",\"offset\":60,\"bound\":8}]}",
+        "schema": [
+          59,
+          16,
+          81,
+          252,
+          162,
+          75,
+          71,
+          193,
+          180,
+          104,
+          209,
+          16,
+          91,
+          28,
+          96,
+          67
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply035\",\"header_len\":59,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;3]\",\"offset\":56,\"bound\":3}]}",
+        "schema": [
+          120,
+          23,
+          164,
+          176,
+          255,
+          4,
+          89,
+          253,
+          104,
+          24,
+          81,
+          75,
+          48,
+          91,
+          178,
+          246
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method036",
+      "ordinal": 36,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request036\",\"header_len\":60,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":80},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16},{\"name\":\"field03\",\"kind\":\"[u8;1]\",\"offset\":50,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u8\",\"offset\":51,\"bound\":1},{\"name\":\"field05\",\"kind\":\"u64\",\"offset\":52,\"bound\":8}]}",
+        "schema": [
+          108,
+          147,
+          190,
+          158,
+          59,
+          82,
+          169,
+          53,
+          94,
+          147,
+          25,
+          244,
+          136,
+          92,
+          189,
+          203
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply036\",\"header_len\":52,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;4]\",\"offset\":32,\"bound\":4},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":36,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":44,\"bound\":8}]}",
+        "schema": [
+          11,
+          94,
+          76,
+          156,
+          106,
+          104,
+          84,
+          221,
+          169,
+          215,
+          118,
+          69,
+          98,
+          152,
+          225,
+          57
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method037",
+      "ordinal": 37,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request037\",\"header_len\":76,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":32},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2},{\"name\":\"field03\",\"kind\":\"u128\",\"offset\":42,\"bound\":16},{\"name\":\"field04\",\"kind\":\"[u8;9]\",\"offset\":58,\"bound\":9},{\"name\":\"field05\",\"kind\":\"u8\",\"offset\":67,\"bound\":1},{\"name\":\"field06\",\"kind\":\"u64\",\"offset\":68,\"bound\":8}]}",
+        "schema": [
+          68,
+          94,
+          110,
+          75,
+          29,
+          18,
+          162,
+          189,
+          233,
+          192,
+          27,
+          11,
+          197,
+          147,
+          100,
+          207
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply037\",\"header_len\":39,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;5]\",\"offset\":34,\"bound\":5}]}",
+        "schema": [
+          45,
+          109,
+          237,
+          20,
+          227,
+          158,
+          138,
+          34,
+          84,
+          40,
+          234,
+          52,
+          124,
+          103,
+          217,
+          25
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method038",
+      "ordinal": 38,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request038\",\"header_len\":88,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":48},{\"name\":\"field03\",\"kind\":\"u16\",\"offset\":44,\"bound\":2},{\"name\":\"field04\",\"kind\":\"u128\",\"offset\":46,\"bound\":16},{\"name\":\"field05\",\"kind\":\"[u8;17]\",\"offset\":62,\"bound\":17},{\"name\":\"field06\",\"kind\":\"u8\",\"offset\":79,\"bound\":1},{\"name\":\"field07\",\"kind\":\"u64\",\"offset\":80,\"bound\":8}]}",
+        "schema": [
+          241,
+          233,
+          7,
+          203,
+          47,
+          157,
+          205,
+          222,
+          196,
+          128,
+          41,
+          110,
+          24,
+          102,
+          164,
+          182
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply038\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          100,
+          237,
+          6,
+          140,
+          6,
+          225,
+          242,
+          228,
+          164,
+          27,
+          58,
+          44,
+          95,
+          126,
+          155,
+          100
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method039",
+      "ordinal": 39,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request039\",\"header_len\":80,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":40},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bytes\",\"offset\":44,\"bound\":64},{\"name\":\"field04\",\"kind\":\"u16\",\"offset\":52,\"bound\":2},{\"name\":\"field05\",\"kind\":\"u128\",\"offset\":54,\"bound\":16},{\"name\":\"field06\",\"kind\":\"[u8;1]\",\"offset\":70,\"bound\":1},{\"name\":\"field07\",\"kind\":\"u8\",\"offset\":71,\"bound\":1},{\"name\":\"field08\",\"kind\":\"u64\",\"offset\":72,\"bound\":8}]}",
+        "schema": [
+          58,
+          54,
+          174,
+          114,
+          42,
+          46,
+          145,
+          14,
+          126,
+          40,
+          56,
+          201,
+          243,
+          82,
+          108,
+          68
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply039\",\"header_len\":47,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;7]\",\"offset\":24,\"bound\":7},{\"name\":\"label\",\"kind\":\"text\",\"offset\":31,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":39,\"bound\":8}]}",
+        "schema": [
+          4,
+          99,
+          160,
+          254,
+          13,
+          115,
+          117,
+          89,
+          99,
+          227,
+          204,
+          50,
+          11,
+          249,
+          156,
+          133
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method040",
+      "ordinal": 40,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request040\",\"header_len\":89,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":48},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4},{\"name\":\"field03\",\"kind\":\"i64\",\"offset\":37,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bytes\",\"offset\":45,\"bound\":80},{\"name\":\"field05\",\"kind\":\"u16\",\"offset\":53,\"bound\":2},{\"name\":\"field06\",\"kind\":\"u128\",\"offset\":55,\"bound\":16},{\"name\":\"field07\",\"kind\":\"[u8;9]\",\"offset\":71,\"bound\":9},{\"name\":\"field08\",\"kind\":\"u8\",\"offset\":80,\"bound\":1},{\"name\":\"field09\",\"kind\":\"u64\",\"offset\":81,\"bound\":8}]}",
+        "schema": [
+          112,
+          59,
+          185,
+          168,
+          124,
+          22,
+          37,
+          36,
+          219,
+          70,
+          57,
+          244,
+          130,
+          153,
+          198,
+          97
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply040\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          6,
+          190,
+          43,
+          180,
+          137,
+          166,
+          39,
+          38,
+          183,
+          123,
+          245,
+          103,
+          0,
+          216,
+          30,
+          230
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method041",
+      "ordinal": 41,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request041\",\"header_len\":40,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16}]}",
+        "schema": [
+          220,
+          19,
+          170,
+          155,
+          94,
+          175,
+          175,
+          236,
+          150,
+          74,
+          192,
+          33,
+          56,
+          178,
+          74,
+          32
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply041\",\"header_len\":65,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;9]\",\"offset\":56,\"bound\":9}]}",
+        "schema": [
+          230,
+          124,
+          24,
+          16,
+          86,
+          111,
+          127,
+          232,
+          212,
+          236,
+          179,
+          184,
+          33,
+          11,
+          21,
+          58
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method042",
+      "ordinal": 42,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request042\",\"header_len\":42,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16}]}",
+        "schema": [
+          237,
+          79,
+          171,
+          123,
+          103,
+          111,
+          55,
+          86,
+          18,
+          191,
+          117,
+          119,
+          12,
+          146,
+          219,
+          88
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply042\",\"header_len\":58,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;10]\",\"offset\":32,\"bound\":10},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":42,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":50,\"bound\":8}]}",
+        "schema": [
+          27,
+          83,
+          42,
+          142,
+          108,
+          89,
+          106,
+          44,
+          102,
+          181,
+          171,
+          148,
+          47,
+          10,
+          217,
+          182
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method043",
+      "ordinal": 43,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request043\",\"header_len\":50,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":64},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          77,
+          152,
+          14,
+          232,
+          147,
+          246,
+          161,
+          13,
+          101,
+          161,
+          23,
+          242,
+          250,
+          45,
+          100,
+          63
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply043\",\"header_len\":45,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;11]\",\"offset\":34,\"bound\":11}]}",
+        "schema": [
+          114,
+          232,
+          191,
+          81,
+          92,
+          239,
+          206,
+          42,
+          213,
+          143,
+          158,
+          3,
+          149,
+          85,
+          111,
+          125
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method044",
+      "ordinal": 44,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request044\",\"header_len\":58,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":80},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2},{\"name\":\"field03\",\"kind\":\"u128\",\"offset\":42,\"bound\":16}]}",
+        "schema": [
+          56,
+          146,
+          118,
+          6,
+          124,
+          118,
+          30,
+          131,
+          133,
+          177,
+          248,
+          209,
+          67,
+          122,
+          89,
+          211
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply044\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          6,
+          148,
+          37,
+          197,
+          2,
+          134,
+          55,
+          208,
+          85,
+          251,
+          167,
+          227,
+          224,
+          159,
+          18,
+          182
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method045",
+      "ordinal": 45,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request045\",\"header_len\":62,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":32},{\"name\":\"field03\",\"kind\":\"u16\",\"offset\":44,\"bound\":2},{\"name\":\"field04\",\"kind\":\"u128\",\"offset\":46,\"bound\":16}]}",
+        "schema": [
+          216,
+          190,
+          238,
+          31,
+          143,
+          75,
+          226,
+          60,
+          94,
+          25,
+          32,
+          5,
+          244,
+          145,
+          93,
+          227
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply045\",\"header_len\":53,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;13]\",\"offset\":24,\"bound\":13},{\"name\":\"label\",\"kind\":\"text\",\"offset\":37,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":45,\"bound\":8}]}",
+        "schema": [
+          140,
+          35,
+          76,
+          217,
+          178,
+          147,
+          217,
+          195,
+          162,
+          85,
+          126,
+          176,
+          238,
+          33,
+          105,
+          58
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method046",
+      "ordinal": 46,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request046\",\"header_len\":70,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":32},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bytes\",\"offset\":44,\"bound\":48},{\"name\":\"field04\",\"kind\":\"u16\",\"offset\":52,\"bound\":2},{\"name\":\"field05\",\"kind\":\"u128\",\"offset\":54,\"bound\":16}]}",
+        "schema": [
+          168,
+          109,
+          89,
+          198,
+          15,
+          234,
+          33,
+          181,
+          255,
+          148,
+          95,
+          184,
+          79,
+          120,
+          99,
+          149
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply046\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          163,
+          165,
+          79,
+          241,
+          67,
+          34,
+          195,
+          135,
+          74,
+          217,
+          23,
+          162,
+          85,
+          37,
+          191,
+          116
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method047",
+      "ordinal": 47,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request047\",\"header_len\":71,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":40},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4},{\"name\":\"field03\",\"kind\":\"i64\",\"offset\":37,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bytes\",\"offset\":45,\"bound\":64},{\"name\":\"field05\",\"kind\":\"u16\",\"offset\":53,\"bound\":2},{\"name\":\"field06\",\"kind\":\"u128\",\"offset\":55,\"bound\":16}]}",
+        "schema": [
+          141,
+          152,
+          98,
+          33,
+          99,
+          236,
+          245,
+          135,
+          35,
+          164,
+          150,
+          21,
+          254,
+          4,
+          161,
+          161
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply047\",\"header_len\":71,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;15]\",\"offset\":56,\"bound\":15}]}",
+        "schema": [
+          89,
+          98,
+          29,
+          121,
+          191,
+          29,
+          29,
+          217,
+          16,
+          6,
+          157,
+          46,
+          44,
+          185,
+          144,
+          86
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method048",
+      "ordinal": 48,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request048\",\"header_len\":79,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":48},{\"name\":\"field03\",\"kind\":\"u32\",\"offset\":41,\"bound\":4},{\"name\":\"field04\",\"kind\":\"i64\",\"offset\":45,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bytes\",\"offset\":53,\"bound\":80},{\"name\":\"field06\",\"kind\":\"u16\",\"offset\":61,\"bound\":2},{\"name\":\"field07\",\"kind\":\"u128\",\"offset\":63,\"bound\":16}]}",
+        "schema": [
+          2,
+          236,
+          197,
+          179,
+          246,
+          63,
+          107,
+          232,
+          107,
+          185,
+          36,
+          34,
+          205,
+          19,
+          155,
+          170
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply048\",\"header_len\":64,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;16]\",\"offset\":32,\"bound\":16},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":48,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":56,\"bound\":8}]}",
+        "schema": [
+          182,
+          61,
+          104,
+          223,
+          100,
+          224,
+          97,
+          27,
+          190,
+          152,
+          142,
+          150,
+          122,
+          149,
+          26,
+          252
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method049",
+      "ordinal": 49,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request049\",\"header_len\":80,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1},{\"name\":\"field03\",\"kind\":\"text\",\"offset\":34,\"bound\":24},{\"name\":\"field04\",\"kind\":\"u32\",\"offset\":42,\"bound\":4},{\"name\":\"field05\",\"kind\":\"i64\",\"offset\":46,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bytes\",\"offset\":54,\"bound\":32},{\"name\":\"field07\",\"kind\":\"u16\",\"offset\":62,\"bound\":2},{\"name\":\"field08\",\"kind\":\"u128\",\"offset\":64,\"bound\":16}]}",
+        "schema": [
+          26,
+          31,
+          98,
+          10,
+          18,
+          97,
+          167,
+          127,
+          110,
+          78,
+          158,
+          107,
+          62,
+          218,
+          148,
+          254
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply049\",\"header_len\":35,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;1]\",\"offset\":34,\"bound\":1}]}",
+        "schema": [
+          248,
+          161,
+          198,
+          144,
+          97,
+          214,
+          31,
+          87,
+          59,
+          17,
+          145,
+          129,
+          87,
+          163,
+          54,
+          23
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method050",
+      "ordinal": 50,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request050\",\"header_len\":84,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;4]\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":28,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":29,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bool\",\"offset\":37,\"bound\":1},{\"name\":\"field04\",\"kind\":\"text\",\"offset\":38,\"bound\":32},{\"name\":\"field05\",\"kind\":\"u32\",\"offset\":46,\"bound\":4},{\"name\":\"field06\",\"kind\":\"i64\",\"offset\":50,\"bound\":8},{\"name\":\"field07\",\"kind\":\"bytes\",\"offset\":58,\"bound\":48},{\"name\":\"field08\",\"kind\":\"u16\",\"offset\":66,\"bound\":2},{\"name\":\"field09\",\"kind\":\"u128\",\"offset\":68,\"bound\":16}]}",
+        "schema": [
+          86,
+          166,
+          3,
+          205,
+          15,
+          216,
+          0,
+          249,
+          210,
+          40,
+          67,
+          249,
+          81,
+          192,
+          125,
+          11
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply050\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          34,
+          48,
+          96,
+          118,
+          252,
+          111,
+          203,
+          198,
+          127,
+          146,
+          57,
+          34,
+          100,
+          18,
+          156,
+          164
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method051",
+      "ordinal": 51,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request051\",\"header_len\":32,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8}]}",
+        "schema": [
+          135,
+          29,
+          37,
+          10,
+          173,
+          35,
+          87,
+          140,
+          241,
+          12,
+          191,
+          12,
+          235,
+          34,
+          33,
+          250
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply051\",\"header_len\":43,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;3]\",\"offset\":24,\"bound\":3},{\"name\":\"label\",\"kind\":\"text\",\"offset\":27,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":35,\"bound\":8}]}",
+        "schema": [
+          147,
+          217,
+          66,
+          215,
+          215,
+          53,
+          193,
+          79,
+          244,
+          103,
+          244,
+          97,
+          44,
+          1,
+          220,
+          202
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method052",
+      "ordinal": 52,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request052\",\"header_len\":36,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8}]}",
+        "schema": [
+          73,
+          200,
+          77,
+          140,
+          215,
+          23,
+          132,
+          158,
+          68,
+          86,
+          182,
+          88,
+          131,
+          121,
+          179,
+          235
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply052\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          45,
+          239,
+          85,
+          115,
+          151,
+          78,
+          42,
+          196,
+          103,
+          189,
+          225,
+          201,
+          188,
+          85,
+          95,
+          189
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method053",
+      "ordinal": 53,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request053\",\"header_len\":44,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":24},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8}]}",
+        "schema": [
+          155,
+          212,
+          242,
+          80,
+          170,
+          198,
+          166,
+          172,
+          188,
+          80,
+          143,
+          108,
+          81,
+          1,
+          210,
+          70
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply053\",\"header_len\":61,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;5]\",\"offset\":56,\"bound\":5}]}",
+        "schema": [
+          84,
+          40,
+          142,
+          148,
+          174,
+          229,
+          209,
+          27,
+          148,
+          250,
+          131,
+          131,
+          13,
+          139,
+          131,
+          153
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method054",
+      "ordinal": 54,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request054\",\"header_len\":45,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":32},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4},{\"name\":\"field03\",\"kind\":\"i64\",\"offset\":37,\"bound\":8}]}",
+        "schema": [
+          50,
+          163,
+          130,
+          147,
+          143,
+          240,
+          222,
+          18,
+          162,
+          208,
+          68,
+          114,
+          89,
+          193,
+          148,
+          167
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply054\",\"header_len\":54,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;6]\",\"offset\":32,\"bound\":6},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":38,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":46,\"bound\":8}]}",
+        "schema": [
+          235,
+          214,
+          219,
+          122,
+          41,
+          63,
+          119,
+          148,
+          246,
+          154,
+          250,
+          15,
+          166,
+          46,
+          28,
+          168
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method055",
+      "ordinal": 55,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request055\",\"header_len\":53,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":40},{\"name\":\"field03\",\"kind\":\"u32\",\"offset\":41,\"bound\":4},{\"name\":\"field04\",\"kind\":\"i64\",\"offset\":45,\"bound\":8}]}",
+        "schema": [
+          121,
+          7,
+          77,
+          232,
+          74,
+          93,
+          202,
+          40,
+          129,
+          154,
+          60,
+          16,
+          196,
+          133,
+          243,
+          220
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply055\",\"header_len\":41,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;7]\",\"offset\":34,\"bound\":7}]}",
+        "schema": [
+          172,
+          121,
+          234,
+          54,
+          115,
+          179,
+          100,
+          23,
+          201,
+          198,
+          113,
+          157,
+          178,
+          107,
+          6,
+          212
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method056",
+      "ordinal": 56,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request056\",\"header_len\":54,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1},{\"name\":\"field03\",\"kind\":\"text\",\"offset\":34,\"bound\":48},{\"name\":\"field04\",\"kind\":\"u32\",\"offset\":42,\"bound\":4},{\"name\":\"field05\",\"kind\":\"i64\",\"offset\":46,\"bound\":8}]}",
+        "schema": [
+          0,
+          211,
+          64,
+          199,
+          198,
+          223,
+          234,
+          246,
+          244,
+          15,
+          5,
+          144,
+          36,
+          196,
+          217,
+          78
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply056\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          185,
+          98,
+          11,
+          153,
+          175,
+          49,
+          129,
+          171,
+          241,
+          83,
+          182,
+          117,
+          76,
+          172,
+          211,
+          125
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method057",
+      "ordinal": 57,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request057\",\"header_len\":55,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;1]\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":25,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bool\",\"offset\":34,\"bound\":1},{\"name\":\"field04\",\"kind\":\"text\",\"offset\":35,\"bound\":24},{\"name\":\"field05\",\"kind\":\"u32\",\"offset\":43,\"bound\":4},{\"name\":\"field06\",\"kind\":\"i64\",\"offset\":47,\"bound\":8}]}",
+        "schema": [
+          185,
+          17,
+          174,
+          60,
+          105,
+          70,
+          132,
+          215,
+          104,
+          60,
+          205,
+          173,
+          17,
+          219,
+          81,
+          151
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply057\",\"header_len\":49,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;9]\",\"offset\":24,\"bound\":9},{\"name\":\"label\",\"kind\":\"text\",\"offset\":33,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":41,\"bound\":8}]}",
+        "schema": [
+          11,
+          217,
+          131,
+          84,
+          129,
+          8,
+          114,
+          221,
+          209,
+          171,
+          67,
+          244,
+          56,
+          127,
+          11,
+          44
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method058",
+      "ordinal": 58,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request058\",\"header_len\":79,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;9]\",\"offset\":40,\"bound\":9},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":49,\"bound\":1},{\"name\":\"field03\",\"kind\":\"u64\",\"offset\":50,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bool\",\"offset\":58,\"bound\":1},{\"name\":\"field05\",\"kind\":\"text\",\"offset\":59,\"bound\":32},{\"name\":\"field06\",\"kind\":\"u32\",\"offset\":67,\"bound\":4},{\"name\":\"field07\",\"kind\":\"i64\",\"offset\":71,\"bound\":8}]}",
+        "schema": [
+          134,
+          233,
+          63,
+          204,
+          10,
+          250,
+          109,
+          11,
+          68,
+          254,
+          131,
+          234,
+          59,
+          149,
+          202,
+          237
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply058\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          110,
+          28,
+          165,
+          33,
+          79,
+          16,
+          111,
+          83,
+          116,
+          196,
+          25,
+          158,
+          151,
+          149,
+          216,
+          198
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method059",
+      "ordinal": 59,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request059\",\"header_len\":89,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;17]\",\"offset\":42,\"bound\":17},{\"name\":\"field03\",\"kind\":\"u8\",\"offset\":59,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u64\",\"offset\":60,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bool\",\"offset\":68,\"bound\":1},{\"name\":\"field06\",\"kind\":\"text\",\"offset\":69,\"bound\":40},{\"name\":\"field07\",\"kind\":\"u32\",\"offset\":77,\"bound\":4},{\"name\":\"field08\",\"kind\":\"i64\",\"offset\":81,\"bound\":8}]}",
+        "schema": [
+          194,
+          172,
+          172,
+          64,
+          75,
+          200,
+          61,
+          69,
+          84,
+          28,
+          135,
+          208,
+          188,
+          213,
+          144,
+          212
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply059\",\"header_len\":67,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;11]\",\"offset\":56,\"bound\":11}]}",
+        "schema": [
+          156,
+          96,
+          244,
+          215,
+          200,
+          5,
+          185,
+          170,
+          157,
+          239,
+          122,
+          147,
+          216,
+          20,
+          55,
+          91
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method060",
+      "ordinal": 60,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request060\",\"header_len\":81,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":80},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16},{\"name\":\"field03\",\"kind\":\"[u8;1]\",\"offset\":50,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u8\",\"offset\":51,\"bound\":1},{\"name\":\"field05\",\"kind\":\"u64\",\"offset\":52,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bool\",\"offset\":60,\"bound\":1},{\"name\":\"field07\",\"kind\":\"text\",\"offset\":61,\"bound\":48},{\"name\":\"field08\",\"kind\":\"u32\",\"offset\":69,\"bound\":4},{\"name\":\"field09\",\"kind\":\"i64\",\"offset\":73,\"bound\":8}]}",
+        "schema": [
+          145,
+          125,
+          222,
+          8,
+          241,
+          157,
+          255,
+          44,
+          226,
+          197,
+          32,
+          92,
+          110,
+          252,
+          60,
+          145
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply060\",\"header_len\":60,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;12]\",\"offset\":32,\"bound\":12},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":44,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":52,\"bound\":8}]}",
+        "schema": [
+          47,
+          97,
+          214,
+          179,
+          94,
+          49,
+          73,
+          32,
+          75,
+          131,
+          18,
+          145,
+          205,
+          14,
+          120,
+          140
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method061",
+      "ordinal": 61,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request061\",\"header_len\":25,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1}]}",
+        "schema": [
+          184,
+          35,
+          178,
+          187,
+          254,
+          8,
+          96,
+          149,
+          183,
+          191,
+          133,
+          230,
+          142,
+          144,
+          208,
+          7
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply061\",\"header_len\":47,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;13]\",\"offset\":34,\"bound\":13}]}",
+        "schema": [
+          107,
+          56,
+          149,
+          177,
+          221,
+          113,
+          40,
+          142,
+          89,
+          24,
+          171,
+          176,
+          156,
+          167,
+          184,
+          91
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method062",
+      "ordinal": 62,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request062\",\"header_len\":33,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1}]}",
+        "schema": [
+          140,
+          116,
+          144,
+          235,
+          44,
+          64,
+          76,
+          192,
+          75,
+          4,
+          30,
+          253,
+          186,
+          75,
+          186,
+          178
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply062\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          73,
+          31,
+          62,
+          181,
+          113,
+          196,
+          106,
+          68,
+          172,
+          108,
+          167,
+          7,
+          100,
+          165,
+          213,
+          85
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method063",
+      "ordinal": 63,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request063\",\"header_len\":34,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1}]}",
+        "schema": [
+          231,
+          60,
+          25,
+          86,
+          233,
+          154,
+          174,
+          243,
+          163,
+          145,
+          87,
+          68,
+          54,
+          2,
+          124,
+          71
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply063\",\"header_len\":55,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;15]\",\"offset\":24,\"bound\":15},{\"name\":\"label\",\"kind\":\"text\",\"offset\":39,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":47,\"bound\":8}]}",
+        "schema": [
+          246,
+          193,
+          131,
+          38,
+          90,
+          179,
+          136,
+          250,
+          98,
+          229,
+          65,
+          88,
+          230,
+          111,
+          203,
+          135
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method064",
+      "ordinal": 64,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request064\",\"header_len\":56,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;22]\",\"offset\":24,\"bound\":22},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":46,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":47,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bool\",\"offset\":55,\"bound\":1}]}",
+        "schema": [
+          206,
+          229,
+          105,
+          161,
+          200,
+          21,
+          223,
+          93,
+          107,
+          47,
+          78,
+          191,
+          157,
+          164,
+          31,
+          20
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply064\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          214,
+          35,
+          199,
+          129,
+          22,
+          213,
+          53,
+          118,
+          88,
+          2,
+          106,
+          139,
+          16,
+          173,
+          124,
+          200
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method065",
+      "ordinal": 65,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request065\",\"header_len\":56,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;6]\",\"offset\":40,\"bound\":6},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":46,\"bound\":1},{\"name\":\"field03\",\"kind\":\"u64\",\"offset\":47,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bool\",\"offset\":55,\"bound\":1}]}",
+        "schema": [
+          96,
+          167,
+          135,
+          133,
+          44,
+          35,
+          73,
+          61,
+          116,
+          224,
+          73,
+          66,
+          66,
+          56,
+          144,
+          173
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply065\",\"header_len\":57,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;1]\",\"offset\":56,\"bound\":1}]}",
+        "schema": [
+          11,
+          255,
+          172,
+          75,
+          162,
+          104,
+          203,
+          122,
+          222,
+          91,
+          46,
+          255,
+          127,
+          226,
+          111,
+          87
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method066",
+      "ordinal": 66,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request066\",\"header_len\":66,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;14]\",\"offset\":42,\"bound\":14},{\"name\":\"field03\",\"kind\":\"u8\",\"offset\":56,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u64\",\"offset\":57,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bool\",\"offset\":65,\"bound\":1}]}",
+        "schema": [
+          155,
+          243,
+          69,
+          98,
+          24,
+          224,
+          11,
+          194,
+          229,
+          86,
+          240,
+          166,
+          37,
+          116,
+          166,
+          38
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply066\",\"header_len\":50,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;2]\",\"offset\":32,\"bound\":2},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":42,\"bound\":8}]}",
+        "schema": [
+          42,
+          77,
+          96,
+          167,
+          11,
+          226,
+          144,
+          252,
+          72,
+          222,
+          131,
+          191,
+          118,
+          48,
+          229,
+          74
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method067",
+      "ordinal": 67,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request067\",\"header_len\":82,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":64},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16},{\"name\":\"field03\",\"kind\":\"[u8;22]\",\"offset\":50,\"bound\":22},{\"name\":\"field04\",\"kind\":\"u8\",\"offset\":72,\"bound\":1},{\"name\":\"field05\",\"kind\":\"u64\",\"offset\":73,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bool\",\"offset\":81,\"bound\":1}]}",
+        "schema": [
+          137,
+          149,
+          68,
+          73,
+          124,
+          106,
+          241,
+          186,
+          177,
+          167,
+          30,
+          138,
+          238,
+          21,
+          77,
+          133
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply067\",\"header_len\":37,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;3]\",\"offset\":34,\"bound\":3}]}",
+        "schema": [
+          141,
+          227,
+          201,
+          245,
+          8,
+          205,
+          243,
+          102,
+          183,
+          150,
+          182,
+          163,
+          193,
+          251,
+          176,
+          61
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method068",
+      "ordinal": 68,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request068\",\"header_len\":74,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":80},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2},{\"name\":\"field03\",\"kind\":\"u128\",\"offset\":42,\"bound\":16},{\"name\":\"field04\",\"kind\":\"[u8;6]\",\"offset\":58,\"bound\":6},{\"name\":\"field05\",\"kind\":\"u8\",\"offset\":64,\"bound\":1},{\"name\":\"field06\",\"kind\":\"u64\",\"offset\":65,\"bound\":8},{\"name\":\"field07\",\"kind\":\"bool\",\"offset\":73,\"bound\":1}]}",
+        "schema": [
+          162,
+          129,
+          140,
+          4,
+          210,
+          188,
+          194,
+          229,
+          191,
+          196,
+          132,
+          130,
+          164,
+          97,
+          164,
+          199
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply068\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          19,
+          3,
+          126,
+          185,
+          0,
+          175,
+          55,
+          118,
+          9,
+          237,
+          43,
+          222,
+          3,
+          48,
+          66,
+          213
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method069",
+      "ordinal": 69,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request069\",\"header_len\":86,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":32},{\"name\":\"field03\",\"kind\":\"u16\",\"offset\":44,\"bound\":2},{\"name\":\"field04\",\"kind\":\"u128\",\"offset\":46,\"bound\":16},{\"name\":\"field05\",\"kind\":\"[u8;14]\",\"offset\":62,\"bound\":14},{\"name\":\"field06\",\"kind\":\"u8\",\"offset\":76,\"bound\":1},{\"name\":\"field07\",\"kind\":\"u64\",\"offset\":77,\"bound\":8},{\"name\":\"field08\",\"kind\":\"bool\",\"offset\":85,\"bound\":1}]}",
+        "schema": [
+          220,
+          86,
+          99,
+          132,
+          172,
+          153,
+          218,
+          101,
+          148,
+          206,
+          187,
+          193,
+          77,
+          167,
+          133,
+          194
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply069\",\"header_len\":45,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;5]\",\"offset\":24,\"bound\":5},{\"name\":\"label\",\"kind\":\"text\",\"offset\":29,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":37,\"bound\":8}]}",
+        "schema": [
+          194,
+          158,
+          222,
+          22,
+          1,
+          222,
+          108,
+          14,
+          113,
+          179,
+          72,
+          192,
+          55,
+          143,
+          214,
+          155
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method070",
+      "ordinal": 70,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request070\",\"header_len\":102,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":32},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bytes\",\"offset\":44,\"bound\":48},{\"name\":\"field04\",\"kind\":\"u16\",\"offset\":52,\"bound\":2},{\"name\":\"field05\",\"kind\":\"u128\",\"offset\":54,\"bound\":16},{\"name\":\"field06\",\"kind\":\"[u8;22]\",\"offset\":70,\"bound\":22},{\"name\":\"field07\",\"kind\":\"u8\",\"offset\":92,\"bound\":1},{\"name\":\"field08\",\"kind\":\"u64\",\"offset\":93,\"bound\":8},{\"name\":\"field09\",\"kind\":\"bool\",\"offset\":101,\"bound\":1}]}",
+        "schema": [
+          134,
+          22,
+          22,
+          186,
+          141,
+          242,
+          117,
+          208,
+          196,
+          5,
+          16,
+          149,
+          2,
+          131,
+          25,
+          127
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply070\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          81,
+          155,
+          216,
+          29,
+          186,
+          127,
+          129,
+          187,
+          113,
+          121,
+          94,
+          86,
+          0,
+          63,
+          233,
+          184
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method071",
+      "ordinal": 71,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request071\",\"header_len\":43,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;19]\",\"offset\":24,\"bound\":19}]}",
+        "schema": [
+          123,
+          153,
+          117,
+          92,
+          232,
+          74,
+          223,
+          127,
+          106,
+          130,
+          217,
+          66,
+          107,
+          209,
+          80,
+          46
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply071\",\"header_len\":63,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;7]\",\"offset\":56,\"bound\":7}]}",
+        "schema": [
+          32,
+          44,
+          69,
+          196,
+          140,
+          6,
+          192,
+          91,
+          193,
+          182,
+          104,
+          109,
+          49,
+          115,
+          78,
+          167
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method072",
+      "ordinal": 72,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request072\",\"header_len\":43,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;3]\",\"offset\":40,\"bound\":3}]}",
+        "schema": [
+          151,
+          25,
+          85,
+          37,
+          127,
+          210,
+          235,
+          93,
+          41,
+          142,
+          233,
+          27,
+          87,
+          112,
+          57,
+          187
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply072\",\"header_len\":56,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;8]\",\"offset\":32,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":40,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8}]}",
+        "schema": [
+          168,
+          227,
+          167,
+          35,
+          2,
+          19,
+          18,
+          184,
+          125,
+          206,
+          193,
+          68,
+          106,
+          164,
+          98,
+          34
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method073",
+      "ordinal": 73,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request073\",\"header_len\":53,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;11]\",\"offset\":42,\"bound\":11}]}",
+        "schema": [
+          151,
+          236,
+          146,
+          27,
+          143,
+          115,
+          249,
+          112,
+          38,
+          117,
+          148,
+          144,
+          221,
+          179,
+          3,
+          39
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply073\",\"header_len\":43,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;9]\",\"offset\":34,\"bound\":9}]}",
+        "schema": [
+          57,
+          98,
+          185,
+          105,
+          200,
+          199,
+          50,
+          153,
+          222,
+          196,
+          139,
+          89,
+          246,
+          23,
+          174,
+          40
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method074",
+      "ordinal": 74,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request074\",\"header_len\":69,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":48},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16},{\"name\":\"field03\",\"kind\":\"[u8;19]\",\"offset\":50,\"bound\":19}]}",
+        "schema": [
+          177,
+          230,
+          186,
+          77,
+          147,
+          185,
+          79,
+          219,
+          112,
+          45,
+          163,
+          170,
+          148,
+          170,
+          21,
+          13
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply074\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          106,
+          159,
+          101,
+          30,
+          75,
+          29,
+          37,
+          61,
+          157,
+          87,
+          174,
+          138,
+          35,
+          195,
+          192,
+          202
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method075",
+      "ordinal": 75,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request075\",\"header_len\":61,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":64},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2},{\"name\":\"field03\",\"kind\":\"u128\",\"offset\":42,\"bound\":16},{\"name\":\"field04\",\"kind\":\"[u8;3]\",\"offset\":58,\"bound\":3}]}",
+        "schema": [
+          181,
+          123,
+          162,
+          88,
+          46,
+          56,
+          244,
+          71,
+          118,
+          4,
+          125,
+          240,
+          204,
+          95,
+          203,
+          243
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply075\",\"header_len\":51,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;11]\",\"offset\":24,\"bound\":11},{\"name\":\"label\",\"kind\":\"text\",\"offset\":35,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":43,\"bound\":8}]}",
+        "schema": [
+          22,
+          239,
+          189,
+          99,
+          139,
+          189,
+          197,
+          54,
+          211,
+          160,
+          218,
+          92,
+          44,
+          12,
+          114,
+          98
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method076",
+      "ordinal": 76,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request076\",\"header_len\":73,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":80},{\"name\":\"field03\",\"kind\":\"u16\",\"offset\":44,\"bound\":2},{\"name\":\"field04\",\"kind\":\"u128\",\"offset\":46,\"bound\":16},{\"name\":\"field05\",\"kind\":\"[u8;11]\",\"offset\":62,\"bound\":11}]}",
+        "schema": [
+          239,
+          146,
+          43,
+          116,
+          154,
+          186,
+          91,
+          206,
+          172,
+          52,
+          145,
+          219,
+          192,
+          87,
+          142,
+          200
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply076\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          147,
+          93,
+          160,
+          138,
+          141,
+          20,
+          97,
+          36,
+          199,
+          0,
+          157,
+          48,
+          86,
+          38,
+          108,
+          127
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method077",
+      "ordinal": 77,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request077\",\"header_len\":89,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":24},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bytes\",\"offset\":44,\"bound\":32},{\"name\":\"field04\",\"kind\":\"u16\",\"offset\":52,\"bound\":2},{\"name\":\"field05\",\"kind\":\"u128\",\"offset\":54,\"bound\":16},{\"name\":\"field06\",\"kind\":\"[u8;19]\",\"offset\":70,\"bound\":19}]}",
+        "schema": [
+          27,
+          191,
+          88,
+          41,
+          179,
+          90,
+          76,
+          116,
+          121,
+          237,
+          238,
+          39,
+          5,
+          234,
+          168,
+          41
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply077\",\"header_len\":69,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;13]\",\"offset\":56,\"bound\":13}]}",
+        "schema": [
+          195,
+          156,
+          39,
+          158,
+          23,
+          251,
+          139,
+          161,
+          52,
+          231,
+          25,
+          93,
+          244,
+          203,
+          91,
+          191
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method078",
+      "ordinal": 78,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request078\",\"header_len\":74,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":32},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4},{\"name\":\"field03\",\"kind\":\"i64\",\"offset\":37,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bytes\",\"offset\":45,\"bound\":48},{\"name\":\"field05\",\"kind\":\"u16\",\"offset\":53,\"bound\":2},{\"name\":\"field06\",\"kind\":\"u128\",\"offset\":55,\"bound\":16},{\"name\":\"field07\",\"kind\":\"[u8;3]\",\"offset\":71,\"bound\":3}]}",
+        "schema": [
+          32,
+          190,
+          27,
+          238,
+          8,
+          246,
+          104,
+          1,
+          17,
+          90,
+          7,
+          185,
+          28,
+          104,
+          134,
+          179
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply078\",\"header_len\":62,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;14]\",\"offset\":32,\"bound\":14},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":46,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":54,\"bound\":8}]}",
+        "schema": [
+          130,
+          213,
+          213,
+          78,
+          91,
+          232,
+          112,
+          124,
+          60,
+          86,
+          214,
+          252,
+          61,
+          13,
+          74,
+          187
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method079",
+      "ordinal": 79,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request079\",\"header_len\":90,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":40},{\"name\":\"field03\",\"kind\":\"u32\",\"offset\":41,\"bound\":4},{\"name\":\"field04\",\"kind\":\"i64\",\"offset\":45,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bytes\",\"offset\":53,\"bound\":64},{\"name\":\"field06\",\"kind\":\"u16\",\"offset\":61,\"bound\":2},{\"name\":\"field07\",\"kind\":\"u128\",\"offset\":63,\"bound\":16},{\"name\":\"field08\",\"kind\":\"[u8;11]\",\"offset\":79,\"bound\":11}]}",
+        "schema": [
+          238,
+          88,
+          194,
+          248,
+          69,
+          29,
+          29,
+          83,
+          249,
+          59,
+          51,
+          95,
+          246,
+          173,
+          200,
+          118
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply079\",\"header_len\":49,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;15]\",\"offset\":34,\"bound\":15}]}",
+        "schema": [
+          212,
+          63,
+          64,
+          226,
+          35,
+          78,
+          80,
+          114,
+          0,
+          30,
+          129,
+          39,
+          115,
+          54,
+          68,
+          98
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method080",
+      "ordinal": 80,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request080\",\"header_len\":99,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1},{\"name\":\"field03\",\"kind\":\"text\",\"offset\":34,\"bound\":48},{\"name\":\"field04\",\"kind\":\"u32\",\"offset\":42,\"bound\":4},{\"name\":\"field05\",\"kind\":\"i64\",\"offset\":46,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bytes\",\"offset\":54,\"bound\":80},{\"name\":\"field07\",\"kind\":\"u16\",\"offset\":62,\"bound\":2},{\"name\":\"field08\",\"kind\":\"u128\",\"offset\":64,\"bound\":16},{\"name\":\"field09\",\"kind\":\"[u8;19]\",\"offset\":80,\"bound\":19}]}",
+        "schema": [
+          187,
+          128,
+          194,
+          12,
+          74,
+          189,
+          154,
+          236,
+          153,
+          74,
+          157,
+          64,
+          230,
+          97,
+          184,
+          58
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply080\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          137,
+          211,
+          17,
+          200,
+          70,
+          203,
+          194,
+          124,
+          33,
+          157,
+          8,
+          88,
+          165,
+          99,
+          219,
+          226
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method081",
+      "ordinal": 81,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request081\",\"header_len\":32,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":32}]}",
+        "schema": [
+          246,
+          141,
+          50,
+          116,
+          192,
+          202,
+          94,
+          143,
+          129,
+          5,
+          202,
+          165,
+          43,
+          124,
+          164,
+          1
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply081\",\"header_len\":41,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;1]\",\"offset\":24,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":25,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":33,\"bound\":8}]}",
+        "schema": [
+          192,
+          66,
+          144,
+          75,
+          221,
+          17,
+          203,
+          54,
+          53,
+          179,
+          0,
+          47,
+          20,
+          222,
+          150,
+          16
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method082",
+      "ordinal": 82,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request082\",\"header_len\":40,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":48}]}",
+        "schema": [
+          41,
+          123,
+          230,
+          30,
+          177,
+          239,
+          233,
+          110,
+          12,
+          65,
+          205,
+          221,
+          73,
+          121,
+          163,
+          157
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply082\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          112,
+          222,
+          154,
+          235,
+          80,
+          100,
+          167,
+          151,
+          119,
+          178,
+          144,
+          242,
+          67,
+          30,
+          104,
+          147
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method083",
+      "ordinal": 83,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request083\",\"header_len\":44,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":64}]}",
+        "schema": [
+          17,
+          102,
+          179,
+          34,
+          151,
+          184,
+          131,
+          136,
+          122,
+          247,
+          124,
+          182,
+          226,
+          76,
+          49,
+          207
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply083\",\"header_len\":59,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;3]\",\"offset\":56,\"bound\":3}]}",
+        "schema": [
+          224,
+          126,
+          219,
+          20,
+          204,
+          65,
+          213,
+          39,
+          129,
+          209,
+          204,
+          122,
+          112,
+          227,
+          75,
+          253
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method084",
+      "ordinal": 84,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request084\",\"header_len\":52,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":48},{\"name\":\"field01\",\"kind\":\"u32\",\"offset\":32,\"bound\":4},{\"name\":\"field02\",\"kind\":\"i64\",\"offset\":36,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bytes\",\"offset\":44,\"bound\":80}]}",
+        "schema": [
+          158,
+          54,
+          151,
+          25,
+          79,
+          186,
+          238,
+          119,
+          132,
+          76,
+          98,
+          47,
+          62,
+          174,
+          194,
+          70
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply084\",\"header_len\":52,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;4]\",\"offset\":32,\"bound\":4},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":36,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":44,\"bound\":8}]}",
+        "schema": [
+          140,
+          95,
+          58,
+          120,
+          145,
+          41,
+          217,
+          96,
+          65,
+          153,
+          42,
+          199,
+          54,
+          129,
+          137,
+          139
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method085",
+      "ordinal": 85,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request085\",\"header_len\":53,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":24},{\"name\":\"field02\",\"kind\":\"u32\",\"offset\":33,\"bound\":4},{\"name\":\"field03\",\"kind\":\"i64\",\"offset\":37,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bytes\",\"offset\":45,\"bound\":32}]}",
+        "schema": [
+          143,
+          21,
+          220,
+          73,
+          29,
+          2,
+          185,
+          107,
+          154,
+          76,
+          191,
+          37,
+          251,
+          143,
+          37,
+          220
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply085\",\"header_len\":39,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;5]\",\"offset\":34,\"bound\":5}]}",
+        "schema": [
+          115,
+          35,
+          149,
+          247,
+          235,
+          38,
+          77,
+          85,
+          228,
+          145,
+          226,
+          195,
+          234,
+          159,
+          167,
+          154
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method086",
+      "ordinal": 86,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request086\",\"header_len\":61,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":32},{\"name\":\"field03\",\"kind\":\"u32\",\"offset\":41,\"bound\":4},{\"name\":\"field04\",\"kind\":\"i64\",\"offset\":45,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bytes\",\"offset\":53,\"bound\":48}]}",
+        "schema": [
+          15,
+          180,
+          94,
+          28,
+          73,
+          179,
+          26,
+          120,
+          63,
+          95,
+          85,
+          245,
+          5,
+          42,
+          136,
+          137
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply086\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          37,
+          73,
+          93,
+          250,
+          109,
+          44,
+          139,
+          89,
+          55,
+          249,
+          39,
+          143,
+          113,
+          154,
+          158,
+          243
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method087",
+      "ordinal": 87,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request087\",\"header_len\":62,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1},{\"name\":\"field03\",\"kind\":\"text\",\"offset\":34,\"bound\":40},{\"name\":\"field04\",\"kind\":\"u32\",\"offset\":42,\"bound\":4},{\"name\":\"field05\",\"kind\":\"i64\",\"offset\":46,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bytes\",\"offset\":54,\"bound\":64}]}",
+        "schema": [
+          16,
+          66,
+          196,
+          72,
+          46,
+          186,
+          226,
+          188,
+          44,
+          103,
+          119,
+          206,
+          75,
+          144,
+          246,
+          233
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply087\",\"header_len\":47,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;7]\",\"offset\":24,\"bound\":7},{\"name\":\"label\",\"kind\":\"text\",\"offset\":31,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":39,\"bound\":8}]}",
+        "schema": [
+          22,
+          126,
+          176,
+          158,
+          44,
+          63,
+          210,
+          168,
+          16,
+          132,
+          10,
+          123,
+          94,
+          136,
+          109,
+          236
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method088",
+      "ordinal": 88,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request088\",\"header_len\":84,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;22]\",\"offset\":24,\"bound\":22},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":46,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":47,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bool\",\"offset\":55,\"bound\":1},{\"name\":\"field04\",\"kind\":\"text\",\"offset\":56,\"bound\":48},{\"name\":\"field05\",\"kind\":\"u32\",\"offset\":64,\"bound\":4},{\"name\":\"field06\",\"kind\":\"i64\",\"offset\":68,\"bound\":8},{\"name\":\"field07\",\"kind\":\"bytes\",\"offset\":76,\"bound\":80}]}",
+        "schema": [
+          238,
+          41,
+          211,
+          251,
+          228,
+          154,
+          15,
+          35,
+          106,
+          252,
+          104,
+          231,
+          243,
+          222,
+          232,
+          208
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply088\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          104,
+          39,
+          36,
+          166,
+          90,
+          203,
+          34,
+          175,
+          175,
+          172,
+          148,
+          148,
+          186,
+          204,
+          181,
+          195
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method089",
+      "ordinal": 89,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request089\",\"header_len\":84,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;6]\",\"offset\":40,\"bound\":6},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":46,\"bound\":1},{\"name\":\"field03\",\"kind\":\"u64\",\"offset\":47,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bool\",\"offset\":55,\"bound\":1},{\"name\":\"field05\",\"kind\":\"text\",\"offset\":56,\"bound\":24},{\"name\":\"field06\",\"kind\":\"u32\",\"offset\":64,\"bound\":4},{\"name\":\"field07\",\"kind\":\"i64\",\"offset\":68,\"bound\":8},{\"name\":\"field08\",\"kind\":\"bytes\",\"offset\":76,\"bound\":32}]}",
+        "schema": [
+          226,
+          102,
+          250,
+          242,
+          23,
+          91,
+          120,
+          158,
+          195,
+          71,
+          25,
+          171,
+          119,
+          132,
+          192,
+          114
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply089\",\"header_len\":65,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;9]\",\"offset\":56,\"bound\":9}]}",
+        "schema": [
+          186,
+          92,
+          177,
+          233,
+          166,
+          150,
+          169,
+          253,
+          185,
+          123,
+          197,
+          244,
+          248,
+          192,
+          215,
+          181
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method090",
+      "ordinal": 90,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request090\",\"header_len\":94,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;14]\",\"offset\":42,\"bound\":14},{\"name\":\"field03\",\"kind\":\"u8\",\"offset\":56,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u64\",\"offset\":57,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bool\",\"offset\":65,\"bound\":1},{\"name\":\"field06\",\"kind\":\"text\",\"offset\":66,\"bound\":32},{\"name\":\"field07\",\"kind\":\"u32\",\"offset\":74,\"bound\":4},{\"name\":\"field08\",\"kind\":\"i64\",\"offset\":78,\"bound\":8},{\"name\":\"field09\",\"kind\":\"bytes\",\"offset\":86,\"bound\":48}]}",
+        "schema": [
+          215,
+          112,
+          128,
+          43,
+          58,
+          187,
+          176,
+          192,
+          235,
+          112,
+          232,
+          15,
+          93,
+          32,
+          123,
+          174
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply090\",\"header_len\":58,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;10]\",\"offset\":32,\"bound\":10},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":42,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":50,\"bound\":8}]}",
+        "schema": [
+          246,
+          138,
+          35,
+          169,
+          1,
+          223,
+          237,
+          51,
+          210,
+          167,
+          29,
+          82,
+          101,
+          240,
+          34,
+          78
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method091",
+      "ordinal": 91,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request091\",\"header_len\":32,\"fields\":[{\"name\":\"field00\",\"kind\":\"text\",\"offset\":24,\"bound\":40}]}",
+        "schema": [
+          64,
+          45,
+          69,
+          231,
+          184,
+          140,
+          144,
+          195,
+          45,
+          172,
+          103,
+          3,
+          15,
+          223,
+          216,
+          131
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply091\",\"header_len\":45,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;11]\",\"offset\":34,\"bound\":11}]}",
+        "schema": [
+          150,
+          102,
+          235,
+          230,
+          23,
+          197,
+          232,
+          10,
+          102,
+          246,
+          80,
+          78,
+          213,
+          50,
+          207,
+          177
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method092",
+      "ordinal": 92,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request092\",\"header_len\":33,\"fields\":[{\"name\":\"field00\",\"kind\":\"bool\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"text\",\"offset\":25,\"bound\":48}]}",
+        "schema": [
+          8,
+          127,
+          37,
+          82,
+          190,
+          172,
+          87,
+          245,
+          38,
+          164,
+          150,
+          221,
+          136,
+          154,
+          251,
+          213
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply092\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          234,
+          253,
+          30,
+          201,
+          12,
+          5,
+          138,
+          220,
+          86,
+          42,
+          236,
+          159,
+          211,
+          131,
+          177,
+          25
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method093",
+      "ordinal": 93,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request093\",\"header_len\":41,\"fields\":[{\"name\":\"field00\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bool\",\"offset\":32,\"bound\":1},{\"name\":\"field02\",\"kind\":\"text\",\"offset\":33,\"bound\":24}]}",
+        "schema": [
+          169,
+          117,
+          217,
+          164,
+          39,
+          134,
+          94,
+          82,
+          117,
+          81,
+          185,
+          58,
+          47,
+          173,
+          64,
+          60
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply093\",\"header_len\":53,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;13]\",\"offset\":24,\"bound\":13},{\"name\":\"label\",\"kind\":\"text\",\"offset\":37,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":45,\"bound\":8}]}",
+        "schema": [
+          246,
+          137,
+          68,
+          244,
+          193,
+          67,
+          160,
+          22,
+          21,
+          237,
+          90,
+          71,
+          59,
+          59,
+          0,
+          112
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method094",
+      "ordinal": 94,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request094\",\"header_len\":42,\"fields\":[{\"name\":\"field00\",\"kind\":\"u8\",\"offset\":24,\"bound\":1},{\"name\":\"field01\",\"kind\":\"u64\",\"offset\":25,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bool\",\"offset\":33,\"bound\":1},{\"name\":\"field03\",\"kind\":\"text\",\"offset\":34,\"bound\":32}]}",
+        "schema": [
+          18,
+          204,
+          90,
+          26,
+          59,
+          112,
+          158,
+          56,
+          127,
+          22,
+          211,
+          46,
+          108,
+          229,
+          80,
+          73
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply094\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          39,
+          183,
+          241,
+          141,
+          163,
+          167,
+          83,
+          91,
+          75,
+          251,
+          179,
+          34,
+          146,
+          155,
+          187,
+          228
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method095",
+      "ordinal": 95,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request095\",\"header_len\":61,\"fields\":[{\"name\":\"field00\",\"kind\":\"[u8;19]\",\"offset\":24,\"bound\":19},{\"name\":\"field01\",\"kind\":\"u8\",\"offset\":43,\"bound\":1},{\"name\":\"field02\",\"kind\":\"u64\",\"offset\":44,\"bound\":8},{\"name\":\"field03\",\"kind\":\"bool\",\"offset\":52,\"bound\":1},{\"name\":\"field04\",\"kind\":\"text\",\"offset\":53,\"bound\":40}]}",
+        "schema": [
+          229,
+          24,
+          67,
+          182,
+          10,
+          85,
+          178,
+          89,
+          46,
+          225,
+          182,
+          43,
+          241,
+          231,
+          71,
+          219
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply095\",\"header_len\":71,\"fields\":[{\"name\":\"negative\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"total\",\"kind\":\"u128\",\"offset\":32,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":48,\"bound\":8},{\"name\":\"marker\",\"kind\":\"[u8;15]\",\"offset\":56,\"bound\":15}]}",
+        "schema": [
+          160,
+          49,
+          138,
+          223,
+          139,
+          242,
+          78,
+          15,
+          165,
+          66,
+          216,
+          252,
+          96,
+          247,
+          234,
+          66
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method096",
+      "ordinal": 96,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request096\",\"header_len\":61,\"fields\":[{\"name\":\"field00\",\"kind\":\"u128\",\"offset\":24,\"bound\":16},{\"name\":\"field01\",\"kind\":\"[u8;3]\",\"offset\":40,\"bound\":3},{\"name\":\"field02\",\"kind\":\"u8\",\"offset\":43,\"bound\":1},{\"name\":\"field03\",\"kind\":\"u64\",\"offset\":44,\"bound\":8},{\"name\":\"field04\",\"kind\":\"bool\",\"offset\":52,\"bound\":1},{\"name\":\"field05\",\"kind\":\"text\",\"offset\":53,\"bound\":48}]}",
+        "schema": [
+          44,
+          114,
+          63,
+          26,
+          152,
+          99,
+          76,
+          147,
+          226,
+          65,
+          210,
+          34,
+          195,
+          171,
+          111,
+          185
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply096\",\"header_len\":64,\"fields\":[{\"name\":\"label\",\"kind\":\"text\",\"offset\":24,\"bound\":16},{\"name\":\"marker\",\"kind\":\"[u8;16]\",\"offset\":32,\"bound\":16},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":48,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":56,\"bound\":8}]}",
+        "schema": [
+          228,
+          124,
+          69,
+          231,
+          59,
+          72,
+          25,
+          118,
+          80,
+          113,
+          66,
+          205,
+          51,
+          0,
+          45,
+          170
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method097",
+      "ordinal": 97,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request097\",\"header_len\":71,\"fields\":[{\"name\":\"field00\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"field01\",\"kind\":\"u128\",\"offset\":26,\"bound\":16},{\"name\":\"field02\",\"kind\":\"[u8;11]\",\"offset\":42,\"bound\":11},{\"name\":\"field03\",\"kind\":\"u8\",\"offset\":53,\"bound\":1},{\"name\":\"field04\",\"kind\":\"u64\",\"offset\":54,\"bound\":8},{\"name\":\"field05\",\"kind\":\"bool\",\"offset\":62,\"bound\":1},{\"name\":\"field06\",\"kind\":\"text\",\"offset\":63,\"bound\":24}]}",
+        "schema": [
+          212,
+          208,
+          132,
+          239,
+          43,
+          2,
+          51,
+          143,
+          247,
+          128,
+          64,
+          146,
+          249,
+          110,
+          24,
+          4
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply097\",\"header_len\":35,\"fields\":[{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":24,\"bound\":8},{\"name\":\"code\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"marker\",\"kind\":\"[u8;1]\",\"offset\":34,\"bound\":1}]}",
+        "schema": [
+          149,
+          17,
+          234,
+          14,
+          233,
+          115,
+          101,
+          252,
+          215,
+          25,
+          209,
+          219,
+          223,
+          71,
+          43,
+          95
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method098",
+      "ordinal": 98,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request098\",\"header_len\":87,\"fields\":[{\"name\":\"field00\",\"kind\":\"bytes\",\"offset\":24,\"bound\":48},{\"name\":\"field01\",\"kind\":\"u16\",\"offset\":32,\"bound\":2},{\"name\":\"field02\",\"kind\":\"u128\",\"offset\":34,\"bound\":16},{\"name\":\"field03\",\"kind\":\"[u8;19]\",\"offset\":50,\"bound\":19},{\"name\":\"field04\",\"kind\":\"u8\",\"offset\":69,\"bound\":1},{\"name\":\"field05\",\"kind\":\"u64\",\"offset\":70,\"bound\":8},{\"name\":\"field06\",\"kind\":\"bool\",\"offset\":78,\"bound\":1},{\"name\":\"field07\",\"kind\":\"text\",\"offset\":79,\"bound\":32}]}",
+        "schema": [
+          137,
+          170,
+          34,
+          185,
+          198,
+          243,
+          226,
+          177,
+          252,
+          156,
+          24,
+          92,
+          113,
+          145,
+          211,
+          68
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply098\",\"header_len\":42,\"fields\":[{\"name\":\"code\",\"kind\":\"u16\",\"offset\":24,\"bound\":2},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":26,\"bound\":8},{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":34,\"bound\":16}]}",
+        "schema": [
+          207,
+          197,
+          111,
+          149,
+          4,
+          150,
+          49,
+          4,
+          142,
+          29,
+          252,
+          239,
+          233,
+          169,
+          244,
+          132
+        ]
+      }
+    },
+    {
+      "builder": "encode",
+      "method": "method099",
+      "ordinal": 99,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request099\",\"header_len\":79,\"fields\":[{\"name\":\"field00\",\"kind\":\"i64\",\"offset\":24,\"bound\":8},{\"name\":\"field01\",\"kind\":\"bytes\",\"offset\":32,\"bound\":64},{\"name\":\"field02\",\"kind\":\"u16\",\"offset\":40,\"bound\":2},{\"name\":\"field03\",\"kind\":\"u128\",\"offset\":42,\"bound\":16},{\"name\":\"field04\",\"kind\":\"[u8;3]\",\"offset\":58,\"bound\":3},{\"name\":\"field05\",\"kind\":\"u8\",\"offset\":61,\"bound\":1},{\"name\":\"field06\",\"kind\":\"u64\",\"offset\":62,\"bound\":8},{\"name\":\"field07\",\"kind\":\"bool\",\"offset\":70,\"bound\":1},{\"name\":\"field08\",\"kind\":\"text\",\"offset\":71,\"bound\":40}]}",
+        "schema": [
+          196,
+          205,
+          198,
+          65,
+          210,
+          173,
+          88,
+          100,
+          222,
+          158,
+          25,
+          84,
+          136,
+          244,
+          9,
+          133
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply099\",\"header_len\":43,\"fields\":[{\"name\":\"marker\",\"kind\":\"[u8;3]\",\"offset\":24,\"bound\":3},{\"name\":\"label\",\"kind\":\"text\",\"offset\":27,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":35,\"bound\":8}]}",
+        "schema": [
+          151,
+          69,
+          80,
+          119,
+          134,
+          232,
+          8,
+          244,
+          190,
+          132,
+          126,
+          174,
+          52,
+          92,
+          124,
+          130
+        ]
+      }
+    },
+    {
+      "builder": "encode_into",
+      "method": "method100",
+      "ordinal": 100,
+      "request": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Request100\",\"header_len\":91,\"fields\":[{\"name\":\"field00\",\"kind\":\"u32\",\"offset\":24,\"bound\":4},{\"name\":\"field01\",\"kind\":\"i64\",\"offset\":28,\"bound\":8},{\"name\":\"field02\",\"kind\":\"bytes\",\"offset\":36,\"bound\":80},{\"name\":\"field03\",\"kind\":\"u16\",\"offset\":44,\"bound\":2},{\"name\":\"field04\",\"kind\":\"u128\",\"offset\":46,\"bound\":16},{\"name\":\"field05\",\"kind\":\"[u8;11]\",\"offset\":62,\"bound\":11},{\"name\":\"field06\",\"kind\":\"u8\",\"offset\":73,\"bound\":1},{\"name\":\"field07\",\"kind\":\"u64\",\"offset\":74,\"bound\":8},{\"name\":\"field08\",\"kind\":\"bool\",\"offset\":82,\"bound\":1},{\"name\":\"field09\",\"kind\":\"text\",\"offset\":83,\"bound\":48}]}",
+        "schema": [
+          127,
+          29,
+          223,
+          82,
+          167,
+          1,
+          190,
+          225,
+          76,
+          162,
+          224,
+          121,
+          185,
+          207,
+          193,
+          35
+        ]
+      },
+      "response": {
+        "descriptor": "{\"format\":\"tripwire-1\",\"name\":\"Reply100\",\"header_len\":49,\"fields\":[{\"name\":\"sample\",\"kind\":\"bytes\",\"offset\":24,\"bound\":16},{\"name\":\"checksum\",\"kind\":\"u64\",\"offset\":32,\"bound\":8},{\"name\":\"accepted\",\"kind\":\"bool\",\"offset\":40,\"bound\":1},{\"name\":\"label\",\"kind\":\"text\",\"offset\":41,\"bound\":16}]}",
+        "schema": [
+          132,
+          195,
+          184,
+          25,
+          246,
+          79,
+          251,
+          19,
+          250,
+          20,
+          7,
+          228,
+          203,
+          217,
+          92,
+          209
+        ]
+      }
+    }
+  ],
+  "request_limit": 8192
+}

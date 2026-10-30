@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "sdkCommit": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "productionFactoryCommit": "98534b453104890c534132b38c8785d20baa0eb0",
+  "callbackFixtureCommit": "3e049b85c4621ef7291e3e2d2482367ecdcd4e92",
+  "callbackChecks": 15,
+  "fixtureSmokeChecks": 42,
+  "fixtureSuccessfulUpdates": 34,
+  "fixtureExpectedRejections": 9,
+  "server": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "callbackWasmSha256": "f8c16ca5a34a23c1f7a3f1377afe709b93ef1d2e85ebf8340beabd7ebcf64c49",
+  "artifacts": [
+    {
+      "family": "path",
+      "manifestPath": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/path/tripwire_path.manifest.json",
+      "manifest": {
+        "bytes": 288222,
+        "sha256": "c8c529c376e2fa01fc5c849db935d921521140eabec216960af7a4e85db86c02"
+      },
+      "wasm": {
+        "bytes": 209517,
+        "sha256": "07ed14d762aee69798814928c74e77d0c1029a43febee8c22b0e5759dfd95a58"
+      },
+      "layout": {
+        "bytes": 1330,
+        "sha256": "cff6176bc474df1995b9af49a36d66073b971d55d57be17b3a951639db745bb5"
+      },
+      "filesChecked": 418,
+      "sourceFiles": 400,
+      "sourceCommit": "98534b453104890c534132b38c8785d20baa0eb0"
+    },
+    {
+      "family": "20",
+      "manifestPath": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/20/tripwire_20.manifest.json",
+      "manifest": {
+        "bytes": 288619,
+        "sha256": "41ca6f97c2228f0b3a509ed986b4afee2c87ae4640fa36ed83ddb692a3c469b2"
+      },
+      "wasm": {
+        "bytes": 266381,
+        "sha256": "b2317ab0749675c68f16ad3826081918b48441018d669eaa4bc7702428762dc8"
+      },
+      "layout": {
+        "bytes": 23498,
+        "sha256": "f72e304380d801bae2199a6f4318d769b79105ccec5383cb71f0bacaad32cdcd"
+      },
+      "filesChecked": 420,
+      "sourceFiles": 402,
+      "sourceCommit": "98534b453104890c534132b38c8785d20baa0eb0"
+    },
+    {
+      "family": "storage",
+      "manifestPath": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/integration/rrt/tmp/tripwire-compact-ic-a/storage/tripwire_storage.manifest.json",
+      "manifest": {
+        "bytes": 287967,
+        "sha256": "9937bdd8ec864ee6e5f9f06816e6f71b07b61cf3dcdd609e66770e5de7d22ab0"
+      },
+      "wasm": {
+        "bytes": 403563,
+        "sha256": "912586aec5e522a412919e485c6072bf142685722aa80086c3efd32829ebb0a5"
+      },
+      "layout": {
+        "bytes": 1103,
+        "sha256": "6c1228c2f9edfa34db8eba3cdad6c6d648f53ffc5d395747eb92c76d37cc2b43"
+      },
+      "filesChecked": 421,
+      "sourceFiles": 403,
+      "sourceCommit": "98534b453104890c534132b38c8785d20baa0eb0"
+    }
+  ],
+  "scope": "Actual Tripwire-only wasm64 smoke: logical roundtrips, lazy early rejection, selected-range/admission failures, exact Nyxus/Hylix storage readback, same-artifact KEEP and real trap rollback. No performance comparison or IC copy syscall counter; direct/no-copy properties are source and native-spy qualified separately.",
+  "excludedAdmissionAttempt": "oversized-ingress-attempt/outcome.json retains why the >2 MiB argument probe could not reach SDK entry; native tests cover pre-copy maximum admission.",
+  "sourcePreservation": "ic-source-preservation.json",
+  "wireRuntimePreservation": "build-source-qualified.json",
+  "callbackFaultDifference": "Tripwire ACK mode1 returns kind255, proven invalid by Reactor decoder and native test; Wire mode remains old malformed0. Unchanged 15check callback runner. No production runtime code changes in this fixture commit."
+}

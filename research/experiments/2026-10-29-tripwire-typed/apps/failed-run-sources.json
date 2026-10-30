@@ -1,0 +1,54 @@
+{
+  "run.mjs": {
+    "bytes": 12009,
+    "sha256": "2b66bf8f13ecf27057095657bd68939be3cbe54d8868f9413f8502c8eb985fec"
+  },
+  "oracles.mjs": {
+    "bytes": 2858,
+    "sha256": "355964aac1393523742a2364f1c3c1fd6a704e8a0f3f53f7cd08e948cb13f8dc"
+  },
+  "oracles.test.mjs": {
+    "bytes": 1952,
+    "sha256": "0db3bfb8b69a0e696779b6d1eeb15faa6ea9e222d6518a9b68a7164d0889900c"
+  },
+  "README.md": {
+    "bytes": 3765,
+    "sha256": "382f0e4d1fb10f84b5defeb8d7a6953b643883e3a15aefc07a8be94cddcc5e07"
+  },
+  "../tripwire-codec.mjs": {
+    "bytes": 4685,
+    "sha256": "3b976abb8a2da7583f95a716411bfa8c8e301afb6bc0e24f9cdd18f9cb5793f4"
+  },
+  "../../nyxus-graph/artifacts.mjs": {
+    "bytes": 5630,
+    "sha256": "4ec26f41251bbce50c15ba09544d787f890960dfbfb7d01b193efe242c95f0e7"
+  },
+  "../../minima-graph/measurement.mjs": {
+    "bytes": 7835,
+    "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+  },
+  "../../minima/measurement.mjs": {
+    "bytes": 17463,
+    "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+  },
+  "../../minima/pic-http.mjs": {
+    "bytes": 2642,
+    "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+  },
+  "../../minima-writes/executions.mjs": {
+    "bytes": 6050,
+    "sha256": "401e88de3eb3ca5e80bf65fa2dd64fe892c7b222460d0684ac970a061f1d548c"
+  },
+  "../../../tests/pocketic/binary.mjs": {
+    "bytes": 1640,
+    "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+  },
+  "../../../tests/pocketic/package.json": {
+    "bytes": 252,
+    "sha256": "7390a6e8bea7b9dadc6c86d87eb4b10e9dbb567a046a8b401a69a7fbb2a5860d"
+  },
+  "../../../tests/pocketic/package-lock.json": {
+    "bytes": 10560,
+    "sha256": "4d7440366b79227705db3486337af2c851edfcfd3b0306bfcac2e1654bd2c074"
+  }
+}

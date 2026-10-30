@@ -1,0 +1,30 @@
+{
+  "name": "default-final-tests",
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "--locked",
+    "--offline",
+    "-p",
+    "cdk-rsx-common",
+    "-p",
+    "cdk-rsx-reactor",
+    "-p",
+    "cdk-rsx-rechain",
+    "-p",
+    "cdk-rsx-takt",
+    "-p",
+    "rrt-fourcans-canister",
+    "-p",
+    "rrt-fourcans-wire-verify"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793310834.6450028,
+  "elapsed_seconds": 60.23093843460083,
+  "source_unchanged_during_command": true,
+  "cargo_target_dir": "/dev/shm/newstack-rrt-parity-20261027/target",
+  "tmpdir": "/dev/shm/tripwire-compact-b-native",
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

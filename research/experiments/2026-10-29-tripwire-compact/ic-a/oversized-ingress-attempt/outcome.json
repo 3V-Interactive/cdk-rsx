@@ -1,0 +1,6 @@
+{
+  "status": "interrupted",
+  "reason": "An argument larger than the SDK 2 MiB cap cannot reach this ingress endpoint: IC rejects the full ingress envelope at 2 MiB first. The PocketIC client retries BadIngressMessage; stopped the owned process group and server. This does not qualify SDK pre-copy admission. Native admission tests already cover it.",
+  "owned_server_pid": 2347506,
+  "owned_state": "/dev/shm/twca-smoke/pic-Z3fwX8"
+}

@@ -1,0 +1,806 @@
+diff --git a/rrt/Cargo.lock b/rrt/Cargo.lock
+index db05fba3..aa93cfc6 100644
+--- a/rrt/Cargo.lock
++++ b/rrt/Cargo.lock
+@@ -479,6 +479,7 @@ dependencies = [
+ name = "cdk-rsx-tripwire"
+ version = "0.1.0"
+ dependencies = [
++ "cdk-rsx-const-sha256",
+  "cdk-rsx-sys",
+  "cdk-rsx-tripwire-derive",
+ ]
+diff --git a/rrt/bench/fourcans/src/protocol.rs b/rrt/bench/fourcans/src/protocol.rs
+index e6ad94d6..c92522ad 100644
+--- a/rrt/bench/fourcans/src/protocol.rs
++++ b/rrt/bench/fourcans/src/protocol.rs
+@@ -5,7 +5,7 @@ use crate::wire::*;
+ use cdk_rsx::wire::serde_json;
+ use cdk_rsx::{
+     Principal,
+-    tripwire::{Bytes, Text},
++    tripwire::{Builder, Message},
+     wire::{Int, Nat},
+ };
+ use cdk_rsx_common::tripwire::{self as codec, MAX_MESSAGE};
+@@ -106,20 +106,22 @@ impl Encode for Command {
+ }
+ impl Encode for CommandRef<'_> {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+-        Ok(CommandMessageArgs {
+-            kind: kind(self.kind),
+-            run: self.run.as_le_bytes(),
+-            job: self.job.as_le_bytes(),
+-            units: self.units.as_le_bytes(),
+-            topic: self.topic,
+-            has_memo: self.metadata.memo.is_some(),
+-            memo: self.metadata.memo.unwrap_or(&[]),
+-            has_created: self.metadata.created_at_time.is_some(),
+-            created: self.metadata.created_at_time.unwrap_or(0),
+-            has_expiry: self.metadata.expire_at.is_some(),
+-            expiry: self.metadata.expire_at.unwrap_or(0),
+-        }
+-        .encode()?)
++        Ok(command_args(*self).encode()?)
++    }
++}
++fn command_args(value: CommandRef<'_>) -> CommandMessageArgs<'_> {
++    CommandMessageArgs {
++        kind: kind(value.kind),
++        run: value.run.as_le_bytes(),
++        job: value.job.as_le_bytes(),
++        units: value.units.as_le_bytes(),
++        topic: value.topic,
++        has_memo: value.metadata.memo.is_some(),
++        memo: value.metadata.memo.unwrap_or(&[]),
++        has_created: value.metadata.created_at_time.is_some(),
++        created: value.metadata.created_at_time.unwrap_or(0),
++        has_expiry: value.metadata.expire_at.is_some(),
++        expiry: value.metadata.expire_at.unwrap_or(0),
+     }
+ }
+ /// The callback owns no reconstructed command. Every variable field is a slice
+@@ -187,48 +189,64 @@ pub(crate) fn dispatch_command<O: Encode>(
+         Decision::Blocked => Decision::Blocked,
+     })
+ }
++fn read_command(v: CommandMessage<'_>) -> Result<Command> {
++    Ok(Command {
++        kind: read_kind(v.kind())?,
++        run: read_nat(v.run()?)?,
++        job: read_nat(v.job()?)?,
++        units: read_nat(v.units()?)?,
++        topic: codec::bytes(v.topic()?)?,
++        metadata: Metadata {
++            memo: if v.has_memo()? {
++                Some(codec::bytes(v.memo()?)?)
++            } else {
++                None
++            },
++            created_at_time: if v.has_created()? {
++                Some(v.created())
++            } else {
++                None
++            },
++            expire_at: if v.has_expiry()? {
++                Some(v.expiry())
++            } else {
++                None
++            },
++        },
++    })
++}
+ impl Decode for Command {
+     fn tripwire_decode(input: &[u8]) -> Result<Self> {
+-        CommandMessage::with_slice(input, MAX_MESSAGE, |v| {
+-            Ok(Self {
+-                kind: read_kind(v.kind())?,
+-                run: read_nat(v.run()?)?,
+-                job: read_nat(v.job()?)?,
+-                units: read_nat(v.units()?)?,
+-                topic: codec::bytes(v.topic()?)?,
+-                metadata: Metadata {
+-                    memo: if v.has_memo()? {
+-                        Some(codec::bytes(v.memo()?)?)
+-                    } else {
+-                        None
+-                    },
+-                    created_at_time: if v.has_created()? {
+-                        Some(v.created())
+-                    } else {
+-                        None
+-                    },
+-                    expire_at: if v.has_expiry()? {
+-                        Some(v.expiry())
+-                    } else {
+-                        None
+-                    },
+-                },
+-            })
+-        })?
++        CommandMessage::with_slice(input, MAX_MESSAGE, read_command)?
+     }
+ }
+ #[cdk_rsx::tripwire::message]
+ struct OptionalCommandMessage {
+     present: bool,
++    // The absent variant has no child frame; the present writer is typed below.
+     command: Bytes<1_000_000>,
+ }
++// The tag-selected Some carrier shares the exact optional frame layout, while
++// writing the required child directly into the parent's final allocation.
++#[cdk_rsx::tripwire::message]
++struct PresentCommandMessage {
++    present: bool,
++    command: Nested<CommandMessage, 1_000_000>,
++}
+ pub fn encode_command_option(value: &Option<CommandRef<'_>>) -> Result<Vec<u8>> {
+-    let command = value.as_ref().map(encode).transpose()?.unwrap_or_default();
+-    Ok(OptionalCommandMessageArgs {
+-        present: value.is_some(),
+-        command: &command,
+-    }
+-    .encode()?)
++    Ok(if let Some(command) = value {
++        PresentCommandMessageArgs {
++            present: true,
++            command: command_args(*command),
++        }
++        .encode()?
++    } else {
++        OptionalCommandMessageArgs {
++            present: false,
++            command: &[],
++        }
++        .encode()?
++    })
+ }
+ #[cdk_rsx::tripwire::message]
+ struct ActionMessage {
+@@ -236,8 +254,17 @@ struct ActionMessage {
+     negative: bool,
+     timestamp: Bytes<1_000_000>,
+     has_command: bool,
++    // This tag-selected span is empty for None and retains prepared identity bytes.
+     command: Bytes<1_000_000>,
+ }
++#[cdk_rsx::tripwire::message]
++struct ActionWithCommandMessage {
++    caller: [u8; 30],
++    negative: bool,
++    timestamp: Bytes<1_000_000>,
++    has_command: bool,
++    command: Nested<CommandMessage, 1_000_000>,
++}
+ fn encode_action_command(value: &ActionRef<'_>, command: &[u8]) -> Result<Vec<u8>> {
+     Ok(ActionMessageArgs {
+         caller: codec::principal(value.caller),
+@@ -255,13 +282,18 @@ impl Encode for Action {
+ }
+ impl Encode for ActionRef<'_> {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+-        let command = self
+-            .command
+-            .as_ref()
+-            .map(encode)
+-            .transpose()?
+-            .unwrap_or_default();
+-        encode_action_command(self, &command)
++        if let Some(command) = self.command {
++            Ok(ActionWithCommandMessageArgs {
++                caller: codec::principal(self.caller),
++                negative: self.timestamp.0,
++                timestamp: self.timestamp.1.as_le_bytes(),
++                has_command: true,
++                command: command_args(command),
++            }
++            .encode()?)
++        } else {
++            encode_action_command(self, &[])
++        }
+     }
+ }
+ /// Envelope owns an immutable identity constructed by encode_command_option.
+@@ -292,7 +324,10 @@ impl Decode for Action {
+                 caller: codec::read_principal(v.caller())?,
+                 timestamp: signed(v.negative()?, read_nat(v.timestamp()?)?)?,
+                 command: if v.has_command()? {
+-                    Some(codec::nested(v.command()?)?)
++                    Some(read_command(CommandMessage::open_window(
++                        v.command()?.window(),
++                        1_000_000,
++                    )?)?)
+                 } else {
+                     None
+                 },
+@@ -309,7 +344,7 @@ struct DispatchErrorMessage {
+     negative: bool,
+     text: Text<1_000_000>,
+ }
+-fn encode_error(error: &DispatchError) -> Result<Vec<u8>> {
++fn error_args(error: &DispatchError) -> DispatchErrorMessageArgs<'_> {
+     use BusinessError as B;
+     use LibraryError as L;
+     use TransactionError as T;
+@@ -368,83 +403,75 @@ fn encode_error(error: &DispatchError) -> Result<Vec<u8>> {
+         }
+         DispatchError::Rechain(L::BlindingKeyUnavailable) => (16, empty, empty, false, ""),
+     };
+-    Ok(DispatchErrorMessageArgs {
++    DispatchErrorMessageArgs {
+         tag,
+         first,
+         second,
+         negative,
+         text,
+     }
+-    .encode()?)
+ }
+-fn decode_error(input: &[u8]) -> Result<DispatchError> {
+-    DispatchErrorMessage::with_slice(input, MAX_MESSAGE, |v| {
+-        use BusinessError as B;
+-        use LibraryError as L;
+-        use TransactionError as T;
+-        Ok(match v.tag() {
+-            0 => DispatchError::App(B::Unauthorized),
+-            1 => DispatchError::App(B::InvalidUnits),
+-            2 => DispatchError::App(B::Unavailable),
+-            3 => DispatchError::App(B::Transaction(T::DuplicateOf(read_nat(v.first()?)?))),
+-            4 => DispatchError::App(B::Transaction(T::TooOld)),
+-            5 => DispatchError::App(B::Transaction(T::CreatedInFuture {
+-                ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
+-            })),
+-            6 => DispatchError::App(B::Transaction(T::TransactionExpired {
+-                ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
+-            })),
+-            7 => DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)),
+-            8 => DispatchError::App(B::Transaction(T::InvalidIdentity(codec::text(v.text()?)?))),
+-            9 => DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded {
+-                max_records: read_nat(v.first()?)?,
+-            })),
+-            10 => DispatchError::Rechain(L::StorageFull),
+-            11 => DispatchError::Rechain(L::StorageUnavailable),
+-            12 => DispatchError::Rechain(L::TransactionTooLarge {
+-                actual_bytes: read_nat(v.first()?)?,
+-                max_bytes: read_nat(v.second()?)?,
+-            }),
+-            13 => DispatchError::Rechain(L::PayloadEncodingFailed(codec::text(v.text()?)?)),
+-            14 => DispatchError::Rechain(L::RecordTransformFailed(codec::text(v.text()?)?)),
+-            15 => DispatchError::Rechain(L::ReadTransformFailed(codec::text(v.text()?)?)),
+-            16 => DispatchError::Rechain(L::BlindingKeyUnavailable),
+-            _ => return Err(Error::Codec("dispatch error tag")),
+-        })
+-    })?
++fn read_error(v: DispatchErrorMessage<'_>) -> Result<DispatchError> {
++    use BusinessError as B;
++    use LibraryError as L;
++    use TransactionError as T;
++    Ok(match v.tag() {
++        0 => DispatchError::App(B::Unauthorized),
++        1 => DispatchError::App(B::InvalidUnits),
++        2 => DispatchError::App(B::Unavailable),
++        3 => DispatchError::App(B::Transaction(T::DuplicateOf(read_nat(v.first()?)?))),
++        4 => DispatchError::App(B::Transaction(T::TooOld)),
++        5 => DispatchError::App(B::Transaction(T::CreatedInFuture {
++            ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
++        })),
++        6 => DispatchError::App(B::Transaction(T::TransactionExpired {
++            ledger_time: signed(v.negative()?, read_nat(v.first()?)?)?,
++        })),
++        7 => DispatchError::App(B::Transaction(T::CreatedAtTimeRequired)),
++        8 => DispatchError::App(B::Transaction(T::InvalidIdentity(codec::text(v.text()?)?))),
++        9 => DispatchError::App(B::Transaction(T::IdempotencyCapacityExceeded {
++            max_records: read_nat(v.first()?)?,
++        })),
++        10 => DispatchError::Rechain(L::StorageFull),
++        11 => DispatchError::Rechain(L::StorageUnavailable),
++        12 => DispatchError::Rechain(L::TransactionTooLarge {
++            actual_bytes: read_nat(v.first()?)?,
++            max_bytes: read_nat(v.second()?)?,
++        }),
++        13 => DispatchError::Rechain(L::PayloadEncodingFailed(codec::text(v.text()?)?)),
++        14 => DispatchError::Rechain(L::RecordTransformFailed(codec::text(v.text()?)?)),
++        15 => DispatchError::Rechain(L::ReadTransformFailed(codec::text(v.text()?)?)),
++        16 => DispatchError::Rechain(L::BlindingKeyUnavailable),
++        _ => return Err(Error::Codec("dispatch error tag")),
++    })
+ }
+ #[cdk_rsx::tripwire::message]
+ struct DispatchResultMessage {
+     ok: bool,
+     block: Bytes<1_000_000>,
++    // The success variant has no error frame; the failure writer is typed below.
+     error: Bytes<1_000_000>,
+ }
+-fn encode_result(value: &DispatchResult) -> Result<Vec<u8>> {
+-    let error = value
+-        .as_ref()
+-        .err()
+-        .map(encode_error)
+-        .transpose()?
+-        .unwrap_or_default();
+-    Ok(DispatchResultMessageArgs {
+-        ok: value.is_ok(),
+-        block: value.as_ref().ok().map_or(&[], |n| n.as_le_bytes()),
+-        error: &error,
+-    }
+-    .encode()?)
++#[cdk_rsx::tripwire::message]
++struct FailedDispatchResultMessage {
++    ok: bool,
++    block: Bytes<1_000_000>,
++    error: Nested<DispatchErrorMessage, 1_000_000>,
+ }
+-fn decode_result(input: &[u8]) -> Result<DispatchResult> {
+-    DispatchResultMessage::with_slice(input, MAX_MESSAGE, |v| {
+-        Ok(if v.ok()? {
+-            Ok(read_nat(v.block()?)?)
+-        } else {
+-            Err(decode_error(
+-                v.error()?
+-                    .as_slice()
+-                    .ok_or(Error::Codec("Tripwire field"))?,
+-            )?)
+-        })
+-    })?
++const _: () = {
++    assert!(OptionalCommandMessage::FIXED_LEN == PresentCommandMessage::FIXED_LEN);
++    assert!(ActionMessage::FIXED_LEN == ActionWithCommandMessage::FIXED_LEN);
++    assert!(DispatchResultMessage::FIXED_LEN == FailedDispatchResultMessage::FIXED_LEN);
++};
++fn read_result(value: DispatchResultMessage<'_>) -> Result<DispatchResult> {
++    Ok(if value.ok()? {
++        Ok(read_nat(value.block()?)?)
++    } else {
++        Err(read_error(DispatchErrorMessage::open_window(
++            value.error()?.window(),
++            1_000_000,
++        )?)?)
++    })
+ }
+ // These two variants carry one exact tail: caller bytes followed by the value.
+ // Only Some has metric slots; the single variable tail has no directory word.
+@@ -469,8 +496,13 @@ struct DispatchOutputMessage {
+ /// Fill the generated fixed prefixes and exact tail in the final output buffer.
+ /// A sole variable field has an implicit end, so its empty-tail prefix is the
+ /// same prefix as the completed frame. No temporary joined tail is constructed.
+-fn encode_output(value: &[u8], caller: Principal, metrics: Option<&Metrics>) -> Result<Vec<u8>> {
+-    if value.len() > 1_000_000 {
++fn encode_output<M: Message>(
++    value: &M::Args<'_>,
++    caller: Principal,
++    metrics: Option<&Metrics>,
++) -> Result<Vec<u8>> {
++    let value_len = M::encoded_len(value)?;
++    if value_len > 1_000_000 {
+         return Err(Error::Codec("Tripwire reply value"));
+     }
+     let caller = caller.as_slice();
+@@ -479,7 +511,7 @@ fn encode_output(value: &[u8], caller: Principal, metrics: Option<&Metrics>) ->
+     } else {
+         OutputWithoutMetricsMessage::FIXED_LEN
+     };
+-    let mut output = cdk_rsx::tripwire::allocate(1 + fixed + caller.len() + value.len())?;
++    let mut output = cdk_rsx::tripwire::allocate(1 + fixed + caller.len() + value_len)?;
+     output[0] = u8::from(metrics.is_some());
+     let prefix = &mut output[1..1 + fixed];
+     if let Some(metrics) = metrics {
+@@ -498,7 +530,11 @@ fn encode_output(value: &[u8], caller: Principal, metrics: Option<&Metrics>) ->
+         .encode_into(prefix)?;
+     }
+     output[1 + fixed..1 + fixed + caller.len()].copy_from_slice(caller);
+-    output[1 + fixed + caller.len()..].copy_from_slice(value);
++    let mut writer = Builder::<0>::new(&mut output[1 + fixed + caller.len()..])?;
++    writer.encoded::<1_000_000>(None, value_len, |destination| {
++        M::encode_into(value, destination)
++    })?;
++    writer.finish();
+     Ok(output)
+ }
+ 
+@@ -536,35 +572,49 @@ fn with_output<R>(
+     output: cdk_rsx::tripwire::BytesView<'_, 1_000_046>,
+     consume: impl for<'message> FnOnce(OutputParts<'message>, Principal) -> Result<R>,
+ ) -> Result<R> {
+-    if has_metrics {
+-        OutputWithMetricsMessage::with_source(&output, MAX_MESSAGE, |value| {
+-            let parts = OutputParts {
+-                caller_len: value.caller_len(),
+-                tail: value.tail()?,
+-                metrics: Some(Metrics {
+-                    instructions: value.instructions(),
+-                    elapsed_nanos: value.elapsed_nanos(),
+-                }),
+-            };
+-            let caller = parts.caller()?;
+-            consume(parts, caller)
+-        })?
++    let parts = if has_metrics {
++        let value = OutputWithMetricsMessage::open_window(output.window(), MAX_MESSAGE)?;
++        OutputParts {
++            caller_len: value.caller_len(),
++            tail: value.tail()?,
++            metrics: Some(Metrics {
++                instructions: value.instructions(),
++                elapsed_nanos: value.elapsed_nanos(),
++            }),
++        }
+     } else {
+-        OutputWithoutMetricsMessage::with_source(&output, MAX_MESSAGE, |value| {
+-            let parts = OutputParts {
+-                caller_len: value.caller_len(),
+-                tail: value.tail()?,
+-                metrics: None,
+-            };
+-            let caller = parts.caller()?;
+-            consume(parts, caller)
+-        })?
+-    }
++        let value = OutputWithoutMetricsMessage::open_window(output.window(), MAX_MESSAGE)?;
++        OutputParts {
++            caller_len: value.caller_len(),
++            tail: value.tail()?,
++            metrics: None,
++        }
++    };
++    let caller = parts.caller()?;
++    consume(parts, caller)
+ }
+ impl Encode for DispatchOutput {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+-        let result = encode_result(&self.result)?;
+-        encode_output(&result, self.caller, self.metrics.as_ref())
++        match &self.result {
++            Ok(block) => encode_output::<DispatchResultMessage>(
++                &DispatchResultMessageArgs {
++                    ok: true,
++                    block: block.as_le_bytes(),
++                    error: &[],
++                },
++                self.caller,
++                self.metrics.as_ref(),
++            ),
++            Err(error) => encode_output::<FailedDispatchResultMessage>(
++                &FailedDispatchResultMessageArgs {
++                    ok: false,
++                    block: &[],
++                    error: error_args(error),
++                },
++                self.caller,
++                self.metrics.as_ref(),
++            ),
++        }
+     }
+ }
+ impl Decode for DispatchOutput {
+@@ -572,12 +622,10 @@ impl Decode for DispatchOutput {
+         DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
+             with_output(value.has_metrics()?, value.output()?, |parts, caller| {
+                 Ok(Self {
+-                    result: decode_result(
+-                        parts
+-                            .value()?
+-                            .as_slice()
+-                            .ok_or(Error::Codec("Tripwire field"))?,
+-                    )?,
++                    result: read_result(DispatchResultMessage::open_window(
++                        parts.value()?.window(),
++                        1_000_000,
++                    )?)?,
+                     caller,
+                     metrics: parts.metrics,
+                 })
+@@ -591,24 +639,19 @@ pub(crate) fn dispatch_reply_numbers(
+ ) -> Result<(core::result::Result<u64, DispatchError>, Principal)> {
+     DispatchOutputMessage::with_slice(input, MAX_MESSAGE, |value| {
+         with_output(value.has_metrics()?, value.output()?, |parts, caller| {
+-            let result = parts.value()?;
+-            let result =
+-                DispatchResultMessage::with_source(&result, MAX_MESSAGE, |value| -> Result<_> {
+-                    if value.ok()? {
+-                        let block = value.block()?;
+-                        Ok(Ok(NatRef::from_le_bytes(
+-                            block.as_slice().ok_or(Error::Codec("Tripwire field"))?,
+-                        )?
+-                        .try_to_u64()))
+-                    } else {
+-                        Ok(Err(decode_error(
+-                            value
+-                                .error()?
+-                                .as_slice()
+-                                .ok_or(Error::Codec("Tripwire field"))?,
+-                        )?))
+-                    }
+-                })??;
++            let value = DispatchResultMessage::open_window(parts.value()?.window(), 1_000_000)?;
++            let result = if value.ok()? {
++                let block = value.block()?;
++                Ok(
++                    NatRef::from_le_bytes(block.as_slice().ok_or(Error::Codec("Tripwire field"))?)?
++                        .try_to_u64(),
++                )
++            } else {
++                Err(read_error(DispatchErrorMessage::open_window(
++                    value.error()?.window(),
++                    1_000_000,
++                )?)?)
++            };
+             Ok((
+                 result.map(|block| block.expect("benchmark counters fit u64")),
+                 caller,
+@@ -715,8 +758,10 @@ pub(crate) struct ObserveOutputNumbers {
+ impl Encode for ObserveOutputNumbers {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+         let total = NatBytes::new(self.total);
+-        encode_output(
+-            total.as_ref().as_le_bytes(),
++        encode_output::<codec::NaturalValue>(
++            &codec::NaturalValueArgs {
++                magnitude: total.as_ref().as_le_bytes(),
++            },
+             self.caller,
+             self.metrics.as_ref(),
+         )
+@@ -724,7 +769,13 @@ impl Encode for ObserveOutputNumbers {
+ }
+ impl Encode for ObserveOutput {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+-        encode_output(self.total.as_le_bytes(), self.caller, self.metrics.as_ref())
++        encode_output::<codec::NaturalValue>(
++            &codec::NaturalValueArgs {
++                magnitude: self.total.as_le_bytes(),
++            },
++            self.caller,
++            self.metrics.as_ref(),
++        )
+     }
+ }
+ impl Decode for ObserveOutput {
+diff --git a/rrt/bench/fourcans/src/protocol/tests.rs b/rrt/bench/fourcans/src/protocol/tests.rs
+index cc71dcbf..761273ff 100644
+--- a/rrt/bench/fourcans/src/protocol/tests.rs
++++ b/rrt/bench/fourcans/src/protocol/tests.rs
+@@ -319,12 +319,26 @@ fn observe_reply_stack_conversion_preserves_validation_and_values() {
+     assert!(decode::<ObserveOutput>(&bytes).is_err());
+     assert!(observe_reply_numbers(&bytes).is_err());
+     let oversized = [1; 9];
+-    let mut bytes = encode_output(&oversized, Principal::anonymous(), None).unwrap();
++    let mut bytes = encode_output::<codec::NaturalValue>(
++        &codec::NaturalValueArgs {
++            magnitude: &oversized,
++        },
++        Principal::anonymous(),
++        None,
++    )
++    .unwrap();
+     bytes[1] = 30;
+     // Validation errors still win over the consumer's u64-domain panic.
+     assert!(decode::<ObserveOutput>(&bytes).is_err());
+     assert!(observe_reply_numbers(&bytes).is_err());
+-    let bytes = encode_output(&oversized, Principal::anonymous(), None).unwrap();
++    let bytes = encode_output::<codec::NaturalValue>(
++        &codec::NaturalValueArgs {
++            magnitude: &oversized,
++        },
++        Principal::anonymous(),
++        None,
++    )
++    .unwrap();
+     assert!(
+         decode::<ObserveOutput>(&bytes)
+             .unwrap()
+@@ -857,3 +871,57 @@ fn output_variants_reject_bad_tags_callers_lengths_and_nested_utf8() {
+ }
+ 
+ mod golden;
++
++#[test]
++fn typed_present_children_preserve_the_existing_parent_byte_caps() {
++    for extra in [0, 1] {
++        let mut command = command();
++        command.run =
++            Nat::from_le_bytes(vec![255; 1_000_000 - CommandMessage::FIXED_LEN + extra]).unwrap();
++        command.job = 0u64.into();
++        command.units = 0u64.into();
++        command.topic.clear();
++        command.metadata = Metadata {
++            memo: None,
++            created_at_time: None,
++            expire_at: None,
++        };
++        assert_eq!(encode(&command).unwrap().len(), 1_000_000 + extra);
++        assert_eq!(
++            encode_command_option(&Some(command.as_ref())).is_ok(),
++            extra == 0
++        );
++        let action = Action {
++            caller: Principal::anonymous(),
++            timestamp: 0i64.into(),
++            command: Some(command),
++        };
++        assert_eq!(encode(&action).is_ok(), extra == 0);
++        if extra != 0 {
++            let args = ActionWithCommandMessageArgs {
++                caller: codec::principal(action.caller),
++                negative: false,
++                timestamp: &[],
++                has_command: true,
++                command: command_args(action.command.as_ref().unwrap().as_ref()),
++            };
++            let mut output = [0xaa; 64];
++            assert_eq!(
++                args.encode_into(&mut output),
++                Err(cdk_rsx::tripwire::Error::Limit)
++            );
++            assert_eq!(output, [0xaa; 64]);
++        }
++    }
++    // A field-sized error still exceeds the existing whole reply-value cap.
++    let error = DispatchError::Rechain(LibraryError::PayloadEncodingFailed(
++        "x".repeat(1_000_000 - DispatchErrorMessage::FIXED_LEN),
++    ));
++    assert_eq!(error_args(&error).encoded_len().unwrap(), 1_000_000);
++    let oversized = DispatchOutput {
++        result: Err(error),
++        caller: Principal::management_canister(),
++        metrics: None,
++    };
++    assert!(encode(&oversized).is_err());
++}
+diff --git a/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs b/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
+index ffbf9595..7b4e67fe 100644
+--- a/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
++++ b/rrt/crates/cdk-rsx-common/src/tripwire/mod.rs
+@@ -2,7 +2,7 @@
+ use crate::{Error, Result};
+ use cdk_rsx::{
+     Principal,
+-    tripwire::{Bytes, BytesView, TextView},
++    tripwire::{BytesView, TextView},
+     wire::Nat,
+ };
+ 
+@@ -26,15 +26,6 @@ pub fn decode<T: Decode>(bytes: &[u8]) -> Result<T> {
+     }
+     T::tripwire_decode(bytes)
+ }
+-/// Decode a selected message directly from explicitly borrowed backing bytes.
+-/// IC and custom sources still fetch exactly this selected field before decode.
+-pub fn nested<T: Decode, const MAX: usize>(view: BytesView<'_, MAX>) -> Result<T> {
+-    if let Some(input) = view.as_slice() {
+-        decode(input)
+-    } else {
+-        decode(&bytes(view)?)
+-    }
+-}
+ impl<T: Encode + ?Sized> Encode for &T {
+     fn tripwire_encode(&self) -> Result<Vec<u8>> {
+         (*self).tripwire_encode()
+@@ -82,7 +73,9 @@ pub fn nat(value: Vec<u8>) -> Result<Nat> {
+ }
+ 
+ #[cdk_rsx::tripwire::message]
+-struct NaturalValue {
++/// Magnitude-only frame reusable by direct parent encoders. Producers supply a
++/// canonical magnitude; consumers still validate the natural-number domain.
++pub struct NaturalValue {
+     magnitude: Bytes<1_000_000>,
+ }
+ impl Encode for Nat {
+@@ -142,21 +135,19 @@ mod tests {
+     use cdk_rsx::tripwire::{Error as SourceError, Source};
+     use std::cell::RefCell;
+ 
++    #[cdk_rsx::tripwire::message]
++    struct Selected {
++        tag: u32,
++        body: Bytes<64>,
++    }
+     #[cdk_rsx::tripwire::message]
+     struct Envelope {
+-        selected: Bytes<64>,
++        selected: Nested<Selected>,
+         ignored: Bytes<64>,
+     }
+ 
+     #[derive(Debug, PartialEq)]
+     struct InputAddress(usize);
+-    impl Decode for InputAddress {
+-        fn tripwire_decode(input: &[u8]) -> Result<Self> {
+-            assert_eq!(input, b"selected");
+-            Ok(Self(input.as_ptr() as usize))
+-        }
+-    }
+-
+     struct Spy<'a> {
+         bytes: &'a [u8],
+         reads: RefCell<Vec<(usize, usize)>>,
+@@ -172,7 +163,7 @@ mod tests {
+             output: &mut [u8],
+         ) -> core::result::Result<(), SourceError> {
+             self.reads.borrow_mut().push((offset, output.len()));
+-            if self.fail_payload && offset >= Envelope::FIXED_LEN {
++            if self.fail_payload && offset >= Envelope::FIXED_LEN + Selected::FIXED_LEN {
+                 return Err(SourceError::Source);
+             }
+             let end = offset
+@@ -184,25 +175,41 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn nested_decode_borrows_the_explicit_original_field() {
++    fn typed_child_borrows_original_payload_after_its_header_handle_drops() {
+         let bytes = EnvelopeArgs {
+-            selected: b"selected",
++            selected: SelectedArgs {
++                tag: 77,
++                body: b"selected",
++            },
+             ignored: b"unread",
+         }
+         .encode()
+         .unwrap();
+         let address = Envelope::with_slice(&bytes, MAX_MESSAGE, |packet| {
+-            nested::<InputAddress, 64>(packet.selected()?)
++            let body = {
++                let selected = packet.selected()?;
++                assert_eq!(selected.tag(), 77);
++                selected.body()?
++            };
++            let input = body.as_slice().ok_or(Error::Codec("Tripwire field"))?;
++            assert_eq!(input, b"selected");
++            Ok::<_, Error>(InputAddress(input.as_ptr() as usize))
+         })
+         .unwrap()
+         .unwrap();
+-        assert_eq!(address.0, bytes[Envelope::FIXED_LEN..].as_ptr() as usize);
++        assert_eq!(
++            address.0,
++            bytes[Envelope::FIXED_LEN + Selected::FIXED_LEN..].as_ptr() as usize
++        );
+     }
+ 
+     #[test]
+-    fn nested_custom_source_fetches_only_the_selected_field_and_propagates_copy_failure() {
++    fn nested_custom_source_fetches_only_selected_headers_and_range_and_propagates_failure() {
+         let bytes = EnvelopeArgs {
+-            selected: b"selected",
++            selected: SelectedArgs {
++                tag: 77,
++                body: b"selected",
++            },
+             ignored: b"unread",
+         }
+         .encode()
+@@ -214,20 +221,25 @@ mod tests {
+                 fail_payload,
+             };
+             let result = Envelope::with_source(&source, MAX_MESSAGE, |packet| {
+-                nested::<InputAddress, 64>(packet.selected()?)
++                let selected = packet.selected()?;
++                assert_eq!(selected.tag(), 77);
++                let mut bytes = [0; 3];
++                selected.body()?.read_range_into(1..4, &mut bytes)?;
++                Ok::<_, Error>(bytes)
+             })
+             .unwrap();
+             if fail_payload {
+                 assert_eq!(result, Err(Error::Codec("Tripwire field")));
+             } else {
+-                assert_ne!(
+-                    result.unwrap().0,
+-                    bytes[Envelope::FIXED_LEN..].as_ptr() as usize
+-                );
++                assert_eq!(result.unwrap(), *b"ele");
+             }
+             assert_eq!(
+                 *source.reads.borrow(),
+-                [(0, Envelope::FIXED_LEN), (Envelope::FIXED_LEN, 8)]
++                [
++                    (0, Envelope::FIXED_LEN),
++                    (Envelope::FIXED_LEN, Selected::FIXED_LEN),
++                    (Envelope::FIXED_LEN + Selected::FIXED_LEN + 1, 3),
++                ]
+             );
+         }
+     }

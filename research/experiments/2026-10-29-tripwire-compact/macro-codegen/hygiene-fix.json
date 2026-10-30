@@ -1,0 +1,21 @@
+{
+  "classification": "Pre-existing source-resolution bugfix, separate from performance candidates",
+  "base": "4847007fcd6bd95c41b98a179f3affe77cf065d4",
+  "independent_fix_commit": "1c6e618f3e27a87b7440eaf17a598209678e200a",
+  "combined_commit": "5c9a67f287aacdf8159aa5cc5505b3ce846e8074",
+  "combined_components": [
+    "primitive hygiene",
+    "cold rejection formatting",
+    "cold executor initialization"
+  ],
+  "shared_writer_f8_excluded": true,
+  "worktree": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/hygiene-sdk",
+  "patch_sha256": "b5b336d2f9fa7feb9c8049766d9d1fa969ef9ef1c6840f2558ce01f403777a04",
+  "finding": "Derive computed widths/kinds from primitive-name tokens but emitted their original unqualified Rust types. Caller aliases could disagree with layout or change the boolean Scalar implementation.",
+  "fix": "Resolve scalar and inline-array types through ::core::primitive, and qualify every generated primitive bookkeeping, metadata, byte/text carrier and callback trait position. No additional runtime checks or wire layout changes.",
+  "regression": "Caller aliases u8/u32/u64/u128/i64/bool/usize/str; full u64/u128/i64 domains, exact bytes and metadata, 512-byte payload admission, native borrowing, text fetch and invalid bool rejection.",
+  "native_gate_status": "PASS: exact combined SDK5c, 85 tests +23 doctests, source hashes unchanged",
+  "actual_ic_100method_status": "pending combined-source build and measurement",
+  "frozen_matrix_inputs_changed": false,
+  "native_summary": "hygiene-native/summary.json"
+}

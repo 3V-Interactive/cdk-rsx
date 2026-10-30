@@ -1,0 +1,437 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "label": "best-100",
+      "manifestPath": "/dev/shm/twm100-20261029/artifacts/best-100/tripwire_methods.manifest.json",
+      "manifest": {
+        "bytes": 285200,
+        "sha256": "16f047933929d2851272489c47dcc95fa72e1b3599e07a9937b2e0fd38e24c09"
+      },
+      "layoutPath": "/dev/shm/twm100-20261029/layouts/best-100.json",
+      "layout": {
+        "bytes": 152234,
+        "sha256": "7afbf7572bbc016bf49f9cedde8df3a8ec778408a416749217dafc86fd186871"
+      },
+      "factoryCommit": "092802e09de34f1f362a6b28bb036bd12427d6e2",
+      "sdkCommit": "5c9a67f287aacdf8159aa5cc5505b3ce846e8074",
+      "features": [
+        "default",
+        "methods-1",
+        "methods-10",
+        "methods-100"
+      ],
+      "methodCount": 100,
+      "generator": {
+        "path": "/srv/shared/code/newstack/playground/tripwire-compact-20261029/methods/bench/protocols/tripwire-methods/build.rs",
+        "bytes": 6649,
+        "sha256": "c6a68e56e5e8ca6862e65c06c42ae8095b3cc7a5c978be686c53af73cbbfc917"
+      },
+      "logicalContractSha256": "916d9411febedd2dca38a8ad37f04df07c356a119859c43968334e3e3d88e6b5",
+      "sdkSourceSetSha256": "039c05c9bf65c75353a4288d57cf8460fd1b743067bcdde22315f0f0749b9c67",
+      "filesChecked": 416,
+      "sourceFiles": 398,
+      "sourceProof": "Exact canonical outputs and complete archived source receipts verified; no live-source or relocated-source claim.",
+      "raw": {
+        "bytes": 521917,
+        "sha256": "66e22823f69b7192535a11afdde7ca62fd87331cd03326da0fe66e9a35d7e5e6",
+        "gzipLevel9Bytes": 93083,
+        "sections": [
+          {
+            "section": "Type",
+            "start": 11,
+            "end": 335,
+            "payloadBytes": 324,
+            "count": 45
+          },
+          {
+            "section": "Import",
+            "start": 338,
+            "end": 859,
+            "payloadBytes": 521,
+            "count": 23
+          },
+          {
+            "section": "Function",
+            "start": 862,
+            "end": 1319,
+            "payloadBytes": 457,
+            "count": 455
+          },
+          {
+            "section": "Table",
+            "start": 1321,
+            "end": 1328,
+            "payloadBytes": 7,
+            "count": 1
+          },
+          {
+            "section": "Memory",
+            "start": 1330,
+            "end": 1337,
+            "payloadBytes": 7,
+            "count": 1
+          },
+          {
+            "section": "Global",
+            "start": 1339,
+            "end": 1364,
+            "payloadBytes": 25,
+            "count": 3
+          },
+          {
+            "section": "Export",
+            "start": 1367,
+            "end": 4433,
+            "payloadBytes": 3066,
+            "count": 110
+          },
+          {
+            "section": "Elem",
+            "start": 4436,
+            "end": 4680,
+            "payloadBytes": 244,
+            "count": 1
+          },
+          {
+            "section": "Code",
+            "start": 4684,
+            "end": 438972,
+            "payloadBytes": 434288,
+            "count": 455
+          },
+          {
+            "section": "Data",
+            "start": 438976,
+            "end": 477332,
+            "payloadBytes": 38356,
+            "count": 3
+          },
+          {
+            "section": "Custom",
+            "start": 477335,
+            "end": 479096,
+            "payloadBytes": 1761,
+            "name": "cdk-rsx:raw-methods"
+          },
+          {
+            "section": "Custom",
+            "start": 479099,
+            "end": 483665,
+            "payloadBytes": 4566,
+            "name": "icp:private cdk-rsx-compatibility"
+          },
+          {
+            "section": "Custom",
+            "start": 483669,
+            "end": 521675,
+            "payloadBytes": 38006,
+            "name": "name"
+          },
+          {
+            "section": "Custom",
+            "start": 521677,
+            "end": 521747,
+            "payloadBytes": 70,
+            "name": "producers"
+          },
+          {
+            "section": "Custom",
+            "start": 521750,
+            "end": 521917,
+            "payloadBytes": 167,
+            "name": "target_features"
+          }
+        ],
+        "codeSectionPayloadBytes": 434288,
+        "functionBodies": 455,
+        "customSectionPayloadBytes": 44570,
+        "customSections": [
+          {
+            "section": "Custom",
+            "start": 477335,
+            "end": 479096,
+            "payloadBytes": 1761,
+            "name": "cdk-rsx:raw-methods"
+          },
+          {
+            "section": "Custom",
+            "start": 479099,
+            "end": 483665,
+            "payloadBytes": 4566,
+            "name": "icp:private cdk-rsx-compatibility"
+          },
+          {
+            "section": "Custom",
+            "start": 483669,
+            "end": 521675,
+            "payloadBytes": 38006,
+            "name": "name"
+          },
+          {
+            "section": "Custom",
+            "start": 521677,
+            "end": 521747,
+            "payloadBytes": 70,
+            "name": "producers"
+          },
+          {
+            "section": "Custom",
+            "start": 521750,
+            "end": 521917,
+            "payloadBytes": 167,
+            "name": "target_features"
+          }
+        ],
+        "sectionFramingAndMagicBytes": 52,
+        "inspection": {
+          "path": "/dev/shm/twm100-20261029/size-report-best/best-100-raw.sections.txt",
+          "bytes": 1191,
+          "sha256": "94a3e90afdf340dfb966d6b373d5baff5f6f4947d4b42d0b12976ae950d23e96"
+        },
+        "wat": {
+          "path": "/dev/shm/twm100-20261029/size-report-best/best-100-raw.wat.gz",
+          "bytes": 425366,
+          "sha256": "62093202d0f737549b239c4dab261c23f637e87453312bcf97b76559bc032d26",
+          "uncompressed": {
+            "bytes": 6036576,
+            "sha256": "5e0ee15866cc6cf2542efbf824b7ec97eea1fb0ad9c8a0575dab1bd926df1040"
+          }
+        }
+      },
+      "prepared": {
+        "bytes": 525981,
+        "sha256": "52d8af986a82ac7451fc15be06d4a96ab064acc90f23cde22ab544b2bb08d19a",
+        "gzipLevel9Bytes": 94347,
+        "sections": [
+          {
+            "section": "Type",
+            "start": 11,
+            "end": 338,
+            "payloadBytes": 327,
+            "count": 46
+          },
+          {
+            "section": "Import",
+            "start": 341,
+            "end": 862,
+            "payloadBytes": 521,
+            "count": 23
+          },
+          {
+            "section": "Function",
+            "start": 865,
+            "end": 1325,
+            "payloadBytes": 460,
+            "count": 458
+          },
+          {
+            "section": "Table",
+            "start": 1327,
+            "end": 1334,
+            "payloadBytes": 7,
+            "count": 1
+          },
+          {
+            "section": "Memory",
+            "start": 1336,
+            "end": 1343,
+            "payloadBytes": 7,
+            "count": 1
+          },
+          {
+            "section": "Global",
+            "start": 1345,
+            "end": 1370,
+            "payloadBytes": 25,
+            "count": 3
+          },
+          {
+            "section": "Export",
+            "start": 1373,
+            "end": 4412,
+            "payloadBytes": 3039,
+            "count": 109
+          },
+          {
+            "section": "Elem",
+            "start": 4415,
+            "end": 4659,
+            "payloadBytes": 244,
+            "count": 1
+          },
+          {
+            "section": "DataCount",
+            "start": 4661,
+            "end": 4662,
+            "payloadBytes": 1,
+            "count": 3
+          },
+          {
+            "section": "Code",
+            "start": 4666,
+            "end": 439459,
+            "payloadBytes": 434793,
+            "count": 458
+          },
+          {
+            "section": "Data",
+            "start": 439463,
+            "end": 477801,
+            "payloadBytes": 38338,
+            "count": 3
+          },
+          {
+            "section": "Custom",
+            "start": 477804,
+            "end": 479565,
+            "payloadBytes": 1761,
+            "name": "cdk-rsx:raw-methods"
+          },
+          {
+            "section": "Custom",
+            "start": 479568,
+            "end": 484134,
+            "payloadBytes": 4566,
+            "name": "icp:private cdk-rsx-compatibility"
+          },
+          {
+            "section": "Custom",
+            "start": 484138,
+            "end": 522144,
+            "payloadBytes": 38006,
+            "name": "name"
+          },
+          {
+            "section": "Custom",
+            "start": 522146,
+            "end": 522216,
+            "payloadBytes": 70,
+            "name": "producers"
+          },
+          {
+            "section": "Custom",
+            "start": 522219,
+            "end": 522386,
+            "payloadBytes": 167,
+            "name": "target_features"
+          },
+          {
+            "section": "Custom",
+            "start": 522388,
+            "end": 522433,
+            "payloadBytes": 45,
+            "name": "icp:private enhanced-orthogonal-persistence"
+          },
+          {
+            "section": "Custom",
+            "start": 522436,
+            "end": 525680,
+            "payloadBytes": 3244,
+            "name": "icp:public cdk-rsx-memory-profile"
+          },
+          {
+            "section": "Custom",
+            "start": 525683,
+            "end": 525981,
+            "payloadBytes": 298,
+            "name": "icp:public cdk-rsx:wire"
+          }
+        ],
+        "codeSectionPayloadBytes": 434793,
+        "functionBodies": 458,
+        "customSectionPayloadBytes": 48157,
+        "customSections": [
+          {
+            "section": "Custom",
+            "start": 477804,
+            "end": 479565,
+            "payloadBytes": 1761,
+            "name": "cdk-rsx:raw-methods"
+          },
+          {
+            "section": "Custom",
+            "start": 479568,
+            "end": 484134,
+            "payloadBytes": 4566,
+            "name": "icp:private cdk-rsx-compatibility"
+          },
+          {
+            "section": "Custom",
+            "start": 484138,
+            "end": 522144,
+            "payloadBytes": 38006,
+            "name": "name"
+          },
+          {
+            "section": "Custom",
+            "start": 522146,
+            "end": 522216,
+            "payloadBytes": 70,
+            "name": "producers"
+          },
+          {
+            "section": "Custom",
+            "start": 522219,
+            "end": 522386,
+            "payloadBytes": 167,
+            "name": "target_features"
+          },
+          {
+            "section": "Custom",
+            "start": 522388,
+            "end": 522433,
+            "payloadBytes": 45,
+            "name": "icp:private enhanced-orthogonal-persistence"
+          },
+          {
+            "section": "Custom",
+            "start": 522436,
+            "end": 525680,
+            "payloadBytes": 3244,
+            "name": "icp:public cdk-rsx-memory-profile"
+          },
+          {
+            "section": "Custom",
+            "start": 525683,
+            "end": 525981,
+            "payloadBytes": 298,
+            "name": "icp:public cdk-rsx:wire"
+          }
+        ],
+        "sectionFramingAndMagicBytes": 62,
+        "inspection": {
+          "path": "/dev/shm/twm100-20261029/size-report-best/best-100-prepared.sections.txt",
+          "bytes": 1544,
+          "sha256": "e8519dcc9af996ee80c8b7bfaa72eb888d3d17642de142e9cce2a2c9a50d824f"
+        },
+        "wat": {
+          "path": "/dev/shm/twm100-20261029/size-report-best/best-100-prepared.wat.gz",
+          "bytes": 426811,
+          "sha256": "42605f6e216e803ef9532d5a309a71954a9093de455937652d431c9d443771b5",
+          "uncompressed": {
+            "bytes": 6044860,
+            "sha256": "3547d0e39d4c3e54bab52d179fa3db66bd38f9b440d54277c3c6c5c105ae202c"
+          }
+        }
+      }
+    }
+  ],
+  "tools": {
+    "objdump": {
+      "path": "/home/devbox/.nix-profile/bin/wasm-objdump",
+      "name": "wasm-objdump",
+      "version": "1.0.36",
+      "bytes": 1075600,
+      "sha256": "b3b369698d79ee6f732748b7ad94ca5893c50fb1f39af61ffc136ab02ee0f9b4"
+    },
+    "wasm2wat": {
+      "path": "/home/devbox/.nix-profile/bin/wasm2wat",
+      "name": "wasm2wat",
+      "version": "1.0.36",
+      "bytes": 1496560,
+      "sha256": "3f203e7e44351bbbfba5f7423ea8bf59275511f0a97a33a3821946fc230743cc"
+    }
+  },
+  "scope": "Uncompressed raw/prepared complete images and official WABT Code/custom section payloads. The zero-method image measures the same empty typed Store root. Gzip level9 bytes describe transport compression only. Different SDK wire formats are size controls, with no compatibility decoder."
+}

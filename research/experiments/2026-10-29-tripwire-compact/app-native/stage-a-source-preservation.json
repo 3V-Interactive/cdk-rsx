@@ -1,0 +1,51 @@
+{
+  "control_factory": "a5417109",
+  "candidate_factory": "98534b453104890c534132b38c8785d20baa0eb0",
+  "checks": [
+    {
+      "name": "row114_and_peer_schemas",
+      "source_equal": true,
+      "sha256": "07097ba9e18f16e7b17f89557eb9401836a3287698f80c4c70a524cd5c2ff6ad"
+    },
+    {
+      "name": "owners_and_admission_preparation",
+      "source_equal": true,
+      "sha256": "4c42328f2cbfc0d36f4de3f368d3041bb48bff3170c9a3cc2643e65baacd9eff"
+    },
+    {
+      "name": "row_parsing_principals_expiry_reader_and_accounting",
+      "source_equal": true,
+      "sha256": "1cb475473bca808189e824bee5007d4ebde6f50369d092bd4178a37aec9078a0"
+    },
+    {
+      "name": "row_encoder_and_payload_writes",
+      "source_equal": true,
+      "sha256": "11510925800bb23f9b331ba0e84402848e65424eba4158a8a8c85029cee631c1"
+    },
+    {
+      "name": "rrt/crates/cdk-rsx-reactor/src/transport.rs",
+      "source_equal": true,
+      "sha256": "4908bf5689acb67e37cb801de92891bb8b93d16888bffd53f19135d8bb8e16ba"
+    },
+    {
+      "name": "rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs",
+      "source_equal": true,
+      "sha256": "8e692d5ce40e841fcc947da98c126975063b9f4f4352b99499885497a07cf5a2"
+    },
+    {
+      "name": "rrt/bench/fourcans/src/ingress.rs",
+      "source_equal": true,
+      "sha256": "528afdba7354573dc264f09e5774bc14836e70c3b815576d08aa52655d6900a0"
+    },
+    {
+      "name": "rrt/crates/cdk-rsx-takt/src/coordination/tripwire.rs",
+      "source_equal": true,
+      "sha256": "821b30ebcc3c375fd42d9ea5742cd2e0509c5fc854b8ccc0779d4beeaaeb87be"
+    },
+    {
+      "name": "rrt/crates/cdk-rsx-rechain/src/block/tripwire.rs",
+      "source_equal": true,
+      "sha256": "8191cff386262d4853d09efa627f01a7c4eead129d6ce4d8e633ec86b4a0fbd9"
+    }
+  ]
+}

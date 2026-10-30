@@ -1,0 +1,16 @@
+{
+  "name": "host-package-tests",
+  "command": [
+    "npm",
+    "--prefix",
+    "rrt/bench/fourcans-rsx",
+    "test"
+  ],
+  "exit_code": 0,
+  "started_unix": 1793308623.5402112,
+  "elapsed_seconds": 0.6107962131500244,
+  "source_unchanged_during_command": true,
+  "cargo_target_dir": null,
+  "tmpdir": null,
+  "pinned_environment": "/srv/shared/code/newstack/cdk-rsx/ver1/tools/env.sh"
+}

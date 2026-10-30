@@ -1,0 +1,12 @@
+{
+  "status": "all timed guest results passed; post-measurement host oracle prototype check failed",
+  "rows": 256,
+  "source_commit": "bc364317f85e8510de477e45447bf7fefc7ab489",
+  "sdk": "b8a844092dc47fa36fc7d3065d0a3fdb03d05c07",
+  "host_fix": "c20304fe",
+  "raw_results": "/dev/shm/tripwire-typed-20261029/results",
+  "rows_sha256": "29629a1bfd650f42f9420f070e86ab346b151dc68aa82c6084b555480542f026",
+  "failure_sha256": "8f10f08d81cfefae95b179b80980629ae3cf756099af16a750c8e0bc11226ab4",
+  "source_unchanged_during_actual_run": true,
+  "server_closed": true
+}

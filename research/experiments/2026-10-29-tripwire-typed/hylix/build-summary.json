@@ -1,0 +1,38 @@
+{
+  "status": "CANONICAL PASS; matched Heavy pending root",
+  "factory": "b5ab016e11b783afe8f5b63cbb586982600c50f8",
+  "sdk": "b8a844092dc47fa36fc7d3065d0a3fdb03d05c07",
+  "artifact_dir": "/dev/shm/tripwire-typed-20261029/hylix-artifacts",
+  "wasm_sha256": "75a878240bbd97cf1cce90b7b3115a098360a219aed880f332784d2d97a5b762",
+  "wasm_bytes": 3854871,
+  "control_sha256": "27a3e3fabe352489919da70b23d06f5ce51f335de14ff47e818aeac5d97bb252",
+  "identical_to_qualified_control": false,
+  "source_unchanged_during_build": true,
+  "current_source_clean": true,
+  "verified_source_rows": 886,
+  "verified_output_rows": 22,
+  "public_wire_exactly_equal": true,
+  "features": [],
+  "target": "wasm64-unknown-unknown",
+  "server": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "memory_changes": {
+    "data_end": {
+      "control": 1238553,
+      "candidate": 1238281
+    },
+    "heap_base": {
+      "control": 1238560,
+      "candidate": 1238288
+    },
+    "startup_reset_bytes": {
+      "control": 157209,
+      "candidate": 156937
+    }
+  },
+  "actual_ic": "PENDING root matched Heavy; no independent benchmark run",
+  "external_dependency_records_unchanged": 161
+}

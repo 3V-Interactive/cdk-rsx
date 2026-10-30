@@ -1,0 +1,42 @@
+path compute 0 returns every expected field
+path compute 32 returns every expected field
+path compute 1048576 returns every expected field
+path prefix16 1048576 returns every expected field
+path reject 1048576 returns every expected field
+path early business rejection leaves an over-bound body unselected
+path selected-body bound and fixed-area truncation reject
+twenty case01 full logical roundtrip
+twenty case02 full logical roundtrip
+twenty case03 full logical roundtrip
+twenty case04 full logical roundtrip
+twenty case05 full logical roundtrip
+twenty case06 full logical roundtrip
+twenty case07 full logical roundtrip
+twenty case08 full logical roundtrip
+twenty case09 full logical roundtrip
+twenty case10 full logical roundtrip
+twenty case11 full logical roundtrip
+twenty case12 full logical roundtrip
+twenty case13 full logical roundtrip
+twenty case14 full logical roundtrip
+twenty case15 full logical roundtrip
+twenty case16 full logical roundtrip
+twenty case17 full logical roundtrip
+twenty case18 full logical roundtrip
+twenty case19 full logical roundtrip
+twenty case20 full logical roundtrip
+twenty selected middle boundary outside exact source rejects
+storage nyxus 1048576 insert/replacement has exact complete readback
+storage nyxus 4097 insert/replacement has exact complete readback
+storage nyxus early rejection skips over-bound body and preserves prior owner
+storage nyxus selected bound and truncation leave prior owner unchanged
+storage nyxus empty payload is stored and retired
+storage hylix 1048576 insert/replacement has exact complete readback
+storage hylix 4097 insert/replacement has exact complete readback
+storage hylix early rejection skips over-bound body and preserves prior owner
+storage hylix selected bound and truncation leave prior owner unchanged
+storage hylix empty payload is stored and retired
+storage nyxus same-artifact KEEP preserves every stored byte
+storage nyxus real post-Store-frame trap rolls back replacement
+storage hylix same-artifact KEEP preserves every stored byte
+storage hylix real post-Store-frame trap rolls back replacement
