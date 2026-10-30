@@ -71,7 +71,9 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    borrow original bytes through the source's optional `borrow_range` hook.
    Default custom and current-argument sources expose no native backing. Request
    and field handles keep their trait-object source, with no tagged carrier or
-   automatic payload cache.
+   automatic payload cache. The checked slice-source copier is inline-visible
+   so known slice callers can optimize fixed-header reads without changing their
+   range checks or scoped source lifetimes.
 
    Root initialization follows the same argument path with its compiled
    `request_limits` constructor budget. The generated native descriptor carries

@@ -67,6 +67,7 @@ impl Source for SliceSource<'_> {
         self.bytes.len()
     }
 
+    #[inline]
     fn copy_range(&self, offset: usize, destination: &mut [u8]) -> Result<(), Error> {
         let end = offset.checked_add(destination.len()).ok_or(Error::Bounds)?;
         let bytes = self.bytes.get(offset..end).ok_or(Error::Bounds)?;
