@@ -87,7 +87,23 @@ fn spy(bytes: &[u8]) -> Spy<'_> {
         destinations: RefCell::new(vec![]),
     }
 }
-fn packet(rows: &[u8], count: u32, data: &[u8]) -> Vec<u8> {
+fn layout(batch: &SharedBatch) -> Layout {
+    let (sequence, reader, id) = batch.segments.iter().flat_map(|s| &s.frames).fold(
+        (0, 0, 0),
+        |(sequence, reader, id), frame| {
+            (
+                sequence | frame.sequence,
+                reader | frame.required_reader,
+                id | row_tag_id(frame).1,
+            )
+        },
+    );
+    Layout::new(sequence, reader, id)
+}
+fn frame_layout(frame: &SharedFrame) -> Layout {
+    Layout::new(frame.sequence, frame.required_reader, row_tag_id(frame).1)
+}
+fn packet(rows: &[u8], count: u32, data: &[u8], layout: Layout) -> Vec<u8> {
     let mut segments = [0; 9];
     segments[0] = 1;
     segments[5..].copy_from_slice(&count.to_le_bytes());
@@ -95,6 +111,7 @@ fn packet(rows: &[u8], count: u32, data: &[u8]) -> Vec<u8> {
         version: 1,
         segment_count: 1,
         frame_count: count,
+        integer_widths: layout.to_byte(),
         segments: &segments,
         frames: rows,
         data,
@@ -108,17 +125,19 @@ fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
     let original = batch(payloads());
     let shared = SharedBatch::from(original.clone());
     let raw = encode_batch(&shared);
+    let layout = layout(&shared);
     let widths = [74, 74, 29, 25, 57, 25];
     let data_len: usize = shared.segments[0].frames.iter().map(payload_len).sum();
-    assert_eq!(raw.len(), 17 + 9 + widths.iter().sum::<usize>() + data_len);
-    assert_eq!(u32_at(&raw, 9), 9);
-    assert_eq!(u32_at(&raw, 13), 9 + widths.iter().sum::<usize>() as u32);
-    let mut cursor = 26;
+    assert_eq!(raw.len(), 18 + 9 + widths.iter().sum::<usize>() + data_len);
+    assert_eq!(u32_at(&raw, 10), 9);
+    assert_eq!(u32_at(&raw, 14), 9 + widths.iter().sum::<usize>() as u32);
+    let mut cursor = 27;
     let mut data_cursor = 0;
     for (index, width) in widths.into_iter().enumerate() {
         let row = &raw[cursor..cursor + width];
         assert_eq!(row[12], [0, 0, 1, 2, 3, 4][index]);
-        let (bound, end) = validate_row_fields(row, row[12], data_cursor, data_len).unwrap();
+        let (bound, end) =
+            validate_row_fields(row, row[12], data_cursor, data_len, layout).unwrap();
         assert_eq!(bound, original.segments[0].frames[index].wire_bound());
         data_cursor = end;
         if row[12] == 0 || row[12] == 3 {
@@ -166,6 +185,7 @@ fn all_variant_rows_preserve_values_exact_bounds_and_principal_tails() {
             version: 1,
             segment_count: 0,
             frame_count: 0,
+            integer_widths: 0,
             segments: &[],
             frames: &[],
             data: &[]
@@ -185,17 +205,18 @@ fn event_row_has_only_common_fields_address_and_body_span() {
             body: vec![9, 8, 7],
         },
     });
-    let mut row = [0; 25];
+    let layout = frame_layout(&frame);
+    let mut row = vec![0; row_len(&frame, layout)];
     let mut data = [0; 3];
     let mut next = 0;
-    encode_row(&frame, &mut row, &mut data, &mut next);
+    encode_row(&frame, &mut row, &mut data, &mut next, layout);
     assert_eq!(
         &row[..13],
         &[
             255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 4
         ]
     );
-    assert_eq!(&row[13..], &[7, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0]);
+    assert_eq!(&row[13..], &[7, 3, 0, 0, 0]);
     assert_eq!(data, [9, 8, 7]);
     assert_eq!(next, 3);
     assert_eq!(frame.wire_bytes, 515);
@@ -206,15 +227,18 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
     for payload in payloads() {
         let shared = SharedBatch::from(batch(vec![payload]));
         let frame = &shared.segments[0].frames[0];
-        let mut row = vec![0; row_len(frame)];
+        let layout = layout(&shared);
+        let mut row = vec![0; row_len(frame, layout)];
         let mut data = vec![0; payload_len(frame)];
         let mut next = 0;
-        encode_row(frame, &mut row, &mut data, &mut next);
-        let spans: &[usize] = match row[12] {
-            0 => &[32, 36, 40],
-            1 => &[21, 25],
-            2 | 4 => &[21],
-            3 => &[15, 19, 23],
+        encode_row(frame, &mut row, &mut data, &mut next, layout);
+        let kind = row[layout.kind_at()];
+        let prefix = layout.prefix(kind);
+        let spans: &[usize] = match kind {
+            0 => &[11, 15, 19],
+            1 => &[0, 4],
+            2 | 4 => &[0],
+            3 => &[2, 6, 10],
             _ => unreachable!(),
         };
         let mut cases = vec![
@@ -223,9 +247,10 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
             (row.clone(), 2),
         ];
         let mut unknown = row.clone();
-        unknown[12] = 255;
+        unknown[layout.kind_at()] = 255;
         cases.push((unknown, 1));
-        for &span in spans {
+        for &relative in spans {
+            let span = prefix + relative;
             for end in [data.len() + 1, u32::MAX as usize] {
                 let mut invalid = row.clone();
                 invalid[span..span + 4].copy_from_slice(&(end as u32).to_le_bytes());
@@ -234,25 +259,26 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
         }
         if spans.len() > 1 {
             let mut invalid = row.clone();
-            invalid[spans[0]..spans[0] + 4].copy_from_slice(&(data.len() as u32).to_le_bytes());
-            invalid[spans[1]..spans[1] + 4].copy_from_slice(&0u32.to_le_bytes());
+            invalid[prefix + spans[0]..prefix + spans[0] + 4]
+                .copy_from_slice(&(data.len() as u32).to_le_bytes());
+            invalid[prefix + spans[1]..prefix + spans[1] + 4].copy_from_slice(&0u32.to_le_bytes());
             cases.push((invalid, 1));
         }
-        if row[12] == 0 || row[12] == 3 {
-            let first = if row[12] == 0 { 30 } else { 13 };
+        if kind == 0 || kind == 3 {
+            let first = prefix + if kind == 0 { 9 } else { 0 };
             for at in [first, first + 1] {
                 let mut invalid = row.clone();
                 invalid[at] = 30;
                 cases.push((invalid, 1));
             }
         }
-        if row[12] == 0 {
+        if kind == 0 {
             let mut invalid = row.clone();
-            invalid[21] = 2;
+            invalid[prefix] = 2;
             cases.push((invalid, 1));
         }
         for (invalid, count) in cases {
-            let raw = packet(&invalid, count, &data);
+            let raw = packet(&invalid, count, &data, layout);
             let source = spy(&raw);
             let result = BatchPacket::with_source(&source, MAX, |packet| {
                 BatchRef::from_packet(packet)
@@ -266,12 +292,13 @@ fn every_row_rejects_truncation_unknown_tags_bad_spans_and_count_geometry_before
                     .reads
                     .borrow()
                     .iter()
-                    .all(|range| range.end <= 26 + invalid.len())
+                    .all(|range| range.end <= 27 + invalid.len())
             );
         }
     }
-    for short in 0..13 {
-        let raw = packet(&vec![0; short], 1, &[]);
+    let layout = Layout::new(u64::MAX, u32::MAX, u64::MAX);
+    for short in 0..=layout.kind_at() {
+        let raw = packet(&vec![0; short], 1, &[], layout);
         let result = BatchPacket::with_slice(&raw, MAX, |packet| {
             BatchRef::from_packet(packet)
                 .unwrap()
@@ -293,7 +320,7 @@ fn admitted_notify_fields_share_final_chunk_without_fetching_unaccepted_suffix()
     let raw = encode_batch(&shared);
     let source = spy(&raw);
     let accepted = payload_len(&shared.segments[0].frames[0]);
-    let start = 17 + 9 + 2 * 57;
+    let start = 18 + 9 + 2 * row_len(&shared.segments[0].frames[0], layout(&shared));
     let saved = BatchPacket::with_source(&source, MAX, |packet| {
         BatchRef::from_packet(packet)
             .unwrap()
@@ -367,7 +394,7 @@ fn control_retention_reads_only_route_and_body_and_constructs_no_origin() {
         let shared = SharedBatch::from(original.clone());
         let raw = encode_batch(&shared);
         let source = spy(&raw);
-        let start = 26 + row_len(&shared.segments[0].frames[0]);
+        let start = 27 + row_len(&shared.segments[0].frames[0], layout(&shared));
         let length = payload_len(&shared.segments[0].frames[0]);
         let saved = BatchPacket::with_source(&source, MAX, |packet| {
             BatchRef::from_packet(packet)
@@ -428,7 +455,15 @@ fn variable_rows_keep_segment_counts_last_sequences_empty_segments_and_scratch_o
             priority: Priority::Maintenance,
             frames: vec![],
         });
-        let raw = encode_batch(&SharedBatch::from(original));
+        let shared = SharedBatch::from(original);
+        let batch_layout = layout(&shared);
+        let rows_len: usize = shared
+            .segments
+            .iter()
+            .flat_map(|s| &s.frames)
+            .map(|frame| row_len(frame, batch_layout))
+            .sum();
+        let raw = encode_batch(&shared);
         let source = spy(&raw);
         BatchPacket::with_source(&source, MAX, |packet| BatchRef::from_packet(packet).unwrap().with_materialized(|value| {
             assert_eq!(value.segments[0].frames.len(), 0); assert_eq!(value.segments[0].frames.last_sequence(), None);
@@ -438,7 +473,7 @@ fn variable_rows_keep_segment_counts_last_sequences_empty_segments_and_scratch_o
             Ok(())
         }).unwrap()).unwrap();
         assert_eq!(source.reads.borrow().len(), 3);
-        assert_eq!(source.reads.borrow().last().unwrap().len(), count * 25);
+        assert_eq!(source.reads.borrow().last().unwrap().len(), rows_len);
     }
 }
 
@@ -562,8 +597,8 @@ fn every_principal_length_is_lossless_and_never_reads_business_data_for_headers(
                 let original = batch(vec![payload]);
                 let raw = encode_batch(&SharedBatch::from(original.clone()));
                 let source = spy(&raw);
-                let fixed = if request { 44 } else { 27 };
-                let header_end = 26 + fixed + caller_len + issuer_len;
+                let shared = SharedBatch::from(original.clone());
+                let header_end = 27 + row_len(&shared.segments[0].frames[0], layout(&shared));
                 assert_eq!(raw.len(), header_end + 5);
                 let saved = BatchPacket::with_source(&source, MAX, |packet| {
                     BatchRef::from_packet(packet)
@@ -689,10 +724,13 @@ fn backward_cross_row_ends_and_unconsumed_data_reject_before_any_admission() {
         },
     ]));
     let raw = encode_batch(&shared);
+    let layout = layout(&shared);
+    let row_len = row_len(&shared.segments[0].frames[0], layout);
     for case in 0..2 {
         let mut changed = raw.clone();
         if case == 0 {
-            changed[26 + 25 + 21..26 + 25 + 25].copy_from_slice(&2u32.to_le_bytes());
+            changed[27 + row_len + layout.prefix(4)..27 + 2 * row_len]
+                .copy_from_slice(&2u32.to_le_bytes());
         } else {
             changed.push(9);
         }
@@ -709,7 +747,7 @@ fn backward_cross_row_ends_and_unconsumed_data_reject_before_any_admission() {
                 .reads
                 .borrow()
                 .iter()
-                .all(|range| range.end <= 26 + 50)
+                .all(|range| range.end <= 27 + 2 * row_len)
         );
     }
 }
@@ -731,15 +769,13 @@ fn principal_and_end_directory_match_an_independent_request_byte_vector() {
             expires_at: Some(u64::MAX),
         },
     });
-    let mut actual = vec![0; row_len(&frame)];
+    let layout = frame_layout(&frame);
+    let mut actual = vec![0; row_len(&frame, layout)];
     let mut data = [0; 5];
     let mut next = 0;
-    encode_row(&frame, &mut actual, &mut data, &mut next);
+    encode_row(&frame, &mut actual, &mut data, &mut next, layout);
     let mut expected = Vec::new();
-    expected.extend_from_slice(&1u64.to_le_bytes());
-    expected.extend_from_slice(&2u32.to_le_bytes());
-    expected.push(0);
-    expected.extend_from_slice(&3u64.to_le_bytes());
+    expected.extend_from_slice(&[1, 2, 0, 3]);
     expected.push(1);
     expected.extend_from_slice(&u64::MAX.to_le_bytes());
     expected.extend_from_slice(&[2, 1]);
@@ -748,7 +784,115 @@ fn principal_and_end_directory_match_an_independent_request_byte_vector() {
     }
     expected.extend_from_slice(&[17, 18, 19]);
     assert_eq!(actual, expected);
-    assert_eq!(actual.len(), 47);
+    assert_eq!(actual.len(), 30);
     assert_eq!(data, [20, 21, 114, 22, 23]);
     assert_eq!(next, 5);
+}
+
+#[test]
+fn batch_widths_preserve_every_integer_boundary_across_all_row_kinds() {
+    let values = [
+        0,
+        255,
+        256,
+        65535,
+        65536,
+        u32::MAX as u64,
+        u32::MAX as u64 + 1,
+        u64::MAX,
+    ];
+    let readers = [0, 255, 256, 65535, 65536, u32::MAX];
+    for sequence in values {
+        for reader in readers {
+            for id in values {
+                let original = Batch {
+                    version: u32::MAX,
+                    segments: vec![Segment {
+                        priority: Priority::Control,
+                        frames: vec![
+                            Payload::Request {
+                                origin: origin(),
+                                id,
+                                route: "r".into(),
+                                body: vec![1],
+                                expires_at: Some(u64::MAX),
+                            },
+                            Payload::Response {
+                                id,
+                                route: "r".into(),
+                                outcome: Outcome::Reply(vec![2]),
+                            },
+                            Payload::Response {
+                                id,
+                                route: "r".into(),
+                                outcome: Outcome::Expired,
+                            },
+                            Payload::Notify {
+                                origin: origin(),
+                                route: "r".into(),
+                                body: vec![3],
+                            },
+                            Payload::Event { id, body: vec![4] },
+                        ]
+                        .into_iter()
+                        .map(|payload| Frame {
+                            sequence,
+                            required_reader: reader,
+                            payload,
+                        })
+                        .collect(),
+                    }],
+                };
+                let shared = SharedBatch::from(original.clone());
+                let raw = encode_batch(&shared);
+                assert_eq!(raw[9], Layout::new(sequence, reader, id).to_byte());
+                let decoded = BatchPacket::with_slice(&raw, MAX, |packet| {
+                    BatchRef::from_packet(packet)
+                        .unwrap()
+                        .with_materialized(|batch| {
+                            let mut retained = RetainedPacket::new();
+                            let mut remaining: usize =
+                                shared.segments[0].frames.iter().map(payload_len).sum();
+                            Ok(batch
+                                .segments
+                                .into_iter()
+                                .next()
+                                .unwrap()
+                                .frames
+                                .into_iter()
+                                .map(|frame| {
+                                    let bound = frame.wire_bound();
+                                    let saved = retained.frame(frame, bound, remaining).to_owned();
+                                    remaining -= bound as usize - 512;
+                                    saved
+                                })
+                                .collect::<Vec<_>>())
+                        })
+                        .unwrap()
+                })
+                .unwrap();
+                assert_eq!(decoded, original.segments[0].frames);
+            }
+        }
+    }
+}
+
+#[test]
+fn invalid_width_codes_reject_before_row_or_payload_reads() {
+    let raw = encode_batch(&SharedBatch::from(batch(payloads())));
+    for code in 0..=u8::MAX {
+        if Layout::from_byte(code).is_some() {
+            continue;
+        }
+        let mut invalid = raw.clone();
+        invalid[9] = code;
+        let source = spy(&invalid);
+        assert!(
+            BatchPacket::with_source(&source, MAX, |packet| BatchRef::from_packet(packet)
+                .map(|_| ()))
+            .unwrap()
+            .is_err()
+        );
+        assert_eq!(*source.reads.borrow(), [0..BatchPacket::FIXED_LEN]);
+    }
 }

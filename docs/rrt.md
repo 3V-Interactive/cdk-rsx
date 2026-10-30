@@ -64,7 +64,11 @@ fields directly through dispatch. Known children use generated `Nested` fields
 and bounded record arrays use `List`; tagged protocols open the selected child's
 exact source window. Child builders write into the final parent allocation.
 Opaque route payloads and specialized packed Reactor rows retain their explicit
-readers. Consumed entries release their owners, while
+readers. Packed Reactor batches select one little-endian width for each of
+sequence, reader generation and response/request ID. Sequence and ID support
+1/2/4/8-byte widths and the reader supports 1/2/4 bytes; a single checked batch
+byte owns those choices. Full integer domains, exact principal tails, expiry
+fields and cumulative payload ends remain available. Consumed entries release their owners, while
 pending retries retain exact bytes. A small surviving span pins its whole chunk;
 copy small business fields that need an independent long lifetime. Takt progress
 remains native typed state. See the
