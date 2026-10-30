@@ -14,6 +14,7 @@ pub struct SourceWindow<'message> {
 
 impl<'message> SourceWindow<'message> {
     /// Select the complete source without fetching bytes.
+    #[inline]
     pub fn from_source(source: &'message dyn Source) -> Self {
         Self {
             source,
