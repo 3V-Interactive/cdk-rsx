@@ -76,7 +76,7 @@ export async function main(argv=process.argv.slice(2)) {
     const snapshot=async codec=>{
       const selected=loaded[codec].methods.get('snapshot');
       const raw=await session.pic.queryCall({canisterId:canisters[codec],sender:owner,method:'snapshot',arg:selected.encodeRequest(null)});
-      return selected.decodeResponse(new Uint8Array(raw));
+      return {...selected.decodeResponse(new Uint8Array(raw))};
     };
     for(const codec of CODECS) {
       const canisterId=await session.pic.createCanister({sender:owner,controllers:[owner],cycles:100_000_000_000_000_000n});
