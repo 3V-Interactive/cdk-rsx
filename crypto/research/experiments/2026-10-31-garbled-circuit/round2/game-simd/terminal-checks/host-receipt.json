@@ -1,0 +1,234 @@
+{
+  "started": "2026-10-31T14:44:30.626Z",
+  "argv": [
+    "--artifact",
+    "playground/gc-20261031/game-simd-001/artifact",
+    "--reference",
+    "playground/gc-20261031/game-simd-001/terminal-reference.json",
+    "--reference-receipt",
+    "playground/gc-20261031/game-simd-001/terminal-reference-receipt.json",
+    "--out",
+    "playground/gc-20261031/game-simd-001/terminal-checks",
+    "--pocket-ic",
+    "playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "--correctness-only"
+  ],
+  "options": {
+    "samples": 2,
+    "seed": "1",
+    "artifact": "playground/gc-20261031/game-simd-001/artifact",
+    "reference": "playground/gc-20261031/game-simd-001/terminal-reference.json",
+    "reference-receipt": "playground/gc-20261031/game-simd-001/terminal-reference-receipt.json",
+    "out": "playground/gc-20261031/game-simd-001/terminal-checks",
+    "pocket-ic": "playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "correctness-only": true
+  },
+  "source": {
+    "factory_commit": "99ada217533ca4c9f203bc43cbefb48182e75d15",
+    "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+    "files": {
+      "run.mjs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/run.mjs",
+        "bytes": 22850,
+        "sha256": "3f62c6f9f2627338b2867fa0b7c9e7086f3ff828c058a98c31cbdc5ef3a8b68d"
+      },
+      "matrix.mjs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/matrix.mjs",
+        "bytes": 6313,
+        "sha256": "cc89efe98d9cfdbd89dac9ea4874b2d8ab9f8c8644b004eda6e54e6c66666f10"
+      },
+      "run.sh": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/run.sh",
+        "bytes": 5723,
+        "sha256": "5ebb72f28b236b50e39240b5fb4ef2ba63e5ec0abf2a804f01a70b7e246dc6f1"
+      },
+      "canister/Cargo.toml": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister/Cargo.toml",
+        "bytes": 1575,
+        "sha256": "a51a283eea2ece6c7710f47ebd7ebb51117ad8dbdd39ee197d425a980806f456"
+      },
+      "canister/src/fixture.rs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister/src/fixture.rs",
+        "bytes": 29486,
+        "sha256": "bf86f804f8022d36fa3db6c85b483f65b1302a4c9d13aa4a0cfd4a908a239a57"
+      },
+      "canister/src/xof.rs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister/src/xof.rs",
+        "bytes": 4330,
+        "sha256": "9e0868302af9dcdf24faa6c6ed7f4445d569444636bd580bd4d6a4a9f118f885"
+      },
+      "canister/src/game_prg.rs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister/src/game_prg.rs",
+        "bytes": 8966,
+        "sha256": "8fe4eeee49c6356ae4d06094205428237dedbdb40251736f8bd149711c0c75fa"
+      },
+      "canister/src/aes32.rs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister/src/aes32.rs",
+        "bytes": 5569,
+        "sha256": "b1b488e794973c5fde7cb05352973a7e5c21591ccde5e75a62443a76f6840385"
+      },
+      "canister/src/bin/reference.rs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister/src/bin/reference.rs",
+        "bytes": 8694,
+        "sha256": "a432a92d6ce872e8e126e2b54ce18810405f1642d3d314d4a001072ad1478398"
+      },
+      "../../../crypto/Cargo.lock": {
+        "path": "/srv/shared/code/newstack/crypto/Cargo.lock",
+        "bytes": 33727,
+        "sha256": "fba7f41d3262fe5ec980d76afa2cdc54e735f246d159eaf150818ab5e01570e4"
+      },
+      "../../../tests/pocketic/wire-client.mjs": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/wire-client.mjs",
+        "bytes": 5377,
+        "sha256": "7a9fda124e0a84cca65d80650375f8b8fda48eb287ec68b701c7eb8a3d3c06e2"
+      },
+      "../../../tests/pocketic/package-lock.json": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/package-lock.json",
+        "bytes": 10560,
+        "sha256": "4d7440366b79227705db3486337af2c851edfcfd3b0306bfcac2e1654bd2c074"
+      },
+      "../../../bench/minima-graph/measurement.mjs": {
+        "path": "/srv/shared/code/newstack/bench/minima-graph/measurement.mjs",
+        "bytes": 7835,
+        "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+      },
+      "../../../bench/minima-graph/artifacts.mjs": {
+        "path": "/srv/shared/code/newstack/bench/minima-graph/artifacts.mjs",
+        "bytes": 5565,
+        "sha256": "e67cff57043c06a24ce164b4c818f90166d40f4e3207f803958f3d832b356f79"
+      },
+      "../../../bench/minima/measurement.mjs": {
+        "path": "/srv/shared/code/newstack/bench/minima/measurement.mjs",
+        "bytes": 17463,
+        "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+      },
+      "../../../bench/minima/pic-http.mjs": {
+        "path": "/srv/shared/code/newstack/bench/minima/pic-http.mjs",
+        "bytes": 2642,
+        "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+      },
+      "../../../crypto/bench/profile.mjs": {
+        "path": "/srv/shared/code/newstack/crypto/bench/profile.mjs",
+        "bytes": 4762,
+        "sha256": "bf840ecfed6c508463431a391367807a496b5a1a854ce29ccc298e4ab9d84a9e"
+      }
+    }
+  },
+  "node": "v24.11.1",
+  "pocket_ic_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "reference": {
+    "path": "/srv/shared/code/newstack/playground/gc-20261031/game-simd-001/terminal-reference.json",
+    "sha256": "57e88a9e5bcbeefcec8295f71f72028904e41edd7ceb7a8aba97bfe03bf362f3",
+    "receipt": {
+      "portable_aes": true,
+      "rustflags": "--cfg aes_force_soft --cfg chacha20_backend=\"soft\"",
+      "rustc": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+      "factory_commit": "99ada217533ca4c9f203bc43cbefb48182e75d15",
+      "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+      "binary": "/dev/shm/lz4-finish-target/x86_64-unknown-linux-gnu/release/gc-reference",
+      "binary_sha256": "e6f586e50a9b8aaab5020682bdfc63f482e5643af5ba5368f2e5e48e7d453cb7",
+      "reference_sha256": "57e88a9e5bcbeefcec8295f71f72028904e41edd7ceb7a8aba97bfe03bf362f3",
+      "source_sha256": {
+        "crypto/Cargo.lock": "fba7f41d3262fe5ec980d76afa2cdc54e735f246d159eaf150818ab5e01570e4",
+        "crypto/Cargo.toml": "5f187ff74ea8f560575e702e379dc2517436169fe23fdbd091a1c8446b980910",
+        "crypto/algo/aes/Cargo.toml": "d8acc997ab0af0170dd6fa81645156a02a7f4ff7be6a58f987a96122387763b1",
+        "crypto/algo/aes/README.md": "573c46c280ea07e63b972ede017e9cb1004879450dd141c19cb6a2ba5ec11bfd",
+        "crypto/algo/aes/UPSTREAM.json": "3ac4338199f05393f0450c83452d97c01faffda0535d7cff8f49c5ea40e0d945",
+        "crypto/algo/aes/src/fixslice32/tests.rs": "84108bc903931311fae95b37f070df14c68ee5dc1c8889cc25e23733d3e3e8bd",
+        "crypto/algo/aes/src/fixslice32.rs": "082c2808a66dcc4a7701c2be0080d9caf45ae5768b587a7ef9629ee1e6ed2d47",
+        "crypto/algo/aes/src/lib.rs": "368c8e04e9f542153a1c68b688344b49a3097dfe4d3ebecebd6196b3b9313f7a",
+        "crypto/algo/aes/vendor/LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+        "crypto/algo/aes/vendor/LICENSE-MIT": "f7e8ab639afef15573680c97f796166835cbeb3865175882fea41c60d106b733",
+        "crypto/algo/aes/vendor/cargo-vcs-info.json": "0fcef950ece96a5a772adf08b17fa0027c70619e0b0b0d904e1900365978b387",
+        "crypto/algo/aes/vendor/soft/fixslice32.rs": "c69c0fa430cb62c4d88a13d5c3387202e1962b47978a6a7026bd34789f2d2577",
+        "crypto/algo/garbled-circuit/Cargo.toml": "5978962915948d6218d5a3cafa95be54d46b33fa08b7f14921115c3ce66edb00",
+        "crypto/algo/garbled-circuit/README.md": "00c2d28f67c4ed49968a99d08e6d688edc11b1d29b3fa123096b458240abe956",
+        "crypto/algo/garbled-circuit/crypto-profile.json": "a48c989ebc24662a809d93e603087edfb3b8579f3379c8f35051abd3d0571ee0",
+        "crypto/algo/garbled-circuit/fixtures/LICENSE-MIT": "1966cbd651b2596183ea5b50cd30f00df9b40bef841fff86d42ab5d8256f0acc",
+        "crypto/algo/garbled-circuit/fixtures/README.txt": "1ef4f2ed47eeb0965d4244493f4a34e1a842c32b4f74a1fccaa87cba64b2fe25",
+        "crypto/algo/garbled-circuit/fixtures/check_reference.mjs": "36948296a039af921bf175e8d80a583a3d91fded5e02dd40d62132cd84ac39bf",
+        "crypto/algo/garbled-circuit/fixtures/generate_reference.py": "59f36036f327cb66c7e92b44ec1bc4940a1a327de305f61c09fde209aa768c93",
+        "crypto/algo/garbled-circuit/fixtures/half-gate-vectors.tsv": "2de18dce2e9298826022c2bcf60b816ab785cc3418ab0f8c5bc812f4058d211c",
+        "crypto/algo/garbled-circuit/fixtures/hash-vectors.tsv": "ddaff55120b661e943b59790a298e5f9712e89e7a7a30a68f6307d78eea3abfa",
+        "crypto/algo/garbled-circuit/fixtures/reference-vectors.json": "25bfc19da5883cc65b35823535b419b8bc2f889ee93df30d25804f3b7c98f6b7",
+        "crypto/algo/garbled-circuit/src/circuit.rs": "effc2d6df9c767c25e2177ef270564e01cea3c379086af49f6560822f28684a7",
+        "crypto/algo/garbled-circuit/src/frame.rs": "84e1a20b32b7f8bfb01ec3d7495f9b1f946a61725c46df0e05c4cc2aedb06a26",
+        "crypto/algo/garbled-circuit/src/hash.rs": "dfa5ddb27ea1c53d6b041f2163132bce7f3bc763620d1330631c65f30558a3d2",
+        "crypto/algo/garbled-circuit/src/label.rs": "c21b3bbec81c93622fac2ed813f6a89beda75a67b8e98dac33020450acbfdd0b",
+        "crypto/algo/garbled-circuit/src/lib.rs": "2987f94a061e39e391eddb1e3cc10fc0659b64abf1d6ec88e0df9f210573519b",
+        "crypto/algo/garbled-circuit/src/prg.rs": "12976119e2465f7f572f22d9763937c7074b00143a3e2b511ad60c42061be7a9",
+        "crypto/algo/garbled-circuit/src/suite.rs": "2624c602b4af98f91c1ecfb8fb7e54c80cdd862a4f6bb513ee6e77a6df99ba9b",
+        "crypto/algo/garbled-circuit/suite.txt": "f5227928ec08cc6eaf8e66666658d23aadb6b591e40006835409c39f406b0d1d",
+        "crypto/algo/prg/Cargo.toml": "1f405ba2fdeaa0001b374b62f59312a9b41225f46b1c250f9dd8bfe3661ca78d",
+        "crypto/algo/prg/README.md": "3f2d3af3bc8a59d2c1490469880643f0d998bd4b1790a8f56563d18068830181",
+        "crypto/algo/prg/UPSTREAM.json": "5867b8d491d98614a63d645aec98bebdb46411a6a0db5ba7700086d32dddc084",
+        "crypto/algo/prg/fixtures/LICENSE.BOTAN": "758ea6b4a65d5611bf79c24920f92473ef44bdde0b3b97fa578470a0ffc34f14",
+        "crypto/algo/prg/fixtures/botan-chacha.vec": "ee39098430e9f815008c204a23e7744d467e7a5001936467a7efaf921324f36a",
+        "crypto/algo/prg/fixtures/ietf-vectors.tsv": "86068e190fbe3bb9e124bf079c672b2624ae4fee600bd5ff77dcaa924cc521b8",
+        "crypto/algo/prg/src/lib.rs": "8919379cfe45c3e6ac07e13cbf660aaaa0f3da98c31114b42edeef7a7dc15d7e",
+        "crypto/algo/prg/src/tests.rs": "6cc42efd5988aaf8ebf9d2cc202b4cfdc0958116984f3681852fd63b06611b0d",
+        "crypto/algo/prg/src/wasm_simd.rs": "32220d87d6091f069f0ccfa0bc59f0afc2dc5d503a1464fe9af5641e0d948699",
+        "crypto/bench/garbled-circuit/README.md": "5e8a7d7f028347e822b0f18b7af0f93b5107224b20aeda737653eaa106e84a4a",
+        "crypto/bench/garbled-circuit/__pycache__/report.cpython-312.pyc": "9049d096ecb4cbd0ed754bd33220080958322cfed4c2931a1e2538857e47e2f8",
+        "crypto/bench/garbled-circuit/canister/Cargo.toml": "a51a283eea2ece6c7710f47ebd7ebb51117ad8dbdd39ee197d425a980806f456",
+        "crypto/bench/garbled-circuit/canister/src/aes32.rs": "b1b488e794973c5fde7cb05352973a7e5c21591ccde5e75a62443a76f6840385",
+        "crypto/bench/garbled-circuit/canister/src/api.rs": "04658b74fd783d12188b4142226e063cca02aa3830893ec3849c4863b4a537db",
+        "crypto/bench/garbled-circuit/canister/src/bin/reference.rs": "a432a92d6ce872e8e126e2b54ce18810405f1642d3d314d4a001072ad1478398",
+        "crypto/bench/garbled-circuit/canister/src/driver/memory/mod.rs": "4d468b512980f6a3335aa2eecddb6883fc168b8276aa0f49f99d4a3384cc5932",
+        "crypto/bench/garbled-circuit/canister/src/driver/memory/v1.rs": "62487917d6131a5c052fd5f65cc22d0588e6a9e0545cfc76fff282c319fabd1f",
+        "crypto/bench/garbled-circuit/canister/src/driver/mod.rs": "8ddc8d028a759b6a666c635bd6f11e7c1fe105e9acbb3d2d953f5dd0e1d449fa",
+        "crypto/bench/garbled-circuit/canister/src/fixture.rs": "bf86f804f8022d36fa3db6c85b483f65b1302a4c9d13aa4a0cfd4a908a239a57",
+        "crypto/bench/garbled-circuit/canister/src/game_prg.rs": "8fe4eeee49c6356ae4d06094205428237dedbdb40251736f8bd149711c0c75fa",
+        "crypto/bench/garbled-circuit/canister/src/lib.rs": "c28b8dffda1c159afc176a24657526f919a5bb8f06376f5725d52332422f6f52",
+        "crypto/bench/garbled-circuit/canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+        "crypto/bench/garbled-circuit/canister/src/root/memory/v1.rs": "ec888b608c30981c8d49ce5670197ca2caf05eb0fd9c78bc83aafdc7afb9735c",
+        "crypto/bench/garbled-circuit/canister/src/root/mod.rs": "d63086c1ab43ac993fb50262fb38660b49928753954d959e1efa9134e638211d",
+        "crypto/bench/garbled-circuit/canister/src/xof.rs": "9e0868302af9dcdf24faa6c6ed7f4445d569444636bd580bd4d6a4a9f118f885",
+        "crypto/bench/garbled-circuit/matrix.mjs": "cc89efe98d9cfdbd89dac9ea4874b2d8ab9f8c8644b004eda6e54e6c66666f10",
+        "crypto/bench/garbled-circuit/matrix.test.mjs": "93ca0415a2552d2448f0ec635f2791a647e0d0dda4618fb60d5c185117580454",
+        "crypto/bench/garbled-circuit/ot-reference/CMakeLists.txt": "9b1febf07b058dfa74422880a5b3541b100e820e1679b31fb1596a28b4689260",
+        "crypto/bench/garbled-circuit/ot-reference/README.md": "4c6fbd051e4d1ba6fd621701028daaa788c5867ccf3d6dad54c715a11a781e1c",
+        "crypto/bench/garbled-circuit/ot-reference/build_reference.py": "8187c807af2f8402c520bc46ba250a057488bdd04e11cb94fe712ea6c3de9abb",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/blake3-CC0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/coproto-MIT.txt": "210bc865da7c332f17a7c4ea0d8705b338ceab5f62b95df086243f7fcc506501",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/cryptoTools-MIT-Unlicense.txt": "9c6a7e1292d3bcd93fcac9d1c8346a73a6c9dcecf1892210196fc62132a8f811",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/function2-BSL-1.0.txt": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/libOTe-MIT.txt": "39a218ef068824bd03e653b675f4cc8880a155632370aa0cab0419b7010fadcd",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/libdivide-Zlib-BSL-1.0.txt": "524ffe6eed9d379255605a01076282517f8a41657c137fe00073e2c5659f4584",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/llvm-Apache-LLVM.txt": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/macoro-file-level-notices.txt": "55f2df8590ec2f9b4869b216edf907535ccb57388e912040df3a9ff670019dfe",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/manifest.json": "341d3a31d743ed6589fb06437c00b19ce7e8dfef1b49ebeb7c0a30c1983ee0fd",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/wasi-libc-Apache-LLVM.txt": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/wasi-libc-Apache.txt": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/wasi-libc-LICENSE.txt": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/wasi-libc-MIT.txt": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/wasi-libc-cloudlibc-LICENSE.txt": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0",
+        "crypto/bench/garbled-circuit/ot-reference/licenses/wasi-libc-musl-COPYRIGHT.txt": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b",
+        "crypto/bench/garbled-circuit/ot-reference/native_probe.cpp": "836263a1b99d66df097cd7c890872a15ef3926243260d33f7435030fd92bf8dd",
+        "crypto/bench/garbled-circuit/ot-reference/patches/coproto-portability.patch": "4317ffba125e55a5babe073d54efed95f346c1f694c56e6a51c3bc873b97355c",
+        "crypto/bench/garbled-circuit/ot-reference/patches/cryptotools-portability.patch": "60a655fe920397275e265d0f9a45e2b337744bf77c0bdc01263dff662061ea9b",
+        "crypto/bench/garbled-circuit/ot-reference/patches/libote-portability.patch": "72f8fef294ce8a34fa5085c37e156619b8dfa631e2262a506c1f93d05b2c7645",
+        "crypto/bench/garbled-circuit/ot-reference/patches/macoro-portability.patch": "eed7e2dddf1ab18b6b6a7a9f2c66e6b498263255090e1a548d89ebff1b85feb3",
+        "crypto/bench/garbled-circuit/ot-reference/run_wasmtime.py": "4f8ac694eb8bfa74c4a4a97049a4efe9291e99d9ed20bfd5ed65e1e277f9bfd7",
+        "crypto/bench/garbled-circuit/ot-reference/summarize_receipts.py": "c25ccc88e4fc470684fefdaf6606052ffaa2af3ad647aa42e1e72aa80cb1b33d",
+        "crypto/bench/garbled-circuit/reference-blake3/Cargo.toml": "34bece2f46a6762c3496e523ea9d66a03ad18a411f9bda691fcba2f79b0afb2a",
+        "crypto/bench/garbled-circuit/reference-blake3/LICENSE_CC0": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "crypto/bench/garbled-circuit/reference-blake3/UPSTREAM.md": "b5af03ca41a2322d4f5e3b1e56975269dddbc70ae63856264618a2e39bf968c5",
+        "crypto/bench/garbled-circuit/reference-blake3/reference_impl.rs": "6e89a18be72e3c4d838644e1796e04d896cb4a16bd7bb803d4380d7a363fbfd2",
+        "crypto/bench/garbled-circuit/report.py": "03dc12cf4c4718bd7d54e103d9463169ac1ff0f27fc2656d4006718cec89e4f7",
+        "crypto/bench/garbled-circuit/run.mjs": "3f62c6f9f2627338b2867fa0b7c9e7086f3ff828c058a98c31cbdc5ef3a8b68d",
+        "crypto/bench/garbled-circuit/run.sh": "5ebb72f28b236b50e39240b5fb4ef2ba63e5ec0abf2a804f01a70b7e246dc6f1"
+      },
+      "scope": "Original fresh scalar native reference plus explicitly separated six terminal SIMD batch oracle fixtures; no native timing or OT costs.",
+      "derived_from": {
+        "reference_sha256": "1620a794b1a03dd2da41394a0daa1ef10340b9cef556846a7cbc7aa1ec50674f",
+        "extra_fixture_path": "/dev/shm/gc-wide-label-20261031/chacha-terminal4-probe.json",
+        "extra_fixture_sha256": "98d35f07668f8825746cb66affafede5f08c3352aa7c541232c0a0a9a5182d0b",
+        "extra_cases": 6,
+        "extra_bytes": 1539,
+        "oracle": "Independent JS BLAKE3 session KDF plus Python scalar ChaCha quarter-round interpreter, previously anchored to88BotanKATs; no Rust wrapper/core invoked."
+      }
+    }
+  },
+  "native_scope": "GC checks use target differential plus independent core fixtures. New application PRG and generic AES rows additionally check every native performance checksum and full-byte Wasm probes against separate maintained RustCrypto framing/core-block or software64 AES oracle paths."
+}

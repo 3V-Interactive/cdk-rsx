@@ -38,7 +38,7 @@ Free-XOR/Half-Gates functions and a fixed equality fixture. Its
 [dedicated benchmark](bench/garbled-circuit/README.md) separates measured IC
 gate work from the pinned OT backend's qualification and remaining integration
 gaps. This is a function library and benchmark foundation, not a game protocol.
-The [optimized GC tables](research/benchmarks/2026-10-31-garbled-circuit-optimized.md)
+The [current GC/PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round2.md)
 cover seeded secrets, bulk XOF expansion, gates and equality with complete call
 and page costs alongside their kernel counters.
 
@@ -48,7 +48,9 @@ the pinned SDK. [TODO](TODO.md) tracks implementation and qualification;
 [source research](research/inventory.md) explains reuse and specifications.
 
 Algorithm crates do not depend on an application, persistence engine, Candid or
-IC random calls. Callers supply keys, randomness, nonces and buffers. Keep
+IC random calls. Separate [seeded PRGs](algo/prg/README.md) and
+[borrowed-buffer AES](algo/aes/README.md) follow the same portable boundary.
+Callers supply keys, randomness, nonces and buffers. Keep
 secret-key operations constant-time, validate external inputs, and distinguish
 standard formats from explicitly named research experiments.
 

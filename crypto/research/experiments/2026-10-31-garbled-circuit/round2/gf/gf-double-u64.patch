@@ -1,0 +1,24 @@
+--- a/crypto/algo/garbled-circuit/src/hash.rs
++++ b/crypto/algo/garbled-circuit/src/hash.rs
+@@ -13,14 +13,14 @@
+ /// reduction by x^128 + x^7 + x^2 + x + 1. This is not GCM's bit convention.
+ #[inline]
+ pub fn gf_double(label: &Label) -> Label {
++    let lo = u64::from_le_bytes(label[..8].try_into().unwrap());
++    let hi = u64::from_le_bytes(label[8..].try_into().unwrap());
++    let reduction = 0u64.wrapping_sub(hi >> 63) & 0x87;
++    let next_lo = (lo << 1) ^ reduction;
++    let next_hi = (hi << 1) | (lo >> 63);
+     let mut result = [0u8; 16];
+-    let mut carry = 0;
+-    for i in 0..16 {
+-        let next = label[i] >> 7;
+-        result[i] = (label[i] << 1) | carry;
+-        carry = next;
+-    }
+-    result[0] ^= 0x87 & 0u8.wrapping_sub(carry);
++    result[..8].copy_from_slice(&next_lo.to_le_bytes());
++    result[8..].copy_from_slice(&next_hi.to_le_bytes());
+     result
+ }
+ 

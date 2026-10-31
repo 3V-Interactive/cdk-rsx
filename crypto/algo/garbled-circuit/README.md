@@ -15,6 +15,8 @@ For IC workloads, enable `wasm-xof4` and `batched-aes`. They reuse the existing
 BLAKE3 SIMD kernels, expand four XOF blocks together and fill the portable AES
 backend's four lanes. The construction and output bytes stay unchanged. The
 featureless implementation remains the readable portable benchmark control.
+The separate `aes32` experiment saves evaluator work but makes garbling
+substantially more expensive; it is not the general GC recommendation.
 
 Prepare a private seed/session prefix once, then create per-query streams:
 
@@ -58,7 +60,7 @@ tests, actual IC measurements, JSON/CSV evidence and the list of blocked cases.
 integer equations and OpenSSL AES, rather than the Rust implementation under
 test. The instrumented build checks structural operation counts separately
 from the primary cost artifact.
-The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-optimized.md)
+The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-round2.md)
 compares matched scalar/optimized calls and retains whole-call costs alongside
 the crypto-body counters.
 

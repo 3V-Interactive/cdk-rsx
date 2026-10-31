@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 
 export const SUITE = 'c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf';
 export const SUITE_NAME = 'portable-gc-gate-only-v1';
+export const GAME_PROFILES=['game-prg-chacha8-v1','game-prg-chacha12-v1','control-prg-chacha20-v1'];
+export const AES32_PROFILE='rustcrypto-aes128-fixslice32-v1';
+export function rowProfile(row) {
+  if (row.profile_id) return {suite_id:null,suite_name:null,profile_id:row.profile_id,gc_suite_compatible:false,
+    profile_scope:row.scenario==='application-prg'?'Separate application PRG and nonce/key context; not the frozen GC BLAKE3 randomness contract.':'General-key AES primitive backend, separate from the frozen GC construction.'};
+  return {suite_id:SUITE,suite_name:SUITE_NAME,profile_id:SUITE,gc_suite_compatible:true,
+    profile_scope:'Frozen BLAKE3 GC function contract; no OT or full private protocol.'};
+}
 export const REQUIRED_FIELDS = ['suite_id','source_commit','artifact_hash','runtime','meter_unit',
   'build_profile','scenario','benchmark','party','stage','query_count','logical_ot_count',
   'generated_ot_count','check_ot_count','base_ot_count','raw_cost','harness_cost','adjusted_cost',
@@ -32,6 +40,15 @@ export function matrix() {
     ...['garble','evaluate'].flatMap(stage => [1,10,100,1000].map(batch => ({
       case_id:`eq8-${stage}-gate-only`,batch,prg_bytes:0,party:stage === 'garble' ? 'Alice' : 'Bob',
       stage:`${stage}-cached-aes`,scenario:'equality8-gate-only'}))),
+    ...GAME_PROFILES.flatMap(profile_id=>[
+      ...[1,100,1000].map(batch=>({case_id:`${profile_id}.secret32`,profile_id,batch,prg_bytes:0,
+        party:'local',stage:'shared-session-stream-and-fill32',scenario:'application-prg'})),
+      ...[16,128,1024,65536,1048576].map(prg_bytes=>({case_id:`${profile_id}.fill`,profile_id,batch:1,prg_bytes,
+        party:'local',stage:'prepared-stream-fill',scenario:'application-prg'})),
+    ]),
+    ...[['aes32-block',1],['aes32-pair',2],['aes32-four',4]].flatMap(([case_id,blocks_per_invocation])=>
+      [1,100,1000].map(batch=>({case_id,profile_id:AES32_PROFILE,blocks_per_invocation,batch,prg_bytes:0,
+        party:'local',stage:'cached-general-key-encryption',scenario:'aes128-general-key'}))),
   ].map((row,i) => ({...row,label:`g${String(i).padStart(3,'0')}`}));
 }
 export function blockedRows() {

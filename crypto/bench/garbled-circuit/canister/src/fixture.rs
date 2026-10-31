@@ -55,6 +55,8 @@ struct EqEvalInput {
 // Each case has compact typed vectors. A cheap XOR does not stride across an
 // unused PRG, AES schedule or equality secret owner.
 enum Work {
+    Game(Box<crate::game_prg::Work>),
+    Aes32(Box<crate::aes32::Work>),
     Labels {
         kind: LabelKind,
         inputs: Vec<[Label; 2]>,
@@ -143,7 +145,7 @@ pub fn failed(control: bool, message: &str) -> api::Report {
 
 // SplitMix is only a compact reproducible fixture generator. Secret inputs are
 // public benchmark material and are recorded by seed in the host plan.
-fn fixture_bytes<const N: usize>(seed: u64, index: u64) -> [u8; N] {
+pub(crate) fn fixture_bytes<const N: usize>(seed: u64, index: u64) -> [u8; N] {
     let mut result = [0; N];
     let mut x = seed ^ index.wrapping_mul(0xd1342543de82ef95);
     for chunk in result.chunks_mut(8) {
@@ -206,7 +208,9 @@ impl Fixture {
         if batch == 0 || batch > 1000 {
             return Err("batch must be1..1000".into());
         }
-        if case_id == "prg-fill" {
+        if case_id == "prg-fill"
+            || crate::game_prg::profile(case_id).is_some_and(|(_, secret)| !secret)
+        {
             if batch != 1 || !PRG_SIZES.contains(&prg_bytes) {
                 return Err("PRG requires batch1 and a declared fill size".into());
             }
@@ -216,161 +220,168 @@ impl Fixture {
         let hasher = GateHasher::new();
         let session = fixture_bytes(seed ^ 0x47435f42454e4348, 0);
         let count = batch as usize;
-        let work = match case_id {
-            "xor" | "gf-double" | "aes-block" | "gate-hash" => {
-                let kind = match case_id {
-                    "xor" => LabelKind::Xor,
-                    "gf-double" => LabelKind::Double,
-                    "aes-block" => LabelKind::Aes,
-                    _ => LabelKind::Hash,
-                };
-                let inputs = (0..batch as u64)
-                    .map(|i| [fixture_bytes(seed, i * 4), fixture_bytes(seed, i * 4 + 1)])
-                    .collect::<Vec<_>>();
-                let expected = inputs
-                    .iter()
-                    .enumerate()
-                    .map(|(i, pair)| match kind {
-                        LabelKind::Xor => std::array::from_fn(|j| pair[0][j] ^ pair[1][j]),
-                        LabelKind::Double => gc::gf_double(&pair[0]),
-                        LabelKind::Aes => hasher.aes128_encrypt(&pair[0]),
-                        LabelKind::Hash => hasher.hash(&pair[0], i as u128),
-                    })
-                    .collect();
-                Work::Labels {
-                    kind,
-                    inputs,
-                    expected,
-                    outputs: vec![[0; 16]; count],
+        let work = if let Some(work) = crate::game_prg::Work::new(case_id, batch, prg_bytes, seed)?
+        {
+            Work::Game(Box::new(work))
+        } else if let Some(work) = crate::aes32::Work::new(case_id, batch, seed) {
+            Work::Aes32(Box::new(work))
+        } else {
+            match case_id {
+                "xor" | "gf-double" | "aes-block" | "gate-hash" => {
+                    let kind = match case_id {
+                        "xor" => LabelKind::Xor,
+                        "gf-double" => LabelKind::Double,
+                        "aes-block" => LabelKind::Aes,
+                        _ => LabelKind::Hash,
+                    };
+                    let inputs = (0..batch as u64)
+                        .map(|i| [fixture_bytes(seed, i * 4), fixture_bytes(seed, i * 4 + 1)])
+                        .collect::<Vec<_>>();
+                    let expected = inputs
+                        .iter()
+                        .enumerate()
+                        .map(|(i, pair)| match kind {
+                            LabelKind::Xor => std::array::from_fn(|j| pair[0][j] ^ pair[1][j]),
+                            LabelKind::Double => gc::gf_double(&pair[0]),
+                            LabelKind::Aes => hasher.aes128_encrypt(&pair[0]),
+                            LabelKind::Hash => hasher.hash(&pair[0], i as u128),
+                        })
+                        .collect();
+                    Work::Labels {
+                        kind,
+                        inputs,
+                        expected,
+                        outputs: vec![[0; 16]; count],
+                    }
                 }
-            }
-            "aes-setup" => {
-                let inputs = (0..batch as u64)
-                    .map(|i| fixture_bytes(seed, i * 4))
-                    .collect::<Vec<Label>>();
-                let expected = inputs
-                    .iter()
-                    .map(|label| hasher.aes128_encrypt(label))
-                    .collect();
-                Work::AesSetup {
-                    inputs,
-                    expected,
+                "aes-setup" => {
+                    let inputs = (0..batch as u64)
+                        .map(|i| fixture_bytes(seed, i * 4))
+                        .collect::<Vec<Label>>();
+                    let expected = inputs
+                        .iter()
+                        .map(|label| hasher.aes128_encrypt(label))
+                        .collect();
+                    Work::AesSetup {
+                        inputs,
+                        expected,
+                        outputs: (0..batch).map(|_| None).collect(),
+                    }
+                }
+                "and-garble" => Work::AndGarble {
+                    inputs: (0..batch as u64).map(|i| and_input(seed, i)).collect(),
                     outputs: (0..batch).map(|_| None).collect(),
+                },
+                "and-evaluate" => {
+                    let inputs = (0..batch as u64)
+                        .map(|i| {
+                            let input = and_input(seed, i);
+                            let (pair, table) =
+                                gc::garble_and(&hasher, i, &input.left, &input.right, &input.delta);
+                            AndEvalInput {
+                                left: input.left.active(i & 1 != 0),
+                                right: input.right.active(i & 2 != 0),
+                                table,
+                                expected: pair.active(i & 3 == 3),
+                            }
+                        })
+                        .collect();
+                    Work::AndEvaluate {
+                        inputs,
+                        outputs: vec![[0; 16]; count],
+                    }
                 }
-            }
-            "and-garble" => Work::AndGarble {
-                inputs: (0..batch as u64).map(|i| and_input(seed, i)).collect(),
-                outputs: (0..batch).map(|_| None).collect(),
-            },
-            "and-evaluate" => {
-                let inputs = (0..batch as u64)
-                    .map(|i| {
-                        let input = and_input(seed, i);
-                        let (pair, table) =
-                            gc::garble_and(&hasher, i, &input.left, &input.right, &input.delta);
-                        AndEvalInput {
-                            left: input.left.active(i & 1 != 0),
-                            right: input.right.active(i & 2 != 0),
-                            table,
-                            expected: pair.active(i & 3 == 3),
-                        }
-                    })
-                    .collect();
-                Work::AndEvaluate {
-                    inputs,
-                    outputs: vec![[0; 16]; count],
-                }
-            }
-            "prg-fill" => {
-                let query_seed = fixture_bytes(seed ^ 0x53454544, 0);
-                let mut expected = vec![0; prg_bytes as usize];
-                Prg::new(query_seed, &session, 0, Purpose::Garbling)
-                    .fill(&mut expected)
-                    .map_err(|e| format!("{e:?}"))?;
-                Work::Prg {
-                    generator: Prg::new(query_seed, &session, 0, Purpose::Garbling),
-                    output: vec![0; prg_bytes as usize],
-                    expected,
-                }
-            }
-            "prg-secret32" => {
-                let query_seed = fixture_bytes(seed ^ 0x53454544, 0);
-                let expected = (0..batch as u64)
-                    .map(|i| {
-                        let mut secret = [0; 32];
-                        Prg::new(query_seed, &session, i, Purpose::Garbling)
-                            .fill(&mut secret)
-                            .expect("secret32 reference");
-                        secret
-                    })
-                    .collect();
-                Work::Secret32 {
-                    session: PrgSession::new(query_seed, &session),
-                    expected,
-                    outputs: vec![[0; 32]; count],
-                }
-            }
-            "prg-init" | "prg-session-init" | "prg-session-stream" => {
-                let seeds = (0..batch as u64)
-                    .map(|i| fixture_bytes(seed ^ 0x53454544, i))
-                    .collect::<Vec<Seed>>();
-                let expected = seeds
-                    .iter()
-                    .enumerate()
-                    .map(|(i, &query_seed)| {
-                        let mut label = [0; 16];
-                        Prg::new(query_seed, &session, i as u64, Purpose::Garbling)
-                            .fill(&mut label)
-                            .expect("bounded constructor reference");
-                        label
-                    })
-                    .collect();
-                match case_id {
-                    "prg-init" => Work::PrgInit {
-                        seeds,
+                "prg-fill" => {
+                    let query_seed = fixture_bytes(seed ^ 0x53454544, 0);
+                    let mut expected = vec![0; prg_bytes as usize];
+                    Prg::new(query_seed, &session, 0, Purpose::Garbling)
+                        .fill(&mut expected)
+                        .map_err(|e| format!("{e:?}"))?;
+                    Work::Prg {
+                        generator: Prg::new(query_seed, &session, 0, Purpose::Garbling),
+                        output: vec![0; prg_bytes as usize],
                         expected,
-                        outputs: (0..batch).map(|_| None).collect(),
-                    },
-                    "prg-session-init" => Work::PrgSessionInit {
-                        seeds,
+                    }
+                }
+                "prg-secret32" => {
+                    let query_seed = fixture_bytes(seed ^ 0x53454544, 0);
+                    let expected = (0..batch as u64)
+                        .map(|i| {
+                            let mut secret = [0; 32];
+                            Prg::new(query_seed, &session, i, Purpose::Garbling)
+                                .fill(&mut secret)
+                                .expect("secret32 reference");
+                            secret
+                        })
+                        .collect();
+                    Work::Secret32 {
+                        session: PrgSession::new(query_seed, &session),
                         expected,
-                        outputs: (0..batch).map(|_| None).collect(),
-                    },
-                    _ => Work::PrgSessionStream {
-                        sessions: seeds
-                            .into_iter()
-                            .map(|query_seed| PrgSession::new(query_seed, &session))
-                            .collect(),
-                        expected,
-                        outputs: (0..batch).map(|_| None).collect(),
-                    },
+                        outputs: vec![[0; 32]; count],
+                    }
                 }
+                "prg-init" | "prg-session-init" | "prg-session-stream" => {
+                    let seeds = (0..batch as u64)
+                        .map(|i| fixture_bytes(seed ^ 0x53454544, i))
+                        .collect::<Vec<Seed>>();
+                    let expected = seeds
+                        .iter()
+                        .enumerate()
+                        .map(|(i, &query_seed)| {
+                            let mut label = [0; 16];
+                            Prg::new(query_seed, &session, i as u64, Purpose::Garbling)
+                                .fill(&mut label)
+                                .expect("bounded constructor reference");
+                            label
+                        })
+                        .collect();
+                    match case_id {
+                        "prg-init" => Work::PrgInit {
+                            seeds,
+                            expected,
+                            outputs: (0..batch).map(|_| None).collect(),
+                        },
+                        "prg-session-init" => Work::PrgSessionInit {
+                            seeds,
+                            expected,
+                            outputs: (0..batch).map(|_| None).collect(),
+                        },
+                        _ => Work::PrgSessionStream {
+                            sessions: seeds
+                                .into_iter()
+                                .map(|query_seed| PrgSession::new(query_seed, &session))
+                                .collect(),
+                            expected,
+                            outputs: (0..batch).map(|_| None).collect(),
+                        },
+                    }
+                }
+                "eq8-garble-gate-only" => Work::EqualityGarble {
+                    inputs: (0..batch as u64).map(|i| equality_input(seed, i)).collect(),
+                    outputs: (0..batch).map(|_| None).collect(),
+                },
+                "eq8-evaluate-gate-only" => {
+                    let mut inputs = Vec::with_capacity(count);
+                    for i in 0..batch as u64 {
+                        let input = equality_input(seed, i);
+                        let (state, garbling) =
+                            gc::prepare_equality8(input.seed, &session, i, input.alice, &hasher)
+                                .map_err(|e| format!("{e:?}"))?;
+                        let labels = select_labels(&state, input.bob);
+                        inputs.push(EqEvalInput {
+                            state: Some(state),
+                            garbling,
+                            labels,
+                            expected: input.alice == input.bob,
+                        });
+                    }
+                    Work::EqualityEvaluate {
+                        inputs,
+                        outputs: vec![[0; 16]; count],
+                    }
+                }
+                _ => return Err("unknown gate-only benchmark case".into()),
             }
-            "eq8-garble-gate-only" => Work::EqualityGarble {
-                inputs: (0..batch as u64).map(|i| equality_input(seed, i)).collect(),
-                outputs: (0..batch).map(|_| None).collect(),
-            },
-            "eq8-evaluate-gate-only" => {
-                let mut inputs = Vec::with_capacity(count);
-                for i in 0..batch as u64 {
-                    let input = equality_input(seed, i);
-                    let (state, garbling) =
-                        gc::prepare_equality8(input.seed, &session, i, input.alice, &hasher)
-                            .map_err(|e| format!("{e:?}"))?;
-                    let labels = select_labels(&state, input.bob);
-                    inputs.push(EqEvalInput {
-                        state: Some(state),
-                        garbling,
-                        labels,
-                        expected: input.alice == input.bob,
-                    });
-                }
-                Work::EqualityEvaluate {
-                    inputs,
-                    outputs: vec![[0; 16]; count],
-                }
-            }
-            _ => return Err("unknown gate-only benchmark case".into()),
         };
         Ok(Self {
             work,
@@ -436,6 +447,8 @@ impl Work {
     #[inline(never)]
     fn kernel(&mut self, hasher: &GateHasher, session: &[u8; 32]) {
         match black_box(self) {
+            Self::Game(work) => work.kernel(),
+            Self::Aes32(work) => work.kernel(),
             Self::Labels {
                 kind,
                 inputs,
@@ -568,6 +581,8 @@ impl Work {
     fn check(&mut self, hasher: &GateHasher, checksums: &mut [u64]) -> bool {
         let mut ok = true;
         match self {
+            Self::Game(work) => ok &= work.check(checksums),
+            Self::Aes32(work) => ok &= work.check(checksums),
             Self::Labels {
                 expected, outputs, ..
             } => {

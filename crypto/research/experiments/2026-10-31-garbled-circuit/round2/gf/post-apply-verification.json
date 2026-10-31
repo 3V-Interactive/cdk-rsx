@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "scope": "Mathematical/source proposal only; no Cargo compilation, no IC performance claim",
+  "source": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/hash.rs",
+  "source_sha256": "dfa5ddb27ea1c53d6b041f2163132bce7f3bc763620d1330631c65f30558a3d2",
+  "zero": 1,
+  "one_bit_basis_cases": 128,
+  "boundary_cases": 11,
+  "random_cases": 100000,
+  "random_seeds": [
+    "0",
+    "1",
+    "12648430",
+    "81985529216486895",
+    "18446744073709551615"
+  ],
+  "independent_fixture_rows": 12,
+  "fixture_sha256": "ddaff55120b661e943b59790a298e5f9712e89e7a7a30a68f6307d78eea3abfa",
+  "patch_sha256": "1bbdf46331310043d26f2ecb29c51327b7f96f52596d38b5aa15afa2ebb78eee",
+  "main_source_modified": false,
+  "linearity_argument": "All three maps are GF(2)-linear. Agreement on all 128 unit vectors and zero proves equality for every 128-bit input; seeded random and fixture cases separately check byte conversions and reduction boundaries.",
+  "xor_decision": "No proposal: qualified Work::kernel XOR arm already contains two v128.load, one v128.xor and one v128.store."
+}

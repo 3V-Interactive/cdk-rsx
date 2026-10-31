@@ -1,14 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {blockedRows,csv,matrix,median,options,p95,xofCohorts} from './matrix.mjs';
+import {blockedRows,csv,matrix,median,options,p95,xofCohorts,rowProfile,GAME_PROFILES,SUITE} from './matrix.mjs';
 test('requested primitive, PRG and equality populations are actual rows',()=>{
-  const rows=matrix();assert.equal(rows.length,46);
+  const rows=matrix();assert.equal(rows.length,79);
   for (const id of ['xor','gf-double','aes-setup','aes-block','gate-hash','and-garble','and-evaluate',
     'prg-init','prg-session-init','prg-session-stream','prg-secret32']) {
     assert.deepEqual(rows.filter(row=>row.case_id===id).map(row=>row.batch),[1,100,1000]);
   }
   assert.deepEqual(rows.filter(row=>row.case_id==='prg-fill').map(row=>row.prg_bytes),[16,128,1024,65536,1048576]);
   for (const stage of ['garble','evaluate']) assert.deepEqual(rows.filter(row=>row.case_id===`eq8-${stage}-gate-only`).map(row=>row.batch),[1,10,100,1000]);
+});
+test('different application PRGs never claim the frozen GC suite identity',()=>{
+  for (const profile of GAME_PROFILES) {
+    const rows=matrix().filter(row=>row.profile_id===profile);assert.equal(rows.length,8);
+    for (const row of rows) {assert.equal(rowProfile(row).suite_id,null);assert.equal(rowProfile(row).profile_id,profile);assert.equal(rowProfile(row).gc_suite_compatible,false)}
+  }
+  assert.equal(rowProfile({case_id:'gate-hash'}).suite_id,SUITE);
+  for (const row of matrix().filter(row=>row.scenario==='aes128-general-key')) assert.ok([1,2,4].includes(row.blocks_per_invocation));
 });
 test('bytewise XOF cohorts preserve every case under the encoded output cap',()=>{
   const cases=Array.from({length:64},(_,i)=>({output_len:[0,1,257,4097][i%4]}));

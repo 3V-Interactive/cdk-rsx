@@ -6,7 +6,7 @@ import {appendFile,mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises
 import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {SUITE,SUITE_NAME,REQUIRED_FIELDS,blockedRows,csv,median,options,p95,selectedRows,xofCohorts} from './matrix.mjs';
+import {SUITE,SUITE_NAME,REQUIRED_FIELDS,blockedRows,csv,median,options,p95,selectedRows,xofCohorts,rowProfile} from './matrix.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url)), ROOT=resolve(HERE,'../../..');
 const json=(_,value)=>typeof value==='bigint'?value.toString():value;
@@ -27,7 +27,7 @@ function commit(path) {
   assert.equal(result.status,0,result.stderr);return result.stdout.trim();
 }
 async function sources() {
-  const files=['run.mjs','matrix.mjs','run.sh','canister/Cargo.toml','canister/src/fixture.rs','canister/src/xof.rs','canister/src/bin/reference.rs',
+  const files=['run.mjs','matrix.mjs','run.sh','canister/Cargo.toml','canister/src/fixture.rs','canister/src/xof.rs','canister/src/game_prg.rs','canister/src/aes32.rs','canister/src/bin/reference.rs',
     '../../../crypto/Cargo.lock','../../../tests/pocketic/wire-client.mjs',
     '../../../tests/pocketic/package-lock.json','../../../bench/minima-graph/measurement.mjs',
     '../../../bench/minima-graph/artifacts.mjs','../../../bench/minima/measurement.mjs',
@@ -77,7 +77,7 @@ async function localTools(output,path) {
 function identity(artifact) {
   const features=[...artifact.receipt.features].sort();
   const prgVariant=features.includes('prg-xof4')?'prg-xof4':features.includes('prg-simd')?'prg-simd':'portable-scalar';
-  const variant=prgVariant+(features.includes('batched-aes')?'+batched-aes':'');
+  const variant=prgVariant+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('aes32')?'+aes32':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'');
   return {suite_id:SUITE,suite_name:SUITE_NAME,source_commit:artifact.receipt.commit,artifact_hash:artifact.receipt.wasmSha256,
     runtime:'PocketIC normal13; actual prepared wasm64 typed-root',meter_unit:'IC instructions',
     build_profile:{profile:'canonical-release',features},variant,artifact_features:features,peak_heap_bytes:null,
@@ -95,13 +95,14 @@ function summarize(artifact,row,samples,controls,{control=false}={}) {
   const harness=control?null:median(controls.filter(s=>s.ok&&s.reply?.ok).map(s=>s.reply.body_instructions));
   const whole=median(successful.map(s=>s.endpoint.instructions));
   const equality=row.scenario==='equality8-gate-only';
+  const queries=equality||row.scenario==='application-prg'?row.batch:0;
   const ns=successful.map(s=>BigInt(Math.round(s.endpoint.hostMillis*1e6)).toString());
-  return {...Object.fromEntries(REQUIRED_FIELDS.map(key=>[key,null])),...identity(artifact),
+  return {...Object.fromEntries(REQUIRED_FIELDS.map(key=>[key,null])),...identity(artifact),...rowProfile(row),key_context:row.key_context??null,
     scenario:row.scenario,benchmark:row.case_id+(control?'.empty-harness':''),party:row.party,
-    stage:control?'empty-harness':row.stage,query_count:equality?row.batch:0,
+    stage:control?'empty-harness':row.stage,query_count:queries,
     logical_ot_count:0,generated_ot_count:0,check_ot_count:0,base_ot_count:0,
     raw_cost:raw,harness_cost:harness,adjusted_cost:raw!==null&&harness!==null?(BigInt(raw)-BigInt(harness)).toString():null,
-    cost_per_query:equality&&raw!==null?{numerator:raw,denominator:String(row.batch)}:null,
+    cost_per_query:queries&&raw!==null?{numerator:raw,denominator:String(queries)}:null,
     cost_per_operation:raw!==null?{numerator:raw,denominator:String(row.batch)}:null,
     whole_message_cost:whole,whole_message_cost_per_operation:whole!==null?{numerator:whole,denominator:String(row.batch)}:null,
     page_fee_cost:median(successful.map(s=>s.endpoint.pageAccessInstructions)),
@@ -111,11 +112,13 @@ function summarize(artifact,row,samples,controls,{control=false}={}) {
     diagnostic_host_invocation_median_ns:median(ns),diagnostic_host_invocation_p95_ns:p95(ns),
     wall_time_scope:'Unmeasured: two/three traced IC samples do not qualify >=30-sample separate runtime timing. Diagnostic host actor durations include ingress polling and tracing.',
     status:successful.length===samples.length?'MEASURED':'FAILED',batch:row.batch,prg_bytes:row.prg_bytes,
+    blocks_per_invocation:row.blocks_per_invocation??null,logical_block_count:row.blocks_per_invocation?row.batch*row.blocks_per_invocation:null,
+    cost_per_block:row.blocks_per_invocation&&raw!==null?{numerator:raw,denominator:String(row.batch*row.blocks_per_invocation)}:null,
     logical_garbling_bytes:equality&&!control?352*row.batch:null,
     logical_return_label_bytes:equality&&!control?16*row.batch:null,
     logical_payload_direction:equality?{garbling:'Alice to Bob',return_label:'Bob to Alice'}:null,
     payload_scope:'Only exact logical GC value sizes are listed; no network transport or framing was executed.',
-    raw_cost_scope:'Counter0 body; outputs retained, checks/checksum/drop after counter. Whole-message cost remains authoritative.',
+    raw_cost_scope:'Counter0 body includes per-query temporary stream/helper drops; retained-output checks, checksum and retained-owner drops follow the counter. Whole-message cost remains authoritative.',
     adjusted_cost_scope:'Diagnostic raw body minus separately measured empty-harness median. Never replaces raw or whole-message instructions.',
     samples};
 }
@@ -123,7 +126,7 @@ function summarize(artifact,row,samples,controls,{control=false}={}) {
 export async function main(argv=process.argv.slice(2)) {
   const opt=options(argv),plan=selectedRows(opt);
   if (opt.help) {console.log(HELP);return;}
-  if (opt['dry-run']) {console.log(JSON.stringify({suite_id:SUITE,measured:plan,blocked:blockedRows()},null,2));return;}
+  if (opt['dry-run']) {console.log(JSON.stringify({gc_suite_id:SUITE,measured:plan.map(row=>({...row,...rowProfile(row)})),blocked:blockedRows()},null,2));return;}
   for (const name of ['artifact','reference','reference-receipt','out','pocket-ic']) assert.ok(opt[name],HELP);
   const [{createSession,traceCall,inspectCanister,PINNED_POCKET_IC_SHA256},{execution}]=await Promise.all([
     import('../../../bench/minima-graph/measurement.mjs'),
@@ -142,7 +145,7 @@ export async function main(argv=process.argv.slice(2)) {
   try {
     const {loadArtifact,createWireActor,encodeWireArgs,artifactPath}=await localTools(output,opt.artifact);
     artifact=await loadArtifact(artifactPath,'garbled-circuit',iface=>{
-      assert.deepEqual(iface.methods.map(m=>m.name).sort(),['setup','run','clear','noop','footprint','probe_equality','probe_xof'].sort());
+      assert.deepEqual(iface.methods.map(m=>m.name).sort(),['setup','run','clear','noop','footprint','probe_equality','probe_xof','probe_game_prg','probe_aes32'].sort());
       for (const method of iface.methods) assert.equal(method.mode,method.name==='footprint'?'query':'update');
     });
     const manifest=JSON.parse(await readFile(artifact.receipt.manifestPath,'utf8'));
@@ -154,8 +157,8 @@ export async function main(argv=process.argv.slice(2)) {
     await save(join(output,'host-receipt.json'),{started:new Date().toISOString(),argv,options:opt,
       source:await sources(),node:process.version,pocket_ic_sha256:PINNED_POCKET_IC_SHA256,
       reference:{path:resolve(opt.reference),sha256:sha(referenceBytes),receipt:referenceReceipt},
-      native_scope:'Same Rust implementation on native target is a target differential, not an independent cryptographic oracle. Core tests retain independent fixtures.'});
-    await save(join(output,'plan.json'),{suite_id:SUITE,public_fixture_seed:opt.seed,measured:plan,blocked:blockedRows()});
+      native_scope:'GC checks use target differential plus independent core fixtures. New application PRG and generic AES rows additionally check every native performance checksum and full-byte Wasm probes against separate maintained RustCrypto framing/core-block or software64 AES oracle paths.'});
+    await save(join(output,'plan.json'),{gc_suite_id:SUITE,standalone_profiles:reference.standalone_profiles,public_fixture_seed:opt.seed,measured:plan.map(row=>({...row,...rowProfile(row)})),blocked:blockedRows()});
     session=await createSession({outputDir:output,binaryPath:resolve(opt['pocket-ic'])});
     const id=await session.pic.createCanister({cycles:10_000_000_000_000_000n});
     const installed=gzipSync(artifact.wasm,{mtime:0});
@@ -208,12 +211,28 @@ export async function main(argv=process.argv.slice(2)) {
       });
       xof.push({case_indices:cohort.map(item=>item.index),capture:captured});
     }
+    const game=[];
+    for (const [cohortIndex,cohort] of xofCohorts(reference.game_prg_probe.cases).entries()) {
+      const request=cohort.map(({record})=>({...record,position:BigInt(record.position),query:BigInt(record.query)}));
+      const captured=await capture(`game-prg-bytewise-${cohortIndex}`,'probe_game_prg',()=>actor.probe_game_prg(request,BigInt(opt.seed)));
+      assert.ok(captured.ok&&captured.reply.ok,captured.error??captured.reply?.error);assert.equal(captured.reply.records.length,cohort.length);
+      captured.reply.records.forEach((record,i)=>{
+        const expected=reference.game_prg_probe.expected[cohort[i].index];
+        assert.equal(record.canaries_ok,true);assert.equal(record.accepted,expected.accepted);
+        assert.equal(String(record.end_position),expected.end_position);
+        assert.deepEqual(Buffer.from(record.output),Buffer.from(expected.output),'Independent RustCrypto game PRG byte mismatch');
+      });game.push({case_indices:cohort.map(item=>item.index),capture:captured});
+    }
+    const aes32=await capture('aes32-bytewise','probe_aes32',()=>actor.probe_aes32(reference.aes32_probe.cases));
+    assert.ok(aes32.ok&&aes32.reply.ok,aes32.error??aes32.reply?.error);
+    assert.equal(aes32.reply.outputs.length,reference.aes32_probe.expected.length);
+    aes32.reply.outputs.forEach((bytes,i)=>assert.deepEqual(Buffer.from(bytes),Buffer.from(reference.aes32_probe.expected[i]),'Independent RustCrypto AES byte mismatch'));
     await save(join(output,'correctness.json'),{native_exhaustive_pairs:65536,
       wasm_bounded_pairs:reference.probe.pairs.length,native_reference_sha256:sha(referenceBytes),probe,
-      xof_bytewise_cases:64,xof,
+      xof_bytewise_cases:64,xof,game_prg_bytewise_cases:reference.game_prg_probe.cases.length,game,aes32_bytewise_cases:reference.aes32_probe.cases.length,aes32,
       scope:'Actual installed Wasm values match native checksums and independent cleartext equality for every bounded pair.'});
     if (opt['correctness-only']) {
-      await save(join(output,'results.json'),{status:'PASS',suite_id:SUITE,instrumented:!!opt.instrumented,
+      await save(join(output,'results.json'),{status:'PASS',gc_suite_id:SUITE,standalone_profiles:reference.standalone_profiles,instrumented:!!opt.instrumented,
         rows:[],scope:'Correctness and structural counters only; no primary performance measurements.'});
       return;
     }
@@ -221,6 +240,8 @@ export async function main(argv=process.argv.slice(2)) {
     for (const row of plan) {
       const samples=[],controls=[],rowDetails={plan:row,staging:[]};
       const native=expected.get(`${row.case_id}:${row.batch}:${row.prg_bytes}`);assert.ok(native,'Native reference row missing');
+      if (row.profile_id) assert.equal(native.profile_id,row.profile_id,'Different primitive profile reference cannot be reused');
+      row.key_context=native.key_context??null;
       for (let sample=0;sample<opt.samples;sample++) for (const control of [true,false]) {
         await actor.clear();
         const label=`${row.label}-s${sample}-${control?'harness':'body'}`;
@@ -259,7 +280,7 @@ export async function main(argv=process.argv.slice(2)) {
     await save(join(output,'noop.json'),noops);
     await inspectCanister(session,id,{label:'finished'});
     const complete=rows.every(row=>row.status==='MEASURED'||row.status==='BLOCKED');
-    await save(join(output,'results.json'),{status:complete?'PASS':'PARTIAL',suite_id:SUITE,rows,details,
+    await save(join(output,'results.json'),{status:complete?'PASS':'PARTIAL',gc_suite_id:SUITE,standalone_profiles:reference.standalone_profiles,rows,details,
       protocol_status:'BLOCKED: base/chosen OT and full private protocol unimplemented; gate-only measurements only.',
       scope:'Raw body, separate harness and complete whole-message/page instructions retained. No network or full protocol cost claim.'});
     await writeFile(join(output,'results.csv'),csv(rows),{flag:'wx'});

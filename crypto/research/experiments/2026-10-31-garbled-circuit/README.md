@@ -48,3 +48,10 @@ uses a fresh 46-case scalar control and optimized image. The
 The compact prefix replaces the unsuccessful general-purpose hasher cache;
 no compatibility branch remains. The vendor optimizations are opt-in and the
 SDK runtime, allocators and RRT crates are unchanged.
+
+The [second-round table](../../benchmarks/2026-10-31-garbled-circuit-round2.md)
+adds two-word GF doubling, a general-key AES32 comparison and independent
+scalar/SIMD ChaCha profiles. [Round 2](round2/README.md) links the selected
+source snapshots, measured results and independent audits. The new randomness
+profiles are separate contracts; the frozen GC suite retains BLAKE3 and the
+recommended four-lane AES64 path.

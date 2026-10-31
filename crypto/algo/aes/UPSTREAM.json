@@ -1,0 +1,173 @@
+{
+  "schema": "cdk-rsx-crypto-source-profile/v1",
+  "profile_id": "rustcrypto-aes128-fixslice32-v1",
+  "package": "cdk-rsx-crypto-aes",
+  "selection": {
+    "feature": "fixslice32",
+    "default_enabled": false,
+    "all_targets_use_u32": true,
+    "hardware_dispatch": false,
+    "host_crypto_callbacks": false,
+    "aes_compact": false,
+    "hazmat_exposed": false
+  },
+  "algorithm": {
+    "cipher": "AES-128 encryption",
+    "key_bytes": 16,
+    "block_bytes": 16,
+    "parallel_blocks": 2,
+    "schedule_words_u32": 88,
+    "schedule_bytes": 352,
+    "one_block_padding": "one public zero dummy block; discard its ciphertext",
+    "two_blocks": "one upstream two-lane call",
+    "four_blocks": "two upstream two-lane calls"
+  },
+  "upstream": {
+    "repository": "https://github.com/RustCrypto/block-ciphers",
+    "crate": "aes",
+    "version": "0.8.4",
+    "registry_checksum": "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0",
+    "git_commit": "f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b",
+    "path_in_vcs": "aes",
+    "source_path": "aes/src/soft/fixslice32.rs",
+    "source_url": "https://github.com/RustCrypto/block-ciphers/blob/f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b/aes/src/soft/fixslice32.rs",
+    "license": "MIT OR Apache-2.0",
+    "original_c_author": "Alexandre Adomnicai",
+    "raw_source_verification": {
+      "url": "https://raw.githubusercontent.com/RustCrypto/block-ciphers/f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b/aes/src/soft/fixslice32.rs",
+      "status": "byte_equal",
+      "sha256": "c69c0fa430cb62c4d88a13d5c3387202e1962b47978a6a7026bd34789f2d2577"
+    }
+  },
+  "copied_files": {
+    "vendor/soft/fixslice32.rs": {
+      "bytes": 41900,
+      "sha256": "c69c0fa430cb62c4d88a13d5c3387202e1962b47978a6a7026bd34789f2d2577"
+    },
+    "vendor/LICENSE-MIT": {
+      "bytes": 1057,
+      "sha256": "f7e8ab639afef15573680c97f796166835cbeb3865175882fea41c60d106b733"
+    },
+    "vendor/LICENSE-APACHE": {
+      "bytes": 10849,
+      "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+    },
+    "vendor/cargo-vcs-info.json": {
+      "bytes": 97,
+      "sha256": "0fcef950ece96a5a772adf08b17fa0027c70619e0b0b0d904e1900365978b387"
+    }
+  },
+  "local_changes": {
+    "vendor/soft/fixslice32.rs": "none; byte-identical complete upstream file",
+    "src/lib.rs": "no_std opt-in module selection, public profile ID, unexposed upstream type alias, rejection of unsupported compact/hazmat variants",
+    "src/fixslice32.rs": "borrowed-buffer AES-128-only wrapper; caches schedule, no Clone/Debug/Serde; zeroize-on-Drop schedule and wrapper batches; fixed one/two/four-block APIs",
+    "src/fixslice32/tests.rs": "independent NIST vectors, deterministic registry-AES differential corpus, unaligned sentinels and ownership contract checks",
+    "Cargo.toml": "explicit default-off fixslice32 feature, exact dependency versions, named expected upstream cfg inputs"
+  },
+  "source_function_map": [
+    {
+      "api": "Aes128::new",
+      "upstream": "aes128_key_schedule",
+      "source": "vendor/soft/fixslice32.rs",
+      "behavior": "same fixsliced key schedule; borrowed 16-byte key"
+    },
+    {
+      "api": "encrypt_block / encrypt_block_in_place",
+      "upstream": "aes128_encrypt",
+      "source": "vendor/soft/fixslice32.rs",
+      "behavior": "one batch with one actual block and one zero dummy"
+    },
+    {
+      "api": "encrypt_two / encrypt_two_in_place",
+      "upstream": "aes128_encrypt",
+      "source": "vendor/soft/fixslice32.rs",
+      "behavior": "one batch with two actual blocks"
+    },
+    {
+      "api": "encrypt_four / encrypt_four_in_place",
+      "upstream": "aes128_encrypt",
+      "source": "vendor/soft/fixslice32.rs",
+      "behavior": "two batches with four actual blocks"
+    },
+    {
+      "api": "private round arithmetic",
+      "upstream": "bitslice, sub_bytes, mix_columns_0/1/2/3, add_round_key, shift_rows_2, inv_bitslice",
+      "source": "vendor/soft/fixslice32.rs",
+      "behavior": "unchanged fixed-index Boolean arithmetic"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "cipher",
+      "version": "0.4.4",
+      "registry_checksum": "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad",
+      "license": "MIT OR Apache-2.0",
+      "git_commit": "0af93f6076a76757c65cb2ef6f6abd9756440478",
+      "path_in_vcs": "cipher",
+      "role": "direct",
+      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+    },
+    {
+      "name": "zeroize",
+      "version": "1.9.1",
+      "registry_checksum": "e13084392c5e4bc371903e2935a5eaeed24905a7511356b883835e18a78f6879",
+      "license": "Apache-2.0 OR MIT",
+      "git_commit": "34a6ebcb9b920ec7ae5809e470fce94fe7c0cb55",
+      "path_in_vcs": "zeroize",
+      "role": "direct",
+      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+    },
+    {
+      "name": "generic-array",
+      "version": "0.14.9",
+      "registry_checksum": "4bb6743198531e02858aeaea5398fcc883e71851fcbcb5a2f773e2fb6cb1edf2",
+      "license": "MIT",
+      "git_commit": "02af3fea451ef810dd3bee78aa73ad46453b88a6",
+      "path_in_vcs": "",
+      "role": "transitive type representation",
+      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+    },
+    {
+      "name": "typenum",
+      "version": "1.20.1",
+      "registry_checksum": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+      "license": "MIT OR Apache-2.0",
+      "git_commit": "0db9a0f731981f29266b63586c29fa07e4477b1a",
+      "path_in_vcs": "",
+      "role": "transitive type representation",
+      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+    }
+  ],
+  "primary_references": [
+    {
+      "url": "https://csrc.nist.gov/pubs/fips/197/final",
+      "role": "AES algorithm; 2023 editorial revision makes no technical algorithm changes"
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/38/a/final",
+      "role": "F.1.1 four-block AES-128 known-answer corpus"
+    },
+    {
+      "url": "https://docs.rs/aes/0.8.4/src/aes/lib.rs.html",
+      "role": "pinned software constant-time and compact-backend documentation"
+    },
+    {
+      "url": "https://eprint.iacr.org/2020/1123",
+      "role": "fixslicing research background only; no paper-performance claim copied to Wasm"
+    }
+  ],
+  "secret_lifecycle": {
+    "original_key": "caller-owned borrowed bytes; not retained as bytes",
+    "expanded_schedule": "private owner; zeroize on Drop; no Clone/Debug/Serde",
+    "wrapper_batches": "32-byte input/output batch guards zeroize on Drop",
+    "upstream_temporaries": "unchanged; no claim of complete erasure of compiler/register/stack temporaries",
+    "caller_buffers": "caller-owned; never automatically erased"
+  },
+  "qualification": {
+    "source_copy_verified": true,
+    "native_test_status": "delegated to workspace build owner",
+    "installed_wasm_status": "delegated to workspace build owner",
+    "performance_status": "unmeasured in this source record; use dated receipts",
+    "default_recommendation": "none until matched measurement"
+  }
+}
