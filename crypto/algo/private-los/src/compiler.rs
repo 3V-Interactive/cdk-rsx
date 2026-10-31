@@ -247,6 +247,40 @@ impl Builder {
         less
     }
 
+    /// Exact |a-b| <= 2^k for unsigned four-bit coordinates. The zero-extended
+    /// subtraction is signed five bits in [-15,15]; no wrapped four-bit
+    /// distance or intermediate sign is used.
+    fn within_power_of_two(&mut self, a: &[Lit], b: &[Lit], k: usize) -> Lit {
+        assert_eq!((a.len(), b.len()), (4, 4));
+        assert!(k <= 2);
+        let difference = self.sub(&zero_extend(a, 5), &zero_extend(b, 5));
+        let sign = difference[4];
+        let outside_boundary = if k == 0 {
+            // The low bit permits 0 and +1; a negative value must end in 1.
+            self.and(sign, not(difference[0]))
+        } else {
+            // Low subtraction bits are all zero iff the input residues are
+            // equal. Reusing input XORs avoids computing an unused low sum.
+            let low_differences: Vec<_> = a[..k]
+                .iter()
+                .zip(&b[..k])
+                .map(|(&a, &b)| self.xor(a, b))
+                .collect();
+            let low_nonzero = self.any(&low_differences);
+            let different = self.xor(difference[k], sign);
+            let excludes_boundary = self.or(sign, low_nonzero);
+            self.and(different, excludes_boundary)
+        };
+        // Bits above k must equal the sign. At bit k, matching the sign
+        // permits [0,R-1] or [-R,-1]; the only extra value is +R, whose
+        // lower bits must be zero. Balanced OR keeps the AND depth bounded.
+        let mut violations = vec![outside_boundary];
+        for &bit in &difference[k + 1..4] {
+            violations.push(self.xor(bit, sign));
+        }
+        not(self.any(&violations))
+    }
+
     fn any(&mut self, bits: &[Lit]) -> Lit {
         match bits.len() {
             0 => FALSE,
@@ -528,9 +562,11 @@ pub fn compile_los_with_width(name: &str, walls: &[Wall], width: usize) -> Compi
     assert!(width == 10 || width == 12);
     let mut unique = HashSet::new();
     for wall in walls {
-        assert!([wall.x1, wall.y1, wall.x2, wall.y2]
-            .iter()
-            .all(|&v| v <= 16));
+        assert!(
+            [wall.x1, wall.y1, wall.x2, wall.y2]
+                .iter()
+                .all(|&v| v <= 16)
+        );
         let a = (wall.x1, wall.y1);
         let b = (wall.x2, wall.y2);
         assert_ne!(a, b);
@@ -611,6 +647,74 @@ pub fn compile_equality8() -> CompiledProgram {
             .collect();
     }
     builder.finish("equality8", &[], equalities[0])
+}
+
+/// Compile the closed axis-aligned square around Alice's position. Radius is
+/// public build-time configuration, never a secret input or online lookup.
+pub fn compile_proximity(radius: u8) -> CompiledProgram {
+    let k = match radius {
+        1 => 0,
+        2 => 1,
+        4 => 2,
+        _ => panic!("proximity radius must be 1, 2 or 4"),
+    };
+    let mut builder = Builder::new(8, 8);
+    let ax: Vec<_> = (0..4).map(|i| builder.alice(i)).collect();
+    let ay: Vec<_> = (4..8).map(|i| builder.alice(i)).collect();
+    let bx: Vec<_> = (0..4).map(|i| builder.bob(i)).collect();
+    let by: Vec<_> = (4..8).map(|i| builder.bob(i)).collect();
+    let within_x = builder.within_power_of_two(&ax, &bx, k);
+    let within_y = builder.within_power_of_two(&ay, &by, k);
+    let output = builder.and(within_x, within_y);
+    builder.finish(
+        &format!("private_proximity_2d/radius-{radius}"),
+        &[],
+        output,
+    )
+}
+
+/// Exhaust all 65,536 packed position pairs against ordinary signed integer
+/// subtraction and absolute value, independent of the Boolean range formula.
+pub fn check_proximity(program: &CompiledProgram, radius: u8) {
+    assert!(matches!(radius, 1 | 2 | 4));
+    assert_eq!((program.alice_inputs, program.bob_inputs), (8, 8));
+    assert!(program.walls.is_empty());
+    let mut wires = vec![0; program.wire_count as usize];
+    let low_patterns: [u64; 6] = std::array::from_fn(|bit| {
+        (0..64).fold(0, |bits, lane| {
+            bits | (u64::from((lane >> bit) & 1 != 0) << lane)
+        })
+    });
+    for alice in 0..=255u8 {
+        let alice_inputs: [u64; 8] =
+            std::array::from_fn(|bit| 0u64.wrapping_sub(u64::from((alice >> bit) & 1 != 0)));
+        let ax = i16::from(alice & 15);
+        let ay = i16::from(alice >> 4);
+        for bob_high in 0..4u8 {
+            let bob_inputs: [u64; 8] = std::array::from_fn(|bit| {
+                if bit < 6 {
+                    low_patterns[bit]
+                } else {
+                    0u64.wrapping_sub(u64::from((bob_high >> (bit - 6)) & 1 != 0))
+                }
+            });
+            let mut expected = 0u64;
+            for lane in 0..64u8 {
+                let bob = bob_high * 64 + lane;
+                let bx = i16::from(bob & 15);
+                let by = i16::from(bob >> 4);
+                let close =
+                    (ax - bx).abs() <= i16::from(radius) && (ay - by).abs() <= i16::from(radius);
+                expected |= u64::from(close) << lane;
+            }
+            assert_eq!(
+                program.evaluate_clear(&alice_inputs, &bob_inputs, &mut wires),
+                expected,
+                "integer proximity mismatch: {} Alice={alice}, Bob group={bob_high}",
+                program.name
+            );
+        }
+    }
 }
 
 /// Arbitrary Boolean selector comparator. Alice's 256 inputs are never

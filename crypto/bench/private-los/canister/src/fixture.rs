@@ -8,26 +8,96 @@ use cdk_rsx_crypto_private_los::{
 use gc::frame::{Direction, HEADER_BYTES, Header, Phase};
 use std::hint::black_box;
 
-pub const NAMES: [&str; 6] = ["los0", "los4", "los16", "los64", "equality8", "selector256"];
+pub const NAMES: [&str; 9] = [
+    "los0",
+    "los4",
+    "los16",
+    "los64",
+    "equality8",
+    "selector256",
+    "proximity1",
+    "proximity2",
+    "proximity4",
+];
 pub const STAGES: [&str; 5] = ["randomness", "garble", "evaluate", "serialize", "parse"];
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum ProgramId {
+    Los0,
+    Los4,
+    Los16,
+    Los64,
+    Equality8,
+    Selector256,
+    Proximity1,
+    Proximity2,
+    Proximity4,
+}
+impl ProgramId {
+    pub const ALL: [Self; 9] = [
+        Self::Los0,
+        Self::Los4,
+        Self::Los16,
+        Self::Los64,
+        Self::Equality8,
+        Self::Selector256,
+        Self::Proximity1,
+        Self::Proximity2,
+        Self::Proximity4,
+    ];
+    pub fn program(self) -> &'static Program {
+        match self {
+            Self::Los0 => &los::MAP_0,
+            Self::Los4 => &los::MAP_4,
+            Self::Los16 => &los::MAP_16,
+            Self::Los64 => &los::MAP_64,
+            Self::Equality8 => &los::EQUALITY_8,
+            Self::Selector256 => &los::SELECTOR_256,
+            Self::Proximity1 => &los::PROXIMITY_1,
+            Self::Proximity2 => &los::PROXIMITY_2,
+            Self::Proximity4 => &los::PROXIMITY_4,
+        }
+    }
+    pub fn radius(self) -> Option<u8> {
+        match self {
+            Self::Proximity1 => Some(1),
+            Self::Proximity2 => Some(2),
+            Self::Proximity4 => Some(4),
+            _ => None,
+        }
+    }
+    fn predicate(self) -> &'static str {
+        match self {
+            Self::Los0 | Self::Los4 | Self::Los16 | Self::Los64 => "private_los_2d",
+            Self::Equality8 => "equality8",
+            Self::Selector256 => "selector256",
+            Self::Proximity1 | Self::Proximity2 | Self::Proximity4 => "private_proximity_2d",
+        }
+    }
+}
+impl TryFrom<u8> for ProgramId {
+    type Error = ();
+    fn try_from(id: u8) -> Result<Self, Self::Error> {
+        Self::ALL.get(id as usize).copied().ok_or(())
+    }
+}
 pub fn program(id: u8) -> Option<&'static Program> {
-    Some(match id {
-        0 => &los::MAP_0,
-        1 => &los::MAP_4,
-        2 => &los::MAP_16,
-        3 => &los::MAP_64,
-        4 => &los::EQUALITY_8,
-        5 => &los::SELECTOR_256,
-        _ => return None,
-    })
+    ProgramId::try_from(id).ok().map(ProgramId::program)
 }
 
 /// Frozen benchmark application descriptor, separate from the primitive GC
 /// suite. It binds the exact static circuit and public map to the same 84-byte
 /// frame format. This public preparation occurs outside all body intervals.
-pub fn program_suite_id(p: &Program) -> [u8; 32] {
+pub fn program_suite_id(id: ProgramId) -> [u8; 32] {
+    let p = id.program();
     let mut h = blake3::Hasher::new();
-    h.update(b"private-los-circuit-fixture/v1\0position=x-low4,y-high4;tile-centre=2p+1;closed-walls;touch-blocks;same-position-visible;request=live-alice-labels,optional-false-label,and-tg-te;reply=output-label;label=16;header=84;packed-input=lsb-first;lit=wire-shl1-or-invert\0");
+    if let Some(radius) = id.radius() {
+        h.update(b"private-proximity-circuit-fixture/v1\0predicate=private_proximity_2d;position=x-low4,y-high4;unsigned-coordinate=0..15;abs(ax-bx)<=radius&&abs(ay-by)<=radius;no-wrap;walls=none;request=live-alice-labels,optional-false-label,and-tg-te;reply=output-label;label=16;header=84;packed-input=lsb-first;lit=wire-shl1-or-invert\0");
+        h.update(&[radius]);
+    } else {
+        h.update(b"private-los-circuit-fixture/v1\0position=x-low4,y-high4;tile-centre=2p+1;closed-walls;touch-blocks;same-position-visible;request=live-alice-labels,optional-false-label,and-tg-te;reply=output-label;label=16;header=84;packed-input=lsb-first;lit=wire-shl1-or-invert\0");
+    }
     h.update(&gc::suite::id());
     h.update(&(p.name.len() as u32).to_le_bytes());
     h.update(p.name.as_bytes());
@@ -62,17 +132,20 @@ pub fn program_suite_id(p: &Program) -> [u8; 32] {
 }
 
 pub fn catalog() -> Vec<api::ProgramInfo> {
-    (0..6)
+    ProgramId::ALL
+        .into_iter()
         .map(|id| {
-            let p = program(id).unwrap();
+            let p = id.program();
             api::ProgramInfo {
-                id,
+                id: id as u8,
                 name: NAMES[id as usize].into(),
                 runtime_name: p.name.into(),
-                suite_id: program_suite_id(p)
+                suite_id: program_suite_id(id)
                     .iter()
                     .map(|b| format!("{b:02x}"))
                     .collect(),
+                predicate: id.predicate().into(),
+                radius: id.radius(),
                 walls: p.walls.iter().map(|w| [w.x1, w.y1, w.x2, w.y2]).collect(),
                 alice_bits: p.declared_alice_inputs,
                 bob_bits: p.declared_bob_inputs,
@@ -257,15 +330,21 @@ impl Query {
                 .expect("output parse"),
         );
     }
-    fn expected(&self, p: &Program, id: u8) -> bool {
+    fn expected(&self, p: &Program, id: ProgramId) -> bool {
         match id {
-            0..=3 => oracle::visible(p, self.alice, self.bob),
-            4 => self.alice == self.bob,
-            5 => (self.alice_bytes[self.bob as usize / 8] >> (self.bob % 8)) & 1 != 0,
-            _ => unreachable!(),
+            ProgramId::Los0 | ProgramId::Los4 | ProgramId::Los16 | ProgramId::Los64 => {
+                oracle::visible(p, self.alice, self.bob)
+            }
+            ProgramId::Equality8 => self.alice == self.bob,
+            ProgramId::Selector256 => {
+                (self.alice_bytes[self.bob as usize / 8] >> (self.bob % 8)) & 1 != 0
+            }
+            ProgramId::Proximity1 | ProgramId::Proximity2 | ProgramId::Proximity4 => {
+                oracle::proximity(self.alice, self.bob, id.radius().unwrap())
+            }
         }
     }
-    fn check(&mut self, p: &'static Program, id: u8, workspace: &mut BobWorkspace) -> bool {
+    fn check(&mut self, p: &'static Program, id: ProgramId, workspace: &mut BobWorkspace) -> bool {
         let request = los::parse_request_frame(p, &self.request_bytes, &self.request_header)
             .expect("checked request parse");
         let output = los::parse_output_frame(&self.reply_bytes, &self.reply_header)
@@ -289,7 +368,7 @@ impl Query {
     }
 }
 pub struct Fixture {
-    id: u8,
+    id: ProgramId,
     stage: u8,
     program: &'static Program,
     session: PrgSession,
@@ -303,7 +382,8 @@ pub struct Fixture {
 }
 impl Fixture {
     pub fn new(id: u8, stage: u8, batch: u16, seed: u64) -> Result<Self, String> {
-        let p = program(id).ok_or("unknown static program")?;
+        let id = ProgramId::try_from(id).map_err(|_| "unknown static program")?;
+        let p = id.program();
         if stage >= 5 || ![1, 10, 100, 1000].contains(&batch) {
             return Err("unknown stage or batch; allowed N1/10/100/1000".into());
         }
@@ -317,10 +397,10 @@ impl Fixture {
             std::array::from_fn(|i| (seed.rotate_left(i as u32) ^ ((i as u64) * 29)) as u8);
         let mut domain = [0x6c; 32];
         domain[..8].copy_from_slice(&seed.to_le_bytes());
-        domain[8] = id;
+        domain[8] = id as u8;
         let session = PrgSession::new(seed_bytes, &domain);
         let hasher = GateHasher::new();
-        let suite_id = program_suite_id(p);
+        let suite_id = program_suite_id(id);
         let mut alice_ws = AliceWorkspace::new(p);
         let mut bob_ws = BobWorkspace::new(p);
         let mut queries = Vec::with_capacity(batch as usize);
@@ -334,7 +414,7 @@ impl Fixture {
                     .wrapping_add(1)
                     & 255) as u8
             };
-            let mut q = Query::new(p, id, alice, bob, u64::from(i) + 1, seed, suite_id);
+            let mut q = Query::new(p, id as u8, alice, bob, u64::from(i) + 1, seed, suite_id);
             if stage > 0 {
                 q.fill(&session);
             }
@@ -439,7 +519,7 @@ impl Fixture {
     }
 }
 pub fn probe_cases() -> Vec<api::ProbeCase> {
-    (0..6)
+    let mut cases = (0..6)
         .flat_map(|program| {
             [
                 (0, 0),
@@ -460,7 +540,47 @@ pub fn probe_cases() -> Vec<api::ProbeCase> {
                 query: i as u64 + 0x10000,
             })
         })
-        .collect()
+        .collect::<Vec<_>>();
+    for id in [
+        ProgramId::Proximity1,
+        ProgramId::Proximity2,
+        ProgramId::Proximity4,
+    ] {
+        let r = id.radius().unwrap();
+        // Exact threshold and threshold+1 on both axes, diagonals, corners,
+        // descending coordinates and nibble boundaries. These are ordinary
+        // position pairs; no circuit result chooses the fixture population.
+        let pairs = [
+            (0, 0),
+            (255, 255),
+            (0, 255),
+            (255, 0),
+            (0, r),
+            (0, r + 1),
+            (0, 16 * r),
+            (0, 16 * (r + 1)),
+            (0, 17 * r),
+            (0, 17 * (r + 1)),
+            (255, 255 - r),
+            (255, 254 - r),
+            (255, 255 - 16 * r),
+            (255, 255 - 16 * (r + 1)),
+            (15, 16),
+            (16, 15),
+        ];
+        cases.extend(
+            pairs
+                .into_iter()
+                .enumerate()
+                .map(|(i, (alice, bob))| api::ProbeCase {
+                    program: id as u8,
+                    alice,
+                    bob,
+                    query: i as u64 + 0x10000,
+                }),
+        );
+    }
+    cases
 }
 pub fn probe(cases: &[api::ProbeCase], seed: u64) -> api::Probe {
     let mut reply = api::Probe {
@@ -477,7 +597,8 @@ pub fn probe(cases: &[api::ProbeCase], seed: u64) -> api::Probe {
         return reply;
     }
     for c in cases {
-        let p = program(c.program).unwrap();
+        let id = ProgramId::try_from(c.program).unwrap();
+        let p = id.program();
         // Probe cases can use different static programs, so scratch is scoped
         // to each case rather than rebound across program owners.
         let mut alice_ws = AliceWorkspace::new(p);
@@ -489,7 +610,7 @@ pub fn probe(cases: &[api::ProbeCase], seed: u64) -> api::Probe {
             c.bob,
             c.query,
             seed,
-            program_suite_id(p),
+            program_suite_id(id),
         );
         let seed_bytes =
             std::array::from_fn(|i| (seed.rotate_left(i as u32) ^ ((i as u64) * 29)) as u8);
@@ -516,14 +637,15 @@ pub fn probe(cases: &[api::ProbeCase], seed: u64) -> api::Probe {
         };
         #[cfg(not(feature = "instrumentation"))]
         let counts = None;
-        let answer = q.expected(p, c.program);
-        if !q.check(p, c.program, &mut bob_ws) {
+        let answer = q.expected(p, id);
+        if !q.check(p, id, &mut bob_ws) {
             reply.error = "probe ordinary oracle/full byte check failed".into();
             return reply;
         }
         reply.records.push(api::ProbeRecord {
             request: q.request_bytes.into(),
             reply: q.reply_bytes.into(),
+            chosen_bob_labels: q.bob_labels.as_labels().as_flattened().to_vec().into(),
             answer,
             counts,
         });
@@ -540,21 +662,28 @@ mod tests {
     fn independent_stages_produce_the_same_complete_frame_cohort() {
         // This catches missing preparation/completion in an individual timing
         // path without asserting any implementation-specific instruction cost.
-        let mut expected = None;
-        for stage in 0..5 {
-            let mut fixture = Fixture::new(4, stage, 10, 1).unwrap();
-            let report = fixture.run(false, 0);
-            assert!(report.ok, "{}", report.error);
-            assert_eq!(report.checked_outputs, 10);
-            if let Some(ref checksums) = expected {
-                assert_eq!(&report.checksums, checksums);
-            } else {
-                expected = Some(report.checksums);
+        for id in [
+            ProgramId::Equality8,
+            ProgramId::Proximity1,
+            ProgramId::Proximity2,
+            ProgramId::Proximity4,
+        ] {
+            let mut expected = None;
+            for stage in 0..5 {
+                let mut fixture = Fixture::new(id as u8, stage, 10, 1).unwrap();
+                let report = fixture.run(false, 0);
+                assert!(report.ok, "{}", report.error);
+                assert_eq!(report.checked_outputs, 10);
+                if let Some(ref checksums) = expected {
+                    assert_eq!(&report.checksums, checksums);
+                } else {
+                    expected = Some(report.checksums);
+                }
+                assert!(
+                    !fixture.run(false, 0).ok,
+                    "used material must require restaging"
+                );
             }
-            assert!(
-                !fixture.run(false, 0).ok,
-                "used material must require restaging"
-            );
         }
     }
 
@@ -568,10 +697,11 @@ mod tests {
 
     #[test]
     fn each_static_program_has_a_distinct_application_framing_identity() {
-        let ids = (0..6)
-            .map(|id| program_suite_id(program(id).unwrap()))
+        let ids = ProgramId::ALL
+            .into_iter()
+            .map(program_suite_id)
             .collect::<std::collections::BTreeSet<_>>();
-        assert_eq!(ids.len(), 6);
+        assert_eq!(ids.len(), ProgramId::ALL.len());
         assert!(
             !ids.contains(&gc::suite::id()),
             "application frames cannot use the primitive Equality8 descriptor"

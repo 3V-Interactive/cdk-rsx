@@ -1,4 +1,4 @@
-//! Shared-runtime native bytes complement the independent ordinary geometry oracle.
+//! Shared-runtime native bytes complement independent signed-integer oracles.
 #[cfg(not(target_family = "wasm"))]
 fn main() {
     use cdk_rsx_crypto_private_los_bench::fixture;
@@ -15,7 +15,7 @@ fn main() {
         .map(|s| s.parse::<u16>().unwrap())
         .collect::<Vec<_>>();
     let mut rows = Vec::new();
-    for program in 0..6 {
+    for program in 0..fixture::NAMES.len() as u8 {
         for &batch in &batches {
             match fixture::Fixture::new(program, 0, batch, seed) {
                 Ok(mut f) => {
@@ -40,7 +40,7 @@ fn main() {
         .collect::<Vec<_>>();
     println!("{}",serde_json::to_string_pretty(&json!({"schema":"private-los-native-reference-v1","seed":seed.to_string(),
         "instrumentation":cfg!(feature="instrumentation"),"catalog":fixture::catalog(),"rows":rows,"probe":{"cases":cases,"records":records},
-        "oracle_scope":"All timed-call outputs checked against separate ordinary i64 segment intersection outside timers. Native full-byte GC transport differential shares runtime source; exhaustive circuit/geometry qualification belongs to crate tests."})).unwrap());
+        "oracle_scope":"All timed-call outputs checked against separate ordinary i64 segment intersection (LOS) or signed axiswise abs <= radius (proximity) outside timers. Native full-frame and chosen-label GC differential shares runtime source; exhaustive circuit/oracle qualification belongs to crate tests."})).unwrap());
 }
 #[cfg(target_family = "wasm")]
 fn main() {}

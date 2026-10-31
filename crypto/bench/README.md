@@ -12,13 +12,18 @@ Dedicated private-computation fixtures have separate matrices and timing scopes:
 | Fixture | Current guide | Evidence and report tools |
 | --- | --- | --- |
 | GC gates, equality, AES and PRGs | [GC benchmark](garbled-circuit/README.md) | [Round5 qualification](../research/benchmarks/2026-10-31-garbled-circuit-round5.md); [round5 report generator](garbled-circuit/report_round5.py) |
+| Private 2D proximity R1/R2/R4 circuit stages | [Proximity benchmark](private-proximity/README.md) | [Stage qualification](../research/benchmarks/2026-10-31-private-proximity.md); [proximity report generator](private-proximity/report.py); actual N1/N100 with generic Equality8 controls |
 | Static private LOS circuit stages | [LOS benchmark](private-los/README.md) | [Stage qualification](../research/benchmarks/2026-10-31-private-los.md); [LOS report generator](private-los/report.py) |
 | Pinned malicious OT reference | [OT reproduction](garbled-circuit/ot-reference/README.md) | [Backend status](../algo/garbled-circuit/crypto-profile.json); [receipt summarizer](garbled-circuit/ot-reference/summarize_receipts.py) |
 
-GC and LOS measure circuit functions; IC OT and full private protocols remain
+GC, proximity and LOS fixtures measure circuit functions; IC OT and full private protocols remain
 blocked. The standalone OT reference reports Wasmtime fuel, separately from IC
 instructions. Dated evidence retains its original source snapshots, receipts and
 report-tool copies; use the maintained tools above for current reproduction.
+Proximity reports constructed request/reply bytes with framing and preserves
+body/query separately from complete checked updates and included page charges.
+Frozen LOS and synthetic-selector rows have different function contracts;
+selector visibility-mask preprocessing is unmeasured.
 
 Run from the Newstack repository root. Install the existing locked host package
 once, use the pinned compiler environment, and give the build its own target and

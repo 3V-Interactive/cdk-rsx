@@ -1,4 +1,4 @@
-//! Ordinary segment intersection over doubled i64 coordinates. Never timed.
+//! Ordinary signed-integer predicate oracles. Never timed.
 use cdk_rsx_crypto_private_los::Program;
 type Point = (i64, i64);
 fn cross(a: Point, b: Point, c: Point) -> i64 {
@@ -38,4 +38,12 @@ pub fn visible(program: &Program, alice: u8, bob: u8) -> bool {
             (2 * i64::from(w.x2), 2 * i64::from(w.y2)),
         )
     })
+}
+
+/// Axiswise signed distance on the original unsigned 0..15 coordinates.
+/// This does not evaluate gates, wrap four-bit subtraction, or inspect walls.
+pub fn proximity(alice: u8, bob: u8, radius: u8) -> bool {
+    let dx = (i64::from(alice & 15) - i64::from(bob & 15)).abs();
+    let dy = (i64::from(alice >> 4) - i64::from(bob >> 4)).abs();
+    dx <= i64::from(radius) && dy <= i64::from(radius)
 }

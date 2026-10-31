@@ -13,6 +13,11 @@ uses its own 1/100/1000-operation and fill-size populations; it does not follow
 the 100-operation default of the standard-algorithm tables below. OT integration
 and a complete private application protocol remain separate qualification work.
 
+The [private 2D proximity benchmark](bench/private-proximity/README.md) measures
+R1/R2/R4 and same-image generic Equality8 at actual N1/N100. The
+[dated qualification](research/benchmarks/2026-10-31-private-proximity.md)
+retains stage costs and independent checks; actual IC OT remains blocked.
+
 For separately profiled game randomness, [seeded ChaCha8/12](algo/prg/README.md)
 with `wasm-simd` offers measured alternatives. These change the randomness
 contract and retain explicit reduced-round choices; they do not replace the

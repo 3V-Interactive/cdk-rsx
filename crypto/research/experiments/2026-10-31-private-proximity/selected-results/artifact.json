@@ -1,0 +1,20 @@
+{
+  "label": "private-los",
+  "manifestPath": "/srv/shared/code/newstack/playground/private-proximity-20261031/selected-artifact/private-proximity-bench.manifest.json",
+  "manifestSha256": "f4af4b0c9178aff448abb221f0c5beca8fde78f447bf9e581e0119b38845e07d",
+  "wasmPath": "/srv/shared/code/newstack/playground/private-proximity-20261031/selected-artifact/private-proximity-bench.wasm",
+  "wasmSha256": "eedbdf0f7c08e9301ba143fab9f154885671bdcbacc7831dab1d782742d11bda",
+  "interfacePath": "/srv/shared/code/newstack/playground/private-proximity-20261031/selected-artifact/private-proximity-bench.wire.json",
+  "interfaceSha256": "4f1307186983d6de6b66d8929e3a4c4627f98cbec7d6af9e5142ecea6c74e8f6",
+  "filesChecked": 10723,
+  "sourceFiles": 10702,
+  "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+  "commit": "ad6122e9759925ca7f4e6053142fcd52d61ad81d",
+  "features": [
+    "aes-narrow",
+    "aes-simd",
+    "prg-query-batch",
+    "prg-simd",
+    "prg-xof4"
+  ]
+}

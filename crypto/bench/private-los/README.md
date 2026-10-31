@@ -55,7 +55,10 @@ The runner verifies the canonical Wasm, archived sources and generated codec
 through the factory artifact helper. Both GC and LOS use the same shared, result-local codec bootstrap. It uses the same frozen normal13 PocketIC identity
 and owned-session lifecycle; no new PocketIC client is implemented.
 
-There are 90 default populations: six programs, five stages and actual N1/10/100.
+The shared fixture now has 135 default populations: the six LOS/comparison
+programs plus three proximity radii, five stages and actual N1/10/100. Use the
+[primary proximity entry](../private-proximity/README.md) for R1/R2/R4 and
+Equality8 at actual N1/100; it selects 40 populations.
 Use `--cases los64.garble,equality8.garble`, `--samples 1|2|3` and
 `--batches 1,10,100` to select work. Explicit N1000 is optional and requires a
 reference generated with that actual batch. Every setup, trap, instruction-limit
@@ -111,8 +114,9 @@ phase comparator: the older specialized Equality8 garbling measurement also
 included per-query randomness and has a different scope. Component body costs
 are never added into a claimed measured composition total or page charge.
 
-Before cost capture, 48 target probes compare every request/reply frame byte
-with the portable native output. LOS answers also use an independent ordinary
+Before cost capture, 96 target probes compare every request/reply frame and
+chosen Bob-label byte with the portable native output: the original 48
+LOS/control probes plus 48 proximity boundary probes. LOS answers also use an independent ordinary
 geometry implementation on the host. This shared-source GC differential does
 not replace the algorithm crate's exhaustive 65,536-pair circuit/oracle tests.
 Build a separate artifact with
@@ -137,7 +141,8 @@ original bytes.
 
 The maintained [report tool](report.py) validates rows, audits, regression
 controls and OT-reference receipts before rendering. To reproduce the selected
-report from the retained **complete local raw directories**:
+historical six-program report from the retained **complete local raw directories**
+(the recorded run predates the additive proximity circuits):
 
 ```sh
 python3 crypto/bench/private-los/report.py \

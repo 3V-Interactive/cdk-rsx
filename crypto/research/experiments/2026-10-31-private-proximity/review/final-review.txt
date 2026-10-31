@@ -1,0 +1,82 @@
+Private 2D proximity independent review — PASS
+2026-10-31
+
+No blocking correctness, role-boundary, freshness or measurement findings.
+
+The new static programs implement the requested inclusive square predicate on
+unsigned four-bit coordinates, without wrapping. Independent Python Boolean
+derivation and independent interpretation of the exact root-built gate tables
+each cover all 65,536 ordered position pairs at every radius. The emitted
+programs have 17 AND gates, 32/32/28 XOR gates for R1/R2/R4, AND depth 8, all
+eight input bits live for each party, and no live constant. Every program has
+672 request payload bytes, a 756-byte request frame, and a 100-byte output frame
+(856 bytes in both circuit directions; external OT/authentication excluded).
+
+Generic online runtime and program memory/contracts are unchanged. Compilation
+is build-only; radius is public immutable configuration and is included in the
+separate application framing identity with the proximity predicate. Alice owns
+the delta, input pairs and private output map. Bob receives active labels and
+garbled tables and returns a single output label; Alice recognizes the result.
+Caller responsibility for unpredictable private material and unique PRG domains
+remains explicit. Deterministic laboratory label selection is not OT. These
+checks establish no new malicious-security or deployed private-protocol claim.
+
+Native full-byte reconstruction uses independent Python integer Half-Gates,
+OpenSSL AES-128-ECB and noble BLAKE3 through a frozen read-only helper. All 96
+complete request/reply frame pairs (984,448 bytes) and 11,264 chosen-label bytes
+match. All nine suite identities independently recompute, including distinct
+predicate/radius contracts. Native binary, reference and 160 source hashes
+match their receipt. The existing six catalogs, eighteen native rows and first
+48 probe frame pairs retain their prior values.
+
+Actual IC evidence passes independent reconciliation of 418 primary and 96
+structural raw traces, including complete guest, page, cycle and scheduler
+ledgers. Every installed artifact output, source archive, generated program,
+codec and host receipt matches. The two images use the same source closure and
+different Wasm identities; instrumentation supplies correctness only.
+
+Primary measurement covers exactly forty body populations and forty controls,
+two samples each, at actual N1 and N100. All 4,040 native checksum items and all
+160 re-encoded run endpoint request/reply lengths match. Raw body, prelude,
+postcheck, whole-update and page-charge medians reconcile. All five stages yield
+the same complete-frame cohorts. One whole-update sample changes by 45
+instructions when its fixture ID's Wire varint grows by one byte; body,
+prelude, postcheck and page charges are unchanged. Both owned sessions shut down
+cleanly and removed their temporary state.
+
+Measurement scope is correctly limited. Page charges remain included where
+charged; no harness/page subtraction changes authoritative totals. N100/query
+is a quotient of actual bulk work, not an unbatched cost. The five separate
+stage measurements cannot be summed into a measured composition. Generic
+Equality8 is a same-image comparator with a different function. Frozen LOS and
+selector numbers are distinct-contract references. Thirty-six explicit blocked
+rows and null metadata preserve unavailable actual IC OT/full-protocol costs,
+transport bytes and rounds. Wall-time median/p95 and peak live heap remain
+unmeasured.
+
+Primary Wasm:
+eedbdf0f7c08e9301ba143fab9f154885671bdcbacc7831dab1d782742d11bda
+535,992 bytes.
+
+Structural Wasm:
+42dde76619b221be1551ce073116079902afe37f7ec8140c5cf5ee09fe266c9d
+536,438 bytes.
+
+Principal receipts in this directory:
+  compiler-source-review.json
+  generated-program-audit.json
+  native-byte-audit.json
+  actual-audit.json
+
+Reproduction/proof scripts in this directory:
+  independent_boolean.py / independent_boolean.json
+  independent-proof.txt
+  audit_generated.py
+  audit_native.py
+  audit_actual.py
+
+actual-audit.json SHA-256:
+9f0c768bb71f728942563b799b773732fff70768d7255589727fc637fb00ffae
+
+The reviewer edited only this gitignored review directory, invoked no Cargo
+build, started no server, acquired no build lock and changed no frozen archive.

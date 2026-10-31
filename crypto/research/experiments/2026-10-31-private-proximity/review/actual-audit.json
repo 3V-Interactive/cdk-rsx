@@ -1,0 +1,778 @@
+{
+  "schema": "private-proximity-independent-actual-audit-v1",
+  "status": "PASS",
+  "scope": "Exact generated circuits, independent native crypto bytes, installed artifacts, complete raw IC ledgers, and stage rows; no actual IC OT/full protocol",
+  "script_sha256": "0e68ce0936689c974927048622d2d3aefc76fa54d856b5fc01d3b7b7b2e0e5e4",
+  "helpers": [
+    {
+      "path": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-private-los/review/audit_actual.py",
+      "sha256": "80f2a490ee36312bcd128da0780840b81eaa05da2ae703948f11da48cf4d1313"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-garbled-circuit/review/audit_final.py",
+      "sha256": "27504d23e9214390e0a4f5908504bb3400ee8b4906b78fe72ce06a26b9ff8f01",
+      "scope": "Reused read-only trace/session/capture ledger reconciler from established GC audit; LOS row, geometry, archive and cryptographic oracles are separate here."
+    }
+  ],
+  "generated_audit_sha256": "41fa6306063be39e61f040b29a70c5837e884eb7f5d88674bc6a0954f6717026",
+  "native_byte_audit_sha256": "4acab0c182aaf7bb77ae647684df5ec935da68e1927dfc8d042a435dd572ff58",
+  "runs": {
+    "selected-results": {
+      "status": "PASS",
+      "artifact": {
+        "wasm_sha256": "eedbdf0f7c08e9301ba143fab9f154885671bdcbacc7831dab1d782742d11bda",
+        "manifest_sha256": "f4af4b0c9178aff448abb221f0c5beca8fde78f447bf9e581e0119b38845e07d",
+        "wasm_bytes": 535992,
+        "features": [
+          "aes-narrow",
+          "aes-simd",
+          "prg-query-batch",
+          "prg-simd",
+          "prg-xof4"
+        ],
+        "commit": "ad6122e9759925ca7f4e6053142fcd52d61ad81d",
+        "source_files_checked": 10702,
+        "outputs_checked": 21,
+        "debug_source_files_checked": 10710,
+        "generated_programs": {
+          "path": "/build/wasm64-unknown-unknown/release/build/cdk-rsx-crypto-private-los/10e58b4c56b106c0/out/programs.rs",
+          "bytes": 471938,
+          "sha256": "0a3903f3745ca513d1ff0967b72b0b3b14df3584e0cd81f068e58ed5db5246e3"
+        },
+        "sdk_source_closure_files": 9777,
+        "sdk_source_closure_sha256": "05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5",
+        "host_source_files_checked": 33,
+        "source_unchanged_during_build": true,
+        "transport_sha256": "af0f3598d2252895732ea3fefcac697cd92d71ad080c6b6148d19b210589fa61",
+        "source_archive_sha256": "330c0763716582f7c2340ed887c1def47552dcce0ea4e39884c2a6bc435a017c"
+      },
+      "session": {
+        "binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+        "binary_version": "pocket-ic-server 16.1.0",
+        "catalog_file_sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229",
+        "catalog_identity": "593a25a7fca34ea95347c764ae7d87034c3ae7267796490c3daef528cfe9d8f8",
+        "settings": {
+          "application": [
+            {
+              "state": {
+                "type": "new"
+              },
+              "enableDeterministicTimeSlicing": true,
+              "enableBenchmarkingInstructionLimits": false
+            }
+          ],
+          "processingTimeoutMs": 900000
+        },
+        "shutdown": {
+          "time": "2026-10-31T20:01:25.117Z",
+          "serverPid": 619106,
+          "temporaryDirectory": "/dev/shm/prxic31/.pic-pIDcqt",
+          "temporaryDirectoryRemoved": true,
+          "exitCode": 0,
+          "signal": null
+        }
+      },
+      "traces": {
+        "trace_count": 418,
+        "physical_executions": 418,
+        "flags": {
+          "profile_false": 418,
+          "single_slice": 418
+        },
+        "charge_rule_source_hashes": {
+          "rs/config/src/embedders.rs": "6d19bdc0b804bcb0bb7c1aedfa7127b8e85230b633502dc2485ae561f5315412",
+          "rs/config/src/execution_environment.rs": "ee8353d7ce0f9f30b3ef18b0f31784d63dae4a6fd9f9152d7c80ace563e87e28",
+          "rs/config/src/subnet_config.rs": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+          "rs/cycles_account_manager/src/cycles_account_manager.rs": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a",
+          "rs/embedders/src/wasm_executor.rs": "2a33e779141971322262ff5dbba2cb4d67a27b0362812801e060286dda09dd4f",
+          "rs/embedders/src/wasm_utils/instrumentation.rs": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da",
+          "rs/embedders/src/wasm_utils/system_api_replacements.rs": "bcd14591d712e72cdb38a0813b5e72c3007efc43e9a18dbf36c376c464c38a42",
+          "rs/embedders/src/wasmtime_embedder.rs": "573155a4628423e45926ef728562792eb5b055b6c71fad3d56bda86de3c8d1cd",
+          "rs/embedders/src/wasmtime_embedder/linker.rs": "503c1924b2f577924467342abad86dd173c2f2bc6b539ae39582ecb297f85dbf",
+          "rs/embedders/src/wasmtime_embedder/profiling.rs": "7ecbc6e161ea3d493a33b0ed4f34fee2293dda5b3fe5e71ca3851d5ac88c1352",
+          "rs/embedders/src/wasmtime_embedder/system_api/sandbox_safe_system_state.rs": "86252f3b762d295fa97da623875d4e400ccaff017ea603daee7a350195f26707",
+          "rs/execution_environment/src/canister_manager.rs": "ae56413527490655d052e8eba903a0e6709649645668d86acceff81d1b8b43de",
+          "rs/execution_environment/src/execution/install.rs": "0ed26f5f36fea8b9f108d8e05985f4d0aca659cbd1dd6be0012409bd667d3bf0",
+          "rs/execution_environment/src/execution_environment.rs": "910356ab815661c68fadaf24be1b701c7f3cd3a020b25ede8db4388800f0db01",
+          "rs/execution_environment/src/lib.rs": "b788988211165cc9a5e9fc18341fbd8e5ecf570cdcad7ef74db092801bb03f12",
+          "rs/execution_environment/src/query_handler/query_context.rs": "ec326d81fd8299aa2f9956ddbdfdb05a2141166ec769f62117b541d94e22f421",
+          "rs/execution_environment/src/scheduler.rs": "bbbc717e765a78b2ad1c2743924c66d5ab556ed10be4f5331fd19bbe4e6d28c8",
+          "rs/https_outcalls/pricing/src/fees.rs": "68c4fd65451aed5333f6d3654d115157ec1bf390353596efcd5bb2c8cdea8c25",
+          "rs/memory_tracker/src/deterministic.rs": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c",
+          "rs/messaging/src/canister_http_spent.rs": "aa24b50b39a29dc0c8888b00bf5b5597dd919e1756f9eabc37d0a2daf5e8f11b",
+          "rs/messaging/src/state_machine.rs": "b3de68f1a93454208c0d86610fd0647719f39115ece73c1ed018f515d35366ea",
+          "rs/replicated_state/src/replicated_state.rs": "37d91634cf41adc70b9a8d1c18a124a2753e9b400580d91181b7c2492a4b6b50"
+        },
+        "scope": "Complete guest, page, cycle and scheduler ledgers; no dynamic instruction profiles or per-block source attribution were captured."
+      },
+      "probes": {
+        "status": "PASS",
+        "records": 96,
+        "full_frame_bytes_compared": 984448,
+        "chosen_label_bytes_compared": 11264,
+        "structural_counts": {}
+      },
+      "rows": {
+        "status": "PASS",
+        "populations": 40,
+        "measured_rows_including_controls": 80,
+        "blocked_rows": 36,
+        "samples_per_row": 2,
+        "native_checksum_items_compared": 4040,
+        "wire_requests_and_replies_reencoded": 160,
+        "sample_differences": [
+          {
+            "case_id": "proximity4.randomness",
+            "batch": 100,
+            "differences": {
+              "whole": [
+                "35635166",
+                "35635211"
+              ]
+            },
+            "explanation": "Fixture ID crosses the Wire varint byte boundary; body/prelude/postcheck/page counts match."
+          }
+        ],
+        "results_sha256": "4bb7b16337431da96775c340c34c15198a257e3014c9b40eb19285fdbe14219b",
+        "costs": [
+          {
+            "program": "equality8",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "8137",
+            "whole_message_cost": "573085",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161456",
+            "postcheck_cost": "233559",
+            "request_frame_bytes": 436,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "equality8",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "1346970",
+            "whole_message_cost": "17263842",
+            "page_fee_cost": "1040000",
+            "prelude_cost": "242314",
+            "postcheck_cost": "15403157",
+            "request_frame_bytes": 43600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "equality8",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "145002",
+            "whole_message_cost": "565326",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161456",
+            "postcheck_cost": "88860",
+            "request_frame_bytes": 436,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "equality8",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "7113470",
+            "whole_message_cost": "16480517",
+            "page_fee_cost": "1040000",
+            "prelude_cost": "242314",
+            "postcheck_cost": "8853257",
+            "request_frame_bytes": 43600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "equality8",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 1,
+            "raw_cost": "117743",
+            "whole_message_cost": "536414",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161456",
+            "postcheck_cost": "87207",
+            "request_frame_bytes": 436,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "equality8",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 100,
+            "raw_cost": "4224019",
+            "whole_message_cost": "13585766",
+            "page_fee_cost": "1040000",
+            "prelude_cost": "242314",
+            "postcheck_cost": "8847957",
+            "request_frame_bytes": 43600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "equality8",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "2126",
+            "whole_message_cost": "461455",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161456",
+            "postcheck_cost": "127940",
+            "request_frame_bytes": 436,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "equality8",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "665870",
+            "whole_message_cost": "6104393",
+            "page_fee_cost": "1040000",
+            "prelude_cost": "242314",
+            "postcheck_cost": "4924808",
+            "request_frame_bytes": 43600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "equality8",
+            "stage": "parse",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "1474",
+            "whole_message_cost": "460803",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161456",
+            "postcheck_cost": "127940",
+            "request_frame_bytes": 436,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "equality8",
+            "stage": "parse",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "360670",
+            "whole_message_cost": "6039193",
+            "page_fee_cost": "1040000",
+            "prelude_cost": "242314",
+            "postcheck_cost": "5164808",
+            "request_frame_bytes": 43600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity1",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "8137",
+            "whole_message_cost": "761825",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "421667",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity1",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "1506970",
+            "whole_message_cost": "36247306",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "34226071",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity1",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "224844",
+            "whole_message_cost": "754066",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "197126",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity1",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "15257670",
+            "whole_message_cost": "35463981",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "19691971",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity1",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 1,
+            "raw_cost": "169556",
+            "whole_message_cost": "697125",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "195473",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity1",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 100,
+            "raw_cost": "9491376",
+            "whole_message_cost": "29772387",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "19766671",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity1",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "2586",
+            "whole_message_cost": "518540",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "183933",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity1",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "871870",
+            "whole_message_cost": "11916300",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "10530165",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity1",
+            "stage": "parse",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "1474",
+            "whole_message_cost": "517428",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "183933",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity1",
+            "stage": "parse",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "440670",
+            "whole_message_cost": "11805100",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "10850165",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity2",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "8137",
+            "whole_message_cost": "761944",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "421786",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity2",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "1506970",
+            "whole_message_cost": "36272917",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "34251137",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity2",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "225159",
+            "whole_message_cost": "754185",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "196930",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity2",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "15289170",
+            "whole_message_cost": "35489592",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "19685537",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity2",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 1,
+            "raw_cost": "169458",
+            "whole_message_cost": "696831",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "195277",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity2",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 100,
+            "raw_cost": "9488159",
+            "whole_message_cost": "29763281",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "19760237",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity2",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "2586",
+            "whole_message_cost": "518442",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "183835",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity2",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "871870",
+            "whole_message_cost": "11913628",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "10526948",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity2",
+            "stage": "parse",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "1474",
+            "whole_message_cost": "517330",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161673",
+            "postcheck_cost": "183835",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity2",
+            "stage": "parse",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "440670",
+            "whole_message_cost": "11802428",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242296",
+            "postcheck_cost": "10846948",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity4",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "8137",
+            "whole_message_cost": "755400",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161600",
+            "postcheck_cost": "415463",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity4",
+            "stage": "randomness",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "1506970",
+            "whole_message_cost": "35635188",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242369",
+            "postcheck_cost": "33615291",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity4",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 1,
+            "raw_cost": "221834",
+            "whole_message_cost": "747686",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161600",
+            "postcheck_cost": "193932",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity4",
+            "stage": "garble",
+            "party": "Alice",
+            "batch": 100,
+            "raw_cost": "14956670",
+            "whole_message_cost": "34851886",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242369",
+            "postcheck_cost": "19382191",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity4",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 1,
+            "raw_cost": "167963",
+            "whole_message_cost": "692162",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161600",
+            "postcheck_cost": "192279",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity4",
+            "stage": "evaluate",
+            "party": "Bob",
+            "batch": 100,
+            "raw_cost": "9336886",
+            "whole_message_cost": "29306802",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242369",
+            "postcheck_cost": "19456891",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity4",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "2586",
+            "whole_message_cost": "516763",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161600",
+            "postcheck_cost": "182332",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity4",
+            "stage": "serialize",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "871870",
+            "whole_message_cost": "11759695",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242369",
+            "postcheck_cost": "10374875",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          },
+          {
+            "program": "proximity4",
+            "stage": "parse",
+            "party": "local",
+            "batch": 1,
+            "raw_cost": "1474",
+            "whole_message_cost": "515651",
+            "page_fee_cost": "400000",
+            "prelude_cost": "161600",
+            "postcheck_cost": "182332",
+            "request_frame_bytes": 756,
+            "reply_frame_bytes": 100
+          },
+          {
+            "program": "proximity4",
+            "stage": "parse",
+            "party": "local",
+            "batch": 100,
+            "raw_cost": "440670",
+            "whole_message_cost": "11648495",
+            "page_fee_cost": "1200000",
+            "prelude_cost": "242369",
+            "postcheck_cost": "10694875",
+            "request_frame_bytes": 75600,
+            "reply_frame_bytes": 10000
+          }
+        ]
+      }
+    },
+    "counter-checks": {
+      "status": "PASS",
+      "artifact": {
+        "wasm_sha256": "42dde76619b221be1551ce073116079902afe37f7ec8140c5cf5ee09fe266c9d",
+        "manifest_sha256": "6d2ef6ca616b69328be499c7bcd3f21721d0cdf3c298d225ad56ebdd45e6e790",
+        "wasm_bytes": 536438,
+        "features": [
+          "aes-narrow",
+          "aes-simd",
+          "instrumentation",
+          "prg-query-batch",
+          "prg-simd",
+          "prg-xof4"
+        ],
+        "commit": "ad6122e9759925ca7f4e6053142fcd52d61ad81d",
+        "source_files_checked": 10702,
+        "outputs_checked": 21,
+        "debug_source_files_checked": 10710,
+        "generated_programs": {
+          "path": "/build/wasm64-unknown-unknown/release/build/cdk-rsx-crypto-private-los/ce9781305502ff82/out/programs.rs",
+          "bytes": 471938,
+          "sha256": "0a3903f3745ca513d1ff0967b72b0b3b14df3584e0cd81f068e58ed5db5246e3"
+        },
+        "sdk_source_closure_files": 9777,
+        "sdk_source_closure_sha256": "05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5",
+        "host_source_files_checked": 33,
+        "source_unchanged_during_build": true,
+        "transport_sha256": "f2763f4a05fa51d3be441ba4a8568a6ebc61b4e7fd7e66d3530c5f7527c29eb2",
+        "source_archive_sha256": "330c0763716582f7c2340ed887c1def47552dcce0ea4e39884c2a6bc435a017c"
+      },
+      "session": {
+        "binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+        "binary_version": "pocket-ic-server 16.1.0",
+        "catalog_file_sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229",
+        "catalog_identity": "593a25a7fca34ea95347c764ae7d87034c3ae7267796490c3daef528cfe9d8f8",
+        "settings": {
+          "application": [
+            {
+              "state": {
+                "type": "new"
+              },
+              "enableDeterministicTimeSlicing": true,
+              "enableBenchmarkingInstructionLimits": false
+            }
+          ],
+          "processingTimeoutMs": 900000
+        },
+        "shutdown": {
+          "time": "2026-10-31T20:01:17.001Z",
+          "serverPid": 619767,
+          "temporaryDirectory": "/dev/shm/prxic31/.pic-VXALqV",
+          "temporaryDirectoryRemoved": true,
+          "exitCode": 0,
+          "signal": null
+        }
+      },
+      "traces": {
+        "trace_count": 96,
+        "physical_executions": 96,
+        "flags": {
+          "profile_false": 96,
+          "single_slice": 96
+        },
+        "charge_rule_source_hashes": {
+          "rs/config/src/embedders.rs": "6d19bdc0b804bcb0bb7c1aedfa7127b8e85230b633502dc2485ae561f5315412",
+          "rs/config/src/execution_environment.rs": "ee8353d7ce0f9f30b3ef18b0f31784d63dae4a6fd9f9152d7c80ace563e87e28",
+          "rs/config/src/subnet_config.rs": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+          "rs/cycles_account_manager/src/cycles_account_manager.rs": "bdd34e3c91143c44534a21724314c85b495fc883169347bfee4b6ba92f6a778a",
+          "rs/embedders/src/wasm_executor.rs": "2a33e779141971322262ff5dbba2cb4d67a27b0362812801e060286dda09dd4f",
+          "rs/embedders/src/wasm_utils/instrumentation.rs": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da",
+          "rs/embedders/src/wasm_utils/system_api_replacements.rs": "bcd14591d712e72cdb38a0813b5e72c3007efc43e9a18dbf36c376c464c38a42",
+          "rs/embedders/src/wasmtime_embedder.rs": "573155a4628423e45926ef728562792eb5b055b6c71fad3d56bda86de3c8d1cd",
+          "rs/embedders/src/wasmtime_embedder/linker.rs": "503c1924b2f577924467342abad86dd173c2f2bc6b539ae39582ecb297f85dbf",
+          "rs/embedders/src/wasmtime_embedder/profiling.rs": "7ecbc6e161ea3d493a33b0ed4f34fee2293dda5b3fe5e71ca3851d5ac88c1352",
+          "rs/embedders/src/wasmtime_embedder/system_api/sandbox_safe_system_state.rs": "86252f3b762d295fa97da623875d4e400ccaff017ea603daee7a350195f26707",
+          "rs/execution_environment/src/canister_manager.rs": "ae56413527490655d052e8eba903a0e6709649645668d86acceff81d1b8b43de",
+          "rs/execution_environment/src/execution/install.rs": "0ed26f5f36fea8b9f108d8e05985f4d0aca659cbd1dd6be0012409bd667d3bf0",
+          "rs/execution_environment/src/execution_environment.rs": "910356ab815661c68fadaf24be1b701c7f3cd3a020b25ede8db4388800f0db01",
+          "rs/execution_environment/src/lib.rs": "b788988211165cc9a5e9fc18341fbd8e5ecf570cdcad7ef74db092801bb03f12",
+          "rs/execution_environment/src/query_handler/query_context.rs": "ec326d81fd8299aa2f9956ddbdfdb05a2141166ec769f62117b541d94e22f421",
+          "rs/execution_environment/src/scheduler.rs": "bbbc717e765a78b2ad1c2743924c66d5ab556ed10be4f5331fd19bbe4e6d28c8",
+          "rs/https_outcalls/pricing/src/fees.rs": "68c4fd65451aed5333f6d3654d115157ec1bf390353596efcd5bb2c8cdea8c25",
+          "rs/memory_tracker/src/deterministic.rs": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c",
+          "rs/messaging/src/canister_http_spent.rs": "aa24b50b39a29dc0c8888b00bf5b5597dd919e1756f9eabc37d0a2daf5e8f11b",
+          "rs/messaging/src/state_machine.rs": "b3de68f1a93454208c0d86610fd0647719f39115ece73c1ed018f515d35366ea",
+          "rs/replicated_state/src/replicated_state.rs": "37d91634cf41adc70b9a8d1c18a124a2753e9b400580d91181b7c2492a4b6b50"
+        },
+        "scope": "Complete guest, page, cycle and scheduler ledgers; no dynamic instruction profiles or per-block source attribution were captured."
+      },
+      "probes": {
+        "status": "PASS",
+        "records": 96,
+        "full_frame_bytes_compared": 984448,
+        "chosen_label_bytes_compared": 11264,
+        "structural_counts": {
+          "alice_hashes": 115456,
+          "alice_ands": 28864,
+          "alice_xors": 47968,
+          "bob_hashes": 57728,
+          "bob_ands": 28864,
+          "bob_xors": 47968
+        }
+      },
+      "rows": {
+        "status": "PASS",
+        "performance_rows": 0
+      }
+    }
+  },
+  "limits": [
+    "No actual IC OT, authenticated party transport, or full private protocol is measured.",
+    "The output bit is recognized only by Alice in the generic runtime; public deterministic fixtures do not qualify a deployed privacy protocol.",
+    "Body stages are separate intervals and must not be summed into a claimed measured composition.",
+    "N100 per-query costs are bulk quotients; same-image Equality8 is a different function with matching stage scope.",
+    "Whole-message and included page charges are retained; no harness/page subtraction is applied to authoritative totals.",
+    "No wall-time median/p95 or peak live heap is measured."
+  ]
+}

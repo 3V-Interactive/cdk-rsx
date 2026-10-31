@@ -44,11 +44,21 @@ supported-engine swizzle assumption explicit. The earlier
 [bulk PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
 retain long-expansion costs. Complete checked-update/page costs remain separate
 from kernel counters.
-The [static private LOS crate](algo/private-los/README.md) compiles public maps
+For coordinate-only private-computation experiments, start with the
+[private 2D proximity benchmark](bench/private-proximity/README.md): R1/R2/R4
+predicates and generic Equality8 use actual N1/N100 stage populations. Its
+[report tool](bench/private-proximity/report.py) keeps body/query, complete
+checked updates, included page charges and constructed frame bytes separate.
+The [dated qualification](research/benchmarks/2026-10-31-private-proximity.md)
+records the independent circuit/byte checks and installed-image measurements.
+Actual IC OT and a full private protocol remain blocked.
+The [static private LOS crate](algo/private-los/README.md) also compiles public maps
 with 0/4/16/64 walls and reuses the same GC kernels. Its
 [dedicated stage measurements](research/benchmarks/2026-10-31-private-los.md)
 retain randomness, garbling, evaluation, serialization, postchecks and complete
 IC/page costs, with declared/live OT counts and actual IC OT still blocked.
+Frozen LOS and synthetic-selector costs are separate-function references for
+proximity; selector visibility-mask preprocessing is unmeasured.
 
 Reusable Rust algorithms live in [algo](algo/README.md). The
 [benchmark](bench/README.md) measures their IC instruction and page costs using
