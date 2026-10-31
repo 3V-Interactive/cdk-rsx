@@ -20,8 +20,8 @@ const HELP=`Usage: node crypto/bench/garbled-circuit/run.mjs --artifact DIR --re
   --dry-run          Print measured and explicitly blocked protocol matrix
   --correctness-only --instrumented  Separate counter image; no performance rows
   --help
-No OT implementation exists in this suite. Local label selection occurs only in
-untimed staging/checks, never as a claimed OT measurement. No costs extrapolated.
+The pinned portable OT reference is not integrated into this IC suite. Local
+label selection is only for gate checks, never an OT measurement. No costs extrapolated.
 `;
 function commit(path) {
   const result=spawnSync('git',['-C',path,'rev-parse','HEAD'],{encoding:'utf8'});
@@ -79,7 +79,7 @@ function identity(artifact) {
   const features=[...artifact.receipt.features].sort();
   const prgVariant=features.includes('prg-xof4')?'prg-xof4':features.includes('prg-simd')?'prg-simd':'portable-scalar';
   const queryBatch=features.includes('prg-query-batch');
-  const variant=(queryBatch&&prgVariant==='portable-scalar'?'prg-query-batch':prgVariant+(queryBatch?'+prg-query-batch':''))+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'')+(features.includes('aes-simd')?'+aes-simd':'');
+  const variant=(queryBatch&&prgVariant==='portable-scalar'?'prg-query-batch':prgVariant+(queryBatch?'+prg-query-batch':''))+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'')+(features.includes('aes-simd')?'+aes-simd':'')+(features.includes('aes-narrow')?'+aes-narrow':'');
   return {suite_id:SUITE,suite_name:SUITE_NAME,source_commit:artifact.receipt.commit,artifact_hash:artifact.receipt.wasmSha256,
     runtime:'PocketIC normal13; actual prepared wasm64 typed-root',meter_unit:'IC instructions',
     build_profile:{profile:'canonical-release',features},variant,artifact_features:features,peak_heap_bytes:null,
@@ -88,7 +88,7 @@ function identity(artifact) {
 }
 function unavailable(artifact,row) {
   return {...Object.fromEntries(REQUIRED_FIELDS.map(key=>[key,null])),...identity(artifact),...row,
-    status:'BLOCKED',blocked_reason:'No base-OT or chosen-OT implementation is present; full private equality protocol cannot be measured.',
+    status:'BLOCKED',blocked_reason:'The pinned malicious OT reference is not integrated into IC Wasm64; full private equality protocol cannot be measured.',
     generated_ot_count:null,check_ot_count:null,base_ot_count:null,sample_count:0};
 }
 function summarize(artifact,row,samples,controls,{control=false}={}) {
@@ -310,7 +310,7 @@ export async function main(argv=process.argv.slice(2)) {
     await inspectCanister(session,id,{label:'finished'});
     const complete=rows.every(row=>row.status==='MEASURED'||row.status==='BLOCKED');
     await save(join(output,'results.json'),{status:complete?'PASS':'PARTIAL',gc_suite_id:SUITE,standalone_profiles:reference.standalone_profiles,rows,details,
-      protocol_status:'BLOCKED: base/chosen OT and full private protocol unimplemented; gate-only measurements only.',
+      protocol_status:'BLOCKED: IC Wasm64 OT integration and full private protocol unavailable; gate-only measurements only.',
       profiled_cases:[...profiledCases],scope:'Raw body, separate harness and complete whole-message/page instructions retained. Optional source profiles are diagnostics. No network or full protocol cost claim.'});
     await writeFile(join(output,'results.csv'),csv(rows),{flag:'wx'});
     if (!complete) process.exitCode=1;

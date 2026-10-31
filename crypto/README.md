@@ -38,10 +38,12 @@ Free-XOR/Half-Gates functions and a fixed equality fixture. Its
 [dedicated benchmark](bench/garbled-circuit/README.md) separates measured IC
 gate work from the pinned OT backend's qualification and remaining integration
 gaps. This is a function library and benchmark foundation, not a game protocol.
-The [BLAKE3 query-batch results](research/benchmarks/2026-10-31-garbled-circuit-round4.md)
-cover independent seeded secrets; the [gate and bulk PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
-cover gates, equality and long expansion. Both retain complete-call and page
-costs alongside their kernel counters.
+The current [narrow-AES and BLAKE3 batch results](research/benchmarks/2026-10-31-garbled-circuit-round5.md)
+qualify actual gates/equality and the measured small-batch cutoff, with the
+supported-engine swizzle assumption explicit. The earlier
+[bulk PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
+retain long-expansion costs. Complete checked-update/page costs remain separate
+from kernel counters.
 
 Reusable Rust algorithms live in [algo](algo/README.md). The
 [benchmark](bench/README.md) measures their IC instruction and page costs using

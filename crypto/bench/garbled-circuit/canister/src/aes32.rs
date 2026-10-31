@@ -125,6 +125,46 @@ pub fn probe(cases: &[api::AesCase]) -> api::ByteProbe {
             });
             let mut encrypted = [[0u8; 16]; 8];
             simd.encrypt_eight(&input, &mut encrypted);
+            // Exercise every generic-key narrow typed API against the pinned
+            // AES32 oracle. Keep the existing endpoint reply/schema unchanged.
+            for i in 0..8 {
+                let mut reference = [0u8; 16];
+                aes.encrypt_block(&input[i], &mut reference);
+                let mut single = [0xa5u8; 16];
+                simd.encrypt_block(&input[i], &mut single);
+                let mut in_place = input[i];
+                simd.encrypt_block_in_place(&mut in_place);
+                if single != reference || in_place != reference {
+                    result.error = "general-key SIMD AES block output mismatch".into();
+                    return result;
+                }
+            }
+            for pair in input.chunks_exact(2) {
+                let pair: &[[u8; 16]; 2] = pair.try_into().unwrap();
+                let mut reference = [[0u8; 16]; 2];
+                aes.encrypt_two(pair, &mut reference);
+                let mut output = [[0xa5u8; 16]; 2];
+                simd.encrypt_two(pair, &mut output);
+                let mut in_place = *pair;
+                simd.encrypt_two_in_place(&mut in_place);
+                if output != reference || in_place != reference {
+                    result.error = "general-key SIMD AES pair output mismatch".into();
+                    return result;
+                }
+            }
+            for quartet in input.chunks_exact(4) {
+                let quartet: &[[u8; 16]; 4] = quartet.try_into().unwrap();
+                let mut reference = [[0u8; 16]; 4];
+                aes.encrypt_four(quartet, &mut reference);
+                let mut output = [[0xa5u8; 16]; 4];
+                simd.encrypt_four(quartet, &mut output);
+                let mut in_place = *quartet;
+                simd.encrypt_four_in_place(&mut in_place);
+                if output != reference || in_place != reference {
+                    result.error = "general-key SIMD AES four-block output mismatch".into();
+                    return result;
+                }
+            }
             for i in 0..8 {
                 let mut reference = [0; 16];
                 aes.encrypt_block(&input[i], &mut reference);

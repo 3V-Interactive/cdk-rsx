@@ -24,10 +24,12 @@
   },
   "local_changes": {
     "src/simd128/sbox.rs": "Only signature generalized from u32 slice to a fixed array of Copy + XOR + AND and redundant length assertion removed. Every Boolean expression and assignment is unchanged.",
-    "src/simd128/vector.rs": "Safe SIMD128 bitwise operations, lane shifts and compile-time byte shuffles, with native u128 emulation. Implements zeroize::DefaultIsZeroes because Default is the all-zero vector.",
-    "src/simd128.rs": "Constant-time generic key expansion, zero-sized public-zero-key owner, typed borrowed one/two/four/eight APIs, byte-oriented fixsliced rounds, explicit wiping of secret owner arrays; linear-layer scratch is reused within one complete call and wiped on kernel exit.",
+    "src/simd128/vector.rs": "Existing wide arithmetic unchanged. Adds fixed row shuffles, byte xtime and register-only Wasm swizzle; native swizzle emulation scans all public table positions with branchless masks.",
+    "src/simd128.rs": "Keep the qualified baseline and eight-block bitslice path; optional simd128-vpaes routes only one/two/four blocks to byte-vector AES. Decode generic narrow keys from the unchanged private 1408-byte schedule; no new secret owner representation.",
     "src/simd128/zero_keys.rs": "Single immutable public-zero-key preexpanded schedule from independent FIPS polynomial arithmetic, checked against generic model and OpenSSL.",
-    "src/simd128/tests.rs": "FIPS 197, SP800-38A, general-key/lane differential corpus, every transpose basis bit, unaligned sentinels and owner contracts."
+    "src/simd128/tests.rs": "FIPS 197, SP800-38A, general-key/lane differential corpus, every transpose basis bit, unaligned sentinels and owner contracts.",
+    "src/simd128/narrow.rs": "Adapt vpaes input/inversion/output map to standard byte AES rounds for one/two/four blocks; borrow inputs/outputs and wipe state/key scratch owners.",
+    "src/simd128/narrow_tables.rs": "Copy six pinned vpaes nibble tables byte-for-byte; generate compact zero-key round bytes with independent FIPS polynomial expansion and absorb the missing affine constant."
   },
   "construction_unchanged": {
     "aes": "standard AES-128 with arbitrary secret key supported",
@@ -38,7 +40,7 @@
   },
   "secrets": {
     "generic_schedule": "Private owner; zeroize on Drop. No Clone/Debug/Serde.",
-    "named_scratch": "Zeroizing guards for state, per-call rotated/sum arrays, key words, raw round bytes and plane bytes. The two linear-layer scratch owners remain private to one encrypt_state call and wipe on normal return or unwind.",
+    "named_scratch": "Wide state and reused rotated/sum arrays retain their existing guards. Narrow calls own one/two guarded state vectors plus one guarded round-key vector, wiped on return/unwind. Generic key expansion/Drop are unchanged.",
     "original_key_and_api_buffers": "Caller-owned and never automatically erased.",
     "limits": "No claim to wipe all compiler-generated copies or registers."
   },
@@ -52,23 +54,32 @@
       "sha256": "38e6362230cf867156c9c665909feb19fa4061258d928605c7032cc9fa8cf5e7"
     },
     "src/simd128/vector.rs": {
-      "bytes": 8467,
-      "sha256": "fae2e7de714486843c92ea8beeea29ee1383283b96cfa67d4d43d0d4b548cdae"
+      "bytes": 11361,
+      "sha256": "abf14512954ebd46d420f19d04767ca3938bec5c15e3445f3bf6e0a4e22f21c8"
     },
     "src/simd128/zero_keys.rs": {
       "bytes": 9938,
       "sha256": "1d61fc8244fae696fffd88ed33d1fba1d41ef0e56f4f03f0190c8020d72982a1"
     },
     "src/simd128.rs": {
-      "bytes": 11188,
-      "sha256": "fb3bfabfd38b88c82ccf030ec32a9544709fc1ae5c31ccfe0a2001e90a9a2f1f"
+      "bytes": 13277,
+      "sha256": "cbd43ac4f54f1b6829060dfc563e4f5dcea22d85f0ba5c165ea93abd573bcc9b"
+    },
+    "src/simd128/narrow.rs": {
+      "bytes": 5717,
+      "sha256": "2f66114ee283e94504f653bfb0607051f6d0b08bc09ed50c317fdec0cc2cccf9"
+    },
+    "src/simd128/narrow_tables.rs": {
+      "bytes": 2364,
+      "sha256": "89586bc0031aa6d848ce03630b7664d3c003df37363a06ed14e9fe80ab5da075"
     }
   },
   "qualification": {
-    "python_source_model": "PASS; research/model-results.json",
-    "rust_native": "Not executed by family agent; root owns builds.",
-    "installed_wasm": "Not executed by family agent; root owns builds.",
-    "ic_instruction_cost": "Unmeasured; no default-performance recommendation."
+    "source_model": "PASS; check_four.py and research/four-proof.json, with 14174 real narrow AES blocks against independent FIPS/OpenSSL math. Frozen narrow1/2 packet is unchanged.",
+    "rust_native": "Not compiled/executed by family agent. Root owns builds.",
+    "installed_wasm": "Not measured by family agent. Probe additionally covers generic four-block and in-place APIs, with unchanged reply schema.",
+    "ic_instruction_cost": "Unmeasured; root must retain the current selected default unless the complete measured calls improve.",
+    "prepared_wasm_size_delta": "Unmeasured; source adds 272 explicit constant bytes, plus code."
   },
   "references": [
     {
@@ -96,6 +107,74 @@
     {
       "url": "https://doc.rust-lang.org/core/arch/wasm64/",
       "role": "Wasm SIMD128 intrinsics; target compiler pinned by root build receipt"
+    }
+  ],
+  "narrow_real_blocks": [
+    1,
+    2,
+    4
+  ],
+  "wide_real_blocks": [
+    8
+  ],
+  "narrow_public_table_bytes": {
+    "sbox_nibble_tables": 96,
+    "compact_zero_key_schedule": 176,
+    "total": 272
+  },
+  "narrow_secret_scratch_bytes": {
+    "one_block": 32,
+    "two_blocks": 48,
+    "components": "one/two/four state vectors plus one reusable round-key vector; no additional secret schedule owner",
+    "four_blocks": 80
+  },
+  "vpaes_upstream": {
+    "repository": "https://github.com/openssl/openssl",
+    "tag": "openssl-3.4.3",
+    "commit": "474f0e27bc6b23bbc3ae18543ede9315adfddf1a",
+    "files": {
+      "vpaes-x86_64.pl": {
+        "source_path": "crypto/aes/asm/vpaes-x86_64.pl",
+        "url": "https://raw.githubusercontent.com/openssl/openssl/474f0e27bc6b23bbc3ae18543ede9315adfddf1a/crypto/aes/asm/vpaes-x86_64.pl",
+        "bytes": 31638,
+        "sha256": "ff12f993741652518c42fb16561ea91f82c7ac58d6735288647db01aefaff4db"
+      },
+      "LICENSE.txt": {
+        "source_path": "LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/openssl/openssl/474f0e27bc6b23bbc3ae18543ede9315adfddf1a/LICENSE.txt",
+        "bytes": 10175,
+        "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+      }
+    },
+    "license": "Apache-2.0; original Mike Hamburg 2009 core public domain",
+    "license_path": "vendor/vpaes/LICENSE-APACHE2"
+  },
+  "optional_profile_id": "openssl-vpaes-rustcrypto-aes128-simd128-hybrid-v1",
+  "narrow_feature": "simd128-vpaes",
+  "narrow_enabled_by_default": false,
+  "gc_and_bench_narrow_feature": "aes-narrow",
+  "constant_time_scope": {
+    "baseline": "Existing portable/current SIMD baseline is unchanged; does not use secret swizzle indices.",
+    "native_optional_path": "Fixed public masked scan, no secret-indexed address or branch in source.",
+    "wasm_optional_path": "Requires hardware SIMD register-swizzle lowering. On x86 Wasmtime may use a secret-indexed software builtin without SSSE3. No runtime host detection is added. No universal constant-time guarantee.",
+    "wasmtime_source_commit": "7bac2c2775808aaec5d4aa5627a5e447b51102cf",
+    "measured_pocketic_identity": "Not established by these source references; root owns compiled qualification."
+  },
+  "runtime_lowering_references": [
+    {
+      "name": "wasmtime-cranelift-func",
+      "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/7bac2c2775808aaec5d4aa5627a5e447b51102cf/crates/cranelift/src/func_environ.rs",
+      "sha256": "6b64dde01235e36e79cae7dbc867abd96986c588dc8df6f258640cb214640078"
+    },
+    {
+      "name": "wasmtime-runtime-builtin",
+      "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/7bac2c2775808aaec5d4aa5627a5e447b51102cf/crates/wasmtime/src/runtime/vm/libcalls.rs",
+      "sha256": "3dcdcaf8ce7281a0498c794275fa5cd0adc0e77f3891ea6b9fbc96ca2802f105"
+    },
+    {
+      "name": "cranelift-x64-lowering",
+      "url": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/7bac2c2775808aaec5d4aa5627a5e447b51102cf/cranelift/codegen/src/isa/x64/lower.isle",
+      "sha256": "c9593b0169b6c123fdf6163887c304f3138624817da52e1b4e111b649bbf4150"
     }
   ]
 }

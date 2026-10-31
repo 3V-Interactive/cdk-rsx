@@ -234,7 +234,9 @@ impl PreparedDeriveKey64 {
             return false;
         }
         #[cfg(all(blake3_wasm32_simd, feature = "prepared_query_batch"))]
-        if matches!(self.platform, Platform::WASM32_SIMD) {
+        // The measured GC crossover is seven outputs. Smaller calls retain
+        // the reader path, after the same complete atomic query-range check.
+        if out.len() >= 7 && matches!(self.platform, Platform::WASM32_SIMD) {
             crate::wasm32_simd::fill_query_secrets(&self.cv, first_query, purpose, out);
             return true;
         }
@@ -371,6 +373,52 @@ mod prepared_prefix64_tests {
         fn requires_drop_wipe<T: zeroize::ZeroizeOnDrop>() {}
         requires_drop_wipe::<PreparedDeriveKey64>();
         assert!(core::mem::size_of::<PreparedDeriveKey64>() <= 40);
+    }
+
+    #[test]
+    fn short_query_batches_match_cold_derive_key_at_simd_cutoff() {
+        let context = "p2p-gc-bench/v1/private-rng";
+        let prefix = core::array::from_fn(|i| (i as u8).wrapping_mul(73));
+        let prepared = PreparedDeriveKey64::new(context, &prefix);
+        for purpose in 0..3 {
+            for length in 0usize..=8 {
+                for first_query in [
+                    0,
+                    u32::MAX as u64,
+                    u64::MAX - length.saturating_sub(1) as u64,
+                ] {
+                    let mut actual = [[0xa5; 32]; 8];
+                    assert!(prepared.fill_query_secrets(
+                        first_query,
+                        purpose,
+                        &mut actual[..length]
+                    ));
+                    for (offset, output) in actual[..length].iter().enumerate() {
+                        let query = first_query + offset as u64;
+                        let mut cold = Hasher::new_derive_key(context);
+                        cold.update(&prefix);
+                        cold.update(&query.to_le_bytes());
+                        cold.update(&[purpose]);
+                        let mut reader = cold.finalize_xof();
+                        let mut expected = [0; 32];
+                        reader.fill(&mut expected);
+                        assert_eq!(*output, expected);
+                        reader.zeroize();
+                        cold.zeroize();
+                    }
+                    assert!(actual[length..].iter().all(|output| *output == [0xa5; 32]));
+                }
+                if length >= 2 {
+                    let mut unchanged = [[0xa5; 32]; 8];
+                    assert!(!prepared.fill_query_secrets(
+                        u64::MAX - (length - 2) as u64,
+                        purpose,
+                        &mut unchanged[..length],
+                    ));
+                    assert_eq!(unchanged, [[0xa5; 32]; 8]);
+                }
+            }
+        }
     }
 }
 

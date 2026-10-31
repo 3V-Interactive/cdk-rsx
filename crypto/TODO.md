@@ -25,6 +25,8 @@ checked implementation is not a claim that every listed variant is optimized.
 - [x] Two-word GF doubling, separately profiled AES32, and measured scalar/SIMD game PRGs.
 - [x] Full-byte SIMD checks including the final four IETF counter blocks.
 - [x] Paired garbler/evaluator levels, fused labels, reused AES scratch and exact-byte SIMD independent-secret batches.
+- [x] Qualify narrow AES widths 1/2/4 on the supported engine and retain Boolean width 8.
+- [x] Measure the BLAKE3 single-query/four-query scheduling cutoff and remove the single-secret batch regression.
 - [ ] Qualify the exact revised Chou–Orlandi/SoftSpoken papers and the Wasm64 IC OT bridge.
 
 The [function benchmark](bench/garbled-circuit/README.md) and

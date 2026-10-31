@@ -1,0 +1,26 @@
+Final four-block diagnostic EQ source-profile audit: PASS, separate from primaries.
+
+Same prepared selected image5592aef8...335c558. The diagnostic cohort measures
+EQ evaluation at N1/10/100/1000 with two samples each and profiles only N1000
+sample0. All41trace ledgers and2222per-item checksums pass the same artifact,
+source archive, byte-probe, runtime, guest/page/cycle and shutdown checks.
+
+One complete static/dynamic/API/page instruction profile reconciles exactly.
+Its reported physical stacks are truncated/partial; they are not complete caller
+paths. Top200static charge blocks are symbolized (not every recorded block).
+409boundary/dynamic source points are queried;399have archived source lines.
+Eight executed charge blocks have boundary inline frames pointing at narrow.rs.
+The exact source report was independently regenerated from the canonical raw
+DWARF, revalidated origin map, debug source archive, pinned LLVM symbolizer/
+readobj and analyzer. It matches the retained report byte-for-byte as JSON.
+This confirms executed selected narrow-source code; it is not per-line or
+per-operator cost allocation or proof of host PSHUFB/JIT constant time.
+
+Raw-body/page/prelude/check costs match the primary rows. Diagnostic whole
+costs are45instructions lower because earlier fixture IDs encode in2request
+bytes instead of3in the full primary cohort. This independently checked request
+geometry is recorded for all eight body+harness rows. Do not replace primary
+whole-call costs with these diagnostic totals or attribute45instructions to AES.
+
+Primary source/model/control/selected/counter receipts remain frozen separately
+under ../actual; no archived primary receipt was changed by this profile audit.

@@ -1,6 +1,6 @@
 # Portable AES-128 primitive
 
-`cdk-rsx-crypto-aes` supplies constant-time AES-128 encryption with borrowed
+`cdk-rsx-crypto-aes` supplies AES-128 encryption with borrowed
 buffers and no allocation or host crypto. This is a block primitive, without
 an encryption mode or authentication.
 
@@ -9,25 +9,39 @@ an encryption mode or authentication.
 | `fixslice32` | `Aes128` | 2 | 352 bytes, owned and wiped |
 | `simd128` | `Aes128Simd` | 8 | 1,408 bytes, owned and wiped |
 | `simd128` | `ZeroKeyAes128Simd` | 8 | Immutable public-zero-key schedule; owner is zero-sized |
+| `simd128-vpaes` | SIMD types above | Byte-vector 1/2/4; Boolean 8 | Same owners; compact public-zero schedule |
 
 The SIMD types add borrowed/in-place `encrypt_eight` to the one/two/four-block
-methods below. Smaller calls use public zero dummy lanes. No secret selects
+methods below. With `simd128` alone, smaller calls use public zero dummy lanes. No secret selects
 addresses, branch directions or shuffle indices. Named secret scratch and
 owned schedules wipe at the end of their lifetime; compiler temporaries and
 register erasure are outside that guarantee. The Wasm64 SIMD feature uses the
 repository's pinned nightly compiler; native `u128` emulation is a correctness
 path, not an IC performance result.
 
-SIMD uses the pinned RustCrypto Boolean S-box with a byte-oriented fixsliced
+The optional `simd128-vpaes` feature selects an OpenSSL-vpaes-derived nibble
+mapping for one/two/four-block methods, including in-place calls. Eight-block
+methods keep the Boolean equations. Secret swizzle indices require hardware
+register-swizzle lowering on the execution engine; this is a supported-host
+assumption, not a universal Wasm-host constant-time guarantee. Native emulation
+uses fixed masked scans. The qualified engine/source chain and actual target
+checks are retained in the
+[round5 report](../../research/benchmarks/2026-10-31-garbled-circuit-round5.md).
+The optional implementation ID is
+`openssl-vpaes-rustcrypto-aes128-simd128-hybrid-v1`. Secret schedules, caller
+ownership and byte contracts remain unchanged.
+
+The Boolean SIMD path uses the pinned RustCrypto S-box with a byte-oriented fixsliced
 linear layer. Scratch owners are reused across the nine full rounds and wiped
 once per encryption call. [SIMD provenance](SIMD128-PROVENANCE.json) records its
-derivation, source and tests. The [measured comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round3.md)
+derivation, source and tests. The [measured comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round5.md)
 qualifies public-zero-key GC operations. Target tests additionally check the
-general-key constructor and eight-lane kernel; all typed APIs have separate
+general-key constructor, borrowed eight-block calls and borrowed/in-place
+one/two/four-block methods; all typed APIs have separate
 native known-answer/differential tests. Public-zero-key construction costs are
 not general secret-key expansion costs.
 
-The default feature set exposes no cipher implementation. Both backends use
+The default feature set exposes no cipher implementation. All backends use
 the same [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final) AES bytes. The
 remaining source detail describes the fixed `fixslice32` reference profile
 `rustcrypto-aes128-fixslice32-v1` (`PROFILE_ID`).

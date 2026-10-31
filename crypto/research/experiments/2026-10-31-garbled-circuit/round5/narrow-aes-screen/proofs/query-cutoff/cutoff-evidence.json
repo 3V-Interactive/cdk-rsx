@@ -1,0 +1,222 @@
+{
+  "kind": "Exact existing-binary measured crossover plus source-only candidate proof; no candidate build or execution",
+  "measurement_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-small-batch-sweep-001/results.json",
+  "measurement_sha256": "fb21b009de16295ecbbe61bfb465ed92f4e260afddd1ea7cb5baeb0af7199668",
+  "sweep_script_sha256": "cc4f021e0a05f9ab1f24d7922091e4af068e85b4537572a11f64f619f2d4f08d",
+  "control_wasm_sha256": "9515a9f284a8a93a56033535fd5774134fb7f33d0e571bd5f2b993a09b24ae82",
+  "selected_wasm_sha256": "0d3b7840b3e7a91888906463be1da2ebe2e013f3a4391e8b6c279061e0360e2d",
+  "cutoff": 7,
+  "smaller_measured_lengths_use_reader": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "measured_winning_simd_lengths": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    32
+  ],
+  "range_check_precedes_dispatch": true,
+  "production_method_only_changes_public_length_guard": true,
+  "authored_unrun_rust_tests": {
+    "lengths": [
+      0,
+      8
+    ],
+    "purposes": [
+      0,
+      1,
+      2
+    ],
+    "full_byte_cold_derive_key_outputs": 324,
+    "atomic_rejections": 21,
+    "empty_successes": 9
+  },
+  "comparisons": [
+    {
+      "batch": 1,
+      "control_body": "2269",
+      "selected_body": "8497",
+      "control_whole": "334716",
+      "selected_whole": "340944",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": false
+    },
+    {
+      "batch": 2,
+      "control_body": "4146",
+      "selected_body": "8510",
+      "control_whole": "337933",
+      "selected_whole": "342297",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": false
+    },
+    {
+      "batch": 3,
+      "control_body": "6023",
+      "selected_body": "8523",
+      "control_whole": "341097",
+      "selected_whole": "343597",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": false
+    },
+    {
+      "batch": 4,
+      "control_body": "7900",
+      "selected_body": "8531",
+      "control_whole": "344519",
+      "selected_whole": "345150",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": false
+    },
+    {
+      "batch": 5,
+      "control_body": "9777",
+      "selected_body": "11854",
+      "control_whole": "346729",
+      "selected_whole": "348806",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": false
+    },
+    {
+      "batch": 6,
+      "control_body": "11654",
+      "selected_body": "11867",
+      "control_whole": "349946",
+      "selected_whole": "350159",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": false
+    },
+    {
+      "batch": 7,
+      "control_body": "13531",
+      "selected_body": "11880",
+      "control_whole": "354070",
+      "selected_whole": "352419",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 8,
+      "control_body": "15408",
+      "selected_body": "11888",
+      "control_whole": "357403",
+      "selected_whole": "353883",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 9,
+      "control_body": "17285",
+      "selected_body": "15211",
+      "control_whole": "360648",
+      "selected_whole": "358499",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 10,
+      "control_body": "19162",
+      "selected_body": "15224",
+      "control_whole": "363865",
+      "selected_whole": "359852",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 11,
+      "control_body": "21039",
+      "selected_body": "15237",
+      "control_whole": "367029",
+      "selected_whole": "361152",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 12,
+      "control_body": "22916",
+      "selected_body": "15245",
+      "control_whole": "372861",
+      "selected_whole": "365115",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 13,
+      "control_body": "24793",
+      "selected_body": "18568",
+      "control_whole": "376073",
+      "selected_whole": "369848",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 14,
+      "control_body": "26670",
+      "selected_body": "18581",
+      "control_whole": "379332",
+      "selected_whole": "371243",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 15,
+      "control_body": "28547",
+      "selected_body": "18594",
+      "control_whole": "382234",
+      "selected_whole": "372281",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 16,
+      "control_body": "30424",
+      "selected_body": "18602",
+      "control_whole": "385420",
+      "selected_whole": "373598",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    },
+    {
+      "batch": 32,
+      "control_body": "60456",
+      "selected_body": "32030",
+      "control_whole": "436947",
+      "selected_whole": "408521",
+      "control_page_access": "320000",
+      "selected_page_access": "320000",
+      "selected_body_lower": true
+    }
+  ],
+  "base_source_sha256": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee",
+  "candidate_source_sha256": "c65e6c64b209494a54f3888a5b1022fbac7fe6d4f4cbe2fcec2356bd75fea0fc",
+  "patch_sha256": "e3914cfeb485bc34143c1f220cad57f16e6d0df0da36494dae8f1017c5e38460",
+  "pass": true
+}

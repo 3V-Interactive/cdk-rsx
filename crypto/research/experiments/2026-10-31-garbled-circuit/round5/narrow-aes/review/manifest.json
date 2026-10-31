@@ -1,0 +1,45 @@
+{
+  "schema": "gc-final-four-aes-independent-actual-manifest-v1",
+  "files": {
+    "IC-REVIEW.txt": {
+      "sha256": "968dfdc74150d2dceed2dbbbcabed23b8aef05337dfef487e7fd0dfb948e2d52",
+      "bytes": 4568
+    },
+    "SUMMARY.json": {
+      "sha256": "cabc3b3e2941765cc897b1c51b62b035c154396003a753ee3527da5bf529f8ec",
+      "bytes": 14751
+    },
+    "audit_ic_results.py": {
+      "sha256": "2d9a7937a42885033d756e6c2c25abd2904ba43de4b60f643e191faa7e4ac4aa",
+      "bytes": 26416
+    },
+    "compiled-source-review.json": {
+      "sha256": "72370a7d611d5386751f7787c42de30b81314d0b90e4c29d15366a31beaaa9ee",
+      "bytes": 8364
+    },
+    "control-ic-audit.json": {
+      "sha256": "7597a43d4cfc49bc40341e130cf1fe3046f63971a85a3b0e729c3c385044d37f",
+      "bytes": 66014
+    },
+    "counter-ic-audit.json": {
+      "sha256": "557fbe6d7742d4f12dbe7bce2b41a905f629ac702b256dc68993a4cbfa84e919",
+      "bytes": 65901
+    },
+    "engine-source-chain.json": {
+      "sha256": "c202dee4b44f6bc9749f52e0926f91c088646ad7e135891978d32e8f820d9103",
+      "bytes": 6448
+    },
+    "freeze_summary.py": {
+      "sha256": "86c895102ff7f1cab007fc4641f534c057a1000a59b4ec327d38375bc03c3003",
+      "bytes": 4153
+    },
+    "selected-ic-audit.json": {
+      "sha256": "79e342662eb1cdafd4d14ac5ce37a5b5ed2db3bb59be77228b960b00f7a0f484",
+      "bytes": 144314
+    },
+    "verified-native-reference-binary": {
+      "sha256": "9dcf5870d0b9aede3e13b67823966b74c2c78ae72621620d9b2bb259952d5f01",
+      "bytes": 898056
+    }
+  }
+}

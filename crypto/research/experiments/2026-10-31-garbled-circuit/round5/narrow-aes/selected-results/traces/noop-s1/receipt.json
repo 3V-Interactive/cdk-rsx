@@ -1,0 +1,119 @@
+{
+  "label": "noop-s1",
+  "profile": false,
+  "expectedCalls": 1,
+  "hostMillis": 47.76162400000612,
+  "rawSha256": "983d49ac01fd2c50013e5337daec7fd4ff86006aae7fb12f98fd60844d7956b9",
+  "gzipSha256": "42c333c1f7c5c71de1a5ae19f8bb8e2891ebc399a7c220b987d845d6009164e3",
+  "rawBytes": 532216,
+  "gzipBytes": 60525,
+  "beforeCycles": "9999984717906136",
+  "afterCycles": "9999984711129562",
+  "cycleDebit": "6776574",
+  "callError": null,
+  "summary": {
+    "formatVersion": 2,
+    "serverGeneration": "615f0bec-deaa-4d13-8fe8-709a0ac0383c",
+    "serverBinaryHash": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "traceGeneration": "2208",
+    "truncated": false,
+    "droppedExecutions": "0",
+    "droppedInstructions": "0",
+    "droppedInstructionsIncomplete": false,
+    "recordedBytes": "28564",
+    "instructionTotalsComplete": true,
+    "memoryDetailsComplete": true,
+    "expectedCalls": 1,
+    "observedExecutions": 1,
+    "missingExecutionRows": 0,
+    "cacheOrNoWasmExecution": false,
+    "runtimeCostsTruncated": false,
+    "subnetRuntimeCostsTruncated": false,
+    "runtimeCostTotalsIncomplete": false,
+    "subnetRuntimeCostTotalsIncomplete": false,
+    "groups": {
+      "replicated": {
+        "executions": 1,
+        "instructions": "163287",
+        "pageAccessInstructions": "160000",
+        "accessedPages": "1",
+        "dirtyPages": "1",
+        "roundInstructions": "163287",
+        "completed": 1,
+        "aborted": 0,
+        "committed": 1,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      },
+      "query": {
+        "executions": 0,
+        "instructions": "0",
+        "pageAccessInstructions": "0",
+        "accessedPages": "0",
+        "dirtyPages": "0",
+        "roundInstructions": "0",
+        "completed": 0,
+        "aborted": 0,
+        "committed": 0,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      },
+      "inspection": {
+        "executions": 0,
+        "instructions": "0",
+        "pageAccessInstructions": "0",
+        "accessedPages": "0",
+        "dirtyPages": "0",
+        "roundInstructions": "0",
+        "completed": 0,
+        "aborted": 0,
+        "committed": 0,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      }
+    },
+    "rows": [
+      {
+        "sequence": "736",
+        "api": "update",
+        "function": "canister_update noop",
+        "category": "replicated",
+        "instructions": "163287",
+        "pageAccessInstructions": "160000",
+        "accessedPages": "1",
+        "dirtyPages": "1",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "737",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "163287",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "163287",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "737",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "5592aef82ccb81b339a45169986941fbb90f8d41cc5ccf8cea1b8eeea335c558",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      }
+    ]
+  },
+  "scope": "Complete guest execution charges including generated Wire wrappers, reply/cleanup and page charges. Scheduler round work and cycles remain separate."
+}

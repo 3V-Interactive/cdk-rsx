@@ -20,6 +20,7 @@ prg-xof4 = ["prg-simd", "cdk-rsx-crypto-garbled-circuit/wasm-xof4"]
 prg-query-batch = ["prg-simd", "cdk-rsx-crypto-garbled-circuit/wasm-query-batch"]
 batched-aes = ["cdk-rsx-crypto-garbled-circuit/batched-aes"]
 aes-simd = ["cdk-rsx-crypto-garbled-circuit/aes-simd"]
+aes-narrow = ["aes-simd", "cdk-rsx-crypto-garbled-circuit/aes-narrow"]
 game-prg-simd = ["cdk-rsx-crypto-prg/wasm-simd"]
 
 [dependencies]

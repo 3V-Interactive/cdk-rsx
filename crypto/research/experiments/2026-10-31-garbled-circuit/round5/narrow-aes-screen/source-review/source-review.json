@@ -1,0 +1,234 @@
+{
+  "schema": "gc-aes-narrow-independent-source-review-v1",
+  "status": "PASS_SOURCE_AND_MODEL_PENDING_TARGET",
+  "reviewed_at_utc": "2026-10-31T16:41:15.255935+00:00",
+  "newstack_head_at_receipt": "a0498c5bda8db03b6bfd9f19919f38ddbf5bd54c",
+  "patch_sha256": "79e49dd4f3c39f4594372c28b70add41a0d36f88b7a4ff8dca4c170e68e8bb3c",
+  "candidate_core_sha256": "2e5dbd7e9648bbe91e4be9ce46729f277f4ce04e536ba5050b0f38e93f79a184",
+  "source_files": [
+    {
+      "path": "crypto/algo/aes/Cargo.toml",
+      "sha256": "089252d6ab0fb8557dad770ee8de74ba6afe812cd77e3d366db6edb0f12378f5",
+      "bytes": 1118,
+      "base_sha256": "9cbef948ca0eedea6a4c68e3bda8d59f405e506ef654ea2eaaf5599453eb42f0"
+    },
+    {
+      "path": "crypto/algo/aes/SIMD128-PROVENANCE.json",
+      "sha256": "0fe9720ffcaca712a8eeedbcf15bea3eb2808701c7f852ddcd327338c04e62b5",
+      "bytes": 8929,
+      "base_sha256": "09f55393cfe91ba64380f5b21fa5dbc1a400b879c9d18275fcdfad977241b90c"
+    },
+    {
+      "path": "crypto/algo/aes/src/simd128/narrow.rs",
+      "sha256": "0c292a005f7440da22211a5bccc81d86399d69e378ebfb9c8927e185fcf8e948",
+      "bytes": 5712,
+      "base_sha256": null
+    },
+    {
+      "path": "crypto/algo/aes/src/simd128/narrow_tables.rs",
+      "sha256": "89586bc0031aa6d848ce03630b7664d3c003df37363a06ed14e9fe80ab5da075",
+      "bytes": 2364,
+      "base_sha256": null
+    },
+    {
+      "path": "crypto/algo/aes/src/simd128/vector.rs",
+      "sha256": "abf14512954ebd46d420f19d04767ca3938bec5c15e3445f3bf6e0a4e22f21c8",
+      "bytes": 11361,
+      "base_sha256": "fae2e7de714486843c92ea8beeea29ee1383283b96cfa67d4d43d0d4b548cdae"
+    },
+    {
+      "path": "crypto/algo/aes/src/simd128.rs",
+      "sha256": "2e5dbd7e9648bbe91e4be9ce46729f277f4ce04e536ba5050b0f38e93f79a184",
+      "bytes": 13277,
+      "base_sha256": "fb3bfabfd38b88c82ccf030ec32a9544709fc1ae5c31ccfe0a2001e90a9a2f1f"
+    },
+    {
+      "path": "crypto/algo/aes/vendor/vpaes/LICENSE-APACHE2",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+      "bytes": 10175,
+      "base_sha256": null
+    },
+    {
+      "path": "crypto/algo/aes/vendor/vpaes/UPSTREAM.json",
+      "sha256": "824715222117ef193b2d1fb0f1721abc20175683e286d3f7b706ded4e158da5c",
+      "bytes": 774,
+      "base_sha256": null
+    },
+    {
+      "path": "crypto/algo/aes/vendor/vpaes/vpaes-x86_64.pl",
+      "sha256": "ff12f993741652518c42fb16561ea91f82c7ac58d6735288647db01aefaff4db",
+      "bytes": 31638,
+      "base_sha256": null
+    },
+    {
+      "path": "crypto/algo/garbled-circuit/Cargo.toml",
+      "sha256": "625784856497550b8b46bede3f61b7ceca3b16cdf75aa3a8ed2f5aff4f9fc53d",
+      "bytes": 1565,
+      "base_sha256": "9c98876fea4c7c7bb11eb9af6928534e006d8c001bd07897ac73b3f060afca65"
+    },
+    {
+      "path": "crypto/bench/garbled-circuit/canister/Cargo.toml",
+      "sha256": "e21580890fdbda759beb940fc794a0d9af281331cd6f74edf5fe61d5e43e365b",
+      "bytes": 1734,
+      "base_sha256": "568be05a4b972fa4ca85c144df8129001b35e6bc85c6a9211ebb403215f44a78"
+    },
+    {
+      "path": "crypto/bench/garbled-circuit/canister/src/aes32.rs",
+      "sha256": "a3d86677c3d4956a2a042328b2ea69aef0a8b922e42b3552a7ba348fd6cd40ae",
+      "bytes": 7879,
+      "base_sha256": "91b4da9ede552ab54355eb6123701df7b4bab6a939fd8d6ade295779ef377efb"
+    },
+    {
+      "path": "crypto/bench/garbled-circuit/run.mjs",
+      "sha256": "0dd35a8dd7c468b8e44bedc6fc7569399a1577b7ecbff04c016ae859c34ba21a",
+      "bytes": 26428,
+      "base_sha256": "423af2c5197f11a99213525308a55a85712da51e587389ff0b75793b2ee142a8"
+    }
+  ],
+  "features": {
+    "crypto/algo/aes/Cargo.toml": "simd128-vpaes = [\"simd128\"]",
+    "crypto/algo/garbled-circuit/Cargo.toml": "aes-narrow = [\"aes-simd\", \"aes-kernels/simd128-vpaes\"]",
+    "crypto/bench/garbled-circuit/canister/Cargo.toml": "aes-narrow = [\"aes-simd\", \"cdk-rsx-crypto-garbled-circuit/aes-narrow\"]"
+  },
+  "functional_findings": [],
+  "resolved_findings": [
+    "Document swizzle zero range as0x80..0x8f.",
+    "State actual engine/hardware SIMD lowering assumption; optional feature leaves baseline unchanged.",
+    "Distinguish local swizzle1 tariff from shuffle3;24-unit source subtotal is not measured cost.",
+    "Document separate1408-byte wide and176-byte narrow public schedules with unchanged ZST owner."
+  ],
+  "model": {
+    "scope": "Rust-expression/source model plus native OpenSSL oracle; Rust/Wasm execution and measured costs remain root-owned.",
+    "status": "PASS",
+    "sbox_inputs": 256,
+    "native_swizzle_selectors": 256,
+    "narrow_AES_calls": 5286,
+    "narrow_AES_real_blocks": 8010,
+    "vpaes_table_bytes": 96,
+    "compact_zero_key_bytes": 176,
+    "total_explicit_new_constant_bytes": 272,
+    "source_Sbox_primitives": {
+      "swizzle": 9,
+      "xor": 7,
+      "and": 4,
+      "right_shift": 2
+    },
+    "source_primitive_screen": "Local IC source charges swizzle=1, XOR/AND=1 and i16 shift=2: these expressions subtotal 24 versus 113 Boolean expressions in the eight-plane S-box. This is source evidence, not the measured PocketIC binary tariff or a full cost: operands, loads, loops, decoding, wiping, code/layout and pages are excluded.",
+    "sbox_indices": "Only 0..15 or 128..143, so Wasm swizzle and pinned SSSE3 pshufb semantics agree.",
+    "wide_four_eight_equation_bodies_unchanged": true,
+    "generic_key_expansion_owner_Drop_unchanged": true,
+    "feature": "simd128-vpaes (GC/bench aes-narrow)",
+    "constant_time_scope": "Optional Wasm path requires hardware SIMD register-swizzle lowering. Wasmtime may use a secret-indexed software builtin on x86 without SSSE3. Native path uses a fixed masked public scan. No universal runtime guarantee or runtime detection.",
+    "extra_secret_schedule_bytes": 0,
+    "narrow_secret_scratch_bytes": {
+      "one": 32,
+      "two": 48
+    },
+    "prepared_wasm_size_delta": "Unmeasured; source-only agent cannot build."
+  },
+  "local_algebra": {
+    "schema": "gc-aes-narrow-independent-local-algebra-v1",
+    "status": "PASS",
+    "masked_shift_two_byte_values": 65536,
+    "xtime_byte_values": 256,
+    "mix_columns_basis_bits": 128,
+    "round_key_decode_basis_witnesses": 1419,
+    "native_swizzle_linear_table_basis_witnesses": 4096,
+    "parsed_fixed_permutations": {
+      "shift_rows_1": [
+        0,
+        5,
+        10,
+        15,
+        4,
+        9,
+        14,
+        3,
+        8,
+        13,
+        2,
+        7,
+        12,
+        1,
+        6,
+        11
+      ],
+      "shift_rows_3": [
+        0,
+        13,
+        10,
+        7,
+        4,
+        1,
+        14,
+        11,
+        8,
+        5,
+        2,
+        15,
+        12,
+        9,
+        6,
+        3
+      ],
+      "final_rows": [
+        0,
+        9,
+        2,
+        11,
+        4,
+        13,
+        6,
+        15,
+        8,
+        1,
+        10,
+        3,
+        12,
+        5,
+        14,
+        7
+      ],
+      "rotate_1_0": [
+        1,
+        2,
+        3,
+        0,
+        5,
+        6,
+        7,
+        4,
+        9,
+        10,
+        11,
+        8,
+        13,
+        14,
+        15,
+        12
+      ],
+      "rotate_2_0": [
+        2,
+        3,
+        0,
+        1,
+        6,
+        7,
+        4,
+        5,
+        10,
+        11,
+        8,
+        9,
+        14,
+        15,
+        12,
+        13
+      ]
+    },
+    "scope": "Bounded algebra and source shuffles, no compilation or complete second AES model."
+  },
+  "runtime_boundary_receipt": "/dev/shm/gc-aes-narrow-review-20261031/runtime-source-boundary.json",
+  "primary_source_verification": "/dev/shm/gc-aes-narrow-review-20261031/primary-source-verification.json",
+  "scope": "No Cargo/compiler/PocketIC/main edits by reviewer. Actual target, generic narrow wrapper execution, installed performance and code-size qualification remain root-owned."
+}

@@ -1,0 +1,68 @@
+Final1/2/4 narrow AES stage: independent source/model/IC audit PASS.
+
+Run: playground/gc-20261031/round5-four-aes-001
+Selected:5592aef82ccb81b339a45169986941fbb90f8d41cc5ccf8cea1b8eeea335c558
+Control:e103f506ce0a99a7dd2e4153ada43a061c3dfd953181bb5bf6a0ff9f6bcaab9e
+Counter:026678f6b8b5379a1ea6862167a3b651e0ac559cc59b74611ed7acea39edb335
+Sizes:selected543973,control574845,counter544963 bytes. Selected is3403 bytes
+smaller than frozen1/2 and9210 bytes smaller than round4 selected.
+
+Both primary runs pass91body+91harness populations,2samples each,364setups,
+52honestly blocked OT rows,50726per-item checksums and737complete raw/gzip
+trace ledgers. All returned outputs/reference fields remain fixed. Per image:
+1024target EQ pairs;64XOF cases;50stream cases/19989bytes/3rejects;32AES cases;
+68batch cases/28928bytes including sentinels/12atomic rejects. Python88Botan
+KATs, Noble frozen73-byte BLAKE3 frames and OpenSSL3.4.3 independently anchor
+expected bytes. The65536exhaustive EQ pairs are native qualification, not an
+installed-image pair count. Each image's expanded generic SIMD probe checks
+1792block results over256distinct key/input pairs and32keys:256wide-core results
+plus256each through borrowed/in-place1/2/4 APIs. These are repeated API results,
+not1792distinct keys or inputs. Public-zero GC operations are qualified separately.
+
+Counter has7complete correctness traces and no performance populations.
+Actual per1024pairs:Alice hashes28672,Bob14336;AND7168each;XOR8192each;NOT8192each.
+No fake OT, network, malicious-garbling, production-audit or full-protocol claim.
+
+All three10680-entry immutable compiler source maps are identical. Exact40
+reviewed compiler/host inputs match. SDK source closure remains unchanged:
+05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5
+SDK pin is d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b. PocketIC binary pin remains
+6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6. All source
+archives, raw/gzip trace hashes, complete guest/page/cycle/scheduler ledgers,
+request/response/checksums, runtime catalogs and successful shutdowns were checked.
+The only sample difference remains the45-instruction request-varint transition
+in prg-secret32 N100; raw-body/page/prelude/check costs match between samples.
+
+Every one of182measured body+harness rows is nonincreasing in raw body,
+whole-message cost AND page fees versus the frozen1/2 selected image. Source
+and results from that stage remain separately preserved. Against same-source
+feature-off control, N1000 raw body AESblock5347335->1280335,
+gatehash5922335->1886335,ANDgarble9391337->8054337,ANDeval6951103->3616059,
+EQgarble67154343->65817343,EQeval36389180->29043126. Pages stay separate.
+Whole EQgarble109106878->100423824 includes post-counter Bob evaluation; its
+whole reduction is not all Alice-body savings. Whole EQeval42922377->35576323.
+N1000 BLAKE3 batch remains1004435body/2769674whole in both final images.
+
+CT scope is conditional and explicit. The source chain connects ordinary IC
+WasmtimeEmbedder::new(host_cpu_features=true), target=None, native feature
+inference, has_ssse3, and hardware PSHUFB lowering. Primary registry sources
+were byte-verified at Wasmtime VCS7bac2c2775808aaec5d4aa5627a5e447b51102cf.
+This local host advertises SSSE3. Exact measured PocketIC JIT flags or native
+assembly were not dumped/proven. Optional aes-narrow therefore retains a
+supported-engine/hardware-register-swizzle assumption; software fallback engines
+are outside its CT execution claim. There is no universal runtime CT claim.
+Source owner wiping is limited to explicit state/key guards and long-term
+schedule; compiler/register copies and abort/trap erasure are excluded.
+
+The BLAKE3 public length cutoff dispatches SIMD only for len>=7, after complete
+range preflight. Smaller batches retain the already-qualified reader fallback
+and explicit per-reader wipe. Transcript, range atomicity and seed/session owner
+are unchanged. Helper cleanup scope differs by public batch length; this is not
+an always-SIMD batch claim. Host OT prose was corrected without protocol changes.
+
+Diagnostic source profiles remain separate from primary cost populations.
+Source boundary reports retain only top200blocks and incomplete inline-source
+coverage; physical stacks report stack_details_truncated=true/partial. They
+can confirm selected narrow-source block execution, not exact per-line/per-op
+cost, dynamic full caller paths, microarchitectural CT or hardware lowering.
+No unresolved functional finding remains in the requested benchmark scope.

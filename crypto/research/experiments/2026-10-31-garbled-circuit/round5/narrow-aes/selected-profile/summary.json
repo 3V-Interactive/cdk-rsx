@@ -1,0 +1,168 @@
+{
+  "scope": "Four-cohort filtered-run diagnostic; same final image, not primary data. Complete reconciled charges do not make truncated stack attribution complete. Physical function/block boundaries are not exact source-line charges.",
+  "runner_status": "PASS",
+  "installed_sha256": "5592aef82ccb81b339a45169986941fbb90f8d41cc5ccf8cea1b8eeea335c558",
+  "actual_populations": [
+    {
+      "benchmark": "eq8-evaluate-gate-only",
+      "batch": 1,
+      "raw_cost": "107986",
+      "whole_message_cost": "444173",
+      "page_fee_cost": "400000"
+    },
+    {
+      "benchmark": "eq8-evaluate-gate-only",
+      "batch": 10,
+      "raw_cost": "357858",
+      "whole_message_cost": "738246",
+      "page_fee_cost": "400000"
+    },
+    {
+      "benchmark": "eq8-evaluate-gate-only",
+      "batch": 100,
+      "raw_cost": "3009152",
+      "whole_message_cost": "3995641",
+      "page_fee_cost": "720000"
+    },
+    {
+      "benchmark": "eq8-evaluate-gate-only",
+      "batch": 1000,
+      "raw_cost": "29043126",
+      "whole_message_cost": "35576278",
+      "page_fee_cost": "2960000"
+    }
+  ],
+  "profiled_population": {
+    "benchmark": "eq8-evaluate-gate-only",
+    "batch": 1000,
+    "body_instructions": "29043126",
+    "whole_update_instructions": "35576278",
+    "benchmark_request_bytes": [
+      2,
+      2
+    ]
+  },
+  "complete_charge_ledger": true,
+  "stack_attribution": "partial",
+  "stack_details_truncated": true,
+  "captured_stacks": 252,
+  "captured_stack_charges": 736,
+  "source_coverage": {
+    "queried_points": 409,
+    "points_with_source_line": 399,
+    "points_with_archived_source": 399
+  },
+  "retained_boundary_rows": 200,
+  "bounded_top_functions": [
+    {
+      "function_index": 245,
+      "names": [
+        "hash_batch<4>"
+      ],
+      "physical_name": "<cdk_rsx_crypto_garbled_circuit[fe99290035f5686]::hash::GateHasher>::hash_batch::<4: usize>",
+      "static_instructions": "20850000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "20850000"
+    },
+    {
+      "function_index": 260,
+      "names": [
+        "evaluate_and"
+      ],
+      "physical_name": "cdk_rsx_crypto_garbled_circuit[fe99290035f5686]::circuit::evaluate_and",
+      "static_instructions": "3306007",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "3306007"
+    },
+    {
+      "function_index": 262,
+      "names": [
+        "evaluate_and_two"
+      ],
+      "physical_name": "cdk_rsx_crypto_garbled_circuit[fe99290035f5686]::circuit::evaluate_and_two",
+      "static_instructions": "2195786",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "2195786"
+    },
+    {
+      "function_index": 246,
+      "names": [
+        "drop_glue<[cdk_rsx_crypto_garbled_circuit::label::WirePair; 8]>"
+      ],
+      "physical_name": "core[23ba65e0649d823f]::ptr::drop_glue::<[cdk_rsx_crypto_garbled_circuit[fe99290035f5686]::label::WirePair; 8: usize]>",
+      "static_instructions": "2050000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "2050000"
+    },
+    {
+      "function_index": 75,
+      "names": [
+        "run"
+      ],
+      "physical_name": "<cdk_rsx_crypto_gc_bench[b4ef9e142f898a8c]::fixture::Fixture>::run",
+      "static_instructions": "201336",
+      "dynamic_instructions": "560000",
+      "attributed_instructions": "761336"
+    },
+    {
+      "function_index": 257,
+      "names": [
+        "evaluate_equality8"
+      ],
+      "physical_name": "cdk_rsx_crypto_garbled_circuit[fe99290035f5686]::circuit::evaluate_equality8",
+      "static_instructions": "760000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "760000"
+    },
+    {
+      "function_index": 247,
+      "names": [
+        "drop_glue<zeroize::Zeroizing<[[u8; 16]; 8]>>"
+      ],
+      "physical_name": "core[23ba65e0649d823f]::ptr::drop_glue::<zeroize[b64d2f3ab13a408b]::Zeroizing<[[u8; 16: usize]; 8: usize]>>",
+      "static_instructions": "513000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "513000"
+    },
+    {
+      "function_index": 256,
+      "names": [
+        "ct_eq<u8>"
+      ],
+      "physical_name": "<[u8] as subtle[8f5a6e16fe29e256]::ConstantTimeEq>::ct_eq",
+      "static_instructions": "430000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "430000"
+    },
+    {
+      "function_index": 244,
+      "names": [
+        "black_box<u8>"
+      ],
+      "physical_name": "subtle[8f5a6e16fe29e256]::black_box::<u8>",
+      "static_instructions": "420000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "420000"
+    },
+    {
+      "function_index": 255,
+      "names": [
+        "decode"
+      ],
+      "physical_name": "<cdk_rsx_crypto_garbled_circuit[fe99290035f5686]::circuit::AliceQueryState>::decode",
+      "static_instructions": "251000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "251000"
+    }
+  ],
+  "source_json_sha256": "e82e0657b6b2bc75e2500aa39b3519fe0072545859ee104db411c820575baad6",
+  "profile_json_sha256": "f3e857d230e1eb8b1ad0fef67e777fa46900c332751ab6ead46ebfb77565fb1e",
+  "source_trace_sha256": "80d7c9f12321de8c08a702e0a0e677792f71e5b34d2c40d4edc66129cbe67aeb",
+  "full_capture_count": 41,
+  "independent_profile_audit": {
+    "status": "PASS",
+    "cohort": "review/cohort-audit.json",
+    "source_profile": "review/source-profile-audit.json",
+    "scope": "Four-cohort diagnostic, separate from primary audit; complete ledger with partial stacks/top200boundary attribution."
+  }
+}

@@ -1,0 +1,26 @@
+Measured cutoff: use the existing reader fallback for lengths 1..6; dispatch
+the unchanged four-query SIMD implementation only for lengths >=7.
+
+The existing-binary sweep passed for actual lengths 1..16 and 32, with two
+fresh body and harness samples per variant. At N6, control/selected body medians
+are 11,654/11,867 and whole-call medians 349,946/350,159: SIMD costs 213 more.
+At N7 they are 13,531/11,880 and 354,070/352,419: SIMD saves 1,651. Every measured
+N1..6 favors the reader; every measured N7..16 and N32 favors SIMD in both body
+and whole-call totals. Page-access costs are identical at 320,000 throughout.
+These observations choose seven, rather than assuming the SIMD width is the
+crossover. They do not qualify unmeasured lengths or the candidate binary.
+
+Only the public output-length dispatch guard changes in the production method.
+The empty fast return and complete u64 query-range check still precede dispatch
+and every write. The fallback remains the same individually filled and wiped
+reader; the SIMD function, scratch erasure, flags, query framing and output
+transcript stay untouched. Feature-off/unsupported execution remains unchanged.
+
+One added Rust test covers lengths0..8 around the measured cutoff, all three GC
+purposes, 32-bit query carry, valid groups ending at u64::MAX, unchanged adjacent
+output slots, empty success, and atomic overflow rejection. Expected bytes come
+from ordinary cold Hasher::new_derive_key over prefix||query||purpose. The tests
+are authored but unrun: root owns Cargo/build execution. check-evidence.py checks
+the exact two-sample observations and proves that removing the single new guard
+restores the original production method after comment/whitespace normalization.
+The diagnostic sweep and previous provenance artifacts remain intact in scratch.
