@@ -11,11 +11,13 @@ export TMPDIR="${TMPDIR:-$gc_run_root/tmp}"
 mkdir -p "$TMPDIR"
 cd "$gc_repo_root"
 source tools/env.sh
-export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--cfg aes_force_soft"
+export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--cfg aes_force_soft --cfg chacha20_backend=\"soft\""
 gc_manifest="$gc_repo_root/crypto/Cargo.toml"
 cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-garbled-circuit --locked --offline
 cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-garbled-circuit --features instrumentation --locked --offline
 cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-garbled-circuit --all-features --locked --offline
+cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-prg --locked --offline
+cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-aes --features fixslice32 --locked --offline
 cargo test --manifest-path "$gc_repo_root/crypto/algo/hash/vendor/blake3/Cargo.toml" \
   --features pure,zeroize,prepared_prefix64 --locked --offline prepared_prefix64
 cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-gc-bench --lib --locked --offline
@@ -28,7 +30,7 @@ import hashlib,json,os,pathlib,subprocess,sys
 root,binary,out=map(pathlib.Path,sys.argv[1:])
 sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
 paths=[root/'crypto/Cargo.toml',root/'crypto/Cargo.lock']
-for directory in ['crypto/algo/garbled-circuit','crypto/bench/garbled-circuit']:
+for directory in ['crypto/algo/garbled-circuit','crypto/algo/prg','crypto/algo/aes','crypto/bench/garbled-circuit']:
     paths += sorted(p for p in (root/directory).rglob('*') if p.is_file() and '.generated' not in p.parts)
 receipt={'portable_aes':True,'rustflags':os.environ['RUSTFLAGS'],
     'rustc':subprocess.check_output(['rustc','-vV'],text=True),
@@ -48,11 +50,15 @@ node crypto/bench/garbled-circuit/run.mjs --artifact "$gc_run_root/artifact" \
   --out "$gc_run_root/results" --pocket-ic "$gc_pic_bin" --samples 2
 # Named opt-in PRG variants use the exact same native bytes and fresh staging.
 # Set GC_PRG_VARIANTS='' to run only the fixed scalar default baseline.
-for gc_prg_variant in ${GC_PRG_VARIANTS-prg-simd prg-xof4 optimized}; do
+for gc_prg_variant in ${GC_PRG_VARIANTS-optimized game-simd}; do
   gc_prg_cases=(--cases prg-fill,prg-init,prg-session-init,prg-session-stream,prg-secret32)
   case "$gc_prg_variant" in
     prg-simd|prg-xof4) gc_prg_features=(--features "$gc_prg_variant") ;;
     optimized) gc_prg_features=(--features prg-xof4 --features batched-aes); gc_prg_cases=() ;;
+    game-simd)
+      gc_prg_features=(--features prg-xof4 --features batched-aes --features game-prg-simd)
+      gc_prg_cases=(--cases game-prg-chacha8-v1.fill,game-prg-chacha8-v1.secret32,game-prg-chacha12-v1.fill,game-prg-chacha12-v1.secret32,control-prg-chacha20-v1.fill,control-prg-chacha20-v1.secret32) ;;
+    aes32) gc_prg_features=(--features prg-xof4 --features aes32); gc_prg_cases=() ;;
     *) exit 2 ;;
   esac
   python3 cdk-rsx/ver1/tools/build-app.py --manifest-path "$gc_manifest" \

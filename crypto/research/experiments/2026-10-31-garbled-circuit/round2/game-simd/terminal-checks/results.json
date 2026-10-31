@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "gc_suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+  "standalone_profiles": [
+    {
+      "gc_suite_compatible": false,
+      "key_context": "p2p-gc-bench/game-prg/chacha8/v1/session-key",
+      "profile_id": "game-prg-chacha8-v1"
+    },
+    {
+      "gc_suite_compatible": false,
+      "key_context": "p2p-gc-bench/game-prg/chacha12/v1/session-key",
+      "profile_id": "game-prg-chacha12-v1"
+    },
+    {
+      "gc_suite_compatible": false,
+      "key_context": "p2p-gc-bench/game-prg/chacha20-control/v1/session-key",
+      "profile_id": "control-prg-chacha20-v1"
+    }
+  ],
+  "instrumented": false,
+  "rows": [],
+  "scope": "Correctness and structural counters only; no primary performance measurements."
+}

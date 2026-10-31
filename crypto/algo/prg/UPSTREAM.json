@@ -1,0 +1,79 @@
+{
+  "chacha20": {
+    "version": "0.10.2",
+    "commit": "6b236b758a0279f64d777797514813b2cb572c8b",
+    "repository": "https://github.com/RustCrypto/stream-ciphers",
+    "license": "MIT OR Apache-2.0",
+    "source_files": {
+      "Cargo.toml.orig": "ce1889452c49e116d1e4e3b1af355947a57852804ec9687220d1e1579983b8c4",
+      "src/lib.rs": "b539477230a58abfa2e2ab8dd62c017ffc84f3a7680971c5496973185c543c20",
+      "src/chacha.rs": "323b76530ad49db28cb1764dbee7843908af21ae85918e4ade04abad8a4614bb",
+      "src/variants.rs": "79bb423dd0ef0ac690334915baea48db17f055797175c22b1bcbed0714dd9f88",
+      "src/backends/soft.rs": "120bcf4bc535c3fbcc3b4e2bdc0f021e44fae553bf5bb3a532271b2a08dc2149",
+      "LICENSE-MIT": "b8c6939380a400f53e11923d50fcc4dd2fa1ba8339fd9d04cda38a0251b6c9b0",
+      "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+      "CHANGELOG.md": "62b490baa02637dc7810a52716a1b7c2cdbce591fab695df87d843857cdd47cd"
+    },
+    "release_review": {
+      "primary_release_url": "https://github.com/RustCrypto/stream-ciphers/releases/tag/chacha20-v0.10.2",
+      "primary_changelog_url": "https://raw.githubusercontent.com/RustCrypto/stream-ciphers/6b236b758a0279f64d777797514813b2cb572c8b/chacha20/CHANGELOG.md",
+      "0.10.1": "Adds public legacy-core and nonce aliases.",
+      "0.10.2": "Fixes an SSE4.1 intrinsic used in the SSE2 backend of RNG and legacy 64-bit-counter variants.",
+      "required_cipher_version": "0.5 (direct pin is 0.5.2 with stream-wrapper and zeroize features).",
+      "source_compatibility": "The IETF ChaCha8/12/20 API used here is compatible; src/chacha.rs only changes the visibility of its internal cipher imports. Portable round arithmetic and IETF variant/counter source remain byte-identical. Exact tests still require root execution.",
+      "byte_identical_selected_files_since_0.10.0": {
+        "src/backends/soft.rs": true,
+        "src/variants.rs": true
+      },
+      "selection": "0.10.0 is yanked and was never resolved for this new crate. Use maintained non-yanked compatible 0.10.2 instead of vendoring the yanked package."
+    }
+  },
+  "cipher": {
+    "version": "0.5.2",
+    "commit": "f836f71fadb3b975b577a293d57851d044f0a44b",
+    "repository": "https://github.com/RustCrypto/traits",
+    "license": "MIT OR Apache-2.0",
+    "source_files": {
+      "Cargo.toml.orig": "75e90eee7bb7c8693451b1ce893104bcf616ed5cf8150e4574d39937768d3f79",
+      "src/stream.rs": "9558c02e4e05cc5f26a6d9e4ecae14e188432e0f4e0ef3dab909024a64ac7f09",
+      "src/stream/wrapper.rs": "6fcf34c8511f80d46f0c48d5e52e3502641cd3ac8047fcb72336b0ac597e335b",
+      "src/stream/core_api.rs": "b79ca50449712d6aae8bc98447f80194217ff34572a225efd0d802cc475f4640",
+      "CHANGELOG.md": "a8a99f9731115fa0eb271e2e687bfc580315648c5789b9559ad83e80e591db72",
+      "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+      "LICENSE-MIT": "950d712c518a02fcb7cff96950aee304a1cc5283361712c980ea21e8d6d669a5"
+    },
+    "release_review": {
+      "primary_changelog_url": "https://raw.githubusercontent.com/RustCrypto/traits/f836f71fadb3b975b577a293d57851d044f0a44b/cipher/CHANGELOG.md",
+      "0.5.1": "Changes wrapper block-size bounds to block_buffer::BlockSizes and raises block-buffer to 0.12; concrete ChaCha U64 block types remain supported.",
+      "0.5.2": "Re-exports SetIvState; stream overwrite API and wrapper buffered-byte behavior used here remain compatible.",
+      "selection": "0.5.0 is yanked; root selected and resolved non-yanked 0.5.2. No vendored obsolete version retained.",
+      "counter_and_cleanup": "Source inspected: unchecked_write_keystream copies cached bytes and directly writes core blocks, without a zero-fill/XOR pass. Core block writes do not enforce limits; this crate owns the full IETF preflight. zeroize forwards to common and optional block-buffer, preserving buffered keystream cleanup."
+    }
+  },
+  "botan_vectors": {
+    "commit": "a1e4a485dfd9415c82677e334031ce6da20e0b1d",
+    "url": "https://raw.githubusercontent.com/randombit/botan/a1e4a485dfd9415c82677e334031ce6da20e0b1d/src/tests/data/stream/chacha.vec",
+    "sha256": "ee39098430e9f815008c204a23e7744d467e7a5001936467a7efaf921324f36a",
+    "license_url": "https://raw.githubusercontent.com/randombit/botan/a1e4a485dfd9415c82677e334031ce6da20e0b1d/license.txt",
+    "license_sha256": "758ea6b4a65d5611bf79c24920f92473ef44bdde0b3b97fa578470a0ffc34f14",
+    "selected_ietf_records": 88,
+    "selection": "ChaCha8/12/20 groups, 256-bit keys, explicit 64-bit or 96-bit nonces, no nonempty plaintext, positions entirely within IETF 2^38-byte domain. For 64-bit source nonces prepend four zero bytes: before counter 2^32 this produces exactly the same initial ChaCha state as the original 64-bit-counter construction. Exact Out bytes retained."
+  },
+  "bernstein2008": {
+    "url": "https://cr.yp.to/chacha/chacha-20080120.pdf",
+    "sha256": "5e0f3c929a9307c6d58d470b7c7c168783c8ff290d835c1d9bc3fb7c5c3052bd",
+    "bytes": 111286,
+    "read": "Author original PDF; introduces ChaCha8/12/20 and diffusion/performance motivation. No new profile security claim inferred."
+  },
+  "local_simd": {
+    "feature": "wasm-simd",
+    "source": "src/wasm_simd.rs",
+    "source_sha256": "32220d87d6091f069f0ccfa0bc59f0afc2dc5d503a1464fe9af5641e0d948699",
+    "scope": "Byte-identical IETF 8/12/20-round implementation; unchanged private stream guards and upstream buffering wrapper.",
+    "single_block": "Four state rows, SIMD quarter-rounds and fixed diagonal permutations.",
+    "four_blocks": "16 vector words, lanes select four consecutive counters, fixed 4x4 transpose on output.",
+    "unsafe_boundary": "Fixed-size unaligned vector loads/stores and volatile wiping of initialized owned vectors; private Wasm-only module.",
+    "reference": "Pinned RustCrypto ChaCha quarter-round schedule and IETF encoding; 88 independent Botan vectors.",
+    "qualification": "Native scalar reference, actual installed Wasm complete-output probes including final four counter blocks; see round2 report."
+  }
+}

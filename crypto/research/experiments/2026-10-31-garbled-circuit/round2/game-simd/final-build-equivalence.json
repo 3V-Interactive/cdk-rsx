@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "old_artifact": "/srv/shared/code/newstack/playground/gc-20261031/game-simd-001/artifact",
+  "final_artifact": "/srv/shared/code/newstack/playground/gc-20261031/game-simd-final-001/artifact",
+  "sha256": "5f383e77af9e400a4ad3c50c7aa4fb6d1b757f6f6581fb24bb8bb9e864e7f578",
+  "bytes": 483954,
+  "scope": "Exact installed Wasm bytes unchanged after extending native probe fixtures to include the six independently qualified terminal cases and updating documentation. Existing measured costs apply to this identical executable; final native bounds tests pass."
+}

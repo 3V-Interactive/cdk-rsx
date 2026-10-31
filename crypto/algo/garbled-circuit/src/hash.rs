@@ -1,11 +1,15 @@
 //! Fixed public-key AES correlation hash. The AES schedule is constructed once
 //! outside individual gate calls and borrowed by every garbler/evaluator.
 
+#[cfg(any(not(feature = "aes32"), test))]
 use aes::Aes128Enc;
+#[cfg(any(not(feature = "aes32"), test))]
 use aes::cipher::{BlockEncrypt, KeyInit};
 #[cfg(feature = "instrumentation")]
 use core::cell::Cell;
-use zeroize::{Zeroize, Zeroizing};
+#[cfg(not(feature = "aes32"))]
+use zeroize::Zeroize;
+use zeroize::Zeroizing;
 
 use crate::{Label, xor_labels};
 
@@ -13,14 +17,14 @@ use crate::{Label, xor_labels};
 /// reduction by x^128 + x^7 + x^2 + x + 1. This is not GCM's bit convention.
 #[inline]
 pub fn gf_double(label: &Label) -> Label {
+    let lo = u64::from_le_bytes(label[..8].try_into().unwrap());
+    let hi = u64::from_le_bytes(label[8..].try_into().unwrap());
+    let reduction = 0u64.wrapping_sub(hi >> 63) & 0x87;
+    let next_lo = (lo << 1) ^ reduction;
+    let next_hi = (hi << 1) | (lo >> 63);
     let mut result = [0u8; 16];
-    let mut carry = 0;
-    for i in 0..16 {
-        let next = label[i] >> 7;
-        result[i] = (label[i] << 1) | carry;
-        carry = next;
-    }
-    result[0] ^= 0x87 & 0u8.wrapping_sub(carry);
+    result[..8].copy_from_slice(&next_lo.to_le_bytes());
+    result[8..].copy_from_slice(&next_hi.to_le_bytes());
     result
 }
 
@@ -37,21 +41,25 @@ pub struct StructuralCounts {
 
 /// Cached AES-128 expanded schedule for the fixed public all-zero key.
 ///
-/// RustCrypto uses its constant-time fixsliced software backend on Wasm. Native
-/// builds may select hardware AES; use `--cfg aes_force_soft` for a matched
-/// portable native control. No key or schedule is derived from wire labels.
+/// The default RustCrypto backend uses constant-time fixslicing on Wasm; native
+/// builds may select hardware AES (`--cfg aes_force_soft` selects software).
+/// The opt-in aes32 feature selects the pinned portable u32 backend everywhere.
+/// No key or schedule is derived from wire labels.
 pub struct GateHasher {
+    #[cfg(not(feature = "aes32"))]
     aes: Aes128Enc,
+    #[cfg(feature = "aes32")]
+    aes: aes32::Aes128,
     #[cfg(feature = "instrumentation")]
     counts: Cell<StructuralCounts>,
 }
 
 // Four blocks deliberately match the pinned 64-bit software AES backend's
 // parallel width. This owner wipes actual and dummy blocks on every exit.
-#[cfg(feature = "batched-aes")]
+#[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
 struct HashBlocks([aes::Block; 4]);
 
-#[cfg(feature = "batched-aes")]
+#[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
 impl Drop for HashBlocks {
     fn drop(&mut self) {
         for block in &mut self.0 {
@@ -60,13 +68,16 @@ impl Drop for HashBlocks {
     }
 }
 
-#[cfg(feature = "batched-aes")]
+#[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
 impl zeroize::ZeroizeOnDrop for HashBlocks {}
 
 impl GateHasher {
     pub fn new() -> Self {
         Self {
+            #[cfg(not(feature = "aes32"))]
             aes: Aes128Enc::new(&[0u8; 16].into()),
+            #[cfg(feature = "aes32")]
+            aes: aes32::Aes128::new(&[0u8; 16]),
             #[cfg(feature = "instrumentation")]
             counts: Cell::new(StructuralCounts::default()),
         }
@@ -76,12 +87,21 @@ impl GateHasher {
     /// Exposed separately for primitive benchmarking and known-answer checks.
     #[inline]
     pub fn aes128_encrypt(&self, input: &Label) -> Label {
-        let mut block = (*input).into();
-        self.aes.encrypt_block(&mut block);
-        let mut output = [0; 16];
-        output.copy_from_slice(&block);
-        block[..].zeroize();
-        output
+        #[cfg(not(feature = "aes32"))]
+        {
+            let mut block = (*input).into();
+            self.aes.encrypt_block(&mut block);
+            let mut output = [0; 16];
+            output.copy_from_slice(&block);
+            block[..].zeroize();
+            output
+        }
+        #[cfg(feature = "aes32")]
+        {
+            let mut output = [0; 16];
+            self.aes.encrypt_block(input, &mut output);
+            output
+        }
     }
 
     /// H(L,t) = AES_0(double(L) XOR LE128(t)) XOR double(L) XOR LE128(t).
@@ -95,15 +115,15 @@ impl GateHasher {
         xor_labels(&encrypted, &input)
     }
 
-    /// Four independent copies of H with one full software AES batch.
+    /// Four independent copies of H, with a complete backend batch or pairs.
     #[cfg(feature = "batched-aes")]
     #[inline]
     pub(crate) fn hash_four(&self, labels: [&Label; 4], tweaks: [u128; 4]) -> [Label; 4] {
         self.hash_batch(labels, tweaks)
     }
 
-    /// Two independent copies of H. The other two AES lanes are public zeros;
-    /// their encrypted values are discarded and never counted as logical hashes.
+    /// Two independent copies of H. The u32 backend uses one actual pair;
+    /// the u64 backend pads its four-lane batch with two public zero blocks.
     #[cfg(feature = "batched-aes")]
     #[inline]
     pub(crate) fn hash_two(&self, labels: [&Label; 2], tweaks: [u128; 2]) -> [Label; 2] {
@@ -114,7 +134,7 @@ impl GateHasher {
     // In aes 0.8.4, encrypt_blocks([2]) reaches cipher's default tail loop and
     // invokes two separately padded four-lane encryptions on a 64-bit software
     // backend. Passing all four lanes explicitly avoids that repeated work.
-    #[cfg(feature = "batched-aes")]
+    #[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
     #[inline]
     fn hash_batch<const N: usize>(&self, labels: [&Label; N], tweaks: [u128; N]) -> [Label; N] {
         #[cfg(feature = "instrumentation")]
@@ -128,6 +148,35 @@ impl GateHasher {
         }
         self.aes.encrypt_blocks(&mut blocks.0);
         core::array::from_fn(|i| core::array::from_fn(|j| blocks.0[i][j] ^ inputs[i][j]))
+    }
+
+    // The only private instantiations are the fixed N=2 and N=4 wrappers.
+    // Select the corresponding typed API with this public compile-time count.
+    #[cfg(all(feature = "batched-aes", feature = "aes32"))]
+    #[inline]
+    fn hash_batch<const N: usize>(&self, labels: [&Label; N], tweaks: [u128; N]) -> [Label; N] {
+        #[cfg(feature = "instrumentation")]
+        self.increment(|c| c.hashes += N as u64);
+        let mut inputs = Zeroizing::new([[0u8; 16]; N]);
+        for i in 0..N {
+            let doubled = Zeroizing::new(gf_double(labels[i]));
+            inputs[i] = xor_labels(&doubled, &tweaks[i].to_le_bytes());
+        }
+        let mut blocks = Zeroizing::new(*inputs);
+        match N {
+            2 => self.aes.encrypt_two_in_place(
+                (&mut blocks[..])
+                    .try_into()
+                    .expect("private two-block hash"),
+            ),
+            4 => self.aes.encrypt_four_in_place(
+                (&mut blocks[..])
+                    .try_into()
+                    .expect("private four-block hash"),
+            ),
+            _ => unreachable!("only two- and four-block hash wrappers exist"),
+        }
+        core::array::from_fn(|i| core::array::from_fn(|j| blocks[i][j] ^ inputs[i][j]))
     }
 
     #[cfg(feature = "instrumentation")]
@@ -319,7 +368,7 @@ mod tests {
         assert_eq!(hasher.counts().hashes, 2);
     }
 
-    #[cfg(feature = "batched-aes")]
+    #[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
     #[test]
     fn aes_batch_scratch_has_drop_wiping() {
         fn requires_zeroize_drop<T: zeroize::ZeroizeOnDrop>() {}

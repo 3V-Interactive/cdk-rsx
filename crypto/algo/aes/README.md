@@ -1,0 +1,77 @@
+# Portable AES-128 primitive
+
+`cdk-rsx-crypto-aes` provides an explicitly selected 32-bit fixsliced AES-128
+encryption backend. Enable `fixslice32`; the default feature set exposes no
+cipher implementation. The implementation profile is
+`rustcrypto-aes128-fixslice32-v1` (`PROFILE_ID`). It uses the same AES algorithm
+and 128-bit block encoding as [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final).
+This is a block primitive for other constructions, without a mode or
+authentication.
+
+`Aes128::new(&[u8; 16])` borrows a general 128-bit key and caches its 352-byte
+expanded schedule. The owner has no `Clone`, `Debug` or serialization traits.
+Its `Drop` implementation wipes the schedule using `zeroize`. The original key
+remains caller-owned.
+
+The borrowed-buffer methods are:
+
+```rust,ignore
+fn encrypt_block(&self, input: &[u8; 16], output: &mut [u8; 16]);
+fn encrypt_two(&self, input: &[[u8; 16]; 2], output: &mut [[u8; 16]; 2]);
+fn encrypt_four(&self, input: &[[u8; 16]; 4], output: &mut [[u8; 16]; 4]);
+fn encrypt_block_in_place(&self, block: &mut [u8; 16]);
+fn encrypt_two_in_place(&self, blocks: &mut [[u8; 16]; 2]);
+fn encrypt_four_in_place(&self, blocks: &mut [[u8; 16]; 4]);
+```
+
+One call into the u32 arithmetic encrypts exactly two independent blocks. A
+single-block operation supplies one zero dummy block and discards its result;
+two-block operations use both lanes; four-block operations use two pairs. Public
+array sizes determine all indexing and work. Byte arrays need no alignment
+beyond one byte. The wrapper allocates no heap buffers and acquires no randomness
+or host cryptography. Its own 32-byte input/output scratch owners wipe on drop;
+caller buffers remain caller-owned. The upstream internal state and compiler
+temporary-erasure behavior are unchanged; this does not claim to erase every
+temporary register or stack copy.
+
+The [RustCrypto 0.8.4 software dispatch](https://github.com/RustCrypto/block-ciphers/blob/f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b/aes/src/soft.rs)
+selects its u64/four-block backend on 64-bit targets. This crate deliberately
+selects the pinned u32/two-block implementation on every target. RustCrypto
+describes the software algorithm as constant-time bitwise arithmetic without
+lookup tables or secret-dependent branches in its
+[versioned documentation](https://docs.rs/aes/0.8.4/src/aes/lib.rs.html).
+The [fixslicing paper](https://eprint.iacr.org/2020/1123) supplies background;
+its results on other processors are not measurements of this crate or the IC.
+No default performance recommendation follows from the smaller batch width.
+
+The [vendor file](vendor/soft/fixslice32.rs) is copied byte-for-byte from
+`aes 0.8.4`, source commit
+`f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b`. Both upstream licenses are retained
+under `vendor/`. [UPSTREAM.json](UPSTREAM.json) records file hashes, exact
+dependencies and the source/function map. The vendor file's AES-128 encryption
+comment says four blocks; its `U2` batch type and code process two blocks.
+The wrapper documents the actual width without modifying the frozen source.
+Unused AES-192/256, decryption and round helpers remain private. The preserved
+`aes_compact` and `hazmat` configuration inputs are explicitly registered with
+the compiler, but selecting either is rejected; this profile has one arithmetic
+variant.
+
+Crate-local tests cover the FIPS AES-128 example, all four
+[SP 800-38A F.1.1 blocks](https://csrc.nist.gov/pubs/sp/800/38/a/final), the zero
+key/block answer, lane reversal, 256 nibble-pattern key/block combinations,
+all 128 key/block bit positions and 256 deterministic full-byte cases. Every
+corpus case checks all six methods against registry `aes = 0.8.4`. The native
+oracle may select hardware AES; a matched portable control uses the existing
+`aes_force_soft` compiler configuration. Unaligned byte buffers and adjacent
+sentinels are checked separately.
+
+The workspace build owner runs validation, for example:
+
+```sh
+cargo test --manifest-path crypto/Cargo.toml \
+  -p cdk-rsx-crypto-aes --features fixslice32 --locked --offline
+```
+
+Native vectors, actual installed-Wasm byte comparisons and measured IC costs
+are separate qualification steps. No build or timing result is implied by this
+source record; dated benchmark receipts record completed runs.

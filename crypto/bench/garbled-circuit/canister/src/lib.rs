@@ -1,7 +1,9 @@
 //! Dedicated transient measurements of the portable garbling function core.
+pub mod aes32;
 pub mod api;
 mod driver;
 pub mod fixture;
+pub mod game_prg;
 pub mod root;
 pub mod xof;
 
@@ -54,8 +56,53 @@ fn probe_xof(cases: Vec<api::XofCase>, seed: u64) -> api::XofProbe {
     xof::probe(&cases, seed)
 }
 
+#[cdk_rsx::update(request_limits=XOF_LIMITS,response_limits=XOF_LIMITS)]
+fn probe_game_prg(cases: Vec<api::GamePrgCase>, seed: u64) -> api::GamePrgProbe {
+    game_prg::probe(&cases, seed)
+}
+
+#[cdk_rsx::update(request_limits=XOF_LIMITS,response_limits=XOF_LIMITS)]
+fn probe_aes32(cases: Vec<api::Aes32Case>) -> api::ByteProbe {
+    aes32::probe(&cases)
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn wire_bounds_admit_new_primitive_probes() {
+        let request = (crate::game_prg::reference_cases(), u64::MAX);
+        let bytes = cdk_rsx::wire::encode(&request, super::XOF_LIMITS).unwrap();
+        let (decoded, _): (Vec<crate::api::GamePrgCase>, u64) =
+            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+        assert_eq!(decoded.len(), 50);
+        let aes = (0..64)
+            .map(|_| crate::api::Aes32Case {
+                key: [255; 16],
+                input: [[255; 16]; 4],
+                blocks: 4,
+            })
+            .collect::<Vec<_>>();
+        let bytes = cdk_rsx::wire::encode(&(aes,), super::XOF_LIMITS).unwrap();
+        let (decoded,): (Vec<crate::api::Aes32Case>,) =
+            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+        assert_eq!(decoded.len(), 64);
+        let reply = crate::api::GamePrgProbe {
+            ok: true,
+            error: String::new(),
+            records: (0..64)
+                .map(|_| crate::api::GamePrgRecord {
+                    output: vec![255; 384].into(),
+                    canaries_ok: true,
+                    end_position: u64::MAX,
+                    accepted: false,
+                })
+                .collect(),
+        };
+        let bytes = cdk_rsx::wire::encode(&reply, super::XOF_LIMITS).unwrap();
+        let decoded: crate::api::GamePrgProbe =
+            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+        assert_eq!(decoded.records.len(), 64);
+    }
     #[test]
     fn wire_bounds_admit_maximum_xof_reply_and_case_count() {
         let response = crate::api::XofProbe {

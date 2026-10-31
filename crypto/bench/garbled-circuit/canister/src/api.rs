@@ -97,3 +97,50 @@ pub struct XofProbe {
     pub error: String,
     pub records: Vec<XofRecord>,
 }
+
+#[derive(
+    Clone, Copy, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug,
+)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct GamePrgCase {
+    pub profile: u8,
+    pub query: u64,
+    pub purpose: u8,
+    pub position: u64,
+    pub output_len: u16,
+    pub output_offset: u8,
+    pub chunk: u16,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct GamePrgRecord {
+    pub output: cdk_rsx::wire::bytes::ByteBuf,
+    pub canaries_ok: bool,
+    pub end_position: u64,
+    pub accepted: bool,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct GamePrgProbe {
+    pub ok: bool,
+    pub error: String,
+    pub records: Vec<GamePrgRecord>,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct Aes32Case {
+    pub key: [u8; 16],
+    pub input: [[u8; 16]; 4],
+    pub blocks: u8,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct ByteProbe {
+    pub ok: bool,
+    pub error: String,
+    pub outputs: Vec<cdk_rsx::wire::bytes::ByteBuf>,
+}

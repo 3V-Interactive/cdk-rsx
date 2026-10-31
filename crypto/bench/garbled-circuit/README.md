@@ -13,8 +13,9 @@ target exclusively; the script never chooses a shared target for the caller.
 ```sh
 source tools/env.sh
 npm ci --ignore-scripts --prefix tests/pocketic
+cargo fetch --manifest-path crypto/Cargo.toml --locked
 cargo fetch --manifest-path crypto/algo/hash/vendor/blake3/Cargo.toml --locked
-GC_PRG_VARIANTS=optimized CARGO_TARGET_DIR=/absolute/exclusive/gc-target \
+GC_PRG_VARIANTS='optimized game-simd' CARGO_TARGET_DIR=/absolute/exclusive/gc-target \
   bash crypto/bench/garbled-circuit/run.sh \
   /absolute/fresh/gc-run \
   /absolute/qualified/pocket-ic
@@ -46,7 +47,8 @@ the unchanged factory Wire adapter, and the factory artifact helper with only
 that adapter's import path remapped. The host records the original and copied
 hashes. Shared host `.generated/` directories are never changed or required.
 
-The matrix contains 46 actual populations:
+The matrix contains 79 actual populations: the original 46 GC/BLAKE3 rows,
+24 separately named application PRG rows and nine general-key AES32 rows.
 
 | Function | Actual batch/fill sizes |
 | --- | --- |
@@ -55,12 +57,15 @@ The matrix contains 46 actual populations:
 | Cold PRG construction, cached seed/session owner construction, cached owner per-query stream construction | 1, 100, 1000 constructors |
 | Derive one 32-byte secret from one shared prepared seed/session prefix | 1, 100, 1000 distinct query IDs |
 | Eight-bit equality garbling and evaluation, each reported separately | 1, 10, 100, 1000 distinct queries |
+| Each independent ChaCha8/ChaCha12/ChaCha20-control profile, shared-session stream plus actual fill32 | 1, 100, 1000 distinct query IDs |
+| Each independent ChaCha8/ChaCha12/ChaCha20-control profile, prepared-stream fill | 16, 128, 1024, 65536, 1048576 bytes |
+| General-key fixslice32 AES, one/two/four actual blocks per invocation | 1, 100, 1000 invocations |
 
 The recommended command measures a scalar control and complete optimized
-matrix (`prg-xof4` plus `batched-aes`), then checks a separate optimized
-instrumented image. Set `GC_PRG_VARIANTS='prg-simd prg-xof4 optimized'` to also
+matrix (`prg-xof4` plus `batched-aes`), the 24 `game-simd` populations,
+then checks a separate optimized instrumented image. Set `GC_PRG_VARIANTS='prg-simd prg-xof4 optimized'` to also
 measure the intermediate PRG backends, or an empty value for scalar only.
-See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-optimized.md).
+See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round2.md).
 
 Each control and each sample starts with a separate `setup` update using the
 recorded public fixture seed, then executes exactly one `run` update. No smaller
@@ -126,6 +131,46 @@ the independent scalar full-byte XOF corpus qualifies the SIMD/XOF4 transport
 paths. Earlier frozen scalar result files retain their original checksums; new
 cost comparisons require fresh matched scalar and optional-feature artifacts.
 
+The new [`cdk-rsx-crypto-prg`](../../algo/prg/) profiles are independent
+application PRGs. `game-prg-chacha8-v1`, `game-prg-chacha12-v1` and
+`control-prg-chacha20-v1` each derive one session key with its own explicit
+BLAKE3 context, then use `LE64(query) || purpose || [0;3]` as the IETF nonce.
+Their `.secret32` cases include stream construction, actual overwrite of all
+32 output bytes and stream cleanup inside the body. Their `.fill` cases stage
+the stream and output capacity separately. Session-key derivation stays in setup.
+These rows report their own `profile_id` and `key_context`, `suite_id: null` and
+`gc_suite_compatible: false`; their bytes do not implement the frozen BLAKE3 GC
+randomness contract. ChaCha8/12 are explicitly reduced-round profiles whose
+security margin needs a separate application decision. This fixture creates no
+game, application protocol, entropy source or TEE boundary.
+
+Every application-PRG performance checksum is checked natively against maintained
+RustCrypto ChaCha core blocks with independent key/nonce framing. An actual-Wasm
+50-case bytewise probe covers every profile, varying query/purpose, offsets
+0 through 31, nonzero destination bytes, chunking, random-access positions, the
+last complete/partial block and the exhausted 2^38-byte IETF window. An over-limit
+fill must reject atomically with the original bytes and position intact. Native
+JSON preserves query/position values as decimal strings; the host compares every
+returned byte, canary, verdict and final position before cost capture.
+
+The [`cdk-rsx-crypto-aes`](../../algo/aes/) direct cases use profile
+`rustcrypto-aes128-fixslice32-v1` with a separately staged general key. `aes32-block`
+uses one real block and the backend's one zero dummy lane; `aes32-pair` processes
+two real blocks in one pair; `aes32-four` processes four real blocks in two pairs.
+Rows report actual block width and `logical_block_count = batch * width`, with
+both per-invocation and per-block costs. No dummy lane is counted as a real block.
+All native outputs are checked with the separate RustCrypto AES software64
+backend, and a 32-case actual-Wasm full-byte probe includes FIPS197 and varying
+general keys for every real width. These generic primitive rows also have their
+own profile identity; GC rows retain the GC construction identity when selecting
+an equivalent AES backend.
+The canister feature `aes32` selects that byte-identical GC backend through the
+core's `aes32` feature, which also enables its actual two-input hash batching.
+Artifact variants append `+aes32` and retain their exact requested features.
+Set `GC_PRG_VARIANTS='optimized aes32 game-simd'` to include a separately built
+`aes32` artifact after its
+other named controls; `GC_PRG_VARIANTS` can select a smaller explicit variant set.
+
 The post-counter checks consume every output. AND garbling checks all four
 Boolean inputs per generated gate; equality compares its decoded answer with
 cleartext equality. Every primary Wasm sample must match every checksum from the
@@ -180,3 +225,10 @@ To repeat only structural checks against a separately built counter artifact,
 pass `--correctness-only --instrumented` to the host runner. The primary runner
 rejects instrumented artifacts. Its actual Wasm probe requires 28 Alice hashes,
 14 Bob hashes, seven ANDs and eight XORs/NOTs per party per query.
+
+The `game-simd` variant selects actual Wasm SIMD128 for the separately named
+ChaCha profiles. One-block row SIMD and four-counter bulk SIMD preserve their
+scalar bytes. Its full-byte checks include the final four counter blocks and
+terminal rejection. The standard scalar control and optimized GC image remain
+separate. Session preparation and private entropy acquisition are not included
+in prepared-stream fills.

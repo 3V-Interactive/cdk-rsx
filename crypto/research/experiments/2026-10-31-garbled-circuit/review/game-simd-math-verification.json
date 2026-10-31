@@ -1,0 +1,108 @@
+{
+  "source_sha256": "32220d87d6091f069f0ccfa0bc59f0afc2dc5d503a1464fe9af5641e0d948699",
+  "fixture_sha256": "86068e190fbe3bb9e124bf079c672b2624ae4fee600bd5ff77dcaa924cc521b8",
+  "method": "Independent scalar reference vs source-mask/source-quarter-schedule vector lane emulation",
+  "profiles_rounds": [
+    8,
+    12,
+    20
+  ],
+  "individual_block_comparisons": 1824,
+  "upstream_frozen_kats": 88,
+  "left_rotate_8_byte_shuffle": [
+    3,
+    0,
+    1,
+    2,
+    7,
+    4,
+    5,
+    6,
+    11,
+    8,
+    9,
+    10,
+    15,
+    12,
+    13,
+    14
+  ],
+  "left_rotate_16_byte_shuffle": [
+    2,
+    3,
+    0,
+    1,
+    6,
+    7,
+    4,
+    5,
+    10,
+    11,
+    8,
+    9,
+    14,
+    15,
+    12,
+    13
+  ],
+  "row_permutations": [
+    [
+      1,
+      [
+        1,
+        2,
+        3,
+        0
+      ]
+    ],
+    [
+      2,
+      [
+        2,
+        3,
+        0,
+        1
+      ]
+    ],
+    [
+      3,
+      [
+        3,
+        0,
+        1,
+        2
+      ]
+    ],
+    [
+      1,
+      [
+        3,
+        0,
+        1,
+        2
+      ]
+    ],
+    [
+      2,
+      [
+        2,
+        3,
+        0,
+        1
+      ]
+    ],
+    [
+      3,
+      [
+        1,
+        2,
+        3,
+        0
+      ]
+    ]
+  ],
+  "native_compiled": false,
+  "wasm_compiled_or_executed": false,
+  "performance_measured": false,
+  "result": "PASS mathematical and known-answer checks; actual Wasm qualification still required"
+}

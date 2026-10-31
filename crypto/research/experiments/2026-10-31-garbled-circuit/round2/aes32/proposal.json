@@ -1,0 +1,31 @@
+{
+  "schema": "gc-aes32-integration-proposal/v1",
+  "status": "source proposal only; no main GC edits or compilation performed",
+  "gc_feature": "aes32",
+  "feature_expansion": [
+    "dep:aes32",
+    "batched-aes"
+  ],
+  "dependency": {
+    "alias": "aes32",
+    "package": "cdk-rsx-crypto-aes",
+    "path": "../aes",
+    "default-features": false,
+    "features": [
+      "fixslice32"
+    ],
+    "optional": true
+  },
+  "gc_baseline_source_sha256": "82861b01dffe485bb2e673c15ca388fc2b45494d375a5994e00a4e0a86910e69",
+  "aes_profile_id": "rustcrypto-aes128-fixslice32-v1",
+  "key": "same fixed public all-zero 16-byte key",
+  "primitive_algorithm": "same AES-128 block permutation, byte encoding and GF/tweaks/feedforward",
+  "batch_contract": {
+    "hash_two": "exactly two actual blocks in one u32 two-lane call; no dummy",
+    "hash_four": "four actual blocks in two u32 two-lane calls",
+    "logical_counts": "two/four only, unchanged",
+    "baseline": "existing u64 four-lane path retained behind not(feature=aes32)"
+  },
+  "scope": "hash.rs and Cargo feature/dependency proposal only; existing circuit batch selection reused",
+  "patch_sha256": "067547c3e8fce041d2e1a4c90c47735b209a3149ac880172889bb93ed527ea87"
+}
