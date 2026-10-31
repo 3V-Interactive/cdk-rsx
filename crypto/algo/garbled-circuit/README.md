@@ -70,3 +70,9 @@ garbling security, selective-failure protection or proof that a player's input
 matches external state. See [R1](https://www.cs.virginia.edu/evans/pubs/ec2015/halfgates.pdf)
 and [R6](https://eprint.iacr.org/2019/1168). Signatures and authenticated
 envelopes remain separate reusable components and are excluded from gate costs.
+
+`evaluate_and_two` fills one four-block AES batch with two independent gates.
+The fixed equality evaluator pairs each independent tree level while retaining
+all seven gates and 14 hashes. `free_xnor` and `evaluate_xnor` avoid temporary
+XOR/NOT owners; their bytes and logical operation counts match the separate
+operations. The readable featureless equations remain the reference control.

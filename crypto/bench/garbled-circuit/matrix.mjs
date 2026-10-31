@@ -71,7 +71,7 @@ export function options(argv) {
     const key = argv[i];
     assert.ok(key.startsWith('--'), `Unexpected argument ${key}`);
     const name = key.slice(2);
-    assert.ok(['help','dry-run','correctness-only','instrumented','artifact','out','pocket-ic','reference','reference-receipt','samples','seed','cases'].includes(name), `Unknown option ${key}`);
+    assert.ok(['help','dry-run','correctness-only','instrumented','artifact','out','pocket-ic','reference','reference-receipt','samples','seed','cases','profile-case'].includes(name), `Unknown option ${key}`);
     if (['help','dry-run','correctness-only','instrumented'].includes(name)) out[name]=true;
     else {assert.ok(i+1<argv.length, `Missing value for ${key}`);out[name]=argv[++i];}
   }

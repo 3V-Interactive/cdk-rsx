@@ -26,8 +26,8 @@ pub mod suite;
 
 pub use circuit::{
     AliceQueryState, BobQueryState, Equality8Garbling, HalfGateTable, evaluate_and,
-    evaluate_equality8, evaluate_not, evaluate_xor, free_not, free_xor, garble_and,
-    prepare_equality8, prepare_equality8_with_session,
+    evaluate_and_two, evaluate_equality8, evaluate_not, evaluate_xnor, evaluate_xor, free_not,
+    free_xnor, free_xor, garble_and, prepare_equality8, prepare_equality8_with_session,
 };
 #[cfg(feature = "instrumentation")]
 pub use hash::StructuralCounts;

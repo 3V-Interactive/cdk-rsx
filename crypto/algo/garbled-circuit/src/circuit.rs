@@ -7,6 +7,7 @@
 use subtle::ConstantTimeEq;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
+#[cfg(not(feature = "batched-aes"))]
 use crate::label::masked_label;
 use crate::prg::PrgSession;
 use crate::{
@@ -54,6 +55,15 @@ pub fn free_not(hasher: &GateHasher, input: &WirePair) -> WirePair {
     input.swapped()
 }
 
+/// Garbler XNOR with no intermediate wire owner. Both inputs must belong to
+/// the same global delta. The output bytes equal `free_not(free_xor(a, b))`.
+#[inline]
+pub fn free_xnor(hasher: &GateHasher, a: &WirePair, b: &WirePair, delta: &Delta) -> WirePair {
+    hasher.record_xor();
+    hasher.record_not();
+    WirePair::from_zero(xor_labels(a.one(), b.zero()), delta)
+}
+
 /// Evaluator Free-XOR.
 #[inline]
 pub fn evaluate_xor(hasher: &GateHasher, a: &Label, b: &Label) -> Label {
@@ -66,6 +76,13 @@ pub fn evaluate_xor(hasher: &GateHasher, a: &Label, b: &Label) -> Label {
 pub fn evaluate_not(hasher: &GateHasher, input: &Label) -> Label {
     hasher.record_not();
     *input
+}
+
+/// Evaluator XNOR, with NOT's label identity folded into the XOR return.
+#[inline]
+pub fn evaluate_xnor(hasher: &GateHasher, a: &Label, b: &Label) -> Label {
+    hasher.record_not();
+    evaluate_xor(hasher, a, b)
 }
 
 /// Figure 2 half-gates garbling: four correlation hashes, two table blocks.
@@ -97,15 +114,35 @@ pub fn garble_and(
     ));
     #[cfg(feature = "batched-aes")]
     let [ha0, ha1, hb0, hb1] = &*hashes;
-    let tg = xor_labels(&xor_labels(&ha0, &ha1), &delta.selected(pb));
-    let te = xor_labels(&xor_labels(&hb0, &hb1), a.zero());
-    let wg0 = Zeroizing::new(xor_labels(&ha0, &masked_label(pa, &tg)));
-    let we0 = Zeroizing::new(xor_labels(
-        &hb0,
-        &masked_label(pb, &xor_labels(&te, a.zero())),
-    ));
-    let output = WirePair::from_zero(xor_labels(&wg0, &we0), delta);
-    (output, HalfGateTable { tg, te })
+    #[cfg(not(feature = "batched-aes"))]
+    {
+        let tg = xor_labels(&xor_labels(&ha0, &ha1), &delta.selected(pb));
+        let te = xor_labels(&xor_labels(&hb0, &hb1), a.zero());
+        let wg0 = Zeroizing::new(xor_labels(&ha0, &masked_label(pa, &tg)));
+        let we0 = Zeroizing::new(xor_labels(
+            &hb0,
+            &masked_label(pb, &xor_labels(&te, a.zero())),
+        ));
+        let output = WirePair::from_zero(xor_labels(&wg0, &we0), delta);
+        (output, HalfGateTable { tg, te })
+    }
+    #[cfg(feature = "batched-aes")]
+    {
+        let selected_delta = Zeroizing::new(delta.selected(pb));
+        let tg = core::array::from_fn(|i| ha0[i] ^ ha1[i] ^ selected_delta[i]);
+        let te = core::array::from_fn(|i| hb0[i] ^ hb1[i] ^ a.zero()[i]);
+        let mask_a = 0u8.wrapping_sub(pa);
+        let mask_b = 0u8.wrapping_sub(pb);
+        // TE XOR A0 = Hb0 XOR Hb1. Combine both half outputs directly;
+        // no intermediate secret WG/WE label buffers need to be copied/wiped.
+        let output = WirePair::from_zero(
+            core::array::from_fn(|i| {
+                ha0[i] ^ hb0[i] ^ (tg[i] & mask_a) ^ ((hb0[i] ^ hb1[i]) & mask_b)
+            }),
+            delta,
+        );
+        (output, HalfGateTable { tg, te })
+    }
 }
 
 /// Figure 2 half-gates evaluation: two correlation hashes, independent of bits.
@@ -126,15 +163,71 @@ pub fn evaluate_and(
     let hashes = Zeroizing::new(hasher.hash_two([a, b], [tweak, tweak + 1]));
     #[cfg(feature = "batched-aes")]
     let [ha, hb] = &*hashes;
-    let wg = Zeroizing::new(xor_labels(
-        &ha,
-        &masked_label(permutation_bit(a), &table.tg),
-    ));
-    let we = Zeroizing::new(xor_labels(
-        &hb,
-        &masked_label(permutation_bit(b), &xor_labels(&table.te, a)),
-    ));
-    xor_labels(&wg, &we)
+    #[cfg(not(feature = "batched-aes"))]
+    {
+        let wg = Zeroizing::new(xor_labels(
+            &ha,
+            &masked_label(permutation_bit(a), &table.tg),
+        ));
+        let we = Zeroizing::new(xor_labels(
+            &hb,
+            &masked_label(permutation_bit(b), &xor_labels(&table.te, a)),
+        ));
+        xor_labels(&wg, &we)
+    }
+    #[cfg(feature = "batched-aes")]
+    {
+        finish_evaluate_and(ha, hb, a, b, table)
+    }
+}
+
+#[cfg(feature = "batched-aes")]
+#[inline]
+fn finish_evaluate_and(
+    ha: &Label,
+    hb: &Label,
+    a: &Label,
+    b: &Label,
+    table: &HalfGateTable,
+) -> Label {
+    let mask_a = 0u8.wrapping_sub(permutation_bit(a));
+    let mask_b = 0u8.wrapping_sub(permutation_bit(b));
+    core::array::from_fn(|i| {
+        ha[i] ^ hb[i] ^ (table.tg[i] & mask_a) ^ ((table.te[i] ^ a[i]) & mask_b)
+    })
+}
+
+/// Evaluate two independent ANDs together without adding gates or hashes.
+/// Inputs and tables stay in their caller's owners; the returned labels need
+/// the same ownership and wiping discipline as `evaluate_and`'s output.
+/// With `batched-aes`, the four real hashes fill one complete AES64 batch.
+pub fn evaluate_and_two(
+    hasher: &GateHasher,
+    gates: [GateId; 2],
+    inputs: [(&Label, &Label); 2],
+    tables: [&HalfGateTable; 2],
+) -> [Label; 2] {
+    #[cfg(not(feature = "batched-aes"))]
+    {
+        core::array::from_fn(|i| {
+            evaluate_and(hasher, gates[i], inputs[i].0, inputs[i].1, tables[i])
+        })
+    }
+    #[cfg(feature = "batched-aes")]
+    {
+        hasher.record_and();
+        hasher.record_and();
+        // Widen each public gate ID before multiplying, including u64::MAX.
+        let tweaks = gates.map(|gate| u128::from(gate) * 2);
+        let hashes = Zeroizing::new(hasher.hash_four(
+            [inputs[0].0, inputs[0].1, inputs[1].0, inputs[1].1],
+            [tweaks[0], tweaks[0] + 1, tweaks[1], tweaks[1] + 1],
+        ));
+        core::array::from_fn(|i| {
+            let (a, b) = inputs[i];
+            finish_evaluate_and(&hashes[i * 2], &hashes[i * 2 + 1], a, b, tables[i])
+        })
+    }
 }
 
 /// Evaluator-visible material for one fixed equality garbling. It contains no
@@ -292,10 +385,14 @@ fn prepare_equality8_from_prg(
         core::array::from_fn(|i| WirePair::from_zero(draw[i + 9], &delta));
     let alice_labels =
         core::array::from_fn(|i| alice_inputs[i].active((alice_input >> i) & 1 != 0));
+    #[cfg(not(feature = "batched-aes"))]
     let xnor: [WirePair; 8] = core::array::from_fn(|i| {
         let xor = free_xor(hasher, &alice_inputs[i], &bob_inputs[i], &delta);
         free_not(hasher, &xor)
     });
+    #[cfg(feature = "batched-aes")]
+    let xnor: [WirePair; 8] =
+        core::array::from_fn(|i| free_xnor(hasher, &alice_inputs[i], &bob_inputs[i], &delta));
     let first: [(WirePair, HalfGateTable); 4] = core::array::from_fn(|i| {
         garble_and(hasher, i as u64, &xnor[i * 2], &xnor[i * 2 + 1], &delta)
     });
@@ -340,6 +437,7 @@ pub fn evaluate_equality8(
     bob_labels: &[Label; 8],
     hasher: &GateHasher,
 ) -> Label {
+    #[cfg(not(feature = "batched-aes"))]
     let xnor = Zeroizing::new(core::array::from_fn::<_, 8, _>(|i| {
         let xor = Zeroizing::new(evaluate_xor(
             hasher,
@@ -348,6 +446,11 @@ pub fn evaluate_equality8(
         ));
         evaluate_not(hasher, &xor)
     }));
+    #[cfg(feature = "batched-aes")]
+    let xnor = Zeroizing::new(core::array::from_fn::<_, 8, _>(|i| {
+        evaluate_xnor(hasher, &garbling.alice_labels[i], &bob_labels[i])
+    }));
+    #[cfg(not(feature = "batched-aes"))]
     let first = Zeroizing::new(core::array::from_fn::<_, 4, _>(|i| {
         evaluate_and(
             hasher,
@@ -357,6 +460,7 @@ pub fn evaluate_equality8(
             &garbling.tables[i],
         )
     }));
+    #[cfg(not(feature = "batched-aes"))]
     let second = Zeroizing::new(core::array::from_fn::<_, 2, _>(|i| {
         evaluate_and(
             hasher,
@@ -366,6 +470,27 @@ pub fn evaluate_equality8(
             &garbling.tables[i + 4],
         )
     }));
+    #[cfg(feature = "batched-aes")]
+    let first = Zeroizing::new(core::array::from_fn::<_, 2, _>(|i| {
+        let wire = i * 4;
+        let gate = i * 2;
+        evaluate_and_two(
+            hasher,
+            [gate as u64, gate as u64 + 1],
+            [
+                (&xnor[wire], &xnor[wire + 1]),
+                (&xnor[wire + 2], &xnor[wire + 3]),
+            ],
+            [&garbling.tables[gate], &garbling.tables[gate + 1]],
+        )
+    }));
+    #[cfg(feature = "batched-aes")]
+    let second = Zeroizing::new(evaluate_and_two(
+        hasher,
+        [4, 5],
+        [(&first[0][0], &first[0][1]), (&first[1][0], &first[1][1])],
+        [&garbling.tables[4], &garbling.tables[5]],
+    ));
     evaluate_and(hasher, 6, &second[0], &second[1], &garbling.tables[6])
 }
 
@@ -407,6 +532,33 @@ mod tests {
     }
 
     #[test]
+    fn fused_xnor_matches_separate_xor_not_bytes_and_truth_table() {
+        let hasher = GateHasher::new();
+        for seed in 0..256 {
+            let (delta, a, b) = input_pairs(seed);
+            let xor = free_xor(&hasher, &a, &b, &delta);
+            let reference = free_not(&hasher, &xor);
+            let fused = free_xnor(&hasher, &a, &b, &delta);
+            for value in [false, true] {
+                assert_eq!(fused.active(value), reference.active(value));
+            }
+            for abit in [false, true] {
+                for bbit in [false, true] {
+                    let output = evaluate_xnor(&hasher, &a.active(abit), &b.active(bbit));
+                    assert_eq!(output, fused.active(abit == bbit));
+                    assert_eq!(
+                        output,
+                        evaluate_not(
+                            &hasher,
+                            &evaluate_xor(&hasher, &a.active(abit), &b.active(bbit))
+                        ),
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn half_gates_all_boolean_inputs_and_large_gate_ids() {
         let hasher = GateHasher::new();
         for seed in 0..256 {
@@ -420,6 +572,47 @@ mod tests {
                             evaluate_and(&hasher, gate, &a.active(abit), &b.active(bbit), &table),
                             output.active(abit & bbit),
                             "seed={seed} gate={gate} a={abit} b={bbit}",
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn paired_evaluation_matches_single_gates_and_truth_table() {
+        let hasher = GateHasher::new();
+        for seed in 0..64 {
+            let (delta, a, b) = input_pairs(seed);
+            for gates in [[0, 1], [7, 3], [(u64::MAX / 2) + 1, u64::MAX]] {
+                let (left, left_table) = garble_and(&hasher, gates[0], &a, &b, &delta);
+                let (right, right_table) = garble_and(&hasher, gates[1], &b, &a, &delta);
+                for choices in 0..16u8 {
+                    let bits = core::array::from_fn::<_, 4, _>(|i| (choices >> i) & 1 != 0);
+                    let labels = Zeroizing::new([
+                        a.active(bits[0]),
+                        b.active(bits[1]),
+                        b.active(bits[2]),
+                        a.active(bits[3]),
+                    ]);
+                    let paired = Zeroizing::new(evaluate_and_two(
+                        &hasher,
+                        gates,
+                        [(&labels[0], &labels[1]), (&labels[2], &labels[3])],
+                        [&left_table, &right_table],
+                    ));
+                    assert_eq!(paired[0], left.active(bits[0] & bits[1]));
+                    assert_eq!(paired[1], right.active(bits[2] & bits[3]));
+                    for i in 0..2 {
+                        assert_eq!(
+                            paired[i],
+                            evaluate_and(
+                                &hasher,
+                                gates[i],
+                                &labels[i * 2],
+                                &labels[i * 2 + 1],
+                                [&left_table, &right_table][i],
+                            ),
                         );
                     }
                 }
