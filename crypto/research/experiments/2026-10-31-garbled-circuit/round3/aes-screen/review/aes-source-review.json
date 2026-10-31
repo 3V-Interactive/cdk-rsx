@@ -1,0 +1,202 @@
+{
+  "schema": "gc-r3-independent-aes-source-review-v1",
+  "status": "PASS_SOURCE_AND_MODELS",
+  "source_files": [
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/Cargo.toml",
+      "bytes": 934,
+      "sha256": "9cbef948ca0eedea6a4c68e3bda8d59f405e506ef654ea2eaaf5599453eb42f0"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/src/lib.rs",
+      "bytes": 1926,
+      "sha256": "326694bee39e40f1f40e2809af1bb361cfb07d3ed26334d88acc1b755db8754f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/src/simd128.rs",
+      "bytes": 10822,
+      "sha256": "6782bf8e198fea5e421491bb7e9757c4aa8095817bce9274d4c608eeb606b46d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/src/simd128/vector.rs",
+      "bytes": 8468,
+      "sha256": "e63397f72288a7f16ab864029845150c417abd3f8009a4e09770cd388d5793d3"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/src/simd128/sbox.rs",
+      "bytes": 4509,
+      "sha256": "466dc0cbbac51684e62a4aa1e6e2eda0bc10f2ff927ad4d3bd52d1999c8aae82"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/src/simd128/zero_keys.rs",
+      "bytes": 9938,
+      "sha256": "1d61fc8244fae696fffd88ed33d1fba1d41ef0e56f4f03f0190c8020d72982a1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/src/simd128/tests.rs",
+      "bytes": 8747,
+      "sha256": "38e6362230cf867156c9c665909feb19fa4061258d928605c7032cc9fa8cf5e7"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/aes/SIMD128-PROVENANCE.json",
+      "bytes": 4533,
+      "sha256": "2bdf036bb8e21eb985007a9535586bd0386f4f9e65bcc1667ba8f8b6f5fac431"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/Cargo.toml",
+      "bytes": 1407,
+      "sha256": "555ae3ea91bcf5b2eb503083e37d31fa65c9645282480ca3f1b8d6eb9b8601b2"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/hash.rs",
+      "bytes": 16335,
+      "sha256": "5d356967b7471ee877b67e4e4ab632c110712dc62b9744292fe48feb8526cd27"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/circuit.rs",
+      "bytes": 34454,
+      "sha256": "bf2775b11614d21937ef2fe77e00059bfb5713406ced6fca6d7a55c6cbfec87b"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/lib.rs",
+      "bytes": 2559,
+      "sha256": "fc966b8c874c38b006fd5c58f0414f98fa0c0af79df7664a3d3789467ce87a2a"
+    }
+  ],
+  "aes_kernel_sources_match_proposal": true,
+  "lib_wrapper_delta": "Only required wasm64 simd_wasm64 nightly feature gate is added to proposer lib.rs.",
+  "sbox_gate_statements_equal_upstream": true,
+  "sbox_gate_expressions": {
+    "xor": 81,
+    "and": 32
+  },
+  "sbox_truth_inputs": 256,
+  "native_vs_wasm_swapmove_basis_cases": 768,
+  "native_vs_wasm_random_shift_cases": 3072,
+  "fixed_permutations_checked": 9,
+  "static_public_zero_schedule_bytes_checked": 1408,
+  "static_public_zero_schedule_sha256": "a3e4fb0508bd668790781ae0ca6ad88f9df19dd4d826a90d57baece10f696dd9",
+  "cfg_cases": [
+    {
+      "aes32": false,
+      "aes-simd": false,
+      "batched-aes": false,
+      "instrumentation": false,
+      "backend": "AES64"
+    },
+    {
+      "aes32": false,
+      "aes-simd": false,
+      "batched-aes": false,
+      "instrumentation": true,
+      "backend": "AES64"
+    },
+    {
+      "aes32": false,
+      "aes-simd": false,
+      "batched-aes": true,
+      "instrumentation": false,
+      "backend": "AES64"
+    },
+    {
+      "aes32": false,
+      "aes-simd": false,
+      "batched-aes": true,
+      "instrumentation": true,
+      "backend": "AES64"
+    },
+    {
+      "aes32": false,
+      "aes-simd": true,
+      "batched-aes": true,
+      "instrumentation": false,
+      "backend": "SIMD"
+    },
+    {
+      "aes32": false,
+      "aes-simd": true,
+      "batched-aes": true,
+      "instrumentation": true,
+      "backend": "SIMD"
+    },
+    {
+      "aes32": true,
+      "aes-simd": false,
+      "batched-aes": true,
+      "instrumentation": false,
+      "backend": "AES32"
+    },
+    {
+      "aes32": true,
+      "aes-simd": false,
+      "batched-aes": true,
+      "instrumentation": true,
+      "backend": "AES32"
+    },
+    {
+      "aes32": true,
+      "aes-simd": true,
+      "batched-aes": true,
+      "instrumentation": false,
+      "backend": "SIMD"
+    },
+    {
+      "aes32": true,
+      "aes-simd": true,
+      "batched-aes": true,
+      "instrumentation": true,
+      "backend": "SIMD"
+    }
+  ],
+  "backend_precedence": "aes-simd > aes32 > default AES64, including all Cargo features enabled. SIMD/AES32 imply batched-aes.",
+  "resolved_findings": [
+    {
+      "item": "SIMD GC hash doubled scratch lacked old Zeroizing guard",
+      "resolution": "Root restored guard in hash_batch before measured build002; current source hash pins fix."
+    }
+  ],
+  "remaining_findings": [],
+  "documentation_notes": [
+    "Vector source/proposal says zeroize DefaultIsZeroes uses an extra compiler fence; pinned zeroize1.9.1 blanket impl actually calls ptr::write_volatile without an additional fence. Wipe semantics are the pinned library contract; do not claim an extra fence.",
+    "Proposal mutual-exclusion language is superseded by intentional tested SIMD-first cfg precedence."
+  ],
+  "scope": "Read-only source/math/provenance review, not Rust execution, compiled erasure guarantee or IC instruction measurement.",
+  "proposer_aes_model_reproduction_matches": true,
+  "proposer_garble8_oracle_reproduction_matches_except_relocation_hash": true,
+  "paired_garbler_review": {
+    "proposal_sources_exactly_applied": true,
+    "input_lane_order": [
+      "left A0",
+      "left A1",
+      "left B0",
+      "left B1",
+      "right A0",
+      "right A1",
+      "right B0",
+      "right B1"
+    ],
+    "tweaks": "[2*g0,2*g0,2*g0+1,2*g0+1,2*g1,2*g1,2*g1+1,2*g1+1], widened to u128 first.",
+    "logical_counts": "hash_eight SIMD path increments eight once through hash_batch; fallback calls two four-hash batches with no extra increment. Two AND counts live only at garble_and_two. No recursive finishing count.",
+    "backend_bounds": "AES64 hash_batch is only N=2 or4; hash_eight never passes8 into four-lane scratch. AES32 path likewise splits8 into two fixed4 calls. SIMD handles N=2,4,8 explicitly.",
+    "ownership": "One Zeroizing<[Label;8]> owns hashes through both output WirePair constructions; nested WirePair owners retain Drop. Inputs/blocks/doubled/selected_delta keep guarded retirement.",
+    "graph": "[0,1],[2,3] then[4,5] then6; three8-real-hash calls plus final4=28 garbler hashes,7 ANDs. Evaluator stays14 hashes. Same gate IDs,352-byte logical garbling,16-byte result and272-byte draw.",
+    "privacy": "Only public index/feature branches. No OT implementation/substitution or direct-selection work enters timed claimed OT."
+  },
+  "kernel_ownership_review": {
+    "unsafe_code": "forbid(unsafe_code) remains enabled; vector loads/stores use safe fixed-size byte conversion, not raw pointers.",
+    "typed_bounds": "All public APIs have1/2/4/8 fixed arrays. Input N is private and <=8; if i<N guards dummy lanes. Output zip writes exactly N caller-owned blocks. Key indices0..43/round0..10 and byte/bit geometry are fixed and bounded.",
+    "general_schedule": "Zeroizing guards hold44 key words, temporary word, raw16-byte round key,16-byte planes and11x8x16-byte copied schedule construction. Returned Aes128 owns and zeroizes1408-byte schedule.",
+    "state": "128-byte state, rotated and sum arrays use Zeroizing; returned state guard survives until caller output is stored.",
+    "public_zero": "ZST stores no state/key; immutable1408-byte table contains independently verified public AES-0 expanded constants. Its absence of Drop removes no secret owner.",
+    "boundary": "S-box expression temporaries and compiler copies/registers are the documented source-level wiping limit. Source model is not compiled erasure or runtime-cost proof."
+  },
+  "model_reproduction_counts": {
+    "aes_general_key_blocks": 7680,
+    "aes_zero_key_blocks": 512,
+    "transpose_basis": 1024,
+    "linear_layer_blocks": 2048,
+    "gc_frozen_hashes": 12,
+    "paired_gate_comparisons": 1024,
+    "fresh_equality_byte_comparisons": 1024
+  }
+}

@@ -30,9 +30,16 @@ at most 63 skipped bytes into wiped scratch, and rejects positions past the
 limit. It does not introduce fresh randomness or authorize a replacement
 query identity.
 
-The pinned `cipher` wrapper's ordinary checked API reserves the final counter
-block. This crate owns the complete byte-domain check and then uses its
-safe-Rust raw overwrite writer. The underlying counter can wrap only after
+`Session::fill_secrets(first_query, purpose, &mut [[u8; 32]])` fills independent
+consecutive query domains in one call. Each output exactly matches the first
+32 bytes of its ordinary stream. SIMD processes four different queries at once;
+it never substitutes one long stream for those independent domains. Query-range
+overflow rejects before writing any byte; empty output succeeds even at the
+last query ID. No allocation or entropy call occurs.
+
+The native `cipher` wrapper's checked API reserves the final counter block.
+The public stream owns the complete byte-domain check before invoking either
+private overwrite backend. The underlying counter can wrap only after
 generating its final valid block; the private position then permits at most
 that block's cached remaining bytes and rejects any subsequent nonempty fill.
 No public mutable seek or raw cipher access can bypass this guard.
@@ -82,7 +89,7 @@ throughout the tested counter domain; this conversion exists only in test
 data. The [Botan license](fixtures/LICENSE.BOTAN) accompanies its original and
 extracted fixtures.
 
-See the [measured function table](../../research/benchmarks/2026-10-31-garbled-circuit-round2.md)
+See the [measured function table](../../research/benchmarks/2026-10-31-garbled-circuit-round3.md)
 for actual IC scalar/SIMD comparisons. Complete-output differential probes
 include the last four counter blocks. Secret-generation body costs and full
 checked benchmark updates are distinct; session preparation remains separate.

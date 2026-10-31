@@ -68,13 +68,14 @@
   "local_simd": {
     "feature": "wasm-simd",
     "source": "src/wasm_simd.rs",
-    "source_sha256": "3be01cf7cc33210b2fac3d40ac3d99a41b18260df7a348b6fb4bdc0a469ec4b3",
+    "source_sha256": "8a9708f54f112533e0ecb9bead91b280269c6456464404ad88cb868f98d89364",
     "scope": "Byte-identical IETF 8/12/20 rounds; complete public stream preflight unchanged; private overwrite/cache owner for Wasm SIMD, upstream wrapper for native.",
     "single_block": "Four state rows, SIMD quarter-rounds and fixed diagonal permutations.",
     "four_blocks": "16 vector words, lanes select four consecutive counters, fixed 4x4 transpose on output.",
     "unsafe_boundary": "Fixed-size unaligned vector loads/stores and volatile wiping of initialized owned vectors; private Wasm-only module.",
     "reference": "Pinned RustCrypto ChaCha quarter-round schedule and IETF encoding; 88 independent Botan vectors.",
     "qualification": "Native scalar reference, actual installed Wasm complete-output probes including final four counter blocks; see round2 report.",
-    "bulk_reuse": "Three counter-independent first-column quarters and owned vector scratch reused across all four-counter groups in a fill."
+    "bulk_reuse": "Three counter-independent first-column quarters and owned vector scratch reused across all four-counter groups in a fill.",
+    "independent_secret_batch": "Four distinct query nonces at counter zero; first 32 bytes exactly match individual streams. Atomic complete query-range preflight; inactive lanes duplicate the last active domain."
   }
 }

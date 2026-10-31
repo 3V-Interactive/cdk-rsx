@@ -24,6 +24,7 @@ checked implementation is not a claim that every listed variant is optimized.
 - [x] Full-byte Wasm XOF checks across modes, tails, unaligned buffers and counter boundaries.
 - [x] Two-word GF doubling, separately profiled AES32, and measured scalar/SIMD game PRGs.
 - [x] Full-byte SIMD checks including the final four IETF counter blocks.
+- [x] Paired garbler/evaluator levels, fused labels, reused AES scratch and exact-byte SIMD independent-secret batches.
 - [ ] Qualify the exact revised Chou–Orlandi/SoftSpoken papers and the Wasm64 IC OT bridge.
 
 The [function benchmark](bench/garbled-circuit/README.md) and

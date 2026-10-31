@@ -5,6 +5,7 @@
 //! operation nor authentication. Callers retain ownership of their buffers.
 
 #![no_std]
+#![cfg_attr(all(target_arch = "wasm64", feature = "simd128"), feature(simd_wasm64))]
 #![forbid(unsafe_code)]
 
 /// Exact implementation profile selected by the `fixslice32` feature.
@@ -33,3 +34,20 @@ mod fixslice32;
 
 #[cfg(feature = "fixslice32")]
 pub use fixslice32::Aes128;
+
+/// Byte-oriented SIMD128 AES-128 candidate; requires Wasm SIMD128 codegen.
+#[cfg(feature = "simd128")]
+mod simd128;
+
+#[cfg(all(
+    feature = "simd128",
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    not(target_feature = "simd128")
+))]
+compile_error!("the simd128 AES profile requires Wasm +simd128 code generation");
+
+#[cfg(feature = "simd128")]
+pub use simd128::{
+    Aes128 as Aes128Simd, ZeroKeyAes128 as ZeroKeyAes128Simd,
+    PARALLEL_BLOCKS as SIMD_PARALLEL_BLOCKS, PROFILE_ID as SIMD_PROFILE_ID,
+};

@@ -1,0 +1,75 @@
+Eight-lane paired garbling proposal — 2026-10-31
+
+Apply 04-eight-lane-paired-garbling.patch against the current main composition
+snapshot, not the initial pre-01/02/03 source. Base file hashes are recorded in
+garble8-patch.json. Only circuit.rs and lib.rs change; this agent made no main,
+Cargo, lockfile, hash implementation, build/cache or PocketIC changes.
+
+Public API:
+  garble_and_two(hasher, [GateId;2], [(&WirePair,&WirePair);2], &Delta)
+    -> [(WirePair,HalfGateTable);2]
+The input WirePairs remain borrowed. The returned WirePairs keep their existing
+non-Clone/non-Debug Drop-wiping contract. Every gate must use a unique ID and
+all inputs must belong to the supplied shared delta, matching garble_and.
+
+Implementation:
+  Featureless API fallback calls garble_and twice.
+  batched-aes API records two ANDs and calls hash_eight once, borrowing lanes as
+  [left A0,A1,B0,B1,right A0,A1,B0,B1] with tweaks
+  [2*g0,2*g0,2*g0+1,2*g0+1,2*g1,2*g1,2*g1+1,2*g1+1].
+  Both IDs widen to u128 before multiplication, preserving u64::MAX.
+  One Zeroizing<[Label;8]> owns all returned hashes until both output owners
+  are complete. No secret WirePair is cloned, flattened or copied.
+  The existing four-hash finishing equations are extracted into one inline
+  borrowed helper, shared by single and paired garbling. It records no counts.
+  The helper retains explicit Zeroizing ownership of selected_delta.
+
+EQ8 adoption is only under aes-simd. Its first level is
+[[(WirePair,Table);2];2], using gate pairs [0,1] and [2,3]; second level is [4,5];
+final gate 6 remains single. Tables read in original order from those owners.
+Default AES64 first/second levels and table construction remain unchanged
+under not(aes-simd). No extra fallback buffers or pair copies enter that path.
+The common finish helper is marked inline to avoid an abstraction call.
+
+Root integration dependency (intentionally not edited here):
+  aes-simd must imply batched-aes.
+  GateHasher needs:
+    #[cfg(feature = "batched-aes")]
+    pub(crate) fn hash_eight(&self, labels: [&Label;8], tweaks: [u128;8])
+      -> [Label;8]
+  It returns the exact eight ordinary H values in input order. SIMD uses the
+  AES agent's encrypt_eight. AES64/AES32 test fallback can call hash_four twice,
+  with both [Label;4] results held in Zeroizing until copied to final output.
+  Fallback hash_four calls already record four hashes each: do not add another
+  unconditional eight-count increment. SIMD must record eight exactly once.
+  Do not pass N=8 into the existing AES64 hash_batch: its scratch has four lanes.
+
+Unchanged graph, bytes and safety:
+  3 paired calls * 2 ANDs + final single = 7 ANDs.
+  3 paired calls * 8 hashes + final four = 28 logical garbler hashes.
+  Evaluator unchanged at 14 hashes. XOR/NOT counts remain eight each.
+  Exact labels, tables, final output labels, gate IDs, tweaks, 272-byte PRG draw,
+  fresh-domain inputs and ownership/drop contracts stay unchanged.
+  Tables/Alice labels/returned label remain 224/128/16 bytes.
+  All indexing and branch conditions added by this proposal use public indices
+  or compile-time features, with no secret-indexed data lookup or secret branch.
+
+Independent evidence:
+  node oracle-garble8.mjs => oracle-garble8-result.json PASS.
+  Frozen original oracle.mjs/oracle-result.json and first-three-patch evidence
+  are preserved. The new independent Node/OpenSSL oracle extends those tests:
+  - 8 frozen paired garbling rows, including maximum gate/tweak boundaries;
+  - 512 fixed-random independent input pair cases (1,024 gate comparisons),
+    comparing all output/table bytes with original independent single garbling
+    and checking all four Boolean inputs per gate;
+  - 1,024 fresh full equality compositions, comparing every label/table/output
+    byte with original single-gate construction; exactly three eight-lane calls
+    and 28 real hashes are counted/asserted for each paired composition;
+  - existing 128 frozen evaluations, 8,192 XNOR pair comparisons and all 65,536
+    Boolean equality pairs still pass.
+  Fresh composition draws use the explicitly test-only SHA256 fixture domain;
+  this is composition evidence, not a new claim about the frozen BLAKE3 PRG.
+  Source tests additionally cover 64 seeds, three gate pairs and all truth
+  combinations, plus exact instrumentation count eight hashes/two ANDs.
+  Rustfmt parsed/formatted the proposal, and git apply --check passed against
+  the recorded scratch base. No Rust typecheck or IC measurement ran here.

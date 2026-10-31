@@ -1,0 +1,63 @@
+SIMD AES build002 actual IC audit: PASS.
+
+Run: playground/gc-20261031/round3-aes-simd-002
+Wasm SHA256: 358cb214f71799dccd04853c0b8ae9eb2ecbfa7555d032b8b9db71b49968d894
+Manifest SHA256: 8d4cc014e499f8e4691d29828a676e5d48dd4bc8963738fce4a61a5ff902000e
+Source parent: 4561b26e4e726c8871b2001dda61e5cebc669665
+The exact twelve reviewed source files match the immutable artifact archive,
+including the restored Zeroizing(doubled) guard. Build001 was never executed
+and contributes no performance measurement.
+
+Explicit artifact features are aes-simd, game-prg-simd, prg-simd and prg-xof4.
+Cargo implies batched-aes through aes-simd. Runtime is the same pinned normal13
+PocketIC binary as the qualified combined/baseline runs; executable, catalog,
+configuration and every trace identity match their hashes and receipts.
+
+All 639 raw trace ledgers reconcile. The 79 body and 79 harness populations each
+have two freshly staged samples; 316 setup captures are separately retained.
+All 41,918 actual per-item checksums equal the frozen reference. Whole-message,
+Counter 0 and page/cycle accounting are separate and complete. JSONL and all
+210 CSV/JSON rows agree. The 52 OT/full-protocol rows remain BLOCKED with null
+costs. No clocks or fuel values are converted into IC instructions.
+
+Installed-Wasm correctness passes all 1,024 equality pairs, 64 BLAKE3 byte cases,
+50 game-PRG cases including final four blocks and three terminal rejections,
+and 32 generic AES cases. Game outputs are independently anchored by JS BLAKE3
+and Python ChaCha with all 88 frozen Botan vectors; generic AES bytes also
+match OpenSSL 3.4.3. Guarded output canaries and exact end positions pass.
+One BLAKE3 prg-secret32 N100 sample costs 695448 versus 695493 whole instructions
+because fixture ID encoding crosses a one-byte varint boundary; body, prelude,
+check and page counters match. No other sample counter variation is hidden.
+
+Qualification scope: these GC hashes/gates/equality runs execute the SIMD
+public-zero-key owner. The 32 generic AES probe/benchmark rows still execute the
+existing fixslice32 crate backend. General-secret-key SIMD construction and its
+typed API have separate root native tests and independent source/model evidence;
+they are not independently target-probed by those generic AES32 rows.
+
+Compared with the combined round-3 image at N1000, total IC instructions:
+- Garbling EQ: body 95,100,345 -> 69,373,343;
+  whole 142,281,826 -> 113,502,878; page 2,640,000 -> 2,720,000.
+- Evaluation EQ: body 41,538,128 -> 38,566,180;
+  whole 48,071,325 -> 45,099,377; page 2,880,000 -> 2,960,000.
+- AND garbling: body 10,472,339 -> 9,924,337;
+  whole 49,965,583 -> 42,317,581; page 640,000 -> 720,000.
+- AND evaluation: body 9,224,061 -> 7,529,103;
+  whole 10,622,778 -> 8,927,820; page 480,000 -> 560,000.
+- Fixed-public-key AES setup: body 18,801,311 -> 7,071;
+  whole 28,961,838 -> 7,184,442; page 2,080,000 -> 400,000.
+
+The extra 80,000 page instructions in ordinary hash/gate calls remain inside
+whole updates. Setup now constructs a zero-sized owner reading a shared public
+schedule, so it must not be presented as secret-key AES expansion cost.
+Garbling whole updates include retained-output evaluation after Counter 0;
+those totals remain function-fixture costs rather than pure Alice protocol
+costs. Pair/hash counts come from the separately reviewed source/oracles, not
+a dynamic source profile in this primary image.
+
+Reproduction uses the flexible audit_ic_results.py from sibling source-review,
+with explicit run/reference/features/source-review/baseline/out paths. The
+machine receipt aes002-ic-audit.json pins all inputs and the permanent imported
+round-2 audit helper. No build, cache mutation or server invocation was performed
+by this independent audit. Later backend simplification, batch APIs and final
+counter images require their own review; this receipt belongs to build002 only.

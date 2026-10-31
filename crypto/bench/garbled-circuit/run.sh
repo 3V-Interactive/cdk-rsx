@@ -16,11 +16,11 @@ gc_manifest="$gc_repo_root/crypto/Cargo.toml"
 cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-garbled-circuit --locked --offline
 cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-garbled-circuit --features instrumentation --locked --offline
 cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-garbled-circuit --all-features --locked --offline
-cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-prg --locked --offline
-cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-aes --features fixslice32 --locked --offline
+cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-prg --all-features --locked --offline
+cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-aes --all-features --locked --offline
 cargo test --manifest-path "$gc_repo_root/crypto/algo/hash/vendor/blake3/Cargo.toml" \
   --features pure,zeroize,prepared_prefix64 --locked --offline prepared_prefix64
-cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-gc-bench --lib --locked --offline
+cargo test --manifest-path "$gc_manifest" -p cdk-rsx-crypto-gc-bench --lib --all-features --locked --offline
 node --test crypto/bench/garbled-circuit/matrix.test.mjs
 cargo build --manifest-path "$gc_manifest" -p cdk-rsx-crypto-gc-bench --bin gc-reference --release --locked --offline
 gc_reference_bin="$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/gc-reference"
@@ -50,15 +50,12 @@ node crypto/bench/garbled-circuit/run.mjs --artifact "$gc_run_root/artifact" \
   --out "$gc_run_root/results" --pocket-ic "$gc_pic_bin" --samples 2
 # Named opt-in PRG variants use the exact same native bytes and fresh staging.
 # Set GC_PRG_VARIANTS='' to run only the fixed scalar default baseline.
-for gc_prg_variant in ${GC_PRG_VARIANTS-optimized game-simd}; do
+for gc_prg_variant in ${GC_PRG_VARIANTS-control selected}; do
   gc_prg_cases=(--cases prg-fill,prg-init,prg-session-init,prg-session-stream,prg-secret32)
   case "$gc_prg_variant" in
     prg-simd|prg-xof4) gc_prg_features=(--features "$gc_prg_variant") ;;
-    optimized) gc_prg_features=(--features prg-xof4 --features batched-aes); gc_prg_cases=() ;;
-    game-simd)
-      gc_prg_features=(--features prg-xof4 --features batched-aes --features game-prg-simd)
-      gc_prg_cases=(--cases game-prg-chacha8-v1.fill,game-prg-chacha8-v1.secret32,game-prg-chacha12-v1.fill,game-prg-chacha12-v1.secret32,control-prg-chacha20-v1.fill,control-prg-chacha20-v1.secret32) ;;
-    aes32) gc_prg_features=(--features prg-xof4 --features aes32); gc_prg_cases=() ;;
+    control) gc_prg_features=(--features prg-xof4 --features batched-aes --features game-prg-simd); gc_prg_cases=() ;;
+    selected) gc_prg_features=(--features prg-xof4 --features aes-simd --features game-prg-simd); gc_prg_cases=() ;;
     *) exit 2 ;;
   esac
   python3 cdk-rsx/ver1/tools/build-app.py --manifest-path "$gc_manifest" \
@@ -72,7 +69,7 @@ done
 # Counter image is a separate build and correctness-only run, never primary cost.
 python3 cdk-rsx/ver1/tools/build-app.py --manifest-path "$gc_manifest" \
   --package cdk-rsx-crypto-gc-bench --name gc-bench-instrumented \
-  --features instrumentation --features prg-xof4 --features batched-aes \
+  --features instrumentation --features prg-xof4 --features aes-simd --features game-prg-simd \
   --out-dir "$gc_run_root/instrumented-artifact" --generated-dir "$gc_run_root" \
   --debug-artifacts --offline --locked
 node crypto/bench/garbled-circuit/run.mjs --artifact "$gc_run_root/instrumented-artifact" \

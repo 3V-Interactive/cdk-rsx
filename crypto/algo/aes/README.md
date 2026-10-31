@@ -1,12 +1,36 @@
 # Portable AES-128 primitive
 
-`cdk-rsx-crypto-aes` provides an explicitly selected 32-bit fixsliced AES-128
-encryption backend. Enable `fixslice32`; the default feature set exposes no
-cipher implementation. The implementation profile is
-`rustcrypto-aes128-fixslice32-v1` (`PROFILE_ID`). It uses the same AES algorithm
-and 128-bit block encoding as [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final).
-This is a block primitive for other constructions, without a mode or
-authentication.
+`cdk-rsx-crypto-aes` supplies constant-time AES-128 encryption with borrowed
+buffers and no allocation or host crypto. This is a block primitive, without
+an encryption mode or authentication.
+
+| Feature | Type | Parallel blocks | Expanded key |
+| --- | --- | ---: | ---: |
+| `fixslice32` | `Aes128` | 2 | 352 bytes, owned and wiped |
+| `simd128` | `Aes128Simd` | 8 | 1,408 bytes, owned and wiped |
+| `simd128` | `ZeroKeyAes128Simd` | 8 | Immutable public-zero-key schedule; owner is zero-sized |
+
+The SIMD types add borrowed/in-place `encrypt_eight` to the one/two/four-block
+methods below. Smaller calls use public zero dummy lanes. No secret selects
+addresses, branch directions or shuffle indices. Named secret scratch and
+owned schedules wipe at the end of their lifetime; compiler temporaries and
+register erasure are outside that guarantee. The Wasm64 SIMD feature uses the
+repository's pinned nightly compiler; native `u128` emulation is a correctness
+path, not an IC performance result.
+
+SIMD uses the pinned RustCrypto Boolean S-box with a byte-oriented fixsliced
+linear layer. Scratch owners are reused across the nine full rounds and wiped
+once per encryption call. [SIMD provenance](SIMD128-PROVENANCE.json) records its
+derivation, source and tests. The [measured comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round3.md)
+qualifies public-zero-key GC operations. Target tests additionally check the
+general-key constructor and eight-lane kernel; all typed APIs have separate
+native known-answer/differential tests. Public-zero-key construction costs are
+not general secret-key expansion costs.
+
+The default feature set exposes no cipher implementation. Both backends use
+the same [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final) AES bytes. The
+remaining source detail describes the fixed `fixslice32` reference profile
+`rustcrypto-aes128-fixslice32-v1` (`PROFILE_ID`).
 
 `Aes128::new(&[u8; 16])` borrows a general 128-bit key and caches its 352-byte
 expanded schedule. The owner has no `Clone`, `Debug` or serialization traits.

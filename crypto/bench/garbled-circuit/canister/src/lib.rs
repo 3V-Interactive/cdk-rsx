@@ -5,6 +5,7 @@ mod driver;
 pub mod fixture;
 pub mod game_prg;
 pub mod root;
+pub mod secret_batch;
 pub mod xof;
 
 const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
@@ -62,12 +63,58 @@ fn probe_game_prg(cases: Vec<api::GamePrgCase>, seed: u64) -> api::GamePrgProbe 
 }
 
 #[cdk_rsx::update(request_limits=XOF_LIMITS,response_limits=XOF_LIMITS)]
-fn probe_aes32(cases: Vec<api::Aes32Case>) -> api::ByteProbe {
+fn probe_aes(cases: Vec<api::AesCase>) -> api::ByteProbe {
     aes32::probe(&cases)
+}
+
+/// Full-output batch qualification, including partial lanes and atomic query rejection.
+#[cdk_rsx::update(request_limits=XOF_LIMITS,response_limits=XOF_LIMITS)]
+fn probe_secret_batch(cases: Vec<api::SecretBatchCase>, seed: u64) -> api::SecretBatchProbe {
+    secret_batch::probe(&cases, seed)
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn wire_bounds_admit_secret_batch_requests_and_maximum_cohorts() {
+        let cases = crate::secret_batch::reference_cases();
+        assert_eq!(cases.len(), 51);
+        assert_eq!(
+            cases
+                .iter()
+                .map(|case| case.count as usize * 32)
+                .sum::<usize>(),
+            21696
+        );
+        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), super::XOF_LIMITS).unwrap();
+        let (decoded, _): (Vec<crate::api::SecretBatchCase>, u64) =
+            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+        assert_eq!(decoded.len(), 51);
+        let response = crate::api::SecretBatchProbe {
+            ok: true,
+            error: String::new(),
+            records: (0..64)
+                .map(|_| crate::api::SecretBatchRecord {
+                    output: vec![255; 384].into(),
+                    canaries_ok: true,
+                    accepted: false,
+                })
+                .collect(),
+        };
+        let bytes = cdk_rsx::wire::encode(&response, super::XOF_LIMITS).unwrap();
+        let decoded: crate::api::SecretBatchProbe =
+            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+        assert_eq!(decoded.records.len(), 64);
+        assert_eq!(
+            decoded
+                .records
+                .iter()
+                .map(|record| record.output.len())
+                .sum::<usize>(),
+            24 * 1024
+        );
+    }
+
     #[test]
     fn wire_bounds_admit_new_primitive_probes() {
         let request = (crate::game_prg::reference_cases(), u64::MAX);
@@ -76,14 +123,14 @@ mod tests {
             cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
         assert_eq!(decoded.len(), 50);
         let aes = (0..64)
-            .map(|_| crate::api::Aes32Case {
+            .map(|_| crate::api::AesCase {
                 key: [255; 16],
                 input: [[255; 16]; 4],
                 blocks: 4,
             })
             .collect::<Vec<_>>();
         let bytes = cdk_rsx::wire::encode(&(aes,), super::XOF_LIMITS).unwrap();
-        let (decoded,): (Vec<crate::api::Aes32Case>,) =
+        let (decoded,): (Vec<crate::api::AesCase>,) =
             cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
         assert_eq!(decoded.len(), 64);
         let reply = crate::api::GamePrgProbe {

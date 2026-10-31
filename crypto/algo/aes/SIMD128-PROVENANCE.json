@@ -1,0 +1,101 @@
+{
+  "schema": "cdk-rsx-crypto-source-profile/v1",
+  "profile_id": "rustcrypto-aes128-simd128-byte-fixslice-v1",
+  "algorithm": "AES-128 encryption, ordinary 16-byte FIPS block encoding",
+  "feature": "simd128",
+  "parallel_real_blocks": 8,
+  "general_key_schedule_bytes": 1408,
+  "public_zero_owner_bytes": 0,
+  "public_zero_static_schedule_bytes": 1408,
+  "upstream": {
+    "repository": "https://github.com/RustCrypto/block-ciphers",
+    "crate": "aes",
+    "version": "0.8.4",
+    "git_commit": "f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b",
+    "source_path": "aes/src/soft/fixslice32.rs",
+    "source_file_sha256": "c69c0fa430cb62c4d88a13d5c3387202e1962b47978a6a7026bd34789f2d2577",
+    "copied_function": "sub_bytes",
+    "license": "MIT OR Apache-2.0",
+    "license_paths": [
+      "vendor/LICENSE-MIT",
+      "vendor/LICENSE-APACHE"
+    ],
+    "source_verified_byte_equal": true
+  },
+  "local_changes": {
+    "src/simd128/sbox.rs": "Only signature generalized from u32 slice to a fixed array of Copy + XOR + AND and redundant length assertion removed. Every Boolean expression and assignment is unchanged.",
+    "src/simd128/vector.rs": "Safe SIMD128 bitwise operations, lane shifts and compile-time byte shuffles, with native u128 emulation. Implements zeroize::DefaultIsZeroes because Default is the all-zero vector.",
+    "src/simd128.rs": "Constant-time generic key expansion, zero-sized public-zero-key owner, typed borrowed one/two/four/eight APIs, byte-oriented fixsliced rounds, explicit wiping of secret owner arrays; linear-layer scratch is reused within one complete call and wiped on kernel exit.",
+    "src/simd128/zero_keys.rs": "Single immutable public-zero-key preexpanded schedule from independent FIPS polynomial arithmetic, checked against generic model and OpenSSL.",
+    "src/simd128/tests.rs": "FIPS 197, SP800-38A, general-key/lane differential corpus, every transpose basis bit, unaligned sentinels and owner contracts."
+  },
+  "construction_unchanged": {
+    "aes": "standard AES-128 with arbitrary secret key supported",
+    "gc_hash": "AES_0(double(L) XOR LE128(t)) XOR double(L) XOR LE128(t)",
+    "gf": "little-endian x^128+x^7+x^2+x+1; reduction 0x87",
+    "half_gate": "unchanged ZRE TG || TE, 32 bytes",
+    "suite_changes": "none"
+  },
+  "secrets": {
+    "generic_schedule": "Private owner; zeroize on Drop. No Clone/Debug/Serde.",
+    "named_scratch": "Zeroizing guards for state, per-call rotated/sum arrays, key words, raw round bytes and plane bytes. The two linear-layer scratch owners remain private to one encrypt_state call and wipe on normal return or unwind.",
+    "original_key_and_api_buffers": "Caller-owned and never automatically erased.",
+    "limits": "No claim to wipe all compiler-generated copies or registers."
+  },
+  "source_files": {
+    "src/simd128/sbox.rs": {
+      "bytes": 4509,
+      "sha256": "466dc0cbbac51684e62a4aa1e6e2eda0bc10f2ff927ad4d3bd52d1999c8aae82"
+    },
+    "src/simd128/tests.rs": {
+      "bytes": 8747,
+      "sha256": "38e6362230cf867156c9c665909feb19fa4061258d928605c7032cc9fa8cf5e7"
+    },
+    "src/simd128/vector.rs": {
+      "bytes": 8467,
+      "sha256": "fae2e7de714486843c92ea8beeea29ee1383283b96cfa67d4d43d0d4b548cdae"
+    },
+    "src/simd128/zero_keys.rs": {
+      "bytes": 9938,
+      "sha256": "1d61fc8244fae696fffd88ed33d1fba1d41ef0e56f4f03f0190c8020d72982a1"
+    },
+    "src/simd128.rs": {
+      "bytes": 11188,
+      "sha256": "fb3bfabfd38b88c82ccf030ec32a9544709fc1ae5c31ccfe0a2001e90a9a2f1f"
+    }
+  },
+  "qualification": {
+    "python_source_model": "PASS; research/model-results.json",
+    "rust_native": "Not executed by family agent; root owns builds.",
+    "installed_wasm": "Not executed by family agent; root owns builds.",
+    "ic_instruction_cost": "Unmeasured; no default-performance recommendation."
+  },
+  "references": [
+    {
+      "url": "https://csrc.nist.gov/pubs/fips/197/final",
+      "role": "AES round and key expansion specification"
+    },
+    {
+      "url": "https://csrc.nist.gov/pubs/sp/800/38/a/final",
+      "role": "AES-128 ECB four-block known answers"
+    },
+    {
+      "url": "https://eprint.iacr.org/2009/129.pdf",
+      "title": "Faster and Timing-Attack Resistant AES-GCM",
+      "authors": [
+        "Emilia Kasper",
+        "Peter Schwabe"
+      ],
+      "role": "Eight-block byte-position bitslice background; no native speed result used as an IC claim"
+    },
+    {
+      "url": "https://eprint.iacr.org/2020/1123.pdf",
+      "title": "Fixslicing AES-like Ciphers",
+      "role": "Round-dependent state permutation background"
+    },
+    {
+      "url": "https://doc.rust-lang.org/core/arch/wasm64/",
+      "role": "Wasm SIMD128 intrinsics; target compiler pinned by root build receipt"
+    }
+  ]
+}

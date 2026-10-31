@@ -1,0 +1,17 @@
+[
+  {
+    "patch": "01-evaluator-level-batching.patch",
+    "sha256": "50d7fb5dd632a18a273730fd9f578f0326bee1374da185b4f2a12defd7960d8d",
+    "bytes": 6000
+  },
+  {
+    "patch": "02-fused-finishing.patch",
+    "sha256": "fe75c9cee6bf09997acb9b90a9edd596ae02a313e4ce9a792aaf1e11e622da94",
+    "bytes": 4265
+  },
+  {
+    "patch": "03-fused-xnor.patch",
+    "sha256": "11c9a7635382efe859d506a89e1b280117abe2de07e12ce65b1f79e37f7ee017",
+    "bytes": 4480
+  }
+]

@@ -380,3 +380,87 @@ fn every_secret_owner_requires_drop_wiping() {
     requires_drop_wipe::<ChaCha12>();
     requires_drop_wipe::<ChaCha20>();
 }
+
+#[test]
+fn bulk_secrets_match_independent_counter_zero_streams() {
+    for profile in PROFILES {
+        let session = Session::new([0x35; 32], &[0x79; 32], profile);
+        for purpose in [0, 1, 127, 255] {
+            for first in [
+                0,
+                1,
+                255,
+                256,
+                u32::MAX as u64 - 1,
+                u32::MAX as u64,
+                1u64 << 32,
+                u64::MAX - 16,
+            ] {
+                for count in [0, 1, 2, 3, 4, 5, 7, 8, 15, 16, 17] {
+                    let mut actual = std::vec![[0xa5; 32]; count];
+                    session.fill_secrets(first, purpose, &mut actual).unwrap();
+                    for (index, secret) in actual.iter().enumerate() {
+                        let query = first + index as u64;
+                        let expected = reference_block(
+                            profile.rounds(),
+                            &session.key,
+                            &query_nonce(query, purpose),
+                            0,
+                        );
+                        assert_eq!(
+                            secret.as_slice(),
+                            &expected[..32],
+                            "{profile:?} first={first} count={count} index={index}"
+                        );
+                        let mut separate = [0x5a; 32];
+                        session.stream(query, purpose).fill(&mut separate).unwrap();
+                        assert_eq!(secret, &separate);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn bulk_secret_range_rejects_before_any_output_write() {
+    for profile in PROFILES {
+        let session = Session::new([0x35; 32], &[0x79; 32], profile);
+        session.fill_secrets(u64::MAX, 255, &mut []).unwrap();
+        for (first, count) in [(u64::MAX, 2), (u64::MAX - 1, 3), (u64::MAX - 3, 5)] {
+            let mut output = std::vec![[0x93; 32]; count];
+            assert_eq!(
+                session.fill_secrets(first, 255, &mut output),
+                Err(Error::Exhausted)
+            );
+            assert!(output.iter().all(|secret| *secret == [0x93; 32]));
+        }
+        for count in [1, 2, 3, 4, 5, 7, 8, 9] {
+            let first = u64::MAX - (count as u64 - 1);
+            let mut output = std::vec![[0x79; 32]; count];
+            session.fill_secrets(first, 255, &mut output).unwrap();
+            for (index, secret) in output.iter().enumerate() {
+                let expected = reference_block(
+                    profile.rounds(),
+                    &session.key,
+                    &query_nonce(first + index as u64, 255),
+                    0,
+                );
+                assert_eq!(secret.as_slice(), &expected[..32]);
+            }
+        }
+    }
+}
+
+#[test]
+fn allocation_free_bulk_query_preflight_covers_u64_boundary() {
+    for first in [0, 1, u64::MAX - 1, u64::MAX] {
+        assert_eq!(checked_query_range(first, 0), Ok(()));
+        assert_eq!(checked_query_range(first, 1), Ok(()));
+    }
+    assert_eq!(checked_query_range(0, u64::MAX), Ok(()));
+    assert_eq!(checked_query_range(1, u64::MAX), Ok(()));
+    for (first, count) in [(2, u64::MAX), (u64::MAX, 2), (u64::MAX - 1, 3)] {
+        assert_eq!(checked_query_range(first, count), Err(Error::Exhausted));
+    }
+}

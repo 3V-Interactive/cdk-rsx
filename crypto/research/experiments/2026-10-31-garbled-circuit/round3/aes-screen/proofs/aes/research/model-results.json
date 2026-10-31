@@ -1,0 +1,27 @@
+{
+  "scope": "Rust-source model only; Rust/Wasm execution and IC costs remain unmeasured",
+  "openssl_version": "OpenSSL 3.4.3 30 Sep 2025 (Library: OpenSSL 3.4.3 30 Sep 2025)",
+  "orthogonalization_basis_bits": 1024,
+  "sbox_truth_table_inputs": 256,
+  "linear_layer_batches": 256,
+  "linear_layer_blocks": 2048,
+  "general_keys": 256,
+  "general_key_candidate_blocks": 7680,
+  "zero_key_candidate_blocks": 512,
+  "fips_known_answers": 2,
+  "status": "PASS",
+  "source_sha256": {
+    "proposal/crypto/algo/aes/Cargo.toml": "9cbef948ca0eedea6a4c68e3bda8d59f405e506ef654ea2eaaf5599453eb42f0",
+    "proposal/crypto/algo/aes/SIMD128-PROVENANCE.json": "2bdf036bb8e21eb985007a9535586bd0386f4f9e65bcc1667ba8f8b6f5fac431",
+    "proposal/crypto/algo/aes/src/lib.rs": "b20c41c61e0ff602af26dd0adb50bf2451c0e20c1d5ebd7e25401fa472c6bc13",
+    "proposal/crypto/algo/aes/src/simd128/sbox.rs": "466dc0cbbac51684e62a4aa1e6e2eda0bc10f2ff927ad4d3bd52d1999c8aae82",
+    "proposal/crypto/algo/aes/src/simd128/tests.rs": "38e6362230cf867156c9c665909feb19fa4061258d928605c7032cc9fa8cf5e7",
+    "proposal/crypto/algo/aes/src/simd128/vector.rs": "e63397f72288a7f16ab864029845150c417abd3f8009a4e09770cd388d5793d3",
+    "proposal/crypto/algo/aes/src/simd128/zero_keys.rs": "1d61fc8244fae696fffd88ed33d1fba1d41ef0e56f4f03f0190c8020d72982a1",
+    "proposal/crypto/algo/aes/src/simd128.rs": "6782bf8e198fea5e421491bb7e9757c4aa8095817bce9274d4c608eeb606b46d"
+  },
+  "gc_frozen_hash_vectors": 12,
+  "gc_frozen_half_gate_tables": 8,
+  "gc_frozen_gate_evaluations": 32,
+  "gc_fixture_sha256": "25bfc19da5883cc65b35823535b419b8bc2f889ee93df30d25804f3b7c98f6b7"
+}

@@ -1,0 +1,25 @@
+{
+  "factory_commit": "296c253b0cce63ed66168c888adc3013568fcb13",
+  "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+  "patch": "direct-writer.patch",
+  "patch_sha256": "fdd5a490a30c4386ab2874a0fd2372b67489a0a2b22969f27f617e9f61e85289",
+  "patch_base": "main296c253b, not key-borrow.patch; key borrow is already included",
+  "sources": {
+    "crypto/algo/prg/src/lib.rs": {
+      "baseline_sha256": "8919379cfe45c3e6ac07e13cbf660aaaa0f3da98c31114b42edeef7a7dc15d7e",
+      "candidate_sha256": "eb06464d063b062685b8a09f76ce5d7d3b1cfaf43ccefd7b1c26dfece91d7f77"
+    },
+    "crypto/algo/prg/src/wasm_simd.rs": {
+      "baseline_sha256": "32220d87d6091f069f0ccfa0bc59f0afc2dc5d503a1464fe9af5641e0d948699",
+      "candidate_sha256": "3be01cf7cc33210b2fac3d40ac3d99a41b18260df7a348b6fb4bdc0a469ec4b3"
+    }
+  },
+  "proofs": {
+    "proof.md": "dbf163f412d4db42e3ab281f882230a4eb9216baa39fd8c7ba07570f9b791340",
+    "verification.json": "0db1c1384d1c4fd264f35b00bf9300ab97065dd3245d1110211d1588983b57db",
+    "verify_candidate.py": "34c8f3bf97d34201ae0275a1c661ddf63243c3d2efe1f727fa2741662a2be6ec"
+  },
+  "no_main_edits": true,
+  "no_cargo_build_or_server": true,
+  "upstream": "Existing pins, source identities, licenses and Botan fixture unchanged. Local code derives the schedule from the already provenance-recorded SIMD module; no new external source copied."
+}

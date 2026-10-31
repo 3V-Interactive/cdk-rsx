@@ -1,0 +1,8 @@
+{
+  "wire-runtime.mjs": "812ffaaaca383d4823409255fcbe804ab816b74136c781fdb202c49bcc0224c9",
+  "gc-r3-selected.wire.codec.mjs": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167",
+  "adapter_sha256": "7a9fda124e0a84cca65d80650375f8b8fda48eb287ec68b701c7eb8a3d3c06e2",
+  "artifact_helper_original_sha256": "e67cff57043c06a24ce164b4c818f90166d40f4e3207f803958f3d832b356f79",
+  "artifact_helper_local_sha256": "40180a8a04225aae1976e7f5bb4c0137479a61fa89e5dc3ee5a47a7f3d85f207",
+  "artifact_helper_change": "Only Wire adapter import path remapped to result-local unmodified factory adapter."
+}

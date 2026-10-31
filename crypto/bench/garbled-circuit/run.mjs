@@ -6,7 +6,7 @@ import {appendFile,mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises
 import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {SUITE,SUITE_NAME,REQUIRED_FIELDS,blockedRows,csv,median,options,p95,selectedRows,xofCohorts,rowProfile} from './matrix.mjs';
+import {SUITE,SUITE_NAME,REQUIRED_FIELDS,blockedRows,csv,median,options,p95,selectedRows,xofCohorts,secretBatchCohorts,rowProfile} from './matrix.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url)), ROOT=resolve(HERE,'../../..');
 const json=(_,value)=>typeof value==='bigint'?value.toString():value;
@@ -28,7 +28,7 @@ function commit(path) {
   assert.equal(result.status,0,result.stderr);return result.stdout.trim();
 }
 async function sources() {
-  const files=['run.mjs','matrix.mjs','run.sh','canister/Cargo.toml','canister/src/fixture.rs','canister/src/xof.rs','canister/src/game_prg.rs','canister/src/aes32.rs','canister/src/bin/reference.rs',
+  const files=['run.mjs','matrix.mjs','run.sh','canister/Cargo.toml','canister/src/fixture.rs','canister/src/xof.rs','canister/src/game_prg.rs','canister/src/secret_batch.rs','canister/src/api.rs','canister/src/lib.rs','canister/src/aes32.rs','canister/src/bin/reference.rs',
     '../../../crypto/Cargo.lock','../../../tests/pocketic/wire-client.mjs',
     '../../../tests/pocketic/package-lock.json','../../../bench/minima-graph/measurement.mjs',
     '../../../bench/minima-graph/artifacts.mjs','../../../bench/minima/measurement.mjs',
@@ -78,7 +78,7 @@ async function localTools(output,path) {
 function identity(artifact) {
   const features=[...artifact.receipt.features].sort();
   const prgVariant=features.includes('prg-xof4')?'prg-xof4':features.includes('prg-simd')?'prg-simd':'portable-scalar';
-  const variant=prgVariant+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('aes32')?'+aes32':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'');
+  const variant=prgVariant+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'')+(features.includes('aes-simd')?'+aes-simd':'');
   return {suite_id:SUITE,suite_name:SUITE_NAME,source_commit:artifact.receipt.commit,artifact_hash:artifact.receipt.wasmSha256,
     runtime:'PocketIC normal13; actual prepared wasm64 typed-root',meter_unit:'IC instructions',
     build_profile:{profile:'canonical-release',features},variant,artifact_features:features,peak_heap_bytes:null,
@@ -119,7 +119,7 @@ function summarize(artifact,row,samples,controls,{control=false}={}) {
     logical_return_label_bytes:equality&&!control?16*row.batch:null,
     logical_payload_direction:equality?{garbling:'Alice to Bob',return_label:'Bob to Alice'}:null,
     payload_scope:'Only exact logical GC value sizes are listed; no network transport or framing was executed.',
-    raw_cost_scope:'Counter0 body includes per-query temporary stream/helper drops; retained-output checks, checksum and retained-owner drops follow the counter. Whole-message cost remains authoritative.',
+    raw_cost_scope:row.case_id.endsWith('.batch-secret32')?'Counter0 body includes exactly one Session::fill_secrets call for the actual independent query domains, output writes and all helper drops. Scalar fallback loops ordinary streams; SIMD batches queries. Retained-output verification and checksums follow the counter; whole-message cost remains authoritative.':'Counter0 body includes per-query temporary stream/helper drops; retained-output checks, checksum and retained-owner drops follow the counter. Whole-message cost remains authoritative.',
     adjusted_cost_scope:'Diagnostic raw body minus separately measured empty-harness median. Never replaces raw or whole-message instructions.',
     samples};
 }
@@ -148,7 +148,7 @@ export async function main(argv=process.argv.slice(2)) {
   try {
     const {loadArtifact,createWireActor,encodeWireArgs,artifactPath}=await localTools(output,opt.artifact);
     artifact=await loadArtifact(artifactPath,'garbled-circuit',iface=>{
-      assert.deepEqual(iface.methods.map(m=>m.name).sort(),['setup','run','clear','noop','footprint','probe_equality','probe_xof','probe_game_prg','probe_aes32'].sort());
+      assert.deepEqual(iface.methods.map(m=>m.name).sort(),['setup','run','clear','noop','footprint','probe_equality','probe_xof','probe_game_prg','probe_aes','probe_secret_batch'].sort());
       for (const method of iface.methods) assert.equal(method.mode,method.name==='footprint'?'query':'update');
     });
     const manifest=JSON.parse(await readFile(artifact.receipt.manifestPath,'utf8'));
@@ -233,13 +233,30 @@ export async function main(argv=process.argv.slice(2)) {
         assert.deepEqual(Buffer.from(record.output),Buffer.from(expected.output),'Independent RustCrypto game PRG byte mismatch');
       });game.push({case_indices:cohort.map(item=>item.index),capture:captured});
     }
-    const aes32=await capture('aes32-bytewise','probe_aes32',()=>actor.probe_aes32(reference.aes32_probe.cases));
+    const secret_batch=[];
+    assert.equal(reference.secret_batch_probe.cases.length,reference.secret_batch_probe.expected.length);
+    assert.equal(reference.secret_batch_probe.cases.length,51);
+    for (const [cohortIndex,cohort] of secretBatchCohorts(reference.secret_batch_probe.cases).entries()) {
+      const request=cohort.map(({record})=>({...record,first_query:BigInt(record.first_query)}));
+      const captured=await capture(`secret-batch-bytewise-${cohortIndex}`,'probe_secret_batch',()=>actor.probe_secret_batch(request,BigInt(opt.seed)));
+      assert.ok(captured.ok&&captured.reply.ok,captured.error??captured.reply?.error);
+      assert.equal(captured.reply.records.length,cohort.length);
+      captured.reply.records.forEach((record,i)=>{
+        const expected=reference.secret_batch_probe.expected[cohort[i].index];
+        assert.equal(record.canaries_ok,true,'Secret batch canary changed');
+        assert.equal(record.accepted,expected.accepted,'Secret batch query-range verdict mismatch');
+        assert.deepEqual(Buffer.from(record.output),Buffer.from(expected.output),'Independent RustCrypto batch-secret32 byte mismatch');
+      });
+      secret_batch.push({case_indices:cohort.map(item=>item.index),capture:captured});
+    }
+    const aes32=await capture('aes32-bytewise','probe_aes',()=>actor.probe_aes(reference.aes32_probe.cases));
     assert.ok(aes32.ok&&aes32.reply.ok,aes32.error??aes32.reply?.error);
     assert.equal(aes32.reply.outputs.length,reference.aes32_probe.expected.length);
     aes32.reply.outputs.forEach((bytes,i)=>assert.deepEqual(Buffer.from(bytes),Buffer.from(reference.aes32_probe.expected[i]),'Independent RustCrypto AES byte mismatch'));
     await save(join(output,'correctness.json'),{native_exhaustive_pairs:65536,
       wasm_bounded_pairs:reference.probe.pairs.length,native_reference_sha256:sha(referenceBytes),probe,
       xof_bytewise_cases:64,xof,game_prg_bytewise_cases:reference.game_prg_probe.cases.length,game,aes32_bytewise_cases:reference.aes32_probe.cases.length,aes32,
+      secret_batch_bytewise_cases:reference.secret_batch_probe.cases.length,secret_batch,
       scope:'Actual installed Wasm values match native checksums and independent cleartext equality for every bounded pair.'});
     if (opt['correctness-only']) {
       await save(join(output,'results.json'),{status:'PASS',gc_suite_id:SUITE,standalone_profiles:reference.standalone_profiles,instrumented:!!opt.instrumented,

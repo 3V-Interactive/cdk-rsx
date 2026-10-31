@@ -1,0 +1,63 @@
+Frozen GC composition proposal — 2026-10-31
+
+Scope: scratch-only source proposals. Main checkout and user changes untouched.
+No Cargo, lockfile, build/cache or PocketIC operations were performed by this agent.
+Three ordered patches; use the hashes in patches.json after rustfmt:
+
+01-evaluator-level-batching.patch
+  Adds evaluate_and_two(hasher, [GateId;2], [(&Label,&Label);2], [&HalfGateTable;2]).
+  Featureless implementation calls evaluate_and twice. With batched-aes, it calls
+  hash_four once in A_gate0,B_gate0,A_gate1,B_gate1 order. Every tweak still equals
+  2*gate or 2*gate+1, widened to u128 first. The EQ8 helper uses independent pairs
+  [0,1], [2,3] and [4,5], then single gate 6. Its first level is [[Label;2];2],
+  avoiding pair-result copies into an additional flat buffer. All levels remain
+  Zeroizing. AES64 batch count changes from 7 to 4, with 14 real hashes unchanged.
+  This is an operation-count/source fact, not an instruction-cost measurement.
+  Adds 3,072 paired AND truth/comparison cases over 64 seeds, three gate pairs
+  (including u64::MAX), all 16 combinations of the four independent input bits.
+
+02-fused-finishing.patch (after 01)
+  Keeps featureless original equations. Batched garbler computes TG and TE as
+  before, then C0[i]=Ha0[i] XOR Hb0[i] XOR (TG[i]&mask(pa)) XOR
+  ((Hb0[i] XOR Hb1[i])&mask(pb)). This uses TE XOR A0 = Hb0 XOR Hb1.
+  Batched evaluator computes output[i]=Ha[i] XOR Hb[i] XOR (TG[i]&mask(a0)) XOR
+  ((TE[i] XOR A[i])&mask(b0)). This helper serves single and paired evaluation.
+  WG/WE arrays are never materialized. Their old drop wipes are unnecessary
+  because no independent WG/WE owned buffers remain. All hash arrays retain
+  Zeroizing; garbler selected_delta now has explicit Zeroizing ownership too.
+
+03-fused-xnor.patch (after 02)
+  Adds free_xnor/evaluate_xnor over the existing borrowed owners. No new secret
+  type, cloning/debugging/serialization accessor, or ownership break is introduced.
+  For the garbler, (A0 XOR B0 XOR delta, A0 XOR B0) equals
+  (A1 XOR B0, (A1 XOR B0) XOR delta). Construct that retained WirePair directly
+  instead of constructing an XOR WirePair and copying its swapped labels.
+  Evaluator NOT is label identity, so it returns XOR directly into the existing
+  Zeroizing XNOR level. XOR/NOT logical counts stay eight each. Selected helper
+  adoption is under batched-aes; the featureless equality path remains the reference.
+  Existing AliceQueryState/BobQueryState/OutputSecret/WirePair/Delta definitions
+  and drops are unchanged. Adds 1,024 fused-XNOR truth cases plus pair-byte checks.
+
+Unchanged contracts:
+  Fresh PRG construction, session/query/purpose domain, 272-byte draw and offsets;
+  complete input/output owner lifetimes; exact gate IDs and balanced graph;
+  4 garbler/2 evaluator hashes per AND; 7 ANDs and 8 XORs/8 NOTs per party;
+  224-byte tables, 128-byte Alice labels and 16-byte returned label;
+  public-only indexing and byte masks (no secret-indexed table or branches).
+
+Independent evidence:
+  node oracle.mjs => oracle-result.json PASS.
+  Uses Node v24.11.1/OpenSSL 3.4.3 AES and separate byte/integer equations, no Rust.
+  Eight frozen OpenSSL half-gate rows, including maximum gate/tweak boundaries;
+  128 frozen evaluation comparisons across original/fused and paired lanes;
+  1,024 fresh full equality compositions with byte-for-byte table/input/output
+  comparisons across original and all three proposals; 8,192 XNOR wire pairs;
+  all 65,536 boolean equality pairs. These independent fresh composition draws
+  use a test-only SHA256 fixture domain, not a claim about the frozen BLAKE3 PRG.
+  The PRG implementation is not changed by these patches.
+
+  All three patches pass git apply --check against their corresponding scratch
+  snapshots. Rustfmt --edition 2024 --config skip_children=true parsed/formatted
+  every candidate source file. No Rust typecheck, Rust tests or IC measurement
+  was run here; the root build owner must compile, run the existing full semantic
+  and structural tests, and measure the matched functions before keeping changes.

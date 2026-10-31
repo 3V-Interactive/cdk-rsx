@@ -1,0 +1,14 @@
+{
+  "scope": "Source body equivalence and poisoned reused-scratch source model. No Rust/Wasm execution or IC measurement.",
+  "status": "PASS",
+  "mix_columns_equations_identical": true,
+  "encrypt_state_control_and_calls_identical_except_scratch_borrows": true,
+  "secret_key_expansion_byte_identical": true,
+  "sbox_static_zero_keys_and_tests_byte_identical": true,
+  "vector_code_identical_except_comment_correction": true,
+  "poisoned_per_call_scratch_owners": 4318,
+  "checked_rounds_without_read_before_write": 19431,
+  "normal_return_and_unwind_ownership": "Both scratch values remain Zeroizing<State> guards local to encrypt_state, with only disjoint mutable borrows escaping to synchronous helpers. They Drop before the function returns or unwinds.",
+  "zeroize_1_9_1_correction": "DefaultIsZeroes blanket Zeroize calls volatile_write; helper directly calls ptr::write_volatile, without an additional explicit compiler fence.",
+  "candidate_core_sha256": "fb3bfabfd38b88c82ccf030ec32a9544709fc1ae5c31ccfe0a2001e90a9a2f1f"
+}

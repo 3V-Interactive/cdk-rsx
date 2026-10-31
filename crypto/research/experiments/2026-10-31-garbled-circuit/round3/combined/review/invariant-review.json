@@ -1,0 +1,51 @@
+{
+  "schema": "gc-r3-independent-invariant-review-v1",
+  "status": "PASS_SOURCE_AND_MODELS",
+  "scope": "Exact applied-source/candidate matching, independently implemented symbolic counter/cache model and algebra; no Rust compilation/execution or IC performance claim",
+  "baseline": "296c253b",
+  "source_files": [
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/prg/src/lib.rs",
+      "bytes": 9946,
+      "sha256": "eb06464d063b062685b8a09f76ce5d7d3b1cfaf43ccefd7b1c26dfece91d7f77"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/prg/src/wasm_simd.rs",
+      "bytes": 10726,
+      "sha256": "3be01cf7cc33210b2fac3d40ac3d99a41b18260df7a348b6fb4bdc0a469ec4b3"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/circuit.rs",
+      "bytes": 29393,
+      "sha256": "b910f531d9372817952896a8234ec6b680a7755f4dfe55e23276063179f5425e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/lib.rs",
+      "bytes": 2539,
+      "sha256": "9745542807c18badd35aa792322606744e290b8875d1af4aa9c503bbe9834ae0"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/label.rs",
+      "bytes": 4025,
+      "sha256": "c21b3bbec81c93622fac2ed813f6a89beda75a67b8e98dac33020450acbfdd0b"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/src/hash.rs",
+      "bytes": 13813,
+      "sha256": "dfa5ddb27ea1c53d6b041f2163132bce7f3bc763620d1330631c65f30558a3d2"
+    }
+  ],
+  "symbolic_fills": 204420,
+  "atomic_rejections": 30574,
+  "arbitrary_hash_mask_algebra_cases": 4096,
+  "raw_pointer_geometry_cases": 79,
+  "position_count": 706,
+  "seed": "0x4F5452474333",
+  "invariant": "For p<MAX with r=p%64>0: cached=r; core counter=(floor(p/64)+1) mod 2^32; cache[r..64] is the containing-block suffix. For r=0: cached=64, core counter=floor(p/64) mod 2^32. At MAX the zero wrapped counter is unreachable by nonempty fills. Preflight precedes mutation.",
+  "qualifications_pending": [
+    "Compiler-owner native tests",
+    "actual installed-Wasm byte/canary/counter probes",
+    "compiled secret-path/zeroization inspection",
+    "matched IC cost comparison"
+  ]
+}

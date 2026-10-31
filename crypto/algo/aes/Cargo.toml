@@ -10,6 +10,8 @@ publish = false
 default = []
 # Select the portable u32 backend explicitly, including on 64-bit targets.
 fixslice32 = ["dep:cipher", "dep:zeroize"]
+# Independent Wasm SIMD128 backend; native u128 is correctness emulation.
+simd128 = ["dep:zeroize"]
 
 [dependencies]
 cipher = { version = "=0.4.4", default-features = false, optional = true }

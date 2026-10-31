@@ -303,3 +303,87 @@ fn store_group_row(out: &mut [u8; 256], block: usize, row: usize, value: v128) {
     // 16-byte write lies within the typed 256-byte output group.
     unsafe { v128_store(out.as_mut_ptr().add(block * 64 + row * 16).cast(), value) };
 }
+
+/// Four independent counter-zero query domains per vector group. The caller
+/// preflights the complete query range before any write. Only the first eight
+/// words of each completed block are emitted; this is the existing secret32.
+pub(crate) fn fill_secrets<R: Rounds>(
+    key: &[u8; 32],
+    first_query: u64,
+    purpose: u8,
+    output: &mut [[u8; 32]],
+) {
+    let initial = SecretVectors(core::array::from_fn::<_, 16, _>(|i| {
+        let word = match i {
+            0 => 0x6170_7865,
+            1 => 0x3320_646e,
+            2 => 0x7962_2d32,
+            3 => 0x6b20_6574,
+            4..=11 => u32::from_le_bytes(key[(i - 4) * 4..(i - 3) * 4].try_into().unwrap()),
+            15 => u32::from(purpose),
+            _ => 0,
+        };
+        i32x4_splat(word as i32)
+    }));
+    let mut s = SecretVectors(initial.0);
+    for (group_index, out) in output.chunks_mut(4).enumerate() {
+        // Every active lane is in the preflighted range. Inactive final lanes
+        // duplicate the last active query; they are never written to output.
+        let first = first_query + group_index as u64 * 4;
+        let last = out.len() - 1;
+        let q0 = first;
+        let q1 = first.wrapping_add(core::cmp::min(1, last) as u64);
+        let q2 = first.wrapping_add(core::cmp::min(2, last) as u64);
+        let q3 = first.wrapping_add(last as u64);
+        s.0 = initial.0;
+        s.0[13] = i32x4(q0 as i32, q1 as i32, q2 as i32, q3 as i32);
+        s.0[14] = i32x4(
+            (q0 >> 32) as i32,
+            (q1 >> 32) as i32,
+            (q2 >> 32) as i32,
+            (q3 >> 32) as i32,
+        );
+        for _ in 0..R::COUNT {
+            quarter::<16, 0, 4, 8, 12>(&mut s.0);
+            quarter::<16, 1, 5, 9, 13>(&mut s.0);
+            quarter::<16, 2, 6, 10, 14>(&mut s.0);
+            quarter::<16, 3, 7, 11, 15>(&mut s.0);
+            quarter::<16, 0, 5, 10, 15>(&mut s.0);
+            quarter::<16, 1, 6, 11, 12>(&mut s.0);
+            quarter::<16, 2, 7, 8, 13>(&mut s.0);
+            quarter::<16, 3, 4, 9, 14>(&mut s.0);
+        }
+        for i in 0..8 {
+            s.0[i] = i32x4_add(s.0[i], initial.0[i]);
+        }
+        for row in 0..2 {
+            let (a, b, c, d) = (
+                s.0[4 * row],
+                s.0[4 * row + 1],
+                s.0[4 * row + 2],
+                s.0[4 * row + 3],
+            );
+            let ab0 = i32x4_shuffle::<0, 4, 1, 5>(a, b);
+            let ab1 = i32x4_shuffle::<2, 6, 3, 7>(a, b);
+            let cd0 = i32x4_shuffle::<0, 4, 1, 5>(c, d);
+            let cd1 = i32x4_shuffle::<2, 6, 3, 7>(c, d);
+            store_secret_row(&mut out[0], row, i64x2_shuffle::<0, 2>(ab0, cd0));
+            if out.len() > 1 {
+                store_secret_row(&mut out[1], row, i64x2_shuffle::<1, 3>(ab0, cd0));
+            }
+            if out.len() > 2 {
+                store_secret_row(&mut out[2], row, i64x2_shuffle::<0, 2>(ab1, cd1));
+            }
+            if out.len() > 3 {
+                store_secret_row(&mut out[3], row, i64x2_shuffle::<1, 3>(ab1, cd1));
+            }
+        }
+    }
+}
+
+#[inline(always)]
+fn store_secret_row(out: &mut [u8; 32], row: usize, value: v128) {
+    // SAFETY: callers use rows 0..2, so both complete 16-byte writes lie in
+    // the typed 32-byte secret. Only existing active output lanes are passed.
+    unsafe { v128_store(out.as_mut_ptr().add(row * 16).cast(), value) };
+}

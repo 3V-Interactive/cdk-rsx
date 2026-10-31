@@ -1,0 +1,82 @@
+Final function-source review: PASS, no findings.
+
+Nineteen exact input hashes are in source-review.json. This review covers the
+new batch PRG API, reused AES scratch, deleted GC AES32 selector and new probes;
+it does not replace the earlier frozen combined/AES002 receipts. Main, build
+caches and servers were read-only to this reviewer.
+
+Session::fill_secrets returns exactly the first 32 bytes of each independent
+stream(first_query+i,purpose). It does not concatenate one long stream or
+refresh/reinterpret a domain. usize-to-u64 length conversion and checked
+first_query+(count-1) precede every backend write. Empty output returns early
+for all first queries, including u64::MAX. After preflight, group offset 4g is
+at most count-1, so both multiplication and first_query+4g are representable.
+An active lane is exactly first_query+4g+j. Inactive final lanes duplicate the
+last active query and are never stored. Counter word 12 stays zero; query words
+13/14 are the exact low/high halves of the u64 query, and purpose remains the
+low byte of word 15. The 2^32 carry is handled before splitting those words.
+
+The SIMD routine performs the unchanged round schedule. Only first-output words
+0..7 need feedforward: those word-local additions cannot influence discarded
+words 8..15 after the last round. Two original transposes write two 16-byte rows
+for each active typed 32-byte output. Optional lanes are guarded by output
+length; offsets 0 and 16 have maximum extent exactly 32. Key slices use only
+fixed words 4..11. The old stream SIMD implementation is an unchanged byte
+prefix of the new file, preserving its previously reviewed final-counter cache
+behavior. Native batching uses ordinary fresh counter-zero streams, whose
+32-byte reads cannot exhaust after successful query preflight.
+
+The Session is immutable. Initial and round SIMD arrays retain SecretVectors
+owners and wipe once per synchronous batch. No per-query key/cache is retained
+between calls. Caller outputs and the documented compiler/register-copy limits
+remain unchanged. There is no ambient randomness, allocation, IC call or secret-
+dependent address/branch introduced in the primitive.
+
+An independent range/geometry check passed 141,246 input ranges, 2,466,322 group
+cases and 9,663,742 active lanes, including final-u64 domains, u32 carry and
+unallocatable-length arithmetic. The supplied source-parsed quarter/transpose
+model was independently rerun from actual main source and reproduced 8,649
+batch calls, 62,160 full secret outputs, 960 atomic range rejections and all 88
+Botan anchors. This is source/model evidence; actual target probes are separate.
+
+AES scratch reuse changes the owners' lifetime, not equations or state format.
+All eight rotated and sum slots are written before any second-loop read in
+every round. Their old contents cannot affect another round. Both guards stay
+inside one synchronous encrypt_state call, receive disjoint mutable borrows
+and wipe on exit. The guarded returned AES state remains separate. Source-body
+normalization confirms unchanged key expansion, round order, S-box, fixed
+permutations, static public-zero schedule and output logic. The poisoned-source
+model reproduces 19,431 rounds without a read before its current-round write,
+plus the full earlier AES/OpenSSL and frozen-GC corpus. The zeroize documentation
+now correctly states a volatile write without inventing an extra fence.
+
+GC backend selection now contains only default AES64 and opt-in SIMD. The
+experimental GC AES32 selector was deleted. The separate generic AES32 crate,
+its explicitly named profile and nine measured populations remain valid
+controls. SIMD implies batched-aes; all feature combinations select one owner.
+No compatibility branch or abandoned library mode remains in the GC selector.
+
+The renamed probe_aes preserves the 32 independent AES32 output comparisons.
+With aes-simd enabled it also constructs each general-key SIMD owner and
+checks encrypt_eight against AES32 for all eight differentiated lanes. The
+upper four lanes are distinct, preventing a repeated-lower-lane error from
+passing. A mismatch returns ok=false and the runner fails it. This qualifies
+the target general-key constructor/eight-lane core. Direct general-key 1/2/4
+and in-place APIs remain covered by native/model checks, as explicitly chosen
+by root. Public-zero-key GC paths remain separately target exercised.
+
+probe_secret_batch admits bounded output geometry, checks canaries, returns
+accept/reject and all bytes, and contains 51 cases with nine overflowing query
+ranges. Expected values come from ordinary independent upstream core blocks,
+not fill_secrets itself. The new nine timing populations append after the old
+79 labels, use the same key/nonce/profile bytes, and compare each output with
+the existing secret32 population. A single batch call and a stream-per-secret
+loop remain separately named workloads with explicit retirement boundaries.
+
+The new audit_ic_results.py takes explicit run/results/reference/features/
+source-review/baselines/out inputs. It defaults to 88 populations, 51 secret
+probe cases and probe_aes, validates every new output independently with the
+JS BLAKE3/Python ChaCha oracle, checks nine atomic rejections, and reconciles
+all sample/trace/page/cycle ledgers. --structural supports the separate counter
+image and verifies actual 28/14 hashes, seven ANDs and eight XORs/NOTs per party
+without treating that image as a primary performance measurement.

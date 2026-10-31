@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "original_rows_preserved": 79,
+  "added_rows": 9,
+  "original_label_range": [
+    "g000",
+    "g078"
+  ],
+  "new_label_range": [
+    "g079",
+    "g087"
+  ],
+  "blocked_rows_unchanged": 52,
+  "byte_identical_files": {
+    "canister/src/game_prg.rs": "664ce31eff8bb5137adfd72eeb5cc5f3c030b169ee433f75aa618e0a1d3769dc",
+    "canister/src/aes32.rs": "b1b488e794973c5fde7cb05352973a7e5c21591ccde5e75a62443a76f6840385",
+    "canister/src/xof.rs": "9e0868302af9dcdf24faa6c6ed7f4445d569444636bd580bd4d6a4a9f118f885",
+    "canister/Cargo.toml": "ee3a940a6ada6c3a92da91977c9b20eb56ca4941be3262f1f96592f254e81377"
+  },
+  "scope": "Source/host matrix preservation; not compiled Rust or IC execution"
+}

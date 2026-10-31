@@ -131,7 +131,7 @@ pub struct GamePrgProbe {
 
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
 #[serde(crate = "cdk_rsx::serde")]
-pub struct Aes32Case {
+pub struct AesCase {
     pub key: [u8; 16],
     pub input: [[u8; 16]; 4],
     pub blocks: u8,
@@ -143,4 +143,33 @@ pub struct ByteProbe {
     pub ok: bool,
     pub error: String,
     pub outputs: Vec<cdk_rsx::wire::bytes::ByteBuf>,
+}
+
+/// A bounded call to the independent-query secret32 batch API.
+#[derive(
+    Clone, Copy, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug,
+)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct SecretBatchCase {
+    pub profile: u8,
+    pub first_query: u64,
+    pub purpose: u8,
+    pub count: u16,
+    pub output_offset: u8,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct SecretBatchRecord {
+    pub output: cdk_rsx::wire::bytes::ByteBuf,
+    pub canaries_ok: bool,
+    pub accepted: bool,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct SecretBatchProbe {
+    pub ok: bool,
+    pub error: String,
+    pub records: Vec<SecretBatchRecord>,
 }

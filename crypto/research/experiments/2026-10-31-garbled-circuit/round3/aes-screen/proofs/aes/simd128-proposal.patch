@@ -1,0 +1,1179 @@
+diff --git a/crypto/algo/aes/Cargo.toml b/crypto/algo/aes/Cargo.toml
+--- a/crypto/algo/aes/Cargo.toml
++++ b/crypto/algo/aes/Cargo.toml
+@@ -10,6 +10,8 @@
+ default = []
+ # Select the portable u32 backend explicitly, including on 64-bit targets.
+ fixslice32 = ["dep:cipher", "dep:zeroize"]
++# Independent Wasm SIMD128 backend; native u128 is correctness emulation.
++simd128 = ["dep:zeroize"]
+ 
+ [dependencies]
+ cipher = { version = "=0.4.4", default-features = false, optional = true }
+diff --git a/crypto/algo/aes/SIMD128-PROVENANCE.json b/crypto/algo/aes/SIMD128-PROVENANCE.json
+new file mode 100644
+--- /dev/null
++++ b/crypto/algo/aes/SIMD128-PROVENANCE.json
+@@ -0,0 +1,101 @@
++{
++  "schema": "cdk-rsx-crypto-source-profile/v1",
++  "profile_id": "rustcrypto-aes128-simd128-byte-fixslice-v1",
++  "algorithm": "AES-128 encryption, ordinary 16-byte FIPS block encoding",
++  "feature": "simd128",
++  "parallel_real_blocks": 8,
++  "general_key_schedule_bytes": 1408,
++  "public_zero_owner_bytes": 0,
++  "public_zero_static_schedule_bytes": 1408,
++  "upstream": {
++    "repository": "https://github.com/RustCrypto/block-ciphers",
++    "crate": "aes",
++    "version": "0.8.4",
++    "git_commit": "f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b",
++    "source_path": "aes/src/soft/fixslice32.rs",
++    "source_file_sha256": "c69c0fa430cb62c4d88a13d5c3387202e1962b47978a6a7026bd34789f2d2577",
++    "copied_function": "sub_bytes",
++    "license": "MIT OR Apache-2.0",
++    "license_paths": [
++      "vendor/LICENSE-MIT",
++      "vendor/LICENSE-APACHE"
++    ],
++    "source_verified_byte_equal": true
++  },
++  "local_changes": {
++    "src/simd128/sbox.rs": "Only signature generalized from u32 slice to a fixed array of Copy + XOR + AND and redundant length assertion removed. Every Boolean expression and assignment is unchanged.",
++    "src/simd128/vector.rs": "Safe SIMD128 bitwise operations, lane shifts and compile-time byte shuffles, with native u128 emulation. Implements zeroize::DefaultIsZeroes because Default is the all-zero vector.",
++    "src/simd128.rs": "Constant-time generic key expansion, zero-sized public-zero-key owner, typed borrowed one/two/four/eight APIs, byte-oriented fixsliced rounds, explicit wiping of secret owner arrays.",
++    "src/simd128/zero_keys.rs": "Single immutable public-zero-key preexpanded schedule from independent FIPS polynomial arithmetic, checked against generic model and OpenSSL.",
++    "src/simd128/tests.rs": "FIPS 197, SP800-38A, general-key/lane differential corpus, every transpose basis bit, unaligned sentinels and owner contracts."
++  },
++  "construction_unchanged": {
++    "aes": "standard AES-128 with arbitrary secret key supported",
++    "gc_hash": "AES_0(double(L) XOR LE128(t)) XOR double(L) XOR LE128(t)",
++    "gf": "little-endian x^128+x^7+x^2+x+1; reduction 0x87",
++    "half_gate": "unchanged ZRE TG || TE, 32 bytes",
++    "suite_changes": "none"
++  },
++  "secrets": {
++    "generic_schedule": "Private owner; zeroize on Drop. No Clone/Debug/Serde.",
++    "named_scratch": "Zeroizing guards for state, rotated/sum arrays, key words, raw round bytes and plane bytes.",
++    "original_key_and_api_buffers": "Caller-owned and never automatically erased.",
++    "limits": "No claim to wipe all compiler-generated copies or registers."
++  },
++  "source_files": {
++    "src/simd128/sbox.rs": {
++      "bytes": 4509,
++      "sha256": "466dc0cbbac51684e62a4aa1e6e2eda0bc10f2ff927ad4d3bd52d1999c8aae82"
++    },
++    "src/simd128/tests.rs": {
++      "bytes": 8747,
++      "sha256": "38e6362230cf867156c9c665909feb19fa4061258d928605c7032cc9fa8cf5e7"
++    },
++    "src/simd128/vector.rs": {
++      "bytes": 8468,
++      "sha256": "e63397f72288a7f16ab864029845150c417abd3f8009a4e09770cd388d5793d3"
++    },
++    "src/simd128/zero_keys.rs": {
++      "bytes": 9938,
++      "sha256": "1d61fc8244fae696fffd88ed33d1fba1d41ef0e56f4f03f0190c8020d72982a1"
++    },
++    "src/simd128.rs": {
++      "bytes": 10822,
++      "sha256": "6782bf8e198fea5e421491bb7e9757c4aa8095817bce9274d4c608eeb606b46d"
++    }
++  },
++  "qualification": {
++    "python_source_model": "PASS; research/model-results.json",
++    "rust_native": "Not executed by family agent; root owns builds.",
++    "installed_wasm": "Not executed by family agent; root owns builds.",
++    "ic_instruction_cost": "Unmeasured; no default-performance recommendation."
++  },
++  "references": [
++    {
++      "url": "https://csrc.nist.gov/pubs/fips/197/final",
++      "role": "AES round and key expansion specification"
++    },
++    {
++      "url": "https://csrc.nist.gov/pubs/sp/800/38/a/final",
++      "role": "AES-128 ECB four-block known answers"
++    },
++    {
++      "url": "https://eprint.iacr.org/2009/129.pdf",
++      "title": "Faster and Timing-Attack Resistant AES-GCM",
++      "authors": [
++        "Emilia Kasper",
++        "Peter Schwabe"
++      ],
++      "role": "Eight-block byte-position bitslice background; no native speed result used as an IC claim"
++    },
++    {
++      "url": "https://eprint.iacr.org/2020/1123.pdf",
++      "title": "Fixslicing AES-like Ciphers",
++      "role": "Round-dependent state permutation background"
++    },
++    {
++      "url": "https://doc.rust-lang.org/core/arch/wasm64/",
++      "role": "Wasm SIMD128 intrinsics; target compiler pinned by root build receipt"
++    }
++  ]
++}
+diff --git a/crypto/algo/aes/src/lib.rs b/crypto/algo/aes/src/lib.rs
+--- a/crypto/algo/aes/src/lib.rs
++++ b/crypto/algo/aes/src/lib.rs
+@@ -33,3 +33,20 @@
+ 
+ #[cfg(feature = "fixslice32")]
+ pub use fixslice32::Aes128;
++
++/// Byte-oriented SIMD128 AES-128 candidate; requires Wasm SIMD128 codegen.
++#[cfg(feature = "simd128")]
++mod simd128;
++
++#[cfg(all(
++    feature = "simd128",
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    not(target_feature = "simd128")
++))]
++compile_error!("the simd128 AES profile requires Wasm +simd128 code generation");
++
++#[cfg(feature = "simd128")]
++pub use simd128::{
++    Aes128 as Aes128Simd, ZeroKeyAes128 as ZeroKeyAes128Simd,
++    PARALLEL_BLOCKS as SIMD_PARALLEL_BLOCKS, PROFILE_ID as SIMD_PROFILE_ID,
++};
+diff --git a/crypto/algo/aes/src/simd128/sbox.rs b/crypto/algo/aes/src/simd128/sbox.rs
+new file mode 100644
+--- /dev/null
++++ b/crypto/algo/aes/src/simd128/sbox.rs
+@@ -0,0 +1,182 @@
++// Adapted from RustCrypto aes 0.8.4, MIT OR Apache-2.0.
++// Source commit f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b.
++// aes/src/soft/fixslice32.rs, sub_bytes. Original C: Alexandre Adomnicai.
++// Only the function signature and obsolete length assertion changed. The
++// Boolean straight-line program below is unchanged. Its four output NOTs
++// are deliberately absorbed into encryption round keys (rounds 1..10).
++// The repository retains both licenses under ../vendor/.
++
++#[inline(always)]
++pub(super) fn sub_bytes<T>(state: &mut [T; 8])
++where
++    T: Copy + core::ops::BitXor<Output = T> + core::ops::BitAnd<Output = T>,
++{
++
++    // Scheduled using https://github.com/Ko-/aes-armcortexm/tree/public/scheduler
++    // Inline "stack" comments reflect suggested stores and loads (ARM Cortex-M3 and M4)
++
++    let u7 = state[0];
++    let u6 = state[1];
++    let u5 = state[2];
++    let u4 = state[3];
++    let u3 = state[4];
++    let u2 = state[5];
++    let u1 = state[6];
++    let u0 = state[7];
++
++    let y14 = u3 ^ u5;
++    let y13 = u0 ^ u6;
++    let y12 = y13 ^ y14;
++    let t1 = u4 ^ y12;
++    let y15 = t1 ^ u5;
++    let t2 = y12 & y15;
++    let y6 = y15 ^ u7;
++    let y20 = t1 ^ u1;
++    // y12 -> stack
++    let y9 = u0 ^ u3;
++    // y20 -> stack
++    let y11 = y20 ^ y9;
++    // y9 -> stack
++    let t12 = y9 & y11;
++    // y6 -> stack
++    let y7 = u7 ^ y11;
++    let y8 = u0 ^ u5;
++    let t0 = u1 ^ u2;
++    let y10 = y15 ^ t0;
++    // y15 -> stack
++    let y17 = y10 ^ y11;
++    // y14 -> stack
++    let t13 = y14 & y17;
++    let t14 = t13 ^ t12;
++    // y17 -> stack
++    let y19 = y10 ^ y8;
++    // y10 -> stack
++    let t15 = y8 & y10;
++    let t16 = t15 ^ t12;
++    let y16 = t0 ^ y11;
++    // y11 -> stack
++    let y21 = y13 ^ y16;
++    // y13 -> stack
++    let t7 = y13 & y16;
++    // y16 -> stack
++    let y18 = u0 ^ y16;
++    let y1 = t0 ^ u7;
++    let y4 = y1 ^ u3;
++    // u7 -> stack
++    let t5 = y4 & u7;
++    let t6 = t5 ^ t2;
++    let t18 = t6 ^ t16;
++    let t22 = t18 ^ y19;
++    let y2 = y1 ^ u0;
++    let t10 = y2 & y7;
++    let t11 = t10 ^ t7;
++    let t20 = t11 ^ t16;
++    let t24 = t20 ^ y18;
++    let y5 = y1 ^ u6;
++    let t8 = y5 & y1;
++    let t9 = t8 ^ t7;
++    let t19 = t9 ^ t14;
++    let t23 = t19 ^ y21;
++    let y3 = y5 ^ y8;
++    // y6 <- stack
++    let t3 = y3 & y6;
++    let t4 = t3 ^ t2;
++    // y20 <- stack
++    let t17 = t4 ^ y20;
++    let t21 = t17 ^ t14;
++    let t26 = t21 & t23;
++    let t27 = t24 ^ t26;
++    let t31 = t22 ^ t26;
++    let t25 = t21 ^ t22;
++    // y4 -> stack
++    let t28 = t25 & t27;
++    let t29 = t28 ^ t22;
++    let z14 = t29 & y2;
++    let z5 = t29 & y7;
++    let t30 = t23 ^ t24;
++    let t32 = t31 & t30;
++    let t33 = t32 ^ t24;
++    let t35 = t27 ^ t33;
++    let t36 = t24 & t35;
++    let t38 = t27 ^ t36;
++    let t39 = t29 & t38;
++    let t40 = t25 ^ t39;
++    let t43 = t29 ^ t40;
++    // y16 <- stack
++    let z3 = t43 & y16;
++    let tc12 = z3 ^ z5;
++    // tc12 -> stack
++    // y13 <- stack
++    let z12 = t43 & y13;
++    let z13 = t40 & y5;
++    let z4 = t40 & y1;
++    let tc6 = z3 ^ z4;
++    let t34 = t23 ^ t33;
++    let t37 = t36 ^ t34;
++    let t41 = t40 ^ t37;
++    // y10 <- stack
++    let z8 = t41 & y10;
++    let z17 = t41 & y8;
++    let t44 = t33 ^ t37;
++    // y15 <- stack
++    let z0 = t44 & y15;
++    // z17 -> stack
++    // y12 <- stack
++    let z9 = t44 & y12;
++    let z10 = t37 & y3;
++    let z1 = t37 & y6;
++    let tc5 = z1 ^ z0;
++    let tc11 = tc6 ^ tc5;
++    // y4 <- stack
++    let z11 = t33 & y4;
++    let t42 = t29 ^ t33;
++    let t45 = t42 ^ t41;
++    // y17 <- stack
++    let z7 = t45 & y17;
++    let tc8 = z7 ^ tc6;
++    // y14 <- stack
++    let z16 = t45 & y14;
++    // y11 <- stack
++    let z6 = t42 & y11;
++    let tc16 = z6 ^ tc8;
++    // z14 -> stack
++    // y9 <- stack
++    let z15 = t42 & y9;
++    let tc20 = z15 ^ tc16;
++    let tc1 = z15 ^ z16;
++    let tc2 = z10 ^ tc1;
++    let tc21 = tc2 ^ z11;
++    let tc3 = z9 ^ tc2;
++    let s0 = tc3 ^ tc16;
++    let s3 = tc3 ^ tc11;
++    let s1 = s3 ^ tc16;
++    let tc13 = z13 ^ tc1;
++    // u7 <- stack
++    let z2 = t33 & u7;
++    let tc4 = z0 ^ z2;
++    let tc7 = z12 ^ tc4;
++    let tc9 = z8 ^ tc7;
++    let tc10 = tc8 ^ tc9;
++    // z14 <- stack
++    let tc17 = z14 ^ tc10;
++    let s5 = tc21 ^ tc17;
++    let tc26 = tc17 ^ tc20;
++    // z17 <- stack
++    let s2 = tc26 ^ z17;
++    // tc12 <- stack
++    let tc14 = tc4 ^ tc12;
++    let tc18 = tc13 ^ tc14;
++    let s6 = tc10 ^ tc18;
++    let s7 = z12 ^ tc18;
++    let s4 = tc14 ^ s3;
++
++    state[0] = s7;
++    state[1] = s6;
++    state[2] = s5;
++    state[3] = s4;
++    state[4] = s3;
++    state[5] = s2;
++    state[6] = s1;
++    state[7] = s0;
++}
++
+diff --git a/crypto/algo/aes/src/simd128/tests.rs b/crypto/algo/aes/src/simd128/tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crypto/algo/aes/src/simd128/tests.rs
+@@ -0,0 +1,214 @@
++use super::{Aes128, ZeroKeyAes128, State, orthogonalize, vector::V};
++use aes::cipher::{BlockEncrypt, KeyInit};
++use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
++
++fn hex16(hex: &str) -> [u8; 16] {
++    assert_eq!(hex.len(), 32);
++    core::array::from_fn(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap())
++}
++
++fn reference(key: &[u8; 16], input: &[[u8; 16]; 8]) -> [[u8; 16]; 8] {
++    let cipher = aes::Aes128Enc::new(key.into());
++    let mut blocks = input.map(aes::Block::from);
++    cipher.encrypt_blocks(&mut blocks);
++    core::array::from_fn(|i| blocks[i].into())
++}
++
++trait Encrypt {
++    fn encrypt_block(&self, input: &[u8; 16], output: &mut [u8; 16]);
++    fn encrypt_two(&self, input: &[[u8; 16]; 2], output: &mut [[u8; 16]; 2]);
++    fn encrypt_four(&self, input: &[[u8; 16]; 4], output: &mut [[u8; 16]; 4]);
++    fn encrypt_eight(&self, input: &[[u8; 16]; 8], output: &mut [[u8; 16]; 8]);
++    fn encrypt_block_in_place(&self, block: &mut [u8; 16]);
++    fn encrypt_two_in_place(&self, blocks: &mut [[u8; 16]; 2]);
++    fn encrypt_four_in_place(&self, blocks: &mut [[u8; 16]; 4]);
++    fn encrypt_eight_in_place(&self, blocks: &mut [[u8; 16]; 8]);
++}
++macro_rules! test_owner {
++    ($owner:ty) => {
++        impl Encrypt for $owner {
++            fn encrypt_block(&self, input: &[u8; 16], output: &mut [u8; 16]) { <$owner>::encrypt_block(self, input, output); }
++            fn encrypt_block_in_place(&self, blocks: &mut [u8; 16]) { <$owner>::encrypt_block_in_place(self, blocks); }
++            fn encrypt_two(&self, input: &[[u8; 16]; 2], output: &mut [[u8; 16]; 2]) { <$owner>::encrypt_two(self, input, output); }
++            fn encrypt_two_in_place(&self, blocks: &mut [[u8; 16]; 2]) { <$owner>::encrypt_two_in_place(self, blocks); }
++            fn encrypt_four(&self, input: &[[u8; 16]; 4], output: &mut [[u8; 16]; 4]) { <$owner>::encrypt_four(self, input, output); }
++            fn encrypt_four_in_place(&self, blocks: &mut [[u8; 16]; 4]) { <$owner>::encrypt_four_in_place(self, blocks); }
++            fn encrypt_eight(&self, input: &[[u8; 16]; 8], output: &mut [[u8; 16]; 8]) { <$owner>::encrypt_eight(self, input, output); }
++            fn encrypt_eight_in_place(&self, blocks: &mut [[u8; 16]; 8]) { <$owner>::encrypt_eight_in_place(self, blocks); }
++        }
++    };
++}
++test_owner!(Aes128);
++test_owner!(ZeroKeyAes128);
++
++fn check_all_apis(cipher: &impl Encrypt, input: &[[u8; 16]; 8], expected: &[[u8; 16]; 8]) {
++    let mut eight = [[0xa5; 16]; 8];
++    cipher.encrypt_eight(input, &mut eight);
++    assert_eq!(&eight, expected);
++    eight = *input;
++    cipher.encrypt_eight_in_place(&mut eight);
++    assert_eq!(&eight, expected);
++
++    for offset in [0, 4] {
++        let input = core::array::from_fn(|i| input[offset + i]);
++        let expected = core::array::from_fn(|i| expected[offset + i]);
++        let mut four = [[0xa5; 16]; 4];
++        cipher.encrypt_four(&input, &mut four);
++        assert_eq!(four, expected);
++        four = input;
++        cipher.encrypt_four_in_place(&mut four);
++        assert_eq!(four, expected);
++    }
++
++    for offset in [0, 2, 4, 6] {
++        let pair = [input[offset], input[offset + 1]];
++        let mut two = [[0xa5; 16]; 2];
++        cipher.encrypt_two(&pair, &mut two);
++        assert_eq!(two, [expected[offset], expected[offset + 1]]);
++        two = pair;
++        cipher.encrypt_two_in_place(&mut two);
++        assert_eq!(two, [expected[offset], expected[offset + 1]]);
++    }
++
++    for i in 0..8 {
++        let mut block = [0xa5; 16];
++        cipher.encrypt_block(&input[i], &mut block);
++        assert_eq!(block, expected[i]);
++        block = input[i];
++        cipher.encrypt_block_in_place(&mut block);
++        assert_eq!(block, expected[i]);
++    }
++}
++
++fn check(key: &[u8; 16], input: &[[u8; 16]; 8], expected: &[[u8; 16]; 8]) {
++    check_all_apis(&Aes128::new(key), input, expected);
++    if key == &[0; 16] { check_all_apis(&ZeroKeyAes128::new(), input, expected); }
++}
++
++#[test]
++fn fips_197_aes128_example() {
++    let key = hex16("000102030405060708090a0b0c0d0e0f");
++    let input = hex16("00112233445566778899aabbccddeeff");
++    let expected = hex16("69c4e0d86a7b0430d8cdb78070b4c55a");
++    check(&key, &[input; 8], &[expected; 8]);
++}
++
++#[test]
++fn sp800_38a_f1_1_four_independent_blocks_and_reverse() {
++    let key = hex16("2b7e151628aed2a6abf7158809cf4f3c");
++    let a = [
++        hex16("6bc1bee22e409f96e93d7e117393172a"),
++        hex16("ae2d8a571e03ac9c9eb76fac45af8e51"),
++        hex16("30c81c46a35ce411e5fbc1191a0a52ef"),
++        hex16("f69f2445df4f9b17ad2b417be66c3710"),
++    ];
++    let b = [
++        hex16("3ad77bb40d7a3660a89ecaf32466ef97"),
++        hex16("f5d3d58503b9699de785895a96fdbaaf"),
++        hex16("43b1cd7f598ece23881b00e3ed030688"),
++        hex16("7b0c785e27e8ad3f8223207104725dd4"),
++    ];
++    let input = [a[0], a[1], a[2], a[3], a[3], a[2], a[1], a[0]];
++    let expected = [b[0], b[1], b[2], b[3], b[3], b[2], b[1], b[0]];
++    check(&key, &input, &expected);
++}
++
++#[test]
++fn zero_key_zero_block_known_answer() {
++    check(&[0; 16], &[[0; 16]; 8], &[hex16("66e94bd4ef8a2c3b884cfa59ca342b2e"); 8]);
++}
++
++#[test]
++fn every_key_and_block_bit_position_matches_registry_aes() {
++    for bit in 0..128 {
++        let mut key = [0; 16];
++        key[bit / 8] = 1 << (bit % 8);
++        let mut input = [[0; 16]; 8];
++        for lane in 0..8 { input[lane][(bit / 8 + lane) % 16] = 1 << ((bit + lane) % 8); }
++        check(&key, &input, &reference(&key, &input));
++    }
++}
++
++#[test]
++fn deterministic_full_byte_corpus_matches_registry_aes() {
++    // Public deterministic test input only; this is not a randomness API.
++    let mut state = 0xd7c3_286a_97bd_41e5u64;
++    for case in 0..256 {
++        let mut next = || {
++            state ^= state << 13;
++            state ^= state >> 7;
++            state ^= state << 17;
++            (state >> 32) as u8
++        };
++        let key = if case % 16 == 0 { [0; 16] } else { core::array::from_fn(|_| next()) };
++        let input = core::array::from_fn(|_| core::array::from_fn(|_| next()));
++        check(&key, &input, &reference(&key, &input));
++    }
++}
++
++#[test]
++fn every_bit_of_orthogonalization_maps_to_the_exact_lane() {
++    for lane in 0..8 {
++        for byte in 0..16 {
++            for bit in 0..8 {
++                let mut blocks = [[0u8; 16]; 8];
++                blocks[lane][byte] = 1 << bit;
++                let mut state = Zeroizing::new(blocks.map(|block| V::load(&block)));
++                orthogonalize(&mut state);
++                for plane in 0..8 {
++                    let mut actual = [0u8; 16];
++                    state[plane].store(&mut actual);
++                    let mut expected = [0u8; 16];
++                    if plane == bit { expected[byte] = 1 << lane; }
++                    assert_eq!(actual, expected);
++                }
++                orthogonalize(&mut state);
++                for i in 0..8 {
++                    let mut actual = [0u8; 16];
++                    state[i].store(&mut actual);
++                    assert_eq!(actual, blocks[i]);
++                }
++            }
++        }
++    }
++}
++
++#[test]
++fn unaligned_borrowed_buffers_preserve_adjacent_bytes() {
++    let key = hex16("2b7e151628aed2a6abf7158809cf4f3c");
++    let input = hex16("6bc1bee22e409f96e93d7e117393172a");
++    let expected = hex16("3ad77bb40d7a3660a89ecaf32466ef97");
++    let cipher = Aes128::new(&key);
++    let mut input_storage = [0x93; 19];
++    input_storage[1..17].copy_from_slice(&input);
++    let mut output_storage = [0xa7; 21];
++    let borrowed_input: &[u8; 16] = input_storage[1..17].try_into().unwrap();
++    let borrowed_output: &mut [u8; 16] = (&mut output_storage[3..19]).try_into().unwrap();
++    cipher.encrypt_block(borrowed_input, borrowed_output);
++    assert_eq!(&output_storage[3..19], &expected);
++    assert_eq!(&output_storage[..3], &[0xa7; 3]);
++    assert_eq!(&output_storage[19..], &[0xa7; 2]);
++    assert_eq!(input_storage[0], 0x93);
++    assert_eq!(&input_storage[17..], &[0x93; 2]);
++    let borrowed: &mut [u8; 16] = (&mut input_storage[1..17]).try_into().unwrap();
++    cipher.encrypt_block_in_place(borrowed);
++    assert_eq!(&input_storage[1..17], &expected);
++    assert_eq!(input_storage[0], 0x93);
++    assert_eq!(&input_storage[17..], &[0x93; 2]);
++}
++
++#[test]
++fn secret_owners_have_drop_wiping_and_zero_vector_default() {
++    fn requires_wiping<T: ZeroizeOnDrop>() {}
++    requires_wiping::<Aes128>();
++    assert!(core::mem::needs_drop::<Aes128>());
++    assert_eq!(core::mem::size_of::<Aes128>(), 11 * 8 * 16);
++    assert_eq!(core::mem::size_of::<State>(), 8 * 16);
++    assert_eq!(core::mem::size_of::<ZeroKeyAes128>(), 0);
++    assert!(!core::mem::needs_drop::<ZeroKeyAes128>());
++    let mut vector = V::splat(0xa5);
++    vector.zeroize();
++    let mut output = [0xa5u8; 16];
++    vector.store(&mut output);
++    assert_eq!(output, [0; 16]);
++}
+diff --git a/crypto/algo/aes/src/simd128/vector.rs b/crypto/algo/aes/src/simd128/vector.rs
+new file mode 100644
+--- /dev/null
++++ b/crypto/algo/aes/src/simd128/vector.rs
+@@ -0,0 +1,202 @@
++//! Fixed byte permutations for the SIMD AES linear layer.
++//! Scalar u128 emulation is a correctness backend, not an IC cost control.
++
++use core::ops::{BitAnd, BitXor, Shl, Shr};
++use zeroize::DefaultIsZeroes;
++#[cfg(target_arch = "wasm32")]
++use core::arch::wasm32 as simd;
++#[cfg(target_arch = "wasm64")]
++use core::arch::wasm64 as simd;
++
++#[derive(Clone, Copy)]
++pub(super) struct V(
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))] simd::v128,
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))] u128,
++);
++
++impl Default for V {
++    #[inline(always)]
++    fn default() -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::u64x2(0, 0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { Self(0) }
++    }
++}
++// V is Copy and its Default is the all-zero vector. zeroize's blanket
++// implementation uses a volatile whole-value write plus compiler fence.
++impl DefaultIsZeroes for V {}
++
++impl V {
++    #[inline(always)]
++    pub(super) fn load(bytes: &[u8; 16]) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::u64x2(
++            u64::from_le_bytes(bytes[..8].try_into().unwrap()),
++            u64::from_le_bytes(bytes[8..].try_into().unwrap()),
++        )) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { Self(u128::from_le_bytes(*bytes)) }
++    }
++
++    #[inline(always)]
++    pub(super) fn store(self, out: &mut [u8; 16]) {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        {
++            out[..8].copy_from_slice(&simd::u64x2_extract_lane::<0>(self.0).to_le_bytes());
++            out[8..].copy_from_slice(&simd::u64x2_extract_lane::<1>(self.0).to_le_bytes());
++        }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { *out = self.0.to_le_bytes(); }
++    }
++
++    #[inline(always)]
++    pub(super) fn splat(byte: u8) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::u8x16_splat(byte)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { Self(u128::from_le_bytes([byte; 16])) }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_1_0(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[1], b[2], b[3], b[0], b[5], b[6], b[7], b[4], b[9], b[10], b[11], b[8], b[13], b[14], b[15], b[12]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_2_0(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[2], b[3], b[0], b[1], b[6], b[7], b[4], b[5], b[10], b[11], b[8], b[9], b[14], b[15], b[12], b[13]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_1_1(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12, 1, 2, 3, 0>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[5], b[6], b[7], b[4], b[9], b[10], b[11], b[8], b[13], b[14], b[15], b[12], b[1], b[2], b[3], b[0]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_2_1(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[10], b[11], b[8], b[9], b[14], b[15], b[12], b[13], b[2], b[3], b[0], b[1], b[6], b[7], b[4], b[5]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_1_2(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<9, 10, 11, 8, 13, 14, 15, 12, 1, 2, 3, 0, 5, 6, 7, 4>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[9], b[10], b[11], b[8], b[13], b[14], b[15], b[12], b[1], b[2], b[3], b[0], b[5], b[6], b[7], b[4]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_2_2(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[2], b[3], b[0], b[1], b[6], b[7], b[4], b[5], b[10], b[11], b[8], b[9], b[14], b[15], b[12], b[13]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_1_3(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<13, 14, 15, 12, 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[13], b[14], b[15], b[12], b[1], b[2], b[3], b[0], b[5], b[6], b[7], b[4], b[9], b[10], b[11], b[8]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn rotate_2_3(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[10], b[11], b[8], b[9], b[14], b[15], b[12], b[13], b[2], b[3], b[0], b[1], b[6], b[7], b[4], b[5]]))
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn final_rows(self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::i8x16_shuffle::<0, 9, 2, 11, 4, 13, 6, 15, 8, 1, 10, 3, 12, 5, 14, 7>(self.0, self.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        {
++            let b = self.0.to_le_bytes();
++            Self(u128::from_le_bytes([b[0], b[9], b[2], b[11], b[4], b[13], b[6], b[15], b[8], b[1], b[10], b[3], b[12], b[5], b[14], b[7]]))
++        }
++    }
++}
++
++impl BitXor for V {
++    type Output = Self;
++    #[inline(always)]
++    fn bitxor(self, rhs: Self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::v128_xor(self.0, rhs.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { Self(self.0 ^ rhs.0) }
++    }
++}
++impl BitAnd for V {
++    type Output = Self;
++    #[inline(always)]
++    fn bitand(self, rhs: Self) -> Self {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::v128_and(self.0, rhs.0)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { Self(self.0 & rhs.0) }
++    }
++}
++impl Shr<u32> for V {
++    type Output = Self;
++    #[inline(always)]
++    fn shr(self, count: u32) -> Self {
++        // All call sites mask off cross-byte carries immediately afterwards.
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::u16x8_shr(self.0, count)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { Self(self.0 >> count) }
++    }
++}
++impl Shl<u32> for V {
++    type Output = Self;
++    #[inline(always)]
++    fn shl(self, count: u32) -> Self {
++        // Swapmove masks ensure no live bit can cross a byte boundary.
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        { Self(simd::u16x8_shl(self.0, count)) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { Self(self.0 << count) }
++    }
++}
+diff --git a/crypto/algo/aes/src/simd128/zero_keys.rs b/crypto/algo/aes/src/simd128/zero_keys.rs
+new file mode 100644
+--- /dev/null
++++ b/crypto/algo/aes/src/simd128/zero_keys.rs
+@@ -0,0 +1,116 @@
++// Public AES-128 all-zero-key round schedule, already in the byte-fixsliced
++// layout. Generated from independent GF(2^8) FIPS key expansion by
++// check_model.py. Includes absorbed S-box NOT constants for rounds 1..10.
++// Shared by ZeroKeyAes128; this public data needs no secret-owner wipe.
++static PUBLIC_ZERO_KEYS: [[[u8; 16]; 8]; 11] = [
++    [ // round 0
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++    ],
++    [ // round 1
++        [0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++    ],
++    [ // round 2
++        [0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff],
++        [0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff],
++        [0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00],
++        [0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00],
++        [0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff],
++        [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff],
++    ],
++    [ // round 3
++        [0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00],
++        [0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00],
++        [0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00],
++        [0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00],
++        [0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff],
++        [0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00],
++        [0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff],
++        [0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00],
++    ],
++    [ // round 4
++        [0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0x00],
++        [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00],
++        [0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00],
++        [0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff],
++        [0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00],
++        [0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00],
++        [0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff],
++        [0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00],
++    ],
++    [ // round 5
++        [0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff],
++        [0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff],
++        [0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00],
++        [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0xff],
++        [0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00],
++        [0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff],
++        [0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff],
++        [0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff],
++    ],
++    [ // round 6
++        [0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff],
++        [0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff],
++        [0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff],
++        [0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff],
++        [0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00],
++        [0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff],
++        [0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff],
++        [0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff],
++    ],
++    [ // round 7
++        [0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff],
++        [0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff],
++        [0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff],
++        [0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff],
++        [0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff],
++        [0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00],
++        [0xff, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff],
++        [0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00],
++    ],
++    [ // round 8
++        [0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00],
++        [0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00],
++        [0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff],
++        [0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0xff],
++        [0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff],
++        [0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff],
++        [0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff],
++        [0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff],
++    ],
++    [ // round 9
++        [0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff],
++        [0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0x00],
++        [0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00],
++        [0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00],
++        [0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00],
++        [0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00],
++        [0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00],
++        [0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff],
++    ],
++    [ // round 10
++        [0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff],
++        [0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00],
++        [0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0xff],
++        [0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff],
++        [0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00],
++        [0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0xff],
++        [0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff],
++        [0xff, 0xff, 0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff],
++    ],
++];
+diff --git a/crypto/algo/aes/src/simd128.rs b/crypto/algo/aes/src/simd128.rs
+new file mode 100644
+--- /dev/null
++++ b/crypto/algo/aes/src/simd128.rs
+@@ -0,0 +1,298 @@
++//! AES-128 encryption using portable Wasm SIMD128 Boolean arithmetic.
++//!
++//! One batch holds eight independent AES blocks. Smaller typed methods fill
++//! only their actual lanes and use public zero dummy lanes. No secret selects
++//! an address, branch, shuffle index or work count. Native builds emulate the
++//! same vector operations with u128 for differential correctness tests.
++//!
++//! The S-box is the pinned RustCrypto 0.8.4 straight-line Boolean program;
++//! its gate expressions are unchanged. The byte-oriented fixsliced linear
++//! layer is derived from FIPS 197, using constant byte permutations. See the
++//! proposal provenance and proof record before adopting this candidate.
++
++mod sbox;
++mod vector;
++
++use sbox::sub_bytes;
++use vector::V;
++use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
++
++type State = [V; 8];
++type RoundKeys = [State; 11];
++
++/// Exact implementation profile, distinct from the AES algorithm/byte format.
++pub const PROFILE_ID: &str = "rustcrypto-aes128-simd128-byte-fixslice-v1";
++/// Number of independent AES blocks held by the Boolean vector kernel.
++pub const PARALLEL_BLOCKS: usize = 8;
++
++/// A general secret-key AES-128 owner with a cached expanded schedule.
++///
++/// The 1,408-byte expanded schedule and named secret scratch are wiped on drop.
++/// This is best effort: compiler temporaries and registers may retain copies.
++/// This owner implements neither Clone, Debug nor serialization traits.
++pub struct Aes128 {
++    round_keys: RoundKeys,
++}
++
++/// A zero-sized AES-128 owner for the fixed public all-zero key.
++///
++/// Every instance reads the same immutable 1,408-byte preexpanded schedule.
++/// Construction performs no key expansion, allocation, copy or secret wipe.
++/// Named plaintext/ciphertext scratch is still wiped by the shared kernel.
++pub struct ZeroKeyAes128;
++
++impl ZeroKeyAes128 {
++    pub const fn new() -> Self { Self }
++}
++impl Default for ZeroKeyAes128 {
++    fn default() -> Self { Self::new() }
++}
++
++trait KeySource {
++    fn add_to(&self, state: &mut State, round: usize);
++}
++impl KeySource for Aes128 {
++    #[inline(always)]
++    fn add_to(&self, state: &mut State, round: usize) {
++        for bit in 0..8 { state[bit] = state[bit] ^ self.round_keys[round][bit]; }
++    }
++}
++impl KeySource for ZeroKeyAes128 {
++    #[inline(always)]
++    fn add_to(&self, state: &mut State, round: usize) {
++        for bit in 0..8 { state[bit] = state[bit] ^ V::load(&PUBLIC_ZERO_KEYS[round][bit]); }
++    }
++}
++
++impl Aes128 {
++    /// Expand a caller-owned AES-128 key with constant-time Boolean arithmetic.
++    pub fn new(key: &[u8; 16]) -> Self {
++        let mut words = Zeroizing::new([0u32; 44]);
++        for i in 0..4 {
++            words[i] = u32::from_le_bytes(key[i * 4..i * 4 + 4].try_into().unwrap());
++        }
++        let mut rcon = 1u8;
++        for i in 4..44 {
++            let mut temp = Zeroizing::new(words[i - 1]);
++            if i % 4 == 0 {
++                *temp = sub_word(temp.rotate_right(8)) ^ u32::from(rcon);
++                rcon = (rcon << 1) ^ (0u8.wrapping_sub(rcon >> 7) & 0x1b);
++            }
++            words[i] = words[i - 4] ^ *temp;
++        }
++        let mut keys = Zeroizing::new([State::default(); 11]);
++        for round in 0..11 {
++            let mut raw = Zeroizing::new([0u8; 16]);
++            for i in 0..4 {
++                raw[i * 4..i * 4 + 4].copy_from_slice(&words[round * 4 + i].to_le_bytes());
++            }
++            let power = if round == 10 { 0 } else { (4 - round % 4) % 4 };
++            for bit in 0..8 {
++                let mut plane = Zeroizing::new([0u8; 16]);
++                for j in 0..16 {
++                    // P_round = ShiftRows^(-round); round 10 is ordinary.
++                    let row = j % 4;
++                    let column = (j / 4 + power * row) % 4;
++                    let byte = raw[4 * column + row] ^ if round == 0 { 0 } else { 0x63 };
++                    plane[j] = 0u8.wrapping_sub((byte >> bit) & 1);
++                }
++                keys[round][bit] = V::load(&plane);
++            }
++        }
++        // Copying out of the guarded constructor result leaves its original
++        // scratch owner to wipe; the returned owner's Drop wipes its schedule.
++        Self { round_keys: *keys }
++    }
++}
++
++macro_rules! encrypt_api {
++    ($owner:ty) => {
++        impl $owner {
++            #[inline]
++            pub fn encrypt_block(&self, input: &[u8; 16], output: &mut [u8; 16]) {
++                let state = encrypt_state(self, core::array::from_ref(input));
++                output_from_state(&state, core::slice::from_mut(output));
++            }
++
++            #[inline]
++            pub fn encrypt_two(&self, input: &[[u8; 16]; 2], output: &mut [[u8; 16]; 2]) {
++                self.encrypt_batch(input, output);
++            }
++
++            #[inline]
++            pub fn encrypt_four(&self, input: &[[u8; 16]; 4], output: &mut [[u8; 16]; 4]) {
++                self.encrypt_batch(input, output);
++            }
++
++            #[inline]
++            pub fn encrypt_eight(&self, input: &[[u8; 16]; 8], output: &mut [[u8; 16]; 8]) {
++                self.encrypt_batch(input, output);
++            }
++
++            #[inline]
++            pub fn encrypt_block_in_place(&self, block: &mut [u8; 16]) {
++                let state = encrypt_state(self, core::array::from_ref(block));
++                output_from_state(&state, core::slice::from_mut(block));
++            }
++
++            #[inline]
++            pub fn encrypt_two_in_place(&self, blocks: &mut [[u8; 16]; 2]) {
++                self.encrypt_batch_in_place(blocks);
++            }
++
++            #[inline]
++            pub fn encrypt_four_in_place(&self, blocks: &mut [[u8; 16]; 4]) {
++                self.encrypt_batch_in_place(blocks);
++            }
++
++            #[inline]
++            pub fn encrypt_eight_in_place(&self, blocks: &mut [[u8; 16]; 8]) {
++                self.encrypt_batch_in_place(blocks);
++            }
++
++            #[inline(always)]
++            fn encrypt_batch<const N: usize>(&self, input: &[[u8; 16]; N], output: &mut [[u8; 16]; N]) {
++                let state = encrypt_state(self, input);
++                output_from_state(&state, output);
++            }
++
++            #[inline(always)]
++            fn encrypt_batch_in_place<const N: usize>(&self, blocks: &mut [[u8; 16]; N]) {
++                let state = encrypt_state(self, blocks);
++                output_from_state(&state, blocks);
++            }
++
++        }
++    };
++}
++encrypt_api!(Aes128);
++encrypt_api!(ZeroKeyAes128);
++
++// Only the fixed public APIs above call this helper (1, 2, 4 or 8 blocks).
++#[inline]
++fn encrypt_state<const N: usize>(keys: &impl KeySource, input: &[[u8; 16]; N]) -> Zeroizing<State> {
++    let mut state = Zeroizing::new(core::array::from_fn(|i| {
++        if i < N { V::load(&input[i]) } else { V::default() }
++    }));
++    orthogonalize(&mut state);
++    keys.add_to(&mut state, 0);
++    let mut round = 1;
++    loop {
++        encrypt_round::<1>(&mut state, keys, round);
++        round += 1;
++        if round == 10 { break; }
++        encrypt_round::<2>(&mut state, keys, round);
++        encrypt_round::<3>(&mut state, keys, round + 1);
++        encrypt_round::<0>(&mut state, keys, round + 2);
++        round += 3;
++    }
++    // The state after round 9 carries P_9 = ShiftRows^-1. Applying
++    // ShiftRows^2 before the final S-box restores the final ShiftRows.
++    for value in &mut *state { *value = value.final_rows(); }
++    sub_bytes(&mut state);
++    keys.add_to(&mut state, 10);
++    orthogonalize(&mut state);
++    state
++}
++
++impl Drop for Aes128 {
++    fn drop(&mut self) { self.round_keys.zeroize(); }
++}
++impl ZeroizeOnDrop for Aes128 {}
++
++#[inline(always)]
++fn output_from_state(state: &State, output: &mut [[u8; 16]]) {
++    for (value, out) in state.iter().zip(output) { value.store(out); }
++}
++
++// Four parallel byte S-boxes for general-key expansion. Every bit stays at
++// its original byte's low bit; the output NOT mask is explicit only here.
++fn sub_word(word: u32) -> u32 {
++    let mut state = Zeroizing::new(core::array::from_fn(|bit| (word >> bit) & 0x01010101));
++    sub_bytes(&mut state);
++    for bit in [0, 1, 5, 6] { state[bit] ^= 0x01010101; }
++    let mut result = 0;
++    for bit in 0..8 { result ^= state[bit] << bit; }
++    result
++}
++
++// Transpose the eight input-byte bits against eight independent block lanes.
++// Bit p in input block b becomes bit b in output vector p, byte j unchanged.
++// Applying this involution again reconstructs every input byte exactly.
++#[inline(always)]
++fn orthogonalize(state: &mut State) {
++    let m1 = V::splat(0x55);
++    let m2 = V::splat(0x33);
++    let m4 = V::splat(0x0f);
++    swapmove::<1>(state, 1, 0, m1);
++    swapmove::<1>(state, 3, 2, m1);
++    swapmove::<1>(state, 5, 4, m1);
++    swapmove::<1>(state, 7, 6, m1);
++    swapmove::<2>(state, 2, 0, m2);
++    swapmove::<2>(state, 3, 1, m2);
++    swapmove::<2>(state, 6, 4, m2);
++    swapmove::<2>(state, 7, 5, m2);
++    swapmove::<4>(state, 4, 0, m4);
++    swapmove::<4>(state, 5, 1, m4);
++    swapmove::<4>(state, 6, 2, m4);
++    swapmove::<4>(state, 7, 3, m4);
++}
++
++#[inline(always)]
++fn swapmove<const SHIFT: u32>(state: &mut State, a: usize, b: usize, mask: V) {
++    let temp = (state[a] ^ (state[b] >> SHIFT)) & mask;
++    state[a] = state[a] ^ temp;
++    state[b] = state[b] ^ (temp << SHIFT);
++}
++
++#[inline(always)]
++fn encrypt_round<const ROUND: usize>(state: &mut State, keys: &impl KeySource, round: usize) {
++    sub_bytes(state);
++    mix_columns::<ROUND>(state);
++    keys.add_to(state, round);
++}
++
++// MC(a) = R(a) XOR R^2(a XOR R(a)) XOR xtime(a XOR R(a)), where R rotates
++// AES rows within each column. In round r use P_r R P_r^-1 instead of R.
++// The fixed permutations below therefore absorb ShiftRows into the layout.
++#[inline(always)]
++fn mix_columns<const ROUND: usize>(state: &mut State) {
++    let mut rotated = Zeroizing::new(State::default());
++    let mut sum = Zeroizing::new(State::default());
++    for bit in 0..8 {
++        rotated[bit] = match ROUND {
++            0 => state[bit].rotate_1_0(),
++            1 => state[bit].rotate_1_1(),
++            2 => state[bit].rotate_1_2(),
++            3 => state[bit].rotate_1_3(),
++            _ => unreachable!(),
++        };
++        sum[bit] = state[bit] ^ rotated[bit];
++    }
++    for bit in 0..8 {
++        let twice = match ROUND {
++            0 => sum[bit].rotate_2_0(),
++            1 => sum[bit].rotate_2_1(),
++            2 => sum[bit].rotate_2_2(),
++            3 => sum[bit].rotate_2_3(),
++            _ => unreachable!(),
++        };
++        let multiplied = match bit {
++            0 => sum[7],
++            1 => sum[0] ^ sum[7],
++            2 => sum[1],
++            3 => sum[2] ^ sum[7],
++            4 => sum[3] ^ sum[7],
++            5 => sum[4],
++            6 => sum[5],
++            7 => sum[6],
++            _ => unreachable!(),
++        };
++        state[bit] = rotated[bit] ^ twice ^ multiplied;
++    }
++}
++
++include!("simd128/zero_keys.rs");
++
++#[cfg(test)]
++mod tests;
