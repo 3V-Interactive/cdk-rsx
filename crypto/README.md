@@ -32,6 +32,15 @@ This derives keys from existing secret material; X25519 remains the separate
 public-key agreement step.
 For standard SHA-256, the [API guide](SHA256.md) distinguishes short streams,
 independent four-message SIMD and long-message block scheduling.
+For private-computation experiments, the
+[garbled-circuit core](algo/garbled-circuit/README.md) provides portable
+Free-XOR/Half-Gates functions and a fixed equality fixture. Its
+[dedicated benchmark](bench/garbled-circuit/README.md) separates measured IC
+gate work from the pinned OT backend's qualification and remaining integration
+gaps. This is a function library and benchmark foundation, not a game protocol.
+The [optimized GC tables](research/benchmarks/2026-10-31-garbled-circuit-optimized.md)
+cover seeded secrets, bulk XOF expansion, gates and equality with complete call
+and page costs alongside their kernel counters.
 
 Reusable Rust algorithms live in [algo](algo/README.md). The
 [benchmark](bench/README.md) measures their IC instruction and page costs using

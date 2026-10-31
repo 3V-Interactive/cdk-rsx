@@ -18,6 +18,7 @@ temporary buffers when a streaming or in-place construction suffices.
 | `mlkem` | ML-KEM-512/768 |
 | [`saber`](saber/README.md) | LightSABER/SABER KEMs, scalar and SIMD128 polynomial backends |
 | `fourq` | Research-only FourQ ECDH |
+| [`garbled-circuit`](garbled-circuit/README.md) | Honest-execution Free-XOR/Half-Gates functions, private BLAKE3 XOF and a fixed equality correctness fixture; OT qualification is separate |
 
 The [TODO](../TODO.md) records unimplemented variants. Empty scaffolds are not
 implementations and must not be reported as completed algorithms.

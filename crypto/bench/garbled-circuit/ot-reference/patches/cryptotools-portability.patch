@@ -1,0 +1,22 @@
+diff --git a/cryptoTools/Common/block.h b/cryptoTools/Common/block.h
+index 2b08845..9901dce 100644
+--- a/cryptoTools/Common/block.h
++++ b/cryptoTools/Common/block.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ #include "cryptoTools/Common/config.h"
+ #include <cstdint>
++#include <type_traits>
+ #include <array>
+ #include <iostream>
+ #include <memory>
+diff --git a/cryptoTools/Crypto/AES.cpp b/cryptoTools/Crypto/AES.cpp
+index 026d58b..7842bbd 100644
+--- a/cryptoTools/Crypto/AES.cpp
++++ b/cryptoTools/Crypto/AES.cpp
+@@ -1,4 +1,5 @@
+ #include <cryptoTools/Crypto/AES.h>
++#include <exception>
+ #include <array>
+ #include <cstring>
+ 

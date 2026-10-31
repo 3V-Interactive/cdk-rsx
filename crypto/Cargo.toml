@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["algo/*", "bench/api", "bench/cases", "bench/canister"]
+members = ["algo/*", "bench/api", "bench/cases", "bench/canister", "bench/garbled-circuit/canister"]
 exclude = [
     "algo/mlkem/vendor/fips203",
     "algo/secp256k1/vendor/k256",

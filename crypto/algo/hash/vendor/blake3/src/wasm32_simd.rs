@@ -26,6 +26,12 @@ use crate::{
 
 pub const DEGREE: usize = 4;
 
+#[cfg(feature = "wasm_xof4")]
+#[path = "wasm32_simd/xof.rs"]
+mod xof;
+#[cfg(feature = "wasm_xof4")]
+pub(crate) use xof::xof_many;
+
 #[inline(always)]
 unsafe fn loadu(src: *const u8) -> v128 {
     // This is an unaligned load, so the pointer cast is allowed.

@@ -1,0 +1,1260 @@
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+    Finished `test` profile [optimized] target(s) in 1.70s
+     Running unittests src/lib.rs (/dev/shm/lz4-finish-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-garbled-circuit/60ca6b9afeed8168/out/cdk_rsx_crypto_garbled_circuit-60ca6b9afeed8168)
+
+running 25 tests
+test circuit::tests::all_party_secret_owners_have_drop_wiping ... ok
+test circuit::tests::free_xor_and_not_all_boolean_inputs ... ok
+test circuit::tests::fresh_query_changes_garbling_and_fixture_has_exact_tables ... ok
+test circuit::tests::independent_openssl_half_gate_vectors ... ok
+test frame::tests::exact_borrowed_roundtrip_and_bad_lengths ... ok
+test frame::tests::reject_external_route_and_overflow ... ok
+test hash::tests::aes_fips_197_known_answer ... ok
+test hash::tests::doubling_matches_independent_u128_expression ... ok
+test circuit::tests::malformed_output_rejects_and_both_valid_labels_decode ... ok
+test hash::tests::independent_openssl_hash_vectors ... ok
+test hash::tests::polynomial_doubling_boundaries ... ok
+test label::tests::delta_requires_opposite_permutation_bits ... ok
+test label::tests::secret_owners_are_wiped_on_drop ... ok
+test label::tests::xor_and_permutation_bit ... ok
+test prg::tests::cached_session_owner_has_compact_footprint ... ok
+test prg::tests::domain_separation_covers_every_input ... ok
+test prg::tests::overflow_rejects_before_mutating_output_or_position ... ok
+test prg::tests::chunking_equivalence_and_exact_derive_key_mode ... ok
+test suite::tests::checked_in_descriptor_is_canonical_utf8 ... ok
+test prg::tests::private_rng_has_explicit_drop_wiping ... ok
+test prg::tests::cached_session_streams_match_cold_for_all_purposes_and_query_domains ... ok
+test circuit::tests::half_gates_all_boolean_inputs_and_large_gate_ids ... ok
+test prg::tests::cached_session_chunking_matches_cold_at_block_and_chunk_boundaries ... ok
+test circuit::tests::cached_session_preparation_matches_cold_garblings_and_private_pairs ... ok
+test circuit::tests::equality_all_65536_pairs_with_fresh_garblings ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+   Doc-tests cdk_rsx_crypto_garbled_circuit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+    Finished `test` profile [optimized] target(s) in 0.83s
+     Running unittests src/lib.rs (/dev/shm/lz4-finish-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-garbled-circuit/b703c6a8185833e3/out/cdk_rsx_crypto_garbled_circuit-b703c6a8185833e3)
+
+running 26 tests
+test circuit::tests::all_party_secret_owners_have_drop_wiping ... ok
+test circuit::tests::free_xor_and_not_all_boolean_inputs ... ok
+test circuit::tests::independent_openssl_half_gate_vectors ... ok
+test circuit::tests::fresh_query_changes_garbling_and_fixture_has_exact_tables ... ok
+test circuit::tests::structural_counts_separate_garbler_and_evaluator ... ok
+test frame::tests::exact_borrowed_roundtrip_and_bad_lengths ... ok
+test frame::tests::reject_external_route_and_overflow ... ok
+test circuit::tests::malformed_output_rejects_and_both_valid_labels_decode ... ok
+test hash::tests::aes_fips_197_known_answer ... ok
+test hash::tests::doubling_matches_independent_u128_expression ... ok
+test hash::tests::polynomial_doubling_boundaries ... ok
+test hash::tests::independent_openssl_hash_vectors ... ok
+test label::tests::delta_requires_opposite_permutation_bits ... ok
+test label::tests::secret_owners_are_wiped_on_drop ... ok
+test label::tests::xor_and_permutation_bit ... ok
+test prg::tests::cached_session_owner_has_compact_footprint ... ok
+test prg::tests::domain_separation_covers_every_input ... ok
+test prg::tests::overflow_rejects_before_mutating_output_or_position ... ok
+test prg::tests::chunking_equivalence_and_exact_derive_key_mode ... ok
+test prg::tests::private_rng_has_explicit_drop_wiping ... ok
+test suite::tests::checked_in_descriptor_is_canonical_utf8 ... ok
+test prg::tests::cached_session_streams_match_cold_for_all_purposes_and_query_domains ... ok
+test circuit::tests::half_gates_all_boolean_inputs_and_large_gate_ids ... ok
+test prg::tests::cached_session_chunking_matches_cold_at_block_and_chunk_boundaries ... ok
+test circuit::tests::cached_session_preparation_matches_cold_garblings_and_private_pairs ... ok
+test circuit::tests::equality_all_65536_pairs_with_fresh_garblings ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+   Doc-tests cdk_rsx_crypto_garbled_circuit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: fields `next_id` and `fixture` are never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:12:5
+   |
+11 | pub(crate) struct Driver {
+   |                   ------ fields in this struct
+12 |     next_id: u64,
+   |     ^^^^^^^
+13 |     fixture: Option<(u64, Fixture)>,
+   |     ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `driver` is never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:17:5
+   |
+16 | pub(crate) struct Bench {
+   |                   ----- field in this struct
+17 |     driver: RefCell<Driver>,
+   |     ^^^^^^
+
+warning: method `footprint` is never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:20:19
+   |
+19 | impl<A: Access> View<'_, A> {
+   | --------------------------- method in this implementation
+20 |     pub(crate) fn footprint(&self) -> Result<api::Footprint> {
+   |                   ^^^^^^^^^
+
+warning: methods `clear`, `setup`, and `run` are never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:46:19
+   |
+45 | impl View<'_, Scope<'_>> {
+   | ------------------------ methods in this implementation
+46 |     pub(crate) fn clear(&self) -> Result<()> {
+   |                   ^^^^^
+...
+50 |     pub(crate) fn setup(
+   |                   ^^^^^
+...
+83 |     pub(crate) fn run(&self, fixture_id: u64, control: bool, entered: u64) -> Result<api::Report> {
+   |                   ^^^
+
+warning: function `new` is never used
+ --> bench/garbled-circuit/canister/src/driver/memory/mod.rs:3:15
+  |
+3 | pub(crate) fn new<'s>(
+  |               ^^^
+
+warning: fields `actor` and `bench` are never read
+  --> bench/garbled-circuit/canister/src/root/mod.rs:10:5
+   |
+ 9 | pub(crate) struct App {
+   |                   --- fields in this struct
+10 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+11 |     #[service]
+12 |     bench: Bench,
+   |     ^^^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:15:8
+   |
+14 | impl App {
+   | -------- associated functions in this implementation
+15 |     fn install(store: &Store) -> Result<Self> {
+   |        ^^^^^^^
+...
+26 |     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:38:4
+   |
+38 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:46:4
+   |
+46 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: `cdk-rsx-crypto-gc-bench` (lib test) generated 9 warnings
+    Finished `test` profile [optimized] target(s) in 1.51s
+     Running unittests src/lib.rs (/dev/shm/lz4-finish-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-gc-bench/352817f0c3a33d8e/out/cdk_rsx_crypto_gc_bench-352817f0c3a33d8e)
+
+running 4 tests
+test tests::prg_checksum_rejects_swapped_64_byte_blocks ... ok
+test xof::tests::reject_invalid_cohort_before_work ... ok
+test tests::wire_bounds_admit_maximum_probe_and_reply ... ok
+test tests::wire_bounds_admit_maximum_xof_reply_and_case_count ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+✔ requested primitive, PRG and equality populations are actual rows (1.47366ms)
+✔ bytewise XOF cohorts preserve every case under the encoded output cap (0.35135ms)
+✔ missing OT and protocol contexts remain explicit planned rows (1.30447ms)
+✔ instrumented images cannot become primary runs (0.984509ms)
+✔ cost aggregation preserves large counters and CSV null measurements (0.4422ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.467786
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: fields `next_id` and `fixture` are never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:12:5
+   |
+11 | pub(crate) struct Driver {
+   |                   ------ fields in this struct
+12 |     next_id: u64,
+   |     ^^^^^^^
+13 |     fixture: Option<(u64, Fixture)>,
+   |     ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `driver` is never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:17:5
+   |
+16 | pub(crate) struct Bench {
+   |                   ----- field in this struct
+17 |     driver: RefCell<Driver>,
+   |     ^^^^^^
+
+warning: method `footprint` is never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:20:19
+   |
+19 | impl<A: Access> View<'_, A> {
+   | --------------------------- method in this implementation
+20 |     pub(crate) fn footprint(&self) -> Result<api::Footprint> {
+   |                   ^^^^^^^^^
+
+warning: methods `clear`, `setup`, and `run` are never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:46:19
+   |
+45 | impl View<'_, Scope<'_>> {
+   | ------------------------ methods in this implementation
+46 |     pub(crate) fn clear(&self) -> Result<()> {
+   |                   ^^^^^
+...
+50 |     pub(crate) fn setup(
+   |                   ^^^^^
+...
+83 |     pub(crate) fn run(&self, fixture_id: u64, control: bool, entered: u64) -> Result<api::Report> {
+   |                   ^^^
+
+warning: function `new` is never used
+ --> bench/garbled-circuit/canister/src/driver/memory/mod.rs:3:15
+  |
+3 | pub(crate) fn new<'s>(
+  |               ^^^
+
+warning: fields `actor` and `bench` are never read
+  --> bench/garbled-circuit/canister/src/root/mod.rs:10:5
+   |
+ 9 | pub(crate) struct App {
+   |                   --- fields in this struct
+10 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+11 |     #[service]
+12 |     bench: Bench,
+   |     ^^^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:15:8
+   |
+14 | impl App {
+   | -------- associated functions in this implementation
+15 |     fn install(store: &Store) -> Result<Self> {
+   |        ^^^^^^^
+...
+26 |     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:38:4
+   |
+38 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:46:4
+   |
+46 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: `cdk-rsx-crypto-gc-bench` (lib) generated 9 warnings
+    Finished `release` profile [optimized] target(s) in 5.33s
++ rustup which --toolchain nightly-2026-10-15 rustc
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc -Vv
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --offline --locked --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.09s
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --package cdk-rsx-crypto-gc-bench --lib --release --offline --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: fields `next_id` and `fixture` are never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:12:5
+   |
+11 | pub(crate) struct Driver {
+   |                   ------ fields in this struct
+12 |     next_id: u64,
+   |     ^^^^^^^
+13 |     fixture: Option<(u64, Fixture)>,
+   |     ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `driver` is never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:17:5
+   |
+16 | pub(crate) struct Bench {
+   |                   ----- field in this struct
+17 |     driver: RefCell<Driver>,
+   |     ^^^^^^
+
+warning: method `footprint` is never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:20:19
+   |
+19 | impl<A: Access> View<'_, A> {
+   | --------------------------- method in this implementation
+20 |     pub(crate) fn footprint(&self) -> Result<api::Footprint> {
+   |                   ^^^^^^^^^
+
+warning: methods `clear`, `setup`, and `run` are never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:46:19
+   |
+45 | impl View<'_, Scope<'_>> {
+   | ------------------------ methods in this implementation
+46 |     pub(crate) fn clear(&self) -> Result<()> {
+   |                   ^^^^^
+...
+50 |     pub(crate) fn setup(
+   |                   ^^^^^
+...
+83 |     pub(crate) fn run(&self, fixture_id: u64, control: bool, entered: u64) -> Result<api::Report> {
+   |                   ^^^
+
+warning: function `new` is never used
+ --> bench/garbled-circuit/canister/src/driver/memory/mod.rs:3:15
+  |
+3 | pub(crate) fn new<'s>(
+  |               ^^^
+
+warning: fields `actor` and `bench` are never read
+  --> bench/garbled-circuit/canister/src/root/mod.rs:10:5
+   |
+ 9 | pub(crate) struct App {
+   |                   --- fields in this struct
+10 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+11 |     #[service]
+12 |     bench: Bench,
+   |     ^^^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:15:8
+   |
+14 | impl App {
+   | -------- associated functions in this implementation
+15 |     fn install(store: &Store) -> Result<Self> {
+   |        ^^^^^^^
+...
+26 |     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:38:4
+   |
+38 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:46:4
+   |
+46 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: `cdk-rsx-crypto-gc-bench` (lib) generated 9 warnings
+    Finished `release` profile [optimized] target(s) in 3.21s
++ link generated native Wire descriptor driver
++ /dev/shm/gc-build-20261031/cdk-rsx-wire-3z32nbkh/wire-interface
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --package cdk-rsx-crypto-gc-bench --lib --release --offline --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics
+warning: feature `used_with_arg` is declared but not used
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(used_with_arg)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-page-profile` (lib) generated 1 warning
+warning: `cdk-rsx-platform` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx-sys` (lib) generated 1 warning (1 duplicate)
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: unused import: `Reclaimable`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:1:24
+  |
+1 | use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
+  |                        ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `MethodRegistry`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:2:40
+  |
+2 | use crate::method_registry::{MethodId, MethodRegistry};
+  |                                        ^^^^^^^^^^^^^^
+
+warning: unused import: `SlotMap`
+  --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:12:15
+   |
+12 | use slotmap::{SlotMap, new_key_type};
+   |               ^^^^^^^
+
+warning: `cdk-rsx-executor` (lib) generated 4 warnings (1 duplicate) (run `cargo fix --lib -p cdk-rsx-executor` to apply 3 suggestions)
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+warning: `cdk-rsx-wire` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+warning: `cdk-rsx-const-sha256` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx-timers` (lib) generated 1 warning (1 duplicate)
+warning: feature `allocator_ext` is declared but not used
+  --> /icrustmem/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+
+warning: `cdk-rsx-tripwire` (lib) generated 2 warnings (1 duplicate)
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+warning: `cdk-rsx-crypto-garbled-circuit` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx` (lib) generated 1 warning (1 duplicate)
+warning: `blake3` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store)
+warning: field `store` is never read
+   --> /icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs:496:5
+    |
+495 | pub(crate) struct ConversionGuard<'a> {
+    |                   --------------- field in this struct
+496 |     store: &'a Store,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `set` and `replace` are never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:42:8
+   |
+37 | impl DisposingKey {
+   | ----------------- methods in this implementation
+...
+42 |     fn set(&self, value: bool) {
+   |        ^^^
+...
+46 |     fn replace(&self, value: bool) -> bool {
+   |        ^^^^^^^
+
+warning: struct `Disposing` is never constructed
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:51:19
+   |
+51 | pub(crate) struct Disposing(bool);
+   |                   ^^^^^^^^^
+
+warning: associated function `enter` is never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:53:19
+   |
+52 | impl Disposing {
+   | -------------- associated function in this implementation
+53 |     pub(crate) fn enter() -> Self {
+   |                   ^^^^^
+
+warning: `cdk-rsx-store` (lib) generated 4 warnings
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: `cdk-rsx-crypto-gc-bench` (lib) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.11s
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool compatibility /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --strip-debug /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool check-debug-strip /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool compatibility /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool prepare /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.stripped.raw.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm --wire-interface /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wire.json
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+validated and prepared /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm (386706 bytes)
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool compatibility /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool origin-map /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.origin.json
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool inspect /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool check-wire /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wire.json
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+PASS: typed Wire metadata matches /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wasm-tool wire-bindings /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wire.json /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/.cdk-rsx-build-m6q2wzha/gc-bench.wire.ts
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --version
+Prepared /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/gc-bench.wasm
+Wire   /srv/shared/code/newstack/playground/gc-20261031/final-round-001/artifact/gc-bench.wire.json
+g000 xor N1 0B: MEASURED
+g001 xor N100 0B: MEASURED
+g002 xor N1000 0B: MEASURED
+g003 gf-double N1 0B: MEASURED
+g004 gf-double N100 0B: MEASURED
+g005 gf-double N1000 0B: MEASURED
+g006 aes-setup N1 0B: MEASURED
+g007 aes-setup N100 0B: MEASURED
+g008 aes-setup N1000 0B: MEASURED
+g009 aes-block N1 0B: MEASURED
+g010 aes-block N100 0B: MEASURED
+g011 aes-block N1000 0B: MEASURED
+g012 gate-hash N1 0B: MEASURED
+g013 gate-hash N100 0B: MEASURED
+g014 gate-hash N1000 0B: MEASURED
+g015 and-garble N1 0B: MEASURED
+g016 and-garble N100 0B: MEASURED
+g017 and-garble N1000 0B: MEASURED
+g018 and-evaluate N1 0B: MEASURED
+g019 and-evaluate N100 0B: MEASURED
+g020 and-evaluate N1000 0B: MEASURED
+g021 prg-init N1 0B: MEASURED
+g022 prg-init N100 0B: MEASURED
+g023 prg-init N1000 0B: MEASURED
+g024 prg-session-init N1 0B: MEASURED
+g025 prg-session-init N100 0B: MEASURED
+g026 prg-session-init N1000 0B: MEASURED
+g027 prg-session-stream N1 0B: MEASURED
+g028 prg-session-stream N100 0B: MEASURED
+g029 prg-session-stream N1000 0B: MEASURED
+g030 prg-secret32 N1 0B: MEASURED
+g031 prg-secret32 N100 0B: MEASURED
+g032 prg-secret32 N1000 0B: MEASURED
+g033 prg-fill N1 16B: MEASURED
+g034 prg-fill N1 128B: MEASURED
+g035 prg-fill N1 1024B: MEASURED
+g036 prg-fill N1 65536B: MEASURED
+g037 prg-fill N1 1048576B: MEASURED
+g038 eq8-garble-gate-only N1 0B: MEASURED
+g039 eq8-garble-gate-only N10 0B: MEASURED
+g040 eq8-garble-gate-only N100 0B: MEASURED
+g041 eq8-garble-gate-only N1000 0B: MEASURED
+g042 eq8-evaluate-gate-only N1 0B: MEASURED
+g043 eq8-evaluate-gate-only N10 0B: MEASURED
+g044 eq8-evaluate-gate-only N100 0B: MEASURED
+g045 eq8-evaluate-gate-only N1000 0B: MEASURED
++ rustup which --toolchain nightly-2026-10-15 rustc
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc -Vv
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --features prg-xof4 --features batched-aes --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --offline --locked --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.09s
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --package cdk-rsx-crypto-gc-bench --lib --release --features prg-xof4 --features batched-aes --offline --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: fields `next_id` and `fixture` are never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:12:5
+   |
+11 | pub(crate) struct Driver {
+   |                   ------ fields in this struct
+12 |     next_id: u64,
+   |     ^^^^^^^
+13 |     fixture: Option<(u64, Fixture)>,
+   |     ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `driver` is never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:17:5
+   |
+16 | pub(crate) struct Bench {
+   |                   ----- field in this struct
+17 |     driver: RefCell<Driver>,
+   |     ^^^^^^
+
+warning: method `footprint` is never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:20:19
+   |
+19 | impl<A: Access> View<'_, A> {
+   | --------------------------- method in this implementation
+20 |     pub(crate) fn footprint(&self) -> Result<api::Footprint> {
+   |                   ^^^^^^^^^
+
+warning: methods `clear`, `setup`, and `run` are never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:46:19
+   |
+45 | impl View<'_, Scope<'_>> {
+   | ------------------------ methods in this implementation
+46 |     pub(crate) fn clear(&self) -> Result<()> {
+   |                   ^^^^^
+...
+50 |     pub(crate) fn setup(
+   |                   ^^^^^
+...
+83 |     pub(crate) fn run(&self, fixture_id: u64, control: bool, entered: u64) -> Result<api::Report> {
+   |                   ^^^
+
+warning: function `new` is never used
+ --> bench/garbled-circuit/canister/src/driver/memory/mod.rs:3:15
+  |
+3 | pub(crate) fn new<'s>(
+  |               ^^^
+
+warning: fields `actor` and `bench` are never read
+  --> bench/garbled-circuit/canister/src/root/mod.rs:10:5
+   |
+ 9 | pub(crate) struct App {
+   |                   --- fields in this struct
+10 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+11 |     #[service]
+12 |     bench: Bench,
+   |     ^^^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:15:8
+   |
+14 | impl App {
+   | -------- associated functions in this implementation
+15 |     fn install(store: &Store) -> Result<Self> {
+   |        ^^^^^^^
+...
+26 |     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:38:4
+   |
+38 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:46:4
+   |
+46 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: `cdk-rsx-crypto-gc-bench` (lib) generated 9 warnings
+    Finished `release` profile [optimized] target(s) in 3.37s
++ link generated native Wire descriptor driver
++ /dev/shm/gc-build-20261031/cdk-rsx-wire-o038xaqp/wire-interface
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --package cdk-rsx-crypto-gc-bench --lib --release --features prg-xof4 --features batched-aes --offline --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics
+warning: feature `used_with_arg` is declared but not used
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(used_with_arg)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-page-profile` (lib) generated 1 warning
+warning: `cdk-rsx-platform` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx-sys` (lib) generated 1 warning (1 duplicate)
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: unused import: `Reclaimable`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:1:24
+  |
+1 | use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
+  |                        ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `MethodRegistry`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:2:40
+  |
+2 | use crate::method_registry::{MethodId, MethodRegistry};
+  |                                        ^^^^^^^^^^^^^^
+
+warning: unused import: `SlotMap`
+  --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:12:15
+   |
+12 | use slotmap::{SlotMap, new_key_type};
+   |               ^^^^^^^
+
+warning: `cdk-rsx-executor` (lib) generated 4 warnings (1 duplicate) (run `cargo fix --lib -p cdk-rsx-executor` to apply 3 suggestions)
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+warning: `cdk-rsx-wire` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+warning: `cdk-rsx-const-sha256` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx-timers` (lib) generated 1 warning (1 duplicate)
+warning: feature `allocator_ext` is declared but not used
+  --> /icrustmem/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+
+warning: `cdk-rsx-tripwire` (lib) generated 2 warnings (1 duplicate)
+warning: `cdk-rsx` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+warning: `cdk-rsx-crypto-garbled-circuit` (lib) generated 1 warning (1 duplicate)
+warning: `blake3` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store)
+warning: field `store` is never read
+   --> /icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs:496:5
+    |
+495 | pub(crate) struct ConversionGuard<'a> {
+    |                   --------------- field in this struct
+496 |     store: &'a Store,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `set` and `replace` are never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:42:8
+   |
+37 | impl DisposingKey {
+   | ----------------- methods in this implementation
+...
+42 |     fn set(&self, value: bool) {
+   |        ^^^
+...
+46 |     fn replace(&self, value: bool) -> bool {
+   |        ^^^^^^^
+
+warning: struct `Disposing` is never constructed
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:51:19
+   |
+51 | pub(crate) struct Disposing(bool);
+   |                   ^^^^^^^^^
+
+warning: associated function `enter` is never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:53:19
+   |
+52 | impl Disposing {
+   | -------------- associated function in this implementation
+53 |     pub(crate) fn enter() -> Self {
+   |                   ^^^^^
+
+warning: `cdk-rsx-store` (lib) generated 4 warnings
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: `cdk-rsx-crypto-gc-bench` (lib) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.03s
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool compatibility /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --strip-debug /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool check-debug-strip /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool compatibility /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool prepare /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.stripped.raw.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm --wire-interface /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wire.json
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+validated and prepared /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm (418585 bytes)
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool compatibility /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool origin-map /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.origin.json
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool inspect /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool check-wire /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wire.json
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+PASS: typed Wire metadata matches /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wasm-tool wire-bindings /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wire.json /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/.cdk-rsx-build-hfp_jq1q/gc-bench-optimized.wire.ts
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --version
+Prepared /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/gc-bench-optimized.wasm
+Wire   /srv/shared/code/newstack/playground/gc-20261031/final-round-001/optimized-artifact/gc-bench-optimized.wire.json
+g000 xor N1 0B: MEASURED
+g001 xor N100 0B: MEASURED
+g002 xor N1000 0B: MEASURED
+g003 gf-double N1 0B: MEASURED
+g004 gf-double N100 0B: MEASURED
+g005 gf-double N1000 0B: MEASURED
+g006 aes-setup N1 0B: MEASURED
+g007 aes-setup N100 0B: MEASURED
+g008 aes-setup N1000 0B: MEASURED
+g009 aes-block N1 0B: MEASURED
+g010 aes-block N100 0B: MEASURED
+g011 aes-block N1000 0B: MEASURED
+g012 gate-hash N1 0B: MEASURED
+g013 gate-hash N100 0B: MEASURED
+g014 gate-hash N1000 0B: MEASURED
+g015 and-garble N1 0B: MEASURED
+g016 and-garble N100 0B: MEASURED
+g017 and-garble N1000 0B: MEASURED
+g018 and-evaluate N1 0B: MEASURED
+g019 and-evaluate N100 0B: MEASURED
+g020 and-evaluate N1000 0B: MEASURED
+g021 prg-init N1 0B: MEASURED
+g022 prg-init N100 0B: MEASURED
+g023 prg-init N1000 0B: MEASURED
+g024 prg-session-init N1 0B: MEASURED
+g025 prg-session-init N100 0B: MEASURED
+g026 prg-session-init N1000 0B: MEASURED
+g027 prg-session-stream N1 0B: MEASURED
+g028 prg-session-stream N100 0B: MEASURED
+g029 prg-session-stream N1000 0B: MEASURED
+g030 prg-secret32 N1 0B: MEASURED
+g031 prg-secret32 N100 0B: MEASURED
+g032 prg-secret32 N1000 0B: MEASURED
+g033 prg-fill N1 16B: MEASURED
+g034 prg-fill N1 128B: MEASURED
+g035 prg-fill N1 1024B: MEASURED
+g036 prg-fill N1 65536B: MEASURED
+g037 prg-fill N1 1048576B: MEASURED
+g038 eq8-garble-gate-only N1 0B: MEASURED
+g039 eq8-garble-gate-only N10 0B: MEASURED
+g040 eq8-garble-gate-only N100 0B: MEASURED
+g041 eq8-garble-gate-only N1000 0B: MEASURED
+g042 eq8-evaluate-gate-only N1 0B: MEASURED
+g043 eq8-evaluate-gate-only N10 0B: MEASURED
+g044 eq8-evaluate-gate-only N100 0B: MEASURED
+g045 eq8-evaluate-gate-only N1000 0B: MEASURED
++ rustup which --toolchain nightly-2026-10-15 rustc
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc -Vv
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --features instrumentation --features prg-xof4 --features batched-aes --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --offline --locked
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/cdk-rsx/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --offline --locked --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.09s
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --package cdk-rsx-crypto-gc-bench --lib --release --features instrumentation --features prg-xof4 --features batched-aes --offline --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+warning: feature `allocator_ext` is declared but not used
+  --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-tripwire` (lib) generated 1 warning
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: fields `next_id` and `fixture` are never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:12:5
+   |
+11 | pub(crate) struct Driver {
+   |                   ------ fields in this struct
+12 |     next_id: u64,
+   |     ^^^^^^^
+13 |     fixture: Option<(u64, Fixture)>,
+   |     ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `driver` is never read
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:17:5
+   |
+16 | pub(crate) struct Bench {
+   |                   ----- field in this struct
+17 |     driver: RefCell<Driver>,
+   |     ^^^^^^
+
+warning: method `footprint` is never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:20:19
+   |
+19 | impl<A: Access> View<'_, A> {
+   | --------------------------- method in this implementation
+20 |     pub(crate) fn footprint(&self) -> Result<api::Footprint> {
+   |                   ^^^^^^^^^
+
+warning: methods `clear`, `setup`, and `run` are never used
+  --> bench/garbled-circuit/canister/src/driver/mod.rs:46:19
+   |
+45 | impl View<'_, Scope<'_>> {
+   | ------------------------ methods in this implementation
+46 |     pub(crate) fn clear(&self) -> Result<()> {
+   |                   ^^^^^
+...
+50 |     pub(crate) fn setup(
+   |                   ^^^^^
+...
+83 |     pub(crate) fn run(&self, fixture_id: u64, control: bool, entered: u64) -> Result<api::Report> {
+   |                   ^^^
+
+warning: function `new` is never used
+ --> bench/garbled-circuit/canister/src/driver/memory/mod.rs:3:15
+  |
+3 | pub(crate) fn new<'s>(
+  |               ^^^
+
+warning: fields `actor` and `bench` are never read
+  --> bench/garbled-circuit/canister/src/root/mod.rs:10:5
+   |
+ 9 | pub(crate) struct App {
+   |                   --- fields in this struct
+10 |     actor: Actor<Mem::Memory>,
+   |     ^^^^^
+11 |     #[service]
+12 |     bench: Bench,
+   |     ^^^^^
+
+warning: associated functions `install` and `bind` are never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:15:8
+   |
+14 | impl App {
+   | -------- associated functions in this implementation
+15 |     fn install(store: &Store) -> Result<Self> {
+   |        ^^^^^^^
+...
+26 |     fn bind(actor: Actor<Mem::Memory>) -> Result<Self> {
+   |        ^^^^
+
+warning: function `install` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:38:4
+   |
+38 | fn install((): ()) -> Result<()> {
+   |    ^^^^^^^
+
+warning: function `reopen` is never used
+  --> bench/garbled-circuit/canister/src/root/mod.rs:46:4
+   |
+46 | fn reopen() -> Result<()> {
+   |    ^^^^^^
+
+warning: `cdk-rsx-crypto-gc-bench` (lib) generated 9 warnings
+    Finished `release` profile [optimized] target(s) in 2.50s
++ link generated native Wire descriptor driver
++ /dev/shm/gc-build-20261031/cdk-rsx-wire-phu4gs_s/wire-interface
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/newstack/crypto/Cargo.toml --package cdk-rsx-crypto-gc-bench --lib --release --features instrumentation --features prg-xof4 --features batched-aes --offline --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics
+warning: feature `used_with_arg` is declared but not used
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(used_with_arg)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_features)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-page-profile` (lib) generated 1 warning
+warning: `cdk-rsx-platform` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx-sys` (lib) generated 1 warning (1 duplicate)
+warning: constant `TOOLING_ENV` is never used
+ --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-source-policy/src/../../../compatibility/resolve.rs:9:11
+  |
+9 | pub const TOOLING_ENV: &str = "CDK_RSX_COMPAT_TOOLING";
+  |           ^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-source-policy` (lib) generated 1 warning
+warning: unused import: `Reclaimable`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:1:24
+  |
+1 | use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
+  |                        ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `MethodRegistry`
+ --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:2:40
+  |
+2 | use crate::method_registry::{MethodId, MethodRegistry};
+  |                                        ^^^^^^^^^^^^^^
+
+warning: unused import: `SlotMap`
+  --> /icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs:12:15
+   |
+12 | use slotmap::{SlotMap, new_key_type};
+   |               ^^^^^^^
+
+warning: `cdk-rsx-executor` (lib) generated 4 warnings (1 duplicate) (run `cargo fix --lib -p cdk-rsx-executor` to apply 3 suggestions)
+warning: function `sdk_scope` is never used
+   --> /srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi/../../compatibility/resolve.rs:175:8
+    |
+175 | pub fn sdk_scope(
+    |        ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-memory-abi` (build script) generated 1 warning
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+warning: `cdk-rsx-wire` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+warning: `cdk-rsx-const-sha256` (lib) generated 1 warning (1 duplicate)
+warning: `blake3` (lib) generated 1 warning (1 duplicate)
+warning: `cdk-rsx-timers` (lib) generated 1 warning (1 duplicate)
+warning: feature `allocator_ext` is declared but not used
+  --> /icrustmem/ver1/crates/cdk-rsx-tripwire/src/lib.rs:10:12
+   |
+10 | #![feature(allocator_ext)]
+   |            ^^^^^^^^^^^^^
+
+warning: `cdk-rsx-tripwire` (lib) generated 2 warnings (1 duplicate)
+warning: `cdk-rsx` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+warning: `cdk-rsx-crypto-garbled-circuit` (lib) generated 1 warning (1 duplicate)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store)
+warning: field `store` is never read
+   --> /icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs:496:5
+    |
+495 | pub(crate) struct ConversionGuard<'a> {
+    |                   --------------- field in this struct
+496 |     store: &'a Store,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `set` and `replace` are never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:42:8
+   |
+37 | impl DisposingKey {
+   | ----------------- methods in this implementation
+...
+42 |     fn set(&self, value: bool) {
+   |        ^^^
+...
+46 |     fn replace(&self, value: bool) -> bool {
+   |        ^^^^^^^
+
+warning: struct `Disposing` is never constructed
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:51:19
+   |
+51 | pub(crate) struct Disposing(bool);
+   |                   ^^^^^^^^^
+
+warning: associated function `enter` is never used
+  --> /icrustmem/ver1/crates/cdk-rsx-store/src/scope.rs:53:19
+   |
+52 | impl Disposing {
+   | -------------- associated function in this implementation
+53 |     pub(crate) fn enter() -> Self {
+   |                   ^^^^^
+
+warning: `cdk-rsx-store` (lib) generated 4 warnings
+   Compiling cdk-rsx-crypto-gc-bench v0.1.0 (/srv/shared/code/newstack/crypto/bench/garbled-circuit/canister)
+warning: `cdk-rsx-crypto-gc-bench` (lib) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 9.03s
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool compatibility /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --strip-debug /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool check-debug-strip /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool compatibility /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.stripped.raw.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool prepare /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.stripped.raw.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm --wire-interface /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wire.json
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+validated and prepared /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm (419195 bytes)
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool compatibility /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool origin-map /dev/shm/lz4-finish-target/wasm64-unknown-unknown/release/cdk_rsx_crypto_gc_bench.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.origin.json
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool inspect /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool check-wire /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wire.json
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+PASS: typed Wire metadata matches /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm
++ /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wasm-tool wire-bindings /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wire.json /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/.cdk-rsx-build-4lxd93ws/gc-bench-instrumented.wire.ts
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload7/fields/label_checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
+warning: /payloads/SdkPayload11/fields/checksums/list/u64: consider Packed<u64>; ordinary lists can have high per-element encoding and truncated-input rejection costs; preserve constraints and measure small-value size tradeoffs
++ /srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy --version
+Prepared /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/gc-bench-instrumented.wasm
+Wire   /srv/shared/code/newstack/playground/gc-20261031/final-round-001/instrumented-artifact/gc-bench-instrumented.wire.json

@@ -1,0 +1,16 @@
+{
+  "label": "garbled-circuit",
+  "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/prg-round-001/prg-simd-artifact/gc-bench-prg-simd.manifest.json",
+  "manifestSha256": "dd0c256ea4aeb0830e8c0c2fb4f58386a03d689d491ee07af24fde5a34df2dc3",
+  "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/prg-round-001/prg-simd-artifact/gc-bench-prg-simd.wasm",
+  "wasmSha256": "1d6a7b0a09974b9b79aaa8a4792275bec225c82a7ad7870b00eeb62264e9ccc1",
+  "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/prg-round-001/prg-simd-artifact/gc-bench-prg-simd.wire.json",
+  "interfaceSha256": "a9b26b44a08475bddf5a759bc4ddbdfaff4a25d805573f14de38e0fd3b2202ba",
+  "filesChecked": 10547,
+  "sourceFiles": 10526,
+  "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+  "commit": "b5a40b12f69e2acec90edf7c94fa9d1929716794",
+  "features": [
+    "prg-simd"
+  ]
+}

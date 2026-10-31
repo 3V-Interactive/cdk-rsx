@@ -1,0 +1,30 @@
+[package]
+name = "cdk-rsx-crypto-gc-bench"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "gc-reference"
+path = "src/bin/reference.rs"
+
+[features]
+instrumentation = ["cdk-rsx-crypto-garbled-circuit/instrumentation"]
+prg-simd = ["cdk-rsx-crypto-garbled-circuit/wasm-simd"]
+prg-xof4 = ["prg-simd", "cdk-rsx-crypto-garbled-circuit/wasm-xof4"]
+batched-aes = ["cdk-rsx-crypto-garbled-circuit/batched-aes"]
+
+[dependencies]
+cdk-rsx = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx-crypto-garbled-circuit = { path = "../../../algo/garbled-circuit" }
+blake3 = { version = "=1.8.7", path = "../../../algo/hash/vendor/blake3", default-features = false, features = ["pure", "zeroize"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+serde_json = "=1.0.154"

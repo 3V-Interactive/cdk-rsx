@@ -1,0 +1,127 @@
+//! Dedicated transient measurements of the portable garbling function core.
+pub mod api;
+mod driver;
+pub mod fixture;
+pub mod root;
+pub mod xof;
+
+const SMALL: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 1048576,
+    nodes: 16384,
+    depth: 16,
+};
+const XOF_LIMITS: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 1048576,
+    nodes: 131072,
+    depth: 16,
+};
+
+#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
+fn setup(case_id: String, batch: u16, prg_bytes: u32, seed: u64) -> api::Setup {
+    root::with(|app| app.bench().setup(&case_id, batch, prg_bytes, seed))
+}
+
+#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
+fn run(fixture_id: u64, control: bool) -> api::Report {
+    let entered = fixture::instructions();
+    root::with(|app| app.bench().run(fixture_id, control, entered))
+}
+
+#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
+fn clear() {
+    root::with(|app| app.bench().clear());
+}
+
+#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
+fn noop() {}
+
+#[cdk_rsx::query(request_limits=SMALL,response_limits=SMALL)]
+fn footprint() -> api::Footprint {
+    root::read(|app| app.bench().footprint())
+}
+
+/// Explicitly local label selection for gate-only interoperability, never OT.
+#[cdk_rsx::update(request_limits=SMALL,response_limits=SMALL)]
+fn probe_equality(cases: Vec<api::EqualityProbe>, seed: u64) -> api::ProbeResult {
+    fixture::probe_equality(&cases, seed)
+}
+
+/// Bytewise qualification of all BLAKE3 modes, positions, tails and chunking.
+#[cdk_rsx::update(request_limits=XOF_LIMITS,response_limits=XOF_LIMITS)]
+fn probe_xof(cases: Vec<api::XofCase>, seed: u64) -> api::XofProbe {
+    xof::probe(&cases, seed)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn wire_bounds_admit_maximum_xof_reply_and_case_count() {
+        let response = crate::api::XofProbe {
+            ok: true,
+            error: String::new(),
+            records: (0..64)
+                .map(|_| crate::api::XofRecord {
+                    output: vec![255; 384].into(),
+                    canaries_ok: true,
+                    end_position: u64::MAX,
+                })
+                .collect(),
+        };
+        let bytes = cdk_rsx::wire::encode(&response, super::XOF_LIMITS).unwrap();
+        let decoded: crate::api::XofProbe =
+            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+        assert_eq!(decoded.records.len(), 64);
+        assert_eq!(
+            decoded
+                .records
+                .iter()
+                .map(|record| record.output.len())
+                .sum::<usize>(),
+            24 * 1024
+        );
+        let cases = crate::xof::reference_cases();
+        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), super::XOF_LIMITS).unwrap();
+        let (decoded, _): (Vec<crate::api::XofCase>, u64) =
+            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+        assert_eq!(decoded.len(), 64);
+    }
+    #[test]
+    fn prg_checksum_rejects_swapped_64_byte_blocks() {
+        let bytes = (0..192).map(|i| (i * 29 + 3) as u8).collect::<Vec<_>>();
+        let mut swapped = bytes.clone();
+        swapped[..64].copy_from_slice(&bytes[64..128]);
+        swapped[64..128].copy_from_slice(&bytes[..64]);
+        assert_ne!(
+            crate::fixture::byte_checksum(&bytes),
+            crate::fixture::byte_checksum(&swapped)
+        );
+    }
+    #[test]
+    fn wire_bounds_admit_maximum_probe_and_reply() {
+        let cases = (0..1024)
+            .map(|_| crate::api::EqualityProbe {
+                alice: 255,
+                bob: 255,
+            })
+            .collect::<Vec<_>>();
+        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), super::SMALL).unwrap();
+        let (decoded, _): (Vec<crate::api::EqualityProbe>, u64) =
+            cdk_rsx::wire::decode(&bytes, super::SMALL).unwrap();
+        assert_eq!(decoded.len(), 1024);
+        let report = crate::api::Report {
+            ok: true,
+            error: String::new(),
+            control: false,
+            batch: 1000,
+            checksum: u64::MAX,
+            checksums: vec![u64::MAX; 1000],
+            checked_outputs: 1000,
+            prelude_instructions: u64::MAX,
+            body_instructions: u64::MAX,
+            check_instructions: u64::MAX,
+        };
+        cdk_rsx::wire::encode(&report, super::SMALL).unwrap();
+    }
+}

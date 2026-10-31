@@ -1,0 +1,48 @@
+     Locking 2 packages to highest Rust 1.91 compatible versions
+      Adding cdk-rsx-tripwire v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-tripwire)
+      Adding cdk-rsx-tripwire-derive v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-tripwire-derive)
+   Compiling generic-array v0.14.9
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling zeroize v1.9.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling cpufeatures v0.3.1
+   Compiling constant_time_eq v0.4.2
+   Compiling keccak v0.1.6
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling zmij v1.0.23
+   Compiling arrayvec v0.7.8
+   Compiling cc v1.10.0
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling inout v0.1.4
+   Compiling cipher v0.4.4
+   Compiling digest v0.10.7
+   Compiling aes v0.8.4
+   Compiling hmac v0.12.1
+   Compiling blake2 v0.10.6
+   Compiling sha3 v0.10.9
+   Compiling sha2 v0.10.9
+   Compiling hkdf v0.12.4
+   Compiling cdk-rsx-crypto-hash v0.1.0 (/srv/shared/code/newstack/crypto/algo/hash)
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+error[E0689]: can't call method `to_le_bytes` on ambiguous numeric type `{integer}`
+  --> algo/garbled-circuit/src/prg.rs:87:30
+   |
+87 |         hasher.update(&query.to_le_bytes());
+   |                              ^^^^^^^^^^^
+   |
+help: you must specify a type for this binding, like `i32`
+   |
+82 |         let query: i32 = 0x0807_0605_0403_0201;
+   |                  +++++
+
+For more information about this error, try `rustc --explain E0689`.
+error: could not compile `cdk-rsx-crypto-garbled-circuit` (lib test) due to 1 previous error

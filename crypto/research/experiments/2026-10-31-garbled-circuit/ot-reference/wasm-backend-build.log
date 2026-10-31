@@ -1,0 +1,91 @@
+[  6%] Built target macoro
+[ 33%] Built target cryptoToolsEdwards25519Objects
+[ 39%] Built target coproto
+[ 41%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/AES.cpp.obj
+[ 41%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/Rijndael256.cpp.obj
+[ 43%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/SodiumCurve.cpp.obj
+[ 45%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/c/blake2b-ref.cpp.obj
+[ 45%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/c/blake2bp-ref.cpp.obj
+[ 45%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/c/blake2s-ref.cpp.obj
+[ 45%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/c/blake2xb-ref.cpp.obj
+[ 47%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/c/blake2sp-ref.cpp.obj
+[ 50%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/c/blake2xs-ref.cpp.obj
+[ 50%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/sse/blake2b.cpp.obj
+[ 52%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/sse/blake2bp.cpp.obj
+[ 52%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Crypto/blake2/sse/blake2xb.cpp.obj
+[ 54%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Network/Channel.cpp.obj
+[ 54%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Network/IOService.cpp.obj
+[ 56%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Network/IoBuffer.cpp.obj
+[ 56%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Network/Session.cpp.obj
+[ 58%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Network/SocketAdapter.cpp.obj
+[ 58%] Building CXX object cryptoTools/cryptoTools/CMakeFiles/cryptoTools.dir/Network/TLS.cpp.obj
+[ 60%] Linking CXX static library libcryptoTools.a
+[ 79%] Built target cryptoTools
+[ 81%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Dpf/RevCuckoo/Simulator.cpp.obj
+[ 81%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/ExConvCode/ExConvCode.cpp.obj
+[ 81%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/EACode/EAChecker.cpp.obj
+[ 83%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/ExConvCode/ExConvChecker.cpp.obj
+[ 85%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/ExConvCodeOld/ExConvCodeInstantiations.cpp.obj
+[ 85%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/ExConvCodeOld/ExConvCodeOld.cpp.obj
+[ 87%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/LDPC/Mtx.cpp.obj
+[ 87%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/LDPC/Util.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+1 warning generated.
+1 warning generated.
+1 warning generated.
+[ 89%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/LinearCode.cpp.obj
+[ 89%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/Tools.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+[ 91%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/TungstenCode/TungstenData.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+/dev/shm/gc-ot-20261031/libOTe/libOTe/Dpf/RevCuckoo/Simulator.cpp:919:32: warning: lambda capture 'e' is not used [-Wunused-lambda-capture]
+  919 |                         tries, &counts, setSize, h, e, parSize, 
+      |                                                   ~~^
+/dev/shm/gc-ot-20261031/libOTe/libOTe/Dpf/RevCuckoo/Simulator.cpp:920:14: warning: lambda capture 'rand' is not used [-Wunused-lambda-capture]
+  920 |                         numThrds, rand, seed](u64 tIdx)
+      |                                 ~~^~~~
+1 warning generated.
+[ 91%] Building CXX object libOTe/CMakeFiles/libOTe.dir/TwoChooseOne/ConfigureCode.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+1 warning generated.
+[ 93%] Building CXX object libOTe/CMakeFiles/libOTe.dir/TwoChooseOne/OTExtInterface.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+1 warning generated.
+[ 93%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Base/SimplestOT.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+1 warning generated.
+[ 95%] Building CXX object libOTe/CMakeFiles/libOTe.dir/TwoChooseOne/SoftSpokenOT/SoftSpokenMalOtExt.cpp.obj
+1 warning generated.
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+[ 95%] Building CXX object libOTe/CMakeFiles/libOTe.dir/TwoChooseOne/SoftSpokenOT/SoftSpokenShOtExt.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+1 warning generated.
+[ 97%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Vole/SoftSpokenOT/SmallFieldVole.cpp.obj
+3 warnings generated.
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+/dev/shm/gc-ot-20261031/libOTe/libOTe/Vole/SoftSpokenOT/SmallFieldVole.cpp:2:32: warning: unknown warning group '-Wmaybe-uninitialized', ignored [-Wunknown-warning-option]
+    2 | #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+      |                                ^
+[ 97%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/Pprf/RegularPprf.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+1 warning generated.
+[100%] Building CXX object libOTe/CMakeFiles/libOTe.dir/Tools/Gmw/Gmw.cpp.obj
+warning: unknown warning option '-Wno-subobject-linkage' [-Wunknown-warning-option]
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+1 warning generated.
+2 warnings generated.
+[100%] Linking CXX static library liblibOTe.a
+[100%] Built target libOTe

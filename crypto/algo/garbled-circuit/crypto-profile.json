@@ -1,0 +1,535 @@
+{
+  "profile_version": 1,
+  "ot": {
+    "status": "blocked",
+    "production_ready": false,
+    "target": "Rust wasm64 Internet Computer; native C++ and wasm32-WASI probes are separate scopes",
+    "construction": "Chou-Orlandi uniform base random OT followed by malicious SoftSpoken random OT and upstream chosen-message conversion",
+    "security_scope": "Malicious OT does not provide malicious garbling security. The surrounding garbling experiment assumes honest garbling.",
+    "backend": {
+      "repository": "https://github.com/osu-crypto/libOTe",
+      "commit": "5d419c34a3847515fac7572e7275a0aa20cf1159",
+      "commit_date": "2026-10-26T22:03:22Z",
+      "license": "MIT; retain file-level public-domain notices where applicable",
+      "license_path": "LICENSE",
+      "local_algorithm_changes": [],
+      "base_sender": "osuCrypto::SimplestOT",
+      "base_receiver": "osuCrypto::SimplestOT",
+      "extension_sender": "osuCrypto::SoftSpokenMalOtSender",
+      "extension_receiver": "osuCrypto::SoftSpokenMalOtReceiver",
+      "chosen_sender": "osuCrypto::OtSender::sendChosen",
+      "chosen_receiver": "osuCrypto::OtReceiver::receiveChosen",
+      "local_portability_patches": [
+        {
+          "path": "crypto/bench/garbled-circuit/ot-reference/patches/macoro-portability.patch",
+          "sha256": "eed7e2dddf1ab18b6b6a7a9f2c66e6b498263255090e1a548d89ebff1b85feb3"
+        },
+        {
+          "path": "crypto/bench/garbled-circuit/ot-reference/patches/coproto-portability.patch",
+          "sha256": "4317ffba125e55a5babe073d54efed95f346c1f694c56e6a51c3bc873b97355c"
+        },
+        {
+          "path": "crypto/bench/garbled-circuit/ot-reference/patches/cryptotools-portability.patch",
+          "sha256": "60a655fe920397275e265d0f9a45e2b337744bf77c0bdc01263dff662061ea9b"
+        },
+        {
+          "path": "crypto/bench/garbled-circuit/ot-reference/patches/libote-portability.patch",
+          "sha256": "72f8fef294ce8a34fa5085c37e156619b8dfa631e2262a506c1f93d05b2c7645"
+        }
+      ],
+      "portability_changes": "Missing standard C++ includes and a checked u64-to-size_t storage/span boundary; no primitive, PRG, transcript, parameter or malicious-check change."
+    },
+    "dependencies": [
+      {
+        "name": "cryptoTools",
+        "repository": "https://github.com/ladnir/cryptoTools",
+        "commit": "12fa6f985918b038cf1be111e52a050b5c871af4",
+        "pin_source": "libOTe cryptoTools gitlink",
+        "license": "MIT OR Unlicense; Edwards25519 arithmetic retains its upstream public-domain notices",
+        "license_path": "LICENSE"
+      },
+      {
+        "name": "coproto",
+        "repository": "https://github.com/ladnir/coproto",
+        "commit": "ded64cbc51c041ee534e5c34a5a81135af455ce7",
+        "pin_source": "cryptoTools/thirdparty/getCoproto.cmake",
+        "license": "MIT",
+        "license_path": "LICENSE"
+      },
+      {
+        "name": "macoro",
+        "repository": "https://github.com/ladnir/macoro",
+        "commit": "91fc6b42ff719c681713c6d9f7476b94fd822983",
+        "pin_source": "coproto/thirdparty/getMacoro.cmake",
+        "license": "File-level MIT notices on cppcoro-derived code; no repository-level license file at this commit",
+        "license_path": "macoro/task.h, macoro/when_all.h and other source-file notices",
+        "redistribution_review": "Open: obtain complete license coverage before vendoring or redistribution"
+      },
+      {
+        "name": "function2",
+        "repository": "https://github.com/Naios/function2",
+        "commit": "02ca99831de59c7c3a4b834789260253cace0ced",
+        "pin_source": "coproto/thirdparty/getFunction2.cmake",
+        "license": "BSL-1.0",
+        "license_path": "LICENSE.txt"
+      },
+      {
+        "name": "libdivide",
+        "repository": "https://github.com/ridiculousfish/libdivide",
+        "commit": "66190e9daa603cabe95d99f09fb79b5c186d0417",
+        "tag": "v5.2.0",
+        "pin_source": "cryptoTools/thirdparty/getLibDivide.cmake; resolved tag to exact commit",
+        "license": "Zlib OR BSL-1.0",
+        "license_path": "LICENSE.txt"
+      }
+    ],
+    "disabled_optional_dependencies": [
+      "libsodium",
+      "Relic",
+      "Boost",
+      "OpenSSL",
+      "SPIN",
+      "Microsoft SEAL",
+      "span-lite"
+    ],
+    "papers": [
+      {
+        "reference": "R2",
+        "title": "The Simplest Protocol for Oblivious Transfer",
+        "authors": [
+          "Tung Chou",
+          "Claudio Orlandi"
+        ],
+        "url": "https://eprint.iacr.org/2015/267",
+        "required_revision_date": "2018-05-29",
+        "revision_metadata": "ePrint: last of four revisions; minor revision, LATINCRYPT 2015",
+        "license": "CC BY (ePrint metadata)",
+        "author_mirror": "https://tungchou.github.io/papers/fastOT.pdf",
+        "author_mirror_sha256": "6e9d16dec1169792455140871199e45fad5bc711e43186c05b334a27d989483e",
+        "exact_revision_pdf_verified": false,
+        "retrieval_note": "Exact dated archive/current/history fetches return HTTP 403. The author mirror has PDF creation date 2015-06-04 and old UC claims, so it is not the required 2018 revision.",
+        "required_revision_timestamp": "2018-05-29T13:54:02Z",
+        "immutable_archive_url": "https://eprint.iacr.org/archive/2015/267/1527602042.pdf",
+        "primary_metadata_sha256": "3902d3b432aa3a83d3234e389c2239392a9d4ac6956305b68d285029ed064d8c"
+      },
+      {
+        "reference": "R3",
+        "title": "SoftSpokenOT: Quieter OT Extension From Small-Field Silent VOLE in the Minicrypt Model",
+        "authors": [
+          "Lawrence Roy"
+        ],
+        "url": "https://eprint.iacr.org/2022/192",
+        "required_revision_date": "2025-11-18",
+        "revision_metadata": "ePrint: major revision of CRYPTO 2022 publication",
+        "license": "CC BY (ePrint metadata)",
+        "exact_revision_pdf_verified": false,
+        "retrieval_note": "Exact dated archive/current/history fetches return HTTP 403. Accessible CRYPTO publication PDF is from 2022 and is not the required revised 2025 paper. Author site/repositories provide no revised mirror.",
+        "required_revision_timestamp": "2025-11-18T19:57:30Z",
+        "immutable_archive_url": "https://eprint.iacr.org/archive/2022/192/1763495850.pdf",
+        "primary_metadata_sha256": "79a99d35030773b1bea50b4fb63d7067a90343a9e6a3ff86dc88c54861232e9c"
+      }
+    ],
+    "parameters": {
+      "policy": "Preserve upstream malicious defaults; no semi-honest or leaky/correlated mode fallback",
+      "field_bits": 2,
+      "field": "GF(4), polynomial X^2+X+1; subspace check also uses GF(2^64), polynomial X^64+X^4+X^3+X+1",
+      "computational_security_bits": 128,
+      "base_ot_count": 128,
+      "base_ot_count_rule": "backend baseOtCount(), roundUpTo(128, fieldBits); 128 at k=2",
+      "uniform_base_ot": true,
+      "random_ot": true,
+      "num_threads": 1,
+      "statistical_check_bits": 40,
+      "final_check_rows": 20,
+      "sacrificed_random_choice_bits": 64,
+      "internal_chunk_ots": 128,
+      "chunk_count_rule": "ceil((logical_count+64)/128)",
+      "logical_counts": [
+        8,
+        80,
+        800,
+        8000
+      ],
+      "total_internal_ots": [
+        128,
+        256,
+        896,
+        8064
+      ],
+      "non_output_ots_including_sacrifice": [
+        120,
+        176,
+        96,
+        64
+      ],
+      "chosen_conversion_payload_bytes": [
+        256,
+        2560,
+        25600,
+        256000
+      ],
+      "chosen_conversion": "Unmodified sendChosen/receiveChosen: generate random OT, then sender sends both 16-byte message XOR pads per logical OT; receiver removes only its selected pad. This conversion is additional to all protocol/check traffic.",
+      "uniform_seed_commitment_digest_bytes": 20,
+      "security_parameter_note": "128 denotes the backend block/base-extension parameter; it is not a fully audited end-to-end security claim. Statistical check is 40 bits; default uniform-base commitment digest is 160 bits."
+    },
+    "role_reversal": "Extension sender runs SimplestOT.receive and holds one seed per random base choice; extension receiver runs SimplestOT.send and holds both seeds. The primary chosen-message fixture executes both real base-OT methods. Selected upstream lower-level state tests also construct synthetic states for targeted rejection coverage.",
+    "primitive_instantiation": {
+      "base_group": "cryptoTools Edwards25519 portable C facade; native assembly/IFMA and sodium disabled",
+      "base_hash": "cryptoTools RandomOracle = Blake2 (BLAKE2b); base keys are 16 bytes, the default uniform-seed commitment digest is 20 bytes. Preserve the exact upstream domain, point/index/branch transcript and seed commitment.",
+      "small_field_seed_expansion": "Upstream RegularPprf and AES-128 PRG; malicious seed consistency uses Blake2 with three-block expansion and two-block per-row hashes",
+      "extension_prg": "cryptoTools PRNG seeded through its public block constructor; AES-128 counter mode",
+      "random_ot_hash": "Upstream TwoOneRTCR and AESRekeyManager; GF(2^128) doubling polynomial X^128+X^7+X^2+X+1",
+      "adapter_private_rng_context": "p2p-gc-bench/v1/private-rng",
+      "adapter_private_rng_material": "seed[32] || session_id[32] || LE64(query_index) || purpose[1]",
+      "backend_rng_bridge": "Fixture derives 16 private bytes with BLAKE3 and supplies them through the public PRNG(block) seed constructor; backend AES-counter PRNG internals and consumption are unchanged.",
+      "portable_aes_side_channel_status": "Not qualified: upstream AES.cpp uses secret-indexed S-box tables. Do not claim constant-time portable secret operations."
+    },
+    "source_function_map": [
+      {
+        "repository": "libOTe",
+        "path": "libOTe/Base/SimplestOT.cpp",
+        "functions": [
+          "SimplestOT::send",
+          "SimplestOT::receive",
+          "makeSenderBatch",
+          "makeReceiverBatch",
+          "deriveKey"
+        ],
+        "contract": "Uniform seed commitment/decommitment; canonical/decompressible peer points; cofactor clearing; neutral/small-order sender rejection; derive keys from cleared sender/receiver/shared encodings, LE64 index, branch and committed seed. Receiver response points are cofactor-cleared, with no extra identity rejection added locally."
+      },
+      {
+        "repository": "cryptoTools",
+        "path": "cryptoTools/Crypto/Edwards25519/Edwards25519.cpp",
+        "functions": [
+          "isCanonicalPointEncoding",
+          "Point::fromBytes",
+          "Point8::fromBytes",
+          "Point::clearCofactor",
+          "Point::isNeutral"
+        ],
+        "contract": "Check y<p and unique x=0 sign encoding; decompress and validate curve equation; multiply by cofactor 8; recognize neutral. Portable ge25519_unpack_vartime and arithmetic are in the adjacent portable directory."
+      },
+      {
+        "repository": "libOTe",
+        "path": "libOTe/TwoChooseOne/OTExtInterface.cpp",
+        "functions": [
+          "OtExtSender::genBaseOts",
+          "OtExtReceiver::genBaseOts",
+          "OtSender::sendChosen",
+          "OtReceiver::receiveChosen"
+        ],
+        "contract": "Base-role reversal and public backend chosen-message conversion; original backend bytes and checks retained."
+      },
+      {
+        "repository": "libOTe",
+        "path": "libOTe/TwoChooseOne/SoftSpokenOT/SoftSpokenMalOtExt.h",
+        "functions": [
+          "SoftSpokenMalOtSender::init",
+          "SoftSpokenMalOtReceiver::init",
+          "TwoOneRTCR::setKey",
+          "TwoOneRTCR::hashBlocks"
+        ],
+        "contract": "Defaults k=2, randomOt=true, threads=1; malicious subspace types; exact AES/field hash instantiation."
+      },
+      {
+        "repository": "libOTe",
+        "path": "libOTe/TwoChooseOne/SoftSpokenOT/SoftSpokenMalOtExt.cpp",
+        "functions": [
+          "SoftSpokenMalOtSender::send",
+          "SoftSpokenMalOtReceiver::receive",
+          "SoftSpokenMalOtSender::Hasher::runBatch",
+          "SoftSpokenMalOtReceiver::Hasher::runBatch"
+        ],
+        "contract": "32-byte alignment; positive equal dimensions; full expansion, 64 sacrificed random choices, padded chunks, challenge and RTCR hashing; sender awaits checkResponse before successful return."
+      },
+      {
+        "repository": "libOTe",
+        "path": "libOTe/Vole/SoftSpokenOT/SmallFieldVole.cpp",
+        "functions": [
+          "SmallFieldVoleSender::expand",
+          "SmallFieldVoleReceiver::expand"
+        ],
+        "contract": "Malicious PPRF seed consistency includes every column in every row; secret-position correction; compare full per-row hashes. Deferred failure is retained for folding into final rejection."
+      },
+      {
+        "repository": "libOTe",
+        "path": "libOTe/Vole/SoftSpokenOT/SubspaceVoleMaliciousLeaky.h",
+        "functions": [
+          "SubspaceVoleMaliciousBase::finalHashRows",
+          "SubspaceVoleMaliciousBase::getFinalHash",
+          "SubspaceVoleMaliciousSender::hash",
+          "SubspaceVoleMaliciousSender::sendResponse",
+          "SubspaceVoleMaliciousReceiver::sendChallenge",
+          "SubspaceVoleMaliciousReceiver::checkResponse"
+        ],
+        "contract": "Require initialized challenge and hash dimensions; universal GF(2^64) hashing with rekey bound; final GF(4) matrix check covers 40 bits; combine deferred seed-consistency failure; clear seed/challenge/hash state on failure. The internal Leaky filename is a component of the full MalOt wrapper, not the exposed OT mode."
+      },
+      {
+        "repository": "cryptoTools",
+        "path": "cryptoTools/Crypto/PRNG.cpp",
+        "functions": [
+          "PRNG::SetSeed",
+          "PRNG::implGet",
+          "PRNG::refillBuffer"
+        ],
+        "contract": "Backend's unchanged public seed interface and AES counter-mode private stream."
+      },
+      {
+        "repository": "cryptoTools",
+        "path": "cryptoTools/Crypto/AES.cpp",
+        "functions": [
+          "details::AES<Portable>::roundFn",
+          "details::AES<Portable>::setKey"
+        ],
+        "contract": "Unmodified portable AES-128; side-channel review remains open because of secret-indexed tables."
+      },
+      {
+        "repository": "libOTe with recorded portability patch",
+        "path": "libOTe/Vole/SoftSpokenOT/SubspaceVole.h",
+        "functions": [
+          "SubspaceVoleReceiver::recv"
+        ],
+        "contract": "Retain u64 overflow rejection; before mutation/allocation reject total block storage exceeding SIZE_MAX/sizeof(block), then explicitly cast the validated count for storage/span. This portability guard is exercised on native 64-bit and Wasm32 targets."
+      }
+    ],
+    "wire": {
+      "status": "not-implemented",
+      "contract": "No Rust/application wire adapter is implemented. Standalone benchmark peers exchange exact backend bytes through coproto LocalAsyncSocket. Integration requires a distinct opaque versioned backend profile; no abbreviated-paper protocol is substituted."
+    },
+    "qualification": {
+      "native_portable_library_build": "passed before and after the recorded portability patch",
+      "native_behavior": "passed six named test fixtures and logical chosen counts 8/80/800/8000; fresh checkout build and behavior also passed",
+      "wasm32_wasi_library_build": "passed with the exact recorded portability patches and official WASI exception flags",
+      "wasm32_wasi_behavior": "passed the same six test fixtures and four logical chosen counts, with all cryptography inside Wasm",
+      "fresh_checkout_wasm32_reproduction": "passed exact pin checkout, patch, build and ten behavior rows using build_reference.py",
+      "wasm64_ic_build": "blocked: official SDK has no memory64 C++ standard-library/sysroot; direct probe fails exception header lookup. A qualified IC ABI, exception/allocator runtime, transport and Rust boundary remain absent.",
+      "installed_ic_behavior": "not-run; no native-crypto callback substitute or IC cost estimate",
+      "exact_revised_paper_review": "blocked: exact immutable R2/R3 archive PDFs return HTTP 403",
+      "portable_constant_time_review": "unqualified: upstream portable AES uses secret-indexed S-box tables",
+      "macoro_complete_license_coverage": "unresolved: file-level MIT notices exist, repository-level license absent",
+      "source_is_security_audit": false,
+      "evidence": "crypto/research/experiments/2026-10-31-garbled-circuit/ot-reference",
+      "source_manifest_sha256": "c41c725e5a9a7c6ea16759f2c49336fe97a12a52c397d7bda560442a9175ba0e",
+      "isolated_samples_per_cell": 3,
+      "isolated_cell_count": 6,
+      "isolated_repeat_result": "Fuel, stdout rows and final linear-memory capacity identical across all three fresh stores in every cell",
+      "measurement_unit": "wasmtime_fuel; Wasmtime defaults without operator customization; no fuel-to-IC conversion",
+      "measurement_scope": "Whole standalone process containing both parties; no control subtraction",
+      "machine_rows": "crypto/research/experiments/2026-10-31-garbled-circuit/ot-reference/isolated-rows.jsonl",
+      "module": {
+        "sha256": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+        "bytes": 5186076,
+        "retained_gzip": "gc-ot-probe.wasm.gz",
+        "gzip_sha256": "3acd0516358a00f7106d2e28447594564069a58c7dff3864e150595baccc046b"
+      },
+      "runtime": {
+        "name": "wasmtime",
+        "version": "50.0.1",
+        "wheel": "wasmtime-50.0.1-py3-none-manylinux1_x86_64.whl",
+        "wheel_sha256": "cc14c3a17654e0394e0225b11813532ef0cd7bd1e222a0c5494cdedaabeddac4",
+        "engine_commit": "c307ec81de02852d815e9849f7c89d955c03c30d",
+        "license": "Apache-2.0 WITH LLVM-exception",
+        "settings": {
+          "wasm_exceptions": true,
+          "consume_fuel": true,
+          "fuel_limit": 50000000000,
+          "operator_costs": "Wasmtime defaults, unmodified",
+          "wasi": "preview1 builtin WASI only; no custom native cryptographic functions",
+          "fresh_store_and_instance_per_sample": true,
+          "ic_fuel_conversion": null
+        }
+      },
+      "toolchain": {
+        "name": "wasi-sdk-34",
+        "artifact": "wasi-sdk-34.0-x86_64-linux.tar.gz",
+        "sha256": "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4",
+        "clang": "23.1.0-wasi-sdk",
+        "llvm_commit": "895aa2c896ada719451be2e3673c83da8ddf1141",
+        "wasi_libc_commit": "2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13",
+        "target": "wasm32-wasip1",
+        "exception_flags": [
+          "-fwasm-exceptions",
+          "-mllvm",
+          "-wasm-use-legacy-eh=false"
+        ],
+        "link_flags": [
+          "-fwasm-exceptions",
+          "-lunwind",
+          "-Wl,-z,stack-size=2097152",
+          "-Wl,--max-memory=134217728"
+        ],
+        "source_commit": "5a0bf653a1a06e1c18867567c5937006d3394a69"
+      }
+    },
+    "qualified_scope": "Selected native C++ and standalone Wasm32-WASI behavior, including real base OT and chosen-message conversion",
+    "blocking_scope": "Rust Wasm64 IC integration and complete security/source qualification",
+    "fixture_dependencies": [
+      {
+        "commit": "f3149ec5bb5449af877ba20377a11008ff499fa2",
+        "version": "1.8.7",
+        "license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+        "source": "../../../algo/hash/vendor/blake3/c",
+        "file_hashes": {
+          "blake3.c": "b118ddf7cf9e6e5ef3fded72dcb1acf9dfdc4ea923cbe4605900ad6ee9afe1af",
+          "blake3.h": "81bbb11ad1909341565dce4914cc0e5c29718eca27e6950b28f9226a91aaf8c5",
+          "blake3_dispatch.c": "134f21550138c0af6312925c988aeee35df287e4119e8ad1d206fccdb2238fe3",
+          "blake3_impl.h": "d388dca3574602c8849805ea3c8c0a12d082ac0e428756f305e111942f099af4",
+          "blake3_portable.c": "2bc25b0dad67b4329d0b49cfa075ab2b0d04e424addbddc4e9c389c52a192524"
+        }
+      }
+    ]
+  },
+  "schema": "cdk-rsx-garbled-circuit-crypto-profile-v1",
+  "status": "IC gate kernels qualified; OT reference runs standalone Wasm32, IC OT integration blocked",
+  "scope": "Reusable cryptographic functions and deterministic benchmark fixtures; no game or application",
+  "suite": {
+    "descriptor": "suite.txt",
+    "id_blake3": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+    "descriptor_sha256": "f5227928ec08cc6eaf8e66666658d23aadb6b591e40006835409c39f406b0d1d",
+    "independent_id_check": "Node @noble/hashes 1.8.0 BLAKE3 matches the native Rust reference"
+  },
+  "garbling": {
+    "construction": "Zahur-Rosulek-Evans Half-Gates, Figure 2; Free-XOR and label-swap NOT",
+    "paper": "https://www.cs.virginia.edu/evans/pubs/ec2015/halfgates.pdf",
+    "label_bits": 128,
+    "permutation_bit": "label[0] & 1",
+    "integer_encoding": "little-endian",
+    "input_bit_order": "least-significant first",
+    "delta": "Fresh per garbling; low bit forced to one; never sent to evaluator",
+    "gate_hash": "t = gf128_double(label) XOR LE128(tweak); H = AES128_0(t) XOR t",
+    "gf128": "byte0 contains low polynomial coefficients; shift left; mask-reduce with0x87",
+    "tweaks": "2*g,2*g+1 calculated in u128; unique g within each garbling",
+    "aes_backend": "RustCrypto aes0.8.4 portable constant-time fixslice64 on Wasm64; no native crypto host calls",
+    "aes_initialization": "Expanded public all-zero key cached outside per-gate bodies; setup separately measured",
+    "aes_internal_width": "Software single-block API uses four internal lanes; structural hash counts count logical AES blocks, not spare backend lanes",
+    "table_encoding": "tg[16] || te[16]",
+    "garbler_hashes_per_and": 4,
+    "evaluator_hashes_per_and": 2,
+    "table_bytes_per_and": 32,
+    "equality8": {
+      "xor_gates": 8,
+      "not_gates": 8,
+      "and_gates": 7,
+      "garbler_hashes": 28,
+      "evaluator_hashes": 14,
+      "table_bytes": 224,
+      "active_alice_labels_bytes": 128,
+      "logical_chosen_ots_required": 8,
+      "opaque_reply_label_bytes": 16,
+      "logical_gc_request_plus_reply_bytes": 368
+    },
+    "security_boundary": [
+      "Honest-execution garbling only; malicious OT does not imply malicious GC",
+      "No proof tying a supplied input to external logged state",
+      "128-bit labels and fixed-key AES are not an unlimited-query128-bit security claim",
+      "No malicious-garbler, selective-failure or flooding resistance claimed"
+    ],
+    "aes_batching": "Optional four-lane gate hashing; four actual preimages for garbling, two actual plus two public zero dummy blocks for evaluation. Dummy outputs are discarded; logical gate-hash counts remain4/2."
+  },
+  "private_randomness": {
+    "primitive": "Existing pinned BLAKE3 1.8.7 derive-key/XOF; pure and zeroize features",
+    "context": "p2p-gc-bench/v1/private-rng",
+    "material": "seed[32] || session[32] || LE64(query) || purpose[1]",
+    "purpose_bytes": {
+      "garbling": 0,
+      "base_ot": 1,
+      "ot_extension": 2
+    },
+    "reader": "Sequential, chunking-equivalent; reject u64 byte-position overflow before writing",
+    "required_caller_private_seed_bytes": 32,
+    "benchmark_seeds": "Explicit fixed public fixture inputs, not production entropy",
+    "garbling_xof_bytes_per_equality": 272,
+    "ot_private_rng_expansion_bytes": null,
+    "cleanup": "Owned buffers, Hasher and OutputReader explicitly zeroized; compiler/caller copies not guaranteed erased",
+    "ot_fixture_scope": "Standalone reference probes use separately named benchmark domains; the normative Rust OT adapter is not implemented",
+    "session_preparation": "Compress exact seed32||session32 material prefix once; retain only its secret chaining value and public backend selector; append the nine-byte LE64(query)||purpose suffix and initialize the root XOF reader without a general-purpose Hasher clone."
+  },
+  "core_dependencies": [
+    {
+      "name": "aes",
+      "version": "0.8.4",
+      "registry_checksum": "b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0"
+    },
+    {
+      "name": "cipher",
+      "version": "0.4.4",
+      "registry_checksum": "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad"
+    },
+    {
+      "name": "subtle",
+      "version": "2.6.1",
+      "registry_checksum": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+    },
+    {
+      "name": "zeroize",
+      "version": "1.9.1",
+      "registry_checksum": "e13084392c5e4bc371903e2935a5eaeed24905a7511356b883835e18a78f6879"
+    }
+  ],
+  "blake3_source": {
+    "version": "1.8.7",
+    "path": "../hash/vendor/blake3",
+    "features": [
+      "pure",
+      "zeroize",
+      "prepared_prefix64"
+    ],
+    "note": "Uses the same existing vendor directly, avoiding compilation of unrelated hash-family algorithms",
+    "compiled_sources": "Exact canonical source and debug archives are recorded with the IC artifacts",
+    "optimized_features": [
+      "wasm32_simd",
+      "wasm_xof4"
+    ],
+    "local_changes": "Opt-in four-root-block XOF scheduling and compact exact64-byte derive-key prefix in hazmat; pre-existing src/lib.rs remains untouched."
+  },
+  "baseline_qualification": {
+    "native_tests": 21,
+    "native_instrumented_tests": 22,
+    "fresh_native_equality_pairs": 65536,
+    "independent_hash_vectors": 12,
+    "independent_half_gate_vectors": 8,
+    "independent_half_gate_truth_evaluations": 32,
+    "actual_wasm_probe_pairs": 1024,
+    "separate_instrumented_wasm_probe_pairs": 1024,
+    "ic_function_populations": 34,
+    "samples_per_body_and_control": 2,
+    "ic_meter_unit": "IC instructions",
+    "ic_runtime_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "primary_artifact_sha256": "56ab2178f86f24bac36cce0ad81d0b63dd1d576324552a2aec8321446d4db189",
+    "ot_or_full_protocol_ic_costs": null,
+    "evidence": "../../research/experiments/2026-10-31-garbled-circuit/"
+  },
+  "core_qualification": {
+    "native_featureless_tests": 25,
+    "native_instrumented_tests": 26,
+    "native_all_features_tests": 29,
+    "benchmark_native_tests": 4,
+    "fresh_native_equality_pairs": 65536,
+    "actual_wasm_equality_probe_pairs_per_image": 1024,
+    "actual_wasm_xof_cases_per_image": 64,
+    "actual_wasm_xof_bytes_compared_per_image": 40875,
+    "ic_function_populations_per_primary_image": 46,
+    "samples_per_body_and_control": 2,
+    "ic_meter_unit": "IC instructions",
+    "ic_runtime_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "matched_scalar_artifact_sha256": "d8700b83f61ff9b40a7eae581d8a9c0c3a7812662df8bf225d5fc09a5142e858",
+    "optimized_artifact_sha256": "d39a7c0bfcc86be1db9dd7f4535e35d6e7eff0582bf4b66c25baa8737d86fcdb",
+    "independent_audit": "../../research/experiments/2026-10-31-garbled-circuit/review/audit_final.json",
+    "cost_tables": "../../research/benchmarks/2026-10-31-garbled-circuit-optimized.md",
+    "ot_or_full_protocol_ic_costs": null,
+    "upstream_compact_prefix_tests": 3,
+    "development_reference": "../../bench/garbled-circuit/reference-blake3/UPSTREAM.md"
+  },
+  "preferred_implementation": {
+    "core_features": [
+      "wasm-xof4",
+      "batched-aes"
+    ],
+    "benchmark_features": [
+      "prg-xof4",
+      "batched-aes"
+    ],
+    "default_core_features": [],
+    "note": "Featureless is the readable portable control; optimized kernels preserve exact construction and bytes."
+  }
+}

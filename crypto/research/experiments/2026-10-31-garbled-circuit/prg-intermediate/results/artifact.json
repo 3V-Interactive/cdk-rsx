@@ -1,0 +1,14 @@
+{
+  "label": "garbled-circuit",
+  "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/prg-round-001/artifact/gc-bench.manifest.json",
+  "manifestSha256": "590825b02b1e9758a7f42933ad5e28b3303a1e4a570b5b01352ff81c78c71ad4",
+  "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/prg-round-001/artifact/gc-bench.wasm",
+  "wasmSha256": "80b243854c52d009677a9a81698a6b8977d5f0fb1b1d63be9b6470fbd5b0b2b4",
+  "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/prg-round-001/artifact/gc-bench.wire.json",
+  "interfaceSha256": "a9b26b44a08475bddf5a759bc4ddbdfaff4a25d805573f14de38e0fd3b2202ba",
+  "filesChecked": 10547,
+  "sourceFiles": 10526,
+  "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+  "commit": "b5a40b12f69e2acec90edf7c94fa9d1929716794",
+  "features": []
+}

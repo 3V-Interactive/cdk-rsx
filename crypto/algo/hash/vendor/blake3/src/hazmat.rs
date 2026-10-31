@@ -152,6 +152,190 @@
 use crate::platform::Platform;
 use crate::{CHUNK_LEN, CVWords, Hasher, IV, KEY_LEN, OUT_LEN};
 
+/// A compact private checkpoint for exactly 64 derive-key material bytes.
+///
+/// This pre-compresses the first, non-final material block of the ordinary
+/// `Hasher::new_derive_key(context)` transcript. `reader` accepts exactly nine
+/// more bytes, yielding the standard derive-key XOF for the complete
+/// 73-byte material. It is a state preparation optimization, not a new mode or
+/// a digest-of-prefix construction. The full context Hasher is used only here
+/// during construction; each reader needs only the 32-byte chaining value.
+///
+/// The context must obey the normal derive-key contract. Prefix entropy is
+/// supplied by the caller; preparing it does not generate entropy or make a
+/// public prefix private. This owner intentionally has no Clone, Debug, raw
+/// state accessor or serialization implementation. Its secret state is wiped
+/// on drop. The returned OutputReader must also be wiped by its owner.
+#[cfg(feature = "prepared_prefix64")]
+#[must_use]
+pub struct PreparedDeriveKey64 {
+    cv: [u32; 8],
+    platform: Platform,
+}
+
+#[cfg(feature = "prepared_prefix64")]
+impl PreparedDeriveKey64 {
+    /// Prepare a 64-byte material prefix for a subsequent nine-byte suffix.
+    pub fn new(context: &str, prefix: &[u8; 64]) -> Self {
+        // Reuse the established derive-context path and its selected backend.
+        // A full first material block is non-final because nine bytes follow.
+        let mut hasher = Hasher::new_derive_key(context);
+        let mut cv = hasher.chunk_state.cv;
+        let platform = hasher.chunk_state.platform;
+        platform.compress_in_place(
+            &mut cv,
+            prefix,
+            crate::BLOCK_LEN as u8,
+            0,
+            crate::DERIVE_KEY_MATERIAL | crate::CHUNK_START,
+        );
+        zeroize::Zeroize::zeroize(&mut hasher);
+        Self { cv, platform }
+    }
+
+    /// Standard derive-key XOF over `prefix[64] || suffix[9]`, at position zero.
+    ///
+    /// No new Hasher, context hash, prefix compression or heap buffer is needed.
+    /// Reusing the same suffix repeats output; callers own domain uniqueness.
+    pub fn reader(&self, suffix: &[u8; 9]) -> crate::OutputReader {
+        let mut block = [0; crate::BLOCK_LEN];
+        block[..9].copy_from_slice(suffix);
+        crate::OutputReader::new(crate::Output {
+            input_chaining_value: self.cv,
+            block,
+            block_len: 9,
+            counter: 0,
+            // One earlier block was compressed, so CHUNK_START must be absent.
+            // OutputReader adds ROOT when it produces ordinary root XOF bytes.
+            flags: crate::DERIVE_KEY_MATERIAL | crate::CHUNK_END,
+            platform: self.platform,
+        })
+    }
+}
+
+#[cfg(feature = "prepared_prefix64")]
+impl Drop for PreparedDeriveKey64 {
+    fn drop(&mut self) {
+        zeroize::Zeroize::zeroize(&mut self.cv);
+    }
+}
+
+#[cfg(feature = "prepared_prefix64")]
+impl zeroize::ZeroizeOnDrop for PreparedDeriveKey64 {}
+
+// Source-known footprint requirement; no runtime shape or schema check.
+#[cfg(feature = "prepared_prefix64")]
+const _: () = assert!(core::mem::size_of::<PreparedDeriveKey64>() <= 40);
+
+#[cfg(all(test, feature = "prepared_prefix64"))]
+mod prepared_prefix64_tests {
+    use super::*;
+    use zeroize::Zeroize;
+
+    #[test]
+    fn compact_prefix_matches_standard_derive_key_for_contexts_and_material() {
+        let contexts = [
+            "",
+            "p2p-gc-bench/v1/private-rng",
+            "prepared-prefix64 differential context longer than one complete BLAKE3 block: 0123456789abcdef0123456789abcdef",
+        ];
+        let prefixes = [
+            [0; 64],
+            [0xff; 64],
+            core::array::from_fn(|i| i as u8),
+            core::array::from_fn(|i| (i as u8).wrapping_mul(37)),
+        ];
+        for context in contexts {
+            for prefix in prefixes {
+                let prepared = PreparedDeriveKey64::new(context, &prefix);
+                for suffix in [
+                    [0; 9],
+                    [0xff; 9],
+                    core::array::from_fn(|i| i as u8),
+                    core::array::from_fn(|i| (i as u8).wrapping_mul(37)),
+                ] {
+                    let mut reference = Hasher::new_derive_key(context);
+                    reference.update(&prefix);
+                    reference.update(&suffix);
+                    let mut expected_reader = reference.finalize_xof();
+                    let mut actual_reader = prepared.reader(&suffix);
+                    let mut expected = [0; 4097];
+                    let mut actual = [0; 4097];
+                    expected_reader.fill(&mut expected);
+                    actual_reader.fill(&mut actual);
+                    assert_eq!(actual, expected);
+                    expected_reader.zeroize();
+                    actual_reader.zeroize();
+                    reference.zeroize();
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn compact_prefix_reader_chunking_and_large_positions_match_standard() {
+        let context = "p2p-gc-bench/v1/private-rng";
+        let prefix = core::array::from_fn(|i| (i as u8).wrapping_mul(73));
+        let suffix = [0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 2];
+        let prepared = PreparedDeriveKey64::new(context, &prefix);
+        let mut reference = Hasher::new_derive_key(context);
+        reference.update(&prefix);
+        reference.update(&suffix);
+        let mut expected_reader = reference.finalize_xof();
+        let mut expected = [0; 4097];
+        expected_reader.fill(&mut expected);
+        expected_reader.zeroize();
+        for chunk in [1, 16, 63, 64, 65, 255, 256, 257, 1023, 1024, 1025] {
+            let mut reader = prepared.reader(&suffix);
+            let mut actual = [0; 4097];
+            for part in actual.chunks_mut(chunk) {
+                reader.fill(part);
+            }
+            assert_eq!(actual, expected);
+            assert_eq!(reader.position(), 4097);
+            reader.zeroize();
+        }
+        for position in [
+            0,
+            1,
+            63,
+            64,
+            65,
+            255,
+            256,
+            257,
+            1023,
+            1024,
+            (1u64 << 32) - 1,
+            1u64 << 32,
+            ((1u64 << 32) + 1) * 64,
+            (1u64 << 63) + 61,
+            u64::MAX - 257,
+        ] {
+            let mut expected_reader = reference.finalize_xof();
+            let mut actual_reader = prepared.reader(&suffix);
+            expected_reader.set_position(position);
+            actual_reader.set_position(position);
+            let mut expected = [0; 257];
+            let mut actual = [0; 257];
+            expected_reader.fill(&mut expected);
+            actual_reader.fill(&mut actual);
+            assert_eq!(actual, expected, "position={position}");
+            assert_eq!(actual_reader.position(), expected_reader.position());
+            expected_reader.zeroize();
+            actual_reader.zeroize();
+        }
+        reference.zeroize();
+    }
+
+    #[test]
+    fn prepared_owner_has_bounded_footprint_and_drop_wiping() {
+        fn requires_drop_wipe<T: zeroize::ZeroizeOnDrop>() {}
+        requires_drop_wipe::<PreparedDeriveKey64>();
+        assert!(core::mem::size_of::<PreparedDeriveKey64>() <= 40);
+    }
+}
+
 /// Extension methods for [`Hasher`]. This is the main entrypoint to the `hazmat` module.
 pub trait HasherExt {
     /// Similar to [`Hasher::new_derive_key`] but using a pre-hashed [`ContextKey`] from
