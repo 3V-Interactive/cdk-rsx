@@ -1,0 +1,8 @@
+{
+  "patch": "04-eight-lane-paired-garbling.patch",
+  "sha256": "fb500926de7f0d6c7810afcc6532ab6ea2a16b92207e6567ac02fd4b605ff000",
+  "base_sha256": {
+    "crypto/algo/garbled-circuit/src/circuit.rs": "b910f531d9372817952896a8234ec6b680a7755f4dfe55e23276063179f5425e",
+    "crypto/algo/garbled-circuit/src/lib.rs": "9745542807c18badd35aa792322606744e290b8875d1af4aa9c503bbe9834ae0"
+  }
+}

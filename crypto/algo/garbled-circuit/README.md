@@ -11,12 +11,12 @@ private randomness. Each AND emits exactly `tg || te` (32 bytes), using four
 garbler hashes and two evaluator hashes. AES uses RustCrypto's portable
 constant-time software backend in Wasm; it is not a native crypto host call.
 
-For IC workloads, enable `wasm-xof4` and `batched-aes`. They reuse the existing
-BLAKE3 SIMD kernels, expand four XOF blocks together and fill the portable AES
-backend's four lanes. The construction and output bytes stay unchanged. The
-featureless implementation remains the readable portable benchmark control.
-The separate `aes32` experiment saves evaluator work but makes garbling
-substantially more expensive; it is not the general GC recommendation.
+For IC workloads, enable `wasm-xof4` and `aes-simd`. They reuse BLAKE3 SIMD
+and fill the eight-lane Boolean AES kernel across independent gates. The
+construction, labels and tables stay unchanged. `batched-aes` without
+`aes-simd` is the four-lane AES64 control; the featureless equations are the
+readable scalar control. The dominated GC AES32 selector was removed; the
+general-key AES32 primitive remains a separate measured reference.
 
 Prepare a private seed/session prefix once, then create per-query streams:
 
@@ -60,7 +60,7 @@ tests, actual IC measurements, JSON/CSV evidence and the list of blocked cases.
 integer equations and OpenSSL AES, rather than the Rust implementation under
 test. The instrumented build checks structural operation counts separately
 from the primary cost artifact.
-The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-round2.md)
+The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-round3.md)
 compares matched scalar/optimized calls and retains whole-call costs alongside
 the crypto-body counters.
 
@@ -76,3 +76,8 @@ The fixed equality evaluator pairs each independent tree level while retaining
 all seven gates and 14 hashes. `free_xnor` and `evaluate_xnor` avoid temporary
 XOR/NOT owners; their bytes and logical operation counts match the separate
 operations. The readable featureless equations remain the reference control.
+
+`garble_and_two` shares one eight-hash batch across two independent gates.
+The fixed equality helper pairs both garbler and evaluator tree levels without
+adding gates or changing tweaks. Every retained wire pair and hash owner keeps
+its normal wiping lifetime.

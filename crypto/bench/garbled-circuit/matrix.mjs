@@ -30,6 +30,19 @@ export function xofCohorts(cases) {
   if (cohort.length) cohorts.push(cohort);
   return cohorts;
 }
+export function secretBatchCohorts(cases) {
+  const cohorts=[];let cohort=[],bytes=0;
+  for (let index=0;index<cases.length;index++) {
+    const record=cases[index];assert.ok(Number.isInteger(record.count)&&record.count>=0&&record.count<=128);
+    const outputBytes=record.count*32;
+    if (cohort.length===64||bytes+outputBytes>24*1024) {
+      cohorts.push(cohort);cohort=[];bytes=0;
+    }
+    cohort.push({index,record});bytes+=outputBytes;
+  }
+  if (cohort.length) cohorts.push(cohort);
+  return cohorts;
+}
 export function matrix() {
   return [
     ...primitive.flatMap(case_id => [1,100,1000].map(batch => ({case_id,batch,prg_bytes:0,
@@ -49,6 +62,10 @@ export function matrix() {
     ...[['aes32-block',1],['aes32-pair',2],['aes32-four',4]].flatMap(([case_id,blocks_per_invocation])=>
       [1,100,1000].map(batch=>({case_id,profile_id:AES32_PROFILE,blocks_per_invocation,batch,prg_bytes:0,
         party:'local',stage:'cached-general-key-encryption',scenario:'aes128-general-key'}))),
+    // Append these nine populations; previous labels g000..g078 stay fixed.
+    ...GAME_PROFILES.flatMap(profile_id=>[1,100,1000].map(batch=>({
+      case_id:`${profile_id}.batch-secret32`,profile_id,batch,prg_bytes:0,
+      party:'local',stage:'shared-session-one-batch-call-fill-secrets32',scenario:'application-prg'}))),
   ].map((row,i) => ({...row,label:`g${String(i).padStart(3,'0')}`}));
 }
 export function blockedRows() {

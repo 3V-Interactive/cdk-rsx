@@ -1,0 +1,16 @@
+{
+  "scope": "Source-only candidate; no Cargo, native Rust, Wasm or IC execution by family agent.",
+  "changes": [
+    "crypto/algo/aes/src/simd128.rs",
+    "crypto/algo/aes/SIMD128-PROVENANCE.json"
+  ],
+  "baseline_sha256": {
+    "crypto/algo/aes/src/simd128.rs": "fb3bfabfd38b88c82ccf030ec32a9544709fc1ae5c31ccfe0a2001e90a9a2f1f",
+    "crypto/algo/aes/SIMD128-PROVENANCE.json": "09f55393cfe91ba64380f5b21fa5dbc1a400b879c9d18275fcdfad977241b90c"
+  },
+  "candidate_sha256": {
+    "crypto/algo/aes/src/simd128.rs": "1f72cfb587990c80937a9dc9ba8243d4d95561a2c7255c20f0a0c68b867ef245",
+    "crypto/algo/aes/SIMD128-PROVENANCE.json": "60449e3d8ed863773ae0a8c34ab931fe5617a71b5de429e1d49f8974c849c0b9"
+  },
+  "patch_sha256": "4af6982a3f450e696632efb89334de7844ac684dd30161180dec3d193b4048ab"
+}

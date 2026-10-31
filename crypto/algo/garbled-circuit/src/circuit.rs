@@ -128,20 +128,91 @@ pub fn garble_and(
     }
     #[cfg(feature = "batched-aes")]
     {
-        let selected_delta = Zeroizing::new(delta.selected(pb));
-        let tg = core::array::from_fn(|i| ha0[i] ^ ha1[i] ^ selected_delta[i]);
-        let te = core::array::from_fn(|i| hb0[i] ^ hb1[i] ^ a.zero()[i]);
-        let mask_a = 0u8.wrapping_sub(pa);
-        let mask_b = 0u8.wrapping_sub(pb);
-        // TE XOR A0 = Hb0 XOR Hb1. Combine both half outputs directly;
-        // no intermediate secret WG/WE label buffers need to be copied/wiped.
-        let output = WirePair::from_zero(
-            core::array::from_fn(|i| {
-                ha0[i] ^ hb0[i] ^ (tg[i] & mask_a) ^ ((hb0[i] ^ hb1[i]) & mask_b)
-            }),
-            delta,
-        );
-        (output, HalfGateTable { tg, te })
+        finish_garble_and([ha0, ha1, hb0, hb1], a.zero(), pa, pb, delta)
+    }
+}
+
+#[cfg(feature = "batched-aes")]
+#[inline]
+fn finish_garble_and(
+    [ha0, ha1, hb0, hb1]: [&Label; 4],
+    a0: &Label,
+    pa: u8,
+    pb: u8,
+    delta: &Delta,
+) -> (WirePair, HalfGateTable) {
+    let selected_delta = Zeroizing::new(delta.selected(pb));
+    let tg = core::array::from_fn(|i| ha0[i] ^ ha1[i] ^ selected_delta[i]);
+    let te = core::array::from_fn(|i| hb0[i] ^ hb1[i] ^ a0[i]);
+    let mask_a = 0u8.wrapping_sub(pa);
+    let mask_b = 0u8.wrapping_sub(pb);
+    // TE XOR A0 = Hb0 XOR Hb1. Combine both half outputs directly;
+    // no intermediate secret WG/WE label buffers need to be copied/wiped.
+    let output = WirePair::from_zero(
+        core::array::from_fn(|i| ha0[i] ^ hb0[i] ^ (tg[i] & mask_a) ^ ((hb0[i] ^ hb1[i]) & mask_b)),
+        delta,
+    );
+    (output, HalfGateTable { tg, te })
+}
+
+/// Garble two independent ANDs using eight real correlation hashes.
+/// Both gates' input pairs must belong to this same global delta, and their
+/// gate IDs must be unique within the garbling. Each returned pair owns and
+/// wipes its secret labels; the two 32-byte tables remain evaluator-visible.
+pub fn garble_and_two(
+    hasher: &GateHasher,
+    gates: [GateId; 2],
+    inputs: [(&WirePair, &WirePair); 2],
+    delta: &Delta,
+) -> [(WirePair, HalfGateTable); 2] {
+    #[cfg(not(feature = "batched-aes"))]
+    {
+        core::array::from_fn(|i| garble_and(hasher, gates[i], inputs[i].0, inputs[i].1, delta))
+    }
+    #[cfg(feature = "batched-aes")]
+    {
+        hasher.record_and();
+        hasher.record_and();
+        let tweaks = gates.map(|gate| u128::from(gate) * 2);
+        let [(left_a, left_b), (right_a, right_b)] = inputs;
+        let hashes = Zeroizing::new(hasher.hash_eight(
+            [
+                left_a.zero(),
+                left_a.one(),
+                left_b.zero(),
+                left_b.one(),
+                right_a.zero(),
+                right_a.one(),
+                right_b.zero(),
+                right_b.one(),
+            ],
+            [
+                tweaks[0],
+                tweaks[0],
+                tweaks[0] + 1,
+                tweaks[0] + 1,
+                tweaks[1],
+                tweaks[1],
+                tweaks[1] + 1,
+                tweaks[1] + 1,
+            ],
+        ));
+        core::array::from_fn(|i| {
+            let (a, b) = inputs[i];
+            let offset = i * 4;
+            finish_garble_and(
+                [
+                    &hashes[offset],
+                    &hashes[offset + 1],
+                    &hashes[offset + 2],
+                    &hashes[offset + 3],
+                ],
+                a.zero(),
+                permutation_bit(a.zero()),
+                permutation_bit(b.zero()),
+                delta,
+            )
+        })
     }
 }
 
@@ -393,9 +464,11 @@ fn prepare_equality8_from_prg(
     #[cfg(feature = "batched-aes")]
     let xnor: [WirePair; 8] =
         core::array::from_fn(|i| free_xnor(hasher, &alice_inputs[i], &bob_inputs[i], &delta));
+    #[cfg(not(feature = "aes-simd"))]
     let first: [(WirePair, HalfGateTable); 4] = core::array::from_fn(|i| {
         garble_and(hasher, i as u64, &xnor[i * 2], &xnor[i * 2 + 1], &delta)
     });
+    #[cfg(not(feature = "aes-simd"))]
     let second: [(WirePair, HalfGateTable); 2] = core::array::from_fn(|i| {
         garble_and(
             hasher,
@@ -405,12 +478,47 @@ fn prepare_equality8_from_prg(
             &delta,
         )
     });
+    #[cfg(feature = "aes-simd")]
+    let first: [[(WirePair, HalfGateTable); 2]; 2] = core::array::from_fn(|i| {
+        let wire = i * 4;
+        let gate = i * 2;
+        garble_and_two(
+            hasher,
+            [gate as u64, gate as u64 + 1],
+            [
+                (&xnor[wire], &xnor[wire + 1]),
+                (&xnor[wire + 2], &xnor[wire + 3]),
+            ],
+            &delta,
+        )
+    });
+    #[cfg(feature = "aes-simd")]
+    let second = garble_and_two(
+        hasher,
+        [4, 5],
+        [
+            (&first[0][0].0, &first[0][1].0),
+            (&first[1][0].0, &first[1][1].0),
+        ],
+        &delta,
+    );
     let (output, final_table) = garble_and(hasher, 6, &second[0].0, &second[1].0, &delta);
+    #[cfg(not(feature = "aes-simd"))]
     let tables = [
         first[0].1,
         first[1].1,
         first[2].1,
         first[3].1,
+        second[0].1,
+        second[1].1,
+        final_table,
+    ];
+    #[cfg(feature = "aes-simd")]
+    let tables = [
+        first[0][0].1,
+        first[0][1].1,
+        first[1][0].1,
+        first[1][1].1,
         second[0].1,
         second[1].1,
         final_table,
@@ -618,6 +726,57 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn paired_garbling_matches_single_gates_and_truth_table() {
+        let hasher = GateHasher::new();
+        for seed in 0..64 {
+            let (delta, a, b) = input_pairs(seed);
+            for gates in [[0, 1], [7, 3], [(u64::MAX / 2) + 1, u64::MAX]] {
+                let inputs = [(&a, &b), (&b, &a)];
+                let paired = garble_and_two(&hasher, gates, inputs, &delta);
+                for i in 0..2 {
+                    let (a, b) = inputs[i];
+                    let (reference, table) = garble_and(&hasher, gates[i], a, b, &delta);
+                    assert_eq!(paired[i].1, table);
+                    for value in [false, true] {
+                        assert_eq!(paired[i].0.active(value), reference.active(value));
+                    }
+                    for abit in [false, true] {
+                        for bbit in [false, true] {
+                            assert_eq!(
+                                evaluate_and(
+                                    &hasher,
+                                    gates[i],
+                                    &a.active(abit),
+                                    &b.active(bbit),
+                                    &paired[i].1,
+                                ),
+                                paired[i].0.active(abit & bbit),
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[cfg(feature = "instrumentation")]
+    #[test]
+    fn paired_garbling_counts_two_ands_and_eight_hashes() {
+        let hasher = GateHasher::new();
+        let (delta, a, b) = input_pairs(0);
+        let _outputs = garble_and_two(&hasher, [0, u64::MAX], [(&a, &b), (&b, &a)], &delta);
+        assert_eq!(
+            hasher.counts(),
+            crate::StructuralCounts {
+                hashes: 8,
+                ands: 2,
+                xors: 0,
+                nots: 0
+            },
+        );
     }
 
     #[test]

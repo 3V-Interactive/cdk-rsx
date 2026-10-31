@@ -1,0 +1,120 @@
+--- a/crypto/algo/garbled-circuit/src/circuit.rs
++++ b/crypto/algo/garbled-circuit/src/circuit.rs
+@@ -7,6 +7,7 @@
+ use subtle::ConstantTimeEq;
+ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+ 
++#[cfg(not(feature = "batched-aes"))]
+ use crate::label::masked_label;
+ use crate::prg::PrgSession;
+ use crate::{
+@@ -97,15 +98,35 @@
+     ));
+     #[cfg(feature = "batched-aes")]
+     let [ha0, ha1, hb0, hb1] = &*hashes;
+-    let tg = xor_labels(&xor_labels(&ha0, &ha1), &delta.selected(pb));
+-    let te = xor_labels(&xor_labels(&hb0, &hb1), a.zero());
+-    let wg0 = Zeroizing::new(xor_labels(&ha0, &masked_label(pa, &tg)));
+-    let we0 = Zeroizing::new(xor_labels(
+-        &hb0,
+-        &masked_label(pb, &xor_labels(&te, a.zero())),
+-    ));
+-    let output = WirePair::from_zero(xor_labels(&wg0, &we0), delta);
+-    (output, HalfGateTable { tg, te })
++    #[cfg(not(feature = "batched-aes"))]
++    {
++        let tg = xor_labels(&xor_labels(&ha0, &ha1), &delta.selected(pb));
++        let te = xor_labels(&xor_labels(&hb0, &hb1), a.zero());
++        let wg0 = Zeroizing::new(xor_labels(&ha0, &masked_label(pa, &tg)));
++        let we0 = Zeroizing::new(xor_labels(
++            &hb0,
++            &masked_label(pb, &xor_labels(&te, a.zero())),
++        ));
++        let output = WirePair::from_zero(xor_labels(&wg0, &we0), delta);
++        (output, HalfGateTable { tg, te })
++    }
++    #[cfg(feature = "batched-aes")]
++    {
++        let selected_delta = Zeroizing::new(delta.selected(pb));
++        let tg = core::array::from_fn(|i| ha0[i] ^ ha1[i] ^ selected_delta[i]);
++        let te = core::array::from_fn(|i| hb0[i] ^ hb1[i] ^ a.zero()[i]);
++        let mask_a = 0u8.wrapping_sub(pa);
++        let mask_b = 0u8.wrapping_sub(pb);
++        // TE XOR A0 = Hb0 XOR Hb1. Combine both half outputs directly;
++        // no intermediate secret WG/WE label buffers need to be copied/wiped.
++        let output = WirePair::from_zero(
++            core::array::from_fn(|i| {
++                ha0[i] ^ hb0[i] ^ (tg[i] & mask_a) ^ ((hb0[i] ^ hb1[i]) & mask_b)
++            }),
++            delta,
++        );
++        (output, HalfGateTable { tg, te })
++    }
+ }
+ 
+ /// Figure 2 half-gates evaluation: two correlation hashes, independent of bits.
+@@ -126,15 +147,38 @@
+     let hashes = Zeroizing::new(hasher.hash_two([a, b], [tweak, tweak + 1]));
+     #[cfg(feature = "batched-aes")]
+     let [ha, hb] = &*hashes;
+-    let wg = Zeroizing::new(xor_labels(
+-        &ha,
+-        &masked_label(permutation_bit(a), &table.tg),
+-    ));
+-    let we = Zeroizing::new(xor_labels(
+-        &hb,
+-        &masked_label(permutation_bit(b), &xor_labels(&table.te, a)),
+-    ));
+-    xor_labels(&wg, &we)
++    #[cfg(not(feature = "batched-aes"))]
++    {
++        let wg = Zeroizing::new(xor_labels(
++            &ha,
++            &masked_label(permutation_bit(a), &table.tg),
++        ));
++        let we = Zeroizing::new(xor_labels(
++            &hb,
++            &masked_label(permutation_bit(b), &xor_labels(&table.te, a)),
++        ));
++        xor_labels(&wg, &we)
++    }
++    #[cfg(feature = "batched-aes")]
++    {
++        finish_evaluate_and(ha, hb, a, b, table)
++    }
++}
++
++#[cfg(feature = "batched-aes")]
++#[inline]
++fn finish_evaluate_and(
++    ha: &Label,
++    hb: &Label,
++    a: &Label,
++    b: &Label,
++    table: &HalfGateTable,
++) -> Label {
++    let mask_a = 0u8.wrapping_sub(permutation_bit(a));
++    let mask_b = 0u8.wrapping_sub(permutation_bit(b));
++    core::array::from_fn(|i| {
++        ha[i] ^ hb[i] ^ (table.tg[i] & mask_a) ^ ((table.te[i] ^ a[i]) & mask_b)
++    })
+ }
+ 
+ /// Evaluate two independent ANDs together without adding gates or hashes.
+@@ -165,15 +209,7 @@
+         ));
+         core::array::from_fn(|i| {
+             let (a, b) = inputs[i];
+-            let wg = Zeroizing::new(xor_labels(
+-                &hashes[i * 2],
+-                &masked_label(permutation_bit(a), &tables[i].tg),
+-            ));
+-            let we = Zeroizing::new(xor_labels(
+-                &hashes[i * 2 + 1],
+-                &masked_label(permutation_bit(b), &xor_labels(&tables[i].te, a)),
+-            ));
+-            xor_labels(&wg, &we)
++            finish_evaluate_and(&hashes[i * 2], &hashes[i * 2 + 1], a, b, tables[i])
+         })
+     }
+ }

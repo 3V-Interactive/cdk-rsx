@@ -1,0 +1,76 @@
+Final001 control, selected and structural images: independent IC audit PASS.
+This receipt is specific to round3-final-001. A later AES code-generation
+candidate must retain its own source/artifact identity and audit.
+
+Prepared Wasm identities:
+control  ccf053c29beadd91d341ee9a15d17b1387352c26afed07ddcf4412a8bfc486da
+selected 29900073999eb19402eaa09cc6f78ca89afdf3ad210f42c8ad7a1968036a9722
+counter  988d3628ba7f3a838695cc140bba6d3caa6b7a666a6b2a81b23d839afa96392e
+
+Each primary image has 88 body and 88 separate harness populations, with two
+samples each, plus 352 fresh setup captures. Every one of the 48,524 per-item
+checksums matches the separately built native byte-contract reference. All 712
+raw traces per primary reconcile complete attempt, instruction, page and cycle
+ledgers against the canonical installed module and pinned normal13 executable.
+CSV and JSONL match all 228 JSON rows field-for-field. Each primary keeps 52 OT
+and full-protocol rows BLOCKED with null costs. There is no metering conversion
+or extrapolation and no source-profile instruction attribution in these runs.
+
+Each image passes 1,024 installed equality pairs, 64 BLAKE3 XOF cases, 50 game
+PRG cases, 32 generic AES cases and 51 batched-secret cases. The batch probes
+compare 21,696 bytes including untouched sentinels for nine rejected query
+ranges; canaries, empty-max and final-u64 domains, u32 query carry and partial
+four-lane groups all pass. Batch bytes are independently recomputed with the
+JS BLAKE3 KDF and Python ChaCha core anchored by all 88 Botan vectors. Every
+new measured batch-secret32 output transcript also equals the corresponding
+ordinary stream-secret32 transcript. One batch call and N stream constructions
+remain distinct named workloads with the same per-secret denominator.
+
+The selected and counter probe_aes additionally constructs 32 arbitrary-key
+SIMD schedules and checks encrypt_eight against independent AES32 for all 256
+real lanes per invocation. The upper four inputs are differentiated. A mismatch
+would leave probe ok=false and fail the host run. This target result covers the
+general-key constructor/eight-lane core, while direct generic 1/2/4 and in-place
+API validation remains the separate native/model evidence. Public-zero-key GC
+paths and the separate generic AES32 measurements keep their own scopes.
+
+The counter artifact has six fully audited traces and no performance rows.
+Across 1,024 equalities it returns exactly:
+- Alice hashes 28,672; Bob hashes 14,336.
+- Alice/Bob ANDs 7,168 each.
+- Alice/Bob XORs and NOTs 8,192 each.
+Thus paired garbling still performs 28 real hashes and seven ANDs per equality,
+and evaluation still performs 14 hashes and seven ANDs. Instrumented costs are
+not used as primary function costs.
+
+All 21 artifact outputs, 10,673 immutable compiler-source entries and 10,680
+debug-source entries per image pass their receipts. The full compiler source
+receipt maps are identical across these three final001 images. Seventeen exact
+reviewed compiler inputs match their archive entries. The other two reviewed
+inputs, run.mjs and matrix.mjs, are host-owned: their exact host source receipts
+match, and the audit JSON embeds their bytes for preservation. They are not
+misclassified as compiler inputs. No unknown source was accepted or skipped.
+
+The SDK source-closure identity is identical in control, selected and counter,
+and also equals both earlier round-3 checkpoints:
+05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5.
+SDK pin remains d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b; no SDK runtime or
+allocator source change contributes to these results. The exact pinned PocketIC
+binary, normal13 settings, page rules and transport/installed identities pass.
+This does not identify the entire current local IC source checkout as that
+measured binary's source.
+
+The sole two-sample difference in each primary is the original prg-secret32
+N100 request-varint transition: control 695450/695495 and selected
+695448/695493 whole instructions. Body, page, prelude and check counters agree.
+No other sample variation was hidden. The old raw-cost wording in the historical
+audit helper was replaced by exact API-specific assertions for new batch rows;
+all profile, scope and output checks remain strict. Initial audit assumptions
+about host files being compiler inputs were corrected by checking their proper
+host receipts and retaining their bytes, not by broadening an allowlist.
+
+Machine receipts: control-ic-audit.json, selected-ic-audit.json and
+counter-ic-audit.json. Each pins the flexible audit utility and permanent helper
+hashes, artifact/source identities, reference and comparisons. The scripts
+perform read-only validation and write only their requested audit output. This
+reviewer ran no compiler, Cargo, build cache or PocketIC server operation.

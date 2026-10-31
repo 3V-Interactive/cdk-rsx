@@ -1,0 +1,19 @@
+{
+  "label": "garbled-circuit",
+  "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-aes-simd-002/artifact/gc-r3-aes-simd.manifest.json",
+  "manifestSha256": "8d4cc014e499f8e4691d29828a676e5d48dd4bc8963738fce4a61a5ff902000e",
+  "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-aes-simd-002/artifact/gc-r3-aes-simd.wasm",
+  "wasmSha256": "358cb214f71799dccd04853c0b8ae9eb2ecbfa7555d032b8b9db71b49968d894",
+  "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round3-aes-simd-002/artifact/gc-r3-aes-simd.wire.json",
+  "interfaceSha256": "300f588ef74e33772b8ac76fc80243ee901f6e21589799ecc8bdcb864a393793",
+  "filesChecked": 10693,
+  "sourceFiles": 10672,
+  "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+  "commit": "4561b26e4e726c8871b2001dda61e5cebc669665",
+  "features": [
+    "aes-simd",
+    "game-prg-simd",
+    "prg-simd",
+    "prg-xof4"
+  ]
+}

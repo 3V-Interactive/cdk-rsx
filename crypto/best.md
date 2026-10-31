@@ -2,8 +2,8 @@
 
 For the separate honest-execution garbling foundation, use
 [`PrgSession` and the gate functions](algo/garbled-circuit/README.md) with
-`wasm-xof4` and `batched-aes` on IC. Their
-[measured comparison](research/benchmarks/2026-10-31-garbled-circuit-round2.md)
+`wasm-xof4` and `aes-simd` on IC. Their
+[measured comparison](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
 uses its own 1/100/1000-operation and fill-size populations; it does not follow
 the 100-operation default of the standard-algorithm tables below. OT integration
 and a complete private application protocol remain separate qualification work.
@@ -12,8 +12,8 @@ For separately profiled game randomness, [seeded ChaCha8/12](algo/prg/README.md)
 with `wasm-simd` offers measured alternatives. These change the randomness
 contract and retain explicit reduced-round choices; they do not replace the
 frozen BLAKE3 garbling suite. See the same report for body and whole-update
-costs. The [general-key AES32 primitive](algo/aes/README.md) is useful for small
-block groups; its four-block garbling path costs more than AES64.
+costs. The [general-key AES32 primitive](algo/aes/README.md) is a separate
+reference; the selected GC uses eight-lane Boolean SIMD AES.
 
 These choices cover the measured standard algorithms and distinct workload
 contracts. Unless a table explicitly states otherwise, costs are **100 operations

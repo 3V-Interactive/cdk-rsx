@@ -90,7 +90,7 @@ impl Work {
         self.output == self.expected
     }
 }
-pub fn probe(cases: &[api::Aes32Case]) -> api::ByteProbe {
+pub fn probe(cases: &[api::AesCase]) -> api::ByteProbe {
     let mut result = api::ByteProbe {
         ok: false,
         error: String::new(),
@@ -115,6 +115,25 @@ pub fn probe(cases: &[api::Aes32Case]) -> api::ByteProbe {
             4 => aes.encrypt_four(&case.input, &mut output),
             _ => unreachable!(),
         }
+        #[cfg(feature = "aes-simd")]
+        {
+            // Target-check the general secret-key SIMD schedule and all eight
+            // real lanes against this independently measured AES32 primitive.
+            let simd = cdk_rsx_crypto_aes::Aes128Simd::new(&case.key);
+            let input: [[u8; 16]; 8] = std::array::from_fn(|i| {
+                std::array::from_fn(|j| case.input[i % 4][j] ^ if i < 4 { 0 } else { (i as u8).wrapping_mul(29).wrapping_add(j as u8) })
+            });
+            let mut encrypted = [[0u8; 16]; 8];
+            simd.encrypt_eight(&input, &mut encrypted);
+            for i in 0..8 {
+                let mut reference = [0; 16];
+                aes.encrypt_block(&input[i], &mut reference);
+                if encrypted[i] != reference {
+                    result.error = "general-key SIMD AES output mismatch".into();
+                    return result;
+                }
+            }
+        }
         result.outputs.push(
             output[..case.blocks as usize]
                 .iter()
@@ -127,9 +146,9 @@ pub fn probe(cases: &[api::Aes32Case]) -> api::ByteProbe {
     result.ok = true;
     result
 }
-pub fn reference_cases(seed: u64) -> Vec<api::Aes32Case> {
+pub fn reference_cases(seed: u64) -> Vec<api::AesCase> {
     let mut cases = (0..32)
-        .map(|i| api::Aes32Case {
+        .map(|i| api::AesCase {
             key: fixture_bytes(seed ^ 0x4145534b4154, i),
             input: std::array::from_fn(|j| fixture_bytes(seed ^ 0x414553494e, i * 4 + j as u64)),
             blocks: [1, 2, 4][i as usize % 3],

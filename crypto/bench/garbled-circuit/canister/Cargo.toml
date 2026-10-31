@@ -18,7 +18,7 @@ instrumentation = ["cdk-rsx-crypto-garbled-circuit/instrumentation"]
 prg-simd = ["cdk-rsx-crypto-garbled-circuit/wasm-simd"]
 prg-xof4 = ["prg-simd", "cdk-rsx-crypto-garbled-circuit/wasm-xof4"]
 batched-aes = ["cdk-rsx-crypto-garbled-circuit/batched-aes"]
-aes32 = ["cdk-rsx-crypto-garbled-circuit/aes32"]
+aes-simd = ["cdk-rsx-crypto-garbled-circuit/aes-simd"]
 game-prg-simd = ["cdk-rsx-crypto-prg/wasm-simd"]
 
 [dependencies]

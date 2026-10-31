@@ -1,0 +1,12 @@
+diff --git a/crypto/algo/aes/src/simd128/vector.rs b/crypto/algo/aes/src/simd128/vector.rs
+--- a/crypto/algo/aes/src/simd128/vector.rs
++++ b/crypto/algo/aes/src/simd128/vector.rs
+@@ -24,7 +24,7 @@
+     }
+ }
+ // V is Copy and its Default is the all-zero vector. zeroize's blanket
+-// implementation uses a volatile whole-value write plus compiler fence.
++// implementation overwrites it with a volatile whole-value zero write.
+ impl DefaultIsZeroes for V {}
+ 
+ impl V {

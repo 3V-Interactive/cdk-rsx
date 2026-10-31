@@ -95,7 +95,7 @@ impl Profile {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
-    /// A position addition overflowed or would exceed the IETF counter domain.
+    /// A position exceeds the IETF domain, or a batch's query range overflows.
     Exhausted,
 }
 
@@ -127,6 +127,51 @@ impl Session {
             inner: Backend::new(self.profile, &self.key, query_nonce(query, purpose), 0),
             position: 0,
         }
+    }
+
+    /// Fill consecutive independent 32-byte secrets without allocating.
+    /// Output `i` exactly equals `stream(first_query + i, purpose).fill(32)`;
+    /// every query starts at counter zero. This does not advance a stream or
+    /// assign a fresh domain: callers must avoid reusing query/purpose pairs.
+    /// A query-range overflow rejects before writing any output. Empty output
+    /// succeeds for every first query, including `u64::MAX`.
+    pub fn fill_secrets(
+        &self,
+        first_query: QueryId,
+        purpose: u8,
+        output: &mut [[u8; 32]],
+    ) -> Result<(), Error> {
+        let count = u64::try_from(output.len()).map_err(|_| Error::Exhausted)?;
+        checked_query_range(first_query, count)?;
+        if output.is_empty() {
+            return Ok(());
+        }
+        #[cfg(all(
+            feature = "wasm-simd",
+            any(target_arch = "wasm32", target_arch = "wasm64")
+        ))]
+        match self.profile {
+            Profile::GameChaCha8V1 => {
+                wasm_simd::fill_secrets::<R8>(&self.key, first_query, purpose, output)
+            }
+            Profile::GameChaCha12V1 => {
+                wasm_simd::fill_secrets::<R12>(&self.key, first_query, purpose, output)
+            }
+            Profile::ChaCha20ControlV1 => {
+                wasm_simd::fill_secrets::<R20>(&self.key, first_query, purpose, output)
+            }
+        }
+        #[cfg(not(all(
+            feature = "wasm-simd",
+            any(target_arch = "wasm32", target_arch = "wasm64")
+        )))]
+        for (index, secret) in output.iter_mut().enumerate() {
+            // Preflight proves every live query is representable. Each new
+            // counter-zero stream has at least the requested 32 bytes.
+            self.stream(first_query + index as u64, purpose)
+                .fill(secret)?;
+        }
+        Ok(())
     }
 
     /// Random access into the same logical stream, useful for reproducible
@@ -270,6 +315,14 @@ fn checked_end(position: u64, length: u64) -> Result<u64, Error> {
         return Err(Error::Exhausted);
     }
     Ok(end)
+}
+
+#[inline]
+fn checked_query_range(first_query: QueryId, count: u64) -> Result<(), Error> {
+    if count != 0 {
+        first_query.checked_add(count - 1).ok_or(Error::Exhausted)?;
+    }
+    Ok(())
 }
 
 // Compile-time feature guard: removing either the core or wrapper zeroize

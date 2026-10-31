@@ -1,0 +1,153 @@
+{
+  "status": "PASS",
+  "scope": "Independent scalar KAT anchors, source-parsed SIMD quarter/transpose emulator, and reviewed distinct-query batch initializer/output model; not Rust or IC execution",
+  "source_sha256": "8a9708f54f112533e0ecb9bead91b280269c6456464404ad88cb868f98d89364",
+  "lib_sha256": "4168c53a1ebe13eb869419d132b3d4dcfb8e9ee8b32ce9029400e097fabe17d4",
+  "tests_sha256": "5935ecfd610073570df26c99a834a38abf46e98ffd34486316ba8a33154e5b3b",
+  "fixture_sha256": "86068e190fbe3bb9e124bf079c672b2624ae4fee600bd5ff77dcaa924cc521b8",
+  "counts": {
+    "botan_scalar_anchors": 88,
+    "batch_calls": 8649,
+    "secret_outputs": 62160,
+    "range_rejections": 960,
+    "empty_max_queries": 60,
+    "partial_final_groups": 5100
+  },
+  "allocation_free_range_cases": 42,
+  "batch_quarters": [
+    [
+      0,
+      4,
+      8,
+      12
+    ],
+    [
+      1,
+      5,
+      9,
+      13
+    ],
+    [
+      2,
+      6,
+      10,
+      14
+    ],
+    [
+      3,
+      7,
+      11,
+      15
+    ],
+    [
+      0,
+      5,
+      10,
+      15
+    ],
+    [
+      1,
+      6,
+      11,
+      12
+    ],
+    [
+      2,
+      7,
+      8,
+      13
+    ],
+    [
+      3,
+      4,
+      9,
+      14
+    ]
+  ],
+  "output_transposes": [
+    [
+      "ab0",
+      [
+        0,
+        4,
+        1,
+        5
+      ],
+      "a",
+      "b"
+    ],
+    [
+      "ab1",
+      [
+        2,
+        6,
+        3,
+        7
+      ],
+      "a",
+      "b"
+    ],
+    [
+      "cd0",
+      [
+        0,
+        4,
+        1,
+        5
+      ],
+      "c",
+      "d"
+    ],
+    [
+      "cd1",
+      [
+        2,
+        6,
+        3,
+        7
+      ],
+      "c",
+      "d"
+    ]
+  ],
+  "output_lane_stores": [
+    [
+      0,
+      [
+        0,
+        2
+      ],
+      "ab0",
+      "cd0"
+    ],
+    [
+      1,
+      [
+        1,
+        3
+      ],
+      "ab0",
+      "cd0"
+    ],
+    [
+      2,
+      [
+        0,
+        2
+      ],
+      "ab1",
+      "cd1"
+    ],
+    [
+      3,
+      [
+        1,
+        3
+      ],
+      "ab1",
+      "cd1"
+    ]
+  ],
+  "rng_seed": "0x20261031",
+  "no_compilation_or_server": true
+}

@@ -1,0 +1,65 @@
+Combined round-3 actual IC artifact audit: PASS.
+
+Input run: playground/gc-20261031/round3-combined-001
+Artifact SHA256: 1d1efeb6d3b933bbf30af758674d7935c6025947f03e136453588d18488172ab
+Canonical manifest SHA256: 38ba12d2d269e61b0c89e7c13cd227918595267ad1de57632fa1433a9bb19529
+Runtime: the pinned normal13 PocketIC executable
+6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6.
+
+The independent audit checks all 79 body and 79 harness rows, two independently
+staged samples per row, 316 setup samples, and 41,918 actual per-item checksum
+comparisons. Every sample and staging capture reconciles against its retained
+raw trace; all 639 trace file/receipt hashes, execution identities, complete
+instruction/page/cycle ledgers and normal13 runtime settings pass. CSV and JSONL
+agree field-for-field with all 210 JSON rows. The 52 OT/full-protocol rows stay
+explicitly BLOCKED with null costs; no fuel-to-IC conversion occurs.
+
+All 21 canonical output receipts and 10,666 source archive entries are verified
+from immutable stored bytes, plus 10,673 debug-source entries. The exact six
+files in this review's source-review.json match the installed artifact archive.
+Codecs, installed gzip identity and uncompressed execution identity reconcile.
+The old native reference is explicitly a frozen byte-contract control, not a
+fresh native rebuild of the new source. Its SDK pin, reference hash and fixture
+metadata are retained and checked.
+
+Installed-Wasm probes pass all 1,024 equality cases, 64 BLAKE3 XOF cases,
+50 game-PRG cases (19,989 complete output bytes), and 32 AES cases. Destination
+canaries, final positions and all three rejected terminal requests pass. Each
+profile includes the final four-block fill, the MAX-257 crossing, full final
+block, partial final byte, terminal empty fill and terminal rejection. Game
+reference bytes are independently recomputed with JS BLAKE3 KDF and a Python
+ChaCha interpreter anchored by all 88 frozen Botan KATs. AES expected bytes
+also match independent Node/OpenSSL 3.4.3.
+
+One two-sample whole-update difference is fully explained: BLAKE3 prg-secret32
+N100 costs 695450 vs 695495 instructions as the fixture request changes from
+a two-byte to three-byte varint. Body, page, prelude and check counters agree.
+No averaging across unequal work or control subtraction is used for wins.
+
+Selected actual before -> combined candidate (all figures total IC instructions):
+- EQ8 evaluation N1000: body 67,135,335 -> 41,538,128;
+  whole 73,668,532 -> 48,071,325; page fees unchanged at 2,880,000.
+- EQ8 garbling N1000: body 99,160,345 -> 95,100,345;
+  whole 171,939,033 -> 142,281,826; page fees unchanged at 2,640,000.
+- SIMD ChaCha8 secret32 N1000: body 2,042,361 -> 1,480,385;
+  whole 4,644,033 -> 4,082,102; page fees unchanged at 560,000.
+- SIMD ChaCha8 1 MiB fill: body 10,932,750 -> 9,716,672;
+  whole 53,177,771 -> 51,961,738; page fees unchanged at 4,160,000.
+
+The garbling fixture evaluates retained outputs after its body counter. Its
+29,657,207 whole-update reduction equals its 4,060,000 body reduction plus the
+25,597,207 evaluator-body reduction; whole garbling update is not pure Alice
+protocol cost. Paired hashing's 14 real evaluator hashes and four AES64 batches
+are source/oracle facts, not dynamic profile counts from this uninstrumented
+performance run. The earlier independent source review establishes equivalent
+fused equations and owner lifetimes; installed bytes now establish their target
+behavior on this artifact. Compiled erasure of every spill/register is not
+claimed.
+
+Reproduce without a server/build using audit_ic_results.py with explicit --run,
+--results, --reference, --reference-receipt, --features, --source-review,
+--baseline and --out arguments. It imports the retained round-2 low-level audit
+helpers read-only with bytecode generation disabled. combined-ic-audit.json pins
+that helper hash, captures every comparison and keeps historical baseline
+features visible. Further candidate/final images require their own source
+review and artifact audit; this receipt belongs only to the artifact above.

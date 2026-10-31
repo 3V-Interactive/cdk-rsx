@@ -1,7 +1,9 @@
 //! Native target differential reference; run with the portable AES backend.
 #[cfg(not(target_family = "wasm"))]
 fn main() {
-    use cdk_rsx_crypto_gc_bench::{aes32, api::EqualityProbe, fixture, game_prg, xof};
+    use cdk_rsx_crypto_gc_bench::{
+        aes32, api::EqualityProbe, fixture, game_prg, secret_batch, xof,
+    };
     use serde_json::json;
     let seed: u64 = std::env::args()
         .nth(1)
@@ -72,6 +74,35 @@ fn main() {
                 "checksum":report.checksum.to_string(),"checksums":report.checksums.iter().map(u64::to_string).collect::<Vec<_>>()}));
         }
     }
+    // Append new populations only; preserve every previous row and its order.
+    for profile in game_prg::PROFILES {
+        for batch in [1, 100, 1000] {
+            let case_id = format!("{}.batch-secret32", profile.id());
+            let report = fixture::Fixture::new(&case_id, batch, 0, seed)
+                .unwrap()
+                .run(false, 0);
+            assert!(report.ok, "{}", report.error);
+            assert_eq!(
+                report.checksums,
+                secret_batch::oracle_checksums(&case_id, batch, seed).unwrap(),
+                "independent batch-secret32 ChaCha oracle mismatch"
+            );
+            let checksums = report
+                .checksums
+                .iter()
+                .map(u64::to_string)
+                .collect::<Vec<_>>();
+            let stream_id = format!("{}.secret32", profile.id());
+            let old = rows
+                .iter()
+                .find(|row| row["case_id"] == stream_id && row["batch"] == batch)
+                .unwrap();
+            assert_eq!(old["checksum"], report.checksum.to_string());
+            assert_eq!(old["checksums"], json!(checksums));
+            rows.push(json!({"case_id":case_id,"batch":batch,"prg_bytes":0,"profile_id":profile.id(),"key_context":profile.key_context(),
+                "checksum":report.checksum.to_string(),"checksums":checksums}));
+        }
+    }
     let pairs = fixture::bounded_probe_pairs();
     let probe = fixture::probe_equality(&pairs, seed);
     assert!(probe.ok);
@@ -125,6 +156,53 @@ fn main() {
     }).collect::<Vec<_>>();
     let game_case_json=game_cases.iter().map(|case|json!({"profile":case.profile,"query":case.query.to_string(),"purpose":case.purpose,
         "position":case.position.to_string(),"output_len":case.output_len,"output_offset":case.output_offset,"chunk":case.chunk})).collect::<Vec<_>>();
+    let secret_batch_cases = secret_batch::reference_cases();
+    let secret_batch_expected = secret_batch_cases
+        .iter()
+        .map(|case| {
+            let accepted = case.count == 0
+                || case
+                    .first_query
+                    .checked_add(case.count as u64 - 1)
+                    .is_some();
+            // Expected bytes come only from independent upstream framing/core blocks,
+            // never Session::fill_secrets or its packed-output fixture expectation.
+            let output = if accepted {
+                (0..case.count)
+                    .flat_map(|index| {
+                        game_prg::oracle(
+                            game_prg::PROFILES[case.profile as usize],
+                            case.first_query + index as u64,
+                            case.purpose,
+                            0,
+                            32,
+                            seed,
+                        )
+                    })
+                    .collect::<Vec<_>>()
+            } else {
+                vec![0xa5; case.count as usize * 32]
+            };
+            let actual = secret_batch::probe(std::slice::from_ref(case), seed);
+            assert!(actual.ok, "{}", actual.error);
+            assert_eq!(actual.records[0].accepted, accepted);
+            assert!(actual.records[0].canaries_ok);
+            assert_eq!(
+                actual.records[0].output.iter().copied().collect::<Vec<_>>(),
+                output,
+                "independent batch-secret32 full-byte mismatch"
+            );
+            json!({"accepted":accepted,"output":output})
+        })
+        .collect::<Vec<_>>();
+    let secret_batch_case_json = secret_batch_cases
+        .iter()
+        .map(|case| {
+            json!({
+        "profile":case.profile,"first_query":case.first_query.to_string(),"purpose":case.purpose,
+        "count":case.count,"output_offset":case.output_offset})
+        })
+        .collect::<Vec<_>>();
     let aes_cases = aes32::reference_cases(seed);
     let aes_expected = aes_cases
         .iter()
@@ -152,6 +230,8 @@ fn main() {
         "aes32_profile":aes32::PROFILE_ID,
         "game_prg_probe":{"cases":game_case_json,"expected":game_expected,"oracle":"RustCrypto chacha20 0.10.2 independent core blocks + standard BLAKE3 derive-key"},
         "aes32_probe":{"cases":aes_cases,"expected":aes_expected,"oracle":"RustCrypto aes 0.8.4 portable software backend; FIPS197 vector plus general keys"},
+        "secret_batch_probe":{"cases":secret_batch_case_json,"expected":secret_batch_expected,
+            "oracle":"RustCrypto chacha20 0.10.2 independent core blocks and standard BLAKE3 derive-key for each independent counter-zero query"},
         "rows":rows,"xof_probe":{"cases":xof_case_json,"expected":xof_expected},"probe":{"pairs":pairs,"answers":probe.answers,
             "label_checksums":probe.label_checksums.iter().map(u64::to_string).collect::<Vec<_>>()}
     })).unwrap());

@@ -109,6 +109,7 @@ enum Work {
         inputs: Vec<EqEvalInput>,
         outputs: Vec<Label>,
     },
+    SecretBatch(Box<crate::secret_batch::Work>),
 }
 pub struct Fixture {
     work: Work,
@@ -225,6 +226,8 @@ impl Fixture {
             Work::Game(Box::new(work))
         } else if let Some(work) = crate::aes32::Work::new(case_id, batch, seed) {
             Work::Aes32(Box::new(work))
+        } else if let Some(work) = crate::secret_batch::Work::new(case_id, batch, seed) {
+            Work::SecretBatch(Box::new(work))
         } else {
             match case_id {
                 "xor" | "gf-double" | "aes-block" | "gate-hash" => {
@@ -449,6 +452,7 @@ impl Work {
         match black_box(self) {
             Self::Game(work) => work.kernel(),
             Self::Aes32(work) => work.kernel(),
+            Self::SecretBatch(work) => work.kernel(),
             Self::Labels {
                 kind,
                 inputs,
@@ -583,6 +587,7 @@ impl Work {
         match self {
             Self::Game(work) => ok &= work.check(checksums),
             Self::Aes32(work) => ok &= work.check(checksums),
+            Self::SecretBatch(work) => ok &= work.check(checksums),
             Self::Labels {
                 expected, outputs, ..
             } => {

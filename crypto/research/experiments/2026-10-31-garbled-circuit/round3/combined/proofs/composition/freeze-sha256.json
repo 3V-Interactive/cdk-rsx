@@ -1,0 +1,9 @@
+{
+  "01-evaluator-level-batching.patch": "50d7fb5dd632a18a273730fd9f578f0326bee1374da185b4f2a12defd7960d8d",
+  "02-fused-finishing.patch": "fe75c9cee6bf09997acb9b90a9edd596ae02a313e4ce9a792aaf1e11e622da94",
+  "03-fused-xnor.patch": "11c9a7635382efe859d506a89e1b280117abe2de07e12ce65b1f79e37f7ee017",
+  "NOTES.txt": "3006446dfc3f2eaa1629c33d44f23f10c1f62abf167cca2870a8cb6b099b2208",
+  "oracle-result.json": "896fab2446c8f6b0017d910a497df11fb689b2a70914b1b4f9bb810f9d1a3246",
+  "oracle.mjs": "4c952bb8fd6d118e6fd3d71d270da2ecc80c6912a843a0186d24b7b9b495d7a9",
+  "patches.json": "fe91cc5876e28e35af8d2c6de56021bb583f2a35d96e20ed3c5f7ae1ff4a2cf3"
+}

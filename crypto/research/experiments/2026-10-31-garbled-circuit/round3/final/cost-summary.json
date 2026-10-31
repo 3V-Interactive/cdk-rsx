@@ -1,0 +1,885 @@
+{
+  "format": "gc-round3-report-v1",
+  "current": [
+    {
+      "label": "GC xor",
+      "benchmark": "xor",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "154335",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "1552602",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "400000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC gf-double",
+      "benchmark": "gf-double",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "174335",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "1570997",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "400000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC aes-setup",
+      "benchmark": "aes-setup",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "7071",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "6622442",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "400000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC aes-block",
+      "benchmark": "aes-block",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "5347335",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "6745768",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "480000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC gate-hash",
+      "benchmark": "gate-hash",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "5922335",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "7319292",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "480000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC and-garble",
+      "benchmark": "and-garble",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "9391337",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "39472581",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "720000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC and-evaluate",
+      "benchmark": "and-evaluate",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "6951103",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "8349820",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC prg-init",
+      "benchmark": "prg-init",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "8339335",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "11846637",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "720000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC prg-session-init",
+      "benchmark": "prg-session-init",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "6470333",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "10160637",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC prg-session-stream",
+      "benchmark": "prg-session-stream",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "1491335",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "4998562",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "720000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC prg-secret32",
+      "benchmark": "prg-secret32",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "2419312",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "4184626",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC eq8-garble-gate-only",
+      "benchmark": "eq8-garble-gate-only",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "67154343",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "109106878",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "2720000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC eq8-evaluate-gate-only",
+      "benchmark": "eq8-evaluate-gate-only",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "36389180",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "42922377",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "2960000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "Generic aes32-block",
+      "benchmark": "aes32-block",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": 1,
+      "profile_id": "rustcrypto-aes128-fixslice32-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "7060392",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "11335875",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "720000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "Generic aes32-pair",
+      "benchmark": "aes32-pair",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": 2,
+      "profile_id": "rustcrypto-aes128-fixslice32-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "7309403",
+        "denominator": "2000"
+      },
+      "whole_message_cost": {
+        "numerator": "11974033",
+        "denominator": "2000"
+      },
+      "page_fee_cost": {
+        "numerator": "640000",
+        "denominator": "2000"
+      }
+    },
+    {
+      "label": "Generic aes32-four",
+      "benchmark": "aes32-four",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": 4,
+      "profile_id": "rustcrypto-aes128-fixslice32-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "14344407",
+        "denominator": "4000"
+      },
+      "whole_message_cost": {
+        "numerator": "20285294",
+        "denominator": "4000"
+      },
+      "page_fee_cost": {
+        "numerator": "640000",
+        "denominator": "4000"
+      }
+    },
+    {
+      "label": "game-prg-chacha8-v1.secret32",
+      "benchmark": "game-prg-chacha8-v1.secret32",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "game-prg-chacha8-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "1480383",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "4082100",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "game-prg-chacha12-v1.secret32",
+      "benchmark": "game-prg-chacha12-v1.secret32",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "game-prg-chacha12-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "1764383",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "4365843",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "control-prg-chacha20-v1.secret32",
+      "benchmark": "control-prg-chacha20-v1.secret32",
+      "invocations": 1000,
+      "fill_bytes": 0,
+      "real_blocks_per_invocation": null,
+      "profile_id": "control-prg-chacha20-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "2308383",
+        "denominator": "1000"
+      },
+      "whole_message_cost": {
+        "numerator": "4909615",
+        "denominator": "1000"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1000"
+      }
+    },
+    {
+      "label": "GC BLAKE3 fill 65,536 B",
+      "benchmark": "prg-fill",
+      "invocations": 1,
+      "fill_bytes": 65536,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "986641",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "3939147",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1"
+      }
+    },
+    {
+      "label": "GC BLAKE3 fill 1,048,576 B",
+      "benchmark": "prg-fill",
+      "invocations": 1,
+      "fill_bytes": 1048576,
+      "real_blocks_per_invocation": null,
+      "profile_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+      "raw_cost": {
+        "numerator": "15774481",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "58019756",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "4160000",
+        "denominator": "1"
+      }
+    },
+    {
+      "label": "game-prg-chacha8-v1 fill 65,536 B",
+      "benchmark": "game-prg-chacha8-v1.fill",
+      "invocations": 1,
+      "fill_bytes": 65536,
+      "real_blocks_per_invocation": null,
+      "profile_id": "game-prg-chacha8-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "608190",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "3560381",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1"
+      }
+    },
+    {
+      "label": "game-prg-chacha8-v1 fill 1,048,576 B",
+      "benchmark": "game-prg-chacha8-v1.fill",
+      "invocations": 1,
+      "fill_bytes": 1048576,
+      "real_blocks_per_invocation": null,
+      "profile_id": "game-prg-chacha8-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "9716670",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "51961736",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "4160000",
+        "denominator": "1"
+      }
+    },
+    {
+      "label": "game-prg-chacha12-v1 fill 65,536 B",
+      "benchmark": "game-prg-chacha12-v1.fill",
+      "invocations": 1,
+      "fill_bytes": 65536,
+      "real_blocks_per_invocation": null,
+      "profile_id": "game-prg-chacha12-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "819134",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "3771325",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1"
+      }
+    },
+    {
+      "label": "game-prg-chacha12-v1 fill 1,048,576 B",
+      "benchmark": "game-prg-chacha12-v1.fill",
+      "invocations": 1,
+      "fill_bytes": 1048576,
+      "real_blocks_per_invocation": null,
+      "profile_id": "game-prg-chacha12-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "13091774",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "55336946",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "4160000",
+        "denominator": "1"
+      }
+    },
+    {
+      "label": "control-prg-chacha20-v1 fill 65,536 B",
+      "benchmark": "control-prg-chacha20-v1.fill",
+      "invocations": 1,
+      "fill_bytes": 65536,
+      "real_blocks_per_invocation": null,
+      "profile_id": "control-prg-chacha20-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "1241022",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "4193213",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "560000",
+        "denominator": "1"
+      }
+    },
+    {
+      "label": "control-prg-chacha20-v1 fill 1,048,576 B",
+      "benchmark": "control-prg-chacha20-v1.fill",
+      "invocations": 1,
+      "fill_bytes": 1048576,
+      "real_blocks_per_invocation": null,
+      "profile_id": "control-prg-chacha20-v1",
+      "suite_id": null,
+      "raw_cost": {
+        "numerator": "19841982",
+        "denominator": "1"
+      },
+      "whole_message_cost": {
+        "numerator": "62087154",
+        "denominator": "1"
+      },
+      "page_fee_cost": {
+        "numerator": "4160000",
+        "denominator": "1"
+      }
+    }
+  ],
+  "batch": [
+    {
+      "profile_id": "game-prg-chacha8-v1",
+      "actual_secrets": 1,
+      "stream": {
+        "raw_cost": "1703",
+        "whole_message_cost": "335070",
+        "page_fee_cost": "320000"
+      },
+      "batch": {
+        "raw_cost": "2420",
+        "whole_message_cost": "336001",
+        "page_fee_cost": "320000"
+      },
+      "per_secret_denominator": "1"
+    },
+    {
+      "profile_id": "game-prg-chacha8-v1",
+      "actual_secrets": 100,
+      "stream": {
+        "raw_cost": "132383",
+        "whole_message_cost": "686014",
+        "page_fee_cost": "320000"
+      },
+      "batch": {
+        "raw_cost": "48559",
+        "whole_message_cost": "602270",
+        "page_fee_cost": "320000"
+      },
+      "per_secret_denominator": "100"
+    },
+    {
+      "profile_id": "game-prg-chacha8-v1",
+      "actual_secrets": 1000,
+      "stream": {
+        "raw_cost": "1480383",
+        "whole_message_cost": "4082100",
+        "page_fee_cost": "560000"
+      },
+      "batch": {
+        "raw_cost": "640334",
+        "whole_message_cost": "3243031",
+        "page_fee_cost": "560000"
+      },
+      "per_secret_denominator": "1000"
+    },
+    {
+      "profile_id": "game-prg-chacha12-v1",
+      "actual_secrets": 1,
+      "stream": {
+        "raw_cost": "1987",
+        "whole_message_cost": "335460",
+        "page_fee_cost": "320000"
+      },
+      "batch": {
+        "raw_cost": "3242",
+        "whole_message_cost": "336929",
+        "page_fee_cost": "320000"
+      },
+      "per_secret_denominator": "1"
+    },
+    {
+      "profile_id": "game-prg-chacha12-v1",
+      "actual_secrets": 100,
+      "stream": {
+        "raw_cost": "160783",
+        "whole_message_cost": "713937",
+        "page_fee_cost": "320000"
+      },
+      "batch": {
+        "raw_cost": "69157",
+        "whole_message_cost": "622391",
+        "page_fee_cost": "320000"
+      },
+      "per_secret_denominator": "100"
+    },
+    {
+      "profile_id": "game-prg-chacha12-v1",
+      "actual_secrets": 1000,
+      "stream": {
+        "raw_cost": "1764383",
+        "whole_message_cost": "4365843",
+        "page_fee_cost": "560000"
+      },
+      "batch": {
+        "raw_cost": "846332",
+        "whole_message_cost": "3448772",
+        "page_fee_cost": "560000"
+      },
+      "per_secret_denominator": "1000"
+    },
+    {
+      "profile_id": "control-prg-chacha20-v1",
+      "actual_secrets": 1,
+      "stream": {
+        "raw_cost": "2531",
+        "whole_message_cost": "335898",
+        "page_fee_cost": "320000"
+      },
+      "batch": {
+        "raw_cost": "4892",
+        "whole_message_cost": "338473",
+        "page_fee_cost": "320000"
+      },
+      "per_secret_denominator": "1"
+    },
+    {
+      "profile_id": "control-prg-chacha20-v1",
+      "actual_secrets": 100,
+      "stream": {
+        "raw_cost": "215183",
+        "whole_message_cost": "768216",
+        "page_fee_cost": "320000"
+      },
+      "batch": {
+        "raw_cost": "110359",
+        "whole_message_cost": "663472",
+        "page_fee_cost": "320000"
+      },
+      "per_secret_denominator": "100"
+    },
+    {
+      "profile_id": "control-prg-chacha20-v1",
+      "actual_secrets": 1000,
+      "stream": {
+        "raw_cost": "2308383",
+        "whole_message_cost": "4909615",
+        "page_fee_cost": "560000"
+      },
+      "batch": {
+        "raw_cost": "1258334",
+        "whole_message_cost": "3860471",
+        "page_fee_cost": "560000"
+      },
+      "per_secret_denominator": "1000"
+    }
+  ],
+  "audits": {
+    "control": {
+      "wasm_sha256": "ccf053c29beadd91d341ee9a15d17b1387352c26afed07ddcf4412a8bfc486da",
+      "traces": 712,
+      "sdk_source_closure_sha256": "05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5"
+    },
+    "selected": {
+      "wasm_sha256": "29900073999eb19402eaa09cc6f78ca89afdf3ad210f42c8ad7a1968036a9722",
+      "traces": 712,
+      "sdk_source_closure_sha256": "05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5"
+    },
+    "counter": {
+      "wasm_sha256": "988d3628ba7f3a838695cc140bba6d3caa6b7a666a6b2a81b23d839afa96392e",
+      "traces": 6,
+      "sdk_source_closure_sha256": "05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5"
+    }
+  },
+  "inputs": {
+    "round2_gc": {
+      "directory": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-garbled-circuit/round2/ic/optimized-results",
+      "results_sha256": "a54e19bfd89373cc646fabf79d52d8aff0c35b52e15ef5692ef86b7357ea4c3e",
+      "artifact": {
+        "label": "garbled-circuit",
+        "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round2-001/optimized-artifact/gc-bench-optimized.manifest.json",
+        "manifestSha256": "b63f7896f9a55bfd38bd70702ed66961af8712250a24b36c7247e7c2ea7ae22e",
+        "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round2-001/optimized-artifact/gc-bench-optimized.wasm",
+        "wasmSha256": "eef1e7e11d15941741a67d46048310baeaf1f4a25168b4758926b9fb5a31acb3",
+        "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round2-001/optimized-artifact/gc-bench-optimized.wire.json",
+        "interfaceSha256": "300f588ef74e33772b8ac76fc80243ee901f6e21589799ecc8bdcb864a393793",
+        "filesChecked": 10686,
+        "sourceFiles": 10665,
+        "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+        "commit": "99ada217533ca4c9f203bc43cbefb48182e75d15",
+        "features": [
+          "batched-aes",
+          "prg-simd",
+          "prg-xof4"
+        ]
+      }
+    },
+    "round2_game": {
+      "directory": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-garbled-circuit/round2/game-simd/results",
+      "results_sha256": "7916e28c15c2d8bad4e67b1147ba462b571be1b407be95bd321703f113ed49cf",
+      "artifact": {
+        "label": "garbled-circuit",
+        "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/game-simd-001/artifact/gc-bench-game-simd.manifest.json",
+        "manifestSha256": "bff069f7f2678a77422dd15d83353c88f9480a419557aec2cd8cb2b571fa153c",
+        "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/game-simd-001/artifact/gc-bench-game-simd.wasm",
+        "wasmSha256": "5f383e77af9e400a4ad3c50c7aa4fb6d1b757f6f6581fb24bb8bb9e864e7f578",
+        "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/game-simd-001/artifact/gc-bench-game-simd.wire.json",
+        "interfaceSha256": "300f588ef74e33772b8ac76fc80243ee901f6e21589799ecc8bdcb864a393793",
+        "filesChecked": 10687,
+        "sourceFiles": 10666,
+        "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+        "commit": "99ada217533ca4c9f203bc43cbefb48182e75d15",
+        "features": [
+          "batched-aes",
+          "game-prg-simd",
+          "prg-simd",
+          "prg-xof4"
+        ]
+      }
+    },
+    "combined": {
+      "directory": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-garbled-circuit/round3/combined/results",
+      "results_sha256": "9f358ec325b2ad816ffda7b358a1587cdf2c32db452fcf33b0737ce440c6a131",
+      "artifact": {
+        "label": "garbled-circuit",
+        "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-combined-001/artifact/gc-r3-combined.manifest.json",
+        "manifestSha256": "38ba12d2d269e61b0c89e7c13cd227918595267ad1de57632fa1433a9bb19529",
+        "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-combined-001/artifact/gc-r3-combined.wasm",
+        "wasmSha256": "1d1efeb6d3b933bbf30af758674d7935c6025947f03e136453588d18488172ab",
+        "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round3-combined-001/artifact/gc-r3-combined.wire.json",
+        "interfaceSha256": "300f588ef74e33772b8ac76fc80243ee901f6e21589799ecc8bdcb864a393793",
+        "filesChecked": 10687,
+        "sourceFiles": 10666,
+        "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+        "commit": "296c253b0cce63ed66168c888adc3013568fcb13",
+        "features": [
+          "batched-aes",
+          "game-prg-simd",
+          "prg-simd",
+          "prg-xof4"
+        ]
+      }
+    },
+    "aes_screen": {
+      "directory": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-garbled-circuit/round3/aes-screen/results",
+      "results_sha256": "9b5400f89496d7374218709f745a8b4de07fb4d8837099fa8ba8f02628ec13bc",
+      "artifact": {
+        "label": "garbled-circuit",
+        "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-aes-simd-002/artifact/gc-r3-aes-simd.manifest.json",
+        "manifestSha256": "8d4cc014e499f8e4691d29828a676e5d48dd4bc8963738fce4a61a5ff902000e",
+        "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-aes-simd-002/artifact/gc-r3-aes-simd.wasm",
+        "wasmSha256": "358cb214f71799dccd04853c0b8ae9eb2ecbfa7555d032b8b9db71b49968d894",
+        "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round3-aes-simd-002/artifact/gc-r3-aes-simd.wire.json",
+        "interfaceSha256": "300f588ef74e33772b8ac76fc80243ee901f6e21589799ecc8bdcb864a393793",
+        "filesChecked": 10693,
+        "sourceFiles": 10672,
+        "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+        "commit": "4561b26e4e726c8871b2001dda61e5cebc669665",
+        "features": [
+          "aes-simd",
+          "game-prg-simd",
+          "prg-simd",
+          "prg-xof4"
+        ]
+      }
+    },
+    "control": {
+      "directory": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-garbled-circuit/round3/final/control-results",
+      "results_sha256": "7326ef663bc7d81abaa45199017305ca3f18587fe42df9d3a7a38155ff535768",
+      "artifact": {
+        "label": "garbled-circuit",
+        "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/control-artifact/gc-r3-control.manifest.json",
+        "manifestSha256": "09e1c63e9da0f4b81983cbe39b5d554f4733d43eddb4f959f1cb3fbe430cf37a",
+        "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/control-artifact/gc-r3-control.wasm",
+        "wasmSha256": "ccf053c29beadd91d341ee9a15d17b1387352c26afed07ddcf4412a8bfc486da",
+        "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/control-artifact/gc-r3-control.wire.json",
+        "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+        "filesChecked": 10694,
+        "sourceFiles": 10673,
+        "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+        "commit": "4561b26e4e726c8871b2001dda61e5cebc669665",
+        "features": [
+          "batched-aes",
+          "game-prg-simd",
+          "prg-simd",
+          "prg-xof4"
+        ]
+      }
+    },
+    "selected": {
+      "directory": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-31-garbled-circuit/round3/final/selected-results",
+      "results_sha256": "5e5f519bc715023733b8328972265755d277ef031cc52a8c3f65128cb909c515",
+      "artifact": {
+        "label": "garbled-circuit",
+        "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/selected-artifact/gc-r3-selected.manifest.json",
+        "manifestSha256": "0476a3c3e5cd5ae58d277fdc3e5cdc1301cceb536f82012b67907540d7f5ad28",
+        "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/selected-artifact/gc-r3-selected.wasm",
+        "wasmSha256": "29900073999eb19402eaa09cc6f78ca89afdf3ad210f42c8ad7a1968036a9722",
+        "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/selected-artifact/gc-r3-selected.wire.json",
+        "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+        "filesChecked": 10694,
+        "sourceFiles": 10673,
+        "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+        "commit": "4561b26e4e726c8871b2001dda61e5cebc669665",
+        "features": [
+          "aes-simd",
+          "game-prg-simd",
+          "prg-simd",
+          "prg-xof4"
+        ]
+      }
+    }
+  },
+  "instrumented_artifact": {
+    "label": "garbled-circuit",
+    "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/counter-artifact/gc-r3-counter.manifest.json",
+    "manifestSha256": "5405c7baa2624839b1b328c9771fe21c37669c4568c8cadf61e7ab413d36d028",
+    "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/counter-artifact/gc-r3-counter.wasm",
+    "wasmSha256": "988d3628ba7f3a838695cc140bba6d3caa6b7a666a6b2a81b23d839afa96392e",
+    "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round3-final-001/counter-artifact/gc-r3-counter.wire.json",
+    "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+    "filesChecked": 10694,
+    "sourceFiles": 10673,
+    "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+    "commit": "4561b26e4e726c8871b2001dda61e5cebc669665",
+    "features": [
+      "aes-simd",
+      "game-prg-simd",
+      "instrumentation",
+      "prg-simd",
+      "prg-xof4"
+    ]
+  }
+}

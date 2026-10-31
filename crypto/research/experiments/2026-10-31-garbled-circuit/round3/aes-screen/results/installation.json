@@ -1,0 +1,6 @@
+{
+  "transport": "gzip",
+  "transport_sha256": "080e2636e2b0508f5092cee102a88aae026e6d4419f049c84bc572dfdf16268e",
+  "canonical_wasm_sha256": "358cb214f71799dccd04853c0b8ae9eb2ecbfa7555d032b8b9db71b49968d894",
+  "transport_bytes": 137029
+}

@@ -7,7 +7,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]
-aes32 = { package = "cdk-rsx-crypto-aes", path = "../aes", default-features = false, features = ["fixslice32"], optional = true }
+aes-kernels = { package = "cdk-rsx-crypto-aes", path = "../aes", default-features = false, optional = true }
 aes = { version = "=0.8.4", default-features = false, features = ["zeroize"] }
 # Reuse the existing pinned BLAKE3 directly without compiling unrelated hash,
 # MAC and SIMD experiment kernels into every native reference build.
@@ -25,6 +25,5 @@ wasm-xof4 = ["wasm-simd", "blake3/wasm_xof4"]
 # Pack independent gate hashes into the portable AES backend's four lanes.
 batched-aes = []
 
-
-# Opt-in exact AES-128 u32/two-block backend.
-aes32 = ["dep:aes32", "batched-aes"]
+# Eight-lane constant-time Boolean SIMD AES with a public-zero-key owner.
+aes-simd = ["dep:aes-kernels", "aes-kernels/simd128", "batched-aes"]

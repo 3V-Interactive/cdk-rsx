@@ -11,5 +11,10 @@ wrapper remain deliberate reference controls. Counter 0 bodies, complete checked
 updates and included page fees remain separate; whole garbling checks also
 perform evaluator work. No full private-protocol or OT IC cost is inferred.
 
-Next candidates are SIMD AES and bulk generation of independent query secrets.
-Their source/model evidence is separate from measured, qualified choices.
+The [selected report](../../../benchmarks/2026-10-31-garbled-circuit-round3.md)
+and [final evidence](final/README.md) add qualified eight-lane AES, scratch reuse
+and independent-secret batches. Both 88-population images and the separate
+counter image pass. The [AES screen](aes-screen/README.md) preserves the
+intermediate result. [Constant-round expansion](rejected-constant-round/README.md)
+was rejected: small primitive savings did not improve the combined equality
+workload and increased module size. No live branch remains for that candidate.

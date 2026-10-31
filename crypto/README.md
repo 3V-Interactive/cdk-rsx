@@ -38,7 +38,7 @@ Free-XOR/Half-Gates functions and a fixed equality fixture. Its
 [dedicated benchmark](bench/garbled-circuit/README.md) separates measured IC
 gate work from the pinned OT backend's qualification and remaining integration
 gaps. This is a function library and benchmark foundation, not a game protocol.
-The [current GC/PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round2.md)
+The [current GC/PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
 cover seeded secrets, bulk XOF expansion, gates and equality with complete call
 and page costs alongside their kernel counters.
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {blockedRows,csv,matrix,median,options,p95,xofCohorts,rowProfile,GAME_PROFILES,SUITE} from './matrix.mjs';
+import {blockedRows,csv,matrix,median,options,p95,xofCohorts,secretBatchCohorts,rowProfile,GAME_PROFILES,SUITE} from './matrix.mjs';
 test('requested primitive, PRG and equality populations are actual rows',()=>{
-  const rows=matrix();assert.equal(rows.length,79);
+  const rows=matrix();assert.equal(rows.length,88);
   for (const id of ['xor','gf-double','aes-setup','aes-block','gate-hash','and-garble','and-evaluate',
     'prg-init','prg-session-init','prg-session-stream','prg-secret32']) {
     assert.deepEqual(rows.filter(row=>row.case_id===id).map(row=>row.batch),[1,100,1000]);
@@ -12,7 +12,7 @@ test('requested primitive, PRG and equality populations are actual rows',()=>{
 });
 test('different application PRGs never claim the frozen GC suite identity',()=>{
   for (const profile of GAME_PROFILES) {
-    const rows=matrix().filter(row=>row.profile_id===profile);assert.equal(rows.length,8);
+    const rows=matrix().filter(row=>row.profile_id===profile);assert.equal(rows.length,11);
     for (const row of rows) {assert.equal(rowProfile(row).suite_id,null);assert.equal(rowProfile(row).profile_id,profile);assert.equal(rowProfile(row).gc_suite_compatible,false)}
   }
   assert.equal(rowProfile({case_id:'gate-hash'}).suite_id,SUITE);
@@ -46,4 +46,26 @@ test('cost aggregation preserves large counters and CSV null measurements',()=>{
   assert.ok(!text.includes('null'));assert.ok(!text.includes('undefined'));
   const nested=csv([{benchmark:'measured',samples:[{checksum:9007199254740993n}]}]);
   assert.ok(nested.includes('9007199254740993'));
+});
+
+test('independent-secret batches append nine rows without changing prior labels',()=>{
+  const rows=matrix(),added=rows.slice(79);
+  assert.equal(added.length,9);
+  assert.deepEqual(added.map(row=>row.label),Array.from({length:9},(_,i)=>`g${String(i+79).padStart(3,'0')}`));
+  for (const profile of GAME_PROFILES) {
+    assert.deepEqual(added.filter(row=>row.case_id===`${profile}.batch-secret32`).map(row=>row.batch),[1,100,1000]);
+  }
+  assert.equal(rows[78].case_id,'aes32-four');assert.equal(rows[78].batch,1000);
+});
+test('secret-batch cohorts bound bytes and count without losing partial tails',()=>{
+  const cases=Array.from({length:67},(_,i)=>({count:[0,1,2,3,4,5,128][i%7]}));
+  const cohorts=secretBatchCohorts(cases);
+  assert.ok(cohorts.length>1);
+  assert.deepEqual(cohorts.flat().map(item=>item.index),cases.map((_,i)=>i));
+  for (const cohort of cohorts) {
+    assert.ok(cohort.length<=64);
+    assert.ok(cohort.reduce((sum,item)=>sum+item.record.count*32,0)<=24*1024);
+  }
+  assert.throws(()=>secretBatchCohorts([{count:129}]));
+  assert.throws(()=>secretBatchCohorts([{count:-1}]));
 });

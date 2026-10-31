@@ -15,7 +15,7 @@ source tools/env.sh
 npm ci --ignore-scripts --prefix tests/pocketic
 cargo fetch --manifest-path crypto/Cargo.toml --locked
 cargo fetch --manifest-path crypto/algo/hash/vendor/blake3/Cargo.toml --locked
-GC_PRG_VARIANTS='optimized game-simd' CARGO_TARGET_DIR=/absolute/exclusive/gc-target \
+GC_PRG_VARIANTS='control selected' CARGO_TARGET_DIR=/absolute/exclusive/gc-target \
   bash crypto/bench/garbled-circuit/run.sh \
   /absolute/fresh/gc-run \
   /absolute/qualified/pocket-ic
@@ -47,8 +47,9 @@ the unchanged factory Wire adapter, and the factory artifact helper with only
 that adapter's import path remapped. The host records the original and copied
 hashes. Shared host `.generated/` directories are never changed or required.
 
-The matrix contains 79 actual populations: the original 46 GC/BLAKE3 rows,
-24 separately named application PRG rows and nine general-key AES32 rows.
+The matrix contains 88 actual populations: 46 GC/BLAKE3 rows, 24 separately
+named stream-PRG rows, nine general-key AES32 rows and nine independent-secret
+batch rows. Original case identities and labels remain stable.
 
 | Function | Actual batch/fill sizes |
 | --- | --- |
@@ -61,11 +62,12 @@ The matrix contains 79 actual populations: the original 46 GC/BLAKE3 rows,
 | Each independent ChaCha8/ChaCha12/ChaCha20-control profile, prepared-stream fill | 16, 128, 1024, 65536, 1048576 bytes |
 | General-key fixslice32 AES, one/two/four actual blocks per invocation | 1, 100, 1000 invocations |
 
-The recommended command measures a scalar control and complete optimized
-matrix (`prg-xof4` plus `batched-aes`), the 24 `game-simd` populations,
-then checks a separate optimized instrumented image. Set `GC_PRG_VARIANTS='prg-simd prg-xof4 optimized'` to also
-measure the intermediate PRG backends, or an empty value for scalar only.
-See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round2.md).
+The recommended command measures the scalar reference, a fresh AES64/SIMD-PRG
+`control` and the eight-lane AES/SIMD-PRG `selected` image, then checks a separate
+selected instrumented image. All 88 populations execute at their actual sizes.
+An empty `GC_PRG_VARIANTS` value runs only the scalar reference. Optional
+`prg-simd` and `prg-xof4` variants inspect BLAKE3 expansion independently.
+See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round3.md).
 
 Each control and each sample starts with a separate `setup` update using the
 recorded public fixture seed, then executes exactly one `run` update. No smaller
@@ -94,7 +96,7 @@ Every row records the artifact's actual feature list and named variant. These
 variants must produce the exact same bytes as the scalar native reference.
 `--cases prg-fill` selects only the five stream-fill sizes for matched builds.
 The script can build both PRG variants and their constructor/secret cases, plus
-the complete `optimized` matrix with four-lane AES. Each uses two fresh samples. Set
+the complete `control` and `selected` matrices. Each uses two fresh samples. Set
 `GC_PRG_VARIANTS=''` to run only the fixed scalar default baseline.
 
 `prg-init` measures cold `Prg::new`, retaining each resulting stream until its
@@ -164,12 +166,9 @@ backend, and a 32-case actual-Wasm full-byte probe includes FIPS197 and varying
 general keys for every real width. These generic primitive rows also have their
 own profile identity; GC rows retain the GC construction identity when selecting
 an equivalent AES backend.
-The canister feature `aes32` selects that byte-identical GC backend through the
-core's `aes32` feature, which also enables its actual two-input hash batching.
-Artifact variants append `+aes32` and retain their exact requested features.
-Set `GC_PRG_VARIANTS='optimized aes32 game-simd'` to include a separately built
-`aes32` artifact after its
-other named controls; `GC_PRG_VARIANTS` can select a smaller explicit variant set.
+The old GC AES32 selector was discarded after measurement. The `aes-simd`
+feature selects eight-lane Boolean AES; `batched-aes` alone is the AES64 control.
+The generic AES32 primitive and its nine cost rows remain a separate reference.
 
 The post-counter checks consume every output. AND garbling checks all four
 Boolean inputs per generated gate; equality compares its decoded answer with
@@ -226,7 +225,7 @@ pass `--correctness-only --instrumented` to the host runner. The primary runner
 rejects instrumented artifacts. Its actual Wasm probe requires 28 Alice hashes,
 14 Bob hashes, seven ANDs and eight XORs/NOTs per party per query.
 
-The `game-simd` variant selects actual Wasm SIMD128 for the separately named
+The `game-prg-simd` canister feature selects actual Wasm SIMD128 for the separately named
 ChaCha profiles. One-block row SIMD and four-counter bulk SIMD preserve their
 scalar bytes. Its full-byte checks include the final four counter blocks and
 terminal rejection. The standard scalar control and optimized GC image remain
@@ -239,3 +238,11 @@ and other samples remain separate. The runner saves complete IC charge ledgers
 and symbolizes prepaid block boundaries against the matching canonical source/
 DWARF sidecars. Those locations are not instruction charges for individual lines.
 Profiles cover the entire checked update, including post-counter checks.
+
+Independent-secret batches use `Session::fill_secrets` once for all outputs,
+with nine explicit `.batch-secret32` populations. Their expected bytes match
+ordinary per-query streams and an independent native oracle. A separate
+51-case target probe checks full outputs, partial vector groups, query carries,
+u64 exhaustion, unchanged-buffer rejection and canaries. General-key SIMD AES
+constructor/eight-lane target checks run alongside the generic AES reference
+probe; this is distinct from public-zero-key GC context setup.

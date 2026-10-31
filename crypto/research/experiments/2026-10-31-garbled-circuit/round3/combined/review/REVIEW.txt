@@ -1,0 +1,65 @@
+Independent round-3 applied-source review: PASS, no source-level correctness,
+privacy or bounds finding. Exact reviewed source identities and reproducible
+model results are in source-review.json. No Cargo/compiler/linker/PocketIC run
+or main-tree edit was performed by this reviewer.
+
+The applied PRG and GC sources match their frozen proposer snapshots byte for
+byte. The baseline for diff review is 296c253b. Main source hashes were checked
+again after the independent model run; no source changed during that run.
+
+Counter and cache proof: public Stream::fill validates u64 addition and the
+complete p+L<=2^38 range before entering the writer. It returns on empty fills.
+At a nonaligned position p, cached=p%64, the valid unread suffix is
+cache[cached..64], and the core's next counter is floor(p/64)+1 modulo 2^32.
+At an aligned position, cached=64 and the next counter is p/64 modulo 2^32.
+The writer first consumes the suffix, then writes disjoint 256-byte groups,
+at most three whole 64-byte blocks and a 1..63-byte tail. Preflight bounds the
+highest generated block by floor((p+L-1)/64)<=2^32-1. The counter can wrap only
+after the final valid generated block, without carrying into nonce words.
+Valid cached bytes can remain after that wrap; p reaches the terminal limit
+only when they have been consumed. Every subsequent nonempty fill rejects
+before mutation. Terminal stream_at(2^38) constructs an exhausted owner.
+
+The independent symbolic writer uses absolute byte-position tokens rather
+than ChaCha bytes. It checks 204,420 fills at 706 positions, including the last
+514 positions, cache/group transitions and random block locations. Its 30,574
+rejections preserve complete state and output sentinels. Separately, 4,096
+arbitrary-hash/mask cases verify both fused half-gate formulas.
+
+Unsafe operations remain within initialized typed buffers. Raw group stores
+end no later than 256; row/cache stores end no later than 64. Partial output
+rows are typed 16-byte chunks and used only while row<complete_rows. Partial
+copy is within the cached rows and ends before 64. These intrinsics permit
+unaligned pointers; their source/API contract requires a valid 16-byte range.
+Volatile wipes visit live initialized v128 slots. No caller-derived index or
+length enters unchecked pointer math beyond those fixed extents.
+
+Key initialization borrows the retained session key through a safe fixed-size
+reference conversion, then copies its words into the core it owns. The SIMD
+owner zeroizes cache and offset, and core Drop wipes state separately. Prefix
+and round scratch retain SecretVectors Drop. Stale consumed cache bytes cannot
+be read under the offset invariant and are all erased on retirement. These are
+source-level ownership guarantees; compiler copies/spills/registers remain the
+documented limit and require target inspection for stronger claims.
+
+GC batching preserves the gate/tweak order and balanced seven-gate graph. The
+first level's nested two-label arrays feed gates 4 and 5 exactly as before.
+Four actual hashes replace two separate two-hash calls without removing any
+hash. Fused finishing follows the TE XOR A0 cancellation and uses full-byte
+masks of 0/1 permutation bits. Fused XNOR constructs the same zero/one pair
+without an intermediate owner. Hashes and all remaining secret levels retain
+Zeroizing; selected_delta gains an explicit owner; existing retained secret
+owners and drops are unchanged. No secret-dependent branch/table/index or OT
+shortcut is introduced. All profile/KDF/draw/payload contracts are unchanged.
+
+The supplied PRG source-parsed model and Node/OpenSSL GC oracle were rerun with
+only output destinations redirected into this reviewer's scratch. Their
+receipts match the originals (excluding the GC script hash altered solely by
+that destination change). Those are reproductions of proposer models, distinct
+from the new independent symbolic/algebra checks and from actual Rust/Wasm.
+The initially absent proof.md is now present and has been reviewed; its proof
+agrees with this review's invariant. No documentation defect remains.
+
+Pending: root-owned native and actual installed-Wasm qualification, compiled
+secret-path/retirement review and matched IC cost comparison. This receipt does
+not convert a source/model pass into an IC performance or cryptographic audit.

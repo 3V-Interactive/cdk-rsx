@@ -1,0 +1,374 @@
+{
+  "status": "PASS",
+  "cases": 51,
+  "cohorts": 1,
+  "output_bytes": 21696,
+  "accepted_cases": 42,
+  "rejected_cases": 9,
+  "accepted_secret_bytes": 20736,
+  "untouched_rejected_bytes": 960,
+  "partial_final_groups": 27,
+  "empty_at_u64_max": 3,
+  "source_sha256": "ae16ff22a109263eb9b01a057121faa95ceea5ce3fd1777d50faef6877121981",
+  "upstream_oracle_and_original_stream_corpus_unchanged": true,
+  "cases_json": [
+    {
+      "profile": 0,
+      "first_query": "18446744073709551615",
+      "purpose": 0,
+      "count": 0,
+      "output_offset": 0
+    },
+    {
+      "profile": 0,
+      "first_query": "0",
+      "purpose": 1,
+      "count": 1,
+      "output_offset": 7
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551615",
+      "purpose": 127,
+      "count": 1,
+      "output_offset": 14
+    },
+    {
+      "profile": 0,
+      "first_query": "4294967295",
+      "purpose": 128,
+      "count": 2,
+      "output_offset": 21
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551613",
+      "purpose": 255,
+      "count": 3,
+      "output_offset": 28
+    },
+    {
+      "profile": 0,
+      "first_query": "4294967294",
+      "purpose": 0,
+      "count": 4,
+      "output_offset": 3
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551611",
+      "purpose": 1,
+      "count": 5,
+      "output_offset": 10
+    },
+    {
+      "profile": 0,
+      "first_query": "255",
+      "purpose": 127,
+      "count": 7,
+      "output_offset": 17
+    },
+    {
+      "profile": 0,
+      "first_query": "256",
+      "purpose": 128,
+      "count": 8,
+      "output_offset": 24
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551607",
+      "purpose": 255,
+      "count": 9,
+      "output_offset": 31
+    },
+    {
+      "profile": 0,
+      "first_query": "0",
+      "purpose": 0,
+      "count": 15,
+      "output_offset": 6
+    },
+    {
+      "profile": 0,
+      "first_query": "9223372036854775808",
+      "purpose": 1,
+      "count": 16,
+      "output_offset": 13
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551599",
+      "purpose": 127,
+      "count": 17,
+      "output_offset": 20
+    },
+    {
+      "profile": 0,
+      "first_query": "4294967232",
+      "purpose": 128,
+      "count": 128,
+      "output_offset": 27
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551615",
+      "purpose": 255,
+      "count": 2,
+      "output_offset": 2
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551614",
+      "purpose": 0,
+      "count": 3,
+      "output_offset": 9
+    },
+    {
+      "profile": 0,
+      "first_query": "18446744073709551612",
+      "purpose": 1,
+      "count": 5,
+      "output_offset": 16
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551615",
+      "purpose": 0,
+      "count": 0,
+      "output_offset": 1
+    },
+    {
+      "profile": 1,
+      "first_query": "0",
+      "purpose": 1,
+      "count": 1,
+      "output_offset": 8
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551615",
+      "purpose": 127,
+      "count": 1,
+      "output_offset": 15
+    },
+    {
+      "profile": 1,
+      "first_query": "4294967295",
+      "purpose": 128,
+      "count": 2,
+      "output_offset": 22
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551613",
+      "purpose": 255,
+      "count": 3,
+      "output_offset": 29
+    },
+    {
+      "profile": 1,
+      "first_query": "4294967294",
+      "purpose": 0,
+      "count": 4,
+      "output_offset": 4
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551611",
+      "purpose": 1,
+      "count": 5,
+      "output_offset": 11
+    },
+    {
+      "profile": 1,
+      "first_query": "255",
+      "purpose": 127,
+      "count": 7,
+      "output_offset": 18
+    },
+    {
+      "profile": 1,
+      "first_query": "256",
+      "purpose": 128,
+      "count": 8,
+      "output_offset": 25
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551607",
+      "purpose": 255,
+      "count": 9,
+      "output_offset": 0
+    },
+    {
+      "profile": 1,
+      "first_query": "0",
+      "purpose": 0,
+      "count": 15,
+      "output_offset": 7
+    },
+    {
+      "profile": 1,
+      "first_query": "9223372036854775808",
+      "purpose": 1,
+      "count": 16,
+      "output_offset": 14
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551599",
+      "purpose": 127,
+      "count": 17,
+      "output_offset": 21
+    },
+    {
+      "profile": 1,
+      "first_query": "4294967232",
+      "purpose": 128,
+      "count": 128,
+      "output_offset": 28
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551615",
+      "purpose": 255,
+      "count": 2,
+      "output_offset": 3
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551614",
+      "purpose": 0,
+      "count": 3,
+      "output_offset": 10
+    },
+    {
+      "profile": 1,
+      "first_query": "18446744073709551612",
+      "purpose": 1,
+      "count": 5,
+      "output_offset": 17
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551615",
+      "purpose": 0,
+      "count": 0,
+      "output_offset": 2
+    },
+    {
+      "profile": 2,
+      "first_query": "0",
+      "purpose": 1,
+      "count": 1,
+      "output_offset": 9
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551615",
+      "purpose": 127,
+      "count": 1,
+      "output_offset": 16
+    },
+    {
+      "profile": 2,
+      "first_query": "4294967295",
+      "purpose": 128,
+      "count": 2,
+      "output_offset": 23
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551613",
+      "purpose": 255,
+      "count": 3,
+      "output_offset": 30
+    },
+    {
+      "profile": 2,
+      "first_query": "4294967294",
+      "purpose": 0,
+      "count": 4,
+      "output_offset": 5
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551611",
+      "purpose": 1,
+      "count": 5,
+      "output_offset": 12
+    },
+    {
+      "profile": 2,
+      "first_query": "255",
+      "purpose": 127,
+      "count": 7,
+      "output_offset": 19
+    },
+    {
+      "profile": 2,
+      "first_query": "256",
+      "purpose": 128,
+      "count": 8,
+      "output_offset": 26
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551607",
+      "purpose": 255,
+      "count": 9,
+      "output_offset": 1
+    },
+    {
+      "profile": 2,
+      "first_query": "0",
+      "purpose": 0,
+      "count": 15,
+      "output_offset": 8
+    },
+    {
+      "profile": 2,
+      "first_query": "9223372036854775808",
+      "purpose": 1,
+      "count": 16,
+      "output_offset": 15
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551599",
+      "purpose": 127,
+      "count": 17,
+      "output_offset": 22
+    },
+    {
+      "profile": 2,
+      "first_query": "4294967232",
+      "purpose": 128,
+      "count": 128,
+      "output_offset": 29
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551615",
+      "purpose": 255,
+      "count": 2,
+      "output_offset": 4
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551614",
+      "purpose": 0,
+      "count": 3,
+      "output_offset": 11
+    },
+    {
+      "profile": 2,
+      "first_query": "18446744073709551612",
+      "purpose": 1,
+      "count": 5,
+      "output_offset": 18
+    }
+  ],
+  "scope": "Source-parsed corpus/query/byte geometry and preservation; not compiled native/Wasm execution"
+}

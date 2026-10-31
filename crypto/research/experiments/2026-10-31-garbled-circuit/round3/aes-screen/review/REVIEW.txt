@@ -1,0 +1,88 @@
+Independent SIMD AES / paired-garbler source review: PASS after the restored
+GC doubled-label wipe. No unresolved correctness, privacy or typed bounds
+finding. This is a new review, separate from the earlier combined PRG/GC image.
+No main-tree edit, compiler/Cargo/linker/cache operation or server run occurred.
+
+Exact hashes for twelve reviewed files are in aes-source-review.json. AES
+kernel/provenance sources equal the proposal byte for byte. The main lib wrapper
+adds only the required wasm64 simd_wasm64 nightly gate. Applied garble8 circuit
+and library-export sources equal the fourth composition proposal byte for byte.
+
+S-box provenance: every gate statement and output assignment equals the pinned
+RustCrypto aes 0.8.4 fixslice32 sub_bytes function. The source file matches
+c69c0fa430cb62c4d88a13d5c3387202e1962b47978a6a7026bd34789f2d2577;
+MIT/Apache notices, original C attribution and exact commit are retained. The
+fixed array/generic signature replaces only the u32 slice and redundant length
+assertion. Its 81 XOR and 32 AND expressions produce Sbox(x) XOR0x63 for all 256
+inputs, independently checked with polynomial inversion and the affine map.
+This circuit applies independently to each bit lane and byte position.
+
+NOT absorption is valid: the omitted output NOTs are the byte constant 0x63.
+Both ShiftRows and MixColumns preserve a state of equal constant bytes. Thus
+adding 0x63 to each encoded round key 1..10 restores the standard AES S-box.
+General-key SubWord explicitly restores those four bits before expanding the
+next key word. LE-word rotate_right(8) implements the required byte RotWord.
+The public-zero schedule contains exactly 1408 bytes; every actual static byte
+matches independently expanded FIPS keys, round-dependent permutations and
+absorbed constants. The zero owner is a ZST with no secret schedule to erase;
+its single static is immutable and public, not a per-call host crypto shortcut.
+
+Native/Wasm equivalence requires care because native u128 shifts and Wasm
+u16x8 shifts have different raw semantics. In swapmove, every right shift is
+immediately masked with per-byte55/33/0f, removing every possible incoming
+cross-byte bit. Every left-shift input already has the corresponding high bits
+clear, so no live bit crosses a byte. Both transformations are linear over
+GF(2). All 768 source-pair basis cases prove equality for every possible128-bit
+pair at shifts 1/2/4, with 3072 random pairs as additional checks. All 9 actual
+shuffle immediates equal their native byte-array maps and the independently
+computed P_r R^k P_r^-1 maps, with P_r=ShiftRows^-r. Final_rows is ShiftRows^2.
+After round 9's ShiftRows^-1 layout this produces the final required ShiftRows.
+The round loop executes classes 1,2,3,0,1,2,3,0,1, then the final S-box/key 10.
+No round, feedforward or key input is omitted.
+
+Safe typed APIs admit 1/2/4/8 real blocks. The private state always holds 8 lanes;
+unused lanes are public zero dummies. Fixed indices and safe byte conversions
+bound every load/store, including unaligned caller byte arrays. No raw unsafe
+operation or secret-dependent address/branch/shuffle index is introduced.
+State, rotated/sum arrays, key words, temporary word, raw round key, planes and
+constructor keys have Zeroizing owners. General-key Aes128 wipes its 1408-byte
+schedule on Drop. Returned state remains guarded until all outputs are stored.
+Compiler/register/S-box expression copies remain the documented limitation.
+
+All closed Cargo feature combinations select exactly one backend: aes-simd
+wins over aes32, which wins over default AES64. Both experiments imply
+batched-aes. Instrumentation only adds counters. Reusable AES may expose its
+two explicitly named implementations together without alias collisions. The
+proposal's mutual-exclusion wording is superseded by this intentional root
+precedence. SIMD builds without+simd128 fail explicitly.
+
+hash_eight preserves lanes [left A0,A1,B0,B1,right A0,A1,B0,B1] with the exact
+eight widened tweaks. Its SIMD branch counts 8 once through hash_batch; the
+AES64/AES32 fallback calls hash_four twice and adds no extra count. N=8 never
+reaches the AES64 four-lane scratch. Paired garbling records two ANDs and calls
+one shared borrowed finishing helper with no extra count. One guarded eight-
+hash array survives until both output WirePair owners are constructed.
+Nested tree owners retain Drop and original table order. Three pairs plus the
+single final gate give 28 garbler hashes/7 ANDs; evaluator stays 14 hashes.
+Graph, labels,352-byte logical garbling,16-byte result and272-byte draw remain
+fixed. No OT/security shortcut is introduced.
+
+Resolved finding: the first SIMD hash integration passed gf_double directly
+as an unguarded temporary. Root restored the original Zeroizing(doubled)
+pattern before measured build 002. That fixed source is pinned in this receipt;
+build 001 was not executed or used for performance claims.
+
+Small documentation correction: vector.rs/proposal claims an additional
+compiler fence from zeroize DefaultIsZeroes. The inspected pinned zeroize1.9.1
+implementation calls ptr::write_volatile without a separate fence. This uses
+the established library wipe contract; reports should not promise an extra
+fence. It is not an algorithm, branch, ownership or output-equivalence defect.
+
+The supplied AES model was rerun using actual applied main kernel files, with
+only its output redirected here. Its result matches the original:7680 general-
+key blocks,512 zero-key blocks,1024 transpose basis inputs,2048 linear-layer
+blocks, FIPS examples and frozen GC fixtures. The supplied independent Node/
+OpenSSL garble8 oracle also reproduces 1024 paired-gate comparisons and 1024 full
+bytewise equality compositions. These model reproductions are distinct from
+the new independent circuit/shift/static-key proofs and from actual Rust/Wasm.
+Actual target probes, compiled review and matched IC costs remain root-owned.

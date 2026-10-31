@@ -1,0 +1,20 @@
+{
+  "baseline_root": "/srv/shared/code/newstack",
+  "changes": [
+    "crypto/algo/aes/src/simd128.rs",
+    "crypto/algo/aes/src/simd128/vector.rs",
+    "crypto/algo/aes/SIMD128-PROVENANCE.json"
+  ],
+  "baseline_sha256": {
+    "crypto/algo/aes/src/simd128.rs": "6782bf8e198fea5e421491bb7e9757c4aa8095817bce9274d4c608eeb606b46d",
+    "crypto/algo/aes/src/simd128/vector.rs": "e63397f72288a7f16ab864029845150c417abd3f8009a4e09770cd388d5793d3",
+    "crypto/algo/aes/SIMD128-PROVENANCE.json": "2bdf036bb8e21eb985007a9535586bd0386f4f9e65bcc1667ba8f8b6f5fac431"
+  },
+  "candidate_sha256": {
+    "crypto/algo/aes/src/simd128.rs": "fb3bfabfd38b88c82ccf030ec32a9544709fc1ae5c31ccfe0a2001e90a9a2f1f",
+    "crypto/algo/aes/src/simd128/vector.rs": "fae2e7de714486843c92ea8beeea29ee1383283b96cfa67d4d43d0d4b548cdae",
+    "crypto/algo/aes/SIMD128-PROVENANCE.json": "09f55393cfe91ba64380f5b21fa5dbc1a400b879c9d18275fcdfad977241b90c"
+  },
+  "patch_sha256": "a389d74ce31415628761866345f66a1c2b68e880b53853818184310ad746970d",
+  "scope": "Scratch prototype only. No Rust/Cargo/Wasm/IC compilation or execution by family agent."
+}

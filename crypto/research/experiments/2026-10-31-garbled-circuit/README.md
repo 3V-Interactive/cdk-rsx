@@ -55,3 +55,6 @@ scalar/SIMD ChaCha profiles. [Round 2](round2/README.md) links the selected
 source snapshots, measured results and independent audits. The new randomness
 profiles are separate contracts; the frozen GC suite retains BLAKE3 and the
 recommended four-lane AES64 path.
+
+[Round 3](round3/README.md) contains the current selected AES/PRG batching
+results, actual source profiles, rejected candidate and exact independent audits.

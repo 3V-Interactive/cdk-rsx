@@ -1,0 +1,7 @@
+{
+  "04-eight-lane-paired-garbling.patch": "fb500926de7f0d6c7810afcc6532ab6ea2a16b92207e6567ac02fd4b605ff000",
+  "GARBLE8-NOTES.txt": "393d69c9f25fab67a7d4bedcdcc0dececdedd07c8a436146b6306a93ee86346b",
+  "garble8-patch.json": "eefe0f202026a3b588844f8dd54a00473580328882a1878198b9bf998c0773a8",
+  "oracle-garble8-result.json": "908b7f71cd8c22de087dac00bfd852eff5304ab124380cece4b9c14fdf1b1be8",
+  "oracle-garble8.mjs": "d93e45675459352fba735fa21af3b2506a25e2ac628a5019b010206fb7f09b2d"
+}

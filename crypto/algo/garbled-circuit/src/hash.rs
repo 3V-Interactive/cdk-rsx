@@ -1,13 +1,13 @@
 //! Fixed public-key AES correlation hash. The AES schedule is constructed once
 //! outside individual gate calls and borrowed by every garbler/evaluator.
 
-#[cfg(any(not(feature = "aes32"), test))]
+#[cfg(any(not(feature = "aes-simd"), test))]
 use aes::Aes128Enc;
-#[cfg(any(not(feature = "aes32"), test))]
+#[cfg(any(not(feature = "aes-simd"), test))]
 use aes::cipher::{BlockEncrypt, KeyInit};
 #[cfg(feature = "instrumentation")]
 use core::cell::Cell;
-#[cfg(not(feature = "aes32"))]
+#[cfg(not(feature = "aes-simd"))]
 use zeroize::Zeroize;
 use zeroize::Zeroizing;
 
@@ -43,23 +43,23 @@ pub struct StructuralCounts {
 ///
 /// The default RustCrypto backend uses constant-time fixslicing on Wasm; native
 /// builds may select hardware AES (`--cfg aes_force_soft` selects software).
-/// The opt-in aes32 feature selects the pinned portable u32 backend everywhere.
+/// The aes-simd feature selects the eight-lane Boolean SIMD implementation.
 /// No key or schedule is derived from wire labels.
 pub struct GateHasher {
-    #[cfg(not(feature = "aes32"))]
+    #[cfg(not(feature = "aes-simd"))]
     aes: Aes128Enc,
-    #[cfg(feature = "aes32")]
-    aes: aes32::Aes128,
+    #[cfg(feature = "aes-simd")]
+    aes: aes_kernels::ZeroKeyAes128Simd,
     #[cfg(feature = "instrumentation")]
     counts: Cell<StructuralCounts>,
 }
 
 // Four blocks deliberately match the pinned 64-bit software AES backend's
 // parallel width. This owner wipes actual and dummy blocks on every exit.
-#[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
+#[cfg(all(feature = "batched-aes", not(feature = "aes-simd")))]
 struct HashBlocks([aes::Block; 4]);
 
-#[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
+#[cfg(all(feature = "batched-aes", not(feature = "aes-simd")))]
 impl Drop for HashBlocks {
     fn drop(&mut self) {
         for block in &mut self.0 {
@@ -68,16 +68,16 @@ impl Drop for HashBlocks {
     }
 }
 
-#[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
+#[cfg(all(feature = "batched-aes", not(feature = "aes-simd")))]
 impl zeroize::ZeroizeOnDrop for HashBlocks {}
 
 impl GateHasher {
     pub fn new() -> Self {
         Self {
-            #[cfg(not(feature = "aes32"))]
+            #[cfg(not(feature = "aes-simd"))]
             aes: Aes128Enc::new(&[0u8; 16].into()),
-            #[cfg(feature = "aes32")]
-            aes: aes32::Aes128::new(&[0u8; 16]),
+            #[cfg(feature = "aes-simd")]
+            aes: aes_kernels::ZeroKeyAes128Simd::new(),
             #[cfg(feature = "instrumentation")]
             counts: Cell::new(StructuralCounts::default()),
         }
@@ -87,7 +87,7 @@ impl GateHasher {
     /// Exposed separately for primitive benchmarking and known-answer checks.
     #[inline]
     pub fn aes128_encrypt(&self, input: &Label) -> Label {
-        #[cfg(not(feature = "aes32"))]
+        #[cfg(not(feature = "aes-simd"))]
         {
             let mut block = (*input).into();
             self.aes.encrypt_block(&mut block);
@@ -96,7 +96,7 @@ impl GateHasher {
             block[..].zeroize();
             output
         }
-        #[cfg(feature = "aes32")]
+        #[cfg(feature = "aes-simd")]
         {
             let mut output = [0; 16];
             self.aes.encrypt_block(input, &mut output);
@@ -134,7 +134,7 @@ impl GateHasher {
     // In aes 0.8.4, encrypt_blocks([2]) reaches cipher's default tail loop and
     // invokes two separately padded four-lane encryptions on a 64-bit software
     // backend. Passing all four lanes explicitly avoids that repeated work.
-    #[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
+    #[cfg(all(feature = "batched-aes", not(feature = "aes-simd")))]
     #[inline]
     fn hash_batch<const N: usize>(&self, labels: [&Label; N], tweaks: [u128; N]) -> [Label; N] {
         #[cfg(feature = "instrumentation")]
@@ -150,9 +150,27 @@ impl GateHasher {
         core::array::from_fn(|i| core::array::from_fn(|j| blocks.0[i][j] ^ inputs[i][j]))
     }
 
-    // The only private instantiations are the fixed N=2 and N=4 wrappers.
-    // Select the corresponding typed API with this public compile-time count.
-    #[cfg(all(feature = "batched-aes", feature = "aes32"))]
+    /// Eight real hashes for two independent garbler ANDs.
+    #[cfg(feature = "batched-aes")]
+    #[inline]
+    pub(crate) fn hash_eight(&self, labels: [&Label; 8], tweaks: [u128; 8]) -> [Label; 8] {
+        #[cfg(feature = "aes-simd")]
+        { self.hash_batch(labels, tweaks) }
+        #[cfg(not(feature = "aes-simd"))]
+        {
+            let left = Zeroizing::new(self.hash_four(
+                [labels[0], labels[1], labels[2], labels[3]],
+                [tweaks[0], tweaks[1], tweaks[2], tweaks[3]],
+            ));
+            let right = Zeroizing::new(self.hash_four(
+                [labels[4], labels[5], labels[6], labels[7]],
+                [tweaks[4], tweaks[5], tweaks[6], tweaks[7]],
+            ));
+            core::array::from_fn(|i| if i < 4 { left[i] } else { right[i - 4] })
+        }
+    }
+
+    #[cfg(all(feature = "batched-aes", feature = "aes-simd"))]
     #[inline]
     fn hash_batch<const N: usize>(&self, labels: [&Label; N], tweaks: [u128; N]) -> [Label; N] {
         #[cfg(feature = "instrumentation")]
@@ -164,17 +182,10 @@ impl GateHasher {
         }
         let mut blocks = Zeroizing::new(*inputs);
         match N {
-            2 => self.aes.encrypt_two_in_place(
-                (&mut blocks[..])
-                    .try_into()
-                    .expect("private two-block hash"),
-            ),
-            4 => self.aes.encrypt_four_in_place(
-                (&mut blocks[..])
-                    .try_into()
-                    .expect("private four-block hash"),
-            ),
-            _ => unreachable!("only two- and four-block hash wrappers exist"),
+            2 => self.aes.encrypt_two_in_place((&mut blocks[..]).try_into().expect("private two-block hash")),
+            4 => self.aes.encrypt_four_in_place((&mut blocks[..]).try_into().expect("private four-block hash")),
+            8 => self.aes.encrypt_eight_in_place((&mut blocks[..]).try_into().expect("private eight-block hash")),
+            _ => unreachable!("only fixed hash wrappers exist"),
         }
         core::array::from_fn(|i| core::array::from_fn(|j| blocks[i][j] ^ inputs[i][j]))
     }
@@ -368,7 +379,7 @@ mod tests {
         assert_eq!(hasher.counts().hashes, 2);
     }
 
-    #[cfg(all(feature = "batched-aes", not(feature = "aes32")))]
+    #[cfg(all(feature = "batched-aes", not(feature = "aes-simd")))]
     #[test]
     fn aes_batch_scratch_has_drop_wiping() {
         fn requires_zeroize_drop<T: zeroize::ZeroizeOnDrop>() {}
