@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {appendFile,mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises';
-import {basename,dirname,join,resolve} from 'node:path';
+import {appendFile,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
+import {localTools} from '../gc-artifacts.mjs';
 import {SUITE,SUITE_NAME,REQUIRED_FIELDS,blockedRows,csv,median,options,p95,selectedRows,xofCohorts,secretBatchCohorts,rowProfile} from './matrix.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url)), ROOT=resolve(HERE,'../../..');
@@ -28,11 +29,11 @@ function commit(path) {
   assert.equal(result.status,0,result.stderr);return result.stdout.trim();
 }
 async function sources() {
-  const files=['run.mjs','matrix.mjs','run.sh','canister/Cargo.toml','canister/src/fixture.rs','canister/src/xof.rs','canister/src/game_prg.rs','canister/src/secret_batch.rs','canister/src/api.rs','canister/src/lib.rs','canister/src/aes32.rs','canister/src/bin/reference.rs',
+  const files=['run.mjs','matrix.mjs','run.sh','../gc-artifacts.mjs','../native-reference-receipt.py','canister/Cargo.toml','canister/src/fixture.rs','canister/src/xof.rs','canister/src/game_prg.rs','canister/src/secret_batch.rs','canister/src/api.rs','canister/src/lib.rs','canister/src/aes32.rs','canister/src/bin/reference.rs',
     '../../../crypto/Cargo.lock','../../../tests/pocketic/wire-client.mjs',
-    '../../../tests/pocketic/package-lock.json','../../../bench/minima-graph/measurement.mjs',
+    '../../../tests/pocketic/package-lock.json','../../../tests/pocketic/binary.mjs','../../../bench/minima-graph/measurement.mjs',
     '../../../bench/minima-graph/artifacts.mjs','../../../bench/minima/measurement.mjs',
-    '../../../bench/minima/pic-http.mjs','../../../crypto/bench/profile.mjs'];
+    '../../../bench/minima/pic-http.mjs','../../../bench/minima-papers/profile.mjs','../../../crypto/bench/profile.mjs'];
   return {factory_commit:commit(ROOT),sdk_commit:commit(join(ROOT,'cdk-rsx')),
     files:Object.fromEntries(await Promise.all(files.map(async name=>{
       const path=resolve(HERE,name),bytes=await readFile(path);
@@ -40,41 +41,6 @@ async function sources() {
     })))};
 }
 const unwrap=value=>value===null?null:value?.some??value;
-async function localTools(output,path) {
-  path=resolve(path);
-  let manifestPath;
-  if ((await stat(path)).isDirectory()) {
-    const names=(await readdir(path)).filter(name=>name.endsWith('.manifest.json'));
-    assert.equal(names.length,1);manifestPath=join(path,names[0]);
-  } else manifestPath=path.endsWith('.manifest.json')?path:path.replace(/\.wasm$/,'.manifest.json');
-  const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
-  const stem=manifestPath.slice(0,-'.manifest.json'.length);
-  const generated=join(output,'.generated');await mkdir(generated);
-  const hashes={};
-  // Bootstrap only the two recorded SDK codec outputs, checking their exact
-  // manifest hashes before importing. The factory verifier then checks every
-  // output and archived source using its unchanged implementation.
-  // The generated runtime imports its original artifact-specific codec name.
-  // Retain that exact name instead of rewriting either verified SDK output.
-  for (const [suffix,name] of [['.wire.runtime.mjs','wire-runtime.mjs'],['.wire.codec.mjs',basename(stem)+'.wire.codec.mjs']]) {
-    const path=stem+suffix,record=manifest.outputs.find(record=>record.path===path);
-    assert.ok(record,`Missing canonical ${suffix}`);
-    const bytes=await readFile(path);assert.equal(bytes.length,record.bytes);assert.equal(sha(bytes),record.sha256);
-    await writeFile(join(generated,name),bytes,{flag:'wx'});hashes[name]=sha(bytes);
-  }
-  const adapter=await readFile(join(ROOT,'tests/pocketic/wire-client.mjs'));
-  await writeFile(join(generated,'wire-client.mjs'),adapter,{flag:'wx'});hashes.adapter_sha256=sha(adapter);
-  const original=await readFile(join(ROOT,'bench/minima-graph/artifacts.mjs'),'utf8');
-  const from="from '../../tests/pocketic/wire-client.mjs'",to="from './wire-client.mjs'";
-  assert.equal(original.split(from).length,2);
-  const adapted=original.replace(from,to);
-  await writeFile(join(generated,'artifacts.mjs'),adapted,{flag:'wx'});
-  hashes.artifact_helper_original_sha256=sha(original);hashes.artifact_helper_local_sha256=sha(adapted);
-  hashes.artifact_helper_change='Only Wire adapter import path remapped to result-local unmodified factory adapter.';
-  await save(join(output,'host-codec.json'),hashes);
-  const [artifacts,wire]=await Promise.all(['artifacts.mjs','wire-client.mjs'].map(name=>import(pathToFileURL(join(generated,name)).href)));
-  return {...artifacts,...wire,artifactPath:stem+'.wasm'};
-}
 function identity(artifact) {
   const features=[...artifact.receipt.features].sort();
   const prgVariant=features.includes('prg-xof4')?'prg-xof4':features.includes('prg-simd')?'prg-simd':'portable-scalar';

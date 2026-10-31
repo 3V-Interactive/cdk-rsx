@@ -31,7 +31,9 @@ the exact computation catalog and server settings in the result receipts.
 the three compact-prefix vendor tests with the pinned upstream Rust reference,
 the benchmark
 Wire-bound test and host matrix tests. It builds the native reference with
-`--cfg aes_force_soft`, records its binary/source/lockfile/compiler hashes, checks
+`--cfg aes_force_soft`, uses the shared
+[native receipt tool](../native-reference-receipt.py) to record its
+binary/source/lockfile/compiler hashes, checks
 all 65,536 native equality pairs with distinct public query domains, then builds
 and measures a fresh primary artifact with no instrumentation. Finally it builds
 a separate instrumented image and checks actual Wasm structure counts without

@@ -10,7 +10,7 @@ temporary buffers when a streaming or in-place construction suffices.
 | --- | --- |
 | `hash` | SHA-2, [SHA-256 SIMD APIs](../SHA256.md), Ethereum Keccak-256, BLAKE3, BLAKE2s, HMAC and HKDF |
 | [`ethereum`](ethereum/README.md) | EIP-712 digest/word helpers, Ethereum addresses and standard ECDSA public-key-hint verification |
-| [`aes`](aes/README.md) | Borrowed AES-128 blocks: portable fixslice32 and Boolean SIMD128, with an explicit public-zero-key owner |
+| [`aes`](aes/README.md) | Borrowed AES-128 blocks: portable fixslice32, Boolean SIMD128 and optional narrow SIMD under its supported-engine assumption; explicit public-zero-key owner |
 | [`prg`](prg/README.md) | Caller-seeded ChaCha stream and independent-secret batches; separate 8/12-round game profiles and 20-round control |
 | `symmetric` | ChaCha/HChaCha, Poly1305, AEADs, AES and Ascon |
 | `secp256k1` | ECDSA, Schnorr and explicit arithmetic experiments |

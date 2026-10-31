@@ -1,13 +1,15 @@
-// Canonical artifact bootstrap reused verbatim from ../garbled-circuit/run.mjs.
+// Canonical artifact bootstrap shared by the crypto benchmark runners.
 // Result-local copies retain exact verified SDK bytes and the factory adapter.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises';
 import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
+
+const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const save=(path,value)=>writeFile(path,JSON.stringify(value,null,2)+'\n',{flag:'wx'});
+
 export async function localTools(output,path) {
   path=resolve(path);
   let manifestPath;

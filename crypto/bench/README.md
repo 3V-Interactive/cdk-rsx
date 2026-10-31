@@ -7,6 +7,19 @@ benchmark dependency. Synthetic fixtures and algorithm contexts are transient:
 clear them between scenarios; restoration does not preserve them. This fixture
 does not claim an application upgrade or secret-storage contract.
 
+Dedicated private-computation fixtures have separate matrices and timing scopes:
+
+| Fixture | Current guide | Evidence and report tools |
+| --- | --- | --- |
+| GC gates, equality, AES and PRGs | [GC benchmark](garbled-circuit/README.md) | [Round5 qualification](../research/benchmarks/2026-10-31-garbled-circuit-round5.md); [round5 report generator](garbled-circuit/report_round5.py) |
+| Static private LOS circuit stages | [LOS benchmark](private-los/README.md) | [Stage qualification](../research/benchmarks/2026-10-31-private-los.md); [LOS report generator](private-los/report.py) |
+| Pinned malicious OT reference | [OT reproduction](garbled-circuit/ot-reference/README.md) | [Backend status](../algo/garbled-circuit/crypto-profile.json); [receipt summarizer](garbled-circuit/ot-reference/summarize_receipts.py) |
+
+GC and LOS measure circuit functions; IC OT and full private protocols remain
+blocked. The standalone OT reference reports Wasmtime fuel, separately from IC
+instructions. Dated evidence retains its original source snapshots, receipts and
+report-tool copies; use the maintained tools above for current reproduction.
+
 Run from the Newstack repository root. Install the existing locked host package
 once, use the pinned compiler environment, and give the build its own target and
 temporary directories. Do not share a Cargo target with another build:

@@ -75,11 +75,18 @@
     }
   },
   "qualification": {
-    "source_model": "PASS; check_four.py and research/four-proof.json, with 14174 real narrow AES blocks against independent FIPS/OpenSSL math. Frozen narrow1/2 packet is unchanged.",
-    "rust_native": "Not compiled/executed by family agent. Root owns builds.",
-    "installed_wasm": "Not measured by family agent. Probe additionally covers generic four-block and in-place APIs, with unchanged reply schema.",
-    "ic_instruction_cost": "Unmeasured; root must retain the current selected default unless the complete measured calls improve.",
-    "prepared_wasm_size_delta": "Unmeasured; source adds 272 explicit constant bytes, plus code."
+    "source_model": "PASS; the frozen narrow4 proof checks 14174 real narrow AES blocks against independent FIPS/OpenSSL math. The earlier narrow1/2 packet remains unchanged.",
+    "rust_native": "Recorded native known-answer/differential and ownership tests pass; qualification is separate from the installed-Wasm checks and IC measurements.",
+    "installed_wasm": "Round5 control and selected images each pass the 32-record AES endpoint, including 1792 repeated API block results across 256 distinct key/input pairs and 32 keys. Borrowed/in-place widths 1/2/4 and wide calls are checked; these are not 1792 unique vectors.",
+    "ic_instruction_cost": "Measured round5 public-zero-key GC gates/equality favor the selected aes-narrow image. Generic secret-key narrow API costs and secret-key expansion are not measured by those GC rows.",
+    "prepared_wasm_size_delta": "Complete prepared benchmark images: selected 543973 bytes, control 574845 bytes. Selected is 3403 bytes smaller than the earlier narrow1/2 checkpoint and 9210 bytes smaller than round4 selected. These are complete image sizes, not isolated AES code or constant sizes.",
+    "evidence": {
+      "cost_report": "../../research/benchmarks/2026-10-31-garbled-circuit-round5.md",
+      "independent_review": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/IC-REVIEW.txt",
+      "selected_ic_audit": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/selected-ic-audit.json",
+      "source_model": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/proofs/narrow4/research/four-proof.json",
+      "source_review": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/source-review/source-review.json"
+    }
   },
   "references": [
     {
@@ -158,7 +165,9 @@
     "native_optional_path": "Fixed public masked scan, no secret-indexed address or branch in source.",
     "wasm_optional_path": "Requires hardware SIMD register-swizzle lowering. On x86 Wasmtime may use a secret-indexed software builtin without SSSE3. No runtime host detection is added. No universal constant-time guarantee.",
     "wasmtime_source_commit": "7bac2c2775808aaec5d4aa5627a5e447b51102cf",
-    "measured_pocketic_identity": "Not established by these source references; root owns compiled qualification."
+    "measured_pocketic_identity": "Round5 uses frozen normal13 PocketIC SHA256 6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6; the recorded source chain remains a conditional lowering argument, not proof of that binary's JIT settings.",
+    "engine_configuration_limits": "Reviewed IC/Wasmtime source connects host CPU feature inference to SSSE3/PSHUFB and the local x86_64 host advertises SSSE3. Exact measured PocketIC JIT flags and native assembly were not dumped or proven. Hardware register-swizzle lowering remains an execution assumption; software fallback engines are outside the optional path's constant-time claim.",
+    "engine_source_chain": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/engine-source-chain.json"
   },
   "runtime_lowering_references": [
     {

@@ -6,7 +6,7 @@ import {appendFile,mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {localTools} from './artifacts.mjs';
+import {localTools} from '../gc-artifacts.mjs';
 import {blockedRows,csv,median,options,selectedRows} from './matrix.mjs';
 import {visible} from './oracle.mjs';
 import {SUITE as GC_SUITE} from '../garbled-circuit/matrix.mjs';
@@ -30,7 +30,13 @@ async function sources(){
   const files=[];
   async function visit(path){for(const d of await readdir(path,{withFileTypes:true})){const p=join(path,d.name);if(d.isDirectory())await visit(p);else if(!d.name.endsWith('.pyc'))files.push(p);}}
   await visit(HERE);
-  files.push(join(ROOT,'crypto/Cargo.lock'),join(ROOT,'tests/pocketic/wire-client.mjs'),join(ROOT,'tests/pocketic/package-lock.json'),join(ROOT,'bench/minima-graph/measurement.mjs'),join(ROOT,'crypto/bench/profile.mjs'));
+  files.push(...[
+    'crypto/Cargo.lock','crypto/bench/gc-artifacts.mjs','crypto/bench/native-reference-receipt.py',
+    'crypto/bench/garbled-circuit/matrix.mjs',
+    'tests/pocketic/wire-client.mjs','tests/pocketic/package-lock.json','tests/pocketic/binary.mjs',
+    'bench/minima-graph/artifacts.mjs','bench/minima-graph/measurement.mjs','bench/minima/pic-http.mjs',
+    'bench/minima-papers/profile.mjs','crypto/bench/profile.mjs',
+  ].map(path=>join(ROOT,path)));
   return {factory_commit:commit(ROOT),sdk_commit:commit(join(ROOT,'cdk-rsx')),files:await Promise.all(files.map(async path=>{const b=await readFile(path);return {path,bytes:b.length,sha256:sha(b)};}))};
 }
 function summarize(artifact,row,program,samples,controls,control){

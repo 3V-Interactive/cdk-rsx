@@ -25,23 +25,9 @@ node --test crypto/bench/garbled-circuit/matrix.test.mjs
 cargo build --manifest-path "$gc_manifest" -p cdk-rsx-crypto-gc-bench --bin gc-reference --release --locked --offline
 gc_reference_bin="$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/gc-reference"
 "$gc_reference_bin" 1 > "$gc_run_root/native-reference.json"
-python3 - "$gc_repo_root" "$gc_reference_bin" "$gc_run_root" <<'PY'
-import hashlib,json,os,pathlib,subprocess,sys
-root,binary,out=map(pathlib.Path,sys.argv[1:])
-sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
-paths=[root/'crypto/Cargo.toml',root/'crypto/Cargo.lock']
-for directory in ['crypto/algo/garbled-circuit','crypto/algo/prg','crypto/algo/aes','crypto/bench/garbled-circuit']:
-    paths += sorted(p for p in (root/directory).rglob('*') if p.is_file() and '.generated' not in p.parts)
-receipt={'portable_aes':True,'rustflags':os.environ['RUSTFLAGS'],
-    'rustc':subprocess.check_output(['rustc','-vV'],text=True),
-    'factory_commit':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
-    'sdk_commit':subprocess.check_output(['git','-C',str(root/'cdk-rsx'),'rev-parse','HEAD'],text=True).strip(),
-    'binary':str(binary),'binary_sha256':sha(binary),
-    'reference_sha256':sha(out/'native-reference.json'),
-    'source_sha256':{str(p.relative_to(root)):sha(p) for p in paths},
-    'scope':'Native exhaustive semantic gate-only checks and native/Wasm differential reference; not native timing or OT evidence.'}
-(out/'native-reference-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
-PY
+python3 crypto/bench/native-reference-receipt.py --suite equality8 \
+  --binary "$gc_reference_bin" --reference "$gc_run_root/native-reference.json" \
+  --out "$gc_run_root/native-reference-receipt.json"
 python3 cdk-rsx/ver1/tools/build-app.py --manifest-path "$gc_manifest" \
   --package cdk-rsx-crypto-gc-bench --name gc-bench --out-dir "$gc_run_root/artifact" \
   --generated-dir "$gc_run_root" --debug-artifacts --offline --locked
