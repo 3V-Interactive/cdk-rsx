@@ -1,0 +1,200 @@
+{
+  "scope": "Intermediate SIMD scheduling and rejected general-purpose hasher seed cache. Not the selected compact-prefix implementation. Full raw traces remain at original local paths. The failed first XOF module path build is preserved before the successful explicit path correction.",
+  "files": [
+    {
+      "path": "artifact/gc-bench.build.json",
+      "bytes": 231499,
+      "sha256": "fca403b7fa7bef893fcac279aa6a7b8d1115acbb0e84041a97aa98a8913f7443"
+    },
+    {
+      "path": "artifact/gc-bench.manifest.json",
+      "bytes": 3129208,
+      "sha256": "590825b02b1e9758a7f42933ad5e28b3303a1e4a570b5b01352ff81c78c71ad4"
+    },
+    {
+      "path": "artifact/selected-source.json.gz",
+      "bytes": 456146,
+      "sha256": "e4c8f857e31e78d3d8d9a50ba3346b09d4319f648b53a5a19db1521c9b8ecda8"
+    },
+    {
+      "path": "native-prefix-aes-001.txt",
+      "bytes": 2735,
+      "sha256": "773f6baad3efba7373be978ffa1cc7b3770be9b741df07a303e9d4d662110c25"
+    },
+    {
+      "path": "native-prg-bench-001.txt",
+      "bytes": 4548,
+      "sha256": "ce0658800c79ff4a64c6d8c5fddafba96c26e1d0e0ad63587b3b34902c90dfeb"
+    },
+    {
+      "path": "native-prg-round-001.txt",
+      "bytes": 2472,
+      "sha256": "6a583651e9be1dad62051c85eef5100e0d971d0ddd6b530f6a2cf2385384910d"
+    },
+    {
+      "path": "prg-round-001.txt",
+      "bytes": 63236,
+      "sha256": "fb70027274fbde06d3dfd93734cf8e6021a6d15c684af650ce1839c51336e981"
+    },
+    {
+      "path": "prg-simd-artifact/gc-bench-prg-simd.build.json",
+      "bytes": 231614,
+      "sha256": "e7fe65f4c40582c88d9a50eeaacf6956da8376b381716f32f2c755057c8618ea"
+    },
+    {
+      "path": "prg-simd-artifact/gc-bench-prg-simd.manifest.json",
+      "bytes": 3129737,
+      "sha256": "dd0c256ea4aeb0830e8c0c2fb4f58386a03d689d491ee07af24fde5a34df2dc3"
+    },
+    {
+      "path": "prg-simd-artifact/selected-source.json.gz",
+      "bytes": 456146,
+      "sha256": "e4c8f857e31e78d3d8d9a50ba3346b09d4319f648b53a5a19db1521c9b8ecda8"
+    },
+    {
+      "path": "prg-simd-results/artifact.json",
+      "bytes": 971,
+      "sha256": "0574db15b3a3010c83b5e778a5eaa5bcf7fc4c13d6f8623b26e4d2c2aa5112b3"
+    },
+    {
+      "path": "prg-simd-results/correctness.json",
+      "bytes": 1198532,
+      "sha256": "79929806ee3895386c71aefa04f2189509fdf33bc17b1eb42e44581d2791c04c"
+    },
+    {
+      "path": "prg-simd-results/host-receipt.json",
+      "bytes": 15152,
+      "sha256": "cac254aa7fe501124951da0e5fe83cbcda79ee7eabcaefbb6d39cd09fddd64e2"
+    },
+    {
+      "path": "prg-simd-results/installation.json",
+      "bytes": 240,
+      "sha256": "5536fda4b53517bb2b5630c05c61bee5e941ba13ee3dc5bb1cb46ff3cc7d4c4b"
+    },
+    {
+      "path": "prg-simd-results/results.csv",
+      "bytes": 570993,
+      "sha256": "7cb27b88a916ccb29fbd5343ac4e52066ec823676bace61a1cfe9532e7551300"
+    },
+    {
+      "path": "prg-simd-results/results.json",
+      "bytes": 1062590,
+      "sha256": "82c281acf4bd15ab0d51b4e21b8e60445d934f6a34c07dcbfafc1ff53012abe5"
+    },
+    {
+      "path": "prg-simd-results/session/receipt.json",
+      "bytes": 2796,
+      "sha256": "9a236403ef8ac81abc53e8b6f24537e5131a5f627f3a18d9976f66b3f102603f"
+    },
+    {
+      "path": "prg-simd-results/session/shutdown.json",
+      "bytes": 192,
+      "sha256": "b0418d6e6b05b8c408eb26ebf3bc84e7100c50cc827f66d7383aad1383539709"
+    },
+    {
+      "path": "prg-xof4-artifact-002/gc-bench-prg-xof4.build.json",
+      "bytes": 231703,
+      "sha256": "848e8ee7124feeead44cb7217808d620b2de8b406877ef13880e41e1aa623ba9"
+    },
+    {
+      "path": "prg-xof4-artifact-002/gc-bench-prg-xof4.manifest.json",
+      "bytes": 3129933,
+      "sha256": "02aa79d16e6b18279ca4188dd05fd7e048551528a82eefc63b93776bf4e0ea26"
+    },
+    {
+      "path": "prg-xof4-artifact-002/selected-source.json.gz",
+      "bytes": 456178,
+      "sha256": "7bdc6eeb51f082e421f5c254f51d65ba683d2f866efe02cb1a551b0b95174292"
+    },
+    {
+      "path": "prg-xof4-results-002/artifact.json",
+      "bytes": 999,
+      "sha256": "7ce4999a5c22790a91eb1d1b36a9b8fd7ec65ea3e11d11d2a8ab17e9ef2ba919"
+    },
+    {
+      "path": "prg-xof4-results-002/correctness.json",
+      "bytes": 1198545,
+      "sha256": "3006089384a1ae7953615a0283790cd99d343a4d5d51ac754b43a33d3ea68080"
+    },
+    {
+      "path": "prg-xof4-results-002/host-receipt.json",
+      "bytes": 14908,
+      "sha256": "ff5f35cc85ae038b077b37b98f6c2f3069e41bdfcae48e5451a7428a6d72d770"
+    },
+    {
+      "path": "prg-xof4-results-002/installation.json",
+      "bytes": 240,
+      "sha256": "85a387c7e1ec4c4926c234c62cc7e34ca162bd1b652c3a21d436adfeee55a861"
+    },
+    {
+      "path": "prg-xof4-results-002/results.csv",
+      "bytes": 573490,
+      "sha256": "0f18c4db1a2a791dea06986cbdd449104f50ca413d072060d7f11c933f841a4d"
+    },
+    {
+      "path": "prg-xof4-results-002/results.json",
+      "bytes": 1066735,
+      "sha256": "72d5b7ce1d5d3419e86c7038d29bea9034622222cf9777d3f941c40fc8d3cdeb"
+    },
+    {
+      "path": "prg-xof4-results-002/session/receipt.json",
+      "bytes": 2804,
+      "sha256": "405834559f560b170a3063f3441efb2f91437e60e6833b8706b3d21af9ef9785"
+    },
+    {
+      "path": "prg-xof4-results-002/session/shutdown.json",
+      "bytes": 192,
+      "sha256": "bf25f24e9b862ce9bb17af124f8031f85bbf5e20b7af99a2dd57983404650e82"
+    },
+    {
+      "path": "results/artifact.json",
+      "bytes": 899,
+      "sha256": "549ad0da0a2cc6990f6ac4f7bc3984f36edc0f3c05c39d84e90314dc5c488e9e"
+    },
+    {
+      "path": "results/correctness.json",
+      "bytes": 1198510,
+      "sha256": "c9d9ff61c589fbbeac3b235711e3e5c492ef1a9e51e93cdc304a9d55913a7b79"
+    },
+    {
+      "path": "results/host-receipt.json",
+      "bytes": 14944,
+      "sha256": "787727b646198cbccc145228b3df01944cf055291b40190e41a5a58884e1353c"
+    },
+    {
+      "path": "results/installation.json",
+      "bytes": 240,
+      "sha256": "6ea39a35fef0ce269936465805e5ad5318f404dc223cab848b7033ddb4a003b6"
+    },
+    {
+      "path": "results/results.csv",
+      "bytes": 1728424,
+      "sha256": "db80630b6f45aa4bade4ad2c59aa7b0d4cde2575075475cbc9465b4d4c3cc201"
+    },
+    {
+      "path": "results/results.json",
+      "bytes": 3098101,
+      "sha256": "29f4f33823b726935f1aa9f43f55f498017fd67b5e66c3155b67980fba558c21"
+    },
+    {
+      "path": "results/session/receipt.json",
+      "bytes": 2778,
+      "sha256": "f4c7c20471b33ff4533f4c13078887b1730ddb2ce67d17e262135098f2da98dc"
+    },
+    {
+      "path": "results/session/shutdown.json",
+      "bytes": 192,
+      "sha256": "f59efe4647c7d695e7fee6ff6450ccd6dcf54abc5b886576a79569775d3ca3cb"
+    },
+    {
+      "path": "xof4-build-002.txt",
+      "bytes": 18075,
+      "sha256": "5115fca504b9ae7ea9a44a0437b33a4a5a2d178930a2326fd47d523cc2a3b3d9"
+    },
+    {
+      "path": "xof4-run-002.txt",
+      "bytes": 612,
+      "sha256": "8830869a3b8396a98d7e8a3347c8fcfcb12e37e7ef384f6f30e34c003c4d6203"
+    }
+  ]
+}

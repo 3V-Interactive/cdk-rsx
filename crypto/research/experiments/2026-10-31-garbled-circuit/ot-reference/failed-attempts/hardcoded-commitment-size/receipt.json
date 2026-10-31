@@ -1,0 +1,76 @@
+{
+  "scope": "standalone wasm32-WASI, neither wasm64 IC nor installed canister",
+  "wasmtime_python_version": "50.0.1",
+  "wasm_sha256": "8550ef8a9934a274903d070ccdd5e6926367c2739fd72a81bd32f5628453c58f",
+  "wasm_bytes": 5183654,
+  "imports": [
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "args_get"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "args_sizes_get"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "environ_get"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "environ_sizes_get"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "clock_time_get"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_close"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_fdstat_get"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_prestat_get"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_prestat_dir_name"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_read"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_seek"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "fd_write"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "poll_oneoff"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "proc_exit"
+    },
+    {
+      "module": "wasi_snapshot_preview1",
+      "name": "sched_yield"
+    }
+  ],
+  "wasm_exceptions": true,
+  "wasmtime_fuel_limit": 50000000000,
+  "wasmtime_fuel_consumed": 1627970,
+  "fuel_scope": "whole standalone fixture including all selected tests, setup, output checks and stdout",
+  "selected_logical_count": null,
+  "ic_instruction_count": null,
+  "error": "error while executing at wasm backtrace:\n    0: 0x15f443 - gc_ot_probe!__wasi_proc_exit\n    1:   0x11e6 - gc_ot_probe!_start\nnote: using the `WASMTIME_BACKTRACE_DETAILS=1` environment variable may show more debugging information\n\nCaused by:\n    Exited with i32 exit status 1\n",
+  "passed": false
+}

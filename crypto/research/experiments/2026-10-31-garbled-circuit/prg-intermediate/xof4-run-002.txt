@@ -1,0 +1,17 @@
+g021 prg-init N1 0B: MEASURED
+g022 prg-init N100 0B: MEASURED
+g023 prg-init N1000 0B: MEASURED
+g024 prg-session-init N1 0B: MEASURED
+g025 prg-session-init N100 0B: MEASURED
+g026 prg-session-init N1000 0B: MEASURED
+g027 prg-session-stream N1 0B: MEASURED
+g028 prg-session-stream N100 0B: MEASURED
+g029 prg-session-stream N1000 0B: MEASURED
+g030 prg-secret32 N1 0B: MEASURED
+g031 prg-secret32 N100 0B: MEASURED
+g032 prg-secret32 N1000 0B: MEASURED
+g033 prg-fill N1 16B: MEASURED
+g034 prg-fill N1 128B: MEASURED
+g035 prg-fill N1 1024B: MEASURED
+g036 prg-fill N1 65536B: MEASURED
+g037 prg-fill N1 1048576B: MEASURED

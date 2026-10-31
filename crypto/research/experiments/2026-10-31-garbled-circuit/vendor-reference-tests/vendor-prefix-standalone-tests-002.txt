@@ -1,0 +1,193 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.4
+   Compiling libc v0.2.189
+   Compiling serde_core v1.0.229
+   Compiling zerocopy v0.8.56
+   Compiling getrandom v0.4.3
+   Compiling rand_core v0.10.1
+   Compiling find-msvc-tools v0.1.11
+   Compiling shlex v2.0.1
+   Compiling zmij v1.0.23
+   Compiling cmov v0.5.4
+   Compiling serde v1.0.229
+   Compiling rustix v1.1.4
+   Compiling serde_json v1.0.151
+   Compiling linux-raw-sys v0.12.1
+   Compiling cpufeatures v0.3.0
+   Compiling bitflags v2.13.1
+   Compiling ciborium-io v0.2.2
+   Compiling once_cell v1.21.4
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling fastrand v2.5.0
+   Compiling zeroize v1.9.0
+   Compiling constant_time_eq v0.4.2
+   Compiling hex v0.4.3
+   Compiling cc v1.4.3
+   Compiling ctutils v0.4.2
+   Compiling arrayvec v0.7.8
+   Compiling syn v2.0.119
+   Compiling syn v3.0.3
+   Compiling page_size v0.6.0
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+   Compiling hybrid-array v0.4.14
+   Compiling tempfile v3.27.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling inout v0.2.2
+   Compiling cipher v0.5.2
+   Compiling digest v0.11.3
+   Compiling hmac v0.13.0
+   Compiling chacha20 v0.10.1
+   Compiling serde_derive v1.0.229
+   Compiling rand v0.10.2
+   Compiling zerocopy-derive v0.8.56
+   Compiling half v2.7.1
+   Compiling ciborium-ll v0.2.2
+   Compiling ciborium v0.2.2
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:352:40
+    |
+352 |             let mut reference_hasher = reference_impl::Hasher::new();
+    |                                        ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+help: consider importing one of these items
+    |
+  1 + use crate::Hasher;
+    |
+  1 + use std::hash::Hasher;
+    |
+help: if you import `Hasher`, refer to it directly
+    |
+352 -             let mut reference_hasher = reference_impl::Hasher::new();
+352 +             let mut reference_hasher = Hasher::new();
+    |
+
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:390:40
+    |
+390 |             let mut reference_hasher = reference_impl::Hasher::new_keyed(&TEST_KEY);
+    |                                        ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+help: consider importing one of these items
+    |
+  1 + use crate::Hasher;
+    |
+  1 + use std::hash::Hasher;
+    |
+help: if you import `Hasher`, refer to it directly
+    |
+390 -             let mut reference_hasher = reference_impl::Hasher::new_keyed(&TEST_KEY);
+390 +             let mut reference_hasher = Hasher::new_keyed(&TEST_KEY);
+    |
+
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:429:40
+    |
+429 |             let mut reference_hasher = reference_impl::Hasher::new_derive_key(context);
+    |                                        ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+help: consider importing one of these items
+    |
+  1 + use crate::Hasher;
+    |
+  1 + use std::hash::Hasher;
+    |
+help: if you import `Hasher`, refer to it directly
+    |
+429 -             let mut reference_hasher = reference_impl::Hasher::new_derive_key(context);
+429 +             let mut reference_hasher = Hasher::new_derive_key(context);
+    |
+
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:473:32
+    |
+473 |     let mut reference_hasher = reference_impl::Hasher::new_keyed(&TEST_KEY);
+    |                                ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+help: consider importing one of these items
+    |
+  1 + use crate::Hasher;
+    |
+  1 + use std::hash::Hasher;
+    |
+help: if you import `Hasher`, refer to it directly
+    |
+473 -     let mut reference_hasher = reference_impl::Hasher::new_keyed(&TEST_KEY);
+473 +     let mut reference_hasher = Hasher::new_keyed(&TEST_KEY);
+    |
+
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:489:5
+    |
+489 |     reference_impl::Hasher::new().finalize(&mut reference_out);
+    |     ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+help: consider importing one of these items
+    |
+  1 + use crate::Hasher;
+    |
+  1 + use std::hash::Hasher;
+    |
+help: if you import `Hasher`, refer to it directly
+    |
+489 -     reference_impl::Hasher::new().finalize(&mut reference_out);
+489 +     Hasher::new().finalize(&mut reference_out);
+    |
+
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:508:22
+    |
+508 |     let mut hasher = reference_impl::Hasher::new();
+    |                      ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+help: consider importing one of these items
+    |
+  1 + use crate::Hasher;
+    |
+  1 + use std::hash::Hasher;
+    |
+help: if you import `Hasher`, refer to it directly
+    |
+508 -     let mut hasher = reference_impl::Hasher::new();
+508 +     let mut hasher = Hasher::new();
+    |
+
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:611:36
+    |
+611 |         let mut reference_hasher = reference_impl::Hasher::new();
+    |                                    ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+help: consider importing one of these items
+    |
+  1 + use crate::Hasher;
+    |
+  1 + use std::hash::Hasher;
+    |
+help: if you import `Hasher`, refer to it directly
+    |
+611 -         let mut reference_hasher = reference_impl::Hasher::new();
+611 +         let mut reference_hasher = Hasher::new();
+    |
+
+error[E0433]: cannot find module or crate `reference_impl` in this scope
+   --> src/test.rs:304:43
+    |
+304 |     assert_eq!(1880, core::mem::size_of::<reference_impl::Hasher>());
+    |                                           ^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `reference_impl`
+    |
+    = help: if you wanted to use a crate named `reference_impl`, use `cargo add reference_impl` to add it to your `Cargo.toml`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `blake3` (lib test) due to 8 previous errors

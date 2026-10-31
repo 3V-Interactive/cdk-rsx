@@ -15,6 +15,20 @@ checked implementation is not a claim that every listed variant is optimized.
       complete endpoint instructions and heap/stable page charges.
 - [x] Preserve before/after results; profile representative calls with PocketIC.
 
+## Garbled-circuit function foundation
+
+- [x] Reusable label operations, portable AES/GF gate hash, Half-Gates and private BLAKE3 XOF.
+- [x] Independent OpenSSL fixtures, all Boolean gate cases and fresh 65,536-pair equality checks.
+- [x] Dedicated IC function benchmark and separately instrumented structural checks.
+- [x] Compact seeded-session state, byte-equivalent SIMD XOF expansion and batched AES gate hashing.
+- [x] Full-byte Wasm XOF checks across modes, tails, unaligned buffers and counter boundaries.
+- [ ] Qualify the exact revised Chou–Orlandi/SoftSpoken papers and the Wasm64 IC OT bridge.
+
+The [function benchmark](bench/garbled-circuit/README.md) and
+[OT profile](algo/garbled-circuit/crypto-profile.json) distinguish runnable
+functions, reference-backend qualification and blocked full-protocol cases.
+Do not substitute simulated label selection for chosen-message OT.
+
 ## Core algorithms
 
 - [x] SHA-256: whole hash, compression, rolling-schedule optimized/reference.

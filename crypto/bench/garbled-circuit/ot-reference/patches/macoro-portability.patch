@@ -1,0 +1,18 @@
+diff --git a/macoro/coro_frame.h b/macoro/coro_frame.h
+index 26a1772..7dda01f 100644
+--- a/macoro/coro_frame.h
++++ b/macoro/coro_frame.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include <cstdint>
++#include <exception>
+ #include "type_traits.h"
+ #include <typeinfo>
+ 
+@@ -963,4 +964,4 @@ namespace macoro
+ 	}
+ 
+ #endif
+-}
+\ No newline at end of file
++}

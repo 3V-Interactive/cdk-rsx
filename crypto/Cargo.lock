@@ -142,6 +142,7 @@ dependencies = [
  "cdk-rsx-platform",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
+ "cdk-rsx-tripwire",
  "cdk-rsx-wire",
  "ic-error-types",
  "ic_principal",
@@ -235,6 +236,28 @@ name = "cdk-rsx-crypto-fourq"
 version = "0.1.0"
 dependencies = [
  "cc",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-garbled-circuit"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "blake3",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-gc-bench"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "cdk-rsx",
+ "cdk-rsx-crypto-garbled-circuit",
+ "cdk-rsx-platform",
+ "cdk-rsx-store",
+ "serde_json",
 ]
 
 [[package]]
@@ -468,6 +491,25 @@ dependencies = [
  "cdk-rsx-sys",
  "cdk-rsx-wire",
  "slotmap",
+]
+
+[[package]]
+name = "cdk-rsx-tripwire"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "cdk-rsx-sys",
+ "cdk-rsx-tripwire-derive",
+]
+
+[[package]]
+name = "cdk-rsx-tripwire-derive"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]

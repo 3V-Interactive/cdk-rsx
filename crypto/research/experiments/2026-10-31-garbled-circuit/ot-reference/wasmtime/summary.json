@@ -1,0 +1,58 @@
+[
+  {
+    "case": "full",
+    "passed": true,
+    "wasmtime_fuel": 7598804743,
+    "final_linear_memory_pages": 52,
+    "module": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+    "stdout": "{\"kind\":\"portability-test\",\"name\":\"checked-receive-size\",\"ok\":true}\n{\"kind\":\"base-ot-test\",\"name\":\"bad-uniform-seed-commitment\",\"ok\":true}\n{\"kind\":\"upstream-test\",\"name\":\"Bot_Simplest_Test\",\"ok\":true}\n{\"kind\":\"upstream-test\",\"name\":\"Vole_SoftSpokenSmall_Audit_Test\",\"ok\":true}\n{\"kind\":\"upstream-test\",\"name\":\"OtExt_SoftSpoken_AesState_Audit_Test\",\"ok\":true}\n{\"kind\":\"upstream-test\",\"name\":\"OtExt_SoftSpoken_BufferState_Audit_Test\",\"ok\":true}\n{\"kind\":\"chosen-message\",\"logical_ots\":8,\"base_ots\":128,\"internal_ots\":128,\"base_transport_bytes\":4236,\"total_transport_bytes\":14225,\"sender_transport_bytes\":4480,\"receiver_transport_bytes\":9745,\"chosen_mask_payload_bytes\":256,\"checked_outputs\":8,\"ok\":true}\n{\"kind\":\"chosen-message\",\"logical_ots\":80,\"base_ots\":128,\"internal_ots\":256,\"base_transport_bytes\":4236,\"total_transport_bytes\":17553,\"sender_transport_bytes\":6784,\"receiver_transport_bytes\":10769,\"chosen_mask_payload_bytes\":2560,\"checked_outputs\":80,\"ok\":true}\n{\"kind\":\"chosen-message\",\"logical_ots\":800,\"base_ots\":128,\"internal_ots\":896,\"base_transport_bytes\":4236,\"total_transport_bytes\":45721,\"sender_transport_bytes\":29824,\"receiver_transport_bytes\":15897,\"chosen_mask_payload_bytes\":25600,\"checked_outputs\":800,\"ok\":true}\n{\"kind\":\"chosen-message\",\"logical_ots\":8000,\"base_ots\":128,\"internal_ots\":8064,\"base_transport_bytes\":4236,\"total_transport_bytes\":333465,\"sender_transport_bytes\":260224,\"receiver_transport_bytes\":73241,\"chosen_mask_payload_bytes\":256000,\"checked_outputs\":8000,\"ok\":true}"
+  },
+  {
+    "case": "noop",
+    "passed": true,
+    "wasmtime_fuel": 24988,
+    "final_linear_memory_pages": 35,
+    "module": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+    "stdout": "{\"kind\":\"noop-control\",\"ok\":true}"
+  },
+  {
+    "case": "base128",
+    "passed": true,
+    "wasmtime_fuel": 1428860180,
+    "final_linear_memory_pages": 35,
+    "module": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+    "stdout": "{\"kind\":\"base-ot-control\",\"base_ots\":128,\"checked_outputs\":128,\"transport_bytes\":4236,\"ok\":true}"
+  },
+  {
+    "case": "chosen-8",
+    "passed": true,
+    "wasmtime_fuel": 1449215057,
+    "final_linear_memory_pages": 36,
+    "module": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+    "stdout": "{\"kind\":\"chosen-message\",\"logical_ots\":8,\"base_ots\":128,\"internal_ots\":128,\"base_transport_bytes\":4236,\"total_transport_bytes\":14225,\"sender_transport_bytes\":4480,\"receiver_transport_bytes\":9745,\"chosen_mask_payload_bytes\":256,\"checked_outputs\":8,\"ok\":true}"
+  },
+  {
+    "case": "chosen-80",
+    "passed": true,
+    "wasmtime_fuel": 1454553118,
+    "final_linear_memory_pages": 36,
+    "module": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+    "stdout": "{\"kind\":\"chosen-message\",\"logical_ots\":80,\"base_ots\":128,\"internal_ots\":256,\"base_transport_bytes\":4236,\"total_transport_bytes\":17553,\"sender_transport_bytes\":6784,\"receiver_transport_bytes\":10769,\"chosen_mask_payload_bytes\":2560,\"checked_outputs\":80,\"ok\":true}"
+  },
+  {
+    "case": "chosen-800",
+    "passed": true,
+    "wasmtime_fuel": 1488124455,
+    "final_linear_memory_pages": 37,
+    "module": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+    "stdout": "{\"kind\":\"chosen-message\",\"logical_ots\":800,\"base_ots\":128,\"internal_ots\":896,\"base_transport_bytes\":4236,\"total_transport_bytes\":45721,\"sender_transport_bytes\":29824,\"receiver_transport_bytes\":15897,\"chosen_mask_payload_bytes\":25600,\"checked_outputs\":800,\"ok\":true}"
+  },
+  {
+    "case": "chosen-8000",
+    "passed": true,
+    "wasmtime_fuel": 1847012823,
+    "final_linear_memory_pages": 52,
+    "module": "a47b57b288b9473d6ccdf9372e904e996f5492b42d5f5c5b422d5a184433f685",
+    "stdout": "{\"kind\":\"chosen-message\",\"logical_ots\":8000,\"base_ots\":128,\"internal_ots\":8064,\"base_transport_bytes\":4236,\"total_transport_bytes\":333465,\"sender_transport_bytes\":260224,\"receiver_transport_bytes\":73241,\"chosen_mask_payload_bytes\":256000,\"checked_outputs\":8000,\"ok\":true}"
+  }
+]

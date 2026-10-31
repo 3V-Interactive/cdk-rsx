@@ -1,0 +1,73 @@
+[
+  {
+    "file": "libOTe-MIT.txt",
+    "source": "https://github.com/osu-crypto/libOTe/blob/5d419c34a3847515fac7572e7275a0aa20cf1159/LICENSE",
+    "sha256": "39a218ef068824bd03e653b675f4cc8880a155632370aa0cab0419b7010fadcd"
+  },
+  {
+    "file": "cryptoTools-MIT-Unlicense.txt",
+    "source": "https://github.com/ladnir/cryptoTools/blob/12fa6f985918b038cf1be111e52a050b5c871af4/LICENSE",
+    "sha256": "9c6a7e1292d3bcd93fcac9d1c8346a73a6c9dcecf1892210196fc62132a8f811"
+  },
+  {
+    "file": "coproto-MIT.txt",
+    "source": "https://github.com/ladnir/coproto/blob/ded64cbc51c041ee534e5c34a5a81135af455ce7/LICENSE",
+    "sha256": "210bc865da7c332f17a7c4ea0d8705b338ceab5f62b95df086243f7fcc506501"
+  },
+  {
+    "file": "function2-BSL-1.0.txt",
+    "source": "https://github.com/Naios/function2/blob/02ca99831de59c7c3a4b834789260253cace0ced/LICENSE.txt",
+    "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+  },
+  {
+    "file": "libdivide-Zlib-BSL-1.0.txt",
+    "source": "https://github.com/ridiculousfish/libdivide/blob/66190e9daa603cabe95d99f09fb79b5c186d0417/LICENSE.txt",
+    "sha256": "524ffe6eed9d379255605a01076282517f8a41657c137fe00073e2c5659f4584"
+  },
+  {
+    "file": "llvm-Apache-LLVM.txt",
+    "source": "https://github.com/llvm/llvm-project/blob/895aa2c896ada719451be2e3673c83da8ddf1141/llvm/LICENSE.TXT",
+    "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+  },
+  {
+    "file": "wasi-libc-LICENSE.txt",
+    "source": "https://github.com/WebAssembly/wasi-libc/blob/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/LICENSE",
+    "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a"
+  },
+  {
+    "file": "blake3-CC0.txt",
+    "source": "../../../algo/hash/vendor/blake3/LICENSE_CC0",
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  },
+  {
+    "file": "wasi-libc-Apache.txt",
+    "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/LICENSE-APACHE",
+    "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+  },
+  {
+    "file": "wasi-libc-Apache-LLVM.txt",
+    "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/LICENSE-APACHE-LLVM",
+    "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
+  },
+  {
+    "file": "wasi-libc-MIT.txt",
+    "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/LICENSE-MIT",
+    "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+  },
+  {
+    "file": "wasi-libc-musl-COPYRIGHT.txt",
+    "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/libc-top-half/musl/COPYRIGHT",
+    "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+  },
+  {
+    "file": "wasi-libc-cloudlibc-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/libc-bottom-half/cloudlibc/LICENSE",
+    "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0"
+  },
+  {
+    "file": "macoro-file-level-notices.txt",
+    "source": "https://github.com/ladnir/macoro/tree/91fc6b42ff719c681713c6d9f7476b94fd822983/macoro",
+    "sha256": "55f2df8590ec2f9b4869b216edf907535ccb57388e912040df3a9ff670019dfe",
+    "note": "File-level MIT notices on cppcoro-derived files. Complete repository redistribution coverage remains unverified; no top-level license file exists at the pinned commit."
+  }
+]

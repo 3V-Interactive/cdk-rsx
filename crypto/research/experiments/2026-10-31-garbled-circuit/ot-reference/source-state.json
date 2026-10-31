@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/dev/shm/gc-ot-20261031/libOTe",
+    "commit": "5d419c34a3847515fac7572e7275a0aa20cf1159",
+    "diff_sha256": "4ed396c9db15cce864162448af2e7796206309d6d3939c24ff052043b16593fd",
+    "status": "m cryptoTools\n M libOTe/Vole/SoftSpokenOT/SubspaceVole.h"
+  },
+  {
+    "path": "/dev/shm/gc-ot-20261031/libOTe/cryptoTools",
+    "commit": "12fa6f985918b038cf1be111e52a050b5c871af4",
+    "diff_sha256": "60a655fe920397275e265d0f9a45e2b337744bf77c0bdc01263dff662061ea9b",
+    "status": "M cryptoTools/Common/block.h\n M cryptoTools/Crypto/AES.cpp"
+  },
+  {
+    "path": "/dev/shm/gc-ot-20261031/deps-wasm/coproto",
+    "commit": "ded64cbc51c041ee534e5c34a5a81135af455ce7",
+    "diff_sha256": "4317ffba125e55a5babe073d54efed95f346c1f694c56e6a51c3bc873b97355c",
+    "status": "M coproto/Common/error_code.h"
+  },
+  {
+    "path": "/dev/shm/gc-ot-20261031/deps-wasm/macoro",
+    "commit": "91fc6b42ff719c681713c6d9f7476b94fd822983",
+    "diff_sha256": "eed7e2dddf1ab18b6b6a7a9f2c66e6b498263255090e1a548d89ebff1b85feb3",
+    "status": "M macoro/coro_frame.h"
+  },
+  {
+    "path": "/dev/shm/gc-ot-20261031/deps-wasm/function2",
+    "commit": "02ca99831de59c7c3a4b834789260253cace0ced",
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": ""
+  },
+  {
+    "path": "/dev/shm/gc-ot-20261031/deps-wasm/libdivide",
+    "commit": "66190e9daa603cabe95d99f09fb79b5c186d0417",
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status": ""
+  }
+]

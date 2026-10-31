@@ -1,5 +1,13 @@
 # Preferred measured choices
 
+For the separate honest-execution garbling foundation, use
+[`PrgSession` and the gate functions](algo/garbled-circuit/README.md) with
+`wasm-xof4` and `batched-aes` on IC. Their
+[measured comparison](research/benchmarks/2026-10-31-garbled-circuit-optimized.md)
+uses its own 1/100/1000-operation and fill-size populations; it does not follow
+the 100-operation default of the standard-algorithm tables below. OT integration
+and a complete private application protocol remain separate qualification work.
+
 These choices cover the measured standard algorithms and distinct workload
 contracts. Unless a table explicitly states otherwise, costs are **100 operations
 in one update**, with valid inputs. Paired costs follow the paired operation/case

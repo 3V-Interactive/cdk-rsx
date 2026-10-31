@@ -1,0 +1,4 @@
+/dev/shm/gc-ot-20261031/wasm64-probe.cpp:1:10: fatal error: 'exception' file not found
+    1 | #include <exception>
+      |          ^~~~~~~~~~~
+1 error generated.

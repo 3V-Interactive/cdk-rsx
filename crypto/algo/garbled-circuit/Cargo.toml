@@ -1,0 +1,26 @@
+[package]
+name = "cdk-rsx-crypto-garbled-circuit"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+aes = { version = "=0.8.4", default-features = false, features = ["zeroize"] }
+# Reuse the existing pinned BLAKE3 directly without compiling unrelated hash,
+# MAC and SIMD experiment kernels into every native reference build.
+blake3 = { version = "=1.8.7", path = "../hash/vendor/blake3", default-features = false, features = ["pure", "zeroize", "prepared_prefix64"] }
+subtle = { version = "=2.6.1", default-features = false }
+zeroize = { version = "=1.9.1", default-features = false }
+
+[features]
+default = []
+# Diagnostic build only. The primary kernel has no counters or counter writes.
+instrumentation = []
+# Opt-in Wasm PRG kernels; the default portable scalar baseline stays fixed.
+wasm-simd = ["blake3/wasm32_simd"]
+wasm-xof4 = ["wasm-simd", "blake3/wasm_xof4"]
+# Pack independent gate hashes into the portable AES backend's four lanes.
+batched-aes = []
+

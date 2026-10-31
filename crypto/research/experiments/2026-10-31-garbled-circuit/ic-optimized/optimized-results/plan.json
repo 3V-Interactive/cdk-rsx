@@ -1,0 +1,838 @@
+{
+  "suite_id": "c93cec6c2f3fd4e73d9928f5a2634786706b6691feddc055e990e1a6e00f0daf",
+  "public_fixture_seed": "1",
+  "measured": [
+    {
+      "case_id": "xor",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "xor",
+      "scenario": "primitive",
+      "label": "g000"
+    },
+    {
+      "case_id": "xor",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "xor",
+      "scenario": "primitive",
+      "label": "g001"
+    },
+    {
+      "case_id": "xor",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "xor",
+      "scenario": "primitive",
+      "label": "g002"
+    },
+    {
+      "case_id": "gf-double",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "gf-double",
+      "scenario": "primitive",
+      "label": "g003"
+    },
+    {
+      "case_id": "gf-double",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "gf-double",
+      "scenario": "primitive",
+      "label": "g004"
+    },
+    {
+      "case_id": "gf-double",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "gf-double",
+      "scenario": "primitive",
+      "label": "g005"
+    },
+    {
+      "case_id": "aes-setup",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "aes-setup",
+      "scenario": "primitive",
+      "label": "g006"
+    },
+    {
+      "case_id": "aes-setup",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "aes-setup",
+      "scenario": "primitive",
+      "label": "g007"
+    },
+    {
+      "case_id": "aes-setup",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "aes-setup",
+      "scenario": "primitive",
+      "label": "g008"
+    },
+    {
+      "case_id": "aes-block",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "aes-block",
+      "scenario": "primitive",
+      "label": "g009"
+    },
+    {
+      "case_id": "aes-block",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "aes-block",
+      "scenario": "primitive",
+      "label": "g010"
+    },
+    {
+      "case_id": "aes-block",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "aes-block",
+      "scenario": "primitive",
+      "label": "g011"
+    },
+    {
+      "case_id": "gate-hash",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "gate-hash",
+      "scenario": "primitive",
+      "label": "g012"
+    },
+    {
+      "case_id": "gate-hash",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "gate-hash",
+      "scenario": "primitive",
+      "label": "g013"
+    },
+    {
+      "case_id": "gate-hash",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "gate-hash",
+      "scenario": "primitive",
+      "label": "g014"
+    },
+    {
+      "case_id": "and-garble",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "Alice",
+      "stage": "and-garble",
+      "scenario": "primitive",
+      "label": "g015"
+    },
+    {
+      "case_id": "and-garble",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "Alice",
+      "stage": "and-garble",
+      "scenario": "primitive",
+      "label": "g016"
+    },
+    {
+      "case_id": "and-garble",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "Alice",
+      "stage": "and-garble",
+      "scenario": "primitive",
+      "label": "g017"
+    },
+    {
+      "case_id": "and-evaluate",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "Bob",
+      "stage": "and-evaluate",
+      "scenario": "primitive",
+      "label": "g018"
+    },
+    {
+      "case_id": "and-evaluate",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "Bob",
+      "stage": "and-evaluate",
+      "scenario": "primitive",
+      "label": "g019"
+    },
+    {
+      "case_id": "and-evaluate",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "Bob",
+      "stage": "and-evaluate",
+      "scenario": "primitive",
+      "label": "g020"
+    },
+    {
+      "case_id": "prg-init",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-init",
+      "scenario": "primitive",
+      "label": "g021"
+    },
+    {
+      "case_id": "prg-init",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-init",
+      "scenario": "primitive",
+      "label": "g022"
+    },
+    {
+      "case_id": "prg-init",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-init",
+      "scenario": "primitive",
+      "label": "g023"
+    },
+    {
+      "case_id": "prg-session-init",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-session-init",
+      "scenario": "primitive",
+      "label": "g024"
+    },
+    {
+      "case_id": "prg-session-init",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-session-init",
+      "scenario": "primitive",
+      "label": "g025"
+    },
+    {
+      "case_id": "prg-session-init",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-session-init",
+      "scenario": "primitive",
+      "label": "g026"
+    },
+    {
+      "case_id": "prg-session-stream",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-session-stream",
+      "scenario": "primitive",
+      "label": "g027"
+    },
+    {
+      "case_id": "prg-session-stream",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-session-stream",
+      "scenario": "primitive",
+      "label": "g028"
+    },
+    {
+      "case_id": "prg-session-stream",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-session-stream",
+      "scenario": "primitive",
+      "label": "g029"
+    },
+    {
+      "case_id": "prg-secret32",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-secret32",
+      "scenario": "primitive",
+      "label": "g030"
+    },
+    {
+      "case_id": "prg-secret32",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-secret32",
+      "scenario": "primitive",
+      "label": "g031"
+    },
+    {
+      "case_id": "prg-secret32",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "local",
+      "stage": "prg-secret32",
+      "scenario": "primitive",
+      "label": "g032"
+    },
+    {
+      "case_id": "prg-fill",
+      "batch": 1,
+      "prg_bytes": 16,
+      "party": "local",
+      "stage": "prg-stream-fill",
+      "scenario": "primitive",
+      "label": "g033"
+    },
+    {
+      "case_id": "prg-fill",
+      "batch": 1,
+      "prg_bytes": 128,
+      "party": "local",
+      "stage": "prg-stream-fill",
+      "scenario": "primitive",
+      "label": "g034"
+    },
+    {
+      "case_id": "prg-fill",
+      "batch": 1,
+      "prg_bytes": 1024,
+      "party": "local",
+      "stage": "prg-stream-fill",
+      "scenario": "primitive",
+      "label": "g035"
+    },
+    {
+      "case_id": "prg-fill",
+      "batch": 1,
+      "prg_bytes": 65536,
+      "party": "local",
+      "stage": "prg-stream-fill",
+      "scenario": "primitive",
+      "label": "g036"
+    },
+    {
+      "case_id": "prg-fill",
+      "batch": 1,
+      "prg_bytes": 1048576,
+      "party": "local",
+      "stage": "prg-stream-fill",
+      "scenario": "primitive",
+      "label": "g037"
+    },
+    {
+      "case_id": "eq8-garble-gate-only",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "Alice",
+      "stage": "garble-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g038"
+    },
+    {
+      "case_id": "eq8-garble-gate-only",
+      "batch": 10,
+      "prg_bytes": 0,
+      "party": "Alice",
+      "stage": "garble-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g039"
+    },
+    {
+      "case_id": "eq8-garble-gate-only",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "Alice",
+      "stage": "garble-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g040"
+    },
+    {
+      "case_id": "eq8-garble-gate-only",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "Alice",
+      "stage": "garble-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g041"
+    },
+    {
+      "case_id": "eq8-evaluate-gate-only",
+      "batch": 1,
+      "prg_bytes": 0,
+      "party": "Bob",
+      "stage": "evaluate-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g042"
+    },
+    {
+      "case_id": "eq8-evaluate-gate-only",
+      "batch": 10,
+      "prg_bytes": 0,
+      "party": "Bob",
+      "stage": "evaluate-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g043"
+    },
+    {
+      "case_id": "eq8-evaluate-gate-only",
+      "batch": 100,
+      "prg_bytes": 0,
+      "party": "Bob",
+      "stage": "evaluate-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g044"
+    },
+    {
+      "case_id": "eq8-evaluate-gate-only",
+      "batch": 1000,
+      "prg_bytes": 0,
+      "party": "Bob",
+      "stage": "evaluate-cached-aes",
+      "scenario": "equality8-gate-only",
+      "label": "g045"
+    }
+  ],
+  "blocked": [
+    {
+      "benchmark": "base-ot",
+      "party": "Alice",
+      "stage": "base-ot",
+      "scenario": "cold",
+      "query_count": null,
+      "logical_ot_count": null
+    },
+    {
+      "benchmark": "base-ot",
+      "party": "Alice",
+      "stage": "base-ot",
+      "scenario": "warm",
+      "query_count": null,
+      "logical_ot_count": null
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Alice",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Alice",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "base-ot",
+      "party": "Bob",
+      "stage": "base-ot",
+      "scenario": "cold",
+      "query_count": null,
+      "logical_ot_count": null
+    },
+    {
+      "benchmark": "base-ot",
+      "party": "Bob",
+      "stage": "base-ot",
+      "scenario": "warm",
+      "query_count": null,
+      "logical_ot_count": null
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 1,
+      "logical_ot_count": 8
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 10,
+      "logical_ot_count": 80
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 100,
+      "logical_ot_count": 800
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "cold",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "cold",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "warm",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "warm",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "chosen-ot",
+      "party": "Bob",
+      "stage": "chosen-ot",
+      "scenario": "preprocessed",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    },
+    {
+      "benchmark": "equality8-full-protocol",
+      "party": "Bob",
+      "stage": "full-protocol",
+      "scenario": "preprocessed",
+      "query_count": 1000,
+      "logical_ot_count": 8000
+    }
+  ]
+}

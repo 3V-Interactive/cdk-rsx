@@ -1,0 +1,10 @@
+{"kind":"portability-test","name":"checked-receive-size","ok":true}
+{"kind":"base-ot-test","name":"bad-uniform-seed-commitment","ok":true}
+{"kind":"upstream-test","name":"Bot_Simplest_Test","ok":true}
+{"kind":"upstream-test","name":"Vole_SoftSpokenSmall_Audit_Test","ok":true}
+{"kind":"upstream-test","name":"OtExt_SoftSpoken_AesState_Audit_Test","ok":true}
+{"kind":"upstream-test","name":"OtExt_SoftSpoken_BufferState_Audit_Test","ok":true}
+{"kind":"chosen-message","logical_ots":8,"base_ots":128,"internal_ots":128,"base_transport_bytes":4236,"total_transport_bytes":14225,"sender_transport_bytes":4480,"receiver_transport_bytes":9745,"chosen_mask_payload_bytes":256,"checked_outputs":8,"ok":true}
+{"kind":"chosen-message","logical_ots":80,"base_ots":128,"internal_ots":256,"base_transport_bytes":4236,"total_transport_bytes":17553,"sender_transport_bytes":6784,"receiver_transport_bytes":10769,"chosen_mask_payload_bytes":2560,"checked_outputs":80,"ok":true}
+{"kind":"chosen-message","logical_ots":800,"base_ots":128,"internal_ots":896,"base_transport_bytes":4236,"total_transport_bytes":45721,"sender_transport_bytes":29824,"receiver_transport_bytes":15897,"chosen_mask_payload_bytes":25600,"checked_outputs":800,"ok":true}
+{"kind":"chosen-message","logical_ots":8000,"base_ots":128,"internal_ots":8064,"base_transport_bytes":4236,"total_transport_bytes":333465,"sender_transport_bytes":260224,"receiver_transport_bytes":73241,"chosen_mask_payload_bytes":256000,"checked_outputs":8000,"ok":true}

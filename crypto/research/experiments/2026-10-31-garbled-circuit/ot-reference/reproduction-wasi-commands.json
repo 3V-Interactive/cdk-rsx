@@ -1,0 +1,440 @@
+[
+  {
+    "argv": [
+      "git",
+      "init",
+      "-q",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe"
+    ],
+    "cwd": null,
+    "log": "command-01.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe",
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/osu-crypto/libOTe"
+    ],
+    "cwd": null,
+    "log": "command-02.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe",
+      "fetch",
+      "--depth",
+      "1",
+      "origin",
+      "5d419c34a3847515fac7572e7275a0aa20cf1159"
+    ],
+    "cwd": null,
+    "log": "command-03.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe",
+      "checkout",
+      "--detach",
+      "FETCH_HEAD"
+    ],
+    "cwd": null,
+    "log": "command-04.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--recursive",
+      "--depth",
+      "1"
+    ],
+    "cwd": "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe",
+    "log": "command-05.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "init",
+      "-q",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/coproto"
+    ],
+    "cwd": null,
+    "log": "command-06.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/coproto",
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/ladnir/coproto"
+    ],
+    "cwd": null,
+    "log": "command-07.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/coproto",
+      "fetch",
+      "--depth",
+      "1",
+      "origin",
+      "ded64cbc51c041ee534e5c34a5a81135af455ce7"
+    ],
+    "cwd": null,
+    "log": "command-08.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/coproto",
+      "checkout",
+      "--detach",
+      "FETCH_HEAD"
+    ],
+    "cwd": null,
+    "log": "command-09.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "init",
+      "-q",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/macoro"
+    ],
+    "cwd": null,
+    "log": "command-10.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/macoro",
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/ladnir/macoro"
+    ],
+    "cwd": null,
+    "log": "command-11.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/macoro",
+      "fetch",
+      "--depth",
+      "1",
+      "origin",
+      "91fc6b42ff719c681713c6d9f7476b94fd822983"
+    ],
+    "cwd": null,
+    "log": "command-12.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/macoro",
+      "checkout",
+      "--detach",
+      "FETCH_HEAD"
+    ],
+    "cwd": null,
+    "log": "command-13.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "init",
+      "-q",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/function2"
+    ],
+    "cwd": null,
+    "log": "command-14.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/function2",
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/Naios/function2"
+    ],
+    "cwd": null,
+    "log": "command-15.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/function2",
+      "fetch",
+      "--depth",
+      "1",
+      "origin",
+      "02ca99831de59c7c3a4b834789260253cace0ced"
+    ],
+    "cwd": null,
+    "log": "command-16.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/function2",
+      "checkout",
+      "--detach",
+      "FETCH_HEAD"
+    ],
+    "cwd": null,
+    "log": "command-17.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "init",
+      "-q",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/libdivide"
+    ],
+    "cwd": null,
+    "log": "command-18.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/libdivide",
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/ridiculousfish/libdivide"
+    ],
+    "cwd": null,
+    "log": "command-19.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/libdivide",
+      "fetch",
+      "--depth",
+      "1",
+      "origin",
+      "66190e9daa603cabe95d99f09fb79b5c186d0417"
+    ],
+    "cwd": null,
+    "log": "command-20.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/libdivide",
+      "checkout",
+      "--detach",
+      "FETCH_HEAD"
+    ],
+    "cwd": null,
+    "log": "command-21.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "apply",
+      "/srv/shared/code/newstack/crypto/bench/garbled-circuit/ot-reference/patches/libote-portability.patch"
+    ],
+    "cwd": "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe",
+    "log": "command-22.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "apply",
+      "/srv/shared/code/newstack/crypto/bench/garbled-circuit/ot-reference/patches/cryptotools-portability.patch"
+    ],
+    "cwd": "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe/cryptoTools",
+    "log": "command-23.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "apply",
+      "/srv/shared/code/newstack/crypto/bench/garbled-circuit/ot-reference/patches/coproto-portability.patch"
+    ],
+    "cwd": "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/coproto",
+    "log": "command-24.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "git",
+      "apply",
+      "/srv/shared/code/newstack/crypto/bench/garbled-circuit/ot-reference/patches/macoro-portability.patch"
+    ],
+    "cwd": "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/macoro",
+    "log": "command-25.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "cmake",
+      "-S",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/function2",
+      "-B",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/function2/out/build/linux",
+      "-DBUILD_TESTING=OFF",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_TOOLCHAIN_FILE=/dev/shm/gc-ot-20261031/wasi-sdk-34.0-x86_64-linux/share/cmake/wasi-sdk-p1.cmake"
+    ],
+    "cwd": null,
+    "log": "command-26.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "cmake",
+      "--install",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/deps/function2/out/build/linux",
+      "--prefix",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/install"
+    ],
+    "cwd": null,
+    "log": "command-27.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "cmake",
+      "-S",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe",
+      "-B",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/backend-build",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DFETCH_AUTO=ON",
+      "-DFETCH_COPROTO=ON",
+      "-DENABLE_SIMPLESTOT=ON",
+      "-DENABLE_SOFTSPOKEN_OT=ON",
+      "-DENABLE_MOCK_OT=OFF",
+      "-DENABLE_LOGVOLE=OFF",
+      "-DENABLE_SPIN=OFF",
+      "-DENABLE_SPAN_LITE=OFF",
+      "-DENABLE_BOOST=OFF",
+      "-DENABLE_OPENSSL=OFF",
+      "-DENABLE_SODIUM=OFF",
+      "-DENABLE_RELIC=OFF",
+      "-DENABLE_SSE=OFF",
+      "-DENABLE_AVX=OFF",
+      "-DENABLE_AVX2=OFF",
+      "-DENABLE_AVX512=OFF",
+      "-DENABLE_VAES=OFF",
+      "-DENABLE_BMI2=OFF",
+      "-DENABLE_ARM_AES=OFF",
+      "-DENABLE_EDWARDS25519_ASM=OFF",
+      "-DENABLE_EDWARDS25519_IFMA=OFF",
+      "-DLIBOTE_STD_VER=20",
+      "-DCRYPTO_TOOLS_STD_VER=20",
+      "-DLIBOTE_BUILD_DIR=/dev/shm/gc-ot-20261031/reproduction-wasi/backend-build",
+      "-DCRYPTOTOOLS_BUILD_DIR=/dev/shm/gc-ot-20261031/reproduction-wasi/backend-build/cryptoTools",
+      "-DOC_THIRDPARTY_CLONE_DIR=/dev/shm/gc-ot-20261031/reproduction-wasi/deps",
+      "-DOC_THIRDPARTY_INSTALL_PREFIX=/dev/shm/gc-ot-20261031/reproduction-wasi/install",
+      "-DCMAKE_PREFIX_PATH=/dev/shm/gc-ot-20261031/reproduction-wasi/install",
+      "-Dfunction2_DIR=/dev/shm/gc-ot-20261031/reproduction-wasi/install/lib/cmake/function2",
+      "-DLIBDIVIDE_INCLUDE_DIRS=/dev/shm/gc-ot-20261031/reproduction-wasi/install/include",
+      "-DCMAKE_TOOLCHAIN_FILE=/dev/shm/gc-ot-20261031/wasi-sdk-34.0-x86_64-linux/share/cmake/wasi-sdk-p1.cmake",
+      "-DCMAKE_CXX_FLAGS=-fwasm-exceptions -mllvm -wasm-use-legacy-eh=false",
+      "-DCMAKE_EXE_LINKER_FLAGS=-fwasm-exceptions -lunwind -Wl,-z,stack-size=2097152 -Wl,--max-memory=134217728"
+    ],
+    "cwd": null,
+    "log": "command-28.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "cmake",
+      "--build",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/backend-build",
+      "--target",
+      "libOTe",
+      "--parallel",
+      "4"
+    ],
+    "cwd": null,
+    "log": "command-29.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "cmake",
+      "-S",
+      "/srv/shared/code/newstack/crypto/bench/garbled-circuit/ot-reference",
+      "-B",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/probe-build",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLIBOTE_SOURCE=/dev/shm/gc-ot-20261031/reproduction-wasi/libOTe",
+      "-DLIBOTE_BUILD=/dev/shm/gc-ot-20261031/reproduction-wasi/backend-build",
+      "-DDEPENDENCY_ROOT=/dev/shm/gc-ot-20261031/reproduction-wasi/deps",
+      "-DDEPENDENCY_PREFIX=/dev/shm/gc-ot-20261031/reproduction-wasi/install",
+      "-DCMAKE_TOOLCHAIN_FILE=/dev/shm/gc-ot-20261031/wasi-sdk-34.0-x86_64-linux/share/cmake/wasi-sdk-p1.cmake",
+      "-DCMAKE_CXX_FLAGS=-fwasm-exceptions -mllvm -wasm-use-legacy-eh=false",
+      "-DCMAKE_EXE_LINKER_FLAGS=-fwasm-exceptions -lunwind -Wl,-z,stack-size=2097152 -Wl,--max-memory=134217728"
+    ],
+    "cwd": null,
+    "log": "command-30.log",
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      "cmake",
+      "--build",
+      "/dev/shm/gc-ot-20261031/reproduction-wasi/probe-build",
+      "--parallel",
+      "4"
+    ],
+    "cwd": null,
+    "log": "command-31.log",
+    "exit_code": 0
+  }
+]

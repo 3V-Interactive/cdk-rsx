@@ -56,6 +56,9 @@ rayon = ["dep:rayon-core"]
 std = ["constant_time_eq/std"]
 traits-preview = ["dep:digest"]
 wasm32_simd = []
+# Opt-in four-output-block XOF on the selected Wasm SIMD backend. Defaults stay unchanged.
+wasm_xof4 = ["wasm32_simd"]
+prepared_prefix64 = ["zeroize"]
 zeroize = [
     "dep:zeroize",
     "arrayvec/zeroize",
@@ -106,6 +109,9 @@ default-features = false
 
 [dev-dependencies.chacha20]
 version = "0.10.0"
+
+[dev-dependencies.reference_impl]
+path = "../../../../bench/garbled-circuit/reference-blake3"
 
 [dev-dependencies.ciborium]
 version = "0.2.2"

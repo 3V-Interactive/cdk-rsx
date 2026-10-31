@@ -333,6 +333,10 @@ impl Platform {
             Platform::AVX512 => unsafe {
                 crate::avx512::xof_many(cv, block, block_len, counter, flags, out)
             },
+            #[cfg(all(blake3_wasm32_simd, feature = "wasm_xof4"))]
+            Platform::WASM32_SIMD => {
+                crate::wasm32_simd::xof_many(cv, block, block_len, counter, flags, out)
+            }
             _ => {
                 // For platforms without an optimized xof_many, fall back to a loop over
                 // compress_xof. This is still faster than portable code.

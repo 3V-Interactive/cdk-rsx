@@ -1,0 +1,7 @@
+{
+  "target": "wasi",
+  "binary": "/dev/shm/gc-ot-20261031/reproduction-wasi/probe-build/gc_ot_probe",
+  "sha256": "61025a9915de9e562bb269d028970a461c74513fba1143ed93a8aae429dd0f9f",
+  "bytes": 5188444,
+  "scope": "Standalone qualification fixture; not an IC canister or a Rust OT adapter"
+}

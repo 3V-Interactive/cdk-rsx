@@ -1,0 +1,36 @@
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+    Finished `test` profile [optimized] target(s) in 0.70s
+     Running unittests src/lib.rs (/dev/shm/lz4-finish-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-garbled-circuit/bf5e37961c851c57/out/cdk_rsx_crypto_garbled_circuit-bf5e37961c851c57)
+
+running 22 tests
+test circuit::tests::all_party_secret_owners_have_drop_wiping ... ok
+test circuit::tests::free_xor_and_not_all_boolean_inputs ... ok
+test circuit::tests::fresh_query_changes_garbling_and_fixture_has_exact_tables ... ok
+test circuit::tests::independent_openssl_half_gate_vectors ... ok
+test circuit::tests::structural_counts_separate_garbler_and_evaluator ... ok
+test frame::tests::exact_borrowed_roundtrip_and_bad_lengths ... ok
+test frame::tests::reject_external_route_and_overflow ... ok
+test circuit::tests::malformed_output_rejects_and_both_valid_labels_decode ... ok
+test hash::tests::aes_fips_197_known_answer ... ok
+test hash::tests::doubling_matches_independent_u128_expression ... ok
+test hash::tests::independent_openssl_hash_vectors ... ok
+test hash::tests::polynomial_doubling_boundaries ... ok
+test label::tests::delta_requires_opposite_permutation_bits ... ok
+test label::tests::secret_owners_are_wiped_on_drop ... ok
+test label::tests::xor_and_permutation_bit ... ok
+test prg::tests::domain_separation_covers_every_input ... ok
+test prg::tests::overflow_rejects_before_mutating_output_or_position ... ok
+test prg::tests::chunking_equivalence_and_exact_derive_key_mode ... ok
+test prg::tests::private_rng_has_explicit_drop_wiping ... ok
+test suite::tests::checked_in_descriptor_is_canonical_utf8 ... ok
+test circuit::tests::half_gates_all_boolean_inputs_and_large_gate_ids ... ok
+test circuit::tests::equality_all_65536_pairs_with_fresh_garblings ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+   Doc-tests cdk_rsx_crypto_garbled_circuit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

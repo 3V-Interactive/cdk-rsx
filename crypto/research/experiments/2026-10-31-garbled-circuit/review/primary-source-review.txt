@@ -1,0 +1,128 @@
+Independent primary-source and fixture review, 31 October 2026
+
+Scope: reusable garbling functions, the fixed equality fixture and benchmark
+measurement boundaries. This review neither builds Cargo nor starts a server.
+The Python/OpenSSL vectors are independent of the Rust implementation.
+
+R1: Zahur, Rosulek and Evans, Two Halves Make a Whole (EUROCRYPT 2015)
+https://www.cs.virginia.edu/evans/pubs/ec2015/halfgates.pdf
+Downloaded 385581 bytes; SHA-256
+789ecaf8651b6dc8341d6033f951d76c0e6f4b04427cdde26cf91ecfb0af3083.
+Read Figure 2, Definition 2 and the neighboring security discussion directly.
+
+Figure 2 yields TG=H(A0,j)^H(A1,j)^pb*Delta and
+TE=H(B0,j')^H(B1,j')^A0. The output-zero halves are
+H(A0,j)^pa*TG and H(B0,j')^pb*(TE^A0). Evaluation uses
+H(A,j)^sa*TG and H(B,j')^sb*(TE^A). Hence each AND table holds two
+128-bit blocks, with four hashes for garbling and two for evaluation.
+Definition 2 uses H(x,i)=pi(K)^K with K=2x^i and field doubling.
+The repository separately fixes AES's public zero key, LE128 byte order,
+the polynomial, and j=2*g, j'=2*g+1. These choices must be tested explicitly.
+The original proof is in an ideal-permutation model, with an asymptotic
+advantage expression O((qQ+q^2)/2^k). Section 4 says Figure 2 provides no
+authenticity; it discusses separate output-decoding modifications.
+
+R6: Guo, Katz, Wang, Weng and Yu, Better Concrete Security for Half-Gates
+Garbling (in the Multi-Instance Setting), ePrint 2019/1168 / CRYPTO 2020
+https://eprint.iacr.org/2019/1168
+The primary abstract was accessible. The full ePrint PDF returned HTTP 403
+through both the browser and direct HTTPS download; no claim here depends on
+having read that unavailable PDF's complete proof or exact constants.
+The authors' NIST presentation was read directly as an additional primary source:
+https://csrc.nist.gov/CSRC/media/Events/mpts2020/slides/mpts2020-2c1-brief-xiao.pdf
+Downloaded 931871 bytes; SHA-256
+a42efd1d2b472abb19759bdb4d08aa2b932394c44103ab8b42462740c7ce1422.
+The abstract describes an O(2^k/C) attack on fixed-key instantiations, with C
+counting nonfree gates across independent executions. Slide 3 states that
+changing free-XOR Delta alone does not remove that multi-instance degradation.
+Their proposed rekeyed hash and randomized tweak starts are a different
+construction. They are not implemented by silently renaming this baseline.
+Thus 128-bit labels do not establish 128-bit concrete security independent of
+gate/session/query volume. No exact production query budget is qualified here.
+
+Backend identity and constant-time scope
+
+Reviewed the actual locally cached RustCrypto aes 0.8.4 crate, registry checksum
+b169f7a6d4742236a0a00c541b845991d0ac43e546831af1249753ab4c3aa3a0,
+upstream VCS commit f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b,
+path aes in https://github.com/RustCrypto/block-ciphers.
+https://github.com/RustCrypto/block-ciphers/tree/f2dbee516b4d0cf4cb4f3045d09e35b5fd80087b/aes
+
+src/lib.rs selects software on Wasm: only x86/x86_64 and configured aarch64
+select their intrinsics/autodetection modules. src/soft.rs selects fixslice64
+for 64-bit targets and fixslice32 otherwise. The software backend consists of
+fixed bitwise/arithmetic schedules, not secret-indexed lookup tables. The
+zeroize feature supplies Drop wiping for AES schedules. The AES schedule here
+belongs to an explicitly public zero key. Native x86 normally uses AES-NI when
+available; --cfg aes_force_soft is needed to exercise software in native tests.
+Neither native timing nor the backend's software name proves installed IC cost.
+
+Source review found masked candidate selection, both complete output-label
+comparisons through subtle::ConstantTimeEq before the validity branch, fixed
+LSB-first equality traversal, and u128 widening before 2*g. The private Delta,
+WirePair, AliceQueryState, BobQueryState, OutputSecret and Prg owners have no
+Clone, Debug or Serde derivation and have explicit drop-wipe paths. Public
+evaluator material is a separate copyable carrier. API array inputs/outputs
+can be copied by callers; source wiping is not a claim about compiler spills,
+registers or caller copies. An emitted-code review is a separate scope.
+
+Independent fixtures
+
+algo/garbled-circuit/fixtures/generate_reference.py uses Python arbitrary-
+precision integer arithmetic and the OpenSSL 3.4.3 AES-128-ECB command, never
+Rust output. It checks two standard AES examples before deriving any vector.
+12 hash rows cover carry reduction, byte order and full-width tweak boundaries.
+Eight half-gate rows cover all select-bit combinations, high gate indices and
+all 32 Boolean evaluations. Every row retains TG, TE and both output labels;
+the JSON additionally retains every hash/intermediate and the exact 32-byte
+TG||TE table. Decimal strings retain large integers exactly in JSON consumers.
+Byte-for-byte generation checks matched. An additional Node/OpenSSL script
+checked all vectors using bytewise field arithmetic, independently of the
+Python generator's integer expressions. Both AES interfaces use OpenSSL; this
+is not a claim of two independent AES backend implementations. Fixture hashes
+and source hashes are retained in source-identities.json.
+
+Original generator/vector license: MIT, with complete license in fixtures/.
+No implementation source or paper text was copied. AES is an external crate
+under MIT OR Apache-2.0. OpenSSL 3.4.3 is external Apache-2.0 oracle software.
+R6 metadata identifies CC BY for the ePrint; research PDFs were read in
+/dev/shm only, not vendored. R1 redistribution permission was not assumed.
+
+Measurement-source review
+
+Read crypto/research/measurement.md and its four actual IC source files. All
+four local hashes match the pinned review hashes in that measurement contract.
+In deterministic.rs the memory tracker debits the number of 4 KiB OS pages
+within an aligned 64 KiB Wasm region times configured overhead for first access
+and, when tracking modifications, first dirtying. At the documented 5000 per
+OS page this is 80000 for each category. First-fault placement and previous
+messages' warmup do not authorize subtracting these fees from results.
+linker.rs charges the performance_counter API before reading Counter 0;
+system_api_complexity.rs sets that overhead to 200 instructions. The ending
+probe is consequently included in a raw interval, with block prepayment also
+affecting source boundaries. The selected actual PocketIC binary, its catalog
+and source snapshot must still accompany each result; matching source alone
+does not qualify a run or make the current whole IC worktree pristine.
+
+The benchmark's current Rust run region is synchronous, contains no await,
+black-boxes inputs/outputs and retains all outputs for post-timer checks.
+Driver checksum allocation and checks are outside body timing but belong in
+the authoritative whole update. Cached AES block/hash/AND and PRG-fill cases
+exclude context construction. A separate AES-setup case measures construction
+and retention of the fixed public-zero-key schedule. Equality garbling includes
+fresh PRG and garbling construction. Borrowed equality evaluation omits party-owner drop and
+OT. A separate instrumented artifact checks logical operation counts; primary
+performance must use the counter-free artifact. Native/Wasm checksums establish
+target agreement, complemented by the independent AES/half-gate KATs.
+
+Working malicious OT, if independently qualified later, would not supply a
+malicious-garbler proof, external-state/input consistency, selective-failure
+protection, fairness or a complete protocol. Unimplemented OT/composition costs
+must remain explicit null/blocked entries rather than estimated timings.
+
+Final actual-IC audit is retained separately in ic-audit.json and concise.md.
+Both primary runs have byte-identical canonical Wasm and 34 identical cost
+rows. Their 550 traces plus the separate instrumented correctness trace passed
+independent archive, checksum, counter, page and cycle-ledger verification.
+No dynamic per-block instruction profiles were captured. Trace completeness
+does not turn charge-rule source snippets into dynamic source attribution.

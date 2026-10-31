@@ -1,0 +1,19 @@
+diff --git a/coproto/Common/error_code.h b/coproto/Common/error_code.h
+index 86f7345..ace5061 100644
+--- a/coproto/Common/error_code.h
++++ b/coproto/Common/error_code.h
+@@ -8,6 +8,7 @@
+ 
+ 
+ #include  <system_error>
++#include <exception>
+ 
+ 
+ 
+@@ -78,4 +79,4 @@ namespace coproto
+ 		}
+ 	}
+ 
+-}
+\ No newline at end of file
++}

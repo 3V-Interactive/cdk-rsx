@@ -1,0 +1,15 @@
+p2p-gc-bench/v1
+scope=reusable-functions-and-fixed-equality-fixture;honest-execution-garbling
+circuit=balanced-equality-u8/v1;lsb-first;8-xor;8-not;7-and;gate-ids-0-through-6
+label=128-bit;selection-bit=byte0-bit0;free-xor;delta-bit0=1
+and=Zahur-Rosulek-Evans-2015-Figure2;tg-followed-by-te;32-bytes
+gate-hash=AES128-zero-key(gf128-double(label)-xor-LE128(tweak))-xor-same
+gf128=byte0-low-coefficients;polynomial=x^128+x^7+x^2+x+1;reduce-0x87
+gate-tweaks=u128(2*g),u128(2*g+1);same-tweak-for-candidate-labels
+private-rng=BLAKE3-derive-key-XOF;p2p-gc-bench/v1/private-rng;seed32-session32-queryLE64-purpose8
+rng-purposes=garbling0;base-ot1;ot-extension2
+base-ot=Chou-Orlandi-revised;libOTe-5d419c34a3847515fac7572e7275a0aa20cf1159
+extension=revised-malicious-SoftSpokenOT;libOTe-5d419c34a3847515fac7572e7275a0aa20cf1159;documented-defaults
+ot-status=reference-qualification-required;no-substitute-or-simulated-ot
+framing=versionLE16-suite32-session32-queryLE64-phase8-direction8-sequenceLE32-payload-lengthLE32;84-bytes
+security=no-malicious-garbling-proof;no-input-state-consistency-proof;finite-query-concrete-security-unqualified
