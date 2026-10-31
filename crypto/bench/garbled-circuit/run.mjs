@@ -15,7 +15,8 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const HELP=`Usage: node crypto/bench/garbled-circuit/run.mjs --artifact DIR --reference JSON --reference-receipt JSON --out NEW_DIR --pocket-ic BINARY
   --samples 2|3      Freshly staged independent update samples (default2)
   --seed U64         Must match native reference (default1, public benchmark seed)
-  --cases ID,ID      Select exact gate-only function cases; default complete matrix
+  --cases ID,ID      Select exact function cases; default complete matrix
+  --profile-case IDS Profile the first N1000 body for selected IDs; source-attribution diagnostic
   --dry-run          Print measured and explicitly blocked protocol matrix
   --correctness-only --instrumented  Separate counter image; no performance rows
   --help
@@ -125,10 +126,12 @@ function summarize(artifact,row,samples,controls,{control=false}={}) {
 
 export async function main(argv=process.argv.slice(2)) {
   const opt=options(argv),plan=selectedRows(opt);
+  const profiledCases=new Set((opt['profile-case']??'').split(',').filter(Boolean));
+  for (const name of profiledCases) assert.ok(plan.some(row=>row.case_id===name&&row.batch===1000),`No N1000 population selected for profile ${name}`);
   if (opt.help) {console.log(HELP);return;}
   if (opt['dry-run']) {console.log(JSON.stringify({gc_suite_id:SUITE,measured:plan.map(row=>({...row,...rowProfile(row)})),blocked:blockedRows()},null,2));return;}
   for (const name of ['artifact','reference','reference-receipt','out','pocket-ic']) assert.ok(opt[name],HELP);
-  const [{createSession,traceCall,inspectCanister,PINNED_POCKET_IC_SHA256},{execution}]=await Promise.all([
+  const [{createSession,traceCall,inspectCanister,PINNED_POCKET_IC_SHA256},{execution,profile,symbolize}]=await Promise.all([
     import('../../../bench/minima-graph/measurement.mjs'),
     import('../profile.mjs')]);
   const output=resolve(opt.out);await mkdir(dirname(output),{recursive:true});await mkdir(output);
@@ -169,10 +172,17 @@ export async function main(argv=process.argv.slice(2)) {
     const status=await inspectCanister(session,id,{label:'installed'});
     assert.equal(Buffer.from(status.status.module_hash[0]).toString('hex'),sha(installed));
     assert.equal((await actor.footprint()).instrumentation,!!opt.instrumented);
-    async function capture(label,method,invoke) {
+    async function capture(label,method,invoke,withProfile=false) {
       try {
-        const measured=await traceCall(session,{canisterId:id,label,invoke,profile:false,expectedCalls:1});
+        const measured=await traceCall(session,{canisterId:id,label,invoke,profile:withProfile,expectedCalls:1});
         const entry=execution(measured,method);
+        if (withProfile) {
+          const summary=profile(measured);
+          await save(join(output,`${label}.profile.json`),summary);
+          const debugArtifact={...artifact,manifestPath:artifact.receipt.manifestPath,receipt:{...artifact.receipt,debugArtifacts:manifest.outputs.some(row=>row.path.endsWith('.origin.json'))&&manifest.outputs.some(row=>row.path.endsWith('.debug-sources.json.gz'))}};
+          const source=await symbolize(debugArtifact,measured.tracePath,join(output,`${label}.source.json`),'auto');
+          await save(join(output,`${label}.symbolization.json`),source);
+        }
         return {ok:true,reply:measured.value,endpoint:{instructions:entry.instructions,
           pageAccessInstructions:entry.page_access_instructions,executionAccounting:entry.executionAccounting,
           tracePath:measured.tracePath,hostMillis:measured.hostMillis,cycleDebit:measured.metadata.cycleDebit,
@@ -251,7 +261,7 @@ export async function main(argv=process.argv.slice(2)) {
         if (!staged.ok||!staged.reply.ok) {
           (control?controls:samples).push({ok:false,reply:null,error:staged.error??staged.reply.error});continue;
         }
-        const reply=await capture(label,'run',()=>actor.run(staged.reply.fixture_id,control));
+        const reply=await capture(label,'run',()=>actor.run(staged.reply.fixture_id,control),!control&&sample===0&&row.batch===1000&&profiledCases.has(row.case_id));
         const footprint=await actor.footprint();
         reply.wasm_pages=unwrap(footprint.wasm_pages);reply.heap_capacity_bytes=unwrap(footprint.heap_capacity_bytes);
         reply.benchmark_request_bytes=encodeWireArgs(artifact.iface,'run',[staged.reply.fixture_id,control]).length;
@@ -282,7 +292,7 @@ export async function main(argv=process.argv.slice(2)) {
     const complete=rows.every(row=>row.status==='MEASURED'||row.status==='BLOCKED');
     await save(join(output,'results.json'),{status:complete?'PASS':'PARTIAL',gc_suite_id:SUITE,standalone_profiles:reference.standalone_profiles,rows,details,
       protocol_status:'BLOCKED: base/chosen OT and full private protocol unimplemented; gate-only measurements only.',
-      scope:'Raw body, separate harness and complete whole-message/page instructions retained. No network or full protocol cost claim.'});
+      profiled_cases:[...profiledCases],scope:'Raw body, separate harness and complete whole-message/page instructions retained. Optional source profiles are diagnostics. No network or full protocol cost claim.'});
     await writeFile(join(output,'results.csv'),csv(rows),{flag:'wx'});
     if (!complete) process.exitCode=1;
   } catch(error) {

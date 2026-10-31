@@ -62,8 +62,10 @@ for row SIMD on individual blocks and four-counter SIMD on bulk output.
 The public byte stream, nonce convention and counter limits remain identical.
 The Wasm64 feature uses the repository's pinned nightly compiler; no native
 cryptography host calls are involved. Fixed-size unaligned vector loads/stores
-and volatile vector wiping are confined to one private module. Both paths
-retain the same upstream buffering wrapper. The
+and volatile vector wiping are confined to one private module. The native path retains the upstream wrapper. The SIMD path uses a private
+overwrite/cache owner, writes complete tail rows directly to the caller, and
+reuses counter-independent work across bulk groups. Both preserve the same
+public stream preflight, exact byte sequence and drop wiping. The
 [original ChaCha paper](https://cr.yp.to/chacha/chacha-20080120.pdf)
 introduces the 8/12/20-round family. [RFC 8439](https://www.rfc-editor.org/rfc/rfc8439.html)
 defines the 20-round IETF construction; it does not standardize the reduced

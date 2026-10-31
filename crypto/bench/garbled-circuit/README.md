@@ -232,3 +232,10 @@ scalar bytes. Its full-byte checks include the final four counter blocks and
 terminal rejection. The standard scalar control and optimized GC image remain
 separate. Session preparation and private entropy acquisition are not included
 in prepared-stream fills.
+
+For bounded source profiling, use `--profile-case ID,ID` with selected cases.
+Only the first actual N1000 body for each named case is profiled; normal controls
+and other samples remain separate. The runner saves complete IC charge ledgers
+and symbolizes prepaid block boundaries against the matching canonical source/
+DWARF sidecars. Those locations are not instruction charges for individual lines.
+Profiles cover the entire checked update, including post-counter checks.

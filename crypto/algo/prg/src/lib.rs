@@ -16,21 +16,38 @@
 //! or output buffers, whose lifetimes remain the caller's responsibility.
 #![no_std]
 #![cfg_attr(not(test), deny(unsafe_code))]
-#![cfg_attr(all(target_arch = "wasm64", feature = "wasm-simd"), feature(simd_wasm64))]
+#![cfg_attr(
+    all(target_arch = "wasm64", feature = "wasm-simd"),
+    feature(simd_wasm64)
+)]
 
 // Unsafe operations are restricted to fixed-size loads/stores and owned
 // vector wiping in this target-gated module. The public API stays safe Rust.
-#[cfg(all(feature = "wasm-simd", any(target_arch = "wasm32", target_arch = "wasm64")))]
+#[cfg(all(
+    feature = "wasm-simd",
+    any(target_arch = "wasm32", target_arch = "wasm64")
+))]
 #[allow(unsafe_code)]
 mod wasm_simd;
 
 use chacha20::variants::Ietf;
-use chacha20::{R8, R12, R20};
-#[cfg(not(all(feature = "wasm-simd", any(target_arch = "wasm32", target_arch = "wasm64"))))]
+#[cfg(not(all(
+    feature = "wasm-simd",
+    any(target_arch = "wasm32", target_arch = "wasm64")
+)))]
 use chacha20::{ChaCha8, ChaCha12, ChaCha20, ChaChaCore};
-#[cfg(all(feature = "wasm-simd", any(target_arch = "wasm32", target_arch = "wasm64")))]
+use chacha20::{R8, R12, R20};
+use cipher::KeyIvInit;
+#[cfg(not(all(
+    feature = "wasm-simd",
+    any(target_arch = "wasm32", target_arch = "wasm64")
+)))]
+use cipher::StreamCipher;
+#[cfg(all(
+    feature = "wasm-simd",
+    any(target_arch = "wasm32", target_arch = "wasm64")
+))]
 use wasm_simd::{ChaCha8, ChaCha12, ChaCha20, ChaChaCore};
-use cipher::{KeyIvInit, StreamCipher};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 pub type Seed = [u8; 32];
@@ -173,7 +190,7 @@ impl Stream {
         }
         // RustCrypto's checked slice wrapper conservatively excludes the last
         // counter block. We enforce the full IETF byte domain ourselves before
-        // this safe-Rust raw overwrite operation. The underlying u32 counter
+        // this private raw overwrite operation. The underlying u32 counter
         // may wrap after generating its last block, but our private monotonically
         // increasing position forbids generating any subsequent block. Buffered
         // bytes of that last block remain available until position == MAX_BYTES.
@@ -190,8 +207,8 @@ impl Stream {
 impl Drop for Stream {
     fn drop(&mut self) {
         self.position.zeroize();
-        // Each Backend variant owns RustCrypto's core and buffering wrapper;
-        // both have drop wiping enabled by the explicit dependency features.
+        // Each Backend variant owns a core and a buffering owner. The native
+        // upstream and local Wasm SIMD owners both explicitly wipe on drop.
     }
 }
 
@@ -206,21 +223,22 @@ enum Backend {
 impl Backend {
     #[inline]
     fn new(profile: Profile, key: &[u8; 32], nonce: [u8; 12], block: u32) -> Self {
-        let key = Zeroizing::new(chacha20::Key::from(*key));
+        // Borrow the private session key; the core owns its initialized copy.
+        let key: &chacha20::Key = key.into();
         let nonce = nonce.into();
         match profile {
             Profile::GameChaCha8V1 => {
-                let mut core = ChaChaCore::<R8, Ietf>::new(&key, &nonce);
+                let mut core = ChaChaCore::<R8, Ietf>::new(key, &nonce);
                 core.set_block_pos(block);
                 Self::C8(ChaCha8::from_core(core))
             }
             Profile::GameChaCha12V1 => {
-                let mut core = ChaChaCore::<R12, Ietf>::new(&key, &nonce);
+                let mut core = ChaChaCore::<R12, Ietf>::new(key, &nonce);
                 core.set_block_pos(block);
                 Self::C12(ChaCha12::from_core(core))
             }
             Profile::ChaCha20ControlV1 => {
-                let mut core = ChaChaCore::<R20, Ietf>::new(&key, &nonce);
+                let mut core = ChaChaCore::<R20, Ietf>::new(key, &nonce);
                 core.set_block_pos(block);
                 Self::C20(ChaCha20::from_core(core))
             }
