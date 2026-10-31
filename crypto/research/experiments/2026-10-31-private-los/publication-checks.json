@@ -1,0 +1,37 @@
+{
+  "schema": "private-los-publication-checks-v1",
+  "status": "PASS",
+  "indexed_files_verified": 372,
+  "indexed_bytes_verified": 33903276,
+  "selected_populations": 90,
+  "initial_populations": 90,
+  "trace_index_counts": {
+    "selected-results": 770,
+    "counter-checks": 48,
+    "algorithm-regression": 737,
+    "initial-baseline/selected-results": 770,
+    "initial-baseline/counter-checks": 48
+  },
+  "source_and_payload_scope": "Exact archived hashes, full-byte audit, prepared modules and partial source/capture snapshot; complete raw archives stay local.",
+  "report_sha256": "b4cc5ba63c2d6ccdf9196fd8ed2234f40b6008a176e0983c2d36ae3cd6bde19d",
+  "node_matrix_tests": {
+    "passed": 3,
+    "failed": 0
+  },
+  "runner_syntax": "PASS",
+  "new_documentation_links": "PASS",
+  "research_index_check": "PASS",
+  "global_docs_check": {
+    "status": "EXISTING_FAILURES",
+    "missing_historical_simd_receipt_links": 16,
+    "new_los_errors": 0
+  },
+  "compiled_source_edits_during_report_publication": false,
+  "report_comparison_derived_from_actual_rows": "PASS",
+  "evidence_index_table_count": 0,
+  "canonical_build_explicit_features": [
+    "aes-narrow",
+    "prg-xof4",
+    "prg-query-batch"
+  ]
+}

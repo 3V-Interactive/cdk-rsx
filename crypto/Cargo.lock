@@ -344,6 +344,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdk-rsx-crypto-private-los"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-crypto-garbled-circuit",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-private-los-bench"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "cdk-rsx",
+ "cdk-rsx-crypto-garbled-circuit",
+ "cdk-rsx-crypto-private-los",
+ "cdk-rsx-platform",
+ "cdk-rsx-store",
+ "serde_json",
+]
+
+[[package]]
 name = "cdk-rsx-crypto-rsa"
 version = "0.1.0"
 dependencies = [

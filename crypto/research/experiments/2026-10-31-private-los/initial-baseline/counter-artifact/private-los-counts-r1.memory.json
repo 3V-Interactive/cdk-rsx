@@ -1,0 +1,37 @@
+{
+  "active_data_segments": 3,
+  "address_limit": 6442450944,
+  "bootstrap_address": 16777216,
+  "control_base": 2097152,
+  "data_end": 1236281,
+  "heap_base": 1236288,
+  "hot_control_base": 1081344,
+  "hot_control_bytes": 4096,
+  "initial_memory_bytes": 16842752,
+  "memory64": true,
+  "page_size": 65536,
+  "platform_format": 3,
+  "pointer_width": 64,
+  "profile": "cdk-rsx-shared-pages-wasm64-v1",
+  "raw_methods": {
+    "<cdk-rsx internal> timer_executor": "update"
+  },
+  "stack_bytes": 1081344,
+  "startup": "guard-bootstrap-and-clean-then-static-replay-then-catalog-admission",
+  "startup_reset_bytes": 154937,
+  "startup_reset_offset": 1081344,
+  "static_data_base": 1085440,
+  "static_limit": 2097152,
+  "typed_root": {
+    "admission_hook": "__cdk_rsx_memory_abi_admit",
+    "clean_marker_address": 16777296,
+    "clean_marker_magic": 3696964110005785683,
+    "contract": "cdk-rsx-closed-catalog-v1",
+    "digest_check": "after-new-static-replay-before-retained-pointers",
+    "handoff_policy": "quiescent-owners-runtime-recovery-v1",
+    "saved_catalog_address": 16777344,
+    "target_publication": "root-lifecycle-after-successful-conversion"
+  },
+  "upgrade_option": "wasm_memory_persistence=keep",
+  "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+}

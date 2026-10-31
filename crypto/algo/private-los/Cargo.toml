@@ -1,0 +1,24 @@
+[package]
+name = "cdk-rsx-crypto-private-los"
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+gc = { package = "cdk-rsx-crypto-garbled-circuit", path = "../garbled-circuit", default-features = false }
+subtle = { version = "=2.6.1", default-features = false }
+zeroize = { version = "=1.9.1", default-features = false, features = ["alloc"] }
+
+[features]
+default = []
+# Local circuit fixtures only. This is label selection, not oblivious transfer.
+fixture-label-selection = []
+instrumentation = ["gc/instrumentation"]
+wasm-simd = ["gc/wasm-simd"]
+wasm-xof4 = ["gc/wasm-xof4"]
+wasm-query-batch = ["gc/wasm-query-batch"]
+batched-aes = ["gc/batched-aes"]
+aes-simd = ["gc/aes-simd"]
+aes-narrow = ["gc/aes-narrow"]

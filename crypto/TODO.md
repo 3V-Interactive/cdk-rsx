@@ -34,6 +34,19 @@ The [function benchmark](bench/garbled-circuit/README.md) and
 functions, reference-backend qualification and blocked full-protocol cases.
 Do not substitute simulated label selection for chosen-message OT.
 
+## Private LOS circuit functions
+
+- [x] Reusable build-time 0/4/16/64-wall circuits with exact position/touch semantics.
+- [x] Staged role-separated garbling/evaluation and caller-owned reusable scratch.
+- [x] Exhaustive independent geometry over all 262,144 map/position pairs.
+- [x] Actual N1/10/100 stage benchmarks, complete-frame byte oracle and separate structural image.
+- [x] Same-runtime Equality8 and synthetic selector comparisons, with preprocessing unmeasured.
+- [ ] Integrate actual IC OT and an authenticated full private protocol before any protocol cost/privacy claim.
+
+See the [API guide](algo/private-los/README.md) and
+[dated IC evidence](research/benchmarks/2026-10-31-private-los.md). The original
+91-case GC matrix and pinned WASI OT reference remain separate.
+
 ## Core algorithms
 
 - [x] SHA-256: whole hash, compression, rolling-schedule optimized/reference.
