@@ -1,0 +1,21 @@
+{
+  "label": "garbled-circuit",
+  "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round5-narrow-aes-001/selected-artifact/gc-r5-selected.manifest.json",
+  "manifestSha256": "7a9660a9ecf59dc4e82b69706fa5148c7de11f96d09c94ed76dfe331349e88cd",
+  "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round5-narrow-aes-001/selected-artifact/gc-r5-selected.wasm",
+  "wasmSha256": "6a94704495c2f5839ed2ece11d0179bce4e3bb11d50c0f1db42e2c6d6ff3885e",
+  "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round5-narrow-aes-001/selected-artifact/gc-r5-selected.wire.json",
+  "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+  "filesChecked": 10701,
+  "sourceFiles": 10680,
+  "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+  "commit": "a0498c5bda8db03b6bfd9f19919f38ddbf5bd54c",
+  "features": [
+    "aes-narrow",
+    "aes-simd",
+    "game-prg-simd",
+    "prg-query-batch",
+    "prg-simd",
+    "prg-xof4"
+  ]
+}

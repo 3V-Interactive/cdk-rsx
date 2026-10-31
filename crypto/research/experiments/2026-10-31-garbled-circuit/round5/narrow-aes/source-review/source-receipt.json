@@ -1,0 +1,18 @@
+{
+  "scope": "One threshold-only source experiment relative to the frozen narrow1/2 candidate. No main edits or builds.",
+  "patch_sha256": "13f657124103d37d4ecf7d2a303731f97ee810a72d08a575a6ced2ba5f7b8bb5",
+  "patch_bytes": 8206,
+  "changed_files": [
+    "crypto/algo/aes/SIMD128-PROVENANCE.json",
+    "crypto/algo/aes/src/simd128/narrow.rs",
+    "crypto/algo/aes/src/simd128.rs",
+    "crypto/bench/garbled-circuit/canister/src/aes32.rs"
+  ],
+  "baseline_core_sha256": "2e5dbd7e9648bbe91e4be9ce46729f277f4ce04e536ba5050b0f38e93f79a184",
+  "candidate_core_sha256": "cbd43ac4f54f1b6829060dfc563e4f5dcea22d85f0ba5c165ea93abd573bcc9b",
+  "frozen_narrow12_packet": "/dev/shm/gc-aes-round4-20261031/narrow-vpaes.patch",
+  "frozen_narrow12_patch_sha256": "79e49dd4f3c39f4594372c28b70add41a0d36f88b7a4ff8dca4c170e68e8bb3c",
+  "new_table_or_secret_schedule_bytes": 0,
+  "four_block_secret_scratch_bytes": 80,
+  "wasm_size_and_cost": "Unmeasured; root-owned matched screen required."
+}

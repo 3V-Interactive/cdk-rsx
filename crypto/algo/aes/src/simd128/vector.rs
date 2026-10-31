@@ -58,6 +58,73 @@ impl V {
         { Self(u128::from_le_bytes([byte; 16])) }
     }
 
+    /// Register-only byte lookup. All 16 table bytes are independent of secrets.
+    #[cfg(feature = "simd128-vpaes")]
+    #[inline(always)]
+    pub(super) fn swizzle(self, indices: Self) -> Self {
+        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+        { Self(simd::i8x16_swizzle(self.0, indices.0)) }
+        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+        {
+            // Native correctness emulation keeps a fixed public table scan;
+            // no address or loop bound depends on a secret index.
+            let table = self.0.to_le_bytes();
+            let selected = indices.0.to_le_bytes();
+            let output = core::array::from_fn(|lane| {
+                let mut byte = 0u8;
+                for index in 0..16 {
+                    let difference = u16::from(selected[lane] ^ index as u8);
+                    let mask = (difference.wrapping_sub(1) >> 8) as u8;
+                    byte ^= table[index] & mask;
+                }
+                byte
+            });
+            Self(u128::from_le_bytes(output))
+        }
+    }
+
+    #[cfg(feature = "simd128-vpaes")]
+    #[inline(always)]
+    pub(super) fn xtime(self) -> Self {
+        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+        {
+            let high = simd::i8x16_lt(self.0, simd::i8x16_splat(0));
+            Self(simd::v128_xor(
+                simd::i8x16_add(self.0, self.0),
+                simd::v128_and(high, simd::u8x16_splat(0x1b)),
+            ))
+        }
+        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+        {
+            let bytes = self.0.to_le_bytes();
+            Self(u128::from_le_bytes(bytes.map(|x| (x << 1) ^ (0u8.wrapping_sub(x >> 7) & 0x1b))))
+        }
+    }
+
+    #[cfg(feature = "simd128-vpaes")]
+    #[inline(always)]
+    pub(super) fn shift_rows_1(self) -> Self {
+        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+        { Self(simd::i8x16_shuffle::<0, 5, 10, 15, 4, 9, 14, 3, 8, 13, 2, 7, 12, 1, 6, 11>(self.0, self.0)) }
+        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+        {
+            let b = self.0.to_le_bytes();
+            Self(u128::from_le_bytes([b[0], b[5], b[10], b[15], b[4], b[9], b[14], b[3], b[8], b[13], b[2], b[7], b[12], b[1], b[6], b[11]]))
+        }
+    }
+
+    #[cfg(feature = "simd128-vpaes")]
+    #[inline(always)]
+    pub(super) fn shift_rows_3(self) -> Self {
+        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+        { Self(simd::i8x16_shuffle::<0, 13, 10, 7, 4, 1, 14, 11, 8, 5, 2, 15, 12, 9, 6, 3>(self.0, self.0)) }
+        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+        {
+            let b = self.0.to_le_bytes();
+            Self(u128::from_le_bytes([b[0], b[13], b[10], b[7], b[4], b[1], b[14], b[11], b[8], b[5], b[2], b[15], b[12], b[9], b[6], b[3]]))
+        }
+    }
+
     #[inline(always)]
     pub(super) fn rotate_1_0(self) -> Self {
         #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]

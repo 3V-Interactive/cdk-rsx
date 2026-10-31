@@ -1,17 +1,20 @@
 //! AES-128 encryption using portable Wasm SIMD128 Boolean arithmetic.
 //!
-//! One batch holds eight independent AES blocks. Smaller typed methods fill
-//! only their actual lanes and use public zero dummy lanes. No secret selects
-//! an address, branch, shuffle index or work count. Native builds emulate the
-//! same vector operations with u128 for differential correctness tests.
+//! The default SIMD profile uses the qualified eight-plane Boolean kernel.
+//! Optional `simd128-vpaes` selects vector-permutation AES for one/two/four blocks.
+//! Its Wasm constant-time claim requires hardware register-swizzle lowering;
+//! a runtime software fallback may use secret indices. Native emulation uses
+//! a fixed public masked scan. Eight blocks retain the Boolean kernel.
 //!
-//! The S-box is the pinned RustCrypto 0.8.4 straight-line Boolean program;
-//! its gate expressions are unchanged. The byte-oriented fixsliced linear
-//! layer is derived from FIPS 197, using constant byte permutations. See the
-//! proposal provenance and proof record before adopting this candidate.
+//! Wide calls retain the pinned RustCrypto 0.8.4 straight-line Boolean S-box.
+//! Narrow calls adapt the maintained OpenSSL vpaes nibble-permutation S-box.
+//! Both use exact FIPS 197 AES bytes and constant-time arithmetic. See the
+//! source provenance and proof record before adopting this candidate.
 
 mod sbox;
 mod vector;
+#[cfg(feature = "simd128-vpaes")]
+mod narrow;
 
 use sbox::sub_bytes;
 use vector::V;
@@ -21,7 +24,10 @@ type State = [V; 8];
 type RoundKeys = [State; 11];
 
 /// Exact implementation profile, distinct from the AES algorithm/byte format.
+#[cfg(not(feature = "simd128-vpaes"))]
 pub const PROFILE_ID: &str = "rustcrypto-aes128-simd128-byte-fixslice-v1";
+#[cfg(feature = "simd128-vpaes")]
+pub const PROFILE_ID: &str = "openssl-vpaes-rustcrypto-aes128-simd128-hybrid-v1";
 /// Number of independent AES blocks held by the Boolean vector kernel.
 pub const PARALLEL_BLOCKS: usize = 8;
 
@@ -36,7 +42,8 @@ pub struct Aes128 {
 
 /// A zero-sized AES-128 owner for the fixed public all-zero key.
 ///
-/// Every instance reads the same immutable 1,408-byte preexpanded schedule.
+/// Wide calls share a 1,408-byte immutable preexpanded schedule. Optional
+/// narrow calls share separate 176-byte round bytes. The owner remains ZST.
 /// Construction performs no key expansion, allocation, copy or secret wipe.
 /// Named plaintext/ciphertext scratch is still wiped by the shared kernel.
 pub struct ZeroKeyAes128;
@@ -50,17 +57,41 @@ impl Default for ZeroKeyAes128 {
 
 trait KeySource {
     fn add_to(&self, state: &mut State, round: usize);
+    #[cfg(feature = "simd128-vpaes")]
+    fn narrow_round_key(&self, round: usize) -> V;
 }
 impl KeySource for Aes128 {
     #[inline(always)]
     fn add_to(&self, state: &mut State, round: usize) {
         for bit in 0..8 { state[bit] = state[bit] ^ self.round_keys[round][bit]; }
     }
+    #[cfg(feature = "simd128-vpaes")]
+    #[inline(always)]
+    fn narrow_round_key(&self, round: usize) -> V {
+        // Every plane byte is 0x00 or 0xff for a replicated AES key.
+        // Recombine its fixed bit and undo the public fixsliced row layout.
+        let mut key = V::default();
+        for bit in 0..8 {
+            key = key ^ (self.round_keys[round][bit] & V::splat(1 << bit));
+        }
+        match if round == 10 { 0 } else { round % 4 } {
+            0 => key,
+            1 => key.shift_rows_1(),
+            2 => key.final_rows(),
+            3 => key.shift_rows_3(),
+            _ => unreachable!(),
+        }
+    }
 }
 impl KeySource for ZeroKeyAes128 {
     #[inline(always)]
     fn add_to(&self, state: &mut State, round: usize) {
         for bit in 0..8 { state[bit] = state[bit] ^ V::load(&PUBLIC_ZERO_KEYS[round][bit]); }
+    }
+    #[cfg(feature = "simd128-vpaes")]
+    #[inline(always)]
+    fn narrow_round_key(&self, round: usize) -> V {
+        narrow::zero_round_key(round)
     }
 }
 
@@ -110,8 +141,13 @@ macro_rules! encrypt_api {
         impl $owner {
             #[inline]
             pub fn encrypt_block(&self, input: &[u8; 16], output: &mut [u8; 16]) {
-                let state = encrypt_state(self, core::array::from_ref(input));
-                output_from_state(&state, core::slice::from_mut(output));
+                #[cfg(feature = "simd128-vpaes")]
+                narrow::encrypt(self, core::array::from_ref(input), core::array::from_mut(output));
+                #[cfg(not(feature = "simd128-vpaes"))]
+                {
+                    let state = encrypt_state(self, core::array::from_ref(input));
+                    output_from_state(&state, core::slice::from_mut(output));
+                }
             }
 
             #[inline]
@@ -131,8 +167,13 @@ macro_rules! encrypt_api {
 
             #[inline]
             pub fn encrypt_block_in_place(&self, block: &mut [u8; 16]) {
-                let state = encrypt_state(self, core::array::from_ref(block));
-                output_from_state(&state, core::slice::from_mut(block));
+                #[cfg(feature = "simd128-vpaes")]
+                narrow::encrypt_in_place(self, core::array::from_mut(block));
+                #[cfg(not(feature = "simd128-vpaes"))]
+                {
+                    let state = encrypt_state(self, core::array::from_ref(block));
+                    output_from_state(&state, core::slice::from_mut(block));
+                }
             }
 
             #[inline]
@@ -152,12 +193,22 @@ macro_rules! encrypt_api {
 
             #[inline(always)]
             fn encrypt_batch<const N: usize>(&self, input: &[[u8; 16]; N], output: &mut [[u8; 16]; N]) {
+                #[cfg(feature = "simd128-vpaes")]
+                if N <= 4 {
+                    narrow::encrypt(self, input, output);
+                    return;
+                }
                 let state = encrypt_state(self, input);
                 output_from_state(&state, output);
             }
 
             #[inline(always)]
             fn encrypt_batch_in_place<const N: usize>(&self, blocks: &mut [[u8; 16]; N]) {
+                #[cfg(feature = "simd128-vpaes")]
+                if N <= 4 {
+                    narrow::encrypt_in_place(self, blocks);
+                    return;
+                }
                 let state = encrypt_state(self, blocks);
                 output_from_state(&state, blocks);
             }

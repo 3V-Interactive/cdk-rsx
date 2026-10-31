@@ -1,0 +1,57 @@
+{
+  "schema": "gc-aes-narrow-runtime-source-boundary-v1",
+  "scope": "Read-only source evidence and local CPU advertisement, not compiled PocketIC JIT proof or deployed IC identity",
+  "source_files": [
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder.rs",
+      "bytes": 78814,
+      "sha256": "c7f36948a821a1af229314b85ca37416c5742221fc9b8f5ecb73e33b242b1903"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasm_utils/instrumentation.rs",
+      "bytes": 110744,
+      "sha256": "a3cffc8f1069cf1a62f77a12c768e476f54eed6ac39f523ecfcf53d4381a347f"
+    },
+    {
+      "path": "/srv/shared/ic/Cargo.lock",
+      "bytes": 545431,
+      "sha256": "2216f15f4ada4c8525a918bcc107dd58522d9cd8ebcd873e0a81a126ef2494b2"
+    },
+    {
+      "path": "/home/devbox/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasmtime-internal-cranelift-48.0.1/src/func_environ.rs",
+      "bytes": 251615,
+      "sha256": "6b64dde01235e36e79cae7dbc867abd96986c588dc8df6f258640cb214640078"
+    },
+    {
+      "path": "/home/devbox/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wasmtime-48.0.1/src/runtime/vm/libcalls.rs",
+      "bytes": 38847,
+      "sha256": "3dcdcaf8ce7281a0498c794275fa5cd0adc0e77f3891ea6b9fbc96ca2802f105"
+    },
+    {
+      "path": "/home/devbox/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cranelift-codegen-0.135.1/src/isa/x64/lower.isle",
+      "bytes": 223155,
+      "sha256": "c9593b0169b6c123fdf6163887c304f3138624817da52e1b4e111b649bbf4150"
+    }
+  ],
+  "wasmtime": "48.0.1",
+  "cranelift": "0.135.1",
+  "registry_vcs_commit": "7bac2c2775808aaec5d4aa5627a5e447b51102cf",
+  "primary_url_byte_checks": "/dev/shm/gc-aes-narrow-review-20261031/primary-source-verification.json",
+  "wasm_semantics": "i8x16.swizzle selects lane0..15 and returns zero for any other u8 index; no guest-memory index",
+  "hardware_path": "x86 SSSE3 uses register PSHUFB after saturating mask+0x70 correction; branch is compile-time host feature",
+  "software_fallback": "Wasmtime builtin selects arr[byte] or zero under byte>=16; introduces secret-dependent native branch/index",
+  "ic_source_default": "WasmtimeEmbedder::new enables host_cpu_features; no-host-feature helper is explicitly separate",
+  "observed_local_host": {
+    "architecture": "x86_64",
+    "cpuinfo_advertises_ssse3": true
+  },
+  "required_qualification": "Constant-time execution assumption for optional vpaes path requires hardware SIMD lowering in the actual engine/target; functional IC tests and meter costs alone do not prove this. Baseline wide SIMD does not add secret swizzle selectors.",
+  "local_meter_note": {
+    "i8x16_swizzle": 1,
+    "i8x16_shuffle": 3,
+    "i16x8_shr_u": 2,
+    "bitwise_xor_and": 1,
+    "narrow_sbox_counted_primitive_subtotal": 24,
+    "measured": false
+  }
+}

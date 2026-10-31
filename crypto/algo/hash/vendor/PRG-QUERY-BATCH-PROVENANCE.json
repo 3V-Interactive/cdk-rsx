@@ -1,6 +1,6 @@
 {
   "format": "blake3-prepared-query-batch-provenance-v1",
-  "scope": "Post-measurement provenance record for opt-in independent-query scheduling; compiled source bytes are frozen in round4 canonical artifacts. This file was not an input to those builds.",
+  "scope": "Current post-measurement provenance for frozen-profile query batching and measured cutoff, qualified in round5 canonical artifacts. This metadata revision was authored after those builds; exact compiled inputs remain in their frozen archives.",
   "package": {
     "name": "blake3",
     "version": "1.8.7",
@@ -33,7 +33,7 @@
       "counter": 0,
       "flags": 74
     },
-    "scheduling": "Existing seven-round vector4 equations process four independent query suffixes; unused final lanes repeat an admitted query and perform no output store. Distinct from four output blocks of one stream.",
+    "scheduling": "Lengths1..6 use the existing filled-and-wiped single-query readers. Lengths>=7 reuse the unchanged seven-round vector4 equations across independent query suffixes; inactive final lanes repeat an admitted query with no extra store. Distinct from expanding four output blocks of one stream.",
     "query_admission": "Entire query range checked before writes; overflow rejects unchanged; empty succeeds at u64MAX.",
     "secret_storage": "One private640-byte scratch owner is initialized and zeroized on Drop; prepared-prefix owner and stream contracts are unchanged. No erasure claim extends to compiler/register copies."
   },
@@ -44,7 +44,7 @@
     },
     "src/hazmat.rs": {
       "previous_sha256": "571209fe23beef11b2ecbb2adee02ca762bb6d08f111fc9285339da0eb97e1db",
-      "sha256": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee"
+      "sha256": "c65e6c64b209494a54f3888a5b1022fbac7fe6d4f4cbe2fcec2356bd75fea0fc"
     },
     "src/wasm32_simd.rs": {
       "previous_sha256": "a7c9c752133561ac89b55574b8f07583ea072a9d6fe5753c48944dfa0ad4c2d5",
@@ -63,6 +63,19 @@
   "evidence": {
     "curated_round4": "../../../research/experiments/2026-10-31-garbled-circuit/round4/query-batch",
     "proposer_scope": "Source-coupled math model and pinned Noble1.8.0 full-byte comparisons; distinct from native tests and actual IC audits.",
-    "actual_target_scope": "Matched91-population control/selected plus separate instrumented checks;68 bounded batch probes, including17 frozenGC records. See exact review receipts; no OT cost or full protocol claim."
+    "actual_target_scope": "Fresh matched91-population control/selected with cutoff7 plus separate counter image;68 bounded batch probes including17 frozenGC records. Original round4 evidence remains unchanged. IC OT/full protocol costs remain blocked.",
+    "curated_round5": "../../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes"
+  },
+  "dispatch": {
+    "cutoff": 7,
+    "simd_minimum_outputs": 7,
+    "empty_and_full_query_range_check_before_dispatch": true,
+    "measured_crossover_evidence": "../../../research/experiments/2026-10-31-garbled-circuit/round4/query-batch/small-batch-sweep/results.json",
+    "scope": "Cutoff selected from actual earlierN1..16and32 paired calls; fresh round5N1/100/1000qualifies the new binary. No linear projection.",
+    "single_query_reader_lengths": [
+      1,
+      6
+    ],
+    "arithmetic_scope": "Reader means per-query scheduling. The selected Wasm backend may use SIMD arithmetic in compress_xof even on this path; cutoff7 selects four independent-query scheduling, not SIMD versus non-SIMD math."
   }
 }

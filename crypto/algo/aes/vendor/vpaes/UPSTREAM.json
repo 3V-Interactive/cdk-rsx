@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/openssl/openssl",
+  "tag": "openssl-3.4.3",
+  "commit": "474f0e27bc6b23bbc3ae18543ede9315adfddf1a",
+  "files": {
+    "vpaes-x86_64.pl": {
+      "source_path": "crypto/aes/asm/vpaes-x86_64.pl",
+      "url": "https://raw.githubusercontent.com/openssl/openssl/474f0e27bc6b23bbc3ae18543ede9315adfddf1a/crypto/aes/asm/vpaes-x86_64.pl",
+      "bytes": 31638,
+      "sha256": "ff12f993741652518c42fb16561ea91f82c7ac58d6735288647db01aefaff4db"
+    },
+    "LICENSE.txt": {
+      "source_path": "LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/openssl/openssl/474f0e27bc6b23bbc3ae18543ede9315adfddf1a/LICENSE.txt",
+      "bytes": 10175,
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    }
+  }
+}

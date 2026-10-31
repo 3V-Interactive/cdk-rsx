@@ -1,0 +1,44 @@
+{
+  "scope": "Rust-expression/source model plus native OpenSSL oracle; Rust/Wasm execution and measured costs remain root-owned.",
+  "status": "PASS",
+  "sbox_inputs": 256,
+  "native_swizzle_selectors": 256,
+  "narrow_AES_calls": 6827,
+  "narrow_AES_real_blocks": 14174,
+  "vpaes_table_bytes": 96,
+  "compact_zero_key_bytes": 176,
+  "total_explicit_new_constant_bytes": 272,
+  "source_Sbox_primitives": {
+    "swizzle": 9,
+    "xor": 7,
+    "and": 4,
+    "right_shift": 2
+  },
+  "source_primitive_screen": "Local IC source charges swizzle=1, XOR/AND=1 and i16 shift=2: these expressions subtotal 24 versus 113 Boolean expressions in the eight-plane S-box. This is source evidence, not the measured PocketIC binary tariff or a full cost: operands, loads, loops, decoding, wiping, code/layout and pages are excluded.",
+  "sbox_indices": "Only 0..15 or 128..143, so Wasm swizzle and pinned SSSE3 pshufb semantics agree.",
+  "eight_block_equation_body_unchanged": true,
+  "generic_key_expansion_owner_Drop_unchanged": true,
+  "feature": "simd128-vpaes (GC/bench aes-narrow)",
+  "constant_time_scope": "Optional Wasm path requires hardware SIMD register-swizzle lowering. Wasmtime may use a secret-indexed software builtin on x86 without SSSE3. Native path uses a fixed masked public scan. No universal runtime guarantee or runtime detection.",
+  "extra_secret_schedule_bytes": 0,
+  "narrow_secret_scratch_bytes": {
+    "one": 32,
+    "two": 48,
+    "four": 80
+  },
+  "prepared_wasm_size_delta": "Unmeasured; source-only agent cannot build.",
+  "source_sha256": {
+    "proposal/crypto/algo/aes/SIMD128-PROVENANCE.json": "204bf0ece9ce86d158a5508d7370232c695994051703adb85a08fa0212dd2a8a",
+    "proposal/crypto/algo/aes/src/fixslice32/tests.rs": "84108bc903931311fae95b37f070df14c68ee5dc1c8889cc25e23733d3e3e8bd",
+    "proposal/crypto/algo/aes/src/fixslice32.rs": "082c2808a66dcc4a7701c2be0080d9caf45ae5768b587a7ef9629ee1e6ed2d47",
+    "proposal/crypto/algo/aes/src/lib.rs": "326694bee39e40f1f40e2809af1bb361cfb07d3ed26334d88acc1b755db8754f",
+    "proposal/crypto/algo/aes/src/simd128/narrow.rs": "2f66114ee283e94504f653bfb0607051f6d0b08bc09ed50c317fdec0cc2cccf9",
+    "proposal/crypto/algo/aes/src/simd128/narrow_tables.rs": "89586bc0031aa6d848ce03630b7664d3c003df37363a06ed14e9fe80ab5da075",
+    "proposal/crypto/algo/aes/src/simd128/sbox.rs": "466dc0cbbac51684e62a4aa1e6e2eda0bc10f2ff927ad4d3bd52d1999c8aae82",
+    "proposal/crypto/algo/aes/src/simd128/tests.rs": "38e6362230cf867156c9c665909feb19fa4061258d928605c7032cc9fa8cf5e7",
+    "proposal/crypto/algo/aes/src/simd128/vector.rs": "abf14512954ebd46d420f19d04767ca3938bec5c15e3445f3bf6e0a4e22f21c8",
+    "proposal/crypto/algo/aes/src/simd128/zero_keys.rs": "1d61fc8244fae696fffd88ed33d1fba1d41ef0e56f4f03f0190c8020d72982a1",
+    "proposal/crypto/algo/aes/src/simd128.rs": "cbd43ac4f54f1b6829060dfc563e4f5dcea22d85f0ba5c165ea93abd573bcc9b",
+    "proposal/crypto/bench/garbled-circuit/canister/src/aes32.rs": "51ee52bcc022bf774c1c5e436c4594de34a228d08e70a338cddae27b6eb60508"
+  }
+}

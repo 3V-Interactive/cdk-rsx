@@ -12,6 +12,9 @@ default = []
 fixslice32 = ["dep:cipher", "dep:zeroize"]
 # Independent Wasm SIMD128 backend; native u128 is correctness emulation.
 simd128 = ["dep:zeroize"]
+# Opt-in narrow vpaes. Wasm constant-time use requires hardware register-swizzle
+# lowering; the baseline simd128 path does not use secret swizzle indices.
+simd128-vpaes = ["simd128"]
 
 [dependencies]
 cipher = { version = "=0.4.4", default-features = false, optional = true }

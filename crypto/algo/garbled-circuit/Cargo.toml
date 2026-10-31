@@ -29,3 +29,6 @@ batched-aes = []
 
 # Eight-lane constant-time Boolean SIMD AES with a public-zero-key owner.
 aes-simd = ["dep:aes-kernels", "aes-kernels/simd128", "batched-aes"]
+
+# Optional narrow-block vpaes; requires the documented hardware SIMD lowering.
+aes-narrow = ["aes-simd", "aes-kernels/simd128-vpaes"]

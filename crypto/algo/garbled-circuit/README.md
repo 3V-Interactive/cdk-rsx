@@ -8,11 +8,15 @@ application or a maliciously secure computation protocol.
 The core provides 128-bit labels, Free-XOR/NOT, little-endian GF doubling,
 cached public-zero-key AES-128 hashing, ZRE Half-Gates and BLAKE3 derive-key/XOF
 private randomness. Each AND emits exactly `tg || te` (32 bytes), using four
-garbler hashes and two evaluator hashes. AES uses RustCrypto's portable
+garbler hashes and two evaluator hashes. Default AES uses RustCrypto's portable
 constant-time software backend in Wasm; it is not a native crypto host call.
 
-For IC workloads, enable `wasm-xof4` and `aes-simd`. They reuse BLAKE3 SIMD
-and fill the eight-lane Boolean AES kernel across independent gates. The
+For the qualified IC engine, enable `wasm-xof4` and `aes-narrow`. One/two/four
+AES blocks use the optional byte-vector kernel; eight-block batches retain the
+Boolean kernel. This choice requires hardware register-swizzle lowering for
+secret indices, as recorded in the
+[supported-engine review](../../research/benchmarks/2026-10-31-garbled-circuit-round5.md).
+The independent `aes-simd` Boolean control uses no secret shuffle indices. The
 construction, labels and tables stay unchanged. `batched-aes` without
 `aes-simd` is the four-lane AES64 control; the featureless equations are the
 readable scalar control. The dominated GC AES32 selector was removed; the
@@ -22,7 +26,9 @@ For consecutive independent 32-byte secrets, `wasm-query-batch` additionally
 enables four-query BLAKE3 SIMD scheduling. It preserves the frozen suite and
 each stream's bytes; this differs from expanding four XOF blocks of one stream.
 The feature is opt-in. Native and feature-off builds use the same API with
-scalar per-query readers.
+independent per-query readers. Lengths one through six also use those readers in
+the SIMD build; the measured dispatch cutoff is seven. Empty and query-range
+checks still finish before any output write.
 
 Prepare a private seed/session prefix once, then create per-query streams:
 
@@ -75,8 +81,8 @@ tests, actual IC measurements, JSON/CSV evidence and the list of blocked cases.
 integer equations and OpenSSL AES, rather than the Rust implementation under
 test. The instrumented build checks structural operation counts separately
 from the primary cost artifact.
-The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-round4.md)
-compares matched scalar/optimized calls and retains whole-call costs alongside
+The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-round5.md)
+compares matched kernel variants and retains whole-call costs alongside
 the crypto-body counters.
 
 This fixed-key AES/128-bit-label baseline does not establish 128-bit security

@@ -2,11 +2,13 @@
 
 For the separate honest-execution garbling foundation, use
 [`PrgSession` and the gate functions](algo/garbled-circuit/README.md) with
-`wasm-xof4` and `aes-simd` on IC. For bulk independent 32-byte secrets,
+`wasm-xof4` and `aes-narrow` on the qualified IC engine, with the documented
+hardware register-swizzle assumption. One/two/four AES blocks use the narrow
+kernel; eight-block batches retain Boolean AES. For independent 32-byte secrets,
 `PrgSession::fill_secrets` with `wasm-query-batch` preserves the same BLAKE3
-bytes; see its [matched batch measurements](research/benchmarks/2026-10-31-garbled-circuit-round4.md).
-The single-secret batch is currently slower than an ordinary stream. The
-[measured comparison](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
+bytes and now uses single-query readers for lengths up to six; SIMD starts at seven.
+The prior single-secret SIMD regression is removed in the fresh measurements.
+The [measured comparison](research/benchmarks/2026-10-31-garbled-circuit-round5.md)
 uses its own 1/100/1000-operation and fill-size populations; it does not follow
 the 100-operation default of the standard-algorithm tables below. OT integration
 and a complete private application protocol remain separate qualification work.
@@ -14,9 +16,10 @@ and a complete private application protocol remain separate qualification work.
 For separately profiled game randomness, [seeded ChaCha8/12](algo/prg/README.md)
 with `wasm-simd` offers measured alternatives. These change the randomness
 contract and retain explicit reduced-round choices; they do not replace the
-frozen BLAKE3 garbling suite. See the same report for body and whole-update
-costs. The [general-key AES32 primitive](algo/aes/README.md) is a separate
-reference; the selected GC uses eight-lane Boolean SIMD AES.
+frozen BLAKE3 garbling suite. The
+[separate PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
+retain their body and whole-update costs. The [general-key AES32 primitive](algo/aes/README.md) is a separate
+reference. The independent `aes-simd` Boolean control remains available.
 
 These choices cover the measured standard algorithms and distinct workload
 contracts. Unless a table explicitly states otherwise, costs are **100 operations

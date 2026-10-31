@@ -64,13 +64,14 @@ batch rows. Original case identities and labels remain stable.
 | General-key fixslice32 AES, one/two/four actual blocks per invocation | 1, 100, 1000 invocations |
 
 The recommended command measures the scalar reference, a fresh SIMD-AES/PRG
-`control` and the matching `selected` image with `prg-query-batch`, then checks a
+`control` and the matching `selected` image with `aes-narrow`, then checks a
 separate selected instrumented image. All 91 populations execute at their actual sizes.
+Both matched images enable `prg-query-batch`, including its measured cutoff.
 An empty `GC_PRG_VARIANTS` value runs only the scalar reference. Optional
 `prg-simd` and `prg-xof4` variants inspect BLAKE3 expansion independently.
-See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round4.md).
-The control feature list in `run.sh` was corrected after the recorded round4
-measurements to match their actual SIMD-AES control. The component native,
+See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round5.md).
+The feature lists in `run.sh` were updated after the recorded round5
+measurements to match their actual paired images. The component native,
 canonical-build and runner commands were qualified; this updated packaging
 script has not been rerun as a complete command.
 
@@ -125,8 +126,11 @@ purpose and packed output shape. Its body makes one
 cleanup. Cold `Prg::new` references and checks remain outside the counter and
 inside whole updates. Canister `prg-query-batch` enables core
 `wasm-query-batch` and the vendor's `prepared_query_batch`; feature-off controls
-use scalar readers through the same API. This batches independent queries,
+use single-query readers through the same API. This batches independent queries,
 while `prg-xof4` expands one stream. Both preserve the frozen GC byte contract.
+The SIMD build now retains single-query readers for lengths one through six; seven
+is the crossover selected from actual small-batch measurements. Fresh target
+N=1/100/1000 measurements qualify that dispatch without extrapolation.
 
 Every run, including instrumented correctness-only images, first executes a
 separate bytewise XOF qualification endpoint. The scalar native reference freezes
@@ -183,6 +187,12 @@ an equivalent AES backend.
 The old GC AES32 selector was discarded after measurement. The `aes-simd`
 feature selects eight-lane Boolean AES; `batched-aes` alone is the AES64 control.
 The generic AES32 primitive and its nine cost rows remain a separate reference.
+`aes-narrow` selects byte-vector one/two/four-block methods and keeps Boolean
+eight-block batches. Its constant-time claim requires supported-engine
+hardware register-swizzle lowering. The unchanged 32-record target probe
+checks 1,792 repeated API block results across 256 distinct key/input pairs,
+including borrowed/in-place narrow methods; these are correctness checks,
+not generic secret-key performance claims.
 
 The post-counter checks consume every output. AND garbling checks all four
 Boolean inputs per generated gate; equality compares its decoded answer with

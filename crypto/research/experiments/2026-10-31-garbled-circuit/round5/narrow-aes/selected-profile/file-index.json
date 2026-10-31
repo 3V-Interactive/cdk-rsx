@@ -1,0 +1,80 @@
+[
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/artifact.json",
+    "bytes": 1062,
+    "sha256": "0b172a6e3747e0179911d89683a78fa14cc25978aa3399baf5fd0b1b3ef45e85",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/correctness.json",
+    "bytes": 2613042,
+    "sha256": "2a9a5ad53a2c0cae2bb49314145a9357440c0acfe80656415846bbc09c420355",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/g045-s0-body.profile.json",
+    "bytes": 160609,
+    "sha256": "f3e857d230e1eb8b1ad0fef67e777fa46900c332751ab6ead46ebfb77565fb1e",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/g045-s0-body.source.json",
+    "bytes": 1207748,
+    "sha256": "e82e0657b6b2bc75e2500aa39b3519fe0072545859ee104db411c820575baad6",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/g045-s0-body.symbolization.json",
+    "bytes": 527,
+    "sha256": "981a714ee01ab27e409d7bd1cba1970f1ceddb0a9a5d0122c43d0fad762e64a2",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/host-codec.json",
+    "bytes": 601,
+    "sha256": "4884192db1a4125e154b239848bea299bca613eda3543e26772c404d3e99854d",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/host-receipt.json",
+    "bytes": 21276,
+    "sha256": "325b808cc926f679a753f1b675f025d7345b83e2207f46f63a0ec6e971ec40e2",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/installation.json",
+    "bytes": 240,
+    "sha256": "79d380a5498e1c087e977d9b9081b3e02f708b71cccce3d93dccc9367a8829f0",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/noop.json",
+    "bytes": 1944,
+    "sha256": "32b5cf2ad219a61c97baef41c50d4dfe400c62915d3531e67df44ff1c4d2aeb6",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/plan.json",
+    "bytes": 12729,
+    "sha256": "030c15aacbfe362261ab9aa318ba41e744a6c8b0654027eb6b03978254958f71",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/results.csv",
+    "bytes": 180789,
+    "sha256": "83fdaba7199c22fbcb000e4ad4741fd3891f000b7d01ed159fe7bb8c565d5ecc",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/results.json",
+    "bytes": 343934,
+    "sha256": "bd3f3f6751a1bd9c7c20180679c30ba7c72c33cccf3c8fb5be19e8de85082ee7",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-profile/rows.jsonl",
+    "bytes": 206542,
+    "sha256": "acaee24dd5462e707c1db6578685fae49c25d89d40e1247f65770431b0ee5947",
+    "copied": false
+  }
+]

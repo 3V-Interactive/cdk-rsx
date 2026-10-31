@@ -85,6 +85,9 @@ The opt-in independent-query PRG scheduling is recorded separately in
 [`vendor/PRG-QUERY-BATCH-PROVENANCE.json`](vendor/PRG-QUERY-BATCH-PROVENANCE.json).
 It reuses the pinned seven-round SIMD equations for four nine-byte query
 suffixes, preserves the derive-key/XOF transcript and does not edit `src/lib.rs`.
+The measured public-length dispatch keeps single-query readers for one through six
+outputs and selects the existing query SIMD kernel from seven onward; query
+admission and empty handling still precede every output write.
 
 ## Validation and measurements
 
