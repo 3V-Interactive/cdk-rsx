@@ -105,7 +105,7 @@
       "git_commit": "0af93f6076a76757c65cb2ef6f6abd9756440478",
       "path_in_vcs": "cipher",
       "role": "direct",
-      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+      "identity_source": "workspace lockfile and registry package metadata"
     },
     {
       "name": "zeroize",
@@ -115,7 +115,7 @@
       "git_commit": "34a6ebcb9b920ec7ae5809e470fce94fe7c0cb55",
       "path_in_vcs": "zeroize",
       "role": "direct",
-      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+      "identity_source": "workspace lockfile and registry package metadata"
     },
     {
       "name": "generic-array",
@@ -125,7 +125,7 @@
       "git_commit": "02af3fea451ef810dd3bee78aa73ad46453b88a6",
       "path_in_vcs": "",
       "role": "transitive type representation",
-      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+      "identity_source": "workspace lockfile and registry package metadata"
     },
     {
       "name": "typenum",
@@ -135,7 +135,7 @@
       "git_commit": "0db9a0f731981f29266b63586c29fa07e4477b1a",
       "path_in_vcs": "",
       "role": "transitive type representation",
-      "identity_source": "existing workspace lockfile and registry package metadata; root owns resolution"
+      "identity_source": "workspace lockfile and registry package metadata"
     }
   ],
   "primary_references": [
@@ -165,9 +165,16 @@
   },
   "qualification": {
     "source_copy_verified": true,
-    "native_test_status": "delegated to workspace build owner",
-    "installed_wasm_status": "delegated to workspace build owner",
-    "performance_status": "unmeasured in this source record; use dated receipts",
-    "default_recommendation": "none until matched measurement"
+    "native_test_status": "Recorded native NIST known-answer, registry-AES differential, unaligned-buffer and owner-contract tests pass; copied-source provenance alone is not execution qualification.",
+    "installed_wasm_status": "The dedicated GC benchmark's actual 32-case AES byte probe checks the general-key fixslice32 one/two/four-block APIs against the portable native reference, separately from generic SIMD API checks.",
+    "performance_status": "Actual general-key fixslice32 aes32-block/pair/four rows remain separately named measured references with real-block denominators. They are distinct from public-zero-key GC kernel measurements and do not measure generic secret-key narrow SIMD costs.",
+    "default_recommendation": "fixslice32 remains an opt-in portable reference. The round5 preferred GC configuration uses optional aes-narrow on the qualified engine under its hardware register-swizzle assumption; see SIMD128-PROVENANCE.json for the separate SIMD source and execution scope.",
+    "evidence": {
+      "aes32_cost_report": "../../research/benchmarks/2026-10-31-garbled-circuit-round2.md",
+      "current_cost_report": "../../research/benchmarks/2026-10-31-garbled-circuit-round5.md",
+      "current_independent_review": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/IC-REVIEW.txt",
+      "benchmark_contract": "../../bench/garbled-circuit/README.md",
+      "simd_source_profile": "SIMD128-PROVENANCE.json"
+    }
   }
 }

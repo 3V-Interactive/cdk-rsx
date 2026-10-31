@@ -19,33 +19,40 @@ and binary identities:
 
 ```sh
 source tools/env.sh
-RUSTFLAGS='--cfg aes_force_soft' cargo run --release --locked --offline \
-  --manifest-path crypto/Cargo.toml \
-  -p cdk-rsx-crypto-private-los-bench --bin los-reference -- 1 1,10,100 \
-  > /absolute/fresh/native-reference.json
+export CARGO_TARGET_DIR=/absolute/exclusive/los-target
+export RUSTFLAGS='--cfg aes_force_soft'
+mkdir /absolute/fresh/los-run
+cargo build --release --locked --offline --manifest-path crypto/Cargo.toml \
+  -p cdk-rsx-crypto-private-los-bench --bin los-reference
+"$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/los-reference" 1 1,10,100 \
+  > /absolute/fresh/los-run/native-reference.json
+python3 crypto/bench/native-reference-receipt.py --suite private-los \
+  --binary "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/los-reference" \
+  --reference /absolute/fresh/los-run/native-reference.json \
+  --out /absolute/fresh/los-run/native-reference-receipt.json
 ```
 
-The host requires a separate native-reference receipt with
-`reference_sha256`, `portable_aes: true`, and the build identities. It checks the
-hash before accepting the reference. Use the SDK canonical builder, preserving
-the complete output directory and its absolute-path receipts:
+Generate the receipt immediately after the build in the same environment. It
+records the binary, reference, compiler, lockfile and current local source hashes;
+it does not retrospectively attest a different binary or source checkout. The
+host requires portable AES and checks the reference hash. Use the SDK canonical
+builder and preserve its complete output directory and absolute-path receipts:
 
 ```sh
 python3 cdk-rsx/ver1/tools/build-app.py \
   --manifest-path crypto/Cargo.toml \
   --package cdk-rsx-crypto-private-los-bench --name private-los-bench \
   --features aes-narrow,prg-xof4,prg-query-batch \
-  --out-dir /absolute/fresh/los-artifact --debug-artifacts --offline --locked
+  --out-dir /absolute/fresh/los-run/artifact --debug-artifacts --offline --locked
 node crypto/bench/private-los/run.mjs \
-  --artifact /absolute/fresh/los-artifact \
-  --reference /absolute/fresh/native-reference.json \
-  --reference-receipt /absolute/fresh/native-reference.receipt.json \
-  --out /absolute/fresh/los-results --pocket-ic /absolute/qualified/pocket-ic
+  --artifact /absolute/fresh/los-run/artifact \
+  --reference /absolute/fresh/los-run/native-reference.json \
+  --reference-receipt /absolute/fresh/los-run/native-reference-receipt.json \
+  --out /absolute/fresh/los-run/results --pocket-ic /absolute/qualified/pocket-ic
 ```
 
 The runner verifies the canonical Wasm, archived sources and generated codec
-through the factory artifact helper. Its result-local codec bootstrap is reused
-from the existing GC runner. It uses the same frozen normal13 PocketIC identity
+through the factory artifact helper. Both GC and LOS use the same shared, result-local codec bootstrap. It uses the same frozen normal13 PocketIC identity
 and owned-session lifecycle; no new PocketIC client is implemented.
 
 There are 90 default populations: six programs, five stages and actual N1/10/100.
@@ -127,3 +134,28 @@ runner were executed as separate component commands. These instructions do not
 claim a newly executed end-to-end packaging script. The current README wording
 postdates the measured host-source snapshot; frozen snapshots retain their
 original bytes.
+
+The maintained [report tool](report.py) validates rows, audits, regression
+controls and OT-reference receipts before rendering. To reproduce the selected
+report from the retained **complete local raw directories**:
+
+```sh
+python3 crypto/bench/private-los/report.py \
+  --run playground/private-los-20261031 \
+  --primary playground/private-los-20261031/reuse-001/selected-results \
+  --counter playground/private-los-20261031/reuse-001/counter-checks \
+  --audit playground/private-los-20261031/review/reuse-actual-audit.json \
+  --comparison playground/private-los-20261031/selected-results \
+  --comparison-audit playground/private-los-20261031/review/actual-audit.json \
+  --label 'selected shared sequential workspaces' \
+  --out /absolute/fresh/los-report
+```
+
+This is a report-only replay, not a new measurement. The compact
+[committed evidence](../../research/experiments/2026-10-31-private-los/README.md)
+is a partial reproduction snapshot: it does not contain every raw input needed
+by this command. `--curate` and `--report` publish to explicit fresh destinations;
+never point them at frozen evidence. Curation also verifies measured host source
+against the live checkout. Re-curating an old run requires restoring those exact
+source files in an isolated checkout; the raw run directories alone are not
+enough after source edits. The archived generator remains unchanged.

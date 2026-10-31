@@ -399,9 +399,9 @@
     "gate_hash": "t = gf128_double(label) XOR LE128(tweak); H = AES128_0(t) XOR t",
     "gf128": "byte0 contains low polynomial coefficients; shift left; mask-reduce with0x87",
     "tweaks": "2*g,2*g+1 calculated in u128; unique g within each garbling",
-    "aes_backend": "RustCrypto aes0.8.4 portable constant-time fixslice64 on Wasm64; no native crypto host calls",
-    "aes_initialization": "Expanded public all-zero key cached outside per-gate bodies; setup separately measured",
-    "aes_internal_width": "Software single-block API uses four internal lanes; structural hash counts count logical AES blocks, not spare backend lanes",
+    "aes_backend": "Featureless control: RustCrypto aes0.8.4 portable constant-time fixslice64 on Wasm64. Optional aes-simd uses Boolean eight-lane AES; preferred aes-narrow uses byte-vector widths 1/2/4 and Boolean width 8 under the supported-engine assumption. No native crypto host calls.",
+    "aes_initialization": "Public all-zero key setup occurs outside per-gate bodies and is separately measured. SIMD public-zero owners are zero-sized and borrow immutable public schedules; this is not general secret-key expansion.",
+    "aes_internal_width": "Featureless/AES64 control uses four internal lanes; aes-simd uses eight. aes-narrow selects widths 1/2/4 while retaining Boolean width 8. Structural hash counts count logical AES blocks, not spare backend lanes.",
     "table_encoding": "tg[16] || te[16]",
     "garbler_hashes_per_and": 4,
     "evaluator_hashes_per_and": 2,
@@ -424,7 +424,7 @@
       "128-bit labels and fixed-key AES are not an unlimited-query128-bit security claim",
       "No malicious-garbler, selective-failure or flooding resistance claimed"
     ],
-    "aes_batching": "Optional four-lane gate hashing; four actual preimages for garbling, two actual plus two public zero dummy blocks for evaluation. Dummy outputs are discarded; logical gate-hash counts remain4/2."
+    "aes_batching": "batched-aes alone selects the four-lane AES64 control. aes-simd and aes-narrow also enable gate batching, including paired independent gates. Logical hash counts remain four per garbler AND and two per evaluator AND; unused dummy lanes are never logical work."
   },
   "private_randomness": {
     "primitive": "Existing pinned BLAKE3 1.8.7 derive-key/XOF; pure and zeroize features",
@@ -442,7 +442,8 @@
     "ot_private_rng_expansion_bytes": null,
     "cleanup": "Owned buffers, Hasher and OutputReader explicitly zeroized; compiler/caller copies not guaranteed erased",
     "ot_fixture_scope": "Standalone reference probes use separately named benchmark domains; the normative Rust OT adapter is not implemented",
-    "session_preparation": "Compress exact seed32||session32 material prefix once; retain only its secret chaining value and public backend selector; append the nine-byte LE64(query)||purpose suffix and initialize the root XOF reader without a general-purpose Hasher clone."
+    "session_preparation": "Compress exact seed32||session32 material prefix once; retain only its secret chaining value and public backend selector; append the nine-byte LE64(query)||purpose suffix and initialize the root XOF reader without a general-purpose Hasher clone.",
+    "independent_secret_batches": "Optional wasm-query-batch preserves each query's first 32 stream bytes. Public lengths 1..6 use single-query readers; lengths >=7 use four-query SIMD scheduling. Empty/range checks finish before any output write."
   },
   "core_dependencies": [
     {
@@ -478,11 +479,13 @@
     "compiled_sources": "Exact canonical source and debug archives are recorded with the IC artifacts",
     "optimized_features": [
       "wasm32_simd",
-      "wasm_xof4"
+      "wasm_xof4",
+      "prepared_query_batch"
     ],
-    "local_changes": "Opt-in four-root-block XOF scheduling and compact exact64-byte derive-key prefix in hazmat; pre-existing src/lib.rs remains untouched."
+    "local_changes": "Opt-in four-root-block XOF scheduling, compact exact64-byte derive-key prefix and independent-query batch scheduling; exact measured source inputs remain pinned by each artifact's source receipts."
   },
   "baseline_qualification": {
+    "status": "Historical 34-population baseline; retained receipts do not qualify later source revisions.",
     "native_tests": 21,
     "native_instrumented_tests": 22,
     "fresh_native_equality_pairs": 65536,
@@ -500,6 +503,7 @@
     "evidence": "../../research/experiments/2026-10-31-garbled-circuit/"
   },
   "core_qualification": {
+    "status": "Historical 46-population optimized round; current selected qualification is recorded separately below.",
     "native_featureless_tests": 25,
     "native_instrumented_tests": 26,
     "native_all_features_tests": 29,
@@ -520,16 +524,80 @@
     "upstream_compact_prefix_tests": 3,
     "development_reference": "../../bench/garbled-circuit/reference-blake3/UPSTREAM.md"
   },
+  "current_qualification": {
+    "round": "2026-10-31 round5 narrow AES widths 1/2/4 and BLAKE3 query-batch cutoff",
+    "scope": "Actual IC function fixtures with unchanged GC/PRG byte contracts; standalone ChaCha profiles remain separate contracts with null GC suite IDs. This is not an OT or full private-protocol qualification.",
+    "cost_tables": "../../research/benchmarks/2026-10-31-garbled-circuit-round5.md",
+    "evidence": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/README.md",
+    "independent_review": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/IC-REVIEW.txt",
+    "engine_source_chain": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/engine-source-chain.json",
+    "ic_function_populations_per_primary_image": 91,
+    "empty_harness_populations_per_primary_image": 91,
+    "blocked_ot_rows_per_primary_image": 52,
+    "samples_per_body_and_control": 2,
+    "ic_meter_unit": "IC instructions; body, checked whole update and included page fees remain separate fields; no harness or page subtraction",
+    "ic_runtime_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "control": {
+      "artifact_sha256": "e103f506ce0a99a7dd2e4153ada43a061c3dfd953181bb5bf6a0ff9f6bcaab9e",
+      "prepared_wasm_bytes": 574845,
+      "actual_benchmark_features": [
+        "aes-simd",
+        "game-prg-simd",
+        "prg-query-batch",
+        "prg-simd",
+        "prg-xof4"
+      ],
+      "independent_audit": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/control-ic-audit.json"
+    },
+    "selected": {
+      "artifact_sha256": "5592aef82ccb81b339a45169986941fbb90f8d41cc5ccf8cea1b8eeea335c558",
+      "prepared_wasm_bytes": 543973,
+      "actual_benchmark_features": [
+        "aes-narrow",
+        "aes-simd",
+        "game-prg-simd",
+        "prg-query-batch",
+        "prg-simd",
+        "prg-xof4"
+      ],
+      "independent_audit": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/selected-ic-audit.json"
+    },
+    "instrumented_counter": {
+      "artifact_sha256": "026678f6b8b5379a1ea6862167a3b651e0ac559cc59b74611ed7acea39edb335",
+      "complete_traces": 7,
+      "performance_rows": 0,
+      "independent_audit": "../../research/experiments/2026-10-31-garbled-circuit/round5/narrow-aes/review/counter-ic-audit.json"
+    },
+    "fresh_native_equality_pairs": 65536,
+    "actual_wasm_equality_probe_pairs_per_image": 1024,
+    "actual_wasm_xof_cases_per_image": 64,
+    "actual_wasm_standalone_prg_cases_per_image": 50,
+    "actual_wasm_aes_cases_per_image": 32,
+    "actual_wasm_secret_batch_cases_per_image": 68,
+    "generic_aes_block_results_per_image": 1792,
+    "generic_aes_distinct_key_input_pairs_per_image": 256,
+    "generic_aes_scope": "Repeated borrowed/in-place 1/2/4 and wide API checks, not 1792 unique vectors or generic secret-key performance measurements",
+    "complete_primary_traces_per_image": 737,
+    "per_output_checksum_items_per_image": 50726,
+    "supported_engine_assumption": "aes-narrow requires actual-engine hardware SIMD register-swizzle lowering. The reviewed IC/Wasmtime source chain connects host CPU feature inference to SSSE3/PSHUFB and the local x86_64 host advertises SSSE3. Exact measured PocketIC JIT flags and native assembly were not dumped or proven. Software fallback engines are outside this constant-time execution claim; no universal-host guarantee is established.",
+    "ot_or_full_protocol_ic_costs": null,
+    "wall_time_statistics": null,
+    "peak_live_heap_bytes": null,
+    "network_metrics": null
+  },
   "preferred_implementation": {
     "core_features": [
       "wasm-xof4",
-      "batched-aes"
+      "aes-narrow"
     ],
     "benchmark_features": [
       "prg-xof4",
-      "batched-aes"
+      "prg-query-batch",
+      "aes-narrow",
+      "game-prg-simd"
     ],
+    "independent_secret_batch_core_feature": "wasm-query-batch",
     "default_core_features": [],
-    "note": "Featureless is the readable portable control; optimized kernels preserve exact construction and bytes."
+    "note": "Featureless remains the readable portable control. Narrow AES is opt-in under current_qualification.supported_engine_assumption; aes-simd is the independent Boolean control. Optional independent-secret batching starts at length seven. game-prg-simd qualifies the benchmark's separately named ChaCha profiles and does not change the frozen BLAKE3 GC suite."
   }
 }
