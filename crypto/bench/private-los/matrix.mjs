@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
-export const PROGRAMS=['los0','los4','los16','los64','equality8','selector256'];
+export const PROGRAMS=['los0','los4','los16','los64','equality8','selector256','proximity1','proximity2','proximity4'];
+export const PROXIMITY_PROGRAMS=['proximity1','proximity2','proximity4','equality8'];
 export const STAGES=['randomness','garble','evaluate','serialize','parse'];
 export const median=values=>{
   if (!values.length) return null;
@@ -11,7 +12,7 @@ export function matrix(batches=[1,10,100]) {
   return PROGRAMS.flatMap((program,program_id)=>STAGES.flatMap((stage,stage_id)=>batches.map(batch=>({
     program,program_id,stage,stage_id,batch,case_id:`${program}.${stage}`,
     party:stage==='evaluate'?'Bob':stage==='randomness'||stage==='garble'?'Alice':'local',
-    scenario:program==='selector256'?'synthetic-selector-comparator':program==='equality8'?'same-runtime-equality-comparator':'private-los-circuit-only',
+    scenario:program==='selector256'?'synthetic-selector-comparator':program==='equality8'?'same-runtime-equality-comparator':program.startsWith('proximity')?'private-proximity-circuit-only':'private-los-circuit-only',
     label:`${program}-${stage}-n${batch}`,
   }))));
 }

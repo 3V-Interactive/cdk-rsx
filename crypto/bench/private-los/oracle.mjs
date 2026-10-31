@@ -11,3 +11,9 @@ export function visible(walls,alice,bob) {
   const point=p=>[2*(p&15)+1,2*(p>>>4)+1],a=point(alice),b=point(bob);
   return !walls.some(w=>intersects(a,b,[2*w[0],2*w[1]],[2*w[2],2*w[3]]));
 }
+
+// Ordinary signed coordinate differences on the unsigned 4-bit coordinates.
+// There is no wrapping subtraction and no LOS geometry in this predicate.
+export function proximity(alice,bob,radius) {
+  return Math.abs((alice&15)-(bob&15))<=radius&&Math.abs((alice>>>4)-(bob>>>4))<=radius;
+}

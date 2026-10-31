@@ -8,7 +8,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {localTools} from '../gc-artifacts.mjs';
 import {blockedRows,csv,median,options,selectedRows} from './matrix.mjs';
-import {visible} from './oracle.mjs';
+import {visible,proximity} from './oracle.mjs';
 import {SUITE as GC_SUITE} from '../garbled-circuit/matrix.mjs';
 
 const HERE=dirname(fileURLToPath(import.meta.url)),ROOT=resolve(HERE,'../../..');
@@ -30,6 +30,7 @@ async function sources(){
   const files=[];
   async function visit(path){for(const d of await readdir(path,{withFileTypes:true})){const p=join(path,d.name);if(d.isDirectory())await visit(p);else if(!d.name.endsWith('.pyc'))files.push(p);}}
   await visit(HERE);
+  await visit(join(HERE,'../private-proximity'));
   files.push(...[
     'crypto/Cargo.lock','crypto/bench/gc-artifacts.mjs','crypto/bench/native-reference-receipt.py',
     'crypto/bench/garbled-circuit/matrix.mjs',
@@ -44,6 +45,7 @@ function summarize(artifact,row,program,samples,controls,control){
   const harness=control?null:median(controls.filter(s=>s.ok&&s.reply?.ok).map(s=>s.reply.body_instructions));
   return {...row,benchmark:row.case_id+(control?'.empty-harness':''),stage:control?'empty-harness':row.stage,
     suite_id:program.suite_id,suite_name:program.runtime_name,gc_primitive_suite_id:GC_SUITE,circuit_contract:program.runtime_name,
+    predicate:program.predicate,radius:program.radius,
     source_commit:artifact.receipt.commit,artifact_hash:artifact.receipt.wasmSha256,artifact_features:artifact.receipt.features,
     runtime:'PocketIC normal13; canonical prepared wasm64 typed-root',meter_unit:'IC instructions',
     query_count:control?0:row.batch,declared_alice_bits:program.alice_bits,declared_bob_bits:program.bob_bits,
@@ -63,7 +65,7 @@ function summarize(artifact,row,program,samples,controls,control){
     serialization_scope:'Exact circuit adapter frames actually constructed. Party transport and OT do not execute.',
     sent_payload_bytes:null,received_payload_bytes:null,rounds:null,
     selector_preprocessing:row.program==='selector256'?'Unmeasured: arbitrary synthetic 256-bit Alice input is staged; no LOS mask exists.':null,
-    raw_cost_scope:'Inputs, output buffers, workspaces and AES/session owners staged before Counter0. Includes kernel loop, black boxes, real stage work and output writes. Checksums, ordinary geometry, poststage completion and full-byte checks follow the counter.',
+    raw_cost_scope:'Inputs, output buffers, workspaces and AES/session owners staged before Counter0. Includes kernel loop, black boxes, real stage work and output writes. Checksums, independent signed-integer predicate oracles, poststage completion and full-byte checks follow the counter.',
     wasm_pages:good.length?good.at(-1).footprint.wasm_pages:null,heap_capacity_bytes:good.length?good.at(-1).footprint.heap_capacity_bytes:null,
     peak_heap_bytes:null,wall_time_median_ns:null,wall_time_p95_ns:null,
     wall_time_scope:'Unmeasured; traced host call durations are diagnostics, not a 30-sample runtime latency measurement.',
@@ -110,7 +112,7 @@ export async function main(argv=process.argv.slice(2)){
       }catch(error){const m=error.measurement;if(!m?.summary.instructionTotalsComplete)throw error;
         return {ok:false,error:String(error.stack??error),reply:null,endpoint:{tracePath:m.tracePath,summary:m.summary}};}
     }
-    const catalog=await actor.catalog();
+    const catalog=(await actor.catalog()).map(p=>({...p,radius:unwrap(p.radius)}));
     const normalized=JSON.parse(JSON.stringify(catalog,(_,v)=>v instanceof Uint8Array?[...v]:typeof v==='bigint'?Number(v):v));assert.deepEqual(normalized,reference.catalog);
     await save(join(output,'catalog.json'),catalog);assert.equal((await actor.footprint()).instrumentation,!!opt.instrumented);
     const probes=[];
@@ -121,12 +123,18 @@ export async function main(argv=process.argv.slice(2)){
       const actual=captured.reply.records[0],expected=reference.probe.records[i];
       assert.deepEqual(Buffer.from(actual.request),Buffer.from(expected.request),`full request bytes ${i}`);
       assert.deepEqual(Buffer.from(actual.reply),Buffer.from(expected.reply),`full reply bytes ${i}`);
-      assert.equal(Buffer.from(actual.request).subarray(2,34).toString('hex'),p.suite_id,'Exact program/map descriptor in request header');
-      assert.equal(Buffer.from(actual.reply).subarray(2,34).toString('hex'),p.suite_id,'Exact program/map descriptor in output header');
+      assert.deepEqual(Buffer.from(actual.chosen_bob_labels),Buffer.from(expected.chosen_bob_labels),`all locally chosen Bob labels ${i}`);
+      assert.equal(actual.chosen_bob_labels.length,p.live_bob_bits*16,'One chosen label per live Bob input; fixture-only, no OT');
+      assert.equal(Buffer.from(actual.request).subarray(2,34).toString('hex'),p.suite_id,'Exact program/predicate/radius descriptor in request header');
+      assert.equal(Buffer.from(actual.reply).subarray(2,34).toString('hex'),p.suite_id,'Exact program/predicate/radius descriptor in output header');
       assert.equal(actual.answer,expected.answer);
       assert.equal(actual.request.length,Number(p.request_payload_bytes)+84);assert.equal(actual.reply.length,100);
-      if(c.program<4)assert.equal(actual.answer,visible(p.walls,c.alice,c.bob));
-      if(c.program===4)assert.equal(actual.answer,c.alice===c.bob);
+      if(p.predicate==='private_los_2d')assert.equal(actual.answer,visible(p.walls,c.alice,c.bob));
+      if(p.predicate==='equality8')assert.equal(actual.answer,c.alice===c.bob);
+      if(p.predicate==='private_proximity_2d'){
+        assert.ok([1,2,4].includes(p.radius));assert.equal(p.walls.length,0);
+        assert.equal(actual.answer,proximity(c.alice,c.bob,p.radius));
+      }
       const counts=unwrap(actual.counts);
       if(opt.instrumented){assert.ok(counts);assert.equal(BigInt(counts.alice_hashes),4n*BigInt(p.and_count));assert.equal(BigInt(counts.bob_hashes),2n*BigInt(p.and_count));
         for(const party of ['alice','bob']){assert.equal(BigInt(counts[party+'_ands']),BigInt(p.and_count));assert.equal(BigInt(counts[party+'_xors']),BigInt(p.xor_count));}}
@@ -134,7 +142,7 @@ export async function main(argv=process.argv.slice(2)){
       probes.push({case:c,capture:captured});
     }
     await save(join(output,'correctness.json'),{status:'PASS',full_byte_records:probes.length,probes,
-      scope:'Complete target/native frame bytes, independent ordinary geometry for LOS, and separate structural counters only in an instrumented image. Native target differential shares circuit runtime.'});
+      scope:'Complete target/native frame bytes and locally chosen Bob labels; independent ordinary geometry for LOS and signed axiswise distances for proximity; structural counters only in an instrumented image. Native target differential shares circuit runtime. Local labels are not OT.'});
     if(opt['correctness-only']){await save(join(output,'results.json'),{status:'PASS',performance_rows:[],scope:'Correctness-only image; no performance qualification.'});return;}
     // Exact endpoint Wire byte lengths use the already verified SDK codec.
     const {createMethodCodec}=await import(pathToFileURL(join(output,'.generated/wire-runtime.mjs')).href);

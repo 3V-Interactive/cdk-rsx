@@ -47,6 +47,21 @@ See the [API guide](algo/private-los/README.md) and
 [dated IC evidence](research/benchmarks/2026-10-31-private-los.md). The original
 91-case GC matrix and pinned WASI OT reference remain separate.
 
+## Private 2D proximity circuit functions
+
+- [x] Qualify the R1/R2/R4 coordinate predicates against an independent exhaustive oracle.
+- [x] Capture actual N1/N100 stage costs and same-image generic Equality8 controls.
+- [x] Compare complete native/target frames and chosen Bob labels; verify a separate structural image.
+- [x] Preserve raw rows and receipts with separate body/query, whole-update and page ledgers.
+- [ ] Integrate actual IC OT and an authenticated protocol before protocol cost/privacy claims.
+
+The [dedicated benchmark](bench/private-proximity/README.md) and
+[maintained report tool](bench/private-proximity/report.py) keep the primary
+proximity matrix separate from frozen LOS and synthetic-selector references.
+The [dated qualification](research/benchmarks/2026-10-31-private-proximity.md)
+links the independent audit and preserved measured data. Synthetic-mask
+preprocessing is unmeasured; actual IC OT remains blocked.
+
 ## Core algorithms
 
 - [x] SHA-256: whole hash, compression, rolling-schedule optimized/reference.

@@ -1,5 +1,6 @@
 //! Reusable, allocation-staged honest-execution garbled circuits for private
-//! line of sight over public, build-time compiled walls.
+//! line of sight over public, build-time compiled walls and square proximity
+//! with a public build-time radius of 1, 2 or 4 on the 16-by-16 grid.
 //!
 //! Alice owns the offset, input pairs and output map. Bob receives only live
 //! Alice labels, half-gate tables, an optional constant label and his labels
@@ -25,7 +26,9 @@ mod compiled {
     include!(concat!(env!("OUT_DIR"), "/programs.rs"));
 }
 
-pub use compiled::{EQUALITY_8, MAP_0, MAP_4, MAP_16, MAP_64, SELECTOR_256};
+pub use compiled::{
+    EQUALITY_8, MAP_0, MAP_4, MAP_16, MAP_64, PROXIMITY_1, PROXIMITY_2, PROXIMITY_4, SELECTOR_256,
+};
 pub use gc::{GateHasher, Label, PrgSession, QueryId, Seed, SessionId, frame};
 pub use program::{Gate, Lit, Op, PackedBits, Program, Wall};
 pub use runtime::{

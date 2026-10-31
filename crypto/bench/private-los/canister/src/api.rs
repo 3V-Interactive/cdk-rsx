@@ -11,6 +11,8 @@ pub struct ProgramInfo {
     pub name: String,
     pub runtime_name: String,
     pub suite_id: String,
+    pub predicate: String,
+    pub radius: Option<u8>,
     pub walls: Vec<[u8; 4]>,
     pub alice_bits: u16,
     pub bob_bits: u16,
@@ -82,6 +84,9 @@ pub struct Counts {
 pub struct ProbeRecord {
     pub request: cdk_rsx::wire::bytes::ByteBuf,
     pub reply: cdk_rsx::wire::bytes::ByteBuf,
+    /// Public deterministic fixture labels, selected locally outside timers.
+    /// This boundary does not execute an OT protocol.
+    pub chosen_bob_labels: cdk_rsx::wire::bytes::ByteBuf,
     pub answer: bool,
     pub counts: Option<Counts>,
 }
