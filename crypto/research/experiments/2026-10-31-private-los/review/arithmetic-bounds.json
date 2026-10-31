@@ -1,0 +1,49 @@
+{
+  "kind": "source-arithmetic-audit-not-rust-or-IC-execution",
+  "position_pairs": 65536,
+  "public_vertex_extrema": "four corners, affine in each coordinate",
+  "ranges": {
+    "dx": [
+      -15,
+      15
+    ],
+    "dy": [
+      -15,
+      15
+    ],
+    "ax_by": [
+      0,
+      225
+    ],
+    "bx_ay": [
+      0,
+      225
+    ],
+    "product_difference": [
+      -225,
+      225
+    ],
+    "twice_product_difference": [
+      -450,
+      450
+    ],
+    "t": [
+      -480,
+      480
+    ],
+    "t_plus_y_term": [
+      -480,
+      480
+    ],
+    "reduced_orientation": [
+      -480,
+      480
+    ]
+  },
+  "signed_widths": {
+    "dx_dy": 5,
+    "product_difference_and_t": 10,
+    "conservative_intermediate_orientation": 12
+  },
+  "conservative_sum_bound": 1440
+}

@@ -1,0 +1,71 @@
+{
+  "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+  "cyclesBeforeStatus": "9999750640959180",
+  "status": {
+    "memory_metrics": {
+      "wasm_binary_size": "154989",
+      "log_memory_store_size": "12288",
+      "wasm_chunk_store_size": "0",
+      "canister_history_size": "414",
+      "stable_memory_size": "0",
+      "snapshots_size": "0",
+      "wasm_memory_size": "61472768",
+      "global_memory_size": "128",
+      "custom_sections_size": "17936"
+    },
+    "memory_size": "61658523",
+    "cycles": "9999750639451180",
+    "settings": {
+      "freezing_threshold": "2592000",
+      "wasm_memory_limit": "3221225472",
+      "memory_allocation": "0",
+      "compute_allocation": "0"
+    },
+    "query_stats": {
+      "response_payload_bytes_total": "7527",
+      "num_instructions_total": "112653905",
+      "num_calls_total": "234",
+      "request_payload_bytes_total": "0"
+    },
+    "module_hash": [
+      {
+        "0": 102,
+        "1": 124,
+        "2": 5,
+        "3": 14,
+        "4": 204,
+        "5": 32,
+        "6": 119,
+        "7": 53,
+        "8": 21,
+        "9": 3,
+        "10": 188,
+        "11": 132,
+        "12": 200,
+        "13": 72,
+        "14": 227,
+        "15": 109,
+        "16": 43,
+        "17": 189,
+        "18": 169,
+        "19": 16,
+        "20": 210,
+        "21": 126,
+        "22": 72,
+        "23": 230,
+        "24": 65,
+        "25": 14,
+        "26": 43,
+        "27": 77,
+        "28": 33,
+        "29": 123,
+        "30": 87,
+        "31": 113
+      }
+    ],
+    "reserved_cycles": "0"
+  },
+  "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA7boJgGAAngMAAICAqB2AAZCMAQEBBAKAmp4BAQEArPjThYbX4RGbq7MdAMUEAAAAAAAArPjThYbX4REBAQSAmp4BAAABAQEEAICg5bnCkQEAgCAAgICAgAwAAADnOtHs2zXqAQDBo5CLCQEgZnwFDswgdzUVA7yEyEjjbSu9qRDSfkjmQQ4rTSF7V3EA",
+  "rawStatusSha256": "1fa0bddf65b1a623063392544786975280bf958c2d5115bd7a8c200ee4530375",
+  "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+}

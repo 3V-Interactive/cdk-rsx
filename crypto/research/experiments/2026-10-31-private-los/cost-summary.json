@@ -1,0 +1,4375 @@
+{
+  "schema": "private-los-cost-summary-v1",
+  "status": "PASS",
+  "primary_artifact": {
+    "label": "private-los",
+    "manifestPath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/selected-artifact/private-los-reuse-r1.manifest.json",
+    "manifestSha256": "4435a0f541d93daa2552f1d0c6a3340e5fa1d784fcfa80acd967ecf9cd138166",
+    "wasmPath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/selected-artifact/private-los-reuse-r1.wasm",
+    "wasmSha256": "ea319243b9b097815cf988a93682db35d1a4d5aced0cdd4ece313fb7382b4709",
+    "interfacePath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/selected-artifact/private-los-reuse-r1.wire.json",
+    "interfaceSha256": "06afd83de154bfc97892193595c23b027e94b9661734603a8d8b358d21333bb7",
+    "filesChecked": 10721,
+    "sourceFiles": 10700,
+    "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+    "commit": "cbef3c8d3274651b3f83c6320b48b39610bda393",
+    "features": [
+      "aes-narrow",
+      "aes-simd",
+      "prg-query-batch",
+      "prg-simd",
+      "prg-xof4"
+    ]
+  },
+  "counter_artifact": {
+    "label": "private-los",
+    "manifestPath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/counter-artifact/private-los-reuse-counts-r1.manifest.json",
+    "manifestSha256": "f7060bcbf1a775f7c61242ceab67d388946ee481083531ae0343be59235aa0da",
+    "wasmPath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/counter-artifact/private-los-reuse-counts-r1.wasm",
+    "wasmSha256": "0472b9391a8bd27d995505b7264676347ad998f4ad0d1172b8744a5bcb3b7498",
+    "interfacePath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/counter-artifact/private-los-reuse-counts-r1.wire.json",
+    "interfaceSha256": "06afd83de154bfc97892193595c23b027e94b9661734603a8d8b358d21333bb7",
+    "filesChecked": 10721,
+    "sourceFiles": 10700,
+    "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+    "commit": "cbef3c8d3274651b3f83c6320b48b39610bda393",
+    "features": [
+      "aes-narrow",
+      "aes-simd",
+      "instrumentation",
+      "prg-query-batch",
+      "prg-simd",
+      "prg-xof4"
+    ]
+  },
+  "counts": {
+    "body_rows": 90,
+    "harness_rows": 90,
+    "blocked_rows": 36,
+    "body_samples": 180
+  },
+  "inputs": {
+    "primary_results_sha256": "8c6da624a7babed84da3b345d9cfe83e1daf0ba361caab0eb90d1258c68f4eca",
+    "audit_sha256": "f1cc99e6265490a7f06ab7d8644a9fb66dab080c9c6912c422e13b3546e699fe",
+    "native_reference_sha256": "2f418e6d5c3a94a4ff7cfb2b33d3f481174849e657bbc5ebe2bbb5122267da9e"
+  },
+  "costs": [
+    {
+      "program": "los0",
+      "stage": "randomness",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "2828",
+      "whole_message_cost": "431284",
+      "postcheck_cost": "97300",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161383",
+      "harness_cost": "276",
+      "adjusted_cost": "2552",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 16,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "randomness",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "25850",
+      "whole_message_cost": "616680",
+      "postcheck_cost": "250709",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161528",
+      "harness_cost": "624",
+      "adjusted_cost": "25226",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 160,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 110
+        },
+        {
+          "request": 2,
+          "reply": 110
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "randomness",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "416070",
+      "whole_message_cost": "2634088",
+      "postcheck_cost": "1784759",
+      "page_fee_cost": "560000",
+      "prelude_cost": "162296",
+      "harness_cost": "3954",
+      "adjusted_cost": "412116",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 1600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 956
+        },
+        {
+          "request": 2,
+          "reply": 956
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "garble",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "82846",
+      "whole_message_cost": "428759",
+      "postcheck_cost": "14757",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161383",
+      "harness_cost": "276",
+      "adjusted_cost": "82570",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 16,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "garble",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "106030",
+      "whole_message_cost": "591430",
+      "postcheck_cost": "145279",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161528",
+      "harness_cost": "624",
+      "adjusted_cost": "105406",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 160,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 110
+        },
+        {
+          "request": 2,
+          "reply": 110
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "garble",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "497870",
+      "whole_message_cost": "2381588",
+      "postcheck_cost": "1450459",
+      "page_fee_cost": "560000",
+      "prelude_cost": "162296",
+      "harness_cost": "3954",
+      "adjusted_cost": "493916",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 1600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 956
+        },
+        {
+          "request": 2,
+          "reply": 956
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "evaluate",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "84446",
+      "whole_message_cost": "430248",
+      "postcheck_cost": "14646",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161383",
+      "harness_cost": "276",
+      "adjusted_cost": "84170",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 16,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "evaluate",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "122030",
+      "whole_message_cost": "606320",
+      "postcheck_cost": "144169",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161528",
+      "harness_cost": "624",
+      "adjusted_cost": "121406",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 160,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 110
+        },
+        {
+          "request": 2,
+          "reply": 110
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "evaluate",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "657870",
+      "whole_message_cost": "2530488",
+      "postcheck_cost": "1439359",
+      "page_fee_cost": "560000",
+      "prelude_cost": "162296",
+      "harness_cost": "3954",
+      "adjusted_cost": "653916",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 1600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 956
+        },
+        {
+          "request": 2,
+          "reply": 956
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "serialize",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "81591",
+      "whole_message_cost": "421958",
+      "postcheck_cost": "9211",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161383",
+      "harness_cost": "276",
+      "adjusted_cost": "81315",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 16,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "serialize",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "93480",
+      "whole_message_cost": "523420",
+      "postcheck_cost": "89819",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161528",
+      "harness_cost": "624",
+      "adjusted_cost": "92856",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 160,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 110
+        },
+        {
+          "request": 2,
+          "reply": 110
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "serialize",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "292370",
+      "whole_message_cost": "1701488",
+      "postcheck_cost": "975859",
+      "page_fee_cost": "560000",
+      "prelude_cost": "162296",
+      "harness_cost": "3954",
+      "adjusted_cost": "288416",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 1600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 956
+        },
+        {
+          "request": 2,
+          "reply": 956
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "parse",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "81474",
+      "whole_message_cost": "421841",
+      "postcheck_cost": "9211",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161383",
+      "harness_cost": "276",
+      "adjusted_cost": "81198",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 16,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "parse",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "92310",
+      "whole_message_cost": "522250",
+      "postcheck_cost": "89819",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161528",
+      "harness_cost": "624",
+      "adjusted_cost": "91686",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 160,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 110
+        },
+        {
+          "request": 2,
+          "reply": 110
+        }
+      ]
+    },
+    {
+      "program": "los0",
+      "stage": "parse",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "280670",
+      "whole_message_cost": "1689788",
+      "postcheck_cost": "975859",
+      "page_fee_cost": "560000",
+      "prelude_cost": "162296",
+      "harness_cost": "3954",
+      "adjusted_cost": "276716",
+      "suite_id": "d816387fb1156b1ead475ad9a51624989214b46c7c46317a1bdbd85312ab8390",
+      "logical_ot_count": 0,
+      "request_payload_bytes": 1600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 956
+        },
+        {
+          "request": 2,
+          "reply": 956
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "randomness",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "8137",
+      "whole_message_cost": "5595989",
+      "postcheck_cost": "5256013",
+      "page_fee_cost": "560000",
+      "prelude_cost": "161564",
+      "harness_cost": "276",
+      "adjusted_cost": "7861",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 8960,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "randomness",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "478940",
+      "whole_message_cost": "51790842",
+      "postcheck_cost": "50891456",
+      "page_fee_cost": "1520000",
+      "prelude_cost": "241565",
+      "harness_cost": "624",
+      "adjusted_cost": "478316",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 89600,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 112
+        },
+        {
+          "request": 2,
+          "reply": 112
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "randomness",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "6306970",
+      "whole_message_cost": "513918885",
+      "postcheck_cost": "507097363",
+      "page_fee_cost": "11280000",
+      "prelude_cost": "242278",
+      "harness_cost": "3954",
+      "adjusted_cost": "6303016",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 896000,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 976
+        },
+        {
+          "request": 2,
+          "reply": 976
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "garble",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "2354231",
+      "whole_message_cost": "5588305",
+      "postcheck_cost": "2902085",
+      "page_fee_cost": "560000",
+      "prelude_cost": "161564",
+      "harness_cost": "276",
+      "adjusted_cost": "2353955",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 8960,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 26
+        },
+        {
+          "request": 2,
+          "reply": 26
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "garble",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "22259880",
+      "whole_message_cost": "51712577",
+      "postcheck_cost": "29032176",
+      "page_fee_cost": "1520000",
+      "prelude_cost": "241565",
+      "harness_cost": "624",
+      "adjusted_cost": "22259256",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 89600,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 113
+        },
+        {
+          "request": 2,
+          "reply": 113
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "garble",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "222276370",
+      "whole_message_cost": "513135485",
+      "postcheck_cost": "290344563",
+      "page_fee_cost": "11280000",
+      "prelude_cost": "242278",
+      "harness_cost": "3954",
+      "adjusted_cost": "222272416",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 896000,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 976
+        },
+        {
+          "request": 2,
+          "reply": 976
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "evaluate",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "1462662",
+      "whole_message_cost": "4695008",
+      "postcheck_cost": "2900432",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161564",
+      "harness_cost": "276",
+      "adjusted_cost": "1462386",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 8960,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 25
+        },
+        {
+          "request": 2,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "evaluate",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "14388630",
+      "whole_message_cost": "44224797",
+      "postcheck_cost": "29415646",
+      "page_fee_cost": "1360000",
+      "prelude_cost": "241565",
+      "harness_cost": "624",
+      "adjusted_cost": "14388006",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 89600,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 113
+        },
+        {
+          "request": 2,
+          "reply": 113
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "evaluate",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "143817262",
+      "whole_message_cost": "439711077",
+      "postcheck_cost": "295379263",
+      "page_fee_cost": "11120000",
+      "prelude_cost": "242278",
+      "harness_cost": "3954",
+      "adjusted_cost": "143813308",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 896000,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 976
+        },
+        {
+          "request": 2,
+          "reply": 976
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "serialize",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "94500",
+      "whole_message_cost": "1930211",
+      "postcheck_cost": "1503872",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161564",
+      "harness_cost": "276",
+      "adjusted_cost": "94224",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 8960,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "serialize",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "1102570",
+      "whole_message_cost": "16568622",
+      "postcheck_cost": "15045606",
+      "page_fee_cost": "1360000",
+      "prelude_cost": "241565",
+      "harness_cost": "624",
+      "adjusted_cost": "1101946",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 89600,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 112
+        },
+        {
+          "request": 2,
+          "reply": 112
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "serialize",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "12063270",
+      "whole_message_cost": "163123218",
+      "postcheck_cost": "150545471",
+      "page_fee_cost": "11120000",
+      "prelude_cost": "242278",
+      "harness_cost": "3954",
+      "adjusted_cost": "12059316",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 896000,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 975
+        },
+        {
+          "request": 2,
+          "reply": 975
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "parse",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "81474",
+      "whole_message_cost": "1917185",
+      "postcheck_cost": "1503872",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161564",
+      "harness_cost": "276",
+      "adjusted_cost": "81198",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 8960,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 24
+        },
+        {
+          "request": 2,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "parse",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "492310",
+      "whole_message_cost": "16198362",
+      "postcheck_cost": "15285606",
+      "page_fee_cost": "1120000",
+      "prelude_cost": "241565",
+      "harness_cost": "624",
+      "adjusted_cost": "491686",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 89600,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 112
+        },
+        {
+          "request": 2,
+          "reply": 112
+        }
+      ]
+    },
+    {
+      "program": "los4",
+      "stage": "parse",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "5480670",
+      "whole_message_cost": "159260618",
+      "postcheck_cost": "153265471",
+      "page_fee_cost": "8560000",
+      "prelude_cost": "242278",
+      "harness_cost": "3954",
+      "adjusted_cost": "5476716",
+      "suite_id": "c1d5c972e8c0d46a2eebe9e06345ebb7fb08fa18217f421a4a00fe72c5670a8b",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 896000,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 975
+        },
+        {
+          "request": 2,
+          "reply": 975
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "randomness",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "8137",
+      "whole_message_cost": "13668475",
+      "postcheck_cost": "13328410",
+      "page_fee_cost": "1120000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "7861",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 22624,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 25
+        },
+        {
+          "request": 2,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "randomness",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "78940",
+      "whole_message_cost": "129418073",
+      "postcheck_cost": "128998936",
+      "page_fee_cost": "4000000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "78316",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 226240,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 2,
+          "reply": 115
+        },
+        {
+          "request": 3,
+          "reply": 115
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "randomness",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "1026970",
+      "whole_message_cost": "1287262993",
+      "postcheck_cost": "1285721715",
+      "page_fee_cost": "33120000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "1023016",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 2262400,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 971
+        },
+        {
+          "request": 3,
+          "reply": 971
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "garble",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "5731616",
+      "whole_message_cost": "13660836",
+      "postcheck_cost": "7597097",
+      "page_fee_cost": "1120000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "5731340",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 22624,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 27
+        },
+        {
+          "request": 3,
+          "reply": 27
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "garble",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "54433730",
+      "whole_message_cost": "129339831",
+      "postcheck_cost": "74565806",
+      "page_fee_cost": "4000000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "54433106",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 226240,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 116
+        },
+        {
+          "request": 3,
+          "reply": 116
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "garble",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "541694870",
+      "whole_message_cost": "1286479743",
+      "postcheck_cost": "744270415",
+      "page_fee_cost": "33120000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "541690916",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 2262400,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 973
+        },
+        {
+          "request": 3,
+          "reply": 973
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "evaluate",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "3872329",
+      "whole_message_cost": "11639896",
+      "postcheck_cost": "7435444",
+      "page_fee_cost": "880000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "3872053",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 22624,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 27
+        },
+        {
+          "request": 3,
+          "reply": 27
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "evaluate",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "35851725",
+      "whole_message_cost": "110581296",
+      "postcheck_cost": "74389276",
+      "page_fee_cost": "3040000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "35851101",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 226240,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 116
+        },
+        {
+          "request": 3,
+          "reply": 116
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "evaluate",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "355829460",
+      "whole_message_cost": "1100369033",
+      "postcheck_cost": "744025115",
+      "page_fee_cost": "24960000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "355825506",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 2262400,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 973
+        },
+        {
+          "request": 3,
+          "reply": 973
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "serialize",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "354142",
+      "whole_message_cost": "4695765",
+      "postcheck_cost": "4009575",
+      "page_fee_cost": "880000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "353866",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 22624,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 26
+        },
+        {
+          "request": 3,
+          "reply": 26
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "serialize",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "2818990",
+      "whole_message_cost": "41119006",
+      "postcheck_cost": "37959721",
+      "page_fee_cost": "3040000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "2818366",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 226240,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 116
+        },
+        {
+          "request": 3,
+          "reply": 116
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "serialize",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "27627470",
+      "whole_message_cost": "405676778",
+      "postcheck_cost": "377534925",
+      "page_fee_cost": "24960000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "27623516",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 2262400,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 972
+        },
+        {
+          "request": 3,
+          "reply": 972
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "parse",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "161474",
+      "whole_message_cost": "4503097",
+      "postcheck_cost": "4009575",
+      "page_fee_cost": "720000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "161198",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 22624,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 26
+        },
+        {
+          "request": 3,
+          "reply": 26
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "parse",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "892310",
+      "whole_message_cost": "39192251",
+      "postcheck_cost": "37959721",
+      "page_fee_cost": "1440000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "891686",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 226240,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 115
+        },
+        {
+          "request": 3,
+          "reply": 115
+        }
+      ]
+    },
+    {
+      "program": "los16",
+      "stage": "parse",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "8280670",
+      "whole_message_cost": "386409978",
+      "postcheck_cost": "377614925",
+      "page_fee_cost": "8960000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "8276716",
+      "suite_id": "2fd3f1bd487a42a6191ffc05d6fb7d80fda93493f20d65f0803b10190d81f3e3",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 2262400,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 972
+        },
+        {
+          "request": 3,
+          "reply": 972
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "randomness",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "8137",
+      "whole_message_cost": "41528791",
+      "postcheck_cost": "41188734",
+      "page_fee_cost": "1920000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "7861",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 72608,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 24
+        },
+        {
+          "request": 3,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "randomness",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "78940",
+      "whole_message_cost": "403707797",
+      "postcheck_cost": "403288933",
+      "page_fee_cost": "7680000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "78316",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 726080,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "randomness",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "1026970",
+      "whole_message_cost": "4025923657",
+      "postcheck_cost": "4024382432",
+      "page_fee_cost": "65600000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "1023016",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 7260800,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 970
+        },
+        {
+          "request": 3,
+          "reply": 970
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "garble",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "17460394",
+      "whole_message_cost": "41521107",
+      "postcheck_cost": "23728643",
+      "page_fee_cost": "1920000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "17460118",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 72608,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 26
+        },
+        {
+          "request": 3,
+          "reply": 26
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "garble",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "168841510",
+      "whole_message_cost": "403629457",
+      "postcheck_cost": "234448023",
+      "page_fee_cost": "7680000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "168840886",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 726080,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "garble",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "1682892670",
+      "whole_message_cost": "4025140407",
+      "postcheck_cost": "2341733332",
+      "page_fee_cost": "65600000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "1682888716",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 7260800,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 972
+        },
+        {
+          "request": 3,
+          "reply": 972
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "evaluate",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "11660445",
+      "whole_message_cost": "35399505",
+      "postcheck_cost": "23406990",
+      "page_fee_cost": "1280000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "11660169",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 72608,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 26
+        },
+        {
+          "request": 3,
+          "reply": 26
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "evaluate",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "112285030",
+      "whole_message_cost": "346736447",
+      "postcheck_cost": "234111493",
+      "page_fee_cost": "5600000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "112284406",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 726080,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "evaluate",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "1118781837",
+      "whole_message_cost": "3460624274",
+      "postcheck_cost": "2341328032",
+      "page_fee_cost": "49120000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "1118777883",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 7260800,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 972
+        },
+        {
+          "request": 3,
+          "reply": 972
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "serialize",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "665994",
+      "whole_message_cost": "13359142",
+      "postcheck_cost": "12361153",
+      "page_fee_cost": "1280000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "665718",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 72608,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 25
+        },
+        {
+          "request": 3,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "serialize",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "5937510",
+      "whole_message_cost": "126327547",
+      "postcheck_cost": "120050113",
+      "page_fee_cost": "5600000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "5936886",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 726080,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "serialize",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "58812670",
+      "whole_message_cost": "1256347265",
+      "postcheck_cost": "1197020265",
+      "page_fee_cost": "49120000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "58808716",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 7260800,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 971
+        },
+        {
+          "request": 3,
+          "reply": 971
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "parse",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "161474",
+      "whole_message_cost": "12934622",
+      "postcheck_cost": "12441153",
+      "page_fee_cost": "960000",
+      "prelude_cost": "161600",
+      "harness_cost": "276",
+      "adjusted_cost": "161198",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 72608,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 25
+        },
+        {
+          "request": 3,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "parse",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "892310",
+      "whole_message_cost": "122082272",
+      "postcheck_cost": "120850113",
+      "page_fee_cost": "2400000",
+      "prelude_cost": "161455",
+      "harness_cost": "624",
+      "adjusted_cost": "891686",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 726080,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 108
+        },
+        {
+          "request": 3,
+          "reply": 108
+        }
+      ]
+    },
+    {
+      "program": "los64",
+      "stage": "parse",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "8280670",
+      "whole_message_cost": "1213895265",
+      "postcheck_cost": "1205100265",
+      "page_fee_cost": "17120000",
+      "prelude_cost": "242509",
+      "harness_cost": "3954",
+      "adjusted_cost": "8276716",
+      "suite_id": "49c7e81e86e95873b4fb568c8464c3c2a41c590ce07e93502b0708fa264e73a8",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 7260800,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 971
+        },
+        {
+          "request": 3,
+          "reply": 971
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "randomness",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "8137",
+      "whole_message_cost": "573135",
+      "postcheck_cost": "233564",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161456",
+      "harness_cost": "276",
+      "adjusted_cost": "7861",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 352,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 24
+        },
+        {
+          "request": 3,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "randomness",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "78940",
+      "whole_message_cost": "2032255",
+      "postcheck_cost": "1613453",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161437",
+      "harness_cost": "624",
+      "adjusted_cost": "78316",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 3520,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "randomness",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "1346970",
+      "whole_message_cost": "17264387",
+      "postcheck_cost": "15403657",
+      "page_fee_cost": "1040000",
+      "prelude_cost": "242314",
+      "harness_cost": "3954",
+      "adjusted_cost": "1343016",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 35200,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 967
+        },
+        {
+          "request": 3,
+          "reply": 967
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "garble",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "145002",
+      "whole_message_cost": "565376",
+      "postcheck_cost": "88865",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161456",
+      "harness_cost": "276",
+      "adjusted_cost": "144726",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 352,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 25
+        },
+        {
+          "request": 3,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "garble",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "727590",
+      "whole_message_cost": "1953915",
+      "postcheck_cost": "886463",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161437",
+      "harness_cost": "624",
+      "adjusted_cost": "726966",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 3520,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "garble",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "7113470",
+      "whole_message_cost": "16481062",
+      "postcheck_cost": "8853757",
+      "page_fee_cost": "1040000",
+      "prelude_cost": "242314",
+      "harness_cost": "3954",
+      "adjusted_cost": "7109516",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 35200,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 968
+        },
+        {
+          "request": 3,
+          "reply": 968
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "evaluate",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "117743",
+      "whole_message_cost": "536464",
+      "postcheck_cost": "87212",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161456",
+      "harness_cost": "276",
+      "adjusted_cost": "117467",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 352,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 25
+        },
+        {
+          "request": 3,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "evaluate",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "455072",
+      "whole_message_cost": "1664867",
+      "postcheck_cost": "869933",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161437",
+      "harness_cost": "624",
+      "adjusted_cost": "454448",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 3520,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "evaluate",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "4224019",
+      "whole_message_cost": "13586311",
+      "postcheck_cost": "8848457",
+      "page_fee_cost": "1040000",
+      "prelude_cost": "242314",
+      "harness_cost": "3954",
+      "adjusted_cost": "4220065",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 35200,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 968
+        },
+        {
+          "request": 3,
+          "reply": 968
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "serialize",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "2126",
+      "whole_message_cost": "461505",
+      "postcheck_cost": "127945",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161456",
+      "harness_cost": "276",
+      "adjusted_cost": "1850",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 352,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 24
+        },
+        {
+          "request": 3,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "serialize",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "18830",
+      "whole_message_cost": "915883",
+      "postcheck_cost": "557191",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161437",
+      "harness_cost": "624",
+      "adjusted_cost": "18206",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 3520,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 109
+        },
+        {
+          "request": 3,
+          "reply": 109
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "serialize",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "665870",
+      "whole_message_cost": "6104938",
+      "postcheck_cost": "4925308",
+      "page_fee_cost": "1040000",
+      "prelude_cost": "242314",
+      "harness_cost": "3954",
+      "adjusted_cost": "661916",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 35200,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 967
+        },
+        {
+          "request": 3,
+          "reply": 967
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "parse",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "1474",
+      "whole_message_cost": "460853",
+      "postcheck_cost": "127945",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161456",
+      "harness_cost": "276",
+      "adjusted_cost": "1198",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 352,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 24
+        },
+        {
+          "request": 3,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "parse",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "12310",
+      "whole_message_cost": "909288",
+      "postcheck_cost": "557191",
+      "page_fee_cost": "400000",
+      "prelude_cost": "161437",
+      "harness_cost": "624",
+      "adjusted_cost": "11686",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 3520,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 108
+        },
+        {
+          "request": 3,
+          "reply": 108
+        }
+      ]
+    },
+    {
+      "program": "equality8",
+      "stage": "parse",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "360670",
+      "whole_message_cost": "6039738",
+      "postcheck_cost": "5165308",
+      "page_fee_cost": "1040000",
+      "prelude_cost": "242314",
+      "harness_cost": "3954",
+      "adjusted_cost": "356716",
+      "suite_id": "6659138cced1560d368d82a454bc771f18c515dbb9d1d1f6d240f7ff41f15b43",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 35200,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 967
+        },
+        {
+          "request": 3,
+          "reply": 967
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "randomness",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "87373",
+      "whole_message_cost": "5824731",
+      "postcheck_cost": "5405630",
+      "page_fee_cost": "720000",
+      "prelude_cost": "161493",
+      "harness_cost": "276",
+      "adjusted_cost": "87097",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 12256,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 25
+        },
+        {
+          "request": 3,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "randomness",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "1431300",
+      "whole_message_cost": "52579967",
+      "postcheck_cost": "50728247",
+      "page_fee_cost": "1680000",
+      "prelude_cost": "241547",
+      "harness_cost": "624",
+      "adjusted_cost": "1430676",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 122560,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 111
+        },
+        {
+          "request": 3,
+          "reply": 111
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "randomness",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "19350570",
+      "whole_message_cost": "520456200",
+      "postcheck_cost": "500591979",
+      "page_fee_cost": "11440000",
+      "prelude_cost": "242260",
+      "harness_cost": "163954",
+      "adjusted_cost": "19186616",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 1225600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 963
+        },
+        {
+          "request": 3,
+          "reply": 963
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "garble",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "2345570",
+      "whole_message_cost": "5737736",
+      "postcheck_cost": "3060363",
+      "page_fee_cost": "720000",
+      "prelude_cost": "161493",
+      "harness_cost": "276",
+      "adjusted_cost": "2345294",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 12256,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 26
+        },
+        {
+          "request": 3,
+          "reply": 26
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "garble",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "22173270",
+      "whole_message_cost": "51709342",
+      "postcheck_cost": "29115577",
+      "page_fee_cost": "1680000",
+      "prelude_cost": "241547",
+      "harness_cost": "624",
+      "adjusted_cost": "22172646",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 122560,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 112
+        },
+        {
+          "request": 3,
+          "reply": 112
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "garble",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "221410270",
+      "whole_message_cost": "511749200",
+      "postcheck_cost": "289825279",
+      "page_fee_cost": "11440000",
+      "prelude_cost": "242260",
+      "harness_cost": "163954",
+      "adjusted_cost": "221246316",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 1225600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 963
+        },
+        {
+          "request": 3,
+          "reply": 963
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "evaluate",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "1598791",
+      "whole_message_cost": "4829229",
+      "postcheck_cost": "2898710",
+      "page_fee_cost": "560000",
+      "prelude_cost": "161493",
+      "harness_cost": "276",
+      "adjusted_cost": "1598515",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 12256,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 25
+        },
+        {
+          "request": 3,
+          "reply": 25
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "evaluate",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "14282619",
+      "whole_message_cost": "44042161",
+      "postcheck_cost": "29339047",
+      "page_fee_cost": "1520000",
+      "prelude_cost": "241547",
+      "harness_cost": "624",
+      "adjusted_cost": "14281995",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 122560,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 112
+        },
+        {
+          "request": 3,
+          "reply": 112
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "evaluate",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "141279680",
+      "whole_message_cost": "436573310",
+      "postcheck_cost": "294779979",
+      "page_fee_cost": "11280000",
+      "prelude_cost": "242260",
+      "harness_cost": "163954",
+      "adjusted_cost": "141115726",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 1225600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 963
+        },
+        {
+          "request": 3,
+          "reply": 963
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "serialize",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "99486",
+      "whole_message_cost": "2112174",
+      "postcheck_cost": "1681035",
+      "page_fee_cost": "560000",
+      "prelude_cost": "161493",
+      "harness_cost": "276",
+      "adjusted_cost": "99210",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 12256,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 24
+        },
+        {
+          "request": 3,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "serialize",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "1152430",
+      "whole_message_cost": "16918008",
+      "postcheck_cost": "15345158",
+      "page_fee_cost": "1520000",
+      "prelude_cost": "241547",
+      "harness_cost": "624",
+      "adjusted_cost": "1151806",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 122560,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 111
+        },
+        {
+          "request": 3,
+          "reply": 111
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "serialize",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "12561870",
+      "whole_message_cost": "165220615",
+      "postcheck_cost": "152145169",
+      "page_fee_cost": "11280000",
+      "prelude_cost": "242260",
+      "harness_cost": "163954",
+      "adjusted_cost": "12397916",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 1225600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 962
+        },
+        {
+          "request": 3,
+          "reply": 962
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "parse",
+      "actual_n": 1,
+      "denominator": "1",
+      "status": "MEASURED",
+      "raw_cost": "81474",
+      "whole_message_cost": "2094162",
+      "postcheck_cost": "1681035",
+      "page_fee_cost": "560000",
+      "prelude_cost": "161493",
+      "harness_cost": "276",
+      "adjusted_cost": "81198",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 8,
+      "request_payload_bytes": 12256,
+      "reply_payload_bytes": 16,
+      "request_framing_bytes": 84,
+      "reply_framing_bytes": 84,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 24
+        },
+        {
+          "request": 3,
+          "reply": 24
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "parse",
+      "actual_n": 10,
+      "denominator": "10",
+      "status": "MEASURED",
+      "raw_cost": "492310",
+      "whole_message_cost": "16577888",
+      "postcheck_cost": "15665158",
+      "page_fee_cost": "1360000",
+      "prelude_cost": "241547",
+      "harness_cost": "624",
+      "adjusted_cost": "491686",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 80,
+      "request_payload_bytes": 122560,
+      "reply_payload_bytes": 160,
+      "request_framing_bytes": 840,
+      "reply_framing_bytes": 840,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 111
+        },
+        {
+          "request": 3,
+          "reply": 111
+        }
+      ]
+    },
+    {
+      "program": "selector256",
+      "stage": "parse",
+      "actual_n": 100,
+      "denominator": "100",
+      "status": "MEASURED",
+      "raw_cost": "5480670",
+      "whole_message_cost": "160859415",
+      "postcheck_cost": "154865169",
+      "page_fee_cost": "8720000",
+      "prelude_cost": "242260",
+      "harness_cost": "163954",
+      "adjusted_cost": "5316716",
+      "suite_id": "0c44ab92afaef8d96ecf79debf315e2f099a0b1e877b9d103133f3588f91ea83",
+      "logical_ot_count": 800,
+      "request_payload_bytes": 1225600,
+      "reply_payload_bytes": 1600,
+      "request_framing_bytes": 8400,
+      "reply_framing_bytes": 8400,
+      "endpoint_wire_bytes": [
+        {
+          "request": 3,
+          "reply": 962
+        },
+        {
+          "request": 3,
+          "reply": 962
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "status": "PASS",
+    "actual_populations": 91,
+    "fields_identical": [
+      "raw_cost",
+      "whole_message_cost",
+      "page_fee_cost"
+    ],
+    "artifact": {
+      "label": "garbled-circuit",
+      "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-artifact/gc-r5-four.manifest.json",
+      "manifestSha256": "e1fb39d3e5e095442cc0c17e3c82364675486006b7031efd1a364b71b898c782",
+      "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-artifact/gc-r5-four.wasm",
+      "wasmSha256": "5592aef82ccb81b339a45169986941fbb90f8d41cc5ccf8cea1b8eeea335c558",
+      "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round5-four-aes-001/selected-artifact/gc-r5-four.wire.json",
+      "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+      "filesChecked": 10701,
+      "sourceFiles": 10680,
+      "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+      "commit": "a0498c5bda8db03b6bfd9f19919f38ddbf5bd54c",
+      "features": [
+        "aes-narrow",
+        "aes-simd",
+        "game-prg-simd",
+        "prg-query-batch",
+        "prg-simd",
+        "prg-xof4"
+      ]
+    },
+    "results_sha256": "92261820abe8df30faac0b12175ff8ad607be76213ceef80e905bd87f82a2055",
+    "baseline_results_sha256": "2e0c09d98d0f9a79377e664c704b94530b86cd91bb53a0c4c9b32127d708c1e0"
+  },
+  "ot_reference": [
+    {
+      "label": "chosen-8",
+      "count": 8,
+      "receipt_sha256": "6ff85b483a513332a7cc0610e3eea7b50a39ec789cd6969b06717ba73a618677",
+      "receipt": {
+        "scope": "standalone wasm32-WASI, neither wasm64 IC nor installed canister",
+        "wasmtime_python_version": "50.0.1",
+        "wasm_sha256": "61025a9915de9e562bb269d028970a461c74513fba1143ed93a8aae429dd0f9f",
+        "wasm_bytes": 5188444,
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_dir_name"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_read"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "poll_oneoff"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "sched_yield"
+          }
+        ],
+        "wasm_exceptions": true,
+        "wasmtime_fuel_limit": 50000000000,
+        "wasmtime_fuel_consumed": 1449215057,
+        "fuel_scope": "whole standalone fixture including all selected tests, setup, output checks and stdout",
+        "selected_logical_count": 8,
+        "selected_control": null,
+        "initial_linear_memory_pages": 35,
+        "maximum_linear_memory_pages": 2048,
+        "final_linear_memory_pages": 36,
+        "linear_memory_page_bytes": 65536,
+        "memory_scope": "Whole Wasm linear-memory capacity including stack, static data and heap; not live heap or IC page fees",
+        "ic_instruction_count": null,
+        "error": null,
+        "passed": true
+      },
+      "record": {
+        "kind": "chosen-message",
+        "logical_ots": 8,
+        "base_ots": 128,
+        "internal_ots": 128,
+        "base_transport_bytes": 4236,
+        "total_transport_bytes": 14225,
+        "sender_transport_bytes": 4480,
+        "receiver_transport_bytes": 9745,
+        "chosen_mask_payload_bytes": 256,
+        "checked_outputs": 8,
+        "ok": true
+      },
+      "scope": "Whole Wasmtime fuel; both parties cold setup/checks/stdout; no subtraction or IC conversion",
+      "qualification": "Independent audit plus receipted execution"
+    },
+    {
+      "label": "chosen-80",
+      "count": 80,
+      "receipt_sha256": "585f2c313fbf0ee77dcdbc3f4c061063ece32d16f66922c28e19b5b1c0ed86fb",
+      "receipt": {
+        "scope": "standalone wasm32-WASI, neither wasm64 IC nor installed canister",
+        "wasmtime_python_version": "50.0.1",
+        "wasm_sha256": "61025a9915de9e562bb269d028970a461c74513fba1143ed93a8aae429dd0f9f",
+        "wasm_bytes": 5188444,
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_dir_name"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_read"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "poll_oneoff"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "sched_yield"
+          }
+        ],
+        "wasm_exceptions": true,
+        "wasmtime_fuel_limit": 50000000000,
+        "wasmtime_fuel_consumed": 1454553118,
+        "fuel_scope": "whole standalone fixture including all selected tests, setup, output checks and stdout",
+        "selected_logical_count": 80,
+        "selected_control": null,
+        "initial_linear_memory_pages": 35,
+        "maximum_linear_memory_pages": 2048,
+        "final_linear_memory_pages": 36,
+        "linear_memory_page_bytes": 65536,
+        "memory_scope": "Whole Wasm linear-memory capacity including stack, static data and heap; not live heap or IC page fees",
+        "ic_instruction_count": null,
+        "error": null,
+        "passed": true
+      },
+      "record": {
+        "kind": "chosen-message",
+        "logical_ots": 80,
+        "base_ots": 128,
+        "internal_ots": 256,
+        "base_transport_bytes": 4236,
+        "total_transport_bytes": 17553,
+        "sender_transport_bytes": 6784,
+        "receiver_transport_bytes": 10769,
+        "chosen_mask_payload_bytes": 2560,
+        "checked_outputs": 80,
+        "ok": true
+      },
+      "scope": "Whole Wasmtime fuel; both parties cold setup/checks/stdout; no subtraction or IC conversion",
+      "qualification": "Independent audit plus receipted execution"
+    },
+    {
+      "label": "chosen-800",
+      "count": 800,
+      "receipt_sha256": "6ba979821f06a1396ca65999b8ad81ee57855e97dacaa68d6f5d8bff3b43a809",
+      "receipt": {
+        "scope": "standalone wasm32-WASI, neither wasm64 IC nor installed canister",
+        "wasmtime_python_version": "50.0.1",
+        "wasm_sha256": "61025a9915de9e562bb269d028970a461c74513fba1143ed93a8aae429dd0f9f",
+        "wasm_bytes": 5188444,
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_dir_name"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_read"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "poll_oneoff"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "sched_yield"
+          }
+        ],
+        "wasm_exceptions": true,
+        "wasmtime_fuel_limit": 50000000000,
+        "wasmtime_fuel_consumed": 1488124455,
+        "fuel_scope": "whole standalone fixture including all selected tests, setup, output checks and stdout",
+        "selected_logical_count": 800,
+        "selected_control": null,
+        "initial_linear_memory_pages": 35,
+        "maximum_linear_memory_pages": 2048,
+        "final_linear_memory_pages": 37,
+        "linear_memory_page_bytes": 65536,
+        "memory_scope": "Whole Wasm linear-memory capacity including stack, static data and heap; not live heap or IC page fees",
+        "ic_instruction_count": null,
+        "error": null,
+        "passed": true
+      },
+      "record": {
+        "kind": "chosen-message",
+        "logical_ots": 800,
+        "base_ots": 128,
+        "internal_ots": 896,
+        "base_transport_bytes": 4236,
+        "total_transport_bytes": 45721,
+        "sender_transport_bytes": 29824,
+        "receiver_transport_bytes": 15897,
+        "chosen_mask_payload_bytes": 25600,
+        "checked_outputs": 800,
+        "ok": true
+      },
+      "scope": "Whole Wasmtime fuel; both parties cold setup/checks/stdout; no subtraction or IC conversion",
+      "qualification": "Independent audit plus receipted execution"
+    },
+    {
+      "label": "chosen-8000",
+      "count": 8000,
+      "receipt_sha256": "be1cf002128390f5c69293768aa2bd932cb808657358f337c2b53322d347d197",
+      "receipt": {
+        "scope": "standalone wasm32-WASI, neither wasm64 IC nor installed canister",
+        "wasmtime_python_version": "50.0.1",
+        "wasm_sha256": "61025a9915de9e562bb269d028970a461c74513fba1143ed93a8aae429dd0f9f",
+        "wasm_bytes": 5188444,
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_dir_name"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_read"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "poll_oneoff"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "sched_yield"
+          }
+        ],
+        "wasm_exceptions": true,
+        "wasmtime_fuel_limit": 50000000000,
+        "wasmtime_fuel_consumed": 1847012823,
+        "fuel_scope": "whole standalone fixture including all selected tests, setup, output checks and stdout",
+        "selected_logical_count": 8000,
+        "selected_control": null,
+        "initial_linear_memory_pages": 35,
+        "maximum_linear_memory_pages": 2048,
+        "final_linear_memory_pages": 52,
+        "linear_memory_page_bytes": 65536,
+        "memory_scope": "Whole Wasm linear-memory capacity including stack, static data and heap; not live heap or IC page fees",
+        "ic_instruction_count": null,
+        "error": null,
+        "passed": true
+      },
+      "record": {
+        "kind": "chosen-message",
+        "logical_ots": 8000,
+        "base_ots": 128,
+        "internal_ots": 8064,
+        "base_transport_bytes": 4236,
+        "total_transport_bytes": 333465,
+        "sender_transport_bytes": 260224,
+        "receiver_transport_bytes": 73241,
+        "chosen_mask_payload_bytes": 256000,
+        "checked_outputs": 8000,
+        "ok": true
+      },
+      "scope": "Whole Wasmtime fuel; both parties cold setup/checks/stdout; no subtraction or IC conversion",
+      "qualification": "Additional receipted reproduction/control; outside initial three-cell independent audit"
+    },
+    {
+      "label": "base128",
+      "count": null,
+      "receipt_sha256": "4e81d3c48b9d141cb0fd49bfb267d2ec94ddceae202da05c3cd334c9b2747d82",
+      "receipt": {
+        "scope": "standalone wasm32-WASI, neither wasm64 IC nor installed canister",
+        "wasmtime_python_version": "50.0.1",
+        "wasm_sha256": "61025a9915de9e562bb269d028970a461c74513fba1143ed93a8aae429dd0f9f",
+        "wasm_bytes": 5188444,
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_dir_name"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_read"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "poll_oneoff"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "sched_yield"
+          }
+        ],
+        "wasm_exceptions": true,
+        "wasmtime_fuel_limit": 50000000000,
+        "wasmtime_fuel_consumed": 1428860180,
+        "fuel_scope": "whole standalone fixture including all selected tests, setup, output checks and stdout",
+        "selected_logical_count": null,
+        "selected_control": "base128",
+        "initial_linear_memory_pages": 35,
+        "maximum_linear_memory_pages": 2048,
+        "final_linear_memory_pages": 35,
+        "linear_memory_page_bytes": 65536,
+        "memory_scope": "Whole Wasm linear-memory capacity including stack, static data and heap; not live heap or IC page fees",
+        "ic_instruction_count": null,
+        "error": null,
+        "passed": true
+      },
+      "record": {
+        "kind": "base-ot-control",
+        "base_ots": 128,
+        "checked_outputs": 128,
+        "transport_bytes": 4236,
+        "ok": true
+      },
+      "scope": "Whole Wasmtime fuel; both parties cold setup/checks/stdout; no subtraction or IC conversion",
+      "qualification": "Additional receipted reproduction/control; outside initial three-cell independent audit"
+    },
+    {
+      "label": "noop",
+      "count": null,
+      "receipt_sha256": "695da0000d59b569331f8fb936894e4727fdb802b027972d16c446a22597eeea",
+      "receipt": {
+        "scope": "standalone wasm32-WASI, neither wasm64 IC nor installed canister",
+        "wasmtime_python_version": "50.0.1",
+        "wasm_sha256": "61025a9915de9e562bb269d028970a461c74513fba1143ed93a8aae429dd0f9f",
+        "wasm_bytes": 5188444,
+        "imports": [
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "args_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "environ_sizes_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "clock_time_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_close"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_fdstat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_get"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_prestat_dir_name"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_read"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_seek"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "fd_write"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "poll_oneoff"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "proc_exit"
+          },
+          {
+            "module": "wasi_snapshot_preview1",
+            "name": "sched_yield"
+          }
+        ],
+        "wasm_exceptions": true,
+        "wasmtime_fuel_limit": 50000000000,
+        "wasmtime_fuel_consumed": 24988,
+        "fuel_scope": "whole standalone fixture including all selected tests, setup, output checks and stdout",
+        "selected_logical_count": null,
+        "selected_control": "noop",
+        "initial_linear_memory_pages": 35,
+        "maximum_linear_memory_pages": 2048,
+        "final_linear_memory_pages": 35,
+        "linear_memory_page_bytes": 65536,
+        "memory_scope": "Whole Wasm linear-memory capacity including stack, static data and heap; not live heap or IC page fees",
+        "ic_instruction_count": null,
+        "error": null,
+        "passed": true
+      },
+      "record": {
+        "kind": "noop-control",
+        "ok": true
+      },
+      "scope": "Whole Wasmtime fuel; both parties cold setup/checks/stdout; no subtraction or IC conversion",
+      "qualification": "Additional receipted reproduction/control; outside initial three-cell independent audit"
+    }
+  ],
+  "selector_comparison": {
+    "actual_n": 100,
+    "reference": "synthetic-selector256; LOS preprocessing unmeasured",
+    "programs": {
+      "los4": {
+        "garble": {
+          "numerator": "222276370",
+          "denominator": "221410270",
+          "ratio": "1.003911742666679373093217401",
+          "percent_higher": "0.391174266667937309321740100"
+        },
+        "evaluate": {
+          "numerator": "143817262",
+          "denominator": "141279680",
+          "ratio": "1.017961408179859977032790561",
+          "percent_higher": "1.796140817985997703279056100"
+        },
+        "request_payload_bytes": 8960,
+        "random_material_bytes": 272
+      },
+      "los16": {
+        "garble": {
+          "numerator": "541694870",
+          "denominator": "221410270",
+          "ratio": "2.446566141669941507229994345",
+          "percent_higher": "144.6566141669941507229994345"
+        },
+        "evaluate": {
+          "numerator": "355829460",
+          "denominator": "141279680",
+          "ratio": "2.518617397774400395017882260",
+          "percent_higher": "151.8617397774400395017882260"
+        }
+      },
+      "los64": {
+        "garble": {
+          "numerator": "1682892670",
+          "denominator": "221410270",
+          "ratio": "7.600788662603591061968354042",
+          "percent_higher": "660.0788662603591061968354042"
+        },
+        "evaluate": {
+          "numerator": "1118781837",
+          "denominator": "141279680",
+          "ratio": "7.918915423647618680903014503",
+          "percent_higher": "691.8915423647618680903014503"
+        }
+      },
+      "selector256": {
+        "request_payload_bytes": 12256,
+        "random_material_bytes": 4240
+      }
+    },
+    "four_wall_randomness_body": {
+      "numerator": "6306970",
+      "denominator": "100"
+    },
+    "selector_randomness_body": {
+      "numerator": "19350570",
+      "denominator": "100"
+    }
+  },
+  "comparison": {
+    "artifact": {
+      "label": "private-los",
+      "manifestPath": "/srv/shared/code/newstack/playground/private-los-20261031/selected-artifact/private-los-r1.manifest.json",
+      "manifestSha256": "723849176e8fdd45a6a57eba665625f9045ec65aff7bcdd9d55fa5a45a512264",
+      "wasmPath": "/srv/shared/code/newstack/playground/private-los-20261031/selected-artifact/private-los-r1.wasm",
+      "wasmSha256": "669ff21f58f435229d40b27656f72a68d2643774ed2832f8f054971ec61dcbe7",
+      "interfacePath": "/srv/shared/code/newstack/playground/private-los-20261031/selected-artifact/private-los-r1.wire.json",
+      "interfaceSha256": "06afd83de154bfc97892193595c23b027e94b9661734603a8d8b358d21333bb7",
+      "filesChecked": 10721,
+      "sourceFiles": 10700,
+      "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+      "commit": "cbef3c8d3274651b3f83c6320b48b39610bda393",
+      "features": [
+        "aes-narrow",
+        "aes-simd",
+        "prg-query-batch",
+        "prg-simd",
+        "prg-xof4"
+      ]
+    },
+    "costs": [
+      {
+        "program": "los0",
+        "stage": "randomness",
+        "actual_n": 1,
+        "raw_cost": "2822",
+        "whole_message_cost": "431280",
+        "postcheck_cost": "97302",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161383"
+      },
+      {
+        "program": "los0",
+        "stage": "randomness",
+        "actual_n": 10,
+        "raw_cost": "25844",
+        "whole_message_cost": "616730",
+        "postcheck_cost": "250765",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161528"
+      },
+      {
+        "program": "los0",
+        "stage": "randomness",
+        "actual_n": 100,
+        "raw_cost": "656064",
+        "whole_message_cost": "2954493",
+        "postcheck_cost": "1785355",
+        "page_fee_cost": "880000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "los0",
+        "stage": "garble",
+        "actual_n": 1,
+        "raw_cost": "82842",
+        "whole_message_cost": "428755",
+        "postcheck_cost": "14757",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161383"
+      },
+      {
+        "program": "los0",
+        "stage": "garble",
+        "actual_n": 10,
+        "raw_cost": "106044",
+        "whole_message_cost": "591480",
+        "postcheck_cost": "145315",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161528"
+      },
+      {
+        "program": "los0",
+        "stage": "garble",
+        "actual_n": 100,
+        "raw_cost": "738064",
+        "whole_message_cost": "2701993",
+        "postcheck_cost": "1450855",
+        "page_fee_cost": "880000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "los0",
+        "stage": "evaluate",
+        "actual_n": 1,
+        "raw_cost": "84442",
+        "whole_message_cost": "430244",
+        "postcheck_cost": "14646",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161383"
+      },
+      {
+        "program": "los0",
+        "stage": "evaluate",
+        "actual_n": 10,
+        "raw_cost": "122044",
+        "whole_message_cost": "606370",
+        "postcheck_cost": "144205",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161528"
+      },
+      {
+        "program": "los0",
+        "stage": "evaluate",
+        "actual_n": 100,
+        "raw_cost": "898064",
+        "whole_message_cost": "2850893",
+        "postcheck_cost": "1439755",
+        "page_fee_cost": "880000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "los0",
+        "stage": "serialize",
+        "actual_n": 1,
+        "raw_cost": "81585",
+        "whole_message_cost": "421950",
+        "postcheck_cost": "9209",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161383"
+      },
+      {
+        "program": "los0",
+        "stage": "serialize",
+        "actual_n": 10,
+        "raw_cost": "93474",
+        "whole_message_cost": "523430",
+        "postcheck_cost": "89835",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161528"
+      },
+      {
+        "program": "los0",
+        "stage": "serialize",
+        "actual_n": 100,
+        "raw_cost": "532364",
+        "whole_message_cost": "2021493",
+        "postcheck_cost": "976055",
+        "page_fee_cost": "880000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "los0",
+        "stage": "parse",
+        "actual_n": 1,
+        "raw_cost": "81468",
+        "whole_message_cost": "421833",
+        "postcheck_cost": "9209",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161383"
+      },
+      {
+        "program": "los0",
+        "stage": "parse",
+        "actual_n": 10,
+        "raw_cost": "92304",
+        "whole_message_cost": "522260",
+        "postcheck_cost": "89835",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161528"
+      },
+      {
+        "program": "los0",
+        "stage": "parse",
+        "actual_n": 100,
+        "raw_cost": "360664",
+        "whole_message_cost": "2009793",
+        "postcheck_cost": "1136055",
+        "page_fee_cost": "880000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "los4",
+        "stage": "randomness",
+        "actual_n": 1,
+        "raw_cost": "8131",
+        "whole_message_cost": "5595985",
+        "postcheck_cost": "5256015",
+        "page_fee_cost": "560000",
+        "prelude_cost": "161564"
+      },
+      {
+        "program": "los4",
+        "stage": "randomness",
+        "actual_n": 10,
+        "raw_cost": "478934",
+        "whole_message_cost": "53710892",
+        "postcheck_cost": "52811512",
+        "page_fee_cost": "3440000",
+        "prelude_cost": "241565"
+      },
+      {
+        "program": "los4",
+        "stage": "randomness",
+        "actual_n": 100,
+        "raw_cost": "6306964",
+        "whole_message_cost": "535039475",
+        "postcheck_cost": "528217959",
+        "page_fee_cost": "32400000",
+        "prelude_cost": "242278"
+      },
+      {
+        "program": "los4",
+        "stage": "garble",
+        "actual_n": 1,
+        "raw_cost": "2354227",
+        "whole_message_cost": "5588301",
+        "postcheck_cost": "2902085",
+        "page_fee_cost": "560000",
+        "prelude_cost": "161564"
+      },
+      {
+        "program": "los4",
+        "stage": "garble",
+        "actual_n": 10,
+        "raw_cost": "24179894",
+        "whole_message_cost": "53632627",
+        "postcheck_cost": "29032212",
+        "page_fee_cost": "3440000",
+        "prelude_cost": "241565"
+      },
+      {
+        "program": "los4",
+        "stage": "garble",
+        "actual_n": 100,
+        "raw_cost": "243396564",
+        "whole_message_cost": "534256075",
+        "postcheck_cost": "290344959",
+        "page_fee_cost": "32400000",
+        "prelude_cost": "242278"
+      },
+      {
+        "program": "los4",
+        "stage": "evaluate",
+        "actual_n": 1,
+        "raw_cost": "1462658",
+        "whole_message_cost": "4695004",
+        "postcheck_cost": "2900432",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161564"
+      },
+      {
+        "program": "los4",
+        "stage": "evaluate",
+        "actual_n": 10,
+        "raw_cost": "15268644",
+        "whole_message_cost": "44704847",
+        "postcheck_cost": "29015682",
+        "page_fee_cost": "1840000",
+        "prelude_cost": "241565"
+      },
+      {
+        "program": "los4",
+        "stage": "evaluate",
+        "actual_n": 100,
+        "raw_cost": "154297456",
+        "whole_message_cost": "444991667",
+        "postcheck_cost": "290179659",
+        "page_fee_cost": "16400000",
+        "prelude_cost": "242278"
+      },
+      {
+        "program": "los4",
+        "stage": "serialize",
+        "actual_n": 1,
+        "raw_cost": "94494",
+        "whole_message_cost": "1930203",
+        "postcheck_cost": "1503870",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161564"
+      },
+      {
+        "program": "los4",
+        "stage": "serialize",
+        "actual_n": 10,
+        "raw_cost": "1582564",
+        "whole_message_cost": "17048632",
+        "postcheck_cost": "15045622",
+        "page_fee_cost": "1840000",
+        "prelude_cost": "241565"
+      },
+      {
+        "program": "los4",
+        "stage": "serialize",
+        "actual_n": 100,
+        "raw_cost": "17343264",
+        "whole_message_cost": "168403408",
+        "postcheck_cost": "150545667",
+        "page_fee_cost": "16400000",
+        "prelude_cost": "242278"
+      },
+      {
+        "program": "los4",
+        "stage": "parse",
+        "actual_n": 1,
+        "raw_cost": "81468",
+        "whole_message_cost": "1917177",
+        "postcheck_cost": "1503870",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161564"
+      },
+      {
+        "program": "los4",
+        "stage": "parse",
+        "actual_n": 10,
+        "raw_cost": "732304",
+        "whole_message_cost": "16918372",
+        "postcheck_cost": "15765622",
+        "page_fee_cost": "1840000",
+        "prelude_cost": "241565"
+      },
+      {
+        "program": "los4",
+        "stage": "parse",
+        "actual_n": 100,
+        "raw_cost": "8120664",
+        "whole_message_cost": "167100808",
+        "postcheck_cost": "158465667",
+        "page_fee_cost": "16400000",
+        "prelude_cost": "242278"
+      },
+      {
+        "program": "los16",
+        "stage": "randomness",
+        "actual_n": 1,
+        "raw_cost": "8131",
+        "whole_message_cost": "13668471",
+        "postcheck_cost": "13328412",
+        "page_fee_cost": "1120000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los16",
+        "stage": "randomness",
+        "actual_n": 10,
+        "raw_cost": "78934",
+        "whole_message_cost": "132298123",
+        "postcheck_cost": "131878992",
+        "page_fee_cost": "6880000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los16",
+        "stage": "randomness",
+        "actual_n": 100,
+        "raw_cost": "1026964",
+        "whole_message_cost": "1318943583",
+        "postcheck_cost": "1317402311",
+        "page_fee_cost": "64800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los16",
+        "stage": "garble",
+        "actual_n": 1,
+        "raw_cost": "5731612",
+        "whole_message_cost": "13660832",
+        "postcheck_cost": "7597097",
+        "page_fee_cost": "1120000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los16",
+        "stage": "garble",
+        "actual_n": 10,
+        "raw_cost": "55873744",
+        "whole_message_cost": "132219881",
+        "postcheck_cost": "76005842",
+        "page_fee_cost": "6880000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los16",
+        "stage": "garble",
+        "actual_n": 100,
+        "raw_cost": "557535064",
+        "whole_message_cost": "1318160333",
+        "postcheck_cost": "760110811",
+        "page_fee_cost": "64800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los16",
+        "stage": "evaluate",
+        "actual_n": 1,
+        "raw_cost": "3872325",
+        "whole_message_cost": "11639892",
+        "postcheck_cost": "7435444",
+        "page_fee_cost": "880000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los16",
+        "stage": "evaluate",
+        "actual_n": 10,
+        "raw_cost": "37291739",
+        "whole_message_cost": "112021346",
+        "postcheck_cost": "74389312",
+        "page_fee_cost": "4480000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los16",
+        "stage": "evaluate",
+        "actual_n": 100,
+        "raw_cost": "371669654",
+        "whole_message_cost": "1116209623",
+        "postcheck_cost": "744025511",
+        "page_fee_cost": "40800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los16",
+        "stage": "serialize",
+        "actual_n": 1,
+        "raw_cost": "354136",
+        "whole_message_cost": "4695757",
+        "postcheck_cost": "4009573",
+        "page_fee_cost": "880000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los16",
+        "stage": "serialize",
+        "actual_n": 10,
+        "raw_cost": "2818984",
+        "whole_message_cost": "42559016",
+        "postcheck_cost": "39399737",
+        "page_fee_cost": "4480000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los16",
+        "stage": "serialize",
+        "actual_n": 100,
+        "raw_cost": "27627464",
+        "whole_message_cost": "421516968",
+        "postcheck_cost": "393375121",
+        "page_fee_cost": "40800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los16",
+        "stage": "parse",
+        "actual_n": 1,
+        "raw_cost": "161468",
+        "whole_message_cost": "4503089",
+        "postcheck_cost": "4009573",
+        "page_fee_cost": "720000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los16",
+        "stage": "parse",
+        "actual_n": 10,
+        "raw_cost": "892304",
+        "whole_message_cost": "40632261",
+        "postcheck_cost": "39399737",
+        "page_fee_cost": "2880000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los16",
+        "stage": "parse",
+        "actual_n": 100,
+        "raw_cost": "8280664",
+        "whole_message_cost": "402250168",
+        "postcheck_cost": "393455121",
+        "page_fee_cost": "24800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los64",
+        "stage": "randomness",
+        "actual_n": 1,
+        "raw_cost": "8131",
+        "whole_message_cost": "41528787",
+        "postcheck_cost": "41188736",
+        "page_fee_cost": "1920000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los64",
+        "stage": "randomness",
+        "actual_n": 10,
+        "raw_cost": "78934",
+        "whole_message_cost": "410907847",
+        "postcheck_cost": "410488989",
+        "page_fee_cost": "14880000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los64",
+        "stage": "randomness",
+        "actual_n": 100,
+        "raw_cost": "1026964",
+        "whole_message_cost": "4105124247",
+        "postcheck_cost": "4103583028",
+        "page_fee_cost": "144800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los64",
+        "stage": "garble",
+        "actual_n": 1,
+        "raw_cost": "17460390",
+        "whole_message_cost": "41521103",
+        "postcheck_cost": "23728643",
+        "page_fee_cost": "1920000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los64",
+        "stage": "garble",
+        "actual_n": 10,
+        "raw_cost": "173161524",
+        "whole_message_cost": "410829507",
+        "postcheck_cost": "237328059",
+        "page_fee_cost": "14880000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los64",
+        "stage": "garble",
+        "actual_n": 100,
+        "raw_cost": "1730412864",
+        "whole_message_cost": "4104340997",
+        "postcheck_cost": "2373413728",
+        "page_fee_cost": "144800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los64",
+        "stage": "evaluate",
+        "actual_n": 1,
+        "raw_cost": "11660441",
+        "whole_message_cost": "35399501",
+        "postcheck_cost": "23406990",
+        "page_fee_cost": "1280000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los64",
+        "stage": "evaluate",
+        "actual_n": 10,
+        "raw_cost": "115165044",
+        "whole_message_cost": "349616497",
+        "postcheck_cost": "234111529",
+        "page_fee_cost": "8480000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los64",
+        "stage": "evaluate",
+        "actual_n": 100,
+        "raw_cost": "1150462031",
+        "whole_message_cost": "3492304864",
+        "postcheck_cost": "2341328428",
+        "page_fee_cost": "80800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los64",
+        "stage": "serialize",
+        "actual_n": 1,
+        "raw_cost": "665988",
+        "whole_message_cost": "13359134",
+        "postcheck_cost": "12361151",
+        "page_fee_cost": "1280000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los64",
+        "stage": "serialize",
+        "actual_n": 10,
+        "raw_cost": "5937504",
+        "whole_message_cost": "129207557",
+        "postcheck_cost": "122930129",
+        "page_fee_cost": "8480000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los64",
+        "stage": "serialize",
+        "actual_n": 100,
+        "raw_cost": "58812664",
+        "whole_message_cost": "1288027455",
+        "postcheck_cost": "1228700461",
+        "page_fee_cost": "80800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "los64",
+        "stage": "parse",
+        "actual_n": 1,
+        "raw_cost": "161468",
+        "whole_message_cost": "12934614",
+        "postcheck_cost": "12441151",
+        "page_fee_cost": "960000",
+        "prelude_cost": "161600"
+      },
+      {
+        "program": "los64",
+        "stage": "parse",
+        "actual_n": 10,
+        "raw_cost": "892304",
+        "whole_message_cost": "124962282",
+        "postcheck_cost": "123730129",
+        "page_fee_cost": "5280000",
+        "prelude_cost": "161455"
+      },
+      {
+        "program": "los64",
+        "stage": "parse",
+        "actual_n": 100,
+        "raw_cost": "8280664",
+        "whole_message_cost": "1245575455",
+        "postcheck_cost": "1236780461",
+        "page_fee_cost": "48800000",
+        "prelude_cost": "242509"
+      },
+      {
+        "program": "equality8",
+        "stage": "randomness",
+        "actual_n": 1,
+        "raw_cost": "8131",
+        "whole_message_cost": "573131",
+        "postcheck_cost": "233566",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161456"
+      },
+      {
+        "program": "equality8",
+        "stage": "randomness",
+        "actual_n": 10,
+        "raw_cost": "78934",
+        "whole_message_cost": "2032287",
+        "postcheck_cost": "1613509",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161419"
+      },
+      {
+        "program": "equality8",
+        "stage": "randomness",
+        "actual_n": 100,
+        "raw_cost": "1826964",
+        "whole_message_cost": "17744977",
+        "postcheck_cost": "15404253",
+        "page_fee_cost": "1520000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "equality8",
+        "stage": "garble",
+        "actual_n": 1,
+        "raw_cost": "144998",
+        "whole_message_cost": "565372",
+        "postcheck_cost": "88865",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161456"
+      },
+      {
+        "program": "equality8",
+        "stage": "garble",
+        "actual_n": 10,
+        "raw_cost": "727604",
+        "whole_message_cost": "1953947",
+        "postcheck_cost": "886499",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161419"
+      },
+      {
+        "program": "equality8",
+        "stage": "garble",
+        "actual_n": 100,
+        "raw_cost": "7593664",
+        "whole_message_cost": "16961652",
+        "postcheck_cost": "8854153",
+        "page_fee_cost": "1520000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "equality8",
+        "stage": "evaluate",
+        "actual_n": 1,
+        "raw_cost": "117739",
+        "whole_message_cost": "536460",
+        "postcheck_cost": "87212",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161456"
+      },
+      {
+        "program": "equality8",
+        "stage": "evaluate",
+        "actual_n": 10,
+        "raw_cost": "455086",
+        "whole_message_cost": "1664899",
+        "postcheck_cost": "869969",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161419"
+      },
+      {
+        "program": "equality8",
+        "stage": "evaluate",
+        "actual_n": 100,
+        "raw_cost": "4864213",
+        "whole_message_cost": "14066901",
+        "postcheck_cost": "8688853",
+        "page_fee_cost": "1520000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "equality8",
+        "stage": "serialize",
+        "actual_n": 1,
+        "raw_cost": "2120",
+        "whole_message_cost": "461497",
+        "postcheck_cost": "127943",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161456"
+      },
+      {
+        "program": "equality8",
+        "stage": "serialize",
+        "actual_n": 10,
+        "raw_cost": "18824",
+        "whole_message_cost": "915875",
+        "postcheck_cost": "557207",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161419"
+      },
+      {
+        "program": "equality8",
+        "stage": "serialize",
+        "actual_n": 100,
+        "raw_cost": "1145864",
+        "whole_message_cost": "6585128",
+        "postcheck_cost": "4925504",
+        "page_fee_cost": "1520000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "equality8",
+        "stage": "parse",
+        "actual_n": 1,
+        "raw_cost": "1468",
+        "whole_message_cost": "460845",
+        "postcheck_cost": "127943",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161456"
+      },
+      {
+        "program": "equality8",
+        "stage": "parse",
+        "actual_n": 10,
+        "raw_cost": "12304",
+        "whole_message_cost": "909280",
+        "postcheck_cost": "557207",
+        "page_fee_cost": "400000",
+        "prelude_cost": "161419"
+      },
+      {
+        "program": "equality8",
+        "stage": "parse",
+        "actual_n": 100,
+        "raw_cost": "600664",
+        "whole_message_cost": "6519928",
+        "postcheck_cost": "5405504",
+        "page_fee_cost": "1520000",
+        "prelude_cost": "242314"
+      },
+      {
+        "program": "selector256",
+        "stage": "randomness",
+        "actual_n": 1,
+        "raw_cost": "87367",
+        "whole_message_cost": "5824727",
+        "postcheck_cost": "5405632",
+        "page_fee_cost": "720000",
+        "prelude_cost": "161493"
+      },
+      {
+        "program": "selector256",
+        "stage": "randomness",
+        "actual_n": 10,
+        "raw_cost": "1431294",
+        "whole_message_cost": "55460017",
+        "postcheck_cost": "53608303",
+        "page_fee_cost": "4560000",
+        "prelude_cost": "241547"
+      },
+      {
+        "program": "selector256",
+        "stage": "randomness",
+        "actual_n": 100,
+        "raw_cost": "19350564",
+        "whole_message_cost": "552136790",
+        "postcheck_cost": "532272575",
+        "page_fee_cost": "43120000",
+        "prelude_cost": "242260"
+      },
+      {
+        "program": "selector256",
+        "stage": "garble",
+        "actual_n": 1,
+        "raw_cost": "2345566",
+        "whole_message_cost": "5737732",
+        "postcheck_cost": "3060363",
+        "page_fee_cost": "720000",
+        "prelude_cost": "161493"
+      },
+      {
+        "program": "selector256",
+        "stage": "garble",
+        "actual_n": 10,
+        "raw_cost": "23613284",
+        "whole_message_cost": "54589392",
+        "postcheck_cost": "30555613",
+        "page_fee_cost": "4560000",
+        "prelude_cost": "241547"
+      },
+      {
+        "program": "selector256",
+        "stage": "garble",
+        "actual_n": 100,
+        "raw_cost": "237250464",
+        "whole_message_cost": "543429790",
+        "postcheck_cost": "305665675",
+        "page_fee_cost": "43120000",
+        "prelude_cost": "242260"
+      },
+      {
+        "program": "selector256",
+        "stage": "evaluate",
+        "actual_n": 1,
+        "raw_cost": "1598787",
+        "whole_message_cost": "4829225",
+        "postcheck_cost": "2898710",
+        "page_fee_cost": "560000",
+        "prelude_cost": "161493"
+      },
+      {
+        "program": "selector256",
+        "stage": "evaluate",
+        "actual_n": 10,
+        "raw_cost": "15722633",
+        "whole_message_cost": "45482211",
+        "postcheck_cost": "29339083",
+        "page_fee_cost": "2960000",
+        "prelude_cost": "241547"
+      },
+      {
+        "program": "selector256",
+        "stage": "evaluate",
+        "actual_n": 100,
+        "raw_cost": "157119874",
+        "whole_message_cost": "452413900",
+        "postcheck_cost": "294780375",
+        "page_fee_cost": "27120000",
+        "prelude_cost": "242260"
+      },
+      {
+        "program": "selector256",
+        "stage": "serialize",
+        "actual_n": 1,
+        "raw_cost": "99480",
+        "whole_message_cost": "2112166",
+        "postcheck_cost": "1681033",
+        "page_fee_cost": "560000",
+        "prelude_cost": "161493"
+      },
+      {
+        "program": "selector256",
+        "stage": "serialize",
+        "actual_n": 10,
+        "raw_cost": "1152424",
+        "whole_message_cost": "18358018",
+        "postcheck_cost": "16785174",
+        "page_fee_cost": "2960000",
+        "prelude_cost": "241547"
+      },
+      {
+        "program": "selector256",
+        "stage": "serialize",
+        "actual_n": 100,
+        "raw_cost": "12561864",
+        "whole_message_cost": "181060805",
+        "postcheck_cost": "167985365",
+        "page_fee_cost": "27120000",
+        "prelude_cost": "242260"
+      },
+      {
+        "program": "selector256",
+        "stage": "parse",
+        "actual_n": 1,
+        "raw_cost": "81468",
+        "whole_message_cost": "2094154",
+        "postcheck_cost": "1681033",
+        "page_fee_cost": "560000",
+        "prelude_cost": "161493"
+      },
+      {
+        "program": "selector256",
+        "stage": "parse",
+        "actual_n": 10,
+        "raw_cost": "492304",
+        "whole_message_cost": "18017898",
+        "postcheck_cost": "17105174",
+        "page_fee_cost": "2800000",
+        "prelude_cost": "241547"
+      },
+      {
+        "program": "selector256",
+        "stage": "parse",
+        "actual_n": 100,
+        "raw_cost": "5480664",
+        "whole_message_cost": "176699605",
+        "postcheck_cost": "170705365",
+        "page_fee_cost": "24560000",
+        "prelude_cost": "242260"
+      }
+    ]
+  }
+}

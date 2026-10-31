@@ -1,0 +1,15 @@
+# Private LOS benchmark implementation notes
+
+2026-10-31: additive owner is `crypto/bench/private-los` only. No existing GC algorithm, 91-case matrix, SDK, Cargo workspace, lockfile, server or build cache changed by this agent. Root owns integration and execution.
+
+Implemented six static programs × five stages × actual N1/10/100 (90 populations), with separately staged empty harnesses. Optional N1000 is explicit. Stages: randomness fill, garble, evaluate, request+reply framed serialization, borrowed request+reply parsing. All inputs, owners, workspaces and output/frame capacities are staged before timers; each fixture is single-use. Postcounter work independently intersects doubled i64 segments, reevaluates parsed frames, checks full output bytes and decodes; whole checked update/page fees remain authoritative.
+
+The same generic runtime handles Equality8 and the synthetic 256:1 selector. Selector input is arbitrary 256-bit data; no visibility mask exists and preprocessing is unmeasured. Declared/live Bob inputs and logical OT counts are separate. Actual IC OT/full protocol is blocked with explicit null costs/counts/network bytes. Actual constructed frame payloads and 84-byte headers are reported separately, plus actual benchmark endpoint Wire request/reply bytes.
+
+Canister package `cdk-rsx-crypto-private-los-bench`, native bin `los-reference [seed=1] [batches=1,10,100]`. Native reference outputs 48 complete public frame records and stage-independent per-program/batch frame checksums. Host requires reference receipt `reference_sha256` and `portable_aes: true`, retains other provenance fields. Run `node crypto/bench/private-los/run.mjs --help`. Canonical artifact bootstrap copied verbatim from existing GC runner; actual artifact verifier, session, trace and SDK host codec reused. Separate instrumented image only checks structure and cannot emit performance rows.
+
+Checks executed by benchmark owner: Node matrix/oracle tests (3 passed), `node --check` runner and dry-run selection. No Cargo/build/IC command executed; root will compile, run and add actual results/failures.
+
+Framing review correction: every program now uses a separate BLAKE3 application descriptor hash, computed once per cohort outside body timers, over the GC primitive suite, positional payload contract, program name, map walls, input liveness and exact generated circuit/counts/output. It occupies the unchanged 32-byte suite ID field of the 84-byte header. Native/target probes compare the exact descriptor bytes, and a native test requires six distinct nonprimitive identities. Added direct dependency on the already pinned vendored BLAKE3; no new cryptographic primitive.
+
+Comparison scope: use same-runtime Equality8 as fair phase comparator. Existing specialized Equality8 figures (65,817 garble / 29,043 evaluate body instructions) have different preparation boundaries; the old garble includes per-query PRG construction/fill. Never add separate body costs or page fees into a claimed measured composition. No extra composition rows added.

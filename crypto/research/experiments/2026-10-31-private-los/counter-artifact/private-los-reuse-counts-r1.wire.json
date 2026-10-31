@@ -1,0 +1,638 @@
+{
+  "constructor": {
+    "request": {
+      "k": "unit"
+    },
+    "requestAllocation": 67108864,
+    "requestBytes": 2097152,
+    "requestDepth": 64,
+    "requestNodes": 9437184
+  },
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "query",
+      "name": "catalog",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 1048576,
+      "requestBytes": 32768,
+      "requestDepth": 16,
+      "requestNodes": 32768,
+      "response": {
+        "item": {
+          "k": "ref",
+          "name": "Type0"
+        },
+        "k": "list"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 16,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "clear",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 1048576,
+      "requestBytes": 32768,
+      "requestDepth": 16,
+      "requestNodes": 32768,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 16,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "query",
+      "name": "footprint",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 1048576,
+      "requestBytes": 32768,
+      "requestDepth": 16,
+      "requestNodes": 32768,
+      "response": {
+        "k": "ref",
+        "name": "Type1"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 16,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "noop",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 1048576,
+      "requestBytes": 32768,
+      "requestDepth": 16,
+      "requestNodes": 32768,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 16,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "probe",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "k": "ref",
+              "name": "Type2"
+            },
+            "k": "list"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 1048576,
+      "requestBytes": 32768,
+      "requestDepth": 16,
+      "requestNodes": 32768,
+      "response": {
+        "k": "ref",
+        "name": "Type3"
+      },
+      "responseAllocation": 8388608,
+      "responseBytes": 1048576,
+      "responseDepth": 16,
+      "responseNodes": 1048576
+    },
+    {
+      "mode": "update",
+      "name": "run",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 1048576,
+      "requestBytes": 32768,
+      "requestDepth": 16,
+      "requestNodes": 32768,
+      "response": {
+        "k": "ref",
+        "name": "Type6"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 16,
+      "responseNodes": 32768
+    },
+    {
+      "mode": "update",
+      "name": "setup",
+      "request": {
+        "items": [
+          {
+            "bits": 8,
+            "k": "u"
+          },
+          {
+            "bits": 8,
+            "k": "u"
+          },
+          {
+            "bits": 16,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 1048576,
+      "requestBytes": 32768,
+      "requestDepth": 16,
+      "requestNodes": 32768,
+      "response": {
+        "k": "ref",
+        "name": "Type7"
+      },
+      "responseAllocation": 1048576,
+      "responseBytes": 32768,
+      "responseDepth": 16,
+      "responseNodes": 32768
+    }
+  ],
+  "types": {
+    "Type0": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "runtime_name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "suite_id",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "walls",
+          "value": {
+            "item": {
+              "item": {
+                "bits": 8,
+                "k": "u"
+              },
+              "k": "array",
+              "max": 4
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "alice_bits",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bob_bits",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "live_alice_bits",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "live_bob_bits",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "and_count",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "xor_count",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "and_depth",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "wire_count",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "needs_constant",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "request_payload_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "reply_payload_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "request_framing_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "reply_framing_bytes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type1": {
+      "fields": [
+        {
+          "name": "active_fixture",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "instrumentation",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "heap_capacity_bytes",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "wasm_pages",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "runtime_pages",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "store_pages",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "control_pages",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type2": {
+      "fields": [
+        {
+          "name": "program",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "alice",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bob",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "query",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type3": {
+      "fields": [
+        {
+          "name": "ok",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "records",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type4"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type4": {
+      "fields": [
+        {
+          "name": "request",
+          "value": {
+            "k": "bytes"
+          }
+        },
+        {
+          "name": "reply",
+          "value": {
+            "k": "bytes"
+          }
+        },
+        {
+          "name": "answer",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "counts",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type5"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type5": {
+      "fields": [
+        {
+          "name": "alice_hashes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bob_hashes",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "alice_ands",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bob_ands",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "alice_xors",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "bob_xors",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type6": {
+      "fields": [
+        {
+          "name": "ok",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "control",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "batch",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "checksums",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "checked_outputs",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "prelude_instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "body_instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "check_instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type7": {
+      "fields": [
+        {
+          "name": "ok",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "fixture_id",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "batch",
+          "value": {
+            "bits": 16,
+            "k": "u"
+          }
+        },
+        {
+          "name": "prepare_instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    }
+  }
+}

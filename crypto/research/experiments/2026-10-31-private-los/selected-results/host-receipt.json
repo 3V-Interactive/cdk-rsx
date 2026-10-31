@@ -1,0 +1,240 @@
+{
+  "started": "2026-10-31T18:06:27.374Z",
+  "argv": [
+    "--artifact",
+    "playground/private-los-20261031/reuse-001/selected-artifact",
+    "--reference",
+    "playground/private-los-20261031/reuse-001/native-reference.json",
+    "--reference-receipt",
+    "playground/private-los-20261031/reuse-001/native-reference-receipt.json",
+    "--out",
+    "playground/private-los-20261031/reuse-001/selected-results",
+    "--pocket-ic",
+    "playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "--samples",
+    "2",
+    "--batches",
+    "1,10,100"
+  ],
+  "options": {
+    "samples": 2,
+    "seed": "1",
+    "batches": [
+      1,
+      10,
+      100
+    ],
+    "artifact": "playground/private-los-20261031/reuse-001/selected-artifact",
+    "reference": "playground/private-los-20261031/reuse-001/native-reference.json",
+    "reference-receipt": "playground/private-los-20261031/reuse-001/native-reference-receipt.json",
+    "out": "playground/private-los-20261031/reuse-001/selected-results",
+    "pocket-ic": "playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic"
+  },
+  "source": {
+    "factory_commit": "cbef3c8d3274651b3f83c6320b48b39610bda393",
+    "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+    "files": [
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/README.md",
+        "bytes": 6752,
+        "sha256": "c45f86aeab3e3d76824239303652c5f0e6e512f658df6690bf3c9d3c849625a0"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/artifacts.mjs",
+        "bytes": 3105,
+        "sha256": "053b071fc703810449a743e42dc40fd333cacc3642e5f2c26d5c5db084613552"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/Cargo.toml",
+        "bytes": 1407,
+        "sha256": "7781cce1d20e3fc1cd5842d6adf63f859ab0399d4cc9d755449c39d5b46fe0c9"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/api.rs",
+        "bytes": 2592,
+        "sha256": "6dede7db5f28a2a0fac4ea37a71b649980085c88a02a0c2f9b7e7f7dbf663ffb"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/bin/reference.rs",
+        "bytes": 2077,
+        "sha256": "792445f003e6a254f5863188e35049f847cfe2028159e01292ddbe9c81bd5eb3"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/driver/memory/mod.rs",
+        "bytes": 209,
+        "sha256": "4d468b512980f6a3335aa2eecddb6883fc168b8276aa0f49f99d4a3384cc5932"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/driver/memory/v1.rs",
+        "bytes": 159,
+        "sha256": "62487917d6131a5c052fd5f65cc22d0588e6a9e0545cfc76fff282c319fabd1f"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/driver/mod.rs",
+        "bytes": 3151,
+        "sha256": "93307502172ca8dab644fefb1a570b4fb720938891d13413947650fdd75ef57d"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/fixture.rs",
+        "bytes": 20224,
+        "sha256": "3813fa3330fda11387a97b68fbbe90a22be828b4d28f1c765c3d0601975b35da"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/lib.rs",
+        "bytes": 1504,
+        "sha256": "b7525e6314b1d4d52fb791398c97ee69618c03422f50a94ec2836cdec5ec2ef9"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/oracle.rs",
+        "bytes": 1323,
+        "sha256": "e11e76f10695632fedd9d1e30ea5a884f1b9d39eb22ef9b40c7b8eb989be59bd"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/root/memory/mod.rs",
+        "bytes": 35,
+        "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/root/memory/v1.rs",
+        "bytes": 261,
+        "sha256": "ec888b608c30981c8d49ce5670197ca2caf05eb0fd9c78bc83aafdc7afb9735c"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/canister/src/root/mod.rs",
+        "bytes": 1767,
+        "sha256": "d63086c1ab43ac993fb50262fb38660b49928753954d959e1efa9134e638211d"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/matrix.mjs",
+        "bytes": 3460,
+        "sha256": "d20f414b960accec095ad5fb45332155c1e74dc339b1da2cf880bc2446655d72"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/matrix.test.mjs",
+        "bytes": 1212,
+        "sha256": "06d7dc9d67c71c3384b9be5f87859a4a75ed2c1bade7a38f6edd25e0d62a494c"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/oracle.mjs",
+        "bytes": 830,
+        "sha256": "14c3124be2f0e23cb8d7c90ac7931c07517f1ace27550c5c3a2bf1d8c72da6d8"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/private-los/run.mjs",
+        "bytes": 16499,
+        "sha256": "4c2d94610c1eb9062741e462c4aba937bf1ad0ffacff2117c4bd779fb03e2643"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/Cargo.lock",
+        "bytes": 34106,
+        "sha256": "7054f86433ef7a4a5167075c5302b96a013fe11f29de83c9f3e13bc8c5633ca1"
+      },
+      {
+        "path": "/srv/shared/code/newstack/tests/pocketic/wire-client.mjs",
+        "bytes": 5377,
+        "sha256": "7a9fda124e0a84cca65d80650375f8b8fda48eb287ec68b701c7eb8a3d3c06e2"
+      },
+      {
+        "path": "/srv/shared/code/newstack/tests/pocketic/package-lock.json",
+        "bytes": 10560,
+        "sha256": "4d7440366b79227705db3486337af2c851edfcfd3b0306bfcac2e1654bd2c074"
+      },
+      {
+        "path": "/srv/shared/code/newstack/bench/minima-graph/measurement.mjs",
+        "bytes": 7835,
+        "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/profile.mjs",
+        "bytes": 4762,
+        "sha256": "bf840ecfed6c508463431a391367807a496b5a1a854ce29ccc298e4ab9d84a9e"
+      }
+    ]
+  },
+  "node": "v24.11.1",
+  "pocket_ic_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "reference": {
+    "path": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/native-reference.json",
+    "sha256": "2f418e6d5c3a94a4ff7cfb2b33d3f481174849e657bbc5ebe2bbb5122267da9e",
+    "receipt": {
+      "portable_aes": true,
+      "reference_sha256": "2f418e6d5c3a94a4ff7cfb2b33d3f481174849e657bbc5ebe2bbb5122267da9e",
+      "binary": "/dev/shm/lz4-finish-target/x86_64-unknown-linux-gnu/release/los-reference",
+      "binary_sha256": "6edef7eb42947d28670d7a8d9c92b2819cd2ea2f238337f7ba75eb027b1cad3a",
+      "rustflags": "--cfg aes_force_soft --cfg chacha20_backend=\"soft\"",
+      "rustc": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+      "factory_commit": "cbef3c8d3274651b3f83c6320b48b39610bda393",
+      "sdk_commit": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
+      "source_sha256": {
+        "crypto/Cargo.toml": "bc1621f4a9c48090f7b7348854a68199dc3df333b90bccc2e15c3d647c89adda",
+        "crypto/Cargo.lock": "7054f86433ef7a4a5167075c5302b96a013fe11f29de83c9f3e13bc8c5633ca1",
+        "crypto/algo/private-los/Cargo.toml": "d51eea2bb0cd9fa2ba61b42befecc1c8be55e95c41dfb393ee1d67448d4b0a5a",
+        "crypto/algo/private-los/build.rs": "a25117f5fdf9b803028ee9b43ecf3f47247f4b0f4e0da21c6be1718de5b9f80f",
+        "crypto/algo/private-los/src/compiler.rs": "b04fb60bc2282a7c3a2eb1866623e77bf8f878ebcfecebaf62a1b6a391129e43",
+        "crypto/algo/private-los/src/lib.rs": "5187792474f0181064299f72c81ff1dc32af078c9f43258c994fcc37a0c567f6",
+        "crypto/algo/private-los/src/maps.rs": "040fa268fd514698c7d5e68557928cab9ba87be203ee78eb8de5feb7291958e1",
+        "crypto/algo/private-los/src/program.rs": "c8bcbc98cbde4b7b2009434278e5e15c3fc8ef61dbcbabf124a42734def91cd7",
+        "crypto/algo/private-los/src/runtime.rs": "2079ea7196677770598d461121dbe0a94d81ed3edf699addb7490bf49ebdd908",
+        "crypto/algo/private-los/tests/reference.rs": "ae0ad94069cb88e3bc6619fb5c8b3e81d4d00e19989fa54d8515ed36f1515e1a",
+        "crypto/bench/private-los/README.md": "c45f86aeab3e3d76824239303652c5f0e6e512f658df6690bf3c9d3c849625a0",
+        "crypto/bench/private-los/artifacts.mjs": "053b071fc703810449a743e42dc40fd333cacc3642e5f2c26d5c5db084613552",
+        "crypto/bench/private-los/canister/Cargo.toml": "7781cce1d20e3fc1cd5842d6adf63f859ab0399d4cc9d755449c39d5b46fe0c9",
+        "crypto/bench/private-los/canister/src/api.rs": "6dede7db5f28a2a0fac4ea37a71b649980085c88a02a0c2f9b7e7f7dbf663ffb",
+        "crypto/bench/private-los/canister/src/bin/reference.rs": "792445f003e6a254f5863188e35049f847cfe2028159e01292ddbe9c81bd5eb3",
+        "crypto/bench/private-los/canister/src/driver/memory/mod.rs": "4d468b512980f6a3335aa2eecddb6883fc168b8276aa0f49f99d4a3384cc5932",
+        "crypto/bench/private-los/canister/src/driver/memory/v1.rs": "62487917d6131a5c052fd5f65cc22d0588e6a9e0545cfc76fff282c319fabd1f",
+        "crypto/bench/private-los/canister/src/driver/mod.rs": "93307502172ca8dab644fefb1a570b4fb720938891d13413947650fdd75ef57d",
+        "crypto/bench/private-los/canister/src/fixture.rs": "3813fa3330fda11387a97b68fbbe90a22be828b4d28f1c765c3d0601975b35da",
+        "crypto/bench/private-los/canister/src/lib.rs": "b7525e6314b1d4d52fb791398c97ee69618c03422f50a94ec2836cdec5ec2ef9",
+        "crypto/bench/private-los/canister/src/oracle.rs": "e11e76f10695632fedd9d1e30ea5a884f1b9d39eb22ef9b40c7b8eb989be59bd",
+        "crypto/bench/private-los/canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+        "crypto/bench/private-los/canister/src/root/memory/v1.rs": "ec888b608c30981c8d49ce5670197ca2caf05eb0fd9c78bc83aafdc7afb9735c",
+        "crypto/bench/private-los/canister/src/root/mod.rs": "d63086c1ab43ac993fb50262fb38660b49928753954d959e1efa9134e638211d",
+        "crypto/bench/private-los/matrix.mjs": "d20f414b960accec095ad5fb45332155c1e74dc339b1da2cf880bc2446655d72",
+        "crypto/bench/private-los/matrix.test.mjs": "06d7dc9d67c71c3384b9be5f87859a4a75ed2c1bade7a38f6edd25e0d62a494c",
+        "crypto/bench/private-los/oracle.mjs": "14c3124be2f0e23cb8d7c90ac7931c07517f1ace27550c5c3a2bf1d8c72da6d8",
+        "crypto/bench/private-los/run.mjs": "4c2d94610c1eb9062741e462c4aba937bf1ad0ffacff2117c4bd779fb03e2643",
+        "crypto/algo/garbled-circuit/Cargo.toml": "625784856497550b8b46bede3f61b7ceca3b16cdf75aa3a8ed2f5aff4f9fc53d",
+        "crypto/algo/garbled-circuit/README.md": "0aa8cda2c01af6db0c86a0543cd35a32f73bf57c935a656a05437ac50dc33470",
+        "crypto/algo/garbled-circuit/crypto-profile.json": "a48c989ebc24662a809d93e603087edfb3b8579f3379c8f35051abd3d0571ee0",
+        "crypto/algo/garbled-circuit/fixtures/LICENSE-MIT": "1966cbd651b2596183ea5b50cd30f00df9b40bef841fff86d42ab5d8256f0acc",
+        "crypto/algo/garbled-circuit/fixtures/README.txt": "1ef4f2ed47eeb0965d4244493f4a34e1a842c32b4f74a1fccaa87cba64b2fe25",
+        "crypto/algo/garbled-circuit/fixtures/check_reference.mjs": "36948296a039af921bf175e8d80a583a3d91fded5e02dd40d62132cd84ac39bf",
+        "crypto/algo/garbled-circuit/fixtures/generate_reference.py": "59f36036f327cb66c7e92b44ec1bc4940a1a327de305f61c09fde209aa768c93",
+        "crypto/algo/garbled-circuit/fixtures/half-gate-vectors.tsv": "2de18dce2e9298826022c2bcf60b816ab785cc3418ab0f8c5bc812f4058d211c",
+        "crypto/algo/garbled-circuit/fixtures/hash-vectors.tsv": "ddaff55120b661e943b59790a298e5f9712e89e7a7a30a68f6307d78eea3abfa",
+        "crypto/algo/garbled-circuit/fixtures/reference-vectors.json": "25bfc19da5883cc65b35823535b419b8bc2f889ee93df30d25804f3b7c98f6b7",
+        "crypto/algo/garbled-circuit/src/circuit.rs": "bf2775b11614d21937ef2fe77e00059bfb5713406ced6fca6d7a55c6cbfec87b",
+        "crypto/algo/garbled-circuit/src/frame.rs": "84e1a20b32b7f8bfb01ec3d7495f9b1f946a61725c46df0e05c4cc2aedb06a26",
+        "crypto/algo/garbled-circuit/src/hash.rs": "8d896b58188746763150f0f71cada3220122f79fd654367dc47dc81fb713ea1b",
+        "crypto/algo/garbled-circuit/src/label.rs": "c21b3bbec81c93622fac2ed813f6a89beda75a67b8e98dac33020450acbfdd0b",
+        "crypto/algo/garbled-circuit/src/lib.rs": "fc966b8c874c38b006fd5c58f0414f98fa0c0af79df7664a3d3789467ce87a2a",
+        "crypto/algo/garbled-circuit/src/prg.rs": "88efe3fbad9dfd442cccf7f5a85006ac5515f4245ece0c9a99a8ef4d47d458c4",
+        "crypto/algo/garbled-circuit/src/suite.rs": "2624c602b4af98f91c1ecfb8fb7e54c80cdd862a4f6bb513ee6e77a6df99ba9b",
+        "crypto/algo/garbled-circuit/suite.txt": "f5227928ec08cc6eaf8e66666658d23aadb6b591e40006835409c39f406b0d1d",
+        "crypto/algo/aes/Cargo.toml": "089252d6ab0fb8557dad770ee8de74ba6afe812cd77e3d366db6edb0f12378f5",
+        "crypto/algo/aes/README.md": "3333ecce15edbf90b93b176a91c53443f6ff857918da9b0a1b9547867798b5d7",
+        "crypto/algo/aes/SIMD128-PROVENANCE.json": "204bf0ece9ce86d158a5508d7370232c695994051703adb85a08fa0212dd2a8a",
+        "crypto/algo/aes/UPSTREAM.json": "3ac4338199f05393f0450c83452d97c01faffda0535d7cff8f49c5ea40e0d945",
+        "crypto/algo/aes/src/fixslice32/tests.rs": "84108bc903931311fae95b37f070df14c68ee5dc1c8889cc25e23733d3e3e8bd",
+        "crypto/algo/aes/src/fixslice32.rs": "082c2808a66dcc4a7701c2be0080d9caf45ae5768b587a7ef9629ee1e6ed2d47",
+        "crypto/algo/aes/src/lib.rs": "326694bee39e40f1f40e2809af1bb361cfb07d3ed26334d88acc1b755db8754f",
+        "crypto/algo/aes/src/simd128/narrow.rs": "2f66114ee283e94504f653bfb0607051f6d0b08bc09ed50c317fdec0cc2cccf9",
+        "crypto/algo/aes/src/simd128/narrow_tables.rs": "89586bc0031aa6d848ce03630b7664d3c003df37363a06ed14e9fe80ab5da075",
+        "crypto/algo/aes/src/simd128/sbox.rs": "466dc0cbbac51684e62a4aa1e6e2eda0bc10f2ff927ad4d3bd52d1999c8aae82",
+        "crypto/algo/aes/src/simd128/tests.rs": "38e6362230cf867156c9c665909feb19fa4061258d928605c7032cc9fa8cf5e7",
+        "crypto/algo/aes/src/simd128/vector.rs": "abf14512954ebd46d420f19d04767ca3938bec5c15e3445f3bf6e0a4e22f21c8",
+        "crypto/algo/aes/src/simd128/zero_keys.rs": "1d61fc8244fae696fffd88ed33d1fba1d41ef0e56f4f03f0190c8020d72982a1",
+        "crypto/algo/aes/src/simd128.rs": "cbd43ac4f54f1b6829060dfc563e4f5dcea22d85f0ba5c165ea93abd573bcc9b",
+        "crypto/algo/aes/vendor/LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+        "crypto/algo/aes/vendor/LICENSE-MIT": "f7e8ab639afef15573680c97f796166835cbeb3865175882fea41c60d106b733",
+        "crypto/algo/aes/vendor/cargo-vcs-info.json": "0fcef950ece96a5a772adf08b17fa0027c70619e0b0b0d904e1900365978b387",
+        "crypto/algo/aes/vendor/soft/fixslice32.rs": "c69c0fa430cb62c4d88a13d5c3387202e1962b47978a6a7026bd34789f2d2577",
+        "crypto/algo/aes/vendor/vpaes/LICENSE-APACHE2": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+        "crypto/algo/aes/vendor/vpaes/UPSTREAM.json": "824715222117ef193b2d1fb0f1721abc20175683e286d3f7b706ded4e158da5c",
+        "crypto/algo/aes/vendor/vpaes/vpaes-x86_64.pl": "ff12f993741652518c42fb16561ea91f82c7ac58d6735288647db01aefaff4db"
+      },
+      "scope": "Portable native GC byte reference plus independently executed exact geometry tests. No OT simulation or native timing. Shared cleared workspaces; full reference JSON byte-identical to initial run."
+    }
+  }
+}

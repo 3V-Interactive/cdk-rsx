@@ -1,0 +1,52 @@
+   Compiling zeroize v1.9.1
+   Compiling cdk-rsx-crypto-private-los v0.1.0 (/srv/shared/code/newstack/crypto/algo/private-los)
+   Compiling arrayvec v0.7.8
+   Compiling cdk-rsx-crypto-aes v0.1.0 (/srv/shared/code/newstack/crypto/algo/aes)
+   Compiling aes v0.8.4
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3)
+   Compiling cdk-rsx-crypto-garbled-circuit v0.1.0 (/srv/shared/code/newstack/crypto/algo/garbled-circuit)
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-0: walls=0 AND=0 XOR=0 depth=0 live_alice=0 live_bob=0 constant=true
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-4: walls=4 AND=276 XOR=533 depth=18 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-16: walls=16 AND=703 XOR=1234 depth=20 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-64: walls=64 AND=2265 XOR=3527 depth=22 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los equality8: walls=0 AND=7 XOR=8 depth=3 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los synthetic-selector256: walls=0 AND=255 XOR=510 depth=8 live_alice=256 live_bob=8 constant=false
+error[E0599]: the method `zeroize` exists for mutable reference `&mut [[u8; 16]]`, but its trait bounds were not satisfied
+   --> algo/private-los/src/runtime.rs:122:35
+    |
+122 |         self.wires.as_mut_slice().zeroize();
+    |                                   ^^^^^^^ method cannot be called on `&mut [[u8; 16]]` due to unsatisfied trait bounds
+    |
+    = note: the following trait bounds were not satisfied:
+            `&mut [[u8; 16]]: DefaultIsZeroes`
+            which is required by `&mut [[u8; 16]]: Zeroize`
+
+error[E0599]: the method `zeroize` exists for mutable reference `&mut [[u8; 16]]`, but its trait bounds were not satisfied
+   --> algo/private-los/src/runtime.rs:291:36
+    |
+291 |         self.labels.as_mut_slice().zeroize();
+    |                                    ^^^^^^^ method cannot be called on `&mut [[u8; 16]]` due to unsatisfied trait bounds
+    |
+    = note: the following trait bounds were not satisfied:
+            `&mut [[u8; 16]]: DefaultIsZeroes`
+            which is required by `&mut [[u8; 16]]: Zeroize`
+
+error[E0599]: the method `zeroize` exists for mutable reference `&mut [[u8; 16]]`, but its trait bounds were not satisfied
+   --> algo/private-los/src/runtime.rs:344:42
+    |
+344 |         self.alice_labels.as_mut_slice().zeroize();
+    |                                          ^^^^^^^ method cannot be called on `&mut [[u8; 16]]` due to unsatisfied trait bounds
+    |
+    = note: the following trait bounds were not satisfied:
+            `&mut [[u8; 16]]: DefaultIsZeroes`
+            which is required by `&mut [[u8; 16]]: Zeroize`
+
+For more information about this error, try `rustc --explain E0599`.
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-0: walls=0 AND=0 XOR=0 depth=0 live_alice=0 live_bob=0 constant=true
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-4: walls=4 AND=276 XOR=533 depth=18 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-16: walls=16 AND=703 XOR=1234 depth=20 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los private_los_2d/map-64: walls=64 AND=2265 XOR=3527 depth=22 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los equality8: walls=0 AND=7 XOR=8 depth=3 live_alice=8 live_bob=8 constant=false
+warning: cdk-rsx-crypto-private-los@0.1.0: private-los synthetic-selector256: walls=0 AND=255 XOR=510 depth=8 live_alice=256 live_bob=8 constant=false
+error: could not compile `cdk-rsx-crypto-private-los` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

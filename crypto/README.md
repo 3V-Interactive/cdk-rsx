@@ -44,6 +44,11 @@ supported-engine swizzle assumption explicit. The earlier
 [bulk PRG tables](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
 retain long-expansion costs. Complete checked-update/page costs remain separate
 from kernel counters.
+The [static private LOS crate](algo/private-los/README.md) compiles public maps
+with 0/4/16/64 walls and reuses the same GC kernels. Its
+[dedicated stage measurements](research/benchmarks/2026-10-31-private-los.md)
+retain randomness, garbling, evaluation, serialization, postchecks and complete
+IC/page costs, with declared/live OT counts and actual IC OT still blocked.
 
 Reusable Rust algorithms live in [algo](algo/README.md). The
 [benchmark](bench/README.md) measures their IC instruction and page costs using

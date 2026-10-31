@@ -1,0 +1,20 @@
+{
+  "label": "private-los",
+  "manifestPath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/selected-artifact/private-los-reuse-r1.manifest.json",
+  "manifestSha256": "4435a0f541d93daa2552f1d0c6a3340e5fa1d784fcfa80acd967ecf9cd138166",
+  "wasmPath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/selected-artifact/private-los-reuse-r1.wasm",
+  "wasmSha256": "ea319243b9b097815cf988a93682db35d1a4d5aced0cdd4ece313fb7382b4709",
+  "interfacePath": "/srv/shared/code/newstack/playground/private-los-20261031/reuse-001/selected-artifact/private-los-reuse-r1.wire.json",
+  "interfaceSha256": "06afd83de154bfc97892193595c23b027e94b9661734603a8d8b358d21333bb7",
+  "filesChecked": 10721,
+  "sourceFiles": 10700,
+  "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+  "commit": "cbef3c8d3274651b3f83c6320b48b39610bda393",
+  "features": [
+    "aes-narrow",
+    "aes-simd",
+    "prg-query-batch",
+    "prg-simd",
+    "prg-xof4"
+  ]
+}
