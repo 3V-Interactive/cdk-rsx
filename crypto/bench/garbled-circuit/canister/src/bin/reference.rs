@@ -103,6 +103,30 @@ fn main() {
                 "checksum":report.checksum.to_string(),"checksums":checksums}));
         }
     }
+    assert_eq!(rows.len(), 88);
+    for batch in [1, 100, 1000] {
+        let report = fixture::Fixture::new("prg-batch-secret32", batch, 0, seed)
+            .unwrap()
+            .run(false, 0);
+        assert!(report.ok, "{}", report.error);
+        // Fixture's full-byte expectation uses cold Prg::new independently for
+        // each query. Require the old stream-loop transcript to match as well.
+        let checksums = report
+            .checksums
+            .iter()
+            .map(u64::to_string)
+            .collect::<Vec<_>>();
+        let old = rows
+            .iter()
+            .find(|row| row["case_id"] == "prg-secret32" && row["batch"] == batch)
+            .unwrap();
+        assert_eq!(old["checksum"], report.checksum.to_string());
+        assert_eq!(old["checksums"], json!(checksums));
+        rows.push(
+            json!({"case_id":"prg-batch-secret32","batch":batch,"prg_bytes":0,
+            "checksum":report.checksum.to_string(),"checksums":checksums}),
+        );
+    }
     let pairs = fixture::bounded_probe_pairs();
     let probe = fixture::probe_equality(&pairs, seed);
     assert!(probe.ok);
@@ -165,19 +189,39 @@ fn main() {
                     .first_query
                     .checked_add(case.count as u64 - 1)
                     .is_some();
-            // Expected bytes come only from independent upstream framing/core blocks,
-            // never Session::fill_secrets or its packed-output fixture expectation.
+            // GC expectations use cold ordinary Prg::new for each query;
+            // standalone profiles use their independent upstream core oracle.
+            // Neither expected path calls any prepared/batch query helper.
             let output = if accepted {
                 (0..case.count)
                     .flat_map(|index| {
-                        game_prg::oracle(
-                            game_prg::PROFILES[case.profile as usize],
-                            case.first_query + index as u64,
-                            case.purpose,
-                            0,
-                            32,
-                            seed,
-                        )
+                        if case.profile == 3 {
+                            use cdk_rsx_crypto_garbled_circuit::{Prg, Purpose};
+                            let query_seed = fixture::fixture_bytes(seed ^ 0x53454544, 0);
+                            let session = fixture::fixture_bytes(seed ^ 0x47435f42454e4348, 0);
+                            let purpose =
+                                [Purpose::Garbling, Purpose::BaseOt, Purpose::OtExtension]
+                                    [case.purpose as usize];
+                            let mut secret = [0; 32];
+                            Prg::new(
+                                query_seed,
+                                &session,
+                                case.first_query + index as u64,
+                                purpose,
+                            )
+                            .fill(&mut secret)
+                            .expect("cold frozen-BLAKE3 probe oracle");
+                            secret.to_vec()
+                        } else {
+                            game_prg::oracle(
+                                game_prg::PROFILES[case.profile as usize],
+                                case.first_query + index as u64,
+                                case.purpose,
+                                0,
+                                32,
+                                seed,
+                            )
+                        }
                     })
                     .collect::<Vec<_>>()
             } else {
@@ -231,7 +275,7 @@ fn main() {
         "game_prg_probe":{"cases":game_case_json,"expected":game_expected,"oracle":"RustCrypto chacha20 0.10.2 independent core blocks + standard BLAKE3 derive-key"},
         "aes32_probe":{"cases":aes_cases,"expected":aes_expected,"oracle":"RustCrypto aes 0.8.4 portable software backend; FIPS197 vector plus general keys"},
         "secret_batch_probe":{"cases":secret_batch_case_json,"expected":secret_batch_expected,
-            "oracle":"RustCrypto chacha20 0.10.2 independent core blocks and standard BLAKE3 derive-key for each independent counter-zero query"},
+            "oracle":"Profiles 0..2: RustCrypto chacha20 0.10.2 independent core blocks; profile 3: cold ordinary GC Prg::new for each query under the frozen standard BLAKE3 derive-key context"},
         "rows":rows,"xof_probe":{"cases":xof_case_json,"expected":xof_expected},"probe":{"pairs":pairs,"answers":probe.answers,
             "label_checksums":probe.label_checksums.iter().map(u64::to_string).collect::<Vec<_>>()}
     })).unwrap());

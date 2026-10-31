@@ -211,6 +211,44 @@ impl PreparedDeriveKey64 {
             platform: self.platform,
         })
     }
+
+    /// First 32 standard XOF bytes for consecutive `LE64(query) || purpose`
+    /// suffixes. Each output starts its own independent reader at position zero.
+    ///
+    /// Returns false before writing if any query would exceed `u64::MAX`.
+    /// Empty output succeeds. Output is borrowed; no allocation or secret owner
+    /// escapes this method. Repeated query/purpose pairs repeat their bytes.
+    pub fn fill_query_secrets(
+        &self,
+        first_query: u64,
+        purpose: u8,
+        out: &mut [[u8; OUT_LEN]],
+    ) -> bool {
+        if out.is_empty() {
+            return true;
+        }
+        let Ok(last_offset) = u64::try_from(out.len() - 1) else {
+            return false;
+        };
+        if first_query.checked_add(last_offset).is_none() {
+            return false;
+        }
+        #[cfg(all(blake3_wasm32_simd, feature = "prepared_query_batch"))]
+        if matches!(self.platform, Platform::WASM32_SIMD) {
+            crate::wasm32_simd::fill_query_secrets(&self.cv, first_query, purpose, out);
+            return true;
+        }
+        for (offset, secret) in out.iter_mut().enumerate() {
+            let query = first_query + offset as u64;
+            let mut suffix = [0; 9];
+            suffix[..8].copy_from_slice(&query.to_le_bytes());
+            suffix[8] = purpose;
+            let mut reader = self.reader(&suffix);
+            reader.fill(secret);
+            zeroize::Zeroize::zeroize(&mut reader);
+        }
+        true
+    }
 }
 
 #[cfg(feature = "prepared_prefix64")]

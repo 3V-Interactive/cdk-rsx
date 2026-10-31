@@ -1,0 +1,56 @@
+{
+  "schema": "gc-blake3-query-source-identities-v1",
+  "newstack_head": "d4ff60c0b43a1ac957c6999ef7513866ebf7d148",
+  "baseline": {
+    "crypto/algo/hash/vendor/blake3/Cargo.toml": "a9720445a934e6d843343861a95e629db32ab13a3ae39e8c610616771576e385",
+    "crypto/algo/hash/vendor/blake3/src/hazmat.rs": "571209fe23beef11b2ecbb2adee02ca762bb6d08f111fc9285339da0eb97e1db",
+    "crypto/algo/hash/vendor/blake3/src/wasm32_simd.rs": "a7c9c752133561ac89b55574b8f07583ea072a9d6fe5753c48944dfa0ad4c2d5",
+    "crypto/algo/garbled-circuit/Cargo.toml": "ff465812bf8ad56147b9ab8a623bb92307bd47baaf6d6e0bc083402f0414931e",
+    "crypto/algo/garbled-circuit/src/prg.rs": "12976119e2465f7f572f22d9763937c7074b00143a3e2b511ad60c42061be7a9",
+    "crypto/algo/hash/vendor/blake3/src/lib.rs": "809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4"
+  },
+  "candidate": {
+    "crypto/algo/garbled-circuit/Cargo.toml": "9c98876fea4c7c7bb11eb9af6928534e006d8c001bd07897ac73b3f060afca65",
+    "crypto/algo/garbled-circuit/src/prg.rs": "88efe3fbad9dfd442cccf7f5a85006ac5515f4245ece0c9a99a8ef4d47d458c4",
+    "crypto/algo/hash/vendor/blake3/Cargo.toml": "b13840bccd195dfb68ee7d879d15c444b73784faa75cae7b338b031dcdc19659",
+    "crypto/algo/hash/vendor/blake3/src/hazmat.rs": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee",
+    "crypto/algo/hash/vendor/blake3/src/wasm32_simd.rs": "4ebd640ad341aa6d7b357011ce5850f0109849319c31e88d62f22a73e3f6c044",
+    "crypto/algo/hash/vendor/blake3/src/wasm32_simd/prepared_query_batch.rs": "ced0b5847d04ab8d706d1f162d6ad4bdac19d9f0cdab7dc8c07db4783fb11019"
+  },
+  "source_rows": [
+    {
+      "path": "crypto/algo/hash/vendor/blake3/Cargo.toml",
+      "baseline_sha256": "a9720445a934e6d843343861a95e629db32ab13a3ae39e8c610616771576e385",
+      "main_sha256": "b13840bccd195dfb68ee7d879d15c444b73784faa75cae7b338b031dcdc19659"
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/hazmat.rs",
+      "baseline_sha256": "571209fe23beef11b2ecbb2adee02ca762bb6d08f111fc9285339da0eb97e1db",
+      "main_sha256": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee"
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/wasm32_simd.rs",
+      "baseline_sha256": "a7c9c752133561ac89b55574b8f07583ea072a9d6fe5753c48944dfa0ad4c2d5",
+      "main_sha256": "4ebd640ad341aa6d7b357011ce5850f0109849319c31e88d62f22a73e3f6c044"
+    },
+    {
+      "path": "crypto/algo/garbled-circuit/Cargo.toml",
+      "baseline_sha256": "ff465812bf8ad56147b9ab8a623bb92307bd47baaf6d6e0bc083402f0414931e",
+      "main_sha256": "9c98876fea4c7c7bb11eb9af6928534e006d8c001bd07897ac73b3f060afca65"
+    },
+    {
+      "path": "crypto/algo/garbled-circuit/src/prg.rs",
+      "baseline_sha256": "12976119e2465f7f572f22d9763937c7074b00143a3e2b511ad60c42061be7a9",
+      "main_sha256": "88efe3fbad9dfd442cccf7f5a85006ac5515f4245ece0c9a99a8ef4d47d458c4"
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/lib.rs",
+      "baseline_sha256": "809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4",
+      "main_sha256": "809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4"
+    }
+  ],
+  "proof_sha256": "e0d724e4b634ed62390004256c2051e381dc729909f70d7c110ab262f15fe737",
+  "patch_sha256": "46be5e6c7edc6cc5a8d38d492c588e05bcef4321947c1c832abcb9dab7a4e64a",
+  "original_model_sha256": "5eb98c9cbf439d6ae5c71501168ed55200141ec4ab86a60f7b3314e9f3d49875",
+  "rerun_model_sha256": "a305cd95e1f39c4da92f0857e8ae76b7451f699c7e40e94969a54ccbcef46306"
+}

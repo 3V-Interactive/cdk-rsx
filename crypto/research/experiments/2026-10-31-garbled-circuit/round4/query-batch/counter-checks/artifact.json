@@ -1,0 +1,21 @@
+{
+  "label": "garbled-circuit",
+  "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/counter-artifact/gc-r4-counter.manifest.json",
+  "manifestSha256": "9368e08b940e993f91e3121737eed10263400909649da803e158166fb1ea9edb",
+  "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/counter-artifact/gc-r4-counter.wasm",
+  "wasmSha256": "30519716ea400e30abe061afd87cf6114d1030505d65d86fa042998bc5e21812",
+  "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/counter-artifact/gc-r4-counter.wire.json",
+  "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+  "filesChecked": 10695,
+  "sourceFiles": 10674,
+  "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+  "commit": "d4ff60c0b43a1ac957c6999ef7513866ebf7d148",
+  "features": [
+    "aes-simd",
+    "game-prg-simd",
+    "instrumentation",
+    "prg-query-batch",
+    "prg-simd",
+    "prg-xof4"
+  ]
+}

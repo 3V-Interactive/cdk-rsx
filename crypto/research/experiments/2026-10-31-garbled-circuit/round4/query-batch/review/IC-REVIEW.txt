@@ -1,0 +1,73 @@
+Independent round4 actual IC audit: PASS
+
+Frozen run: playground/gc-20261031/round4-query-batch-001
+Exact source/model receipt: source-review.json. Reviewed compiler/host closure:
+compiled-source-review.json. Per-image detailed ledgers: control-ic-audit.json,
+selected-ic-audit.json and counter-ic-audit.json. SUMMARY.json consolidates them.
+
+Canonical images
+  Control: 9515a9f284a8a93a56033535fd5774134fb7f33d0e571bd5f2b993a09b24ae82
+    544973bytes; AES-SIMD, game-PRG-SIMD, PRG-SIMD/XOF4; query batch feature OFF.
+  Selected: 0d3b7840b3e7a91888906463be1da2ebe2e013f3a4391e8b6c279061e0360e2d
+    553183bytes; same plus prg-query-batch.
+  Counter: 30519716ea400e30abe061afd87cf6114d1030505d65d86fa042998bc5e21812
+    534114bytes; selected plus instrumentation; correctness only.
+
+Exact current control is AES-SIMD, unlike the earlier AES64 round3 control.
+Initial reviewer invocation expected the earlier feature list and rejected it;
+corrected explicit manifest expectation is the actual matched round4 control.
+Saved commands/manifests, not labels alone, establish this comparison. run.sh's
+control shortcut still selected AES64 at source freeze; root was informed for
+current runner curation. This does not change source bytes of measured images.
+
+Each primary has91body+91harness rows,2samples each,364setups and52blocked rows.
+Every measured sample succeeds; all50726per-item checksums match fresh portable
+native expectations. Original88 native rows and51 standalone batch probes are
+byte-identical to final001; every other native field is unchanged except appended
+rows/cases/expected values and the explicitly revised batch oracle description.
+The65536-pair exhaustive check is shared native qualification; each installed
+image separately executes1024bounded EQ pairs. Do not report65536target pairs.
+
+Each image also passes64XOF cases;50standalone stream probes/19989bytes/3rejects;
+32AES cases independently anchored by OpenSSL3.4.3; and68batch probes/28928bytes
+including sentinels/12atomic rejects. Independent Noble BLAKE3 full73-byte
+framing checks all appended17 profile3 probes; Python ChaCha checks standalone
+profiles and88Botan KATs. Actual general-key SIMD target scope is constructor
+plus encrypt_eight,32keys*8unique lanes=256lanes per image invocation. Other
+normal typedAES APIs retain prior native/model qualification, not an expanded
+actual-target general-key wrapper claim.
+
+Each primary has737complete trace ledgers, all raw/gzip hashes revalidated,
+all guest/page/cycle/scheduler totals reconciled, no dropped/truncated details,
+no dynamic profiles and pinned PocketIC SHA6a9a75ad...b2f8e6. Seven separate
+counter traces have no performance populations and confirm per1024pairs:
+Alice hashes28672,Bob14336;AND7168each;XOR8192each;NOT8192each.
+The only two-sample difference is the unchanged prg-secret32 N100 request-varint
+transition:whole695448/695493;45instructions. Body/page/prelude/check are stable.
+
+All three10674-entry immutable compiler source maps are identical. Exact34
+reviewed inputs match:32compiler plus2host sources. SDK pin remains d0e53af...
+with identical SDK source closure to round3:
+  05c567954554f8bb68309cd51bc9b821443e89bdeb6a2b31aa6ce9439a22a3b5
+No SDK/runtime/allocator change is involved. Source HEAD alone is not a source
+identity; immutable source archives and exact per-file hashes are authoritative.
+
+Measured total instructions, sameAPI/control vs selected
+  batch N1:raw2269->8497;whole334761->340989;page320000both.
+  batch N100:raw188092->89099;whole657373->558380;page320000both.
+  batch N1000:raw2037392->1004424;whole3802631->2769663;page560000both.
+
+Measured selected-image API geometry, ordinary streams vs one batch call
+  N1:raw2571->8497;whole335018->340989 (batch is worse).
+  N100:raw226212->89099;whole695470->558380.
+  N1000:raw2419312->1004424;whole4184626->2769663.
+Both images retain exactly the same raw-body AND whole-message costs for all
+original88 populations as final001 selected. Selected module grows11140bytes
+versus final001 selected, or8210bytes versus the new feature-off matched control.
+Do not attribute batchAPI construction/retirement savings entirely to SIMD.
+
+No functional findings remain. This is reusable-function benchmark evidence,
+not production security audit or complete OT integration. Explicit owner wiping
+has the scope stated in REVIEW.txt. Source opcode estimates and local IC cost
+source are separate from actual metered numbers. Any later dynamic source-profile
+screen is separate diagnostic evidence and cannot replace these primaries.

@@ -101,6 +101,11 @@ enum Work {
         expected: Vec<[u8; 32]>,
         outputs: Vec<[u8; 32]>,
     },
+    Secret32Batch {
+        session: PrgSession,
+        expected: Vec<[u8; 32]>,
+        outputs: Vec<[u8; 32]>,
+    },
     EqualityGarble {
         inputs: Vec<EqInput>,
         outputs: Vec<Option<(AliceQueryState, Equality8Garbling)>>,
@@ -146,7 +151,7 @@ pub fn failed(control: bool, message: &str) -> api::Report {
 
 // SplitMix is only a compact reproducible fixture generator. Secret inputs are
 // public benchmark material and are recorded by seed in the host plan.
-pub(crate) fn fixture_bytes<const N: usize>(seed: u64, index: u64) -> [u8; N] {
+pub fn fixture_bytes<const N: usize>(seed: u64, index: u64) -> [u8; N] {
     let mut result = [0; N];
     let mut x = seed ^ index.wrapping_mul(0xd1342543de82ef95);
     for chunk in result.chunks_mut(8) {
@@ -318,6 +323,24 @@ impl Fixture {
                         })
                         .collect();
                     Work::Secret32 {
+                        session: PrgSession::new(query_seed, &session),
+                        expected,
+                        outputs: vec![[0; 32]; count],
+                    }
+                }
+                "prg-batch-secret32" => {
+                    // Exact prg-secret32 seed/session/query/purpose frame.
+                    let query_seed = fixture_bytes(seed ^ 0x53454544, 0);
+                    let expected = (0..batch as u64)
+                        .map(|i| {
+                            let mut secret = [0; 32];
+                            Prg::new(query_seed, &session, i, Purpose::Garbling)
+                                .fill(&mut secret)
+                                .expect("batch secret32 cold reference");
+                            secret
+                        })
+                        .collect();
+                    Work::Secret32Batch {
                         session: PrgSession::new(query_seed, &session),
                         expected,
                         outputs: vec![[0; 32]; count],
@@ -553,6 +576,13 @@ impl Work {
                         .expect("bounded secret32 fill");
                 }
             }
+            Self::Secret32Batch {
+                session, outputs, ..
+            } => {
+                black_box(&*session)
+                    .fill_secrets(black_box(0), Purpose::Garbling, black_box(outputs))
+                    .expect("bounded frozen-BLAKE3 secret batch");
+            }
             Self::EqualityGarble { inputs, outputs } => {
                 for (i, (input, slot)) in
                     black_box(inputs).iter().zip(black_box(outputs)).enumerate()
@@ -678,6 +708,9 @@ impl Work {
                 }
             }
             Self::Secret32 {
+                expected, outputs, ..
+            }
+            | Self::Secret32Batch {
                 expected, outputs, ..
             } => {
                 for ((expected, output), checksum) in expected.iter().zip(outputs).zip(checksums) {

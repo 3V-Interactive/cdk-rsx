@@ -1,0 +1,8 @@
+{
+  "crypto/algo/garbled-circuit/Cargo.toml": "9c98876fea4c7c7bb11eb9af6928534e006d8c001bd07897ac73b3f060afca65",
+  "crypto/algo/garbled-circuit/src/prg.rs": "88efe3fbad9dfd442cccf7f5a85006ac5515f4245ece0c9a99a8ef4d47d458c4",
+  "crypto/algo/hash/vendor/blake3/Cargo.toml": "b13840bccd195dfb68ee7d879d15c444b73784faa75cae7b338b031dcdc19659",
+  "crypto/algo/hash/vendor/blake3/src/hazmat.rs": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee",
+  "crypto/algo/hash/vendor/blake3/src/wasm32_simd.rs": "4ebd640ad341aa6d7b357011ce5850f0109849319c31e88d62f22a73e3f6c044",
+  "crypto/algo/hash/vendor/blake3/src/wasm32_simd/prepared_query_batch.rs": "ced0b5847d04ab8d706d1f162d6ad4bdac19d9f0cdab7dc8c07db4783fb11019"
+}

@@ -1,0 +1,436 @@
+--- a/crypto/bench/garbled-circuit/canister/Cargo.toml
++++ b/crypto/bench/garbled-circuit/canister/Cargo.toml
+@@ -17,6 +17,7 @@
+ instrumentation = ["cdk-rsx-crypto-garbled-circuit/instrumentation"]
+ prg-simd = ["cdk-rsx-crypto-garbled-circuit/wasm-simd"]
+ prg-xof4 = ["prg-simd", "cdk-rsx-crypto-garbled-circuit/wasm-xof4"]
++prg-query-batch = ["prg-simd", "cdk-rsx-crypto-garbled-circuit/wasm-query-batch"]
+ batched-aes = ["cdk-rsx-crypto-garbled-circuit/batched-aes"]
+ aes-simd = ["cdk-rsx-crypto-garbled-circuit/aes-simd"]
+ game-prg-simd = ["cdk-rsx-crypto-prg/wasm-simd"]
+--- a/crypto/bench/garbled-circuit/canister/src/bin/reference.rs
++++ b/crypto/bench/garbled-circuit/canister/src/bin/reference.rs
+@@ -102,6 +102,30 @@
+             rows.push(json!({"case_id":case_id,"batch":batch,"prg_bytes":0,"profile_id":profile.id(),"key_context":profile.key_context(),
+                 "checksum":report.checksum.to_string(),"checksums":checksums}));
+         }
++    }
++    assert_eq!(rows.len(), 88);
++    for batch in [1, 100, 1000] {
++        let report = fixture::Fixture::new("prg-batch-secret32", batch, 0, seed)
++            .unwrap()
++            .run(false, 0);
++        assert!(report.ok, "{}", report.error);
++        // Fixture's full-byte expectation uses cold Prg::new independently for
++        // each query. Require the old stream-loop transcript to match as well.
++        let checksums = report
++            .checksums
++            .iter()
++            .map(u64::to_string)
++            .collect::<Vec<_>>();
++        let old = rows
++            .iter()
++            .find(|row| row["case_id"] == "prg-secret32" && row["batch"] == batch)
++            .unwrap();
++        assert_eq!(old["checksum"], report.checksum.to_string());
++        assert_eq!(old["checksums"], json!(checksums));
++        rows.push(
++            json!({"case_id":"prg-batch-secret32","batch":batch,"prg_bytes":0,
++            "checksum":report.checksum.to_string(),"checksums":checksums}),
++        );
+     }
+     let pairs = fixture::bounded_probe_pairs();
+     let probe = fixture::probe_equality(&pairs, seed);
+@@ -165,19 +189,39 @@
+                     .first_query
+                     .checked_add(case.count as u64 - 1)
+                     .is_some();
+-            // Expected bytes come only from independent upstream framing/core blocks,
+-            // never Session::fill_secrets or its packed-output fixture expectation.
++            // GC expectations use cold ordinary Prg::new for each query;
++            // standalone profiles use their independent upstream core oracle.
++            // Neither expected path calls any prepared/batch query helper.
+             let output = if accepted {
+                 (0..case.count)
+                     .flat_map(|index| {
+-                        game_prg::oracle(
+-                            game_prg::PROFILES[case.profile as usize],
+-                            case.first_query + index as u64,
+-                            case.purpose,
+-                            0,
+-                            32,
+-                            seed,
+-                        )
++                        if case.profile == 3 {
++                            use cdk_rsx_crypto_garbled_circuit::{Prg, Purpose};
++                            let query_seed = fixture::fixture_bytes(seed ^ 0x53454544, 0);
++                            let session = fixture::fixture_bytes(seed ^ 0x47435f42454e4348, 0);
++                            let purpose =
++                                [Purpose::Garbling, Purpose::BaseOt, Purpose::OtExtension]
++                                    [case.purpose as usize];
++                            let mut secret = [0; 32];
++                            Prg::new(
++                                query_seed,
++                                &session,
++                                case.first_query + index as u64,
++                                purpose,
++                            )
++                            .fill(&mut secret)
++                            .expect("cold frozen-BLAKE3 probe oracle");
++                            secret.to_vec()
++                        } else {
++                            game_prg::oracle(
++                                game_prg::PROFILES[case.profile as usize],
++                                case.first_query + index as u64,
++                                case.purpose,
++                                0,
++                                32,
++                                seed,
++                            )
++                        }
+                     })
+                     .collect::<Vec<_>>()
+             } else {
+@@ -231,7 +275,7 @@
+         "game_prg_probe":{"cases":game_case_json,"expected":game_expected,"oracle":"RustCrypto chacha20 0.10.2 independent core blocks + standard BLAKE3 derive-key"},
+         "aes32_probe":{"cases":aes_cases,"expected":aes_expected,"oracle":"RustCrypto aes 0.8.4 portable software backend; FIPS197 vector plus general keys"},
+         "secret_batch_probe":{"cases":secret_batch_case_json,"expected":secret_batch_expected,
+-            "oracle":"RustCrypto chacha20 0.10.2 independent core blocks and standard BLAKE3 derive-key for each independent counter-zero query"},
++            "oracle":"Profiles 0..2: RustCrypto chacha20 0.10.2 independent core blocks; profile 3: cold ordinary GC Prg::new for each query under the frozen standard BLAKE3 derive-key context"},
+         "rows":rows,"xof_probe":{"cases":xof_case_json,"expected":xof_expected},"probe":{"pairs":pairs,"answers":probe.answers,
+             "label_checksums":probe.label_checksums.iter().map(u64::to_string).collect::<Vec<_>>()}
+     })).unwrap());
+--- a/crypto/bench/garbled-circuit/canister/src/fixture.rs
++++ b/crypto/bench/garbled-circuit/canister/src/fixture.rs
+@@ -97,6 +97,11 @@
+         outputs: Vec<Option<Prg>>,
+     },
+     Secret32 {
++        session: PrgSession,
++        expected: Vec<[u8; 32]>,
++        outputs: Vec<[u8; 32]>,
++    },
++    Secret32Batch {
+         session: PrgSession,
+         expected: Vec<[u8; 32]>,
+         outputs: Vec<[u8; 32]>,
+@@ -323,6 +328,24 @@
+                         outputs: vec![[0; 32]; count],
+                     }
+                 }
++                "prg-batch-secret32" => {
++                    // Exact prg-secret32 seed/session/query/purpose frame.
++                    let query_seed = fixture_bytes(seed ^ 0x53454544, 0);
++                    let expected = (0..batch as u64)
++                        .map(|i| {
++                            let mut secret = [0; 32];
++                            Prg::new(query_seed, &session, i, Purpose::Garbling)
++                                .fill(&mut secret)
++                                .expect("batch secret32 cold reference");
++                            secret
++                        })
++                        .collect();
++                    Work::Secret32Batch {
++                        session: PrgSession::new(query_seed, &session),
++                        expected,
++                        outputs: vec![[0; 32]; count],
++                    }
++                }
+                 "prg-init" | "prg-session-init" | "prg-session-stream" => {
+                     let seeds = (0..batch as u64)
+                         .map(|i| fixture_bytes(seed ^ 0x53454544, i))
+@@ -553,6 +576,13 @@
+                         .expect("bounded secret32 fill");
+                 }
+             }
++            Self::Secret32Batch {
++                session, outputs, ..
++            } => {
++                black_box(&*session)
++                    .fill_secrets(black_box(0), Purpose::Garbling, black_box(outputs))
++                    .expect("bounded frozen-BLAKE3 secret batch");
++            }
+             Self::EqualityGarble { inputs, outputs } => {
+                 for (i, (input, slot)) in
+                     black_box(inputs).iter().zip(black_box(outputs)).enumerate()
+@@ -678,6 +708,9 @@
+                 }
+             }
+             Self::Secret32 {
++                expected, outputs, ..
++            }
++            | Self::Secret32Batch {
+                 expected, outputs, ..
+             } => {
+                 for ((expected, output), checksum) in expected.iter().zip(outputs).zip(checksums) {
+--- a/crypto/bench/garbled-circuit/canister/src/lib.rs
++++ b/crypto/bench/garbled-circuit/canister/src/lib.rs
+@@ -78,18 +78,33 @@
+     #[test]
+     fn wire_bounds_admit_secret_batch_requests_and_maximum_cohorts() {
+         let cases = crate::secret_batch::reference_cases();
+-        assert_eq!(cases.len(), 51);
++        assert_eq!(cases.len(), 68);
+         assert_eq!(
+             cases
+                 .iter()
+                 .map(|case| case.count as usize * 32)
+                 .sum::<usize>(),
+-            21696
+-        );
+-        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), super::XOF_LIMITS).unwrap();
+-        let (decoded, _): (Vec<crate::api::SecretBatchCase>, u64) =
+-            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+-        assert_eq!(decoded.len(), 51);
++            28928
++        );
++        // Match the host's count/24KiB split: the first 64 actual records
++        // contain 24,512 bytes and the remaining four contain 4,416 bytes.
++        let mut decoded_count = 0;
++        for cohort in cases.chunks(64) {
++            assert!(
++                cohort
++                    .iter()
++                    .map(|case| case.count as usize * 32)
++                    .sum::<usize>()
++                    <= 24 * 1024
++            );
++            let bytes =
++                cdk_rsx::wire::encode(&(cohort.to_vec(), u64::MAX), super::XOF_LIMITS).unwrap();
++            let (decoded, _): (Vec<crate::api::SecretBatchCase>, u64) =
++                cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
++            assert_eq!(decoded.len(), cohort.len());
++            decoded_count += decoded.len();
++        }
++        assert_eq!(decoded_count, 68);
+         let response = crate::api::SecretBatchProbe {
+             ok: true,
+             error: String::new(),
+@@ -113,6 +128,21 @@
+                 .sum::<usize>(),
+             24 * 1024
+         );
++    }
++
++    #[test]
++    fn frozen_gc_batch_probe_rejects_invalid_purpose_before_output() {
++        let mut cases = crate::secret_batch::reference_cases();
++        assert!(cases[..51].iter().all(|case| case.profile <= 2));
++        assert!(
++            cases[51..]
++                .iter()
++                .all(|case| case.profile == 3 && case.purpose <= 2)
++        );
++        cases[51].purpose = 3;
++        let rejected = crate::secret_batch::probe(&cases[51..52], 1);
++        assert!(!rejected.ok);
++        assert!(rejected.records.is_empty());
+     }
+ 
+     #[test]
+--- a/crypto/bench/garbled-circuit/canister/src/secret_batch.rs
++++ b/crypto/bench/garbled-circuit/canister/src/secret_batch.rs
+@@ -4,6 +4,7 @@
+     fixture::{byte_checksum, fixture_bytes},
+     game_prg::PROFILES,
+ };
++use cdk_rsx_crypto_garbled_circuit::{PrgSession, Purpose};
+ use cdk_rsx_crypto_prg::{Profile, Session};
+ use std::hint::black_box;
+ 
+@@ -72,23 +73,39 @@
+     if cases.is_empty()
+         || cases.len() > 64
+         || total.is_none_or(|n| n > 24 * 1024)
+-        || cases
+-            .iter()
+-            .any(|case| case.profile > 2 || case.count > 128 || case.output_offset > 31)
++        || cases.iter().any(|case| {
++            case.profile > 3
++                || (case.profile == 3 && case.purpose > 2)
++                || case.count > 128
++                || case.output_offset > 31
++        })
+     {
+         result.error = "secret batch probe exceeds count/geometry bounds".into();
+         return result;
+     }
+     for case in cases {
+-        let session = session(seed, PROFILES[case.profile as usize]);
+         let start = case.output_offset as usize;
+         let end = start + case.count as usize * 32;
+         let mut output = vec![0xa5; end + 32];
+         let (secrets, tail) = output[start..end].as_chunks_mut::<32>();
+         debug_assert!(tail.is_empty());
+-        let accepted = session
+-            .fill_secrets(case.first_query, case.purpose, secrets)
+-            .is_ok();
++        let accepted = if case.profile == 3 {
++            // Frozen GC profile: exactly the existing prg-secret32 frame,
++            // distinct from the standalone profiles' GAME_PRG seed domain.
++            let session = PrgSession::new(
++                fixture_bytes(seed ^ 0x53454544, 0),
++                &fixture_bytes(seed ^ 0x47435f42454e4348, 0),
++            );
++            let purpose =
++                [Purpose::Garbling, Purpose::BaseOt, Purpose::OtExtension][case.purpose as usize];
++            session
++                .fill_secrets(case.first_query, purpose, secrets)
++                .is_ok()
++        } else {
++            session(seed, PROFILES[case.profile as usize])
++                .fill_secrets(case.first_query, case.purpose, secrets)
++                .is_ok()
++        };
+         result.records.push(api::SecretBatchRecord {
+             canaries_ok: output[..start]
+                 .iter()
+@@ -136,6 +153,38 @@
+             });
+         }
+     }
++    // Append profile 3 only. The original 51 records, including standalone
++    // purposes up to 255, remain byte-for-byte unchanged and in the same order.
++    for (index, (first_query, count)) in [
++        (u64::MAX, 0),
++        (0, 1),
++        (u64::MAX, 1),
++        (u32::MAX as u64, 2),
++        (u64::MAX - 2, 3),
++        (u32::MAX as u64 - 1, 4),
++        (u64::MAX - 4, 5),
++        (255, 7),
++        (256, 8),
++        (u64::MAX - 8, 9),
++        (0, 15),
++        (1 << 63, 16),
++        (u64::MAX - 16, 17),
++        ((1 << 32) - 64, 128),
++        (u64::MAX, 2),
++        (u64::MAX - 1, 3),
++        (u64::MAX - 3, 5),
++    ]
++    .into_iter()
++    .enumerate()
++    {
++        cases.push(api::SecretBatchCase {
++            profile: 3,
++            first_query,
++            purpose: (index % 3) as u8,
++            count,
++            output_offset: ((index * 7 + 3) % 32) as u8,
++        });
++    }
+     cases
+ }
+ 
+--- a/crypto/bench/garbled-circuit/matrix.mjs
++++ b/crypto/bench/garbled-circuit/matrix.mjs
+@@ -66,6 +66,9 @@
+     ...GAME_PROFILES.flatMap(profile_id=>[1,100,1000].map(batch=>({
+       case_id:`${profile_id}.batch-secret32`,profile_id,batch,prg_bytes:0,
+       party:'local',stage:'shared-session-one-batch-call-fill-secrets32',scenario:'application-prg'}))),
++    // Frozen BLAKE3 GC profile; retain all previous labels g000..g087.
++    ...[1,100,1000].map(batch=>({case_id:'prg-batch-secret32',batch,prg_bytes:0,
++      party:'local',stage:'shared-session-one-batch-call-fill-secrets32',scenario:'primitive'})),
+   ].map((row,i) => ({...row,label:`g${String(i).padStart(3,'0')}`}));
+ }
+ export function blockedRows() {
+--- a/crypto/bench/garbled-circuit/matrix.test.mjs
++++ b/crypto/bench/garbled-circuit/matrix.test.mjs
+@@ -2,7 +2,7 @@
+ import test from 'node:test';
+ import {blockedRows,csv,matrix,median,options,p95,xofCohorts,secretBatchCohorts,rowProfile,GAME_PROFILES,SUITE} from './matrix.mjs';
+ test('requested primitive, PRG and equality populations are actual rows',()=>{
+-  const rows=matrix();assert.equal(rows.length,88);
++  const rows=matrix();assert.equal(rows.length,91);
+   for (const id of ['xor','gf-double','aes-setup','aes-block','gate-hash','and-garble','and-evaluate',
+     'prg-init','prg-session-init','prg-session-stream','prg-secret32']) {
+     assert.deepEqual(rows.filter(row=>row.case_id===id).map(row=>row.batch),[1,100,1000]);
+@@ -49,7 +49,7 @@
+ });
+ 
+ test('independent-secret batches append nine rows without changing prior labels',()=>{
+-  const rows=matrix(),added=rows.slice(79);
++  const rows=matrix(),added=rows.slice(79,88);
+   assert.equal(added.length,9);
+   assert.deepEqual(added.map(row=>row.label),Array.from({length:9},(_,i)=>`g${String(i+79).padStart(3,'0')}`));
+   for (const profile of GAME_PROFILES) {
+@@ -69,3 +69,17 @@
+   assert.throws(()=>secretBatchCohorts([{count:129}]));
+   assert.throws(()=>secretBatchCohorts([{count:-1}]));
+ });
++
++test('frozen BLAKE3 GC batch secrets append only g088..g090',()=>{
++  const rows=matrix(),added=rows.slice(88);
++  assert.equal(added.length,3);
++  assert.deepEqual(added.map(row=>row.label),['g088','g089','g090']);
++  assert.deepEqual(added.map(row=>row.batch),[1,100,1000]);
++  for (const row of added) {
++    assert.equal(row.case_id,'prg-batch-secret32');
++    assert.equal(rowProfile(row).suite_id,SUITE);
++    assert.equal(rowProfile(row).profile_id,SUITE);
++    assert.equal(rowProfile(row).gc_suite_compatible,true);
++    assert.equal(row.profile_id,undefined);
++  }
++});
+--- a/crypto/bench/garbled-circuit/run.mjs
++++ b/crypto/bench/garbled-circuit/run.mjs
+@@ -78,7 +78,8 @@
+ function identity(artifact) {
+   const features=[...artifact.receipt.features].sort();
+   const prgVariant=features.includes('prg-xof4')?'prg-xof4':features.includes('prg-simd')?'prg-simd':'portable-scalar';
+-  const variant=prgVariant+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'')+(features.includes('aes-simd')?'+aes-simd':'');
++  const queryBatch=features.includes('prg-query-batch');
++  const variant=(queryBatch&&prgVariant==='portable-scalar'?'prg-query-batch':prgVariant+(queryBatch?'+prg-query-batch':''))+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'')+(features.includes('aes-simd')?'+aes-simd':'');
+   return {suite_id:SUITE,suite_name:SUITE_NAME,source_commit:artifact.receipt.commit,artifact_hash:artifact.receipt.wasmSha256,
+     runtime:'PocketIC normal13; actual prepared wasm64 typed-root',meter_unit:'IC instructions',
+     build_profile:{profile:'canonical-release',features},variant,artifact_features:features,peak_heap_bytes:null,
+@@ -119,7 +120,7 @@
+     logical_return_label_bytes:equality&&!control?16*row.batch:null,
+     logical_payload_direction:equality?{garbling:'Alice to Bob',return_label:'Bob to Alice'}:null,
+     payload_scope:'Only exact logical GC value sizes are listed; no network transport or framing was executed.',
+-    raw_cost_scope:row.case_id.endsWith('.batch-secret32')?'Counter0 body includes exactly one Session::fill_secrets call for the actual independent query domains, output writes and all helper drops. Scalar fallback loops ordinary streams; SIMD batches queries. Retained-output verification and checksums follow the counter; whole-message cost remains authoritative.':'Counter0 body includes per-query temporary stream/helper drops; retained-output checks, checksum and retained-owner drops follow the counter. Whole-message cost remains authoritative.',
++    raw_cost_scope:row.case_id==='prg-batch-secret32'?'Counter0 body includes exactly one frozen-BLAKE3 PrgSession::fill_secrets call for the actual independent query domains, output writes and batch scratch cleanup. Cold per-query Prg::new byte verification and checksums are staged or follow the counter; whole-message cost remains authoritative.':row.case_id.endsWith('.batch-secret32')?'Counter0 body includes exactly one Session::fill_secrets call for the actual independent query domains, output writes and all helper drops. Scalar fallback loops ordinary streams; SIMD batches queries. Retained-output verification and checksums follow the counter; whole-message cost remains authoritative.':'Counter0 body includes per-query temporary stream/helper drops; retained-output checks, checksum and retained-owner drops follow the counter. Whole-message cost remains authoritative.',
+     adjusted_cost_scope:'Diagnostic raw body minus separately measured empty-harness median. Never replaces raw or whole-message instructions.',
+     samples};
+ }
+@@ -235,7 +236,8 @@
+     }
+     const secret_batch=[];
+     assert.equal(reference.secret_batch_probe.cases.length,reference.secret_batch_probe.expected.length);
+-    assert.equal(reference.secret_batch_probe.cases.length,51);
++    assert.equal(reference.secret_batch_probe.cases.length,68);
++    assert.deepEqual(reference.secret_batch_probe.cases.slice(51).map(record=>record.profile),Array(17).fill(3));
+     for (const [cohortIndex,cohort] of secretBatchCohorts(reference.secret_batch_probe.cases).entries()) {
+       const request=cohort.map(({record})=>({...record,first_query:BigInt(record.first_query)}));
+       const captured=await capture(`secret-batch-bytewise-${cohortIndex}`,'probe_secret_batch',()=>actor.probe_secret_batch(request,BigInt(opt.seed)));
+@@ -245,7 +247,7 @@
+         const expected=reference.secret_batch_probe.expected[cohort[i].index];
+         assert.equal(record.canaries_ok,true,'Secret batch canary changed');
+         assert.equal(record.accepted,expected.accepted,'Secret batch query-range verdict mismatch');
+-        assert.deepEqual(Buffer.from(record.output),Buffer.from(expected.output),'Independent RustCrypto batch-secret32 byte mismatch');
++        assert.deepEqual(Buffer.from(record.output),Buffer.from(expected.output),'Independent per-query batch-secret32 byte mismatch');
+       });
+       secret_batch.push({case_indices:cohort.map(item=>item.index),capture:captured});
+     }
+--- a/crypto/bench/garbled-circuit/run.sh
++++ b/crypto/bench/garbled-circuit/run.sh
+@@ -55,7 +55,7 @@
+   case "$gc_prg_variant" in
+     prg-simd|prg-xof4) gc_prg_features=(--features "$gc_prg_variant") ;;
+     control) gc_prg_features=(--features prg-xof4 --features batched-aes --features game-prg-simd); gc_prg_cases=() ;;
+-    selected) gc_prg_features=(--features prg-xof4 --features aes-simd --features game-prg-simd); gc_prg_cases=() ;;
++    selected) gc_prg_features=(--features prg-xof4 --features prg-query-batch --features aes-simd --features game-prg-simd); gc_prg_cases=() ;;
+     *) exit 2 ;;
+   esac
+   python3 cdk-rsx/ver1/tools/build-app.py --manifest-path "$gc_manifest" \
+@@ -69,7 +69,7 @@
+ # Counter image is a separate build and correctness-only run, never primary cost.
+ python3 cdk-rsx/ver1/tools/build-app.py --manifest-path "$gc_manifest" \
+   --package cdk-rsx-crypto-gc-bench --name gc-bench-instrumented \
+-  --features instrumentation --features prg-xof4 --features aes-simd --features game-prg-simd \
++  --features instrumentation --features prg-xof4 --features prg-query-batch --features aes-simd --features game-prg-simd \
+   --out-dir "$gc_run_root/instrumented-artifact" --generated-dir "$gc_run_root" \
+   --debug-artifacts --offline --locked
+ node crypto/bench/garbled-circuit/run.mjs --artifact "$gc_run_root/instrumented-artifact" \

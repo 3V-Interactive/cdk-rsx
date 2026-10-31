@@ -1,0 +1,31 @@
+Round4 benchmark extension, independently reviewed at root freeze
+
+PASS source review. compiled-source-review.json pins current fixture/host sources
+alongside inherited round3 kernels and the exact round4 candidate. The private
+fixture generator visibility change pub(crate)->pub changes no generator bytes.
+
+Only g088..g090 append to previous88 populations: N1/100/1000 frozen BLAKE3
+batch-secret32. Seeds, session, queries0..N-1 and Garbling purpose match old
+prg-secret32 exactly. Setup creates each expected secret through cold ordinary
+Prg::new, not batch/prepared helper. Measured work calls fill_secrets exactly
+once. Existing post-body verifier compares all32 bytes/output then checksums.
+Preparation and verification costs retain their existing counter boundaries;
+whole-message cost remains authoritative. One batch call and N temporary stream
+constructions are distinct source geometry and must be described accordingly.
+
+The original51 standalone byte-probe cases retain order/values and unrestricted
+u8 purpose. Seventeen appended profile3 records use only GC purposes0..2 and
+include empty/max, all partial lane lengths, u32 carry, high u64, final valid
+query, and three before-write overflow rejections. Profile3 seed/session framing
+matches the old GC fixture, not standalone GAME_PRG contexts. Complete rejected
+regions retain0xa5 and prefix/suffix canaries; live store alignment is varied.
+Bounds reject invalid GC purpose before array lookup or writes. Existing64-case,
+128-output/case and24KiB/cohort limits stay intact;68records split into64+4.
+All68 declared output regions total28928bytes including rejected sentinels.
+No existing transport or wire schema changes.
+
+Fresh native reference differs from final001 only by three rows and appended17
+probe cases/expected values plus the oracle description. Actual audit separately
+requires exact old88 rows and old51 probes, all other fields unchanged, independent
+Noble full73-byte derive-key expectations for profile3, and complete IC trace/
+artifact/runtime/ledger checks. Source/model PASS does not replace those checks.

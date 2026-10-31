@@ -1,0 +1,183 @@
+{
+  "schema": "gc-round4-blake3-query-source-review-v1",
+  "reviewed_at_utc": "2026-10-31T16:20:01.421197+00:00",
+  "status": "PASS_SOURCE_AND_MODEL_PENDING_ACTUAL_IC",
+  "patch_replay_files": [
+    {
+      "path": "crypto/algo/garbled-circuit/Cargo.toml",
+      "sha256": "9c98876fea4c7c7bb11eb9af6928534e006d8c001bd07897ac73b3f060afca65",
+      "bytes": 1430
+    },
+    {
+      "path": "crypto/algo/garbled-circuit/src/prg.rs",
+      "sha256": "88efe3fbad9dfd442cccf7f5a85006ac5515f4245ece0c9a99a8ef4d47d458c4",
+      "bytes": 15288
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/Cargo.toml",
+      "sha256": "b13840bccd195dfb68ee7d879d15c444b73784faa75cae7b338b031dcdc19659",
+      "bytes": 2974
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/hazmat.rs",
+      "sha256": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee",
+      "bytes": 38674
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/wasm32_simd.rs",
+      "sha256": "4ebd640ad341aa6d7b357011ce5850f0109849319c31e88d62f22a73e3f6c044",
+      "bytes": 25889
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/wasm32_simd/prepared_query_batch.rs",
+      "sha256": "ced0b5847d04ab8d706d1f162d6ad4bdac19d9f0cdab7dc8c07db4783fb11019",
+      "bytes": 4161
+    }
+  ],
+  "inputs": [
+    {
+      "path": "crypto/algo/garbled-circuit/Cargo.toml",
+      "sha256": "9c98876fea4c7c7bb11eb9af6928534e006d8c001bd07897ac73b3f060afca65",
+      "bytes": 1430,
+      "review_source": "/dev/shm/gc-blake3-query-batch-20261031/candidate/crypto/algo/garbled-circuit/Cargo.toml",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/garbled-circuit/src/prg.rs",
+      "sha256": "88efe3fbad9dfd442cccf7f5a85006ac5515f4245ece0c9a99a8ef4d47d458c4",
+      "bytes": 15288,
+      "review_source": "/dev/shm/gc-blake3-query-batch-20261031/candidate/crypto/algo/garbled-circuit/src/prg.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/Cargo.toml",
+      "sha256": "b13840bccd195dfb68ee7d879d15c444b73784faa75cae7b338b031dcdc19659",
+      "bytes": 2974,
+      "review_source": "/dev/shm/gc-blake3-query-batch-20261031/candidate/crypto/algo/hash/vendor/blake3/Cargo.toml",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/hazmat.rs",
+      "sha256": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee",
+      "bytes": 38674,
+      "review_source": "/dev/shm/gc-blake3-query-batch-20261031/candidate/crypto/algo/hash/vendor/blake3/src/hazmat.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/wasm32_simd.rs",
+      "sha256": "4ebd640ad341aa6d7b357011ce5850f0109849319c31e88d62f22a73e3f6c044",
+      "bytes": 25889,
+      "review_source": "/dev/shm/gc-blake3-query-batch-20261031/candidate/crypto/algo/hash/vendor/blake3/src/wasm32_simd.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/wasm32_simd/prepared_query_batch.rs",
+      "sha256": "ced0b5847d04ab8d706d1f162d6ad4bdac19d9f0cdab7dc8c07db4783fb11019",
+      "bytes": 4161,
+      "review_source": "/dev/shm/gc-blake3-query-batch-20261031/candidate/crypto/algo/hash/vendor/blake3/src/wasm32_simd/prepared_query_batch.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/lib.rs",
+      "sha256": "809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4",
+      "bytes": 76055,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/src/lib.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/build.rs",
+      "sha256": "55516829b629805e960c1f1bc00fe35f4fa034fe266df6330de085beca80fc1e",
+      "bytes": 13875,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/build.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/platform.rs",
+      "sha256": "b4a5a3fbe1404972acec9fd03b059bbe547b9bb15633ff16ce6a4d8336692aff",
+      "bytes": 20081,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/src/platform.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/src/portable.rs",
+      "sha256": "85ed8cd8f601e6801c0a26358c7ac70e29759445cfe39c584f40af072a201601",
+      "bytes": 5395,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/src/portable.rs",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/garbled-circuit/suite.txt",
+      "sha256": "f5227928ec08cc6eaf8e66666658d23aadb6b591e40006835409c39f406b0d1d",
+      "bytes": 1132,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/garbled-circuit/suite.txt",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/LICENSE_CC0",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "bytes": 7048,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/LICENSE_CC0",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/LICENSE_A2",
+      "sha256": "00fcc7a934ddbc9ece2a7cc063ac788e284b703b1d705ccbba72d462aa97921e",
+      "bytes": 11361,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/LICENSE_A2",
+      "main_matches": true
+    },
+    {
+      "path": "crypto/algo/hash/vendor/blake3/LICENSE_A2LLVM",
+      "sha256": "a5695f57ea0c221e0e8b7d784ff774c35e88c3d3270353646a925880bb3492cc",
+      "bytes": 12267,
+      "review_source": "/srv/shared/code/newstack/crypto/algo/hash/vendor/blake3/LICENSE_A2LLVM",
+      "main_matches": true
+    },
+    {
+      "path": "rrt/bench/fourcans-rsx/node_modules/@noble/hashes/blake3.js",
+      "sha256": "2320c4ff609f67553995ae340ca056954f4d1a89d54d8a9bf6218b5691c6c698",
+      "bytes": 10074,
+      "review_source": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@noble/hashes/blake3.js",
+      "main_matches": true
+    },
+    {
+      "path": "rrt/bench/fourcans-rsx/node_modules/@noble/hashes/package.json",
+      "sha256": "7c4657c5e616c22cefa2691cc30670824a639dc71d97bf83925be2d239dc60e3",
+      "bytes": 6734,
+      "review_source": "/srv/shared/code/newstack/rrt/bench/fourcans-rsx/node_modules/@noble/hashes/package.json",
+      "main_matches": true
+    }
+  ],
+  "source_coupled_model": {
+    "kind": "source-coupled mathematical model, not compiled Wasm",
+    "nobleVersion": "1.8.0",
+    "nobleBlake3Sha256": "2320c4ff609f67553995ae340ca056954f4d1a89d54d8a9bf6218b5691c6c698",
+    "kernelSha256": "ced0b5847d04ab8d706d1f162d6ad4bdac19d9f0cdab7dc8c07db4783fb11019",
+    "existingRoundSha256": "8e59c60f2fa0221bcf096958c09cb91659defa339b4797557d1c275c76890bbd",
+    "frozenVendorLibSha256": "809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4",
+    "domains": 3,
+    "purposes": [
+      0,
+      1,
+      2
+    ],
+    "batchSweep": [
+      0,
+      1000
+    ],
+    "vectorGroups": 30960,
+    "comparedOutputs": 4716207,
+    "batches": 11826,
+    "rejects": 810,
+    "empty": 135,
+    "pass": true
+  },
+  "bounded_independent_checks": {
+    "transpose_symbolic_words": 16,
+    "range_geometry_witnesses": 316,
+    "pointer_store_bytes_per_live_output": 32,
+    "scratch_bytes": 640
+  },
+  "functional_findings": [],
+  "qualification_limit": "No Cargo/build/PocketIC invocation by reviewer; native and installed target qualification remain root-owned."
+}

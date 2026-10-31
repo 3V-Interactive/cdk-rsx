@@ -66,6 +66,9 @@ export function matrix() {
     ...GAME_PROFILES.flatMap(profile_id=>[1,100,1000].map(batch=>({
       case_id:`${profile_id}.batch-secret32`,profile_id,batch,prg_bytes:0,
       party:'local',stage:'shared-session-one-batch-call-fill-secrets32',scenario:'application-prg'}))),
+    // Frozen BLAKE3 GC profile; retain all previous labels g000..g087.
+    ...[1,100,1000].map(batch=>({case_id:'prg-batch-secret32',batch,prg_bytes:0,
+      party:'local',stage:'shared-session-one-batch-call-fill-secrets32',scenario:'primitive'})),
   ].map((row,i) => ({...row,label:`g${String(i).padStart(3,'0')}`}));
 }
 export function blockedRows() {
