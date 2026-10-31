@@ -2,7 +2,10 @@
 
 For the separate honest-execution garbling foundation, use
 [`PrgSession` and the gate functions](algo/garbled-circuit/README.md) with
-`wasm-xof4` and `aes-simd` on IC. Their
+`wasm-xof4` and `aes-simd` on IC. For bulk independent 32-byte secrets,
+`PrgSession::fill_secrets` with `wasm-query-batch` preserves the same BLAKE3
+bytes; see its [matched batch measurements](research/benchmarks/2026-10-31-garbled-circuit-round4.md).
+The single-secret batch is currently slower than an ordinary stream. The
 [measured comparison](research/benchmarks/2026-10-31-garbled-circuit-round3.md)
 uses its own 1/100/1000-operation and fill-size populations; it does not follow
 the 100-operation default of the standard-algorithm tables below. OT integration

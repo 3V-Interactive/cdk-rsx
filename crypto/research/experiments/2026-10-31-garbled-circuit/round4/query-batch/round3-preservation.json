@@ -1,0 +1,7 @@
+{
+  "scope": "Every preexisting round3 evidence/report/generator file remained byte-identical during round4 curation",
+  "file_count": 1537,
+  "total_bytes": 125833243,
+  "file_index_sha256": "f9d3403cb5781f563ab05df967a2c0514338d55d3d513a27465b3ea2b0c089d8",
+  "all_match": true
+}

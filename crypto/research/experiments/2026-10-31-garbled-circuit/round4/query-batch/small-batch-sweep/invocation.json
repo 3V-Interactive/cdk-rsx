@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "--control-results",
+    "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/control-results",
+    "--selected-results",
+    "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-results",
+    "--out",
+    "/srv/shared/code/newstack/playground/gc-20261031/round4-small-batch-sweep-001",
+    "--pocket-ic",
+    "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic"
+  ],
+  "script": "/dev/shm/gc-blake3-query-batch-20261031/short-batch/sweep.mjs",
+  "script_sha256": "cc4f021e0a05f9ab1f24d7922091e4af068e85b4537572a11f64f619f2d4f08d",
+  "node": "v24.11.1",
+  "source_root": "/srv/shared/code/newstack",
+  "batches": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    32
+  ],
+  "samples": 2,
+  "case_id": "prg-batch-secret32",
+  "scope": "Actual existing-binary diagnostic; no projected or extrapolated costs. Every sample has fresh setup. Full-byte cold Prg expectations execute in setup and are checked by each run."
+}

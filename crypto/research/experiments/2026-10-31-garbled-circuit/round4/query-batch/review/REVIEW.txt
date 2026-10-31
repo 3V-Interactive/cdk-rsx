@@ -1,0 +1,94 @@
+Independent round4 BLAKE3 query-batch source review
+
+Result: PASS source/model review; actual installed-IC qualification pending.
+No functional or constant-time source issue found in candidate.patch. Review is
+of its frozen six-file candidate, not a claim about a subsequent edited tree.
+
+Identity and evidence
+  source-review.json pins 16 compiler/oracle/profile/license inputs. The exact
+  six-file patch was replayed in memory against frozen baseline files; every
+  result equals candidate-sha256.json and the currently applied main source.
+  Existing vendor lib.rs stays 809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4.
+  Kernel is ced0b5847d04ab8d706d1f162d6ad4bdac19d9f0cdab7dc8c07db4783fb11019.
+  Existing licenses are retained. New kernel header gives BLAKE3 version,
+  upstream commit, license choices and local scheduling change. Curated round4
+  provenance should record this additional local change and exact source hashes;
+  historical vendor receipt files should not be mistaken for current full hashes.
+
+Transcript and compression
+  Frozen context is p2p-gc-bench/v1/private-rng. Prefix remains seed32||session32;
+  suffix remains LE64(query)||purpose8, for total 73 material bytes. The unchanged
+  PreparedDeriveKey64 compresses prefix block with material|CHUNK_START, counter0.
+  Kernel suffix words0/1 hold each lane's query low/high32; word2 holds purpose;
+  all other words are zero. Initial CV is the prepared prefix CV. IV0..3,
+  counter0/0, length9, and material|CHUNK_END|ROOT=74 match reader output at zero.
+  CHUNK_START is correctly absent. Seven original vector4 rounds are called in
+  order0..6. No XOF block-counter increment is substituted for independent query
+  domains. Low eight state[i]^state[i+8] words alone define all32 requested bytes;
+  computing the unused high half is unnecessary. In-place low-half writes cannot
+  overwrite a high-half input. Two disjoint four-word transposes and two stores
+  per live output preserve LE word/lane order. No hash/profile/suite change.
+
+Range, memory and failure
+  Empty output returns success before len-1, including first=u64::MAX. Otherwise
+  len-1 conversion and checked first+(len-1) finish before dispatch/any write.
+  Every group offset4g <= len-1, so multiplication fits usize and its cast fits
+  u64. Valid Rust slices additionally bound bytes by isize::MAX. Each active
+  query is first+4g+lane within the admitted range. Inactive lanes duplicate the
+  last active query, including final groups at u64::MAX, without wrapping.
+  Group length is1..4, so len-1 and min are safe. Only active outputs are stored.
+  Their pointers refer to live, disjoint [u8;32] elements; stores cover [0,16)
+  and [16,32), and inherited storeu supports byte alignment. No reads of output,
+  pointer escapes, overlapping mutable borrows, heap allocation or secret clone.
+  Atomicity claim concerns range rejection before writes, not arbitrary traps.
+
+Secret ownership and constant time
+  Prefix/session owner layout, Drop and non-Clone/non-Debug discipline unchanged.
+  SIMD Scratch is repr(C), arrays of8+16+16 aligned v128, hence640 initialized
+  bytes with no padding. Exclusive u8 view during Drop covers exactly this owner;
+  zeroize1.9.1 uses volatile_set for its u8 slice. Zero is valid for every v128.
+  Scratch is constructed once per nonempty SIMD call and dropped on normal return
+  and Rust unwinding where available. Abort/trap wiping is not established.
+  Native/feature-off fallback explicitly wipes each existing OutputReader after
+  its32-byte fill. Borrowed outputs remain the caller's wiping responsibility.
+  Named Scratch erasure does not establish erasure of transient vectors in reused
+  transpose/round helpers, compiler copies, registers, or unrelated preexisting
+  primitive internals. No stronger full-machine erasure claim is made.
+  All branches, addresses, round indices, message permutations and wipe extents
+  depend on public target metadata, output length, query/purpose or fixed values.
+  The CV and working state cause no secret-dependent branching/table indexing.
+
+Feature/target dispatch
+  GC wasm-query-batch -> wasm-simd + vendor prepared_query_batch; vendor feature
+  -> prepared_prefix64 + wasm32_simd; prefix feature -> zeroize. Defaults stay off.
+  build.rs emits blake3_wasm32_simd only for wasm32/wasm64 with that feature. The
+  existing simd_wasm64 gate/import and Platform::detect select the Wasm backend.
+  Hazmat dispatch additionally matches Platform::WASM32_SIMD. Native or feature-
+  off configurations retain ordinary fresh-reader fallback. Existing stream API
+  and readers are unchanged. No ambient randomness, IC APIs or host crypto calls.
+
+Validation scope
+  Re-ran original source-coupled model with only its output path redirected into
+  reviewer scratch. Result exactly equals proposer receipt:30960 unique modeled
+  vector groups;4716207 complete output comparisons;11826 batches;810 rejects;
+ 135 empty cases;three seed/session domains and purposes0/1/2;lengths0..1000 plus
+  high/carry/final-u64 boundaries. Noble1.8.0 expected outputs use full original
+  material, and model/source identities are pinned. This is not compiled Wasm.
+  Memoization means4716207 comparisons do not mean4716207 distinct compressions.
+  Separate bounded checks cover 16 unique transpose symbols and 316 range
+  witnesses for 32/64-bit targets including maximal physically valid slice lengths. Source reasoning,
+  rather than allocation of enormous outputs, proves general range arithmetic.
+  No second equivalent full compression model, Cargo, compiler or PocketIC run.
+
+IC cost qualification
+  See ic-source-evidence.json. Local IC source HEAD49a94778... is a read-only
+  source reference, not the measured PocketIC executable identity. It enables
+  memory64 and disables relaxed SIMD; candidate uses only deterministic SIMD128.
+  Local weights:add/xor/or1; i32x4 shifts2; shuffle3; v128 load/store wasm64=2.
+  PROOF's18-per-G/917-after-zero-fold arithmetic counts emitted SIMD opcodes,
+  not IC instructions. At these source weights the same56 Gs cost1456 before
+  zero-word folds, or1365 after the proposed91 removed adds, before all further
+  optimization, setup, transposes, stores, loop/scalar work and640-byte wipe.
+  These conditional source estimates are neither binary counts nor measured
+  function cost. Full installed whole-message/raw-body/page ledgers and matched
+  outputs are required before selecting or reporting performance.

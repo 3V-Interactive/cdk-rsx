@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {blockedRows,csv,matrix,median,options,p95,xofCohorts,secretBatchCohorts,rowProfile,GAME_PROFILES,SUITE} from './matrix.mjs';
 test('requested primitive, PRG and equality populations are actual rows',()=>{
-  const rows=matrix();assert.equal(rows.length,88);
+  const rows=matrix();assert.equal(rows.length,91);
   for (const id of ['xor','gf-double','aes-setup','aes-block','gate-hash','and-garble','and-evaluate',
     'prg-init','prg-session-init','prg-session-stream','prg-secret32']) {
     assert.deepEqual(rows.filter(row=>row.case_id===id).map(row=>row.batch),[1,100,1000]);
@@ -49,7 +49,7 @@ test('cost aggregation preserves large counters and CSV null measurements',()=>{
 });
 
 test('independent-secret batches append nine rows without changing prior labels',()=>{
-  const rows=matrix(),added=rows.slice(79);
+  const rows=matrix(),added=rows.slice(79,88);
   assert.equal(added.length,9);
   assert.deepEqual(added.map(row=>row.label),Array.from({length:9},(_,i)=>`g${String(i+79).padStart(3,'0')}`));
   for (const profile of GAME_PROFILES) {
@@ -68,4 +68,18 @@ test('secret-batch cohorts bound bytes and count without losing partial tails',(
   }
   assert.throws(()=>secretBatchCohorts([{count:129}]));
   assert.throws(()=>secretBatchCohorts([{count:-1}]));
+});
+
+test('frozen BLAKE3 GC batch secrets append only g088..g090',()=>{
+  const rows=matrix(),added=rows.slice(88);
+  assert.equal(added.length,3);
+  assert.deepEqual(added.map(row=>row.label),['g088','g089','g090']);
+  assert.deepEqual(added.map(row=>row.batch),[1,100,1000]);
+  for (const row of added) {
+    assert.equal(row.case_id,'prg-batch-secret32');
+    assert.equal(rowProfile(row).suite_id,SUITE);
+    assert.equal(rowProfile(row).profile_id,SUITE);
+    assert.equal(rowProfile(row).gc_suite_compatible,true);
+    assert.equal(row.profile_id,undefined);
+  }
 });

@@ -18,6 +18,12 @@ construction, labels and tables stay unchanged. `batched-aes` without
 readable scalar control. The dominated GC AES32 selector was removed; the
 general-key AES32 primitive remains a separate measured reference.
 
+For consecutive independent 32-byte secrets, `wasm-query-batch` additionally
+enables four-query BLAKE3 SIMD scheduling. It preserves the frozen suite and
+each stream's bytes; this differs from expanding four XOF blocks of one stream.
+The feature is opt-in. Native and feature-off builds use the same API with
+scalar per-query readers.
+
 Prepare a private seed/session prefix once, then create per-query streams:
 
 ```rust
@@ -27,7 +33,16 @@ let session = PrgSession::new(secret_seed, &session_id);
 let mut stream = session.stream(query_id, Purpose::Garbling);
 let mut secret = [0u8; 32];
 stream.fill(&mut secret)?;
+
+let mut secrets = [[0u8; 32]; 100];
+session.fill_secrets(first_query_id, Purpose::Garbling, &mut secrets)?;
 ```
+
+Batch output `i` equals the first 32 bytes of
+`session.stream(first_query_id + i, purpose)`. The complete query range is
+checked before any write; overflow returns `Error::PrgExhausted` with all
+outputs unchanged. Empty batches succeed, including at `u64::MAX`. The caller
+owns the borrowed outputs and must erase them when no longer needed.
 
 Each `(session, query, purpose)` must be unique for new material under a seed.
 The prepared owner retains only a secret chaining value and backend selector;
@@ -60,7 +75,7 @@ tests, actual IC measurements, JSON/CSV evidence and the list of blocked cases.
 integer equations and OpenSSL AES, rather than the Rust implementation under
 test. The instrumented build checks structural operation counts separately
 from the primary cost artifact.
-The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-round3.md)
+The [optimized cost table](../../research/benchmarks/2026-10-31-garbled-circuit-round4.md)
 compares matched scalar/optimized calls and retains whole-call costs alongside
 the crypto-body counters.
 

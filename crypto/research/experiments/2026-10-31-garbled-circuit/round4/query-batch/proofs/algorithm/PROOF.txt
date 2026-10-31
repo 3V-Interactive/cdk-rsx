@@ -1,0 +1,109 @@
+Proposal: four independent frozen BLAKE3 GC private-RNG queries
+
+Scope
+  All edits are under this scratch directory. candidate.patch is relative to
+  /srv/shared/code/newstack. The existing vendor src/lib.rs is read-only and its
+  SHA-256 is asserted by model.mjs against baseline-sha256.json. No Cargo,
+  registry, compiler build, shared target/cache or PocketIC operation was used.
+  rustfmt checks syntax/formatting only. The proposal makes no measured speed
+  or installed-Wasm correctness claim; root owns those qualification steps.
+
+Frozen transcript
+  The existing GC profile, suite ID and PRG context remain byte-for-byte fixed:
+    context = UTF8("p2p-gc-bench/v1/private-rng")
+    material = seed[32] || session[32] || LE64(query)[8] || purpose[1]
+  PreparedDeriveKey64 already retains the CV after material block zero, using
+  DERIVE_KEY_MATERIAL | CHUNK_START, counter=0, block_len=64. No implementation
+  of that owner, reader framing or stream API is changed or replaced.
+
+SIMD equivalence
+  For each lane l, message words are
+    m[0,l] = low32(query_l)
+    m[1,l] = high32(query_l)
+    m[2,l] = purpose
+    m[3..15,l] = 0.
+  This is precisely the little-endian interpretation of a padded nine-byte
+  suffix block. Initial state is the prepared CV, IV[0..3], counter words 0,0,
+  block_len=9 and DERIVE_KEY_MATERIAL | CHUNK_END | ROOT (=74).
+  CHUNK_START is absent because block zero was already compressed. ROOT is
+  present because these bytes are root XOF output, not a chaining value.
+  XOF counter zero is used for every independent query, rather than assigning
+  the four consecutive XOF block counters used by the separate wasm_xof4 API.
+
+  The new path calls the original vector4 round function for rounds 0..6.
+  Each add/xor/rotate is lane-wise. Induction over its assignments shows lane l
+  is exactly ordinary BLAKE3 compression for query_l. Low output words are
+  state[i,l] XOR state[i+8,l], i=0..7. This is the first half of standard root
+  XOF feed-forward, exactly 32 bytes; the unused high output half is unnecessary.
+  The unchanged transpose helper changes word-major vectors to lane-major
+  vectors. Each lane receives words 0..3 and 4..7 through two unaligned 16-byte
+  stores to the corresponding borrowed [u8;32]. No word or lane is discarded
+  from a valid output, and no store reaches an inactive lane or caller guard.
+
+Query and failure bounds
+  The public hazmat boundary handles empty output first. For nonempty output,
+  u64::try_from(len-1) and first_query.checked_add(len-1) both succeed before
+  dispatch or any write. Otherwise it returns false without touching output.
+  GC maps this failure to its existing Error::PrgExhausted. On success, every
+  live query is first_query+i with 0 <= i < len. A four-lane group's offset is
+  within that admitted range. An inactive lane repeats the group's last live
+  query using min(lane, group_len-1), so it cannot wrap at u64::MAX. Output length
+  is public, and branches, addresses, rounds and wipe length depend on no secret.
+  Repeating a query/purpose repeats output, as the original API requires.
+
+Secret ownership and storage
+  PreparedDeriveKey64 and PrgSession retain their existing size, fields, Drop
+  behavior and ZeroizeOnDrop markers; neither gains Clone, Debug or a CV accessor.
+  A private repr(C) Scratch owns 8+16+16 v128 words = 640 bytes. All fields have
+  the same 16-byte alignment; every byte is initialized and there is no padding.
+  Its exclusive Drop view covers the entire struct with zeroize's volatile
+  byte erasure. It is constructed once per nonempty SIMD batch and dropped once
+  after its last store, also during unwinding. Output is borrowed and remains
+  the caller's erasure responsibility. As before, no erasure claim extends to
+  incidental compiler/register copies.
+  Feature-off and non-Wasm targets create the existing reader once per output,
+  fill exactly 32 bytes, then explicitly zeroize the reader. No allocations,
+  secret cloning, independent hash profile or entropy source are added.
+
+Feature and module boundaries
+  blake3/prepared_query_batch is default-off and requires prepared_prefix64
+  (which already requires zeroize) plus wasm32_simd. It is compiled through a
+  new path module inside existing wasm32_simd.rs; no lib.rs edit is necessary.
+  GC wasm-query-batch selects it. Native targets keep the scalar fallback even
+  if this feature is selected. PrgSession.fill_secrets is available with or
+  without the feature, so ordinary borrowed-buffer callers keep the exact same
+  behavior under either compilation. Existing stream returns fresh independent
+  readers and its output/position/ownership remain unchanged.
+
+Evidence
+  model.mjs executes the exact original vector4 round source under four-lane
+  u32 arithmetic, with the original seven-row schedule. It asserts the new
+  kernel's framing, flags, counters, query-lane construction, feed-forward,
+  stores and wiping, and compares all complete outputs to pinned independent
+  @noble/hashes 1.8.0 derive-key BLAKE3 over the full original material. A
+  separate scalar G computes only context preparation and prefix CV. Expected
+  output bytes always come from Noble, not this scalar preparation/model.
+  Pure compression groups are memoized in the test model so the exhaustive
+  variable-batch sweep can cheaply repeat known groups. Every requested output
+  in every batch is still copied and compared in full. Memoization is absent
+  from the Rust proposal.
+  model-result.json records exact source identities and coverage: three private
+  test seed/session domains, every purpose 0/1/2, batch lengths 0..1000, query
+  low/high word carries, full-width queries, repeated queries, all final partial
+  lane counts at u64::MAX, and before-write rejection/empty behavior.
+  The patch also includes native Rust differential tests against fresh Prg
+  streams, query atomicity and continued independent stream behavior. These
+  tests are authored but not run here because root owns Cargo/build execution.
+
+Cost rationale requiring actual measurement
+  A generic vector4 round costs 18 Wasm SIMD instructions per G: six adds, four
+  XORs, two one-instruction byte rotates and two three-instruction bit rotates.
+  56 G invocations across seven rounds cost 1008 vector instructions for four
+  complete outputs before folding zero message-word additions. Thirteen fixed
+  zero words allow 13*7=91 of those adds to fold, leaving 917 vector instructions
+  (about 229 per output) for core rounds if LLVM proves those zeros. Initial
+  state setup, stores, loops, transposes and one 640-byte batch wipe are extra.
+  This is a source-level optimization argument, not a binary instruction count.
+  Root should qualify explicit GC batch-secret32 cases on the canonical target,
+  retain actual whole-call/body costs and compare every output to a scalar Prg
+  oracle, including partial batches and the final valid query identities.

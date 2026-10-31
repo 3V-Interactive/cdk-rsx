@@ -58,6 +58,29 @@ impl PrgSession {
             position: 0,
         }
     }
+
+    /// Fill independent 32-byte secrets for consecutive query IDs.
+    ///
+    /// Output `i` is exactly the first 32 bytes from
+    /// `self.stream(first_query + i, purpose)`. The query range is checked before any
+    /// output changes; an empty output succeeds, including at `u64::MAX`.
+    /// Repeated query/purpose pairs repeat bytes. Callers own unique query IDs
+    /// and must erase the borrowed secret output when it is no longer needed.
+    pub fn fill_secrets(
+        &self,
+        first_query: QueryId,
+        purpose: Purpose,
+        out: &mut [[u8; 32]],
+    ) -> Result<(), Error> {
+        if self
+            .prefix
+            .fill_query_secrets(first_query, purpose as u8, out)
+        {
+            Ok(())
+        } else {
+            Err(Error::PrgExhausted)
+        }
+    }
 }
 
 // The complete secret state is one PreparedDeriveKey64 field, whose Drop
@@ -280,6 +303,84 @@ mod tests {
     #[test]
     fn cached_session_owner_has_compact_footprint() {
         assert!(core::mem::size_of::<PrgSession>() <= 40);
+    }
+
+    #[test]
+    fn independent_secret_batches_match_fresh_streams_and_preserve_session() {
+        let domains = [
+            ([0; 32], [0; 32]),
+            ([0xff; 32], [0x80; 32]),
+            (
+                core::array::from_fn(|i| i as u8),
+                core::array::from_fn(|i| 0xff - i as u8),
+            ),
+        ];
+        for (seed, session_id) in domains {
+            let session = PrgSession::new(seed, &session_id);
+            for purpose in [Purpose::Garbling, Purpose::BaseOt, Purpose::OtExtension] {
+                for length in [
+                    0usize, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 63, 64, 65, 999, 1000,
+                ] {
+                    for first_query in [
+                        0,
+                        255,
+                        u64::from(u32::MAX) - 3,
+                        1 << 63,
+                        u64::MAX - length.saturating_sub(1) as u64,
+                    ] {
+                        let mut actual = std::vec![[0xa5; 32]; length];
+                        session
+                            .fill_secrets(first_query, purpose, &mut actual)
+                            .unwrap();
+                        for (offset, output) in actual.iter().enumerate() {
+                            let mut expected = [0; 32];
+                            Prg::new(seed, &session_id, first_query + offset as u64, purpose)
+                                .fill(&mut expected)
+                                .unwrap();
+                            assert_eq!(*output, expected);
+                        }
+                        // Returning a batch must not mutate the prepared CV or
+                        // change the independent reader's initial position.
+                        let mut expected = [0; 65];
+                        let mut actual = [0; 65];
+                        Prg::new(seed, &session_id, first_query, purpose)
+                            .fill(&mut expected)
+                            .unwrap();
+                        session
+                            .stream(first_query, purpose)
+                            .fill(&mut actual)
+                            .unwrap();
+                        assert_eq!(actual, expected);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn secret_batch_query_overflow_is_atomic_and_empty_always_succeeds() {
+        let session = PrgSession::new([1; 32], &[2; 32]);
+        for purpose in [Purpose::Garbling, Purpose::BaseOt, Purpose::OtExtension] {
+            session.fill_secrets(u64::MAX, purpose, &mut []).unwrap();
+            for length in 2..=9 {
+                let mut output = std::vec![[0xa5; 32]; length];
+                let unchanged = output.clone();
+                assert_eq!(
+                    session.fill_secrets(u64::MAX - (length - 2) as u64, purpose, &mut output),
+                    Err(Error::PrgExhausted),
+                );
+                assert_eq!(output, unchanged);
+                session
+                    .fill_secrets(u64::MAX - (length - 1) as u64, purpose, &mut output)
+                    .unwrap();
+                let mut expected = [0; 32];
+                session
+                    .stream(u64::MAX, purpose)
+                    .fill(&mut expected)
+                    .unwrap();
+                assert_eq!(output[length - 1], expected);
+            }
+        }
     }
 
     #[test]

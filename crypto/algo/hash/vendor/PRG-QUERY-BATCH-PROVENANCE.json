@@ -1,0 +1,68 @@
+{
+  "format": "blake3-prepared-query-batch-provenance-v1",
+  "scope": "Post-measurement provenance record for opt-in independent-query scheduling; compiled source bytes are frozen in round4 canonical artifacts. This file was not an input to those builds.",
+  "package": {
+    "name": "blake3",
+    "version": "1.8.7",
+    "crate_checksum": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
+    "source": "https://github.com/BLAKE3-team/BLAKE3/tree/1.8.7",
+    "base_receipt": "UPSTREAM.showtime.json",
+    "preceding_controls_receipt": "UPSTREAM.json"
+  },
+  "baseline": {
+    "source_commit": "d4ff60c0b43a1ac957c6999ef7513866ebf7d148",
+    "selected_source_snapshot": "../../../research/experiments/2026-10-31-garbled-circuit/round3/final/selected-artifact/selected-source.json.gz",
+    "selected_source_snapshot_sha256": "b75c51b3456610719d2e66ccfe09ddcc72cb6db0ff2a2e46f145b7f40ddda155"
+  },
+  "feature": {
+    "vendor": "prepared_query_batch",
+    "default_enabled": false,
+    "requires": [
+      "prepared_prefix64",
+      "wasm32_simd"
+    ],
+    "core": "wasm-query-batch",
+    "canister": "prg-query-batch"
+  },
+  "byte_contract": {
+    "context": "p2p-gc-bench/v1/private-rng",
+    "material": "seed[32] || session[32] || LE64(query)[8] || purpose[1]",
+    "output": "First32bytes of each independent original derive-key XOF stream, for consecutive admitted query IDs",
+    "root_suffix_block": {
+      "block_len": 9,
+      "counter": 0,
+      "flags": 74
+    },
+    "scheduling": "Existing seven-round vector4 equations process four independent query suffixes; unused final lanes repeat an admitted query and perform no output store. Distinct from four output blocks of one stream.",
+    "query_admission": "Entire query range checked before writes; overflow rejects unchanged; empty succeeds at u64MAX.",
+    "secret_storage": "One private640-byte scratch owner is initialized and zeroized on Drop; prepared-prefix owner and stream contracts are unchanged. No erasure claim extends to compiler/register copies."
+  },
+  "modified_or_added_files": {
+    "Cargo.toml": {
+      "previous_sha256": "a9720445a934e6d843343861a95e629db32ab13a3ae39e8c610616771576e385",
+      "sha256": "b13840bccd195dfb68ee7d879d15c444b73784faa75cae7b338b031dcdc19659"
+    },
+    "src/hazmat.rs": {
+      "previous_sha256": "571209fe23beef11b2ecbb2adee02ca762bb6d08f111fc9285339da0eb97e1db",
+      "sha256": "6c982f8457a020ecc0da227c11ea39eb16e7cae2228191a1a3a773567c1d38ee"
+    },
+    "src/wasm32_simd.rs": {
+      "previous_sha256": "a7c9c752133561ac89b55574b8f07583ea072a9d6fe5753c48944dfa0ad4c2d5",
+      "sha256": "4ebd640ad341aa6d7b357011ce5850f0109849319c31e88d62f22a73e3f6c044"
+    },
+    "src/wasm32_simd/prepared_query_batch.rs": {
+      "previous_sha256": null,
+      "sha256": "ced0b5847d04ab8d706d1f162d6ad4bdac19d9f0cdab7dc8c07db4783fb11019"
+    }
+  },
+  "unmodified_lib_rs": {
+    "sha256": "809300ac981839c2fe80eba959fe565f0a39f929b1ababe8d33fdda6d3f73cc4",
+    "matches_round3_baseline": true,
+    "edited_in_this_proposal": false
+  },
+  "evidence": {
+    "curated_round4": "../../../research/experiments/2026-10-31-garbled-circuit/round4/query-batch",
+    "proposer_scope": "Source-coupled math model and pinned Noble1.8.0 full-byte comparisons; distinct from native tests and actual IC audits.",
+    "actual_target_scope": "Matched91-population control/selected plus separate instrumented checks;68 bounded batch probes, including17 frozenGC records. See exact review receipts; no OT cost or full protocol claim."
+  }
+}

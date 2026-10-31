@@ -1,0 +1,65 @@
+{
+  "seed": "1",
+  "pocket_ic_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "control": {
+    "completed_results": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/control-results",
+    "artifact": {
+      "label": "short-batch-control",
+      "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/control-artifact/gc-r4-control.manifest.json",
+      "manifestSha256": "dfa085fbd5fcb0a80bf2d5349bfbec6138c5a9e9276a10d50f247e8314646ad0",
+      "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/control-artifact/gc-r4-control.wasm",
+      "wasmSha256": "9515a9f284a8a93a56033535fd5774134fb7f33d0e571bd5f2b993a09b24ae82",
+      "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/control-artifact/gc-r4-control.wire.json",
+      "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+      "filesChecked": 10695,
+      "sourceFiles": 10674,
+      "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+      "commit": "d4ff60c0b43a1ac957c6999ef7513866ebf7d148",
+      "features": [
+        "aes-simd",
+        "game-prg-simd",
+        "prg-simd",
+        "prg-xof4"
+      ]
+    },
+    "helpers": {
+      "wire-runtime.mjs": "a0c6af11040ae8c008c2e16452e0e3820647e55e9c1a47b2b52c74e61b013494",
+      "gc-r4-control.wire.codec.mjs": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167",
+      "wire-client.mjs": "7a9fda124e0a84cca65d80650375f8b8fda48eb287ec68b701c7eb8a3d3c06e2",
+      "artifacts.mjs": "40180a8a04225aae1976e7f5bb4c0137479a61fa89e5dc3ee5a47a7f3d85f207"
+    },
+    "reference_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/native-reference.json",
+    "reference_sha256": "2b19a1c8f0d87e2e9fb0637801ed8c2181c525f482d902cd074683274164f7ce"
+  },
+  "selected": {
+    "completed_results": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-results",
+    "artifact": {
+      "label": "short-batch-selected",
+      "manifestPath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-artifact/gc-r4-selected.manifest.json",
+      "manifestSha256": "f02c9eafa84ffa88021af7b0c4491a4e087488910be5c5218d15c54fbbcfea74",
+      "wasmPath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-artifact/gc-r4-selected.wasm",
+      "wasmSha256": "0d3b7840b3e7a91888906463be1da2ebe2e013f3a4391e8b6c279061e0360e2d",
+      "interfacePath": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-artifact/gc-r4-selected.wire.json",
+      "interfaceSha256": "98dd4839c33b398111c152397849e39bf40eefa7c52b196b2512d64df4d4adeb",
+      "filesChecked": 10695,
+      "sourceFiles": 10674,
+      "sourceVerification": "Immutable canonical archive bytes match every original source receipt; live checkout is not an artifact input after build.",
+      "commit": "d4ff60c0b43a1ac957c6999ef7513866ebf7d148",
+      "features": [
+        "aes-simd",
+        "game-prg-simd",
+        "prg-query-batch",
+        "prg-simd",
+        "prg-xof4"
+      ]
+    },
+    "helpers": {
+      "wire-runtime.mjs": "194545492b8d52d2c2145929d9853c61ce80c9744b7e82733c6d5374602057f0",
+      "gc-r4-selected.wire.codec.mjs": "3da7211b10f5e8fab6c122ddcbc786a34aee89013ce953e90a0ed35115586167",
+      "wire-client.mjs": "7a9fda124e0a84cca65d80650375f8b8fda48eb287ec68b701c7eb8a3d3c06e2",
+      "artifacts.mjs": "40180a8a04225aae1976e7f5bb4c0137479a61fa89e5dc3ee5a47a7f3d85f207"
+    },
+    "reference_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/native-reference.json",
+    "reference_sha256": "2b19a1c8f0d87e2e9fb0637801ed8c2181c525f482d902cd074683274164f7ce"
+  }
+}

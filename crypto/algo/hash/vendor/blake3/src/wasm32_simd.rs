@@ -32,6 +32,12 @@ mod xof;
 #[cfg(feature = "wasm_xof4")]
 pub(crate) use xof::xof_many;
 
+#[cfg(feature = "prepared_query_batch")]
+#[path = "wasm32_simd/prepared_query_batch.rs"]
+mod prepared_query_batch;
+#[cfg(feature = "prepared_query_batch")]
+pub(crate) use prepared_query_batch::fill_query_secrets;
+
 #[inline(always)]
 unsafe fn loadu(src: *const u8) -> v128 {
     // This is an unaligned load, so the pointer cast is allowed.

@@ -81,6 +81,10 @@ wasm64 gate/import changes are recorded in `vendor/UPSTREAM.showtime.json`.
 modified-file hashes. The compression function, flags, tree and byte contracts
 are unchanged. The vendor includes upstream native backends; `pure` avoids C
 assembly while retaining the existing Rust/native and Wasm SIMD choices.
+The opt-in independent-query PRG scheduling is recorded separately in
+[`vendor/PRG-QUERY-BATCH-PROVENANCE.json`](vendor/PRG-QUERY-BATCH-PROVENANCE.json).
+It reuses the pinned seven-round SIMD equations for four nine-byte query
+suffixes, preserves the derive-key/XOF transcript and does not edit `src/lib.rs`.
 
 ## Validation and measurements
 

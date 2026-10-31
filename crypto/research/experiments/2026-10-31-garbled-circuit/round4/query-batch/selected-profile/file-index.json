@@ -1,0 +1,80 @@
+[
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/artifact.json",
+    "bytes": 1065,
+    "sha256": "6db3a9a7c9a7fba54ba99a9cf2ec0d48035193b5fcf8a8479e4b535b67012697",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/correctness.json",
+    "bytes": 2613061,
+    "sha256": "e882ded32ee126e41e176270437216f904a13dc1c245f7fb47c25d4ca41eb360",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/g090-s0-body.profile.json",
+    "bytes": 142333,
+    "sha256": "373f079e080d40c1d204612e18f0f53f2e0b34348dd83958d06041d6d304bb87",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/g090-s0-body.source.json",
+    "bytes": 1247236,
+    "sha256": "dab2214791e115e2d07cfb765670ad022784651fef58bdc653c756339bff883b",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/g090-s0-body.symbolization.json",
+    "bytes": 530,
+    "sha256": "eee08902675eb4823ea6e176974b161f7e76ef32fc98df63b60d2a6753bdd7aa",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/host-codec.json",
+    "bytes": 605,
+    "sha256": "607290b37738a50eb6bac4e167877a7f3232cd9b1ad25a39e0899609a26bcdfe",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/host-receipt.json",
+    "bytes": 20551,
+    "sha256": "a14d58d7c16cd8a56f5a825019d03e242a5a09cc31fa859b64eceec7475c2d9f",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/installation.json",
+    "bytes": 240,
+    "sha256": "bcc68e2e06be13e93b081cdcab615ac56de55ca7679da9f231055f684d0f1e69",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/noop.json",
+    "bytes": 1950,
+    "sha256": "1b6f00767277f48632f37e03c94c7400699e236f4113eea67205e5afcb3ba15c",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/plan.json",
+    "bytes": 12197,
+    "sha256": "30fd3f451e72f2a43dd4590f8808dad55870805f3c5a4ba5e4e8f9f54b31f532",
+    "copied": false
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/results.csv",
+    "bytes": 168760,
+    "sha256": "b95c3feb81fe72964c84859dfba9c836eb90b835a3b2f3341899775bff4762c4",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/results.json",
+    "bytes": 316923,
+    "sha256": "403c419341cfb0b8889d4101ce5e90b2f114acd75552337e38930b5bc60f9b6f",
+    "copied": true
+  },
+  {
+    "original_path": "/srv/shared/code/newstack/playground/gc-20261031/round4-query-batch-001/selected-profile/rows.jsonl",
+    "bytes": 193383,
+    "sha256": "553f60d78601e1c6b849eff18f48de550e6fb8da73fb5cd7a87d20eddf312933",
+    "copied": false
+  }
+]

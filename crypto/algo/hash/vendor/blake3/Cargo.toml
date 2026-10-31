@@ -59,6 +59,8 @@ wasm32_simd = []
 # Opt-in four-output-block XOF on the selected Wasm SIMD backend. Defaults stay unchanged.
 wasm_xof4 = ["wasm32_simd"]
 prepared_prefix64 = ["zeroize"]
+# Opt-in independent nine-byte suffixes, retaining the standard derive-key bytes.
+prepared_query_batch = ["prepared_prefix64", "wasm32_simd"]
 zeroize = [
     "dep:zeroize",
     "arrayvec/zeroize",

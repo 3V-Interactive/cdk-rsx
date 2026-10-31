@@ -22,6 +22,8 @@ instrumentation = []
 # Opt-in Wasm PRG kernels; the default portable scalar baseline stays fixed.
 wasm-simd = ["blake3/wasm32_simd"]
 wasm-xof4 = ["wasm-simd", "blake3/wasm_xof4"]
+# Four independent 32-byte secrets under one prepared seed/session prefix.
+wasm-query-batch = ["wasm-simd", "blake3/prepared_query_batch"]
 # Pack independent gate hashes into the portable AES backend's four lanes.
 batched-aes = []
 

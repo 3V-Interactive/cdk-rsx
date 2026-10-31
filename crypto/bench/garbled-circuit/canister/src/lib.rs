@@ -78,18 +78,33 @@ mod tests {
     #[test]
     fn wire_bounds_admit_secret_batch_requests_and_maximum_cohorts() {
         let cases = crate::secret_batch::reference_cases();
-        assert_eq!(cases.len(), 51);
+        assert_eq!(cases.len(), 68);
         assert_eq!(
             cases
                 .iter()
                 .map(|case| case.count as usize * 32)
                 .sum::<usize>(),
-            21696
+            28928
         );
-        let bytes = cdk_rsx::wire::encode(&(cases, u64::MAX), super::XOF_LIMITS).unwrap();
-        let (decoded, _): (Vec<crate::api::SecretBatchCase>, u64) =
-            cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
-        assert_eq!(decoded.len(), 51);
+        // Match the host's count/24KiB split: the first 64 actual records
+        // contain 24,512 bytes and the remaining four contain 4,416 bytes.
+        let mut decoded_count = 0;
+        for cohort in cases.chunks(64) {
+            assert!(
+                cohort
+                    .iter()
+                    .map(|case| case.count as usize * 32)
+                    .sum::<usize>()
+                    <= 24 * 1024
+            );
+            let bytes =
+                cdk_rsx::wire::encode(&(cohort.to_vec(), u64::MAX), super::XOF_LIMITS).unwrap();
+            let (decoded, _): (Vec<crate::api::SecretBatchCase>, u64) =
+                cdk_rsx::wire::decode(&bytes, super::XOF_LIMITS).unwrap();
+            assert_eq!(decoded.len(), cohort.len());
+            decoded_count += decoded.len();
+        }
+        assert_eq!(decoded_count, 68);
         let response = crate::api::SecretBatchProbe {
             ok: true,
             error: String::new(),
@@ -113,6 +128,21 @@ mod tests {
                 .sum::<usize>(),
             24 * 1024
         );
+    }
+
+    #[test]
+    fn frozen_gc_batch_probe_rejects_invalid_purpose_before_output() {
+        let mut cases = crate::secret_batch::reference_cases();
+        assert!(cases[..51].iter().all(|case| case.profile <= 2));
+        assert!(
+            cases[51..]
+                .iter()
+                .all(|case| case.profile == 3 && case.purpose <= 2)
+        );
+        cases[51].purpose = 3;
+        let rejected = crate::secret_batch::probe(&cases[51..52], 1);
+        assert!(!rejected.ok);
+        assert!(rejected.records.is_empty());
     }
 
     #[test]

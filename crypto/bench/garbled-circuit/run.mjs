@@ -78,7 +78,8 @@ async function localTools(output,path) {
 function identity(artifact) {
   const features=[...artifact.receipt.features].sort();
   const prgVariant=features.includes('prg-xof4')?'prg-xof4':features.includes('prg-simd')?'prg-simd':'portable-scalar';
-  const variant=prgVariant+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'')+(features.includes('aes-simd')?'+aes-simd':'');
+  const queryBatch=features.includes('prg-query-batch');
+  const variant=(queryBatch&&prgVariant==='portable-scalar'?'prg-query-batch':prgVariant+(queryBatch?'+prg-query-batch':''))+(features.includes('batched-aes')?'+batched-aes':'')+(features.includes('game-prg-simd')?'+game-prg-simd':'')+(features.includes('aes-simd')?'+aes-simd':'');
   return {suite_id:SUITE,suite_name:SUITE_NAME,source_commit:artifact.receipt.commit,artifact_hash:artifact.receipt.wasmSha256,
     runtime:'PocketIC normal13; actual prepared wasm64 typed-root',meter_unit:'IC instructions',
     build_profile:{profile:'canonical-release',features},variant,artifact_features:features,peak_heap_bytes:null,
@@ -119,7 +120,7 @@ function summarize(artifact,row,samples,controls,{control=false}={}) {
     logical_return_label_bytes:equality&&!control?16*row.batch:null,
     logical_payload_direction:equality?{garbling:'Alice to Bob',return_label:'Bob to Alice'}:null,
     payload_scope:'Only exact logical GC value sizes are listed; no network transport or framing was executed.',
-    raw_cost_scope:row.case_id.endsWith('.batch-secret32')?'Counter0 body includes exactly one Session::fill_secrets call for the actual independent query domains, output writes and all helper drops. Scalar fallback loops ordinary streams; SIMD batches queries. Retained-output verification and checksums follow the counter; whole-message cost remains authoritative.':'Counter0 body includes per-query temporary stream/helper drops; retained-output checks, checksum and retained-owner drops follow the counter. Whole-message cost remains authoritative.',
+    raw_cost_scope:row.case_id==='prg-batch-secret32'?'Counter0 body includes exactly one frozen-BLAKE3 PrgSession::fill_secrets call for the actual independent query domains, output writes and batch scratch cleanup. Cold per-query Prg::new byte verification and checksums are staged or follow the counter; whole-message cost remains authoritative.':row.case_id.endsWith('.batch-secret32')?'Counter0 body includes exactly one Session::fill_secrets call for the actual independent query domains, output writes and all helper drops. Scalar fallback loops ordinary streams; SIMD batches queries. Retained-output verification and checksums follow the counter; whole-message cost remains authoritative.':'Counter0 body includes per-query temporary stream/helper drops; retained-output checks, checksum and retained-owner drops follow the counter. Whole-message cost remains authoritative.',
     adjusted_cost_scope:'Diagnostic raw body minus separately measured empty-harness median. Never replaces raw or whole-message instructions.',
     samples};
 }
@@ -235,7 +236,8 @@ export async function main(argv=process.argv.slice(2)) {
     }
     const secret_batch=[];
     assert.equal(reference.secret_batch_probe.cases.length,reference.secret_batch_probe.expected.length);
-    assert.equal(reference.secret_batch_probe.cases.length,51);
+    assert.equal(reference.secret_batch_probe.cases.length,68);
+    assert.deepEqual(reference.secret_batch_probe.cases.slice(51).map(record=>record.profile),Array(17).fill(3));
     for (const [cohortIndex,cohort] of secretBatchCohorts(reference.secret_batch_probe.cases).entries()) {
       const request=cohort.map(({record})=>({...record,first_query:BigInt(record.first_query)}));
       const captured=await capture(`secret-batch-bytewise-${cohortIndex}`,'probe_secret_batch',()=>actor.probe_secret_batch(request,BigInt(opt.seed)));
@@ -245,7 +247,7 @@ export async function main(argv=process.argv.slice(2)) {
         const expected=reference.secret_batch_probe.expected[cohort[i].index];
         assert.equal(record.canaries_ok,true,'Secret batch canary changed');
         assert.equal(record.accepted,expected.accepted,'Secret batch query-range verdict mismatch');
-        assert.deepEqual(Buffer.from(record.output),Buffer.from(expected.output),'Independent RustCrypto batch-secret32 byte mismatch');
+        assert.deepEqual(Buffer.from(record.output),Buffer.from(expected.output),'Independent per-query batch-secret32 byte mismatch');
       });
       secret_batch.push({case_indices:cohort.map(item=>item.index),capture:captured});
     }

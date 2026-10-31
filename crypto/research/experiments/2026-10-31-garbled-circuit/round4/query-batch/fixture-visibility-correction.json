@@ -1,0 +1,9 @@
+{
+  "scope": "Root compile correction for separate native reference binary; no function-body change",
+  "path": "crypto/bench/garbled-circuit/canister/src/fixture.rs",
+  "proposal_sha256": "fb158fd3b000677e6a9447566f5b32ee24ea9e9d89415abe8952a813ad24bd38",
+  "canonical_sha256": "7eeb455ca09b062275c8fa4826ac0b67b5fcea269a634026a2b73765d8daa980",
+  "function_body_sha256": "658f334de83d1d7beb82b14920cf7c85f07c08f84634c5baf59314355ce60b9f",
+  "actual_public_visibility": true,
+  "body_identical_to_proposal": true
+}

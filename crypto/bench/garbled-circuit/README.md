@@ -47,7 +47,7 @@ the unchanged factory Wire adapter, and the factory artifact helper with only
 that adapter's import path remapped. The host records the original and copied
 hashes. Shared host `.generated/` directories are never changed or required.
 
-The matrix contains 88 actual populations: 46 GC/BLAKE3 rows, 24 separately
+The matrix contains 91 actual populations: 49 GC/BLAKE3 rows, 24 separately
 named stream-PRG rows, nine general-key AES32 rows and nine independent-secret
 batch rows. Original case identities and labels remain stable.
 
@@ -57,17 +57,22 @@ batch rows. Original case identities and labels remain stable.
 | BLAKE3 PRG stream fill | 16, 128, 1024, 65536, 1048576 bytes; one fill |
 | Cold PRG construction, cached seed/session owner construction, cached owner per-query stream construction | 1, 100, 1000 constructors |
 | Derive one 32-byte secret from one shared prepared seed/session prefix | 1, 100, 1000 distinct query IDs |
+| One frozen-BLAKE3 `PrgSession::fill_secrets` call | 1, 100, 1000 independent 32-byte outputs |
 | Eight-bit equality garbling and evaluation, each reported separately | 1, 10, 100, 1000 distinct queries |
 | Each independent ChaCha8/ChaCha12/ChaCha20-control profile, shared-session stream plus actual fill32 | 1, 100, 1000 distinct query IDs |
 | Each independent ChaCha8/ChaCha12/ChaCha20-control profile, prepared-stream fill | 16, 128, 1024, 65536, 1048576 bytes |
 | General-key fixslice32 AES, one/two/four actual blocks per invocation | 1, 100, 1000 invocations |
 
-The recommended command measures the scalar reference, a fresh AES64/SIMD-PRG
-`control` and the eight-lane AES/SIMD-PRG `selected` image, then checks a separate
-selected instrumented image. All 88 populations execute at their actual sizes.
+The recommended command measures the scalar reference, a fresh SIMD-AES/PRG
+`control` and the matching `selected` image with `prg-query-batch`, then checks a
+separate selected instrumented image. All 91 populations execute at their actual sizes.
 An empty `GC_PRG_VARIANTS` value runs only the scalar reference. Optional
 `prg-simd` and `prg-xof4` variants inspect BLAKE3 expansion independently.
-See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round3.md).
+See the [generated comparison](../../research/benchmarks/2026-10-31-garbled-circuit-round4.md).
+The control feature list in `run.sh` was corrected after the recorded round4
+measurements to match their actual SIMD-AES control. The component native,
+canonical-build and runner commands were qualified; this updated packaging
+script has not been rerun as a complete command.
 
 Each control and each sample starts with a separate `setup` update using the
 recorded public fixture seed, then executes exactly one `run` update. No smaller
@@ -113,6 +118,15 @@ prefix per operation, measuring isolated prepared-prefix derivation.
 stream, fills a packed 32-byte output and drops the stream for each distinct query
 inside the body interval. It verifies every byte after timing. This includes the
 deferred hashing work that a constructor-only result does not measure.
+
+`prg-batch-secret32` uses the identical frozen-BLAKE3 seed/session, query IDs,
+purpose and packed output shape. Its body makes one
+`PrgSession::fill_secrets` call for all actual outputs, including batch scratch
+cleanup. Cold `Prg::new` references and checks remain outside the counter and
+inside whole updates. Canister `prg-query-batch` enables core
+`wasm-query-batch` and the vendor's `prepared_query_batch`; feature-off controls
+use scalar readers through the same API. This batches independent queries,
+while `prg-xof4` expands one stream. Both preserve the frozen GC byte contract.
 
 Every run, including instrumented correctness-only images, first executes a
 separate bytewise XOF qualification endpoint. The scalar native reference freezes
@@ -205,7 +219,10 @@ p95 are also `null`; two/three memory-traced IC samples do not satisfy a separat
 30-sample runtime-timing measurement. Host actor-call durations remain explicitly
 named diagnostics, including Wire work, ingress polling and tracing.
 
-No base OT or chosen OT is implemented here. Local selection of Bob's labels
+This IC fixture executes no base OT or chosen OT. Pinned portable/WASI OT
+qualification exists separately under [ot-reference](ot-reference/README.md);
+IC backend integration and the full IC private protocol remain blocked.
+Local selection of Bob's labels
 occurs only in staging or semantic checks and is never called OT. The report
 emits 52 explicit `BLOCKED` rows covering both parties, base OT cold/warm,
 chosen OT of 8/80/800/8000 logical transfers, and corresponding full-protocol
@@ -242,7 +259,8 @@ Profiles cover the entire checked update, including post-counter checks.
 Independent-secret batches use `Session::fill_secrets` once for all outputs,
 with nine explicit `.batch-secret32` populations. Their expected bytes match
 ordinary per-query streams and an independent native oracle. A separate
-51-case target probe checks full outputs, partial vector groups, query carries,
+68-case target probe retains the first 51 standalone cases and appends 17
+frozen-GC BLAKE3 cases. It checks full outputs, partial vector groups, query carries,
 u64 exhaustion, unchanged-buffer rejection and canaries. General-key SIMD AES
 constructor/eight-lane target checks run alongside the generic AES reference
 probe; this is distinct from public-zero-key GC context setup.
