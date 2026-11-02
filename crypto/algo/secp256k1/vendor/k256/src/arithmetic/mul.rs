@@ -407,8 +407,17 @@ pub(super) fn wnaf_128_vartime(k: &Scalar) -> [i8; 129] {
     let mut carry = 0;
     while position < 128 || carry != 0 {
         let bits = if position < 64 {
-            (lo >> position) | if position > 59 { hi << (64 - position) } else { 0 }
-        } else if position < 128 { hi >> (position - 64) } else { 0 };
+            (lo >> position)
+                | if position > 59 {
+                    hi << (64 - position)
+                } else {
+                    0
+                }
+        } else if position < 128 {
+            hi >> (position - 64)
+        } else {
+            0
+        };
         let window = (bits & 31) as i8 + carry;
         if window & 1 == 0 {
             position += 1;

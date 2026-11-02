@@ -2,25 +2,28 @@
 
 pub(crate) mod affine;
 mod field;
+mod fixed_base;
+mod fixed_base_table;
 #[cfg(feature = "hash2curve")]
 mod hash2curve;
 mod mul;
-mod fixed_base;
-mod fixed_base_table;
 mod prepared;
-mod public_jacobian;
 pub(crate) mod projective;
+mod public_jacobian;
 pub(crate) mod scalar;
 
 #[cfg(test)]
 mod dev;
 
 pub use field::FieldElement;
-pub use prepared::{NativeVerificationBatchWorkspace, NativeVerificationConstants, NativeVerificationTable, PackedNativeVerificationBatchWorkspace};
-pub use prepared::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
-pub use prepared::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 pub use prepared::public_schnorr_lift_even_with_y;
 pub use prepared::public_verification_split_scalar;
+pub use prepared::{public_msm_endomorphism, public_msm_split_scalar, PublicMsmPoint};
+pub use prepared::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
+pub use prepared::{
+    NativeVerificationBatchWorkspace, NativeVerificationConstants, NativeVerificationTable,
+    PackedNativeVerificationBatchWorkspace,
+};
 
 use self::{affine::AffinePoint, projective::ProjectivePoint, scalar::Scalar};
 use crate::Secp256k1;
@@ -66,7 +69,10 @@ mod tests {
     }
 }
 
-pub use prepared::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
+pub use prepared::PublicSchnorrChunkWorkspace;
+pub use prepared::{
+    PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace,
+    PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4,
+};
 pub use prepared::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
 pub use prepared::{PublicXyzzPoint, PublicXyzzPoint4};
-pub use prepared::PublicSchnorrChunkWorkspace;

@@ -2,10 +2,10 @@
 //! Four exact independent public Schnorr equations. The established SIMD field
 //! and point formulas are unchanged; no randomized aggregate is constructed.
 use super::super::super::{
-    AffinePoint, PackedNativeVerificationBatchWorkspace, Scalar, generator_wide,
-    pipeline::signed_wnaf_128_into,
+    generator_wide, pipeline::signed_wnaf_128_into, AffinePoint,
+    PackedNativeVerificationBatchWorkspace, Scalar,
 };
-use super::{F4, PublicSimdAffine, PublicSimdPoint4};
+use super::{PublicSimdAffine, PublicSimdPoint4, F4};
 use elliptic_curve::group::prime::PrimeCurveAffine;
 
 #[path = "../generator_wide_recode.rs"]

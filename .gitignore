@@ -2,6 +2,8 @@
 target/
 tmp/
 playground/
+# Downloaded local research input; references and findings live in crypto/.
+/2026-663.pdf
 node_modules/
 .cargo-home/
 .rustup/

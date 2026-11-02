@@ -43,7 +43,10 @@ binary16!(and16, v128_and, |a: i16, b: i16| a & b);
 binary16!(lt16, i16x8_lt, |a: i16, b: i16| -i16::from(a < b));
 
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn splat(value: i16) -> V8 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
     {
@@ -55,7 +58,10 @@ pub(super) fn splat(value: i16) -> V8 {
     }
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn from_array(value: &[i16; 8]) -> V8 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
     {
@@ -68,7 +74,10 @@ pub(super) fn from_array(value: &[i16; 8]) -> V8 {
 }
 #[cfg(test)]
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn to_array(value: V8) -> [i16; 8] {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
     {
@@ -83,7 +92,10 @@ pub(super) fn to_array(value: V8) -> [i16; 8] {
 }
 #[inline]
 #[allow(clippy::cast_possible_wrap)] // canonical coefficients < 3329 < i16::MAX
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn load(poly: &[Z; 256], at: usize) -> V8 {
     debug_assert!(at + 8 <= 256);
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
@@ -99,7 +111,10 @@ pub(super) fn load(poly: &[Z; 256], at: usize) -> V8 {
 }
 #[inline]
 #[allow(clippy::cast_sign_loss)] // every stored SIMD result is canonical
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn store(poly: &mut [Z; 256], at: usize, value: V8) {
     debug_assert!(at + 8 <= 256);
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
@@ -116,7 +131,10 @@ pub(super) fn store(poly: &mut [Z; 256], at: usize, value: V8) {
     }
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 #[cfg(not(feature = "simd128-q15"))]
 pub(super) fn extmul_low(a: V8, b: V8) -> V4 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
@@ -129,7 +147,10 @@ pub(super) fn extmul_low(a: V8, b: V8) -> V4 {
     }
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 #[cfg(not(feature = "simd128-q15"))]
 pub(super) fn extmul_high(a: V8, b: V8) -> V4 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
@@ -142,7 +163,10 @@ pub(super) fn extmul_high(a: V8, b: V8) -> V4 {
     }
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 #[cfg(not(feature = "simd128-q15"))]
 pub(super) fn sub32(a: V4, b: V4) -> V4 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
@@ -155,7 +179,10 @@ pub(super) fn sub32(a: V4, b: V4) -> V4 {
     }
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 #[cfg(not(feature = "simd128-q15"))]
 pub(super) fn shr32<const BITS: u32>(a: V4) -> V4 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
@@ -169,7 +196,10 @@ pub(super) fn shr32<const BITS: u32>(a: V4) -> V4 {
 }
 #[inline]
 #[allow(clippy::cast_possible_truncation)] // exact Wasm signed saturation semantics
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 #[cfg(not(feature = "simd128-q15"))]
 pub(super) fn narrow(low: V4, high: V4) -> V8 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
@@ -185,7 +215,10 @@ pub(super) fn narrow(low: V4, high: V4) -> V8 {
     }
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn select(a: V8, b: V8, mask: V8) -> V8 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
     {
@@ -197,7 +230,10 @@ pub(super) fn select(a: V8, b: V8, mask: V8) -> V8 {
     }
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn shuffle<
     const A: usize,
     const B: usize,
@@ -208,7 +244,8 @@ pub(super) fn shuffle<
     const G: usize,
     const H: usize,
 >(
-    a: V8, b: V8,
+    a: V8,
+    b: V8,
 ) -> V8 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
     {
@@ -224,11 +261,13 @@ pub(super) fn shuffle<
     }
 }
 
-
 #[cfg(feature = "simd128-q15")]
 #[inline]
 #[allow(clippy::cast_possible_truncation)] // exact Wasm signed saturation semantics
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn q15_mul(a: V8, b: V8) -> V8 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
     {
@@ -244,7 +283,10 @@ pub(super) fn q15_mul(a: V8, b: V8) -> V8 {
 }
 #[cfg(feature = "simd128-q15")]
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 pub(super) fn shr16<const BITS: u32>(a: V8) -> V8 {
     #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
     {

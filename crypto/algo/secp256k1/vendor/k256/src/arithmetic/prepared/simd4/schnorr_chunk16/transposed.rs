@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Public accumulator layout only. No field arithmetic or point formula changes.
 use super::super::super::Word;
-use super::super::{F4, PublicSimdPoint4};
+use super::super::{PublicSimdPoint4, F4};
 
 // Each selected limb remains exactly one source u32 lane. Four consecutive byte
 // selectors preserve its bits, including loose limbs with their high bit set.

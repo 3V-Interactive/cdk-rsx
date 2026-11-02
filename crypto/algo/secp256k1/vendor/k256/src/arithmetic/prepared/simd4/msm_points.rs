@@ -5,7 +5,7 @@
 //! coordinate constructor is exposed. Secret multiplication is unchanged.
 
 use super::super::super::{
-    AffinePoint, FieldElement, ProjectivePoint, projective::ENDOMORPHISM_BETA,
+    projective::ENDOMORPHISM_BETA, AffinePoint, FieldElement, ProjectivePoint,
 };
 use super::lanes::Word;
 use super::{PublicField1 as F1, PublicField4 as F4};

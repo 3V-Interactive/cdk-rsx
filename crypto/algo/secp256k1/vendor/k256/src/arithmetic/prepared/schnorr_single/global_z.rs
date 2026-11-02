@@ -6,7 +6,9 @@
 //! Formulas below are the existing local public Jacobian formulas. Private
 //! coordinate types keep isomorphic points out of the ordinary AffinePoint API.
 use super::super::super::projective::ENDOMORPHISM_BETA;
-use super::{public_generator_point, public_verification_split_scalar, recode, signed_wnaf_128_into};
+use super::{
+    public_generator_point, public_verification_split_scalar, recode, signed_wnaf_128_into,
+};
 use super::{AffinePoint, Scalar};
 use crate::arithmetic::FieldElement as F;
 use elliptic_curve::group::prime::PrimeCurveAffine;
@@ -245,7 +247,10 @@ pub(super) fn verify<const W: usize>(
         );
     }
     let mut q = [[0i8; 129]; 2];
-    for (row, (bytes, negative)) in public_verification_split_scalar(&-*challenge).into_iter().enumerate() {
+    for (row, (bytes, negative)) in public_verification_split_scalar(&-*challenge)
+        .into_iter()
+        .enumerate()
+    {
         signed_wnaf_128_into(
             u64::from_be_bytes(bytes[8..].try_into().unwrap()),
             u64::from_be_bytes(bytes[..8].try_into().unwrap()),

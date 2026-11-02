@@ -45,7 +45,14 @@ impl<const K: usize> EncapsKey<K> {
         &self, du: u32, dv: u32, m: &[u8; 32], r: &[u8; 32], ct: &mut [u8],
     ) -> Result<(), &'static str> {
         k_pke_encrypt_expanded::<K, ETA1_64, ETA2_64>(
-            du, dv, &self.t_hat, &self.rho, Some(&self.a_hat), m, r, ct,
+            du,
+            dv,
+            &self.t_hat,
+            &self.rho,
+            Some(&self.a_hat),
+            m,
+            r,
+            ct,
         )
     }
 }

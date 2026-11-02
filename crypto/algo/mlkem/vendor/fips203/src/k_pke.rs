@@ -151,8 +151,8 @@ pub(crate) fn k_pke_encrypt<const K: usize, const ETA1_64: usize, const ETA2_64:
 /// Shared encryption body for streamed fresh keys and explicitly expanded keys.
 #[allow(clippy::many_single_char_names, clippy::too_many_arguments)]
 pub(crate) fn k_pke_encrypt_expanded<const K: usize, const ETA1_64: usize, const ETA2_64: usize>(
-    du: u32, dv: u32, t_hat: &[[Z; 256]; K], rho: &[u8; 32],
-    a_hat: Option<&[[[Z; 256]; K]; K]>, m: &[u8], r: &[u8; 32], ct: &mut [u8],
+    du: u32, dv: u32, t_hat: &[[Z; 256]; K], rho: &[u8; 32], a_hat: Option<&[[[Z; 256]; K]; K]>,
+    m: &[u8], r: &[u8; 32], ct: &mut [u8],
 ) -> Result<(), &'static str> {
     let mut n = 0;
 

@@ -151,8 +151,11 @@ impl TryFrom<&[u8]> for Signature {
 
         // BIP340 permits zero r and s; the verifier checks the curve equation.
         let s = Option::<Scalar>::from(Scalar::from_repr(
-            <[u8; 32]>::try_from(s_bytes).map_err(|_| Error::new())?.into(),
-        )).ok_or_else(Error::new)?;
+            <[u8; 32]>::try_from(s_bytes)
+                .map_err(|_| Error::new())?
+                .into(),
+        ))
+        .ok_or_else(Error::new)?;
 
         Ok(Self { r, s })
     }

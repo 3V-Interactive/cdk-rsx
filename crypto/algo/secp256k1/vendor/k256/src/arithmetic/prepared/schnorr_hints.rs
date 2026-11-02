@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Checked public coordinates for the unique even lift used by BIP340.
-use super::super::{AffinePoint, CURVE_EQUATION_B, FieldElement};
+use super::super::{AffinePoint, FieldElement, CURVE_EQUATION_B};
 
 /// Validate canonical public x/y field encodings, even y and y²=x³+7, then
 /// construct the finite curve point. No square root is needed. secp256k1 has

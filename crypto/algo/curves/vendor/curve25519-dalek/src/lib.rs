@@ -10,7 +10,10 @@
 // - Henry de Valence <hdevalence@hdevalence.ca>
 
 #![no_std]
-#![cfg_attr(all(target_arch = "wasm64", feature = "wasm-simd128-field"), feature(simd_wasm64))]
+#![cfg_attr(
+    all(target_arch = "wasm64", feature = "wasm-simd128-field"),
+    feature(simd_wasm64)
+)]
 #![cfg_attr(
     all(
         curve25519_dalek_backend = "simd",

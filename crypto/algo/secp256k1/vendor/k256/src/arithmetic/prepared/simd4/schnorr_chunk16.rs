@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Bounded dense scheduling of sixteen independent public Schnorr equations.
 use super::{
-    AffinePoint, Digits, PackedNativeVerificationBatchWorkspace, PublicSchnorrSimdEquation,
-    PublicSimdAffine, generator_wide,
+    generator_wide, AffinePoint, Digits, PackedNativeVerificationBatchWorkspace,
+    PublicSchnorrSimdEquation, PublicSimdAffine,
 };
 use elliptic_curve::group::prime::PrimeCurveAffine;
 

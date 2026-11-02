@@ -526,12 +526,18 @@ impl EdwardsPoint {
     /// or changes subgroup/encoding policy. No secret scalar may be passed.
     #[cfg(feature = "wasm-simd128-verify")]
     pub fn vartime_double_scalar_mul_basepoint_simd128(
-        a: &[Scalar; 4], points: &[EdwardsPoint; 4], b: &[Scalar; 4],
+        a: &[Scalar; 4],
+        points: &[EdwardsPoint; 4],
+        b: &[Scalar; 4],
     ) -> [EdwardsPoint; 4] {
         #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
-        unsafe { simd128::mul(a, points, b) }
+        unsafe {
+            simd128::mul(a, points, b)
+        }
         #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
-        { simd128::mul(a, points, b) }
+        {
+            simd128::mul(a, points, b)
+        }
     }
 
     /// Independent double-scalar equations with dense public addition queues.
@@ -545,9 +551,13 @@ impl EdwardsPoint {
         equations: &[Simd128Equation],
     ) -> Option<alloc::vec::Vec<EdwardsPoint>> {
         #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
-        unsafe { simd128::dense::mul(equations) }
+        unsafe {
+            simd128::dense::mul(equations)
+        }
         #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
-        { simd128::dense::mul(equations) }
+        {
+            simd128::dense::mul(equations)
+        }
     }
 
     /// Convert to a ProjectiveNielsPoint
@@ -997,7 +1007,7 @@ impl PreparedVartimeEdwardsTable {
     /// Encode every field canonically into fully initialized portable bytes.
     pub fn to_bytes(&self) -> [u8; 1024] {
         let mut bytes = [0u8; 1024];
-        for (point, entry) in self.0.0.iter().zip(bytes.chunks_exact_mut(128)) {
+        for (point, entry) in self.0 .0.iter().zip(bytes.chunks_exact_mut(128)) {
             entry[0..32].copy_from_slice(&point.Y_plus_X.as_bytes());
             entry[32..64].copy_from_slice(&point.Y_minus_X.as_bytes());
             entry[64..96].copy_from_slice(&point.Z.as_bytes());
@@ -1036,14 +1046,8 @@ impl PreparedVartimeEdwardsTable {
     /// its A table. B is the Ed25519 basepoint. For verification, prepare -A
     /// and pass the positive reduced challenge: reducing a negated challenge
     /// modulo the prime order instead is not equivalent for mixed-order A.
-    pub fn vartime_double_scalar_mul_basepoint(
-        &self,
-        a: &Scalar,
-        b: &Scalar,
-    ) -> EdwardsPoint {
-        crate::backend::serial::scalar_mul::vartime_double_base::mul_with_table(
-            a, &self.0, b,
-        )
+    pub fn vartime_double_scalar_mul_basepoint(&self, a: &Scalar, b: &Scalar) -> EdwardsPoint {
+        crate::backend::serial::scalar_mul::vartime_double_base::mul_with_table(a, &self.0, b)
     }
 }
 

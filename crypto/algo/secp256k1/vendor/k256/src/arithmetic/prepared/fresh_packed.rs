@@ -7,7 +7,7 @@
 //! the two representations share one safe enum slot. No unsafe union, raw
 //! imported coordinates, key cache or signature/result reuse is introduced.
 use super::super::projective::ENDOMORPHISM_BETA;
-use super::{AffinePoint, FieldElement, NativeVerificationTable, ProjectivePoint, odd_multiples};
+use super::{odd_multiples, AffinePoint, FieldElement, NativeVerificationTable, ProjectivePoint};
 
 enum TableRow {
     Empty,

@@ -2,7 +2,7 @@
 //! the existing `mul::wnaf_128_vartime`, but emits signed digits into their final
 //! zeroed rows. This avoids a temporary row and a separate sign-negation pass.
 //! RustCrypto k256 0.13.4 / local pinned public wNAF adaptation; MIT OR Apache-2.0.
-use super::{GENERATOR, NativeVerificationTable, ProjectivePoint, Scalar, decompose_scalar};
+use super::{decompose_scalar, NativeVerificationTable, ProjectivePoint, Scalar, GENERATOR};
 use elliptic_curve::scalar::IsHigh;
 
 pub(super) fn signed_wnaf_into(component: Scalar, digits: &mut [i8; 129]) {
