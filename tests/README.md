@@ -1,7 +1,7 @@
 # Factory test sources
 
 These standalone fixtures and host tools qualify the nested
-[cdk-rsx product](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/README.md). Crate-local and inline SDK tests remain
+[cdk-rsx product](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/README.md). Crate-local and inline SDK tests remain
 inside the product beside their owners.
 
 | Source | Owns |
@@ -14,6 +14,11 @@ inside the product beside their owners.
 The [ABI mechanism probe](canisters/memory-abi-probe/README.md) owns actual-target
 layout and business-code variants. Native reflection tests stay with the SDK's
 memory-ABI crate.
+
+The [Ashroot probe](canisters/ashroot-probe/README.md) checks optional indexed
+tables, relationships, mixed Nyxus/Hylix/Minima storage and explicit populated
+engine conversions. [qualify-ashroot.py](tools/qualify-ashroot.py) builds its
+separate feature images and runs fresh local IC lifecycle/cost samples.
 
 Run commands from the factory root using `source tools/env.sh`. The
 [testing guide](../docs/testing.md) owns commands and qualification scope.

@@ -1,0 +1,97 @@
+# Engine selection and engine changes
+
+Each table selects its own backend. Index maintenance, uniqueness, foreign keys
+and bounded deletion use the same database API across those choices:
+
+```rust,ignore
+unsafe impl ashroot::TableSpec for People {
+    type Key = u64;
+    type Row = Person;
+    type Backend = ashroot::backend::Nyxus;
+    type Position = ashroot::I0;
+    type Indexes = ashroot::list![ashroot::Descending<Score>, ashroot::Unique<Name>];
+    const POLICY: [u8; 32] = PERSON_POLICY;
+}
+```
+
+Another table in the same `DatabaseSpec::Tables` list can select Hylix or
+Minima. Relationships cross these private table modules through the database;
+the application receives no individual table key or mutable index handle.
+Business services can remain separate transient objects over that database.
+Independent databases remain separate integrity domains: strong foreign keys
+cannot point outside their closed table list.
+
+| Backend | Primary rows | Ordered, unique and reverse indexes | Input ownership |
+| --- | --- | --- | --- |
+| `Nyxus` | Native retained B-tree | Native retained B-tree sets | Owned `Row: NyxusData` |
+| `Hylix` (feature `hylix`) | Stable B-tree | Stable B-tree sets | Scoped `Owned<Row: HylixValue>` |
+| `Minima` (feature `minima`) | Stable `SlotArena<Row>` with a native key directory | Native retained B-tree sets | Owned `Row: Fixed` |
+
+Minima is deliberately a hybrid backend. Fixed row payloads live in Minima;
+the primary directory and ordered indexes live in Nyxus. No frozen collection
+is rebuilt on ordinary writes. The directory stores only each slot's index
+and generation, and replacement reuses the existing slot.
+
+`record!` declares immutable resource-free fields once and supplies the row
+contracts for enabled engines. Other row types implement the SDK's real
+ownership/encoding contracts; Nyxus and Hylix rows do not need `Clone` merely
+because another table uses Minima. See [authoring](authoring.md) for the schema
+safety obligations and policy dependencies.
+
+## Resources and physical authority
+
+Nyxus needs no byte provider. Hylix uses the Store's installed Hylix provider.
+Minima also needs `Resources::minima(root, Rc<RefCell<provider>>)`, supplied when
+creating or binding the database. Ashroot durably retains the Minima root and
+checks that a supplied provider belongs to it. Providers and scratch buffers
+remain transient and are reconstructed after restoration.
+
+When Hylix and Minima share physical IC stable memory, Minima's arena owns that
+physical capability and supplies Hylix's virtual image through `hylix_memory()`.
+The [mixed-engine probe](../../tests/canisters/ashroot-probe/src/root/mod.rs)
+shows installation and restoration. Plan that physical layout before filling
+the database; changing a table backend does not automatically repartition an
+existing independently acquired physical stable image.
+
+## Changing a populated table's engine
+
+A backend changes the admitted representation and ownership. Changing a type
+alias and attempting ordinary KEEP must reject. Preserve the source schema and
+root declaration, declare the target schema, and run an explicit owner-local
+conversion:
+
+- `Reindex` moves unchanged primary storage and rebuilds target indexes. Use it
+  to add, remove or change an index while keeping the row type and backend.
+- `Recode` lends each source row and requires exactly one target-owned row via
+  `Sink::store`. Use it for engine changes or changed row encodings. Hylix
+  targets require an actual scoped stable owner, including correct construction
+  of any nested owning fields.
+
+A Recode mapper is an owner-local converter. It constructs the target input and
+uses its Sink; it must not read siblings, clocks or external state, issue external
+effects or perform unrelated writes. This is an authoring obligation, rather
+than a statically checked Rust effect system.
+
+`migration::migrate` preserves mapped primary IDs while allowing fields, indexes,
+relationships and table count/order to change. Target actions explicitly select
+`from::<OldTable,_>(mapper)`, create `New` tables or populate them with `Seed`.
+Unselected source tables retire. `NativeValues` and `HylixValues` move unchanged
+owning fields without cloning their payloads. Row/unique checks build the target;
+the complete target foreign graph is validated before publication. Limits bound
+source/target population, foreign-key validation work and logical scratch. Arbitrary
+mapper allocation or execution is the mapper author's responsibility. Conversion
+failures trap so the IC rolls back the whole upgrade execution; native callers
+must restore or discard the complete failed Store snapshot.
+
+The [probe's V2 root](../../tests/canisters/ashroot-probe/src/root/memory/mod.rs)
+contains both forms. Its engine variant moves People from Nyxus to Hylix, Cars
+from Hylix to Minima, and Passes from Minima to Nyxus in one checked conversion.
+This is explicit data conversion, rather than a promise that the engines have
+interchangeable persisted bytes. The V3 fixture also changes table count/order,
+row fields, relationships and indexes. Conversion remains one synchronous
+canister upgrade; DTS supplies additional rounds within the deployment's total
+upgrade budget. There is no application-level multi-message migration mechanism.
+
+SDK collections remain usable directly. Adding Ashroot to an application is
+optional; no SDK engine, existing collection API or raw-memory module acquires
+Ashroot hooks.

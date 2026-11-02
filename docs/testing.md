@@ -9,8 +9,8 @@ source tools/env.sh
 
 Use one active build owner per Cargo target directory. Select an isolated or
 exclusively leased `CARGO_TARGET_DIR` before sourcing the environment when needed.
-See [building](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/building.md) for artifact preparation and
-[upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/upgrades.md) for lifecycle requirements.
+See [building](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/building.md) for artifact preparation and
+[upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/upgrades.md) for lifecycle requirements.
 
 ## Native and tooling checks
 
@@ -27,7 +27,7 @@ and SDK package boundaries. Independent Wire client compilation checks that
 pointer-sized DTOs reject for the intended trait error and fixed-width DTOs
 roundtrip extreme values. It does not build canister Wasm or run PocketIC.
 
-Crate-local checks remain documented in [product testing](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/testing.md).
+Crate-local checks remain documented in [product testing](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/testing.md).
 RRT, RRts and HRRT checks belong to the [orchestration guide](rrt.md#test-and-qualify).
 
 Additional focused tools are maintained outside the default SDK check:
@@ -101,4 +101,4 @@ fixture's assertions before extending a qualification claim.
 Historical fixture reports remain evidence for their recorded artifacts; they
 are not current commands. Current performance results live in
 [benchmark records](../research/benchmarks/README.md); performance methodology
-belongs in [profiling](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/profiling.md).
+belongs in [profiling](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/profiling.md).

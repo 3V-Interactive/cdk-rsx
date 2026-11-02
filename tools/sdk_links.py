@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 
 SDK_REPOSITORY = "https://github.com/Neutrinomic/cdk-rsx"
-SDK_REVISION = "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b"
+SDK_REVISION = "61b7045a1c006b9b92daafe008c73e30ba69786e"
 
 
 def sdk_url(path, *, directory=False):

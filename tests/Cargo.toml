@@ -9,6 +9,7 @@ members = [
     "canisters/memory-limit-probe",
     "canisters/memory-abi-probe",
     "canisters/engine-composition-probe",
+    "canisters/ashroot-probe",
 ]
 resolver = "3"
 

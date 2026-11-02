@@ -1,6 +1,6 @@
 # cdk-rsx-harness
 
-This repository is the harness for the [cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/README.md): orchestration
+This repository is the harness for the [cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/README.md): orchestration
 libraries, standalone test fixtures, benchmark tooling and research live here.
 The product at `cdk-rsx/` is an independent Git repository, pinned here as a Git
 submodule, with its own crates, crate-local tests, compiler environment, builder
@@ -13,6 +13,7 @@ and client-generation tools.
 | [HRRT](hrrt/README.md) | Heap-only runtime comparison | Ordinary Rust heap; no supported upgrades |
 | [Crypto](crypto/README.md) | Reusable algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
 | [Compression](compression/README.md) | LZ4 algorithms and IC instruction/page benchmarks | Borrowed inputs and caller-owned buffers |
+| [Ashroot](ashroot/README.md) | Optional typed tables, maintained indexes and relationships | Nyxus, Hylix and Minima adapters |
 
 The orchestration workspaces were extracted from cdk-rsx revision `f5efb53c` on
 25 October 2026. Historical research and artifact receipts retain their original
@@ -42,7 +43,7 @@ git submodule update --init --recursive
 ```
 
 The factory gitlink selects SDK revision
-`d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b`. Each factory commit records the exact
+`61b7045a1c006b9b92daafe008c73e30ba69786e`. Each factory commit records the exact
 SDK source it uses. To update it, publish and review the SDK commit first, then
 select that exact commit and stage the new gitlink:
 
@@ -84,7 +85,7 @@ cdk-rsx-harness/
 ```
 
 Cargo dependencies point into `cdk-rsx/ver1`. Install the SDK's
-[pinned compiler](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/building.md)
+[pinned compiler](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/building.md)
 once per checkout, then use the environment from the harness root:
 
 ```sh
@@ -97,7 +98,7 @@ cargo test --manifest-path rrt/Cargo.toml --workspace --locked --offline
 Use `rrts/Cargo.toml` or `hrrt/Cargo.toml` for the other orchestration workspaces.
 The environment selects the product's pinned compiler and checksum freshness
 controls, with factory target and temporary directories. One process owns a
-Cargo target at a time. [Product tests](https://github.com/Neutrinomic/cdk-rsx/blob/d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b/docs/testing.md) remain runnable
+Cargo target at a time. [Product tests](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/testing.md) remain runnable
 from a standalone SDK clone; `bash tools/check-sdk.sh` checks the SDK and factory
 fixture workspaces together.
 
