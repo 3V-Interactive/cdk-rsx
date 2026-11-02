@@ -53,6 +53,11 @@ paths merely to preserve an earlier prototype organization.
   detached persistent memory alive. Keep create/move/attach in one write scope.
 - Each converter reads only its own memory and delegates children to their owners.
   Never read ancestors, siblings or another service to decide a conversion.
+- Migrations complete in one synchronous canister upgrade; DTS may span many
+  rounds within that operation. Do not add application continuation messages,
+  background migration jobs or migration-denial flags. Design and qualify the
+  complete upgrade against its actual deployment budget, including startup,
+  conversion, index construction, validation and retirement.
 - The IC owns rollback. Do not add undo journals/savepoints/local transactions.
   Persistent mutation errors trap. Native rollback simulation belongs in tests;
   validate normal business rejection before mutation.

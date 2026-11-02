@@ -2,7 +2,8 @@
 
 Use these rules when adding an owner, wiring an actor root or changing a memory
 contract. [Engines](engines.md) explains storage choices; [upgrades](upgrades.md)
-defines admission and conversion; [status](status.md) records current limits.
+defines admission, conversion and the single synchronous upgrade boundary;
+[status](status.md) records current limits.
 
 ## Owner folders and versions
 
@@ -76,6 +77,47 @@ and `dependencies`. Saved Wire bytes require the exact frozen Wire/schema
 contract on their owner; a generic byte carrier cannot infer it. Manual opaque
 infrastructure proofs must supply complete own/helper interpretation policies.
 See [upgrade contracts](upgrades.md#contract-admission).
+
+## Discharge authoring obligations explicitly
+
+Make source-known errors fail in types, derives, macros or constant evaluation,
+and verify that the relevant static checks are instantiated. Keep runtime checks
+for changing input, bounds, installed contracts, ownership, generations and live
+borrows. Rebuilding fixed metadata or scanning unrelated owners on each request
+does not replace a complete declaration or improve its proof.
+
+When an interface requires a pure validator, projection, comparator, codec or
+conversion mapper, its implementation must obey that contract. Keep it
+deterministic over its specified immutable inputs: no clocks, randomness,
+external calls, unrelated writes or reentrant mutation. Converters read only
+their own source memory and delegate opaque children. Ordinary business service
+composition remains separate from these restricted callbacks.
+
+Shared aliases must not bypass the owner's write capability or alter values
+whose interpretation depends on an immutable key/index. Admitting a carrier as
+`NyxusData` or `HylixValue` establishes its stated storage contract; it does not
+prove every higher-level invariant of a library using that carrier. Audit the
+additional obligations of each unsafe implementation, including opaque owning
+edges, resource retirement and interpretation helpers.
+
+Declare the complete relevant source/helper/configuration closure in the owning
+contract. Source reflection and derives cannot infer arbitrary custom
+comparison, Drop, serializer or business-rule meaning. A type name, equal layout,
+passing test or successful runtime access gate does not establish semantic
+equivalence, purity or bounded custom work. Do not add runtime purity monitors
+as a substitute for these author proofs.
+
+Expected business rejection precedes persistent mutation. A returned `Err` does
+not roll a Store frame back; failures after mutation must trap when rollback is
+required. Native tests have no IC transaction: after a panic or a mutation/
+conversion failure requiring rollback, restore or discard the complete affected
+Store/provider image before continuing. Do not catch a panic and treat rebuilding
+a transient service as recovery.
+
+Plan memory versions for the [single-upgrade migration policy](upgrades.md#single-upgrade-migration-policy).
+The whole conversion, startup, validation, reindexing and restoration must fit
+the selected canister upgrade budget. Large stable structures may require
+representations whose supported changes avoid rewriting unchanged payloads.
 
 ## Bind services once, borrow access per call
 

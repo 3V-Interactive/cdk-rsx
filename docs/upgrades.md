@@ -6,6 +6,52 @@ bytes. The default application policy requires logical and transport work to
 drain before KEEP. See [conventions](convention.md) for file ownership and
 [status](status.md) for supported boundaries.
 
+## Single-upgrade migration policy
+
+Complete memory conversion in one synchronous canister upgrade. Deterministic
+time slicing may pause and resume installation across scheduling rounds; those
+rounds remain part of the same atomic upgrade. They introduce no application
+await or separately committed migration step. The IC publishes the successor
+code/application state only after the upgrade succeeds, and application entry
+points do not observe intermediate conversion state. The
+[formal IC upgrade contract](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/#canister-upgrades)
+defines the old pre-upgrade, new instantiation/start and post-upgrade sequence
+and restoration of prior state when it fails. Execution charges and diagnostic
+logs follow the IC's own rules; rollback is not a promise to refund work.
+
+The SDK does not provide background migration, a multi-message migration state
+machine, dual live schemas or an application call-denial protocol for partially
+converted memory. Normal scheduling may delay calls while installation runs.
+Applications still establish their ordinary business/transport drain before
+starting the upgrade, as described under [lifecycle](#lifecycle-and-pending-work).
+
+Choose changes whose complete installed upgrade fits the selected runtime and
+subnet limits. Include old teardown, compilation/installation overhead, new
+startup/static replay, catalog admission, all owner conversions, target
+validation/reindexing, source retirement/provider flush and transient rebinding.
+The row-mapping loop alone is not the upgrade cost. Reserve temporary heap and
+stable capacity and account for bytes read/written while old and new owners
+coexist. Check the actual total install/upgrade budget and its slice limits;
+neither an ordinary-update allowance nor a universal library constant is the
+correct budget. See the IC [resource limits](https://docs.internetcomputer.org/references/resource-limits/#instruction-limits)
+and [qualification guidance](profiling.md).
+
+Bounded synchronous loops and copy chunks may keep individual operations and
+workspace manageable without splitting the upgrade into application messages.
+For large stable structures, choose a representation and supported migration
+scope that can preserve/move unchanged payloads where possible. A required full
+rewrite that exceeds the complete upgrade budget is unsupported by this policy;
+it does not silently become a resumable background conversion.
+
+Conversion callbacks are pure owner-local transformations. Their helpers and
+active configuration belong in the frozen interpretation policy, and their
+custom work must be bounded by the author. Types and source contracts do not
+prove arbitrary Rust effects or execution cost. There is no runtime purity
+monitor or local undo journal. A failure after conversion starts traps for IC
+rollback; a native host must restore/discard its whole failed Store/provider
+image rather than continue from a caught panic. See
+[authoring obligations](convention.md#discharge-authoring-obligations-explicitly).
+
 ## Contract admission
 
 Admission checks two independent properties:
