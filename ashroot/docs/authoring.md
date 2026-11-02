@@ -1,0 +1,375 @@
+# Author Ashroot tables in Rust
+
+Ashroot is optional. Applications can continue to use SDK collections directly.
+For managed tables, Ashroot owns a private database module and all of its private
+table modules. Application code attaches one opaque `ashroot::Memory<YourDatabase>`
+child and binds a transient `Database<YourDatabase>` service. It receives no table
+MemoryKey, mutable stored row, raw index or individual table attachment.
+
+The [native leaderboard example](../examples/leaderboard.rs) shows complete
+installation, binding, insertion, replacement and a descending score query.
+The [integration fixture](../tests/tables.rs) adds multiple tables and foreign
+keys. These native examples do not establish actual canister KEEP or rollback.
+Read the [authoring obligations](convention.md) before implementing unsafe table
+or index contracts, and the [engine guide](engines.md) before selecting storage.
+
+## Declare a row, projection and table
+
+Use ordinary Rust. There is no schema file, external generator or runtime name
+registry. The primary ID is a separate operation argument; replacement keeps it.
+This example uses Nyxus and a row that does not require `Clone`:
+
+```rust,ignore
+use ashroot::{Descending, I0, Projection, Result, TableSpec, Text};
+use ashroot::backend::Nyxus;
+use cdk_rsx_engine_nyxus::NyxusData;
+
+#[derive(NyxusData)]
+struct Player { name: Text<24>, score: u32 }
+struct Players;
+struct ByScore;
+
+impl Projection<Players> for ByScore {
+    type Key = u32;
+    type Position = I0;
+    const POLICY: [u8; 32] = PLAYER_SCORE_POLICY;
+    fn project(row: &Player) -> Result<Option<u32>> { Ok(Some(row.score)) }
+}
+
+// SAFETY: Player has no independently mutable aliases; validation/projection
+// are pure, and the declared policies include their complete interpretation.
+unsafe impl TableSpec for Players {
+    type Key = u64;
+    type Row = Player;
+    type Backend = Nyxus;
+    type Indexes = ashroot::list![Descending<ByScore>];
+    type Position = I0;
+    const POLICY: [u8; 32] = PLAYER_SCHEMA_POLICY;
+}
+```
+
+`PLAYER_SCORE_POLICY` and `PLAYER_SCHEMA_POLICY` are application-owned frozen
+contracts, not arbitrary version numbers. For a small example they can be
+`semantic_source("player-v1", &[include_str!("v1.rs")])` from the relevant SDK
+Memory ABI crate. Larger applications should explicitly include every custom
+comparator, projection helper, validation rule and interpretation-changing
+configuration in the appropriate owner contract. Do not copy a digest from an
+unrelated application or alias a changed interpretation to keep an old image.
+
+`TableSpec` is unsafe because engine data admission alone does not establish row
+immutability. Shared aliases must not change a stored row's logical contents or
+projected/reference keys. For example, putting an independently writable stable
+cell behind an indexed value violates this contract. Projection and validation
+must be pure, deterministic, bounded functions of the immutable candidate row.
+They may return ordinary validation errors before mutation; they cannot perform
+external effects or reenter table mutation. Copying a struct or satisfying
+`NyxusData`/`HylixValue` does not by itself prove these stronger properties.
+
+## Compose indexes and a closed database
+
+An `ashroot::list![...]` of indexes may contain `Ordered<P>`, `Descending<P>`,
+`Unique<P>` and `Foreign<P, Target, Rule>`. Each projector selects its actual list
+position with `I0`, `I1`, or `Next<Previous>`. Tables likewise declare positions
+matching the database list. `list![]` is empty; there is no fixed product arity
+limit. `positions!` can name larger sets of positions. Schema checks run when
+creation/binding is instantiated; a foreign target must be the exact table type
+at its declared position. Bounded deletion planning handles cascade cycles and
+deduplicates rows before mutation.
+
+```rust,ignore
+struct Leaderboard;
+impl ashroot::DatabaseSpec for Leaderboard {
+    type Key = u64;
+    type Tables = ashroot::list![Players];
+    const POLICY: [u8; 32] = DATABASE_POLICY;
+}
+```
+
+The shared primary-key representation is explicit for a database. Typed table
+selection prevents reading another row type through that key, but the current
+API uses the same Rust key type across its tables. Domain-specific ID newtypes
+can implement the key contract; selecting different key types for different
+tables in one database is not supported by this compact planner.
+
+Keys are resource-free fixed `Copy` values with canonical encodings and total
+`Ord`: fixed-width integers, bool, unit, tuples, `Text<N>` and `Desc<K>`. Portable
+`usize`/`isize` keys are deliberately absent. `PrimaryKey` additionally requires
+actual minimum/maximum values; `Text<N>` is currently a secondary-key type rather
+than a supplied primary-key implementation. `Text<N>` counts UTF-8 bytes and
+rejects overlength input; it never truncates text. Its encoded zero padding is
+validated on decode. Encoded integer byte order is not the index sort order.
+
+## Install and bind through the owning application
+
+Use `ashroot::memory!` for the root version's named opaque attachments. Each field
+names a module memory type; the helper supplies its accounted `ChildSlot`:
+
+```rust,ignore
+ashroot::memory! {
+    owner = crate::root,
+    data = (),
+    dependencies = [ROOT_POLICY];
+    pub(crate) struct Memory;
+    pub struct Children {
+        pub(in crate::root) board: ashroot::Memory<Leaderboard>,
+    }
+}
+```
+
+The helper retains the SDK's complete physical/ownership certificates and adds
+its own implementation policy. Its internal generic parameters normalize child
+projections for the pinned reflection compiler; callers use ordinary `Memory`,
+`Actor<Memory>`, the owner-private module `KEY` and named attachment fields. It
+also accepts ordinary SDK module memory markers in the same child group.
+
+In the same Store write scope, create the database with
+`Database::<Leaderboard>::create(scope, &resources)` and attach its returned
+ticket. On startup/rebinding, obtain that opaque child reference from the root's
+children and call `Database::bind(access, reference, resources)`.
+
+Keep the application's MemoryKey private as in the SDK conventions. The database
+key and all table keys stay private inside Ashroot. Root code composes attachments
+and services; business methods can live in separate service modules holding the
+bound database. A cloned database service is nonowning. It does not preserve a
+detached database or expose one table's ownership.
+
+All foreign references stay inside one closed database. Moving or retiring the
+opaque whole database moves or retires every source and target together. Two
+database instances cannot silently combine tables, even when their schema and
+numeric IDs match. Strong references between independent databases or canisters
+are outside this API's integrity guarantee.
+
+## Read, write and page results
+
+Use the application's existing Actor scope:
+
+```rust,ignore
+// Inside an existing write Scope:
+board.insert::<Players>(scope, 7, player)?;
+board.replace::<Players>(scope, 7, replacement)?;
+
+// A read or write scope can lend read access:
+board.read::<Players, _>(access, |table| {
+    table.with_row(7, |row| row.map(|p| p.score))
+})?;
+```
+
+`with_row` lends an immutable row only for its callback. Return an owned DTO or
+small copied fields. No row reference, table/index view, Store guard or borrowed
+plan crosses await. Queries cannot acquire a write Scope. The database gate also
+rejects reentrant writes while its rows/indexes are being read or maintained.
+
+Query an index by its projector type. `scan((lower, upper), after, output)` fills
+caller-owned `(projected_key, primary_id)` entries in key/ID order. Bounds use
+`core::ops::Bound`. Pagination's `after` is the complete last returned pair, so
+equal projected-key ties are neither skipped nor repeated. `Descending<P>` uses
+`Desc<P::Key>` query bounds/output. `first(key)` returns the first matching primary
+ID; the row stays in primary storage.
+
+Use ordinary synchronous iterators when mapping rows into DTOs. Mapping runs
+only as `next()` advances; neither the iterator nor a borrowed row leaves the
+`read` callback:
+
+```rust,ignore
+board.read::<Players, _>(access, |table| {
+    table.index_rows::<ByScore, _>(
+        (core::ops::Bound::Unbounded, core::ops::Bound::Unbounded),
+        None, 100,
+        |id, player| Ok((id, player.score)),
+    )?.take(100).collect::<ashroot::Result<Vec<_>>>()
+})?;
+```
+
+`rows(bounds, after, max_visits, mapper)` seeks once and walks primary rows
+directly in ID order. `index::<P>().entries(bounds, after, max_visits)` yields
+ordered key/ID pairs. `index_rows::<P, _>(...)` joins those IDs to primary rows
+inside the same read frame, with one primary lookup for each secondary entry.
+`lookup(&mut ids, max_visits, mapper)` preserves input order and passes missing
+rows as `None`. `contains_key(id)` checks one primary identity. The callback-only
+`visit_rows` and caller-buffer `scan`/`scan_keys` remain useful for allocation-free
+output processing.
+
+The hard `max_visits` cap counts candidate rows or IDs before caller `filter`,
+`take`, `map` and `fold` combinators. Filtering ten candidates does not authorize
+reading more than ten to fill a page. A zero cap reads no rows; an error is
+yielded once and ends that iterator. Mappers return owned application values or
+copied fields; returning borrowed stored rows is rejected by the compiler. The
+query layer creates no complete result array; `collect` allocates only when the
+caller requests a collection. Existing backend cursors can use bounded scratch
+space for their seek/traversal state. No iterator, scope or resource loan crosses
+await.
+
+`insert` rejects duplicate primary IDs; `replace` requires an existing ID.
+`upsert` handles either case and returns `PutOutcome::Inserted` or `Replaced`.
+`update_with::<Players>(scope, id, |old| Ok(replacement))` lends one immutable
+current row and calls the factory once to construct a correctly owned replacement.
+A missing ID rejects before calling that factory. Rows need no `Clone`; a Hylix
+factory returns an actual scoped owning input rather than copying a decoded
+descriptor. A factory rejection leaves the old row intact.
+
+These writes preflight row validity, projections, uniqueness and outgoing foreign
+references before changing table/index contents. Replacement removes/adds only
+changed projections; changing an unindexed field does not rebuild all indexes.
+When several constraints would reject one input, the first error can follow the
+declared index order; applications must not rely on a global error-priority rule.
+There is no mutable row guard whose Drop repairs indexes, no `get_mut`/`entry`
+escape and no public raw table constructor.
+
+`insert_many`, `replace_many` and `upsert_many` take a caller-owned mutable iterator
+of `(primary_id, input)` and a `max_items` cap. They reuse one synchronous database
+gate/context and process a successful prefix. Success returns `BatchCounts {
+inserted, replaced }`. An expected failure returns `BatchError { completed, key,
+error }`: earlier successes remain, the failed item was consumed and disposed
+according to its ownership contract, and the unconsumed suffix stays in the
+caller's iterator. A gate/access refusal consumes nothing and reports `key: None`.
+A zero cap consumes nothing; reaching the cap does not probe one extra item.
+These prefix operations do not validate an entire input stream in advance.
+
+For atomic business work, use `database.atomic(scope, |database, scope| { ... })`.
+The closure returns `ashroot::Result<R>`; success returns `R`, and an error traps
+the whole IC execution, including earlier writes in that execution. Convert a
+batch failure with `?` when that failure should abort its successful prefix.
+This uses IC execution rollback and supplies no local savepoint or undo journal.
+No scope, callback or input owner crosses await. Native hosts must discard or
+restore the whole Store and providers after a caught failure; the database is
+poisoned before the error trap and cannot be treated as rolled back.
+
+An expected single-operation `Err` preserves that operation's rows and indexes.
+Commit/storage failure traps for IC rollback. Returning an `Err` from an outer
+Store closure alone does not reverse earlier writes; use the explicit atomic
+wrapper when a business rejection must abort the complete IC execution.
+
+## Foreign keys and bounded deletion
+
+A foreign projector returns `Some(primary_id)` for a reference and `None` for a
+nullable/sparse edge. Declare the actual target table and `Restrict`, `Cascade`
+or `SetNull`. The complete foreign index both validates source writes and supplies
+reverse lookup for target deletion; ordinary reads do not infer relationships
+from numeric values in unindexed fields.
+
+`remove::<Table>(scope, id, limits)` plans a complete bounded deletion before any
+destructive change and returns the deleted count. `remove_with_effects` and
+`remove_many` return `RemoveOutcome { deleted, nullified }`; the multi-root call
+prepares one complete relationship graph rather than committing a prefix of
+independent deletions. A missing requested identity rejects the whole plan.
+`clear_table::<Table>` uses the same relationship rules for that table's roots.
+Diamonds and cascade cycles deduplicate rows. Existing restrict references block
+deletion even when their source would also be cascade-deleted; this is immediate
+restriction, not deferred SQL constraint behavior. A row/edge/byte refusal returns
+`Error::Limit` without a destructive prefix. Limits count examined roots,
+distinct affected rows, examined reverse entries and logical planning/staging
+bytes. They do not bound allocator overhead, spare Vec capacity or arbitrary
+application preview allocation. `clear_all(scope, limits)` is an explicit bounded
+whole-domain reset and includes referencing/referenced rows together.
+
+For a `Copy` row with direct boolean/key fields, use the
+[`nullable_projection!` example](convention.md#keep-validation-projection-and-mapping-pure)
+to generate `Projection` and `NullableProjection` together. Other `SetNull`
+projectors require an unsafe `NullableProjection` implementation. Its pure
+`preview` lends a well-formed, ownership-valid prospective row with this
+reference absent; `clear` must change only the resource-free reference fields to
+that same logical value. A preview of one reference need not satisfy business
+validation while other selected clears are still pending. The library composes
+all selected clears of that row, validates the complete candidate, and prepares
+all derived index changes before commit. The action preserves unrelated logical
+fields and existing owning resources. A changed field must not silently alter
+another foreign reference.
+Include preview/clear helpers and their interpretation in the projection policy;
+the compiler checks the interface, while the author proves these obligations.
+
+External effects belong after the completed operation, or in a durable workflow
+with its own effect identity. No callback, storage/provider loan or scope crosses
+await during relation maintenance.
+
+## Engine-specific rows and resources
+
+The library's adapter boundary preserves three distinct representations. Selecting
+a backend does not automatically give an arbitrary row the other engines' data
+or ownership contracts. Use and qualify the exact enabled feature/backend pair.
+
+| Selection | Row/storage obligations | Transient resources |
+| --- | --- | --- |
+| `backend::Nyxus` | Admitted native rows; owned input moves into retained maps | `Resources::default()` |
+| `backend::Hylix`, feature `hylix` | Fixed codecs and Hylix ownership; input transfers a scoped owning row, decoded reads remain snapshots | The Actor's attached Hylix provider |
+| `backend::Minima`, feature `minima` | Fixed-width resource-free row encoding and actual mutable stable storage; current ordered indexes are retained, making the representation explicitly hybrid | A matching Minima root/provider and reused synchronous workspace |
+
+Hylix owning fields must be moved/retired correctly; cloning a decoded offset
+record does not create a new owning row. Ordinary stable-value Drop is inert.
+Resource-free index keys do not remove the row's independent ownership rules.
+Minima cannot present a frozen hash map as a mutable primary table. Its retained
+descriptors and actual stable blocks participate in ownership/admission.
+
+`Resources::minima(root, provider)` verifies that the supplied provider belongs
+to the supplied root, and borrowing remains synchronous. When Hylix and Minima
+coexist, one Minima stable authority must provide Hylix's virtual byte image;
+independent allocators cannot both claim physical stable memory. Reconstruct
+transient provider bindings after KEEP and qualify the actual installed artifact.
+See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/engines.md).
+
+## Custom index capabilities
+
+`index::Definition<S>` is the unsafe infrastructure extension point. It selects
+its own admitted `Storage`, stack-copyable `Delta` and borrowed `Query<'a>` read
+capability, with exact prepare/commit/clear operations. It does not require an
+ordered map, range scan or equality query. `table.query::<Grid>()` can therefore
+return a rectangle-query view while `table.index::<Score>()` continues to expose
+the built-in ordered API. The [spatial test](../tests/spatial.rs) implements a
+maintained grid alongside a unique index and checks moves, rejection and deletion.
+
+A definition must certify pure preflight/queries, complete exact maintenance,
+correct disposal, no mutable-view escape and the full semantic policy. Its state
+must satisfy the owning table memory's actual engine admission; arbitrary native
+state cannot be inserted into a Hylix record. Native custom index state can also
+accompany a hybrid Minima primary. A directly Minima-resident custom index needs
+an explicit provider/context adapter. No built-in R-tree or HashMap backend is
+claimed by this initial crate.
+
+## Versions and migrations
+
+Freeze the row/schema, projection, comparison, relationship and backend meaning
+that admission relies on. Adding/changing an index, projection or delete policy
+is a semantic change even when row/native field widths stay equal. It must not
+silently admit old bytes under the new policy or reuse a stale secondary index.
+
+Use `migration::Reindex` to rebuild indexes while moving unchanged primary
+storage, or `migration::Recode` to construct rows owned by another engine or row
+encoding. `migration::migrate` consumes the detached source database and returns
+the target ticket inside the parent's SDK owner-local converter. Target-ordered
+actions name source tables with `from::<OldTable,_>(mapper)`, or add a table with
+`New` or `Seed`. Tables can be reordered, added and removed; relationships and
+indexes can change. Mapped rows preserve primary IDs. `NativeValues` and
+`HylixValues` move owning fields when adding/removing row fields. Every target
+foreign key is checked against the complete new database before publication.
+It traps on refusal or failed conversion, including new uniqueness conflicts.
+See [engine changes](engines.md) and the
+[versioned fixture](../../tests/canisters/ashroot-probe/src/root/memory/mod.rs).
+
+The owner converts its own memory and delegates opaque children. Recode mappers
+construct target inputs and use their Sink; they must not consult siblings,
+clocks or external state, perform unrelated writes or issue external effects.
+Rust does not statically prove this authoring rule. Migrations finish in one
+upgrade, with DTS allowed to span scheduler rounds. Application continuation
+messages, background migration jobs and migration-denial flags are outside the
+chosen architecture. Actual populated KEEP, wrong-contract
+rejection and trap rollback are separate qualification gates. See
+[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/upgrades.md).
+
+## Check authoring boundaries
+
+From the harness root, source the pinned environment and select a target directory
+owned only by this process plus a fresh result directory:
+
+```sh
+source tools/env.sh
+python3 ashroot/tools/check-authoring.py \
+  --target-dir "$PWD/ashroot/tmp/authoring-target" \
+  --output "$PWD/ashroot/tmp/authoring-run-001"
+```
+
+The checker compiles and runs a valid ordinary client before accepting any
+negative result. It checks private keys/storage/permits, mutable access escapes,
+the unsafe schema declaration, query/scope borrowing and rejected closed schemas.
+Failures must contain the intended compiler diagnostic; an unrelated build failure
+does not count. Generated clients, resolved lockfiles, commands and complete logs
+remain in the result directory. Native compile checks do not replace runtime,
+engine ownership or IC lifecycle qualification.

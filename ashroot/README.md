@@ -1,0 +1,62 @@
+# Ashroot
+
+An optional Rust table, secondary-index and relationship layer above the
+[cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/README.md). Applications may continue to use SDK
+collections directly. Ashroot adds no dependency or runtime registration to them.
+
+The crate provides private primary tables, automatically maintained ordered,
+descending, composite, sparse and unique indexes, and foreign keys with restrict
+or bounded cascading deletion, plus `SetNull`. Applications read rows and indexes through
+borrowed capabilities; writes go through the database. Separate transient
+business services can share a database without receiving its private memory keys.
+
+Each table selects Nyxus, Hylix or hybrid Minima. A database can mix them.
+Explicit checked migrations rebuild indexes or move populated tables between
+engines; changing an alias alone does not admit incompatible persisted bytes.
+See [engine selection and changes](docs/engines.md).
+
+Start with the [authoring guide](docs/authoring.md),
+[authoring obligations](docs/convention.md) and runnable
+[leaderboard example](examples/leaderboard.rs). Declaration macros are ordinary
+Rust conveniences; there is no external schema generator or runtime registry.
+Hylix and Minima are optional Cargo features, with neither enabled by default.
+
+Schemas use static `list!` declarations with no fixed table/index arity cap.
+Writes include upsert, owned update factories, bounded prefix batches and
+atomic-or-trap composition. Lazy primary/index row iterators support ordinary
+Rust map/filter/take/fold operations within a borrowed read scope.
+
+Migrations add/remove fields and tables, reorder tables, and change relationships
+and indexes in one synchronous upgrade. DTS may span rounds; application-level
+continuation messages and background migration state machines are deliberately
+excluded. See the [single-upgrade policy](docs/convention.md).
+
+```sh
+# From the factory root, using the pinned compiler.
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+export CARGO_TARGET_DIR="$PWD/ashroot/tmp/target-local"
+export TMPDIR="$PWD/ashroot/tmp/temp-local"
+source tools/env.sh
+cargo test --manifest-path ashroot/Cargo.toml --all-features --offline --locked
+cargo run --manifest-path ashroot/Cargo.toml --example leaderboard --offline --locked
+```
+
+The [first-generation qualification](research/2026-11-02-design/100-qualification.md)
+records that frozen implementation's checks and measured limits: 46 all-feature native tests,
+13 canonical canister images, mixed-engine upgrades and three actual IC cohorts.
+That historical matched native screen used 2.43–3.60% more instructions excluding bulk seed
+calls, with 57,945 additional prepared Wasm bytes (25,359 executable bytes).
+The [current qualification](research/2026-11-02-evolution/60-qualification.md)
+records the expanded implementation separately. Its
+[upgrade-budget research](research/2026-11-02-evolution/10-ic-upgrade-budget.md)
+distinguishes one upgrade's total budget from an ordinary update and DTS slice.
+
+The [research brief](research/2026-11-02-design/00-brief.md) links the initial
+design reviews. The [closed-ownership decision](research/2026-11-02-design/70-closed-ownership.md)
+and [initial implementation review](research/2026-11-02-design/80-implementation-review.md)
+record first-generation decisions and constraints. Current APIs follow the
+[authoring guide](docs/authoring.md) and evolution research, which supersedes the
+old arity, migration-graph and reference-staging restrictions. Actual Wasm
+lifecycle, migration and cost qualification uses the
+[probe and its V3 evolution fixture](../tests/canisters/ashroot-probe/README.md).
+An unrun research matrix cell is not a performance claim.

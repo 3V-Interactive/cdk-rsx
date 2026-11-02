@@ -30,6 +30,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "23b62fc65de8e4e7f52534fb52b0f3ed04746ae267519eef2a83941e8085068b"
 
 [[package]]
+name = "ashroot"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-collections",
+ "cdk-rsx-collections-minima",
+ "cdk-rsx-engine-hylix",
+ "cdk-rsx-engine-minima",
+ "cdk-rsx-engine-nyxus",
+ "cdk-rsx-memory-abi",
+ "cdk-rsx-source-policy",
+ "cdk-rsx-store",
+]
+
+[[package]]
+name = "ashroot-probe-canister"
+version = "0.1.0"
+dependencies = [
+ "ashroot",
+ "cdk-rsx",
+ "cdk-rsx-collections",
+ "cdk-rsx-engine-hylix",
+ "cdk-rsx-engine-minima",
+ "cdk-rsx-engine-nyxus",
+ "cdk-rsx-memory-abi",
+ "cdk-rsx-platform",
+ "cdk-rsx-store",
+]
+
+[[package]]
 name = "async-probe-canister"
 version = "0.1.0"
 dependencies = [
@@ -125,6 +154,7 @@ dependencies = [
  "cdk-rsx-platform",
  "cdk-rsx-sys",
  "cdk-rsx-timers",
+ "cdk-rsx-tripwire",
  "cdk-rsx-wire",
  "ic-error-types",
  "ic_principal",
@@ -377,6 +407,25 @@ dependencies = [
  "cdk-rsx-sys",
  "cdk-rsx-wire",
  "slotmap",
+]
+
+[[package]]
+name = "cdk-rsx-tripwire"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "cdk-rsx-sys",
+ "cdk-rsx-tripwire-derive",
+]
+
+[[package]]
+name = "cdk-rsx-tripwire-derive"
+version = "0.1.0"
+dependencies = [
+ "cdk-rsx-const-sha256",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
