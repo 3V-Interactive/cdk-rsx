@@ -85,7 +85,12 @@ fn simd4_paired_convolution_sparse_diagonals_and_signed_cancellation() {
             let right = native(&limb(j));
             let right_pair = native(&limb(j ^ 1));
             let a = [left, left_pair, left, (left + left_pair).normalize()];
-            let b = [right, right_pair, right_pair, (right + right_pair).normalize()];
+            let b = [
+                right,
+                right_pair,
+                right_pair,
+                (right + right_pair).normalize(),
+            ];
             // These include same-sign, opposite-sign and exact-zero pair
             // differences, with sparse output in every convolution degree.
             // Compare with the complete independent scalar field backend.
@@ -94,9 +99,12 @@ fn simd4_paired_convolution_sparse_diagonals_and_signed_cancellation() {
             for magnitude in [1, 8] {
                 let x = va.mul_small(magnitude);
                 let y = vb.mul_small(magnitude);
-                equal(x.mul(&y), core::array::from_fn(|lane| {
-                    a[lane].mul_single(magnitude) * b[lane].mul_single(magnitude)
-                }));
+                equal(
+                    x.mul(&y),
+                    core::array::from_fn(|lane| {
+                        a[lane].mul_single(magnitude) * b[lane].mul_single(magnitude)
+                    }),
+                );
                 equal(x.square(), a.map(|v| v.mul_single(magnitude).square()));
             }
         }

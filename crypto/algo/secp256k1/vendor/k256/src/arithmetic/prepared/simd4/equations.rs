@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Exact independent equations, with either fixed quads or dense public adds.
 use super::super::pipeline::signed_wnaf_into;
-use super::super::{NativeVerificationTable, Scalar, decompose_scalar, generator_wide};
+use super::super::{decompose_scalar, generator_wide, NativeVerificationTable, Scalar};
 use super::point::{Point1, Point4, RawAffine};
 use elliptic_curve::scalar::IsHigh;
 #[path = "../generator_wide_recode.rs"]

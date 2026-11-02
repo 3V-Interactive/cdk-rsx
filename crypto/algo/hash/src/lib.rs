@@ -12,8 +12,8 @@ pub mod blake_candidates;
 mod keccak;
 mod mac;
 mod sha256;
-pub mod sha256_sms4;
 pub mod sha256_simd4;
+pub mod sha256_sms4;
 mod sha512;
 pub mod user_kdf;
 

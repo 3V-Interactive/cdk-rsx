@@ -6,7 +6,7 @@ use crate::{
 };
 use elliptic_curve::{
     bigint::U256,
-    ops::{Reduce, MulByGenerator},
+    ops::{MulByGenerator, Reduce},
     rand_core::CryptoRngCore,
     subtle::ConditionallySelectable,
     zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing},
@@ -95,7 +95,12 @@ impl SigningKey {
     ///
     /// The preferred interfaces are the [`Signer`] or [`RandomizedSigner`] traits.
     pub fn sign_raw(&self, msg: &[u8], aux_rand: &[u8; 32]) -> Result<Signature> {
-        Self::sign_raw_prepared(&self.secret_key, &self.verifying_key.to_bytes(), msg, aux_rand)
+        Self::sign_raw_prepared(
+            &self.secret_key,
+            &self.verifying_key.to_bytes(),
+            msg,
+            aux_rand,
+        )
     }
 
     /// Sign using a previously normalized secret scalar and its cached public X.
@@ -121,11 +126,13 @@ impl SigningKey {
             *a ^= b
         }
 
-        let rand = Zeroizing::new(tagged_hash(NONCE_TAG)
-            .chain_update(&*t)
-            .chain_update(public_x)
-            .chain_update(msg)
-            .finalize());
+        let rand = Zeroizing::new(
+            tagged_hash(NONCE_TAG)
+                .chain_update(&*t)
+                .chain_update(public_x)
+                .chain_update(msg)
+                .finalize(),
+        );
 
         // BIP340 reduces the nonce hash modulo n before rejecting zero.
         let nonce = Zeroizing::new(<Scalar as Reduce<U256>>::reduce_bytes(&rand));
@@ -299,7 +306,10 @@ mod constructor_tests {
                 let expected_public = PublicKey::from_secret_scalar(&normalized);
                 let actual = SigningKey::from(original);
                 assert_eq!(actual.to_bytes(), normalized.to_bytes());
-                assert_eq!(actual.verifying_key().as_affine(), expected_public.as_affine());
+                assert_eq!(
+                    actual.verifying_key().as_affine(),
+                    expected_public.as_affine()
+                );
 
                 let opposite = SigningKey::from(-original);
                 assert_eq!(actual.to_bytes(), opposite.to_bytes());

@@ -4,7 +4,7 @@
 use super::super::projective::ENDOMORPHISM_BETA;
 use super::super::public_jacobian::PublicJacobian;
 use super::window8::{generator_point, recode_component};
-use super::{AffinePoint, FieldElement, ProjectivePoint, Scalar, decompose_scalar};
+use super::{decompose_scalar, AffinePoint, FieldElement, ProjectivePoint, Scalar};
 use elliptic_curve::scalar::IsHigh;
 #[path = "fresh_qwindow_recode.rs"]
 mod recode;

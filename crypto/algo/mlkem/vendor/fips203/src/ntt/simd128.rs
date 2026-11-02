@@ -36,7 +36,11 @@ const fn small_zetas<const LEN: usize, const INVERSE: bool>() -> [[i16; 8]; 16] 
         let mut lane = 0;
         while lane < 8 {
             let n = block * groups + lane / LEN;
-            let i = if INVERSE { 2 * first - 1 - n } else { first + n };
+            let i = if INVERSE {
+                2 * first - 1 - n
+            } else {
+                first + n
+            };
             out[block][lane] = MONT_ZETAS[i * 2];
             lane += 1;
         }
@@ -64,20 +68,36 @@ const fn gamma_zetas() -> [[i16; 8]; 32] {
 static GAMMA: [[i16; 8]; 32] = gamma_zetas();
 
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
-fn nonnegative(a: V8) -> V8 { add16(a, and16(lt16(a, splat(0)), splat(QI))) }
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+fn nonnegative(a: V8) -> V8 {
+    add16(a, and16(lt16(a, splat(0)), splat(QI)))
+}
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 fn add_mod(a: V8, b: V8) -> V8 {
     // a+b < 2q < 2^15, so the signed comparison is exact.
     nonnegative(sub16(add16(a, b), splat(QI)))
 }
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
-fn sub_mod(a: V8, b: V8) -> V8 { nonnegative(sub16(a, b)) }
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+fn sub_mod(a: V8, b: V8) -> V8 {
+    nonnegative(sub16(a, b))
+}
 
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 #[cfg(not(feature = "simd128-q15"))]
 fn montgomery(a: V8, b: V8) -> V8 {
     // a,b in [0,q). p < (q-1)^2. t is signed low16(p*QINV).
@@ -95,7 +115,10 @@ fn montgomery(a: V8, b: V8) -> V8 {
 
 #[cfg(feature = "simd128-q15")]
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 fn montgomery(a: V8, b: V8) -> V8 {
     // Same Montgomery quotient as the widening implementation. Put p=a*b,
     // t=signedlow16(p*QINV), s=t*q, and R=65536. Then p-s=k*R exactly.
@@ -111,7 +134,10 @@ fn montgomery(a: V8, b: V8) -> V8 {
 }
 
 #[inline]
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 fn butterfly<const INVERSE: bool>(a: V8, b: V8, zeta_mont: V8) -> (V8, V8) {
     if INVERSE {
         (add_mod(a, b), montgomery(sub_mod(b, a), zeta_mont))
@@ -121,9 +147,16 @@ fn butterfly<const INVERSE: bool>(a: V8, b: V8, zeta_mont: V8) -> (V8, V8) {
     }
 }
 
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 unsafe fn large_layers<const INVERSE: bool>(poly: &mut [Z; 256]) {
-    let lengths = if INVERSE { [8, 16, 32, 64, 128] } else { [128, 64, 32, 16, 8] };
+    let lengths = if INVERSE {
+        [8, 16, 32, 64, 128]
+    } else {
+        [128, 64, 32, 16, 8]
+    };
     let mut i = if INVERSE { 31 } else { 1 };
     for len in lengths {
         for start in (0..256).step_by(2 * len) {
@@ -142,9 +175,13 @@ unsafe fn large_layers<const INVERSE: bool>(poly: &mut [Z; 256]) {
     }
 }
 
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 unsafe fn small_layer<const LEN: usize, const INVERSE: bool>(
-    poly: &mut [Z; 256], zetas: &[[i16; 8]; 16],
+    poly: &mut [Z; 256],
+    zetas: &[[i16; 8]; 16],
 ) {
     for (block, table) in zetas.iter().enumerate() {
         let at = block * 16;
@@ -178,7 +215,10 @@ unsafe fn small_layer<const LEN: usize, const INVERSE: bool>(
     }
 }
 
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 unsafe fn ntt_inner(poly: &mut [Z; 256]) {
     unsafe {
         large_layers::<false>(poly);
@@ -186,7 +226,10 @@ unsafe fn ntt_inner(poly: &mut [Z; 256]) {
         small_layer::<2, false>(poly, &FORWARD2);
     }
 }
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 unsafe fn inv_inner(poly: &mut [Z; 256]) {
     unsafe {
         small_layer::<2, true>(poly, &INVERSE2);
@@ -199,7 +242,10 @@ unsafe fn inv_inner(poly: &mut [Z; 256]) {
         store(poly, at, montgomery(load(poly, at), scale));
     }
 }
-#[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
 unsafe fn multiply_inner(h: &mut [Z; 256], f: &[Z; 256], g: &[Z; 256]) {
     for (block, gamma) in GAMMA.iter().enumerate() {
         let at = block * 8;
@@ -208,7 +254,10 @@ unsafe fn multiply_inner(h: &mut [Z; 256], f: &[Z; 256], g: &[Z; 256]) {
         let diagonal = montgomery(a, b_mont);
         let cross = montgomery(a, shuffle::<1, 0, 3, 2, 5, 4, 7, 6>(b_mont, b_mont));
         let weighted = montgomery(diagonal, from_array(gamma));
-        let even = add_mod(diagonal, shuffle::<1, 0, 3, 2, 5, 4, 7, 6>(weighted, weighted));
+        let even = add_mod(
+            diagonal,
+            shuffle::<1, 0, 3, 2, 5, 4, 7, 6>(weighted, weighted),
+        );
         let odd = add_mod(cross, shuffle::<1, 0, 3, 2, 5, 4, 7, 6>(cross, cross));
         let value = select(even, odd, from_array(&[-1, 0, -1, 0, -1, 0, -1, 0]));
         store(h, at, add_mod(load(h, at), value));
@@ -231,8 +280,12 @@ pub(crate) fn add_poly(a: &mut [Z; 256], b: &[Z; 256]) {
 // Feature opt-in is compile-time. IC already supports SIMD128; native builds
 // call the exact lane model and require no host feature. No CPU feature query
 // or secret-dependent backend selection occurs.
-pub(crate) fn ntt(poly: &mut [Z; 256]) { unsafe { ntt_inner(poly) } }
-pub(crate) fn ntt_inv(poly: &mut [Z; 256]) { unsafe { inv_inner(poly) } }
+pub(crate) fn ntt(poly: &mut [Z; 256]) {
+    unsafe { ntt_inner(poly) }
+}
+pub(crate) fn ntt_inv(poly: &mut [Z; 256]) {
+    unsafe { inv_inner(poly) }
+}
 pub(crate) fn multiply_ntts_acc(h: &mut [Z; 256], f: &[Z; 256], g: &[Z; 256]) {
     unsafe { multiply_inner(h, f, g) }
 }
@@ -252,11 +305,17 @@ mod tests {
                 let b = core::array::from_fn(|i| ((first_b + i as u32) % Q) as i16);
                 let actual = to_array(montgomery(from_array(&[a as i16; 8]), from_array(&b)));
                 for (result, b) in actual.into_iter().zip(b) {
-                    assert_eq!(result, (a * b as u32 * 169 % Q) as i16, "Montgomery({a},{b})");
+                    assert_eq!(
+                        result,
+                        (a * b as u32 * 169 % Q) as i16,
+                        "Montgomery({a},{b})"
+                    );
                 }
             }
         }
     }
     #[test]
-    fn montgomery_exhaustive_all_canonical_operand_pairs() { unsafe { exhaustive() } }
+    fn montgomery_exhaustive_all_canonical_operand_pairs() {
+        unsafe { exhaustive() }
+    }
 }

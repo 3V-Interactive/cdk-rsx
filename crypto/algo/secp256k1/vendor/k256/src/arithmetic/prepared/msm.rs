@@ -4,8 +4,8 @@
 //! any signing or secret multiplication path. No table or input is cached.
 
 use super::super::{
-    AffinePoint, ProjectivePoint, Scalar, mul::decompose_scalar, projective::ENDOMORPHISM_BETA,
-    public_jacobian::PublicJacobian,
+    mul::decompose_scalar, projective::ENDOMORPHISM_BETA, public_jacobian::PublicJacobian,
+    AffinePoint, ProjectivePoint, Scalar,
 };
 use elliptic_curve::{group::prime::PrimeCurveAffine, scalar::IsHigh};
 

@@ -20,7 +20,6 @@ pub struct DecapsKey<const DK_LEN: usize>(pub(crate) [u8; DK_LEN]);
 pub struct CipherText<const CT_LEN: usize>(pub(crate) [u8; CT_LEN]);
 
 
-
 impl<const EK_LEN: usize> AsRef<[u8; EK_LEN]> for EncapsKey<EK_LEN> {
     fn as_ref(&self) -> &[u8; EK_LEN] { &self.0 }
 }

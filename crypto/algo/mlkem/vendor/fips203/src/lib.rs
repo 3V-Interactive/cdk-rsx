@@ -260,16 +260,18 @@ macro_rules! functionality {
         impl EncapsKey {
             /// Expand this already validated key using the unchanged primitives.
             pub fn prepare(&self) -> PreparedEncapsKey {
-                PreparedEncapsKey(crate::prepared::EncapsKey::new(&self.0)
-                    .expect("validated encapsulation key"))
+                PreparedEncapsKey(
+                    crate::prepared::EncapsKey::new(&self.0).expect("validated encapsulation key"),
+                )
             }
         }
 
         impl DecapsKey {
             /// Expand this already validated key; secret fields wipe on drop.
             pub fn prepare(&self) -> PreparedDecapsKey {
-                PreparedDecapsKey(crate::prepared::DecapsKey::new(&self.0)
-                    .expect("validated decapsulation key"))
+                PreparedDecapsKey(
+                    crate::prepared::DecapsKey::new(&self.0).expect("validated decapsulation key"),
+                )
             }
         }
 
@@ -277,15 +279,17 @@ macro_rules! functionality {
             /// Deterministic encapsulation; each real seed must be fresh CSPRNG output.
             pub fn encaps_from_seed(&self, m: &[u8; 32]) -> (SharedSecretKey, CipherText) {
                 let mut ct = [0u8; CT_LEN];
-                let secret = self.0.encaps::<{ ETA1 as usize * 64 }, { ETA2 as usize * 64 }>(
-                    DU, DV, m, &mut ct).expect("validated expanded encapsulation key");
+                let secret = self
+                    .0
+                    .encaps::<{ ETA1 as usize * 64 }, { ETA2 as usize * 64 }>(DU, DV, m, &mut ct)
+                    .expect("validated expanded encapsulation key");
                 (secret, CipherText { 0: ct })
             }
 
             /// Encapsulate using only caller-provided cryptographic randomness.
-            pub fn try_encaps_with_rng(&self, rng: &mut impl CryptoRngCore)
-                -> Result<(SharedSecretKey, CipherText), &'static str>
-            {
+            pub fn try_encaps_with_rng(
+                &self, rng: &mut impl CryptoRngCore,
+            ) -> Result<(SharedSecretKey, CipherText), &'static str> {
                 let mut m = zeroize::Zeroizing::new([0u8; 32]);
                 rng.try_fill_bytes(&mut m[..]).map_err(|_| "random number generator failed")?;
                 Ok(self.encaps_from_seed(&m))
@@ -295,7 +299,8 @@ macro_rules! functionality {
         impl PreparedDecapsKey {
             /// Decapsulate with the exact FIPS 203 implicit-rejection behavior.
             pub fn try_decaps(&self, ct: &CipherText) -> Result<SharedSecretKey, &'static str> {
-                self.0.decaps::<{ ETA1 as usize * 64 }, { ETA2 as usize * 64 }, CT_LEN>(DU, DV, &ct.0)
+                self.0
+                    .decaps::<{ ETA1 as usize * 64 }, { ETA2 as usize * 64 }, CT_LEN>(DU, DV, &ct.0)
             }
         }
 
@@ -336,7 +341,8 @@ macro_rules! functionality {
                 let len_ek_pke = 384 * K + 32;
                 let len_dk_pke = 384 * K;
                 let ek: &[u8; EK_LEN] = dk[len_dk_pke..len_dk_pke + EK_LEN]
-                    .try_into().map_err(|_| "Malformed encaps key")?;
+                    .try_into()
+                    .map_err(|_| "Malformed encaps key")?;
                 validate_encaps_key(ek)?;
                 ensure!(
                     h(ek) == dk[(len_dk_pke + len_ek_pke)..(len_dk_pke + len_ek_pke + 32)],

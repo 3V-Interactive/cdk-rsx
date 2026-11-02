@@ -4,7 +4,7 @@
 use super::super::public_jacobian::PublicJacobian;
 use super::pipeline::{digits_into, signed_wnaf_into};
 use super::window8::{generator_point, recode_component};
-use super::{GENERATOR, NativeVerificationTable, Scalar, decompose_scalar};
+use super::{decompose_scalar, NativeVerificationTable, Scalar, GENERATOR};
 use elliptic_curve::scalar::IsHigh;
 
 fn window8_digits_into(k: &Scalar, l: &Scalar, result: &mut [[i8; 129]; 4]) {

@@ -259,8 +259,9 @@ fn fresh_schnorr_equations_hundred_unrelated_signers_variable_messages_and_recov
 
 fn check_public_split(scalar: &Scalar) {
     let actual = k256::public_verification_split_scalar(scalar);
-    for ((bytes, negative), (magnitude, reference_negative)) in
-        actual.into_iter().zip(k256::public_msm_split_scalar(scalar))
+    for ((bytes, negative), (magnitude, reference_negative)) in actual
+        .into_iter()
+        .zip(k256::public_msm_split_scalar(scalar))
     {
         assert_eq!(negative, reference_negative);
         assert_eq!(magnitude.to_bytes()[..16], [0; 16]);
@@ -272,10 +273,9 @@ fn check_public_split(scalar: &Scalar) {
         let magnitude = Option::<Scalar>::from(Scalar::from_repr(full.into())).unwrap();
         if negative { -magnitude } else { magnitude }
     });
-    let lambda: [u8; 32] =
-        hex("5363AD4CC05C30E0A5261C028812645A122E22EA20816678DF02967C1B23BD72")
-            .try_into()
-            .unwrap();
+    let lambda: [u8; 32] = hex("5363AD4CC05C30E0A5261C028812645A122E22EA20816678DF02967C1B23BD72")
+        .try_into()
+        .unwrap();
     let lambda = Option::<Scalar>::from(Scalar::from_repr(lambda.into())).unwrap();
     assert_eq!(signed[0] + lambda * signed[1], *scalar);
 }
@@ -290,7 +290,12 @@ fn public_verification_split_exact_signed_reference_and_full_width_boundaries() 
         let mut bytes = [0u8; 32];
         bytes[31 - bit / 8] = 1 << (bit % 8);
         let power = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
-        for scalar in [power, power - Scalar::ONE, power + Scalar::ONE, -Scalar::ONE - power] {
+        for scalar in [
+            power,
+            power - Scalar::ONE,
+            power + Scalar::ONE,
+            -Scalar::ONE - power,
+        ] {
             check_public_split(&scalar);
         }
     }

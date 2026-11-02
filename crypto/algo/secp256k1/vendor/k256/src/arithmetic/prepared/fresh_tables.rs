@@ -2,7 +2,7 @@
 //! Caller-owned preparation scratch for fresh public keys in one verification call.
 //! All points and field inversions here concern public verification data only.
 use super::super::projective::ENDOMORPHISM_BETA;
-use super::{AffinePoint, FieldElement, NativeVerificationTable, ProjectivePoint, odd_multiples};
+use super::{odd_multiples, AffinePoint, FieldElement, NativeVerificationTable, ProjectivePoint};
 
 /// Bounded fresh-key factory. It shares one coordinate-field inversion across
 /// every odd-multiple table admitted since `begin`. No key lookup/deduplication

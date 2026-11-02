@@ -12,8 +12,6 @@ mod simd128;
 pub(crate) use simd128::{add_poly, multiply_ntts_acc, ntt, ntt_inv};
 
 
-
-
 /// Algorithm 9 `NTT(f)` on page 26.
 /// Computes the Number Theoretic Transform (NTT) representation `f_hat` of the given polynomial `f ∈ R_q`.
 ///

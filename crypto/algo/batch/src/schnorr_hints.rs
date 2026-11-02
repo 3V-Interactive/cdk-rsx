@@ -13,9 +13,9 @@ use k256::{AffinePoint, ProjectivePoint, PublicKey, Scalar};
 #[cfg(feature = "wasm-msm-simd")]
 mod independent;
 #[cfg(feature = "wasm-msm-simd")]
-pub use independent::{IndependentSimdWorkspace, verify_independent};
-#[cfg(feature = "wasm-msm-simd")]
 pub use independent::{IndependentChunkWorkspace, verify_independent_chunk16};
+#[cfg(feature = "wasm-msm-simd")]
+pub use independent::{IndependentSimdWorkspace, verify_independent};
 
 #[derive(Clone, Copy)]
 pub struct HintedItem<'a> {
@@ -203,9 +203,9 @@ fn verify_single_at(
         None => crate::challenge_fresh(public, r, item.item.message),
     };
     if let Some(r_point) = r_point {
-        return Ok(ProjectivePoint::verify_schnorr_equation_fresh_vartime::<10>(
-            &s, &p, &e, &r_point,
-        ));
+        return Ok(
+            ProjectivePoint::verify_schnorr_equation_fresh_vartime::<10>(&s, &p, &e, &r_point),
+        );
     }
     let point = ProjectivePoint::lincomb_generator_vartime(&s, &p.into(), &-e);
     if bool::from(point.is_identity()) {

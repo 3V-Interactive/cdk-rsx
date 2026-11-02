@@ -875,11 +875,7 @@ impl ExpandedSecretKey {
     /// `CtxDigest` must be SHA-512 for ordinary Ed25519 signatures.
     #[allow(clippy::unwrap_used)]
     #[inline(always)]
-    pub fn sign_prepared<CtxDigest>(
-        &self,
-        message: &[u8],
-        public_key_bytes: &[u8; 32],
-    ) -> Signature
+    pub fn sign_prepared<CtxDigest>(&self, message: &[u8], public_key_bytes: &[u8; 32]) -> Signature
     where
         CtxDigest: Digest<OutputSize = U64>,
     {

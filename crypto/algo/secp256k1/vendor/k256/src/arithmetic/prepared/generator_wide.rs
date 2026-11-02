@@ -3,7 +3,7 @@
 //! table and all point formulas are the existing public Jacobian formulas.
 use super::super::public_jacobian::PublicJacobian;
 use super::pipeline::signed_wnaf_into;
-use super::{AffinePoint, FieldElement, NativeVerificationTable, Scalar, decompose_scalar};
+use super::{decompose_scalar, AffinePoint, FieldElement, NativeVerificationTable, Scalar};
 use elliptic_curve::scalar::IsHigh;
 
 #[path = "generator_wide_recode.rs"]
@@ -77,4 +77,6 @@ impl NativeVerificationTable {
 }
 
 // Module-private read-only view; every entry is the existing frozen public G12 prefix.
-pub(super) fn public_generator_point(index:usize)->&'static AffinePoint { &table::GENERATOR.0[index] }
+pub(super) fn public_generator_point(index: usize) -> &'static AffinePoint {
+    &table::GENERATOR.0[index]
+}

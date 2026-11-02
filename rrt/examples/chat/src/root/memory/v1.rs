@@ -1,6 +1,6 @@
 //! Immutable configuration and opaque owned child attachments.
 use cdk_rsx_collections::nyxus::NyxusData;
-use cdk_rsx_store::{ChildSlot};
+use cdk_rsx_store::ChildSlot;
 #[repr(C)]
 #[derive(Clone, Copy, NyxusData)]
 pub struct Data {

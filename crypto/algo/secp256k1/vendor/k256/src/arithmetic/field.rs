@@ -59,7 +59,9 @@ impl FieldElement {
     // Read-only limb view for the separate public SIMD verifier. Native/debug
     // builds use canonical conversion; no existing secret operation calls this.
     #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
-    pub(crate) fn public_verification_limbs26(&self) -> [u32;10] { self.0.0 }
+    pub(crate) fn public_verification_limbs26(&self) -> [u32; 10] {
+        self.0 .0
+    }
 
     /// Zero element.
     pub const ZERO: Self = Self(FieldElementImpl::ZERO);

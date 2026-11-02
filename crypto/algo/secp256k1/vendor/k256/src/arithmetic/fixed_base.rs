@@ -5,9 +5,9 @@
 //! the same 65 eight-entry table scans, 65 additions and four doublings.
 //! Table row indices depend only on the public loop counter. Signed scalar
 //! digits are selected with `subtle`, never used as memory indices.
-use super::{AffinePoint, ProjectivePoint, Scalar};
-use super::mul::Radix16Decomposition;
 use super::fixed_base_table::GENERATOR;
+use super::mul::Radix16Decomposition;
+use super::{AffinePoint, ProjectivePoint, Scalar};
 use elliptic_curve::subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
 
 fn select(table: &[AffinePoint; 8], digit: i8) -> AffinePoint {
@@ -31,6 +31,8 @@ pub(super) fn mul_by_generator(scalar: &Scalar) -> ProjectivePoint {
         odd += select(&GENERATOR[i], digits[i * 2 + 1]);
         even += select(&GENERATOR[i], digits[i * 2]);
     }
-    for _ in 0..4 { odd = odd.double(); }
+    for _ in 0..4 {
+        odd = odd.double();
+    }
     even + odd
 }

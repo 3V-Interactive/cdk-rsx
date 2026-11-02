@@ -11,10 +11,10 @@ use field::{a24_into, add_into, mul_into, square_into, sub_into};
 
 use crate::backend::serial::wasm_simd128::{
     field::Fe,
-    lanes::{V, pack},
+    lanes::{pack, V},
 };
 use crate::field::FieldElement;
-use core::sync::atomic::{Ordering, compiler_fence};
+use core::sync::atomic::{compiler_fence, Ordering};
 use subtle::ConstantTimeEq;
 use zeroize::{Zeroize, Zeroizing};
 
@@ -378,11 +378,19 @@ fn run(
     for group in 0..len.div_ceil(4) {
         let mut k = Zeroizing::new(core::array::from_fn(|lane| {
             let i = group * 4 + lane;
-            if i < len { scalar(i) } else { [0u8; 32] }
+            if i < len {
+                scalar(i)
+            } else {
+                [0u8; 32]
+            }
         }));
         let u = core::array::from_fn(|lane| {
             let i = group * 4 + lane;
-            if i < len { public[i] } else { [9u8; 32] }
+            if i < len {
+                public[i]
+            } else {
+                [9u8; 32]
+            }
         });
         let mut projective = SecretFields([Fe::zero(); 2]);
         ladder(&mut k, u, &mut projective.0);
