@@ -51,7 +51,7 @@ assert set(config['target']) == {'wasm64-unknown-unknown', 'wasm32-unknown-unkno
 for target, maximum in [('wasm64-unknown-unknown', 6442450944), ('wasm32-unknown-unknown', 4294901760)]:
     flags = config['target'][target]['rustflags']
     assert f'-Clink-arg=--max-memory={maximum}' in flags, target
-    assert '-Clink-arg=--initial-memory=16842752' in flags, target
+    assert '-Clink-arg=--initial-memory=31522816' in flags, target
 for manifest in (ROOT / 'crates').glob('*/Cargo.toml'):
     folder = manifest.parent
     cargo = tomllib.loads(manifest.read_text())
