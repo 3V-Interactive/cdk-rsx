@@ -136,6 +136,13 @@ Drop do not create or retire those owners. Minima retains its owning descriptors
 and uses a matching physical authority and synchronous workspace. A backend
 selector alone does not convert row encodings or adopt another allocator's data.
 
+Adapter authors may opt into `Backend::PREPARE_IN_WRITE` only when opening a
+write loan and refusing preparation publishes no change or dirty record; after
+callback approval, installation failures must trap. This unsafe promise defaults
+to false. Nyxus and Minima opt in; Hylix retains read-only preflight. Scalar
+writes with self-FKs also retain separate preflight so parent reads can borrow
+the same table safely.
+
 ## Separate rejection from rollback
 
 Ordinary writes preflight expected business rejection before changing rows and
@@ -150,6 +157,13 @@ entire IC execution. This wrapper only turns a returned error into a trap;
 writes happen directly, with no overlay, deferred commit or local savepoint.
 If the surrounding code already traps on every failure, it needs no additional
 atomic wrapper. Expected caller/business refusals belong before the first write.
+
+For single-row `remove` and `remove_with_effects` without incoming relationships,
+custom deletion deltas are now prepared before mutation. A preparation refusal
+returns its original error without poisoning native state; this intentionally
+replaces the earlier trap on that leaf path. Failures after commit begins still
+trap and quarantine native state. Graph removals retain their existing behavior
+for late custom maintenance failures.
 
 Migration consumes and moves owning state. A failed conversion, including a
 target validation or uniqueness refusal after conversion has started, must fail

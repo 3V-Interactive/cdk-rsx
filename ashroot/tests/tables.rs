@@ -883,3 +883,276 @@ fn primary_row_visits_seek_limit_and_preserve_nested_read_access() {
     .unwrap();
     assert_eq!(f.scores(), [(10, u64::MAX), (20, 1), (30, 0)]);
 }
+
+#[test]
+fn leaf_removal_preserves_exact_budget_and_missing_precedence() {
+    let charge = 2 * core::mem::size_of::<ashroot::RowId<u64>>();
+    for effects in [false, true] {
+        let f = Fixture::new();
+        diamond(&f, Some(1));
+        let remove = |id, limits| {
+            f.write(|scope| {
+                if effects {
+                    f.db.remove_with_effects::<Leaves>(scope, id, limits)
+                        .map(|outcome| outcome.deleted)
+                } else {
+                    f.db.remove::<Leaves>(scope, id, limits)
+                }
+            })
+        };
+        for limits in [
+            Limits {
+                rows: 0,
+                ..Limits::default()
+            },
+            Limits {
+                edges: 0,
+                ..Limits::default()
+            },
+            Limits {
+                bytes: 0,
+                ..Limits::default()
+            },
+        ] {
+            assert_eq!(remove(31, limits), Err(Error::Limit));
+            assert_eq!(remove(999, limits), Err(Error::Limit));
+        }
+        for bytes in [1, charge - 1] {
+            let limits = Limits {
+                rows: 1,
+                edges: 1,
+                bytes,
+            };
+            assert_eq!(remove(999, limits), Err(Error::MissingRow));
+            assert_eq!(remove(31, limits), Err(Error::Limit));
+        }
+        assert_eq!(f.counts(), [2, 1, 1, 1]);
+        assert_eq!(
+            remove(
+                31,
+                Limits {
+                    rows: 1,
+                    edges: 1,
+                    bytes: charge
+                }
+            ),
+            Ok(1)
+        );
+        assert_eq!(f.counts(), [2, 1, 1, 0]);
+        // Removing this leaf also removes its outgoing Restrict edge.
+        assert_eq!(
+            f.write(|scope| f.db.remove::<People>(scope, 1, Limits::default())),
+            Ok(3)
+        );
+        assert_eq!(f.counts(), [1, 0, 0, 0]);
+    }
+}
+
+#[test]
+fn fused_factories_preserve_refusal_order_and_can_read_another_owner() {
+    let f = Fixture::new();
+    f.write(|scope| {
+        f.db.insert::<People>(scope, 1, person(10, "alice", 1))?;
+        f.db.insert::<People>(scope, 2, person(20, "bob", 2))?;
+        f.other.insert::<People>(scope, 9, person(9, "other", 90))
+    })
+    .unwrap();
+    let calls = std::cell::Cell::new(0);
+    f.write(|scope| {
+        assert_eq!(
+            f.db.update_with::<People>(scope, 999, |_| {
+                calls.set(calls.get() + 1);
+                Err(Error::InvalidKey)
+            }),
+            Err(Error::MissingRow)
+        );
+        assert_eq!(calls.get(), 0);
+        assert_eq!(
+            f.db.update_with::<People>(scope, 1, |_| {
+                calls.set(calls.get() + 1);
+                Err(Error::InvalidKey)
+            }),
+            Err(Error::InvalidKey)
+        );
+        assert_eq!(calls.get(), 1);
+        f.db.update_with::<People>(scope, 1, |old| {
+            calls.set(calls.get() + 1);
+            let note = f
+                .other
+                .with_row::<People, _>(scope, 9, |row| row.map(|row| row.note))?
+                .ok_or(Error::MissingRow)?;
+            Ok(Person {
+                score: old.score + 1,
+                name: old.name,
+                note,
+            })
+        })
+    })
+    .unwrap();
+    assert_eq!(calls.get(), 2);
+    assert_eq!(
+        f.person(1),
+        Some(PersonValue {
+            score: 11,
+            name: Text::new("alice").unwrap(),
+            note: 90
+        })
+    );
+    let before = (f.person(1), f.scores(), f.high_scores(), f.names());
+    assert_eq!(
+        f.write(|scope| f
+            .db
+            .update_with::<People>(scope, 1, |_| Ok(person(30, "bob", 0)))),
+        Err(Error::Unique { index: 2 })
+    );
+    assert_eq!(
+        (f.person(1), f.scores(), f.high_scores(), f.names()),
+        before
+    );
+}
+
+#[test]
+fn fused_cross_table_foreign_updates_preserve_reverse_edges() {
+    let f = Fixture::new();
+    f.write(|scope| {
+        f.db.insert::<People>(scope, 1, person(10, "alice", 0))?;
+        f.db.insert::<People>(scope, 2, person(20, "bob", 0))?;
+        f.db.insert::<Posts>(scope, 11, Post { person: 1 })?;
+        f.db.update_with::<Posts>(scope, 11, |old| {
+            assert_eq!(old.person, 1);
+            Ok(Post { person: 2 })
+        })?;
+        assert_eq!(
+            f.db.update_with::<Posts>(scope, 11, |_| Ok(Post { person: 999 })),
+            Err(Error::MissingParent { table: 0 })
+        );
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(
+        f.write(|scope| f.db.remove::<People>(scope, 1, Limits::default())),
+        Ok(1)
+    );
+    assert_eq!(f.counts(), [1, 1, 0, 0]);
+    assert_eq!(
+        f.write(|scope| f.db.remove::<People>(scope, 2, Limits::default())),
+        Ok(2)
+    );
+    assert_eq!(f.counts(), [0, 0, 0, 0]);
+}
+
+mod self_foreign {
+    use super::*;
+    #[derive(NyxusData)]
+    struct Node {
+        parent: NullablePerson,
+    }
+    struct Nodes;
+    struct NodesApp;
+    struct Parent;
+    // SAFETY: immutable native rows, pure nullable IDs and the standard index.
+    unsafe impl TableSpec for Nodes {
+        type Key = u64;
+        type Row = Node;
+        type Backend = Nyxus;
+        type Position = I0;
+        type Indexes = ashroot::list![Foreign<Parent,Nodes,Cascade>];
+        const POLICY: [u8; 32] = POLICY;
+    }
+    impl Projection<Nodes> for Parent {
+        type Key = u64;
+        type Position = I0;
+        const POLICY: [u8; 32] = POLICY;
+        fn project(row: &Node) -> Result<Option<u64>> {
+            Ok(row.parent.get())
+        }
+    }
+    impl DatabaseSpec for NodesApp {
+        type Key = u64;
+        type Tables = ashroot::list![Nodes];
+        const POLICY: [u8; 32] = POLICY;
+    }
+    mod root {
+        use super::*;
+        cdk_rsx_store::module_memory! {
+            owner=crate::self_foreign::root,data=(),dependencies=[POLICY];
+            pub(super) struct Memory;
+            pub struct Children { db:ashroot::Memory<NodesApp> }
+        }
+        pub(super) fn install() -> (Actor<Memory>, Database<NodesApp>) {
+            let actor = cdk_rsx_store::Store::default()
+                .install(&KEY, |scope| {
+                    let root = scope.create(&KEY, ())?;
+                    root.reference().children(scope, &KEY)?.db.attach(
+                        scope,
+                        Database::<NodesApp>::create(scope, &Resources::default()).unwrap(),
+                    )?;
+                    Ok(root)
+                })
+                .unwrap();
+            let db = actor
+                .read(|scope, root| {
+                    let reference = root.children(scope, &KEY)?.db.reference(scope)?.unwrap();
+                    Ok(Database::bind(scope, reference, Resources::default()).unwrap())
+                })
+                .unwrap();
+            (actor, db)
+        }
+    }
+    #[test]
+    fn same_table_parent_reads_keep_two_phase_mutation_and_graph_deletion() {
+        let (actor, db) = root::install();
+        actor
+            .with(|scope, _| {
+                db.insert::<Nodes>(
+                    scope,
+                    1,
+                    Node {
+                        parent: Some(1).into(),
+                    },
+                )
+                .unwrap();
+                db.insert::<Nodes>(
+                    scope,
+                    2,
+                    Node {
+                        parent: Some(1).into(),
+                    },
+                )
+                .unwrap();
+                assert_eq!(
+                    db.update_with::<Nodes>(scope, 2, |_| Ok(Node {
+                        parent: Some(999).into()
+                    })),
+                    Err(Error::MissingParent { table: 0 })
+                );
+                db.insert::<Nodes>(
+                    scope,
+                    3,
+                    Node {
+                        parent: Some(2).into(),
+                    },
+                )
+                .unwrap();
+                db.update_with::<Nodes>(scope, 1, |old| {
+                    assert_eq!(old.parent.get(), Some(1));
+                    Ok(Node {
+                        parent: Some(3).into(),
+                    })
+                })
+                .unwrap();
+                assert_eq!(
+                    db.remove_with_effects::<Nodes>(scope, 1, Limits::default())
+                        .unwrap(),
+                    ashroot::RemoveOutcome {
+                        deleted: 3,
+                        nullified: 0
+                    }
+                );
+                assert!(!db.contains_key::<Nodes>(scope, 2).unwrap());
+                assert!(!db.contains_key::<Nodes>(scope, 3).unwrap());
+                Ok(())
+            })
+            .unwrap();
+    }
+}

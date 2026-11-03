@@ -2,8 +2,8 @@
 //! primary directory and retained ordered indexes. No frozen index is rebuilt
 //! on ordinary mutation, and row payloads do not live in the retained directory.
 use super::{
-    Backend, Context, Engine, Permit, RowCursor, RowStorage, State, StoredState, empty_bounds,
-    key_bounds,
+    Backend, Context, Engine, Permit, RowCursor, RowStorage, State, StoredState, WriteMode,
+    empty_bounds, key_bounds,
 };
 use crate::{Error, Key, PrimaryKey, Result, index::Indexes, schema::TableSpec};
 use cdk_rsx_collections::nyxus::{Map, NyxusData};
@@ -173,6 +173,64 @@ impl<R: Fixed> RowStorage<Minima> for R {
         // loans before the callback, allowing source-to-target migration writes
         // to reuse this same Context without a second workspace borrow.
         read(Some(&row), context)
+    }
+    fn edit_with<'a, I: PrimaryKey, T>(
+        rows: &mut Self::Rows<I>,
+        key: I,
+        mode: WriteMode,
+        context: &mut Context<'_>,
+        prepare: impl FnOnce(Option<&Self>, &mut Context<'_>) -> Result<(Self::Input<'a>, T)>,
+    ) -> Result<T> {
+        use std::collections::btree_map::Entry;
+        match rows.primary.entry(key) {
+            Entry::Occupied(entry) => {
+                let &(index, generation) = entry.get();
+                let id = SlotId::new(rows.slots.identity(), index, generation)
+                    .map_err(|_| Error::Corrupt)?;
+                if matches!(mode, WriteMode::Insert) {
+                    let storage = context.minima_storage()?;
+                    if !rows
+                        .slots
+                        .contains(&*storage, id)
+                        .map_err(|_| Error::Corrupt)?
+                    {
+                        return Err(Error::Corrupt);
+                    }
+                    return Err(Error::DuplicatePrimary);
+                }
+                let old = context.with_minima(|storage, workspace| {
+                    rows.slots
+                        .get(storage, id, workspace)
+                        .map_err(|_| Error::Corrupt)?
+                        .ok_or(Error::Corrupt)
+                })?;
+                let (input, output) = prepare(Some(&old), context)?;
+                drop(old);
+                let live = context
+                    .with_minima(|storage, workspace| {
+                        rows.slots
+                            .set(storage, id, &input, workspace)
+                            .map_err(|_| Error::Corrupt)
+                    })
+                    .expect("Ashroot Minima approved replacement");
+                crate::invariant(live);
+                drop(entry);
+                Ok(output)
+            }
+            Entry::Vacant(entry) => {
+                mode.check(false)?;
+                let (input, output) = prepare(None, context)?;
+                let id = context
+                    .with_minima(|storage, workspace| {
+                        rows.slots
+                            .allocate(storage, &input, workspace)
+                            .map_err(|_| Error::Corrupt)
+                    })
+                    .expect("Ashroot Minima approved insertion");
+                entry.insert((id.index(), id.generation()));
+                Ok(output)
+            }
+        }
     }
     fn contains<I: PrimaryKey>(
         rows: &Self::Rows<I>,
@@ -354,6 +412,39 @@ impl<R: Fixed> RowStorage<Minima> for R {
         crate::invariant(removed.is_some());
         crate::invariant(rows.primary.remove(&key).is_some());
     }
+    fn remove_with<I: PrimaryKey, T>(
+        rows: &mut Self::Rows<I>,
+        key: I,
+        context: &mut Context<'_>,
+        before_remove: impl FnOnce(&Self, &mut Context<'_>) -> Result<T>,
+    ) -> Result<T> {
+        use std::collections::btree_map::Entry;
+        let Entry::Occupied(entry) = rows.primary.entry(key) else {
+            return Err(Error::MissingRow);
+        };
+        let &(index, generation) = entry.get();
+        let id =
+            SlotId::new(rows.slots.identity(), index, generation).map_err(|_| Error::Corrupt)?;
+        let old = context.with_minima(|storage, workspace| {
+            rows.slots
+                .get(storage, id, workspace)
+                .map_err(|_| Error::Corrupt)?
+                .ok_or(Error::Corrupt)
+        })?;
+        let output = before_remove(&old, context)?;
+        drop(old);
+        let removed = context
+            .with_minima(|storage, workspace| {
+                rows.slots
+                    .remove(storage, id, workspace)
+                    .map_err(|_| Error::Corrupt)
+            })
+            .expect("Ashroot Minima approved removal");
+        crate::invariant(removed.is_some());
+        drop(removed);
+        entry.remove();
+        Ok(output)
+    }
 }
 
 #[cdk_rsx_store::memory(
@@ -386,6 +477,7 @@ where
     <S::Indexes as Indexes<S>>::State: NyxusData,
 {
     type Memory = Memory<S>;
+    const PREPARE_IN_WRITE: bool = true;
     fn key(_: &Permit) -> &'static MemoryKey<Self::Memory> {
         &Memory::<S>::KEY
     }
@@ -435,6 +527,205 @@ mod tests {
     use cdk_rsx_platform::memory::VecMemory;
     use cdk_rsx_store::Store;
     use std::{cell::RefCell, rc::Rc};
+
+    thread_local! { static DECODES: core::cell::Cell<usize> = const { core::cell::Cell::new(0) }; }
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    struct Payload(u64);
+    impl Fixed for Payload {
+        const WIDTH: usize = 8;
+        const CONTRACT: [u8; 32] = MINIMA_POLICY;
+        fn encode(&self, out: &mut [u8]) {
+            <u64 as Fixed>::encode(&self.0, out)
+        }
+        fn decode(bytes: &[u8]) -> cdk_rsx_engine_minima::Result<Self> {
+            DECODES.with(|n| n.set(n.get() + 1));
+            <u64 as Fixed>::decode(bytes).map(Self)
+        }
+    }
+    fn resources() -> super::super::Resources {
+        let arena = Arena::format(VecMemory::new()).unwrap();
+        super::super::Resources::minima(arena.root(), Rc::new(RefCell::new(arena))).unwrap()
+    }
+    fn frame(run: impl FnOnce() -> Result<()>) {
+        Store::default().with(|_| Ok(run())).unwrap().unwrap();
+    }
+
+    #[test]
+    fn fused_insert_rejects_live_duplicates_without_payload_decode() {
+        let resources = resources();
+        frame(|| {
+            let mut context = Context::new(&resources);
+            let mut rows = <Payload as RowStorage<Minima>>::new::<u64>(&mut context)?;
+            <Payload as RowStorage<Minima>>::put(&mut rows, 7, Payload(42), &mut context);
+            DECODES.with(|n| n.set(0));
+            assert_eq!(
+                <Payload as RowStorage<Minima>>::edit_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    WriteMode::Insert,
+                    &mut context,
+                    |_, _| panic!("duplicate factory called")
+                ),
+                Err(Error::DuplicatePrimary)
+            );
+            assert_eq!(DECODES.with(core::cell::Cell::get), 0);
+            assert_eq!(
+                <Payload as RowStorage<Minima>>::edit_with::<_, ()>(
+                    &mut rows,
+                    8,
+                    WriteMode::Replace,
+                    &mut context,
+                    |_, _| panic!("missing factory called")
+                ),
+                Err(Error::MissingRow)
+            );
+            let &(index, generation) = rows.primary.get(&7).unwrap();
+            rows.primary.insert(7, (index, generation + 1));
+            assert_eq!(
+                <Payload as RowStorage<Minima>>::edit_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    WriteMode::Insert,
+                    &mut context,
+                    |_, _| panic!("stale factory called")
+                ),
+                Err(Error::Corrupt)
+            );
+            <Payload as RowStorage<Minima>>::retire_rows(rows, &mut context)?;
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn fused_callbacks_preserve_workspace_reuse_and_factory_release() {
+        let resources = resources();
+        frame(|| {
+            let mut context = Context::new(&resources);
+            let mut rows = <Payload as RowStorage<Minima>>::new::<u64>(&mut context)?;
+            let mut other = <Payload as RowStorage<Minima>>::new::<u64>(&mut context)?;
+            <Payload as RowStorage<Minima>>::put(&mut rows, 7, Payload(42), &mut context);
+            <Payload as RowStorage<Minima>>::put(&mut other, 9, Payload(88), &mut context);
+            assert_eq!(
+                <Payload as RowStorage<Minima>>::edit_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    WriteMode::Replace,
+                    &mut context,
+                    |old, context| {
+                        assert_eq!(old, Some(&Payload(42)));
+                        assert!(context.buffer.is_some());
+                        Err(Error::InvalidKey)
+                    }
+                ),
+                Err(Error::InvalidKey)
+            );
+            <Payload as RowStorage<Minima>>::edit_with(
+                &mut rows,
+                7,
+                WriteMode::Replace,
+                &mut context,
+                |old, context| {
+                    assert_eq!(old, Some(&Payload(42)));
+                    // Database::update_with explicitly releases the cached buffer
+                    // before invoking application code, while ordinary callbacks
+                    // retain it for reuse within this same Context.
+                    drop(context.buffer.take());
+                    let mut nested = Context::new(&resources);
+                    assert_eq!(
+                        <Payload as RowStorage<Minima>>::get(&other, 9, &mut nested, |row, _| Ok(
+                            row.cloned()
+                        ))?,
+                        Some(Payload(88))
+                    );
+                    Ok((Payload(43), ()))
+                },
+            )?;
+            assert_eq!(
+                <Payload as RowStorage<Minima>>::remove_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    &mut context,
+                    |_, _| Err(Error::InvalidKey)
+                ),
+                Err(Error::InvalidKey)
+            );
+            DECODES.with(|n| n.set(0));
+            assert_eq!(
+                <Payload as RowStorage<Minima>>::remove_with(
+                    &mut rows,
+                    7,
+                    &mut context,
+                    |row, context| {
+                        assert!(context.buffer.is_some());
+                        Ok(row.0)
+                    }
+                )?,
+                43
+            );
+            assert_eq!(DECODES.with(core::cell::Cell::get), 2);
+            assert_eq!(
+                <Payload as RowStorage<Minima>>::remove_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    &mut context,
+                    |_, _| panic!("missing remove callback")
+                ),
+                Err(Error::MissingRow)
+            );
+            <Payload as RowStorage<Minima>>::retire_rows(rows, &mut context)?;
+            <Payload as RowStorage<Minima>>::retire_rows(other, &mut context)?;
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn approved_installation_failure_traps_instead_of_returning_error() {
+        let arena = Arena::format(VecMemory::new()).unwrap();
+        let provider = Rc::new(RefCell::new(arena));
+        let resources =
+            super::super::Resources::minima(provider.borrow().root(), provider.clone()).unwrap();
+        let committed = core::cell::Cell::new(false);
+        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            Store::default()
+                .with(|_| {
+                    Ok((|| -> Result<()> {
+                        let mut context = Context::new(&resources);
+                        let mut rows = <Payload as RowStorage<Minima>>::new::<u64>(&mut context)?;
+                        <Payload as RowStorage<Minima>>::put(
+                            &mut rows,
+                            7,
+                            Payload(42),
+                            &mut context,
+                        );
+                        <Payload as RowStorage<Minima>>::edit_with(
+                            &mut rows,
+                            7,
+                            WriteMode::Replace,
+                            &mut context,
+                            |_, _| {
+                                committed.set(true);
+                                // Inject a live-provider mismatch after approved changes,
+                                // simulating a commit-time resource failure.
+                                *provider.borrow_mut() = Arena::format(VecMemory::new()).unwrap();
+                                Ok((Payload(43), ()))
+                            },
+                        )
+                    })())
+                })
+                .unwrap()
+        }));
+        assert!(committed.get());
+        let panic = failure.expect_err("commit failure returned normally");
+        let message = panic
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| panic.downcast_ref::<&str>().copied())
+            .unwrap_or("");
+        assert!(
+            message.contains("Ashroot Minima approved replacement"),
+            "{message}"
+        );
+    }
 
     #[test]
     fn stale_directory_entry_is_corruption_in_key_only_presence() {
