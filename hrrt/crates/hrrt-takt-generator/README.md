@@ -4,7 +4,7 @@ Generates typed heap workflow definitions from the unchanged Format-1 JSON sourc
 and Rust target bindings. Generated engines own ordinary heap execution data;
 no persistence memory, migration adapter or historical queue decoder is emitted.
 Reactor requests/replies, child coordination and public application calls use
-bounded Wire. See the [Wire guide](https://github.com/Neutrinomic/cdk-rsx/blob/75e858b29e266071aba051bcd1e7747a4fa69021/docs/wire.md).
+bounded Wire. See the [Wire guide](https://github.com/Neutrinomic/cdk-rsx/blob/481bafd811cc34abb6536f446e7f21c49e73026c/docs/wire.md).
 
 The source language's reserved-name validation and copied schema/corpus still
 mention `TaktCandidX`; that rejected identifier is not a codec dependency or reader.
