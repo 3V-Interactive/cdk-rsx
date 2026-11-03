@@ -9,7 +9,7 @@ Using SDK collections without Ashroot remains a separate supported choice.
 ## Keep managed tables in their domain's memory version
 
 Follow the SDK's canonical
-[owner folder and version layout](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/convention.md#owner-folders-and-versions).
+[owner folder and version layout](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/convention.md#owner-folders-and-versions).
 For a DAO, `governance/memory/vN.rs` owns its managed row/table/index/relationship
 declarations, interpreting rules and complete target-version converter, plus
 ordinary `Data` and `Children` when needed. A domain containing only the managed
@@ -125,7 +125,7 @@ policies must cover the remaining application interpretation. Reusing an old
 digest after changing a projection or comparator does not make old indexes
 valid. Use the SDK's separate physical and semantic admission contracts; never
 replace them with a root-digest waiver. See
-[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/upgrades.md).
+[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/upgrades.md).
 
 Preserve engine ownership differences. Native rows move admitted Nyxus owners.
 Hylix inputs transfer actual scoped stable owners; decoded snapshots and ordinary
@@ -143,7 +143,10 @@ therefore retain their successful prefix unless the application traps.
 `insert_many`, `replace_many` and `upsert_many` explicitly report that prefix and
 leave the remaining iterator suffix with the caller. For business work that must
 abort on rejection, return the error through `Database::atomic`; it traps the
-entire IC execution rather than implementing an operation-local savepoint.
+entire IC execution. This wrapper only turns a returned error into a trap;
+writes happen directly, with no overlay, deferred commit or local savepoint.
+If the surrounding code already traps on every failure, it needs no additional
+atomic wrapper. Expected caller/business refusals belong before the first write.
 
 Migration consumes and moves owning state. A failed conversion, including a
 target validation or uniqueness refusal after conversion has started, must fail

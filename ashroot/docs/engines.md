@@ -52,6 +52,24 @@ that factoring. Hylix-only applications can format/open a direct Hylix arena,
 attach it with `Store::with_hylix` and use `Resources::default()`. They need no
 Minima arena or feature. Nyxus-only applications need neither provider.
 
+For Hylix alone, provider setup is:
+
+```rust,ignore
+let arena = cdk_rsx_engine_hylix::Arena::format(bytes, HYLIX_CONTRACT)
+    .map_err(|_| ashroot::Error::Resource)?;
+let store = store.with_hylix(arena)?;
+let resources = ashroot::backend::Resources::default();
+```
+
+On restore, use `Arena::open(bytes, HYLIX_CONTRACT)` instead of `format`.
+Here `bytes` is the application's one physical provider, uniquely acquired
+after old-code teardown; `store` is initialized or canonically reopened first.
+Freeze the header contract in the root's exact memory version, select it in
+root admission, and use that same value to format/open the arena. The
+[Hylix lifecycle fixture](../../tests/canisters/hylix-probe/src/root/mod.rs)
+shows native/IC provider acquisition and teardown. Its additional admission and
+qualification machinery is not required by Ashroot.
+
 When Hylix and Minima share physical IC stable memory, Minima's arena owns that
 physical capability and supplies Hylix's virtual image through `hylix_memory()`.
 The [root lifecycle](../../tests/canisters/ashroot-probe/src/root/mod.rs) selects

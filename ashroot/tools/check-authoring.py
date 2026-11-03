@@ -128,9 +128,8 @@ actor.with(|scope, _| {
     Ok(())
 }).unwrap();
 actor.read(|scope, _| {
-    let score = db.read::<Source, _>(scope, |table| {
-        table.with_row(1, |row| row.map(|row| row.score))
-    }).unwrap();
+    let score = db.with_row::<Source, _>(scope, 1, |row| row.map(|row| row.score)).unwrap();
+    assert!(db.contains_key::<Source>(scope, 1).unwrap());
     assert_eq!(score, Some(7));
     Ok(())
 }).unwrap();
@@ -185,6 +184,11 @@ CASES = [
             Ok(db.read::<Source, _>(scope, |table| {
                 table.with_row(1, |row| row.unwrap())
             }).unwrap())
+        }).unwrap();''',
+     "pattern": r"lifetime may not live long enough|borrowed data escapes"},
+    {"name": "direct_row_borrow_escape", "body": r'''
+        let _escaped = actor.read(|scope, _| {
+            Ok(db.with_row::<Source, _>(scope, 1, |row| row.unwrap()).unwrap())
         }).unwrap();''',
      "pattern": r"lifetime may not live long enough|borrowed data escapes"},
     {"name": "query_cannot_write", "body": r'''

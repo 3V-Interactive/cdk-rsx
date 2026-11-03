@@ -59,6 +59,19 @@ configuration or feature choices that alter a captured file's interpretation.
 See the
 [complete interpretation obligation](convention.md#freeze-complete-interpretation-policies).
 
+For a record also used in public Wire messages, add the SDK's DTO attribute:
+
+```rust,ignore
+ashroot::record! {
+    #[cdk_rsx::dto]
+    pub struct Ballot { pub proposal: u64, pub yes: bool }
+}
+```
+
+`dto` supplies the ordinary Serialize, Deserialize and WireType derives with the
+SDK's Serde path. It affects message encoding; the selected engine still owns
+the row's storage representation. Use it on public DTOs without `record!` too.
+
 `TableSpec` is unsafe because engine data admission alone does not establish row
 immutability. Shared aliases must not change a stored row's logical contents or
 projected/reference keys. For example, putting an independently writable stable
@@ -152,13 +165,15 @@ board.insert::<Players>(scope, 7, player)?;
 board.replace::<Players>(scope, 7, replacement)?;
 
 // A read or write scope can lend read access:
-board.read::<Players, _>(access, |table| {
-    table.with_row(7, |row| row.map(|p| p.score))
-})?;
+let score = board.with_row::<Players, _>(access, 7, |row| row.map(|p| p.score))?;
+let exists = board.contains_key::<Players>(access, 7)?;
 ```
 
 `with_row` lends an immutable row only for its callback. Return an owned DTO or
-small copied fields. No row reference, table/index view, Store guard or borrowed
+small copied fields; use `row.copied()` for a `Copy` row. The callback result is
+returned unchanged: a callback returning `Result<T>` produces `Result<Result<T>>`.
+Use `read::<Table, _>` when an operation needs the table's indexes or several
+reads in one frame. No row reference, table/index view, Store guard or borrowed
 plan crosses await. Queries cannot acquire a write Scope. The database gate also
 rejects reentrant writes while its rows/indexes are being read or maintained.
 
@@ -192,6 +207,23 @@ rows as `None`. `contains_key(id)` checks one primary identity. The callback-onl
 `visit_rows` and caller-buffer `scan`/`scan_keys` remain useful for allocation-free
 output processing.
 
+The return shapes are explicit; the table and index operations below run inside
+`Database::read`:
+
+| Operation | Return value | Missing row or match |
+| --- | --- | --- |
+| `db.with_row::<T, _>(access, id, callback)` | `Result<R>` | Callback receives `None` |
+| `db.contains_key::<T>(access, id)` | `Result<bool>` | `Ok(false)` |
+| `table.rows(...)`, `table.lookup(...)` | `Iterator<Item = Result<R>>` | `lookup` mapper receives `None` |
+| `table.index_rows::<P, _>(...)` | `Result<Iterator<Item = Result<R>>>` | No matching index entries yields an empty iterator |
+| `table.index::<P>().entries(...)` | `Result<Iterator<Item = Result<(IndexKey, ID)>>>` | Empty iterator |
+| `table.index::<P>().first(key)` | `Option<ID>` | `None` |
+
+For fallible iterator construction, the outer `?` opens the cursor; each item
+still has its own result. `collect::<ashroot::Result<Vec<_>>>()` stops on the
+first item error. A secondary entry pointing to a missing primary row is
+corruption, not an ordinary absent match.
+
 The hard `max_visits` cap counts candidate rows or IDs before caller `filter`,
 `take`, `map` and `fold` combinators. Filtering ten candidates does not authorize
 reading more than ten to fill a page. A zero cap reads no rows; an error is
@@ -211,7 +243,7 @@ fn get<D: ashroot::DatabaseSpec, T: ashroot::TableIn<D>, R>(
     db: &ashroot::Database<D>, access: &impl cdk_rsx_store::Access,
     id: T::Key, read: impl FnOnce(&T::Row) -> R,
 ) -> ashroot::Result<Option<R>> {
-    db.read::<T, _>(access, |table| table.with_row(id, |row| row.map(read)))
+    db.with_row::<T, _>(access, id, |row| row.map(read))
 }
 ```
 
@@ -243,8 +275,11 @@ These prefix operations do not validate an entire input stream in advance.
 
 For atomic business work, use `database.atomic(scope, |database, scope| { ... })`.
 The closure returns `ashroot::Result<R>`; success returns `R`, and an error traps
-the whole IC execution, including earlier writes in that execution. Convert a
-batch failure with `?` when that failure should abort its successful prefix.
+the whole IC execution, including earlier writes in that execution and writes
+to other modules. Writes happen directly; this wrapper turns a returned error
+into a trap. It adds no overlay, deferred commit or local transaction boundary.
+Code that already guarantees a trap on every failure needs no extra wrapper.
+Convert a batch failure with `?` when that failure should abort its successful prefix.
 This uses IC execution rollback and supplies no local savepoint or undo journal.
 No scope, callback or input owner crosses await. Native hosts must discard or
 restore the whole Store and providers after a caught failure; the database is
@@ -254,6 +289,15 @@ An expected single-operation `Err` preserves that operation's rows and indexes.
 Commit/storage failure traps for IC rollback. Returning an `Err` from an outer
 Store closure alone does not reverse earlier writes; use the explicit atomic
 wrapper when a business rejection must abort the complete IC execution.
+
+Check caller authorization, balances and other expected business refusals before
+the first write. Then coordinate managed rows and separate raw owners in the
+same synchronous Actor scope. The [treasury example](../examples/treasury/main.rs)
+and its [transfer operation](../examples/treasury/wallet/mod.rs) show that sequence
+with ordinary SDK state and indexed rows. Run it with `cargo run --manifest-path
+ashroot/Cargo.toml --example treasury --features hylix`. Each owner keeps its key
+private; rollback follows the IC execution, not database membership. This native
+example checks business preflight and successful writes, not IC rollback.
 
 ## Foreign keys and bounded deletion
 
@@ -312,6 +356,22 @@ or ownership contracts. Use and qualify the exact enabled feature/backend pair.
 Hylix owning fields must be moved/retired correctly; cloning a decoded offset
 record does not create a new owning row. Ordinary stable-value Drop is inert.
 Resource-free index keys do not remove the row's independent ownership rules.
+
+| Row or operation | Input construction |
+| --- | --- |
+| Nyxus or Minima resource-free row | Pass the owned `Row` directly |
+| Hylix resource-free `record!` row | Inside `ownership::scope`, pass `row.into_stable(owners)` |
+| New Hylix row derived with `OwnedRecord` | `Row::from_owned_fields(owners, RowFields { ... })`; each field is an actual owner, such as `owners.plain(value)` or `owners.blob(bytes)` |
+| Move fields from an existing Hylix owner | `Row::split_owned(owner)`, then build the target from the moved field owners |
+
+`OwnedRecord` supplies field moves and construction; it does not supply
+`into_stable`. That convenience belongs to resource-free `record!` rows.
+`ownership::scope` creates a lexical ownership brand, not a write overlay or
+transaction. Insert/replace consumes the temporary owner; unused owning fields
+retire on ordinary Drop. See the SDK's
+[owning-record example](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs)
+for complete nested field moves.
+
 Minima cannot present a frozen hash map as a mutable primary table. Its retained
 descriptors and actual stable blocks participate in ownership/admission.
 
@@ -320,7 +380,7 @@ to the supplied root, and borrowing remains synchronous. When Hylix and Minima
 coexist, one Minima stable authority must provide Hylix's virtual byte image;
 independent allocators cannot both claim physical stable memory. Reconstruct
 transient provider bindings after KEEP and qualify the actual installed artifact.
-See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/engines.md).
+See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/engines.md).
 
 ## Custom index capabilities
 
@@ -379,7 +439,7 @@ upgrade, with DTS allowed to span scheduler rounds. Application continuation
 messages, background migration jobs and migration-denial flags are outside the
 chosen architecture. Actual populated KEEP, wrong-contract
 rejection and trap rollback are separate qualification gates. See
-[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/upgrades.md).
+[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/upgrades.md).
 
 ## Check authoring boundaries
 

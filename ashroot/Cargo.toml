@@ -43,3 +43,8 @@ debug = 0
 incremental = false
 debug-assertions = true
 overflow-checks = true
+
+[[example]]
+name = "treasury"
+path = "examples/treasury/main.rs"
+required-features = ["hylix"]

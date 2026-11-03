@@ -696,6 +696,26 @@ impl<D: DatabaseSpec> Database<D> {
             })
         })
     }
+    /// Lend one primary row directly to a synchronous callback. Return copied
+    /// fields or owned DTOs; the borrowed row cannot leave the callback.
+    pub fn with_row<S, R>(
+        &self,
+        access: &impl Access,
+        id: S::Key,
+        read: impl FnOnce(Option<&S::Row>) -> R,
+    ) -> Result<R>
+    where
+        S: TableIn<D>,
+    {
+        self.read::<S, _>(access, |table| table.with_row(id, read))
+    }
+    /// Test one primary identity in the current actor frame.
+    pub fn contains_key<S>(&self, access: &impl Access, id: S::Key) -> Result<bool>
+    where
+        S: TableIn<D>,
+    {
+        self.with_row::<S, _>(access, id, |row| row.is_some())
+    }
     pub fn insert<'a, S>(&self, scope: &Scope<'_>, id: S::Key, input: RowInput<'a, S>) -> Result<()>
     where
         S: TableIn<D>,
