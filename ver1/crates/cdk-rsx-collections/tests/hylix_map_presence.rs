@@ -1,4 +1,4 @@
-use cdk_rsx_collections::hylix::{self, Blob, Map, Shared, ownership};
+use cdk_rsx_collections::hylix::{self, Blob, Key, Map, Shared, ownership};
 use cdk_rsx_engine_hylix::{Codec, HylixValue};
 include!("support_hylix/counting.rs");
 
@@ -30,7 +30,7 @@ unsafe impl HylixValue for Value {
 }
 
 #[test]
-fn presence_searches_multilevel_tree_without_decoding_or_retiring_values() {
+fn explicit_presence_searches_multilevel_tree_without_decoding_or_retiring_values() {
     const ROWS: u64 = 1024;
     let mut storage = Counted::fresh();
     let mut map = Map::<u64, Value>::new();
@@ -53,23 +53,29 @@ fn presence_searches_multilevel_tree_without_decoding_or_retiring_values() {
     let before = storage.counts.clone();
     using_read(&storage, || {
         for id in 0..ROWS {
-            assert!(map.contains_key(&(id * 2)));
-            assert!(!map.contains_key(&(id * 2 + 1)));
+            assert!(map.contains_by(|saved| saved.cmp(&(id * 2))));
+            assert!(!map.contains_by(|saved| saved.cmp(&(id * 2 + 1))));
         }
-        assert!(!map.contains_key(&u64::MAX));
+        assert!(!map.contains_by(|saved| saved.cmp(&u64::MAX)));
         assert_eq!(
             VALUE_DECODES.get(),
             0,
             "presence must not run a value codec"
         );
         assert_eq!(VALUE_RETIRES.get(), 0);
+        assert!(map.contains_key(&314));
+        assert_eq!(
+            VALUE_DECODES.get(),
+            1,
+            "the existing key API retains its ordinary read path"
+        );
         assert_eq!(
             map.get(&314).unwrap().0.to_transient(),
             157u64.to_le_bytes()
         );
         assert_eq!(
             VALUE_DECODES.get(),
-            1,
+            2,
             "ordinary get is the positive decode control"
         );
         Ok(())
@@ -91,7 +97,7 @@ fn presence_searches_multilevel_tree_without_decoding_or_retiring_values() {
 }
 
 #[test]
-fn presence_accepts_borrowed_stable_string_keys() {
+fn explicit_presence_accepts_borrowed_stable_string_keys() {
     let mut storage = Counted::fresh();
     let mut map = Map::<hylix::String, Value>::new();
     using(&mut storage, || {
@@ -111,10 +117,11 @@ fn presence_accepts_borrowed_stable_string_keys() {
     VALUE_RETIRES.set(0);
     using_read(&storage, || {
         for id in 0..128 {
-            assert!(map.contains_key(format!("member-{id:04}").as_str()));
+            let key = format!("member-{id:04}");
+            assert!(map.contains_by(|saved| saved.compare(key.as_str(), &storage)));
         }
-        assert!(!map.contains_key("member-0128"));
-        assert!(!map.contains_key("before"));
+        assert!(!map.contains_by(|saved| saved.compare("member-0128", &storage)));
+        assert!(!map.contains_by(|saved| saved.compare("before", &storage)));
         assert_eq!((VALUE_DECODES.get(), VALUE_RETIRES.get()), (0, 0));
         Ok(())
     })

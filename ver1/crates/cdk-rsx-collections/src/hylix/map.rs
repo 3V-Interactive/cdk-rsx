@@ -498,6 +498,14 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
         }
         Ok(false)
     }
+    /// Test primary identity with a comparison, without decoding the value.
+    /// Node headers, search keys and child identities are still validated.
+    /// An explicit value read is required to validate value codec bytes.
+    pub fn contains_by(&self, compare: impl Fn(&K) -> Ordering) -> bool {
+        must(with_storage_read(|storage| {
+            Self::contains_from(storage, self.root, &compare)
+        }))
+    }
     pub fn get_by(&self, compare: impl Fn(&K) -> Ordering) -> Option<Read<'_, V>> {
         must(with_storage_read(|storage| {
             self.locate_by(storage, &compare)
@@ -561,15 +569,11 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
         }))
         .map(|(value, block, at)| Edit::new(value, block, at))
     }
-    /// Test key presence without decoding the value. Search-path keys, node
-    /// headers and block identities are checked; value codecs run only on reads.
     pub fn contains_key<Q: ?Sized>(&self, key: &Q) -> bool
     where
         K: Key<Q>,
     {
-        must(with_storage_read(|storage| {
-            Self::contains_from(storage, self.root, &|saved| saved.compare(key, storage))
-        }))
+        self.get(key).is_some()
     }
 }
 impl<K: Key<K>, V: HylixValue> Map<K, V> {
