@@ -1,6 +1,7 @@
 //! Target-independent fixture rows and complete public verification snapshots.
 use cdk_rsx_collections::hylix::OwnedRecord;
 
+#[cdk_rsx::dto]
 #[derive(
     Clone,
     Copy,
@@ -11,11 +12,7 @@ use cdk_rsx_collections::hylix::OwnedRecord;
     cdk_rsx_engine_hylix::Codec,
     cdk_rsx_engine_hylix::HylixValue,
     OwnedRecord,
-    cdk_rsx::serde::Serialize,
-    cdk_rsx::serde::Deserialize,
-    cdk_rsx::WireType,
 )]
-#[serde(crate = "cdk_rsx::serde")]
 pub struct Row {
     pub a: u64,
     pub b: u64,
@@ -51,10 +48,8 @@ impl cdk_rsx_engine_minima::Fixed for Row {
     }
 }
 
-#[derive(
-    Debug, PartialEq, Eq, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType,
-)]
-#[serde(crate = "cdk_rsx::serde")]
+#[cdk_rsx::dto]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Snapshot {
     pub people: Vec<(u64, Row)>,
     pub cars: Vec<(u64, Row)>,
@@ -70,24 +65,24 @@ pub struct Snapshot {
     pub lock_passes: Vec<(u64, u64)>,
 }
 
-#[derive(Debug, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
-#[serde(crate = "cdk_rsx::serde")]
+#[cdk_rsx::dto]
+#[derive(Debug)]
 pub struct Outcome {
     pub code: u8,
     pub changed: u64,
     pub body_instructions: u64,
 }
 
-#[derive(Debug, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
-#[serde(crate = "cdk_rsx::serde")]
+#[cdk_rsx::dto]
+#[derive(Debug)]
 pub struct Effects {
     pub code: u8,
     pub deleted: u64,
     pub nullified: u64,
     pub body_instructions: u64,
 }
-#[derive(Debug, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
-#[serde(crate = "cdk_rsx::serde")]
+#[cdk_rsx::dto]
+#[derive(Debug)]
 pub struct BatchOutcome {
     pub code: u8,
     pub inserted: u64,
