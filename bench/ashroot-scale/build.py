@@ -175,7 +175,9 @@ def main():
             "applicationMethods": len(interface["methods"]),
             "queries": sum(m["mode"] == "query" for m in interface["methods"]),
             "updates": sum(m["mode"] == "update" for m in interface["methods"]),
-            "namedWireTypes": len(interface["types"]),
+            "declaredRustDtos": 8 + 2 * a.public_api,
+            "declaredRustDtosBasis": "maintained fixture config::NAMED_DTOS (source declaration)",
+            "publishedWireDefinitions": len(interface["types"]),
             "methodNames": [m["name"] for m in interface["methods"]],
             "wireJsonBytes": (artifact / "scale.wire.json").stat().st_size,
         }

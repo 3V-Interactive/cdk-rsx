@@ -65,7 +65,7 @@ export async function main(){const hostRoot=resolve(join(here,'../..')),source=r
     const submitted=gzipSync(wasm,{mtime:0});assert.deepEqual(gunzipSync(submitted),wasm);
     const value={version,stem,manifest,iface,runtime,wasm:submitted,submittedPayloadSha256:sha(submitted),uncompressedBytes:wasm.length,wasmSha256:sha(wasm)};
     artifacts[version]={stem,manifest:await record(manifestPath),filesChecked,wasmSha256:value.wasmSha256,submittedPayloadSha256:value.submittedPayloadSha256,uncompressedBytes:wasm.length,
-      methods:iface.methods.length,namedDtos:Object.keys(iface.types).length,runtime:await record(stem+'.wire.runtime.mjs'),codec:await record(stem+'.wire.codec.mjs')};return value;}
+      methods:iface.methods.length,declaredRustDtos:null,publishedWireDefinitions:Object.keys(iface.types).length,runtime:await record(stem+'.wire.runtime.mjs'),codec:await record(stem+'.wire.codec.mjs')};return value;}
   let session,id,active,client,ordinal=0;const measurements=[],phases=[],calls={queries:0,updates:0,requestBytes:0,responseBytes:0};
   const controller=Principal.anonymous();
   function bind(a){active=a;client=transport({pic:session.pic,canisterId:id,iface:a.iface,runtime:a.runtime,sender:controller,
@@ -90,7 +90,8 @@ export async function main(){const hostRoot=resolve(join(here,'../..')),source=r
     session=await createSession({outputDir:output,binaryPath:binary});
     id=await session.pic.createCanister({sender:controller,controllers:[controller],cycles:1_000_000_000_000_000n});
     bind(first);await session.pic.installCode({canisterId:id,sender:controller,wasm:first.wasm,arg:client.init});
-    const app=client.app,info=await app.info();const installed=await inspectCanister(session,id,{sender:controller,label:'installed'});
+    const app=client.app,info=await app.info();artifacts.v1.declaredRustDtos=info.named_dtos??null;
+    const installed=await inspectCanister(session,id,{sender:controller,label:'installed'});
     assert.equal(Buffer.from(installed.status.module_hash[0]).toString('hex'),first.submittedPayloadSha256);
     const result=await calibrate({app,info,iface:first.iface,configuration:receipt.configuration,population,
       invoke:(req,meta)=>capture(meta.label,()=>client.app.run(req),{...meta,mode:'update'}),
@@ -99,6 +100,7 @@ export async function main(){const hostRoot=resolve(join(here,'../..')),source=r
         arg:transport({pic:session.pic,canisterId:id,iface:second.iface,runtime:second.runtime,sender:controller}).init,
         upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}}),{work,expectedCalls:null,mode:'upgrade'});
         const next=bind(second),nextInfo=await next.info(),status=await inspectCanister(session,id,{sender:controller,label:'upgraded'});
+        artifacts.v2.declaredRustDtos=nextInfo.named_dtos??null;
         assert.equal(Buffer.from(status.status.module_hash[0]).toString('hex'),second.submittedPayloadSha256);return{app:next,info:nextInfo,iface:second.iface};}:null,
       onPhase:async(label,world)=>{const state=await save(`states/${label}.json`,{version:world.version,tables:world.inspect(),primary:world.tables.map((_,table)=>({table,rows:world.primary(table)})),expectedIndexes:world.tables.map((_,table)=>({table,indexes:world.indexes(table)}))});
         phases.push({label,state:await record(state),resources:await inspectCanister(session,id,{sender:controller,label})});}});
