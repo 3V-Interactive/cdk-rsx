@@ -97,8 +97,8 @@ The maintained IC calibration runner consumes a canonical `matrix.json` receipt
 from this builder. It verifies every recorded build input/output, uses each
 artifact's own SDK Wire codec and starts one owned server with the qualified
 PocketIC binary. Frozen artifact/source directories must remain unchanged.
-`--source-root` selects host helpers, separately from the receipt's canister
-source identities. Results must use a fresh directory outside this package.
+`--source-root` must match the artifact's actual canister source checkout.
+Host helpers load beside the frozen runner and are receipted separately. Results must use a fresh directory outside this package.
 
 ```sh
 npm ci --ignore-scripts --prefix tests/pocketic
