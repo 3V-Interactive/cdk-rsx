@@ -233,7 +233,7 @@ impl<R: HylixValue> RowStorage<Hylix> for R {
         if total > limit {
             return Err(Error::Limit);
         }
-        out.extend(rows.entries.keys().map(|key| key.0));
+        out.extend(rows.entries.range_keys(..).map(|key| key.0));
         Ok(())
     }
     fn scan_keys<I: PrimaryKey>(
@@ -252,9 +252,9 @@ impl<R: HylixValue> RowStorage<Hylix> for R {
         }
         let bounds = (bounds.0.map(Encoded), bounds.1.map(Encoded));
         let mut written = 0;
-        // The SDK range performs a lower-bound seek and decodes only selected
-        // fixed rows. Nested stable payloads are not traversed or copied here.
-        for (key, _) in rows.entries.range(bounds).take(out.len()) {
+        // Key-only traversal retains checked node access without decoding the
+        // selected row values or their nested stable payload descriptors.
+        for key in rows.entries.range_keys(bounds).take(out.len()) {
             out[written] = key.0;
             written += 1;
         }

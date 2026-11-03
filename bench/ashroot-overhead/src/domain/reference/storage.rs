@@ -355,12 +355,16 @@ pub(super) fn remove_with<R: Stored, T>(
     let output = prepare(&old)?;
     drop(old);
     resources
-        .with(|storage, workspace| {
-            rows.slots
-                .remove(storage, id, workspace)
+        .write(|storage| {
+            if rows
+                .slots
+                .remove_discard(storage, id)
                 .map_err(|_| Error::Corrupt)?
-                .ok_or(Error::Corrupt)
-                .map(drop)
+            {
+                Ok(())
+            } else {
+                Err(Error::Corrupt)
+            }
         })
         .expect("direct Minima approved removal");
     entry.remove();
@@ -436,12 +440,16 @@ pub fn remove<R: Stored>(rows: &mut Rows<R>, key: Id, resources: &Resources) -> 
         let id = cdk_rsx_collections_minima::SlotId::new(rows.slots.identity(), index, generation)
             .expect("direct Minima removal identity");
         resources
-            .with(|storage, workspace| {
-                rows.slots
-                    .remove(storage, id, workspace)
+            .write(|storage| {
+                if rows
+                    .slots
+                    .remove_discard(storage, id)
                     .map_err(|_| Error::Corrupt)?
-                    .ok_or(Error::Corrupt)
-                    .map(drop)
+                {
+                    Ok(())
+                } else {
+                    Err(Error::Corrupt)
+                }
             })
             .expect("direct Minima removal");
         entry.remove();
@@ -519,8 +527,8 @@ pub fn key_visit<R: Stored>(
     }
     #[cfg(feature = "hylix")]
     {
-        for (id, _) in rows
-            .range((range.0.map(Encoded), range.1.map(Encoded)))
+        for id in rows
+            .range_keys((range.0.map(Encoded), range.1.map(Encoded)))
             .take(limit)
         {
             n += 1;

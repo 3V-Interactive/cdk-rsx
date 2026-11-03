@@ -111,15 +111,14 @@ fn allocate_slot<R: Fixed>(
         .expect("Ashroot Minima approved insertion")
 }
 fn remove_slot<R: Fixed>(slots: &mut SlotArena<R>, id: SlotId, context: &mut Context<'_>) {
-    let removed = context
-        .with_minima(|storage, workspace| {
-            slots
-                .remove(storage, id, workspace)
-                .map_err(|_| Error::Corrupt)
-        })
+    let mut storage = context
+        .minima_storage()
+        .expect("Ashroot Minima removal provider");
+    let removed = slots
+        .remove_discard(&mut *storage, id)
+        .map_err(|_| Error::Corrupt)
         .expect("Ashroot Minima approved removal");
-    crate::invariant(removed.is_some());
-    drop(removed);
+    crate::invariant(removed);
 }
 
 /// A collection owns its rooted authority once. Each directory payload therefore
@@ -434,14 +433,7 @@ impl<R: Fixed> RowStorage<Minima> for R {
             .expect("Ashroot Minima primary missing");
         let id = SlotId::new(rows.slots.identity(), index, generation)
             .expect("Ashroot Minima slot identity");
-        let removed = context
-            .with_minima(|storage, workspace| {
-                rows.slots
-                    .remove(storage, id, workspace)
-                    .map_err(|_| Error::Corrupt)
-            })
-            .expect("Ashroot Minima row removal");
-        crate::invariant(removed.is_some());
+        remove_slot(&mut rows.slots, id, context);
         crate::invariant(rows.primary.remove(&key).is_some());
     }
     fn remove_with<I: PrimaryKey, T>(
@@ -681,7 +673,11 @@ mod tests {
                 )?,
                 43
             );
-            assert_eq!(DECODES.with(core::cell::Cell::get), 2);
+            assert_eq!(
+                DECODES.with(core::cell::Cell::get),
+                1,
+                "preflight decodes once; committed discard does not decode again"
+            );
             assert_eq!(
                 <Payload as RowStorage<Minima>>::remove_with::<_, ()>(
                     &mut rows,
