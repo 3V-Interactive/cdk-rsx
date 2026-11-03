@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {resolve,join,basename} from 'node:path';
-import {heavyArtifact} from './heavy-artifact.mjs';
+import {heavyArtifact,assertHeavyProfile} from './heavy-artifact.mjs';
 import {rechainFormat} from '../bench/fourcans-rsx/support/rechain-client.mjs';
 const [runArg,buildArg,mode]=process.argv.slice(2);
 assert.ok(runArg&&buildArg,'usage: node rrt/tools/audit-heavy.mjs RUN_DIR ARTIFACT_DIR [--archived-metadata]');
@@ -74,7 +74,7 @@ if(heap){
  assert.equal(memory.startup,'guard-bootstrap-and-clean-then-static-replay-then-catalog-admission');
  assert.equal(memory.upgrade_option,'wasm_memory_persistence=keep');assert.equal(memory.memory64,true);assert.equal(memory.pointer_width,64);
  assert.equal(memory.raw_methods.reactor_turn,'update');assert.equal(memory.raw_methods['<cdk-rsx internal> timer_executor'],'update');
- assert.deepEqual(manifest.canonicalBuild.profile,{lto:'thin',codegen_units:1,opt_level:3,panic:'abort'});
+ assertHeavyProfile(manifest.canonicalBuild);
  assert.equal(manifest.canonicalBuild.runtime,'typed-root');assert.equal(manifest.canonicalBuild.cargo_fingerprint,'content');
 }
 const heapGraphHashes={
