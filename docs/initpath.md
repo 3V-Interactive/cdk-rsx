@@ -146,6 +146,14 @@ nor hash source files. Upgrade admission keeps its compiled contract comparison.
    is published only after all spans succeed. Failures after stable allocation,
    including source fill or later publication failures, must trap for IC rollback.
 
+   Hylix [temporary owners](../ver1/crates/cdk-rsx-collections/src/hylix/ownership.rs)
+   check their loans before retirement. With
+   `cfg(all(target_family = "wasm", panic = "abort"))`, their drop guards skip the
+   thread panic-state read: a panic cannot resume the invocation, and IC rollback
+   discards its writes, including retirement from an explicit drop inside a panic
+   hook. Native and unwinding builds retain `std::thread::panicking` quarantine
+   guards. Loan, generation and retirement checks remain in both paths.
+
 7. For Wire methods, [reply handling](../ver1/crates/cdk-rsx/src/wasm.rs)
    encodes the declared return value under the response budget before appending
    bytes and replying. The upstream encoder measures its bounded size, then
