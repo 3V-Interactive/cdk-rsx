@@ -3,6 +3,14 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
+The [Ashroot and SDK qualification](../../experiments/2026-11-03-ashroot-core/qualification.md)
+records fresh default-Wire Nyxus/Hylix controls for the explicit optional
+presence primitive and original SDK conversion errors. Both preserve complete
+execution metrics; Hylix's total cycle charge differs by 684 cycles. Its shared
+[evidence package](../../experiments/2026-11-03-ashroot-core/evidence/README.md)
+retains raw traces, source closures and exact artifacts for both controls and
+two rejected variants, alongside Ashroot's separate integrity/cost qualification.
+
 The [LZ4 SIMD round](../bench-2026-10-30-lz4-simd.md) selects bounded vector
 match extension after an inline scalar prefix. It keeps the upstream decoder,
 exact packet bytes and unchanged complete workload/latency/page costs, with
