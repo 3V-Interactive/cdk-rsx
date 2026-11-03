@@ -938,6 +938,16 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
             finished: false,
         }
     }
+    /// Traverse selected keys without decoding or validating their values.
+    /// Node headers, search keys and child identities retain the ordinary
+    /// range checks. Explicit value reads validate value codec bytes.
+    pub fn range_keys<R: RangeBounds<K>>(&self, bounds: R) -> impl Iterator<Item = Read<'_, K>> {
+        KeyRange {
+            inner: Iter::seek(self, bounds.start_bound()),
+            bounds,
+            finished: false,
+        }
+    }
 }
 
 impl<K: HylixValue, V: HylixValue> Codec for Map<K, V> {
@@ -1024,6 +1034,22 @@ impl<'a, K: HylixValue, V: HylixValue> Iter<'a, K, V> {
             }
         }
     }
+    fn next_key(&mut self) -> Option<Read<'a, K>> {
+        loop {
+            let top = self.frames.last_mut()?;
+            if top.next < top.node.count {
+                let key = must(Map::<K, V>::key_at(&top.node, top.next));
+                top.next += 1;
+                let child = must(Map::<K, V>::child_at(&top.node, top.next));
+                if let Some(child) = child {
+                    self.descend(child);
+                }
+                self.remaining -= 1;
+                return Some(Read::new(key));
+            }
+            self.frames.pop();
+        }
+    }
 }
 impl<'a, K: Key<K>, V: HylixValue> Iter<'a, K, V> {
     fn seek(map: &'a Map<K, V>, start: Bound<&K>) -> Self {
@@ -1107,6 +1133,44 @@ impl<'a, K: Key<K>, V: HylixValue, R: RangeBounds<K>> Iterator for Range<'a, K, 
             None
         } else {
             Some(item)
+        }
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        (
+            0,
+            Some(if self.finished {
+                0
+            } else {
+                self.inner.remaining
+            }),
+        )
+    }
+}
+
+struct KeyRange<'a, K: Key<K>, V: HylixValue, R: RangeBounds<K>> {
+    inner: Iter<'a, K, V>,
+    bounds: R,
+    finished: bool,
+}
+impl<'a, K: Key<K>, V: HylixValue, R: RangeBounds<K>> Iterator for KeyRange<'a, K, V, R> {
+    type Item = Read<'a, K>;
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.finished {
+            return None;
+        }
+        let key = self.inner.next_key()?;
+        let after = must(with_storage_read(|storage| {
+            Ok(match self.bounds.end_bound() {
+                Bound::Included(end) => key.compare(end, storage) == Ordering::Greater,
+                Bound::Excluded(end) => key.compare(end, storage) != Ordering::Less,
+                Bound::Unbounded => false,
+            })
+        }));
+        if after {
+            self.finished = true;
+            None
+        } else {
+            Some(key)
         }
     }
     fn size_hint(&self) -> (usize, Option<usize>) {
