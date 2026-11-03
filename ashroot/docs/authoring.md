@@ -8,6 +8,9 @@ MemoryKey, mutable stored row, raw index or individual table attachment.
 
 The [native leaderboard example](../examples/leaderboard.rs) shows complete
 installation, binding, insertion, replacement and a descending score query.
+The [runnable canister](../../tests/canisters/ashroot-probe/README.md) adds a
+domain-owned layout, provider setup, exact version selection and complete
+one-upgrade converters. Start there for an application lifecycle.
 The [integration fixture](../tests/tables.rs) adds multiple tables and foreign
 keys. These native examples do not establish actual canister KEEP or rollback.
 Read the [authoring obligations](convention.md) before implementing unsafe table
@@ -15,46 +18,46 @@ or index contracts, and the [engine guide](engines.md) before selecting storage.
 
 ## Declare a row, projection and table
 
-Use ordinary Rust. There is no schema file, external generator or runtime name
-registry. The primary ID is a separate operation argument; replacement keeps it.
-This example uses Nyxus and a row that does not require `Clone`:
+Declare schemas with ordinary Rust. The primary ID is a separate operation
+argument; replacement keeps it.
+Keep these declarations in the owning domain's `memory/v1.rs`, following the
+[layout convention](convention.md#keep-managed-tables-in-their-domains-memory-version).
+For resource-free fields, the small declaration helpers remove mechanical
+implementations while keeping the ordinary traits available:
 
 ```rust,ignore
-use ashroot::{Descending, I0, Projection, Result, TableSpec, Text};
-use ashroot::backend::Nyxus;
-use cdk_rsx_engine_nyxus::NyxusData;
+use ashroot::{Descending, I0, Text};
 
-#[derive(NyxusData)]
-struct Player { name: Text<24>, score: u32 }
-struct Players;
-struct ByScore;
-
-impl Projection<Players> for ByScore {
-    type Key = u32;
-    type Position = I0;
-    const POLICY: [u8; 32] = PLAYER_SCORE_POLICY;
-    fn project(row: &Player) -> Result<Option<u32>> { Ok(Some(row.score)) }
+const POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("v1.rs");
+ashroot::record! {
+    struct Player { name: Text<24>, score: u32 }
+}
+ashroot::projection! {
+    ByScore for Players [I0] -> u32 {
+        dependencies: [POLICY], project: |row| Ok(Some(row.score)),
+    }
 }
 
 // SAFETY: Player has no independently mutable aliases; validation/projection
 // are pure, and the declared policies include their complete interpretation.
-unsafe impl TableSpec for Players {
-    type Key = u64;
-    type Row = Player;
-    type Backend = Nyxus;
-    type Indexes = ashroot::list![Descending<ByScore>];
-    type Position = I0;
-    const POLICY: [u8; 32] = PLAYER_SCHEMA_POLICY;
+ashroot::table! {
+    unsafe Players {
+        key: u64, row: Player, backend: ashroot::backend::Nyxus,
+        position: I0, indexes: ashroot::list![Descending<ByScore>], policy: POLICY,
+    }
 }
 ```
 
-`PLAYER_SCORE_POLICY` and `PLAYER_SCHEMA_POLICY` are application-owned frozen
-contracts, not arbitrary version numbers. For a small example they can be
-`semantic_source("player-v1", &[include_str!("v1.rs")])` from the relevant SDK
-Memory ABI crate. Larger applications should explicitly include every custom
-comparator, projection helper, validation rule and interpretation-changing
-configuration in the appropriate owner contract. Do not copy a digest from an
-unrelated application or alias a changed interpretation to keep an old image.
+`record!` supplies immutable resource-free row contracts for the enabled engines.
+An owning Nyxus row can instead derive `NyxusData`; Hylix owning rows use their
+real scoped constructors. Neither kind needs `Clone`. `projection!` captures its
+inline body; its dependencies capture external helpers and configuration.
+`POLICY` is a frozen source contract, not an arbitrary version number. Include
+additional interpreting sources explicitly and actually select their policies
+in the owning declarations. Use `semantic_contract` to include compiled
+configuration or feature choices that alter a captured file's interpretation.
+See the
+[complete interpretation obligation](convention.md#freeze-complete-interpretation-policies).
 
 `TableSpec` is unsafe because engine data admission alone does not establish row
 immutability. Shared aliases must not change a stored row's logical contents or
@@ -77,11 +80,8 @@ at its declared position. Bounded deletion planning handles cascade cycles and
 deduplicates rows before mutation.
 
 ```rust,ignore
-struct Leaderboard;
-impl ashroot::DatabaseSpec for Leaderboard {
-    type Key = u64;
-    type Tables = ashroot::list![Players];
-    const POLICY: [u8; 32] = DATABASE_POLICY;
+ashroot::database! {
+    Leaderboard { key: u64, tables: [Players], policy: POLICY }
 }
 ```
 
@@ -101,11 +101,12 @@ validated on decode. Encoded integer byte order is not the index sort order.
 
 ## Install and bind through the owning application
 
-Use `ashroot::memory!` for the root version's named opaque attachments. Each field
-names a module memory type; the helper supplies its accounted `ChildSlot`:
+Use the SDK's `cdk_rsx_store::module_memory!` for an owner's named opaque
+attachments. Each field names a module memory type; the helper supplies its
+accounted `ChildSlot`:
 
 ```rust,ignore
-ashroot::memory! {
+cdk_rsx_store::module_memory! {
     owner = crate::root,
     data = (),
     dependencies = [ROOT_POLICY];
@@ -116,11 +117,13 @@ ashroot::memory! {
 }
 ```
 
-The helper retains the SDK's complete physical/ownership certificates and adds
-its own implementation policy. Its internal generic parameters normalize child
-projections for the pinned reflection compiler; callers use ordinary `Memory`,
+The helper retains the SDK's complete physical/ownership certificates. Its
+internal generic parameters normalize child projections for the pinned
+reflection compiler; callers use ordinary `Memory`,
 `Actor<Memory>`, the owner-private module `KEY` and named attachment fields. It
 also accepts ordinary SDK module memory markers in the same child group.
+When the database is the domain's entire persistent state, attach that opaque
+database directly; an extra empty persistent wrapper adds no useful ownership.
 
 In the same Store write scope, create the database with
 `Database::<Leaderboard>::create(scope, &resources)` and attach its returned
@@ -198,6 +201,19 @@ query layer creates no complete result array; `collect` allocates only when the
 caller requests a collection. Existing backend cursors can use bounded scratch
 space for their seek/traversal state. No iterator, scope or resource loan crosses
 await.
+
+Reusable helpers need only the public `TableIn<D>` membership bound. The library
+derives this sealed proof from the closed schema; applications do not implement
+it or name internal table traversal traits:
+
+```rust,ignore
+fn get<D: ashroot::DatabaseSpec, T: ashroot::TableIn<D>, R>(
+    db: &ashroot::Database<D>, access: &impl cdk_rsx_store::Access,
+    id: T::Key, read: impl FnOnce(&T::Row) -> R,
+) -> ashroot::Result<Option<R>> {
+    db.read::<T, _>(access, |table| table.with_row(id, |row| row.map(read)))
+}
+```
 
 `insert` rejects duplicate primary IDs; `replace` requires an existing ID.
 `upsert` handles either case and returns `PutOutcome::Inserted` or `Replaced`.
@@ -304,7 +320,7 @@ to the supplied root, and borrowing remains synchronous. When Hylix and Minima
 coexist, one Minima stable authority must provide Hylix's virtual byte image;
 independent allocators cannot both claim physical stable memory. Reconstruct
 transient provider bindings after KEEP and qualify the actual installed artifact.
-See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/engines.md).
+See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/engines.md).
 
 ## Custom index capabilities
 
@@ -341,8 +357,19 @@ indexes can change. Mapped rows preserve primary IDs. `NativeValues` and
 `HylixValues` move owning fields when adding/removing row fields. Every target
 foreign key is checked against the complete new database before publication.
 It traps on refusal or failed conversion, including new uniqueness conflicts.
+The trap retains its phase, the available zero-based source/target table
+positions and the original error. For example, `Ashroot migration validate
+failed (target table 1): MissingParent { table: 0 }` identifies a target foreign
+validation failure instead of collapsing it into `Conversion`.
 See [engine changes](engines.md) and the
-[versioned fixture](../../tests/canisters/ashroot-probe/src/root/memory/mod.rs).
+[versioned domain converter](../../tests/canisters/ashroot-probe/src/fleet/memory/v2.rs).
+
+Keep the complete target action list, bounds and mapper helpers in that target
+`memory/vN.rs`; the root's converter delegates to its exact version. The selector
+`memory/mod.rs` contains no conversion code. Additional helper files must be
+wired source/dependency inputs. Follow the
+[layout and policy conventions](convention.md#keep-managed-tables-in-their-domains-memory-version)
+instead of relying on transitive Rust imports to capture their meaning.
 
 The owner converts its own memory and delegates opaque children. Recode mappers
 construct target inputs and use their Sink; they must not consult siblings,
@@ -352,7 +379,7 @@ upgrade, with DTS allowed to span scheduler rounds. Application continuation
 messages, background migration jobs and migration-denial flags are outside the
 chosen architecture. Actual populated KEEP, wrong-contract
 rejection and trap rollback are separate qualification gates. See
-[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/upgrades.md).
+[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/upgrades.md).
 
 ## Check authoring boundaries
 

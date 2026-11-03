@@ -308,7 +308,7 @@ try {
       const rows = Math.max(128, count);
       const {canister, sourceApp} = await freshSource(rows);
       const stable = Buffer.from(await session.pic.getStableMemory(canister));
-      await rejected(`${variant}: target uniqueness rejects populated conversion`, /(?:Store invariant: Conversion|Ashroot migration failed: Unique)/, () => changeImage(canister, conflicting));
+      await rejected(`${variant}: target uniqueness rejects populated conversion`, /Ashroot migration map failed \(source table 0, target table 0\): Unique \{ index: 3 \}/, () => changeImage(canister, conflicting));
       assert.equal(await sourceApp.version(), 1n);
       assert.deepEqual(await sourceApp.snapshot(), expected(initial(rows)));
       assert.deepEqual(Buffer.from(await session.pic.getStableMemory(canister)), stable);

@@ -105,10 +105,7 @@ pub struct PreparedChange<S: TableSpec> {
 // This helper carries schema types only in transient static dispatch. The
 // retained child group contains exactly ChildSlot<M> and its owning tail.
 struct Head<S>(core::marker::PhantomData<fn() -> S>);
-impl<S: TableSpec> Head<S>
-where
-    S::Backend: Backend<S>,
-{
+impl<S: TableSpec> Head<S> {
     fn position() -> usize {
         S::Position::INDEX
     }
@@ -528,9 +525,7 @@ where
 // Typed lookup is implemented against the actual recursive handle list below.
 pub trait Find<D: DatabaseSpec, P: Position>: ChildList<D> {
     type Table: TableSpec<Key = D::Key>;
-    fn find(handles: &Self::Handles) -> TableReference<Self::Table>
-    where
-        <Self::Table as TableSpec>::Backend: Backend<Self::Table>;
+    fn find(handles: &Self::Handles) -> TableReference<Self::Table>;
 }
 impl<D, M, T> Find<D, I0> for ChildFields<M, T>
 where
@@ -553,8 +548,6 @@ where
     <M::Schema as TableSpec>::Backend: Backend<M::Schema, Memory = M>,
     T: ChildList<D> + Find<D, P>,
     P: Position,
-    <T as Find<D, P>>::Table: TableSpec,
-    <<T as Find<D, P>>::Table as TableSpec>::Backend: Backend<<T as Find<D, P>>::Table>,
 {
     type Table = <T as Find<D, P>>::Table;
     fn find(handles: &Self::Handles) -> TableReference<Self::Table> {
@@ -562,33 +555,32 @@ where
     }
 }
 
-#[doc(hidden)]
-pub trait RuntimeTables<D: DatabaseSpec>: Tables<D> {
-    type Children: ChildList<D>;
+mod membership {
+    use super::*;
+
+    pub trait Sealed<D: DatabaseSpec>: TableSpec<Key = D::Key> {
+        fn reference(_: &crate::backend::Permit, db: &Database<D>) -> TableReference<Self>;
+    }
+    impl<D, S> Sealed<D> for S
+    where
+        D: DatabaseSpec,
+        S: TableSpec<Key = D::Key>,
+        D::Tables: TableAt<D, S::Position, Table = S>,
+        Child<D>: Find<D, S::Position, Table = S>,
+    {
+        fn reference(_: &crate::backend::Permit, db: &Database<D>) -> TableReference<Self> {
+            <Child<D> as Find<D, S::Position>>::find(&db.handles)
+        }
+    }
 }
-#[doc(hidden)]
-pub trait RuntimeChain<D: DatabaseSpec>: crate::schema::TableChain<D> {
-    type Children: ChildList<D>;
-}
-impl<D: DatabaseSpec> RuntimeChain<D> for crate::schema::Nil {
-    type Children = End;
-}
-impl<D, S, T> RuntimeChain<D> for crate::schema::Cons<S, T>
-where
-    D: DatabaseSpec,
-    S: TableSpec<Key = D::Key>,
-    S::Backend: Backend<S>,
-    T: RuntimeChain<D>,
-{
-    type Children = Children<S, T::Children>;
-}
-impl<D, L, const N: usize> RuntimeTables<D> for crate::schema::List<L, N>
-where
-    D: DatabaseSpec,
-    L: RuntimeChain<D>,
-{
-    type Children = L::Children;
-}
+
+/// A table belonging to the exact closed schema of `D`.
+///
+/// Use `D: DatabaseSpec, S: TableIn<D>` for reusable helpers that read or mutate
+/// a database table. Membership is sealed and resolved entirely at compilation;
+/// it grants no raw table memory, mutable row or index access.
+pub trait TableIn<D: DatabaseSpec>: TableSpec<Key = D::Key> + membership::Sealed<D> {}
+impl<D: DatabaseSpec, S: membership::Sealed<D>> TableIn<D> for S {}
 
 // Keep the reflected declaration's child argument concrete. The pinned
 // reflection MVP does not normalize an associated child projection inside the
@@ -596,16 +588,15 @@ where
 #[cdk_rsx_store::memory(owner=crate::database,data=RootData,children=C,dependencies=[D::POLICY,crate::POLICY])]
 pub struct Memory<D: DatabaseSpec, C: ModuleChildren = Child<D>>;
 
-pub(crate) fn memory_key<D: DatabaseSpec>() -> &'static cdk_rsx_store::MemoryKey<Memory<D>>
-where
-    D::Tables: RuntimeTables<D>,
-{
+pub(crate) fn memory_key<D: DatabaseSpec>() -> &'static cdk_rsx_store::MemoryKey<Memory<D>> {
     &Memory::<D>::KEY
 }
 
-type Child<D> = <<D as DatabaseSpec>::Tables as RuntimeTables<D>>::Children;
+type Child<D> = <<D as DatabaseSpec>::Tables as Tables<D>>::Children;
 type Handles<D> = <Child<D> as ChildList<D>>::Handles;
-type Input<'a, S> = <<S as TableSpec>::Row as RowStorage<<S as TableSpec>::Backend>>::Input<'a>;
+/// Engine-specific owned input accepted by a table write.
+pub type RowInput<'a, S> =
+    <<S as TableSpec>::Row as RowStorage<<S as TableSpec>::Backend>>::Input<'a>;
 
 #[cfg(not(target_family = "wasm"))]
 struct FailureGuard<F: FnOnce()>(Option<F>);
@@ -619,18 +610,12 @@ impl<F: FnOnce()> Drop for FailureGuard<F> {
 }
 
 /// Bound transient services over one private database ownership tree.
-pub struct Database<D: DatabaseSpec>
-where
-    D::Tables: RuntimeTables<D>,
-{
+pub struct Database<D: DatabaseSpec> {
     root: ModuleRef<Memory<D>>,
     handles: Handles<D>,
     resources: Resources,
 }
-impl<D: DatabaseSpec> Clone for Database<D>
-where
-    D::Tables: RuntimeTables<D>,
-{
+impl<D: DatabaseSpec> Clone for Database<D> {
     fn clone(&self) -> Self {
         Self {
             root: self.root,
@@ -647,10 +632,7 @@ enum WriteMode {
     Upsert,
 }
 
-impl<D: DatabaseSpec> Database<D>
-where
-    D::Tables: RuntimeTables<D>,
-{
+impl<D: DatabaseSpec> Database<D> {
     pub fn create<'s>(scope: &Scope<'s>, resources: &Resources) -> Result<Detached<'s, Memory<D>>> {
         let () = const { <D::Tables as Tables<D>>::CHECK };
         let root = scope.create(&Memory::<D>::KEY, RootData::new(resources))?;
@@ -702,14 +684,11 @@ where
         read: impl FnOnce(&mut TableRead<'_, S>) -> Result<R>,
     ) -> Result<R>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         let gate = self.root.read(access, &Memory::<D>::KEY)?;
         gate.healthy()?;
-        let reference = <Child<D> as Find<D, S::Position>>::find(&self.handles);
+        let reference = <S as membership::Sealed<D>>::reference(&PERMIT, self);
         S::Backend::read(&PERMIT, reference, access, |state| {
             read(&mut TableRead {
                 state,
@@ -717,22 +696,21 @@ where
             })
         })
     }
-    pub fn insert<'a, S>(&self, scope: &Scope<'_>, id: S::Key, input: Input<'a, S>) -> Result<()>
+    pub fn insert<'a, S>(&self, scope: &Scope<'_>, id: S::Key, input: RowInput<'a, S>) -> Result<()>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         self.mutate::<S>(scope, id, WriteMode::Insert, false, |_| Ok(input))
             .map(|_| ())
     }
-    pub fn replace<'a, S>(&self, scope: &Scope<'_>, id: S::Key, input: Input<'a, S>) -> Result<()>
+    pub fn replace<'a, S>(
+        &self,
+        scope: &Scope<'_>,
+        id: S::Key,
+        input: RowInput<'a, S>,
+    ) -> Result<()>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         self.mutate::<S>(scope, id, WriteMode::Replace, false, |_| Ok(input))
             .map(|_| ())
@@ -741,13 +719,10 @@ where
         &self,
         scope: &Scope<'_>,
         id: S::Key,
-        input: Input<'a, S>,
+        input: RowInput<'a, S>,
     ) -> Result<crate::PutOutcome>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         self.mutate::<S>(scope, id, WriteMode::Upsert, false, |_| Ok(input))
     }
@@ -757,13 +732,10 @@ where
         &self,
         scope: &Scope<'_>,
         id: S::Key,
-        make: impl FnOnce(&S::Row) -> Result<Input<'a, S>>,
+        make: impl FnOnce(&S::Row) -> Result<RowInput<'a, S>>,
     ) -> Result<()>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         self.mutate::<S>(scope, id, WriteMode::Replace, true, |old| {
             make(old.expect("checked existing row"))
@@ -776,13 +748,10 @@ where
         id: S::Key,
         mode: WriteMode,
         _release_factory: bool,
-        make: impl FnOnce(Option<&S::Row>) -> Result<Input<'a, S>>,
+        make: impl FnOnce(Option<&S::Row>) -> Result<RowInput<'a, S>>,
     ) -> Result<crate::PutOutcome>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         let mut gate = self.root.write(scope, &Memory::<D>::KEY)?;
         gate.healthy()?;
@@ -802,17 +771,14 @@ where
         id: S::Key,
         mode: WriteMode,
         _release_factory: bool,
-        make: impl FnOnce(Option<&S::Row>) -> Result<Input<'a, S>>,
+        make: impl FnOnce(Option<&S::Row>) -> Result<RowInput<'a, S>>,
         gate: &mut RootData,
         context: &mut Context<'_>,
     ) -> Result<crate::PutOutcome>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
-        let reference = <Child<D> as Find<D, S::Position>>::find(&self.handles);
+        let reference = <S as membership::Sealed<D>>::reference(&PERMIT, self);
         let (input, delta, outcome) = S::Backend::read(&PERMIT, reference, scope, |state| {
             S::Row::get(&state.rows, id, context, |old, context| {
                 match (mode, old.is_some()) {
@@ -866,11 +832,8 @@ where
         max_items: usize,
     ) -> core::result::Result<crate::BatchCounts, crate::BatchError<S::Key>>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
-        I: Iterator<Item = (S::Key, Input<'a, S>)>,
+        S: TableIn<D>,
+        I: Iterator<Item = (S::Key, RowInput<'a, S>)>,
     {
         self.batch::<S, I>(scope, rows, max_items, WriteMode::Insert)
     }
@@ -881,11 +844,8 @@ where
         max_items: usize,
     ) -> core::result::Result<crate::BatchCounts, crate::BatchError<S::Key>>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
-        I: Iterator<Item = (S::Key, Input<'a, S>)>,
+        S: TableIn<D>,
+        I: Iterator<Item = (S::Key, RowInput<'a, S>)>,
     {
         self.batch::<S, I>(scope, rows, max_items, WriteMode::Replace)
     }
@@ -896,11 +856,8 @@ where
         max_items: usize,
     ) -> core::result::Result<crate::BatchCounts, crate::BatchError<S::Key>>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
-        I: Iterator<Item = (S::Key, Input<'a, S>)>,
+        S: TableIn<D>,
+        I: Iterator<Item = (S::Key, RowInput<'a, S>)>,
     {
         self.batch::<S, I>(scope, rows, max_items, WriteMode::Upsert)
     }
@@ -912,11 +869,8 @@ where
         mode: WriteMode,
     ) -> core::result::Result<crate::BatchCounts, crate::BatchError<S::Key>>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
-        I: Iterator<Item = (S::Key, Input<'a, S>)>,
+        S: TableIn<D>,
+        I: Iterator<Item = (S::Key, RowInput<'a, S>)>,
     {
         let mut counts = crate::BatchCounts::default();
         if max_items == 0 {
@@ -995,8 +949,7 @@ where
         limits: Limits,
     ) -> Result<crate::RemoveOutcome>
     where
-        S: TableSpec<Key = D::Key>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         self.delete(
             scope,
@@ -1014,8 +967,7 @@ where
         limits: Limits,
     ) -> Result<crate::RemoveOutcome>
     where
-        S: TableSpec<Key = D::Key>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         self.delete(
             scope,
@@ -1028,16 +980,13 @@ where
     }
     pub fn clear_table<S>(&self, scope: &Scope<'_>, limits: Limits) -> Result<crate::RemoveOutcome>
     where
-        S: TableSpec<Key = D::Key>,
-        S::Backend: Backend<S>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
-        Child<D>: Find<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         let gate = self.root.read(scope, &Memory::<D>::KEY)?;
         gate.healthy()?;
         let mut ids = Vec::new();
         let mut context = Context::new(&self.resources);
-        let reference = <Child<D> as Find<D, S::Position>>::find(&self.handles);
+        let reference = <S as membership::Sealed<D>>::reference(&PERMIT, self);
         let cap = limits
             .rows
             .min(limits.bytes / core::mem::size_of::<RowId<D::Key>>().max(1));
@@ -1050,8 +999,7 @@ where
     }
     pub fn remove<S>(&self, scope: &Scope<'_>, id: S::Key, limits: Limits) -> Result<usize>
     where
-        S: TableSpec<Key = D::Key>,
-        D::Tables: TableAt<D, S::Position, Table = S>,
+        S: TableIn<D>,
     {
         self.delete(
             scope,
@@ -1161,18 +1109,12 @@ where
     }
 }
 
-struct DatabaseGraph<'a, D: DatabaseSpec, A: Access>
-where
-    D::Tables: RuntimeTables<D>,
-{
+struct DatabaseGraph<'a, D: DatabaseSpec, A: Access> {
     db: &'a Database<D>,
     access: &'a A,
     context: std::cell::RefCell<Context<'a>>,
 }
-impl<D: DatabaseSpec, A: Access> Graph<D::Key> for DatabaseGraph<'_, D, A>
-where
-    D::Tables: RuntimeTables<D>,
-{
+impl<D: DatabaseSpec, A: Access> Graph<D::Key> for DatabaseGraph<'_, D, A> {
     fn exists(&self, row: RowId<D::Key>) -> Result<bool> {
         Child::<D>::exists(
             &self.db.handles,

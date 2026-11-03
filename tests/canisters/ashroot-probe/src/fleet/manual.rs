@@ -31,7 +31,7 @@ macro_rules! table {
             use super::*;
             #[derive(Default, NyxusData)]
             pub struct Data { pub(super) rows: Map<u64, Row>, $(pub(super) $field: $ty,)* }
-            #[cdk_rsx_store::memory(owner = crate::driver::implementation)]
+            #[cdk_rsx_store::memory(owner = crate::fleet::implementation)]
             pub struct Memory;
         }
     };
@@ -51,7 +51,7 @@ cdk_rsx_store::module_children! {
         locks: cdk_rsx_store::ChildSlot<locks::Memory>,
     }
 }
-#[cdk_rsx_store::memory(owner = crate::driver::implementation, data = (), children = Children)]
+#[cdk_rsx_store::memory(owner = crate::fleet::implementation, data = (), children = Children)]
 pub struct Memory;
 
 pub fn create<'a>(scope: &Scope<'a>, _: &Resources) -> Result<Detached<'a, Memory>> {

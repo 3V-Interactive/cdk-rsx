@@ -5,7 +5,8 @@
 //! construction or binding; it checks only newly compiled schema metadata.
 use crate::{
     PrimaryKey, Result,
-    backend::{Backend, Engine, RowStorage},
+    backend::{Backend, RowStorage},
+    database::{ChildList, Children, End},
     index::{IndexMeta, Indexes},
 };
 use core::{any::TypeId, marker::PhantomData};
@@ -62,7 +63,7 @@ pub type I7 = Next<I6>;
 pub unsafe trait TableSpec: Sized + 'static {
     type Key: PrimaryKey;
     type Row: RowStorage<Self::Backend>;
-    type Backend: Engine;
+    type Backend: Backend<Self>;
     type Indexes: Indexes<Self>;
     type Position: Position;
     const POLICY: [u8; 32];
@@ -109,6 +110,8 @@ pub enum MetaNode<T: 'static> {
 /// A closed finite database list. Metadata arrays have exactly the source count;
 /// there is no product arity limit or external metadata implementation.
 pub trait Tables<D: DatabaseSpec>: sealed::Tables<D> + 'static {
+    #[doc(hidden)]
+    type Children: ChildList<D>;
     const METADATA: &'static [TableMeta];
     const CHECK: ();
 }
@@ -138,11 +141,13 @@ pub trait TableAt<D: DatabaseSpec, P: Position>: Tables<D> + sealed::TableAt<D, 
 
 #[doc(hidden)]
 pub trait TableChain<D: DatabaseSpec>: sealed::Chain<D> + 'static {
+    type Children: ChildList<D>;
     const LEN: usize;
     const META: &'static MetaNode<TableMeta>;
 }
 impl<D: DatabaseSpec> sealed::Chain<D> for Nil {}
 impl<D: DatabaseSpec> TableChain<D> for Nil {
+    type Children = End;
     const LEN: usize = 0;
     const META: &'static MetaNode<TableMeta> = &MetaNode::Nil;
 }
@@ -150,7 +155,6 @@ impl<D, H, T> sealed::Chain<D> for Cons<H, T>
 where
     D: DatabaseSpec,
     H: TableSpec<Key = D::Key>,
-    H::Backend: Backend<H>,
     T: TableChain<D>,
 {
 }
@@ -158,9 +162,9 @@ impl<D, H, T> TableChain<D> for Cons<H, T>
 where
     D: DatabaseSpec,
     H: TableSpec<Key = D::Key>,
-    H::Backend: Backend<H>,
     T: TableChain<D>,
 {
+    type Children = Children<H, T::Children>;
     const LEN: usize = 1usize.checked_add(T::LEN).expect("schema count overflow");
     const META: &'static MetaNode<TableMeta> = &MetaNode::Cons {
         head: TableMeta {
@@ -238,6 +242,7 @@ const fn validate_tables<const N: usize>(tables: &[TableMeta]) {
 
 impl<D: DatabaseSpec, L: TableChain<D>, const N: usize> sealed::Tables<D> for List<L, N> {}
 impl<D: DatabaseSpec, L: TableChain<D>, const N: usize> Tables<D> for List<L, N> {
+    type Children = L::Children;
     const METADATA: &'static [TableMeta] = &flatten_tables::<N>(L::META);
     const CHECK: () = {
         assert!(L::LEN == N, "schema list count mismatch");
@@ -253,7 +258,6 @@ impl<D, H, T> sealed::Lookup<D, I0> for Cons<H, T>
 where
     D: DatabaseSpec,
     H: TableSpec<Key = D::Key>,
-    H::Backend: Backend<H>,
     T: TableChain<D>,
 {
 }
@@ -261,7 +265,6 @@ impl<D, H, T> TableLookup<D, I0> for Cons<H, T>
 where
     D: DatabaseSpec,
     H: TableSpec<Key = D::Key>,
-    H::Backend: Backend<H>,
     T: TableChain<D>,
 {
     type Table = H;
@@ -270,7 +273,6 @@ impl<D, H, T, P> sealed::Lookup<D, Next<P>> for Cons<H, T>
 where
     D: DatabaseSpec,
     H: TableSpec<Key = D::Key>,
-    H::Backend: Backend<H>,
     T: TableChain<D> + TableLookup<D, P>,
     P: Position,
 {
@@ -279,7 +281,6 @@ impl<D, H, T, P> TableLookup<D, Next<P>> for Cons<H, T>
 where
     D: DatabaseSpec,
     H: TableSpec<Key = D::Key>,
-    H::Backend: Backend<H>,
     T: TableChain<D> + TableLookup<D, P>,
     P: Position,
 {

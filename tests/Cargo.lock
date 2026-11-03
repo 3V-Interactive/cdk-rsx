@@ -55,6 +55,7 @@ dependencies = [
  "cdk-rsx-engine-nyxus",
  "cdk-rsx-memory-abi",
  "cdk-rsx-platform",
+ "cdk-rsx-source-policy",
  "cdk-rsx-store",
 ]
 

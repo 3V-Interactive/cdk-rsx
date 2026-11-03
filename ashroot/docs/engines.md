@@ -46,10 +46,18 @@ creating or binding the database. Ashroot durably retains the Minima root and
 checks that a supplied provider belongs to it. Providers and scratch buffers
 remain transient and are reconstructed after restoration.
 
+Keep provider construction in a small application-local `root/storage.rs`; the
+[runnable canister](../../tests/canisters/ashroot-probe/src/root/storage.rs) shows
+that factoring. Hylix-only applications can format/open a direct Hylix arena,
+attach it with `Store::with_hylix` and use `Resources::default()`. They need no
+Minima arena or feature. Nyxus-only applications need neither provider.
+
 When Hylix and Minima share physical IC stable memory, Minima's arena owns that
 physical capability and supplies Hylix's virtual image through `hylix_memory()`.
-The [mixed-engine probe](../../tests/canisters/ashroot-probe/src/root/mod.rs)
-shows installation and restoration. Plan that physical layout before filling
+The [root lifecycle](../../tests/canisters/ashroot-probe/src/root/mod.rs) selects
+the admitted source version, reads its saved opaque Minima root, reconstructs
+the matching providers and delegates conversion. Keep that exact-version
+selection explicit. Plan the physical layout before filling
 the database; changing a table backend does not automatically repartition an
 existing independently acquired physical stable image.
 
@@ -83,7 +91,7 @@ mapper allocation or execution is the mapper author's responsibility. Conversion
 failures trap so the IC rolls back the whole upgrade execution; native callers
 must restore or discard the complete failed Store snapshot.
 
-The [probe's V2 root](../../tests/canisters/ashroot-probe/src/root/memory/mod.rs)
+The [domain's V2 converter](../../tests/canisters/ashroot-probe/src/fleet/memory/v2.rs)
 contains both forms. Its engine variant moves People from Nyxus to Hylix, Cars
 from Hylix to Minima, and Passes from Minima to Nyxus in one checked conversion.
 This is explicit data conversion, rather than a promise that the engines have

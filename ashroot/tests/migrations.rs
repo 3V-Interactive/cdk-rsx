@@ -210,7 +210,7 @@ mod root {
     use super::*;
     pub mod v1 {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner = crate::root, data = (), dependencies = [POLICY];
             pub struct Memory;
             pub struct Children { pub(in crate::root) db: ashroot::Memory<Original> }
@@ -218,7 +218,7 @@ mod root {
     }
     pub mod indexed {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner = crate::root, data = (), dependencies = [POLICY];
             pub struct Memory;
             pub struct Children { pub(in crate::root) db: ashroot::Memory<Indexed> }
@@ -226,7 +226,7 @@ mod root {
     }
     pub mod recoded {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner = crate::root, data = (), dependencies = [POLICY];
             pub struct Memory;
             pub struct Children { pub(in crate::root) db: ashroot::Memory<Recoded> }
@@ -234,7 +234,7 @@ mod root {
     }
     pub mod conflicting {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner = crate::root, data = (), dependencies = [POLICY];
             pub struct Memory;
             pub struct Children { pub(in crate::root) db: ashroot::Memory<Conflicting> }
@@ -243,15 +243,15 @@ mod root {
 
     pub mod evolved {
         use super::*;
-        ashroot::memory! {owner=crate::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::root) db:ashroot::Memory<Evolved>}}
+        cdk_rsx_store::module_memory! {owner=crate::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::root) db:ashroot::Memory<Evolved>}}
     }
     pub mod without_people {
         use super::*;
-        ashroot::memory! {owner=crate::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::root) db:ashroot::Memory<WithoutPeople>}}
+        cdk_rsx_store::module_memory! {owner=crate::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::root) db:ashroot::Memory<WithoutPeople>}}
     }
     pub mod seeded {
         use super::*;
-        ashroot::memory! {owner=crate::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::root) db:ashroot::Memory<Seeded>}}
+        cdk_rsx_store::module_memory! {owner=crate::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::root) db:ashroot::Memory<Seeded>}}
     }
     pub fn seed_both<F, G>(
         actor: Actor<v1::Memory>,
@@ -1251,11 +1251,11 @@ mod stable_transfer {
         use super::*;
         pub mod old {
             use super::*;
-            ashroot::memory! {owner=crate::stable_transfer::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::stable_transfer::root) db:ashroot::Memory<OldDb>}}
+            cdk_rsx_store::module_memory! {owner=crate::stable_transfer::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::stable_transfer::root) db:ashroot::Memory<OldDb>}}
         }
         pub mod next {
             use super::*;
-            ashroot::memory! {owner=crate::stable_transfer::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::stable_transfer::root) db:ashroot::Memory<NextDb>}}
+            cdk_rsx_store::module_memory! {owner=crate::stable_transfer::root,data=(),dependencies=[POLICY];pub struct Memory;pub struct Children{pub(in crate::stable_transfer::root) db:ashroot::Memory<NextDb>}}
         }
         pub fn install() -> (Actor<old::Memory>, Database<OldDb>, Ledger) {
             let live = Rc::new(RefCell::new(HashMap::new()));

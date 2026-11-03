@@ -1,9 +1,8 @@
 //! Actual native/mixed-engine table, index, relationship and KEEP probe.
 #![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
 mod api;
-mod driver;
+mod fleet;
 mod root;
-mod schema;
 
 use api::{Outcome, Row, Snapshot};
 

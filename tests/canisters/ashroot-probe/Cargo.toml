@@ -32,3 +32,4 @@ cdk-rsx-engine-hylix = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-hyl
 cdk-rsx-engine-minima = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-minima" }
 cdk-rsx-collections = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }
 cdk-rsx-memory-abi = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
+cdk-rsx-source-policy = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-source-policy" }

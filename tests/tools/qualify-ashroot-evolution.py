@@ -88,6 +88,8 @@ def main():
                    "--package", "ashroot-probe-canister", "--out-dir", output / "artifacts" / name,
                    "--name", "probe", "--offline", "--locked",
                    "--generated-dir", ROOT / "ashroot/tmp", "--generated-dir", ROOT / "tests/tmp",
+                   "--generated-dir", ROOT / "ashroot/research/2026-11-02-design/evidence",
+                   "--generated-dir", ROOT / "ashroot/research/2026-11-02-evolution/evidence",
                    "--source-file",ROOT / "cdk-rsx/docs/convention.md",
                    "--source-file",ROOT / "cdk-rsx/docs/upgrades.md",
                    "--source-file",ROOT / "cdk-rsx/AGENTS.md"]

@@ -150,7 +150,7 @@ mod root_memory {
     use super::*;
     use cdk_rsx_store::Store;
 
-    ashroot::memory! {
+    cdk_rsx_store::module_memory! {
         owner = crate::root_memory,
         data = (),
         dependencies = [POLICY];
