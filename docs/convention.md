@@ -11,20 +11,28 @@ Every stateful owner, including the actor root, has its own memory folder:
 
 ```text
 src/
+  lib.rs                    # endpoints call domain methods
   root/
-    mod.rs
+    mod.rs                  # lifecycle, attachments and service binding
+    storage.rs              # optional physical-provider setup
     memory/{mod.rs,v1.rs,v2.rs}
-  inventory/
-    mod.rs
+  governance/
+    mod.rs                  # domain service, views and business operations
     memory/{mod.rs,v1.rs,v2.rs}
 ```
 
 `memory/vN.rs` owns the complete persisted `Data`, any `Children`, and its opaque
-`Memory` marker. Keep fields and `MemoryKey` private to that owner subtree.
-Parents receive the marker and intentional constructors/converters; they do not
-import child records for business access.
+`Memory` marker. When an optional integrity library manages part of the domain,
+put its row, table, index, relationship and interpreting-rule declarations here
+too; attach its opaque database beside ordinary SDK children. These are part of
+the domain's memory contract, not a sibling application-wide `schema/` layer.
+If that database is the domain's whole persistent state, expose its opaque memory
+type directly; do not add an empty persistent wrapper just to match a layout.
+Keep fields and `MemoryKey` private to that owner subtree. Parents receive the
+marker and intentional constructors/converters; endpoints and other domains call
+the owner's business methods instead of importing schema helpers.
 
-`memory/mod.rs` selects `current` and exposes the owner's construction surface:
+`memory/mod.rs` only declares versions and selects `current`:
 
 ```rust
 pub mod v1;
@@ -33,8 +41,25 @@ pub use v1 as current;
 
 Active service code uses `memory::current`. Frozen parents pin exact child
 `memory::vN::Memory` types, so changing `current` cannot retarget an old contract.
+Versions belong to each owner: a root V4 may still attach governance V2. Do not
+renumber unchanged children to match their parent.
 Freeze supported upgrade inputs; remove abandoned prototype formats instead of
 adding compatibility readers.
+
+Keep the complete source-local converter in its target `memory/vN.rs`, including
+its target action list, limits and mapping helpers. A parent converter delegates
+to the exact child version's converter. Do not put converters in the selector or
+route frozen code through `current`. Small domains need no further files. If a
+version grows large, split it into `memory/vN/{rows,rules,conversion}.rs` and wire
+those files into the owning `sources` or `dependencies`. Default source capture
+includes the declaration file, not the whole Rust module tree.
+
+Version the meaning that interprets persisted values: identity packing, units,
+state tags, comparisons, quorum rules and configuration used by those rules.
+Business methods must actually use those frozen helpers. Merely declaring a
+policy constant does not connect it to admission: the selected memory, table or
+projection must depend on it. Ordinary endpoint formatting and unrelated query
+code need not become part of the frozen memory contract.
 
 ## Declare the record
 
@@ -73,7 +98,10 @@ their concrete encoded contracts in their own recipes. Derived
 `NyxusData` and `Codec` proofs capture the selected declaration; they preserve
 recursive records without recursively evaluating child policy constants.
 Declare extra codec, comparator, drop and configuration inputs through `sources`
-and `dependencies`. Saved Wire bytes require the exact frozen Wire/schema
+and `dependencies`. `cdk_rsx_source_policy::source_policy!("v2.rs", "v2/rules.rs")`
+can supply a source dependency; connect it to the selected declaration. Include
+interpretation-changing compiled configuration explicitly through a semantic
+contract. Saved Wire bytes require the exact frozen Wire/schema
 contract on their owner; a generic byte carrier cannot infer it. Manual opaque
 infrastructure proofs must supply complete own/helper interpretation policies.
 See [upgrade contracts](upgrades.md#contract-admission).
@@ -190,21 +218,29 @@ on IC rollback.
 
 ## Account for child ownership
 
-Put owning attachments in `module_children!`, separately from `Data`:
+For named single-child attachments, `module_memory!` declares the memory and its
+accounted child group together. Fields name exact module memory types; the
+helper supplies their `ChildSlot` wrappers:
 
 ```rust
-cdk_rsx_store::module_children! {
+cdk_rsx_store::module_memory! {
+    owner = crate::root,
+    data = (),
+    dependencies = [];
+    pub struct Memory;
     pub struct Children {
-        pub(in crate::root) scores:
-            cdk_rsx_store::ChildSlot<crate::scores::memory::v1::Memory>,
+        pub(in crate::root) scores: crate::scores::memory::v1::Memory,
     }
 }
-#[cdk_rsx_store::memory(owner = crate::root, data = (), children = Children)]
-pub struct Memory;
 ```
 
-Use `ChildSlot<M>` for a single attachment and `ChildMap<K, M>` for dynamic
-children. Create and take return move-only `Detached` tickets. Attach the ticket
+It preserves the ordinary physical/ownership certificates and owner-private
+`KEY`; the child group uses concrete generic parameters for reflected types.
+Optional `sources = [include_str!("v2/rules.rs")]` before `dependencies` captures
+additional files. The regular `#[memory]` and `module_children!` declarations remain useful
+for custom groups, including `ChildMap<K, M>` dynamic children.
+
+Create and take return move-only `Detached` tickets. Attach the ticket
 inside the same write scope; an unconsumed ticket retires its module during
 finalization. Keep create/move/attach sequences in one `root::with` call.
 Each child has one persistent owner. `ModuleRef` and transient service `Rc`
