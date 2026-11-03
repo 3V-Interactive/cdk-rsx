@@ -1,6 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {heavyArtifact} from './heavy-artifact.mjs';
+import {heavyArtifact, assertHeavyProfile} from './heavy-artifact.mjs';
+
+const profile = {lto: 'thin', codegen_units: 1, opt_level: 3, panic: 'abort'};
+test('ordinary and debug receipts require matching diagnostic strip mode', () => {
+  assert.doesNotThrow(() => assertHeavyProfile({profile})); // old canonical receipt
+  assert.doesNotThrow(() => assertHeavyProfile({profile, debug_artifacts: false}));
+  assert.doesNotThrow(() => assertHeavyProfile({profile: {...profile, strip: 'debuginfo'}, debug_artifacts: false}));
+  assert.doesNotThrow(() => assertHeavyProfile({profile: {...profile, strip: 'none'}, debug_artifacts: true}));
+  for (const build of [
+    {profile: {...profile, strip: 'none'}, debug_artifacts: false},
+    {profile: {...profile, strip: 'debuginfo'}, debug_artifacts: true},
+    {profile: {...profile, strip: 'symbols'}, debug_artifacts: false},
+    {profile: {...profile, strip: 'debuginfo'}},
+    {profile: {...profile, strip: 'debuginfo'}, debug_artifacts: 'false'},
+  ]) assert.throws(() => assertHeavyProfile(build));
+});
+
+test('diagnostic metadata never relaxes core execution controls or unknown keys', () => {
+  for (const change of [
+    {lto: 'full'}, {codegen_units: 2}, {opt_level: 2}, {panic: 'unwind'},
+    {unexpected: true},
+  ]) {
+    assert.throws(() => assertHeavyProfile({profile: {...profile, ...change}}));
+    assert.throws(() => assertHeavyProfile({profile: {...profile, ...change, strip: 'debuginfo'}, debug_artifacts: false}));
+  }
+});
 
 const wasm = 'a'.repeat(64), raw = 'b'.repeat(64);
 const heap = () => ({

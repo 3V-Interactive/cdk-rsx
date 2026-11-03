@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import {dirname, join, resolve} from 'node:path';
 
+// Diagnostic stripping is recorded separately from the four execution-profile
+// controls. Older canonical receipts omit it; explicit values must match mode.
+export function assertHeavyProfile(build) {
+  const {strip, ...execution} = build.profile;
+  assert.deepEqual(execution, {lto: 'thin', codegen_units: 1, opt_level: 3, panic: 'abort'});
+  if (Object.hasOwn(build.profile, 'strip')) {
+    assert.equal(typeof build.debug_artifacts, 'boolean', 'Explicit strip requires canonical debug mode');
+    assert.equal(strip, build.debug_artifacts ? 'none' : 'debuginfo');
+  }
+}
+
 // These are the current persistent and heap implementations of one workload.
 // Heap artifacts carry no Store catalog, KEEP preparation or upgrade contract.
 export function heavyArtifact(manifest) {
