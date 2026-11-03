@@ -47,7 +47,7 @@ pub use api::trap;
 
 #[doc(inline)]
 pub use cdk_rsx_macros::{
-    heartbeat, inspect_message, on_low_wasm_memory, query, root, service, service_view, update,
+    dto, heartbeat, inspect_message, on_low_wasm_memory, query, root, service, service_view, update,
 };
 
 /// Format and then print the formatted message

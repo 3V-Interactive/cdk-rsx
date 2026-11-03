@@ -9,13 +9,20 @@ envelopes retain the Candid bytes required by the IC; ordinary Wire applications
 do not add that codec to the core SDK dependency graph.
 
 ```rust,ignore
-use cdk_rsx::{Principal, WireType};
-use serde::{Serialize, Deserialize};
-#[derive(Serialize, Deserialize, WireType)]
+use cdk_rsx::Principal;
+#[cdk_rsx::dto]
 pub struct Transfer { pub destination: Principal, pub amount: u64 }
 #[cdk_rsx::update]
 fn transfer(request: Transfer) -> Result<u64, String> { /* application */ }
 ```
+
+`#[cdk_rsx::dto]` is optional declaration sugar for `Serialize`, `Deserialize`
+and `WireType`, using the SDK's Serde reexport. It preserves ordinary Serde/Wire
+field attributes, existing derives and an explicit `serde(crate = ...)` setting.
+It works on structs, enums and generic DTOs, with no options or new wire format.
+Persistent storage still follows its engine's own contracts; this attribute adds
+message codecs and interface metadata, not serialization to Nyxus collections.
+Shared DTO crates without the SDK can keep the explicit derives.
 
 A request encodes the function's parameter tuple: `(request,)`, `(a, b)`, or
 `()`. A response encodes the declared return value directly. The IC method name
