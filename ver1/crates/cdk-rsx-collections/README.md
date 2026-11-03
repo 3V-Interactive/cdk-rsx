@@ -70,7 +70,10 @@ workspace. Growing a node moves later planes first; shrinking moves earlier
 planes first. New codec spans are zero-initialized, including padding. Retirement
 decodes the owners it consumes; bulk construction encodes converted rows.
 Point access decodes only probed keys and
-the selected value. Queue growth and Vec shifts use the arena's checked,
+the selected value. `Map::contains_by(compare)` checks primary identity without
+decoding the value, using the same node/key/child validation primitives. It is
+the comparison-based presence counterpart to `get_by`; `contains_key` retains
+its ordinary point-read and value-codec validation path. Queue growth and Vec shifts use the arena's checked,
 overlap-safe `Storage::copy_bytes` operation with bounded reusable scratch.
 Iterator frames retain owned encoded bytes per level because they outlive the
 provider visit; borrowed read slices never escape. Stable ownership,
