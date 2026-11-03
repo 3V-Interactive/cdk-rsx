@@ -86,6 +86,11 @@ closure. There is no automatic root-wide Collections or Wire policy. Unused
 implementation families and tests do not enter another carrier's recipe; a
 shared implementation family may deliberately use one complete source recipe.
 
+Owning child groups are traversed at build time in field order. Nesting a
+by-value group to compose many sibling attachments does not impose a separate
+group-depth limit. Repeated group occurrences each retain their edges; module
+types are interned separately so recursive child maps terminate.
+
 Derived proofs capture the selected type declaration. They do not infer custom
 Ord/Eq/Hash/Drop bodies, external helpers or arbitrary serializer equivalence;
 keep those in the frozen owner's `sources` and `dependencies`. Manual opaque
