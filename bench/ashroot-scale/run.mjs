@@ -21,12 +21,12 @@ export function assertPair(source,target){for(const field of['target','toolchain
   assert.equal(target.canonicalBuild.compatibility.context,source.canonicalBuild.compatibility.context,'Upgrade compilation identity differs');
   assert.ok(!source.features.includes('v2'));assert.ok(target.features.includes('v2'));
   assert.deepEqual(target.features.filter(f=>f!=='v2').sort(),source.features.slice().sort(),'Upgrade schema axes differ');}
-export async function main(){const source=resolve(option('source-root')??join(here,'../..')),output=required('output'),receiptPath=required('artifacts'),binary=required('pocket-ic');
+export async function main(){const hostRoot=resolve(join(here,'../..')),source=resolve(option('source-root')??hostRoot),output=required('output'),receiptPath=required('artifacts'),binary=required('pocket-ic');
   const inside=relative(here,output);assert.ok(inside.startsWith('..')||isAbsolute(inside),'Keep results outside benchmark/source closure');
   const population=Number(option('population')??100);assert.ok(Number.isInteger(population)&&population>=1&&population<=4090);
   const receipt=JSON.parse(await readFile(receiptPath,'utf8'));assert.equal(receipt.format,'ashroot-schema-scale-artifacts-v1');
   assert.ok(receipt.versions?.v1?.stem,'A canonical V1 artifact is required');
-  const load=p=>import(pathToFileURL(join(source,p)));
+  const load=p=>import(pathToFileURL(join(hostRoot,p)));
   const{verifyBuild}=await load('tests/pocketic/verify-build.mjs');
   const{createSession,traceCall,inspectCanister,PINNED_POCKET_IC_SHA256,Principal}=await load('bench/minima-graph/measurement.mjs');
   assert.equal(PINNED_POCKET_IC_SHA256,'6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6');
@@ -34,15 +34,19 @@ export async function main(){const source=resolve(option('source-root')??join(he
   const save=async(name,value)=>{const path=join(output,name);await mkdir(dirname(path),{recursive:true});await writeFile(path,JSON.stringify(value,json,2)+'\n',{flag:'wx'});return path;};
   const record=async path=>{const bytes=await readFile(path);return{path,bytes:bytes.length,sha256:sha(bytes)};};
   async function hostInputs(){const paths=new Set([fileURLToPath(import.meta.url),join(here,'oracle.mjs'),join(here,'calibration.mjs'),join(here,'wire.mjs'),join(here,'key-vectors.json'),
-      join(source,'tests/pocketic/package-lock.json'),join(source,'tests/pocketic/package.json')]);
-    for(const folder of['tests/pocketic','bench/minima','bench/minima-graph'])for(const name of await readdir(join(source,folder)))if(name.endsWith('.mjs'))paths.add(join(source,folder,name));
+      join(hostRoot,'tests/pocketic/package-lock.json'),join(hostRoot,'tests/pocketic/package.json')]);
+    for(const folder of['tests/pocketic','bench/minima','bench/minima-graph'])for(const name of await readdir(join(hostRoot,folder)))if(name.endsWith('.mjs'))paths.add(join(hostRoot,folder,name));
     return Promise.all([...paths].sort().map(record));}
   const provenance={artifactReceipt:await record(receiptPath),artifactSource:receipt.source,configuration:receipt.configuration,
-    hostSource:{newstackHead:git(source,'rev-parse','HEAD'),newstackStatus:git(source,'status','--short'),sdkHead:git(join(source,'cdk-rsx'),'rev-parse','HEAD'),sdkStatus:git(join(source,'cdk-rsx'),'status','--short')},
+    hostSource:{root:hostRoot,newstackHead:git(hostRoot,'rev-parse','HEAD'),newstackStatus:git(hostRoot,'status','--short'),sdkHead:git(join(hostRoot,'cdk-rsx'),'rev-parse','HEAD'),sdkStatus:git(join(hostRoot,'cdk-rsx'),'status','--short')},
+    canisterSource:{root:source,newstackHead:git(source,'rev-parse','HEAD'),newstackStatus:git(source,'status','--short'),sdkHead:git(join(source,'cdk-rsx'),'rev-parse','HEAD'),sdkStatus:git(join(source,'cdk-rsx'),'status','--short')},
     node:process.version,hostBefore:await hostInputs(),scope:'Exact verified canonical artifacts, artifact-owned SDK Wire codecs, owned pinned PocketIC. Uncompressed size is separate from execution work.'};
   const artifacts={};async function artifact(version){const stem=resolve(receipt.versions[version].stem),manifestPath=stem+'.manifest.json';
     const{manifest,filesChecked}=await verifyBuild(manifestPath);assert.equal(manifest.sourceUnchangedDuringBuild,true);
-    assert.equal(manifest.package,'ashroot-scale-canister');assert.equal(manifest.canonicalBuild.target,'wasm64-unknown-unknown');
+    assert.equal(manifest.package,'ashroot-scale-canister');
+    assert.equal(resolve(manifest.canonicalBuild.manifest_path),join(source,'bench/ashroot-scale/Cargo.toml'),'Selected source root differs from actual artifact source');
+    assert.equal(provenance.canisterSource.newstackHead,receipt.source.newstackHead,'Artifact factory identity changed');
+    assert.equal(provenance.canisterSource.sdkHead,receipt.source.sdkHead,'Artifact SDK identity changed');assert.equal(manifest.canonicalBuild.target,'wasm64-unknown-unknown');
     assert.equal(manifest.canonicalBuild.compatibility.status,'approved','Canonical compatibility qualification required');
     const wasm=await readFile(stem+'.wasm');assert.equal(sha(wasm),manifest.wasmSha256);
     const iface=JSON.parse(await readFile(stem+'.wire.json','utf8')),runtime=await import(pathToFileURL(stem+'.wire.runtime.mjs'));
