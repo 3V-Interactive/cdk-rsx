@@ -1,7 +1,7 @@
 # Reactor, Rechain and Takt port
 
 Read the repository [instructions](../AGENTS.md) and
-[conventions](https://github.com/Neutrinomic/cdk-rsx/blob/8e855f9e9f9ee8bd70acb127c812d4dc54ca63b8/docs/convention.md) first. All neighboring Motoko repositories
+[conventions](https://github.com/Neutrinomic/cdk-rsx/blob/8038c58b8426f900cae7c27445c6279da0faaacd/docs/convention.md) first. All neighboring Motoko repositories
 are read-only. Research their actual implementation, test cases and
 workloads before replacing behavior. Follow Takt's convention.md, guide.md,
 storage.md and messaging.md for semantic requirements; use idiomatic Rust and
