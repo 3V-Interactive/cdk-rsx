@@ -114,6 +114,15 @@ replace, delete, clear and conversion behavior, including its owning resources;
 an approximate candidate structure still needs exact confirmation wherever the
 contract requires exact uniqueness or references.
 
+A custom `Definition::BULK_CLEAR = true` is an unsafe promise that `clear`
+preserves every query-visible result of ordinary deletion of all valid rows,
+and that deletion preparation cannot refuse them. It defaults to false; include
+the promise and its helpers in the interpretation policy. `clear_table` uses
+bulk owner retirement only when every index opts in and the compiled database
+has no incoming reference to that table. Outgoing FKs are removed with their
+reverse entries; incoming and self-relations retain graph planning. Work limits
+retain the same logical row/byte charges and positive edge-budget requirement.
+
 ## Freeze complete interpretation policies
 
 Freeze each supported memory/schema version and its selected dependencies.
@@ -142,6 +151,10 @@ callback approval, installation failures must trap. This unsafe promise defaults
 to false. Nyxus and Minima opt in; Hylix retains read-only preflight. Scalar
 writes with self-FKs also retain separate preflight so parent reads can borrow
 the same table safely.
+Application update factories and batch iterator producers run without a cached
+Minima workspace loan, so they can read another bound database sharing its
+resources. The existing database gate still prohibits same-database reentry;
+workspace reuse continues inside each row operation.
 
 ## Separate rejection from rollback
 

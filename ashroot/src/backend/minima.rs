@@ -72,6 +72,56 @@ impl<'a> Context<'a> {
     }
 }
 
+// Slot IO depends only on its Fixed payload, not the calling table, key or
+// callback type. Keep those instantiations shared across the fused hooks.
+fn read_slot<R: Fixed>(slots: &SlotArena<R>, id: SlotId, context: &mut Context<'_>) -> Result<R> {
+    context.with_minima(|storage, workspace| {
+        slots
+            .get(storage, id, workspace)
+            .map_err(|_| Error::Corrupt)?
+            .ok_or(Error::Corrupt)
+    })
+}
+fn replace_slot<R: Fixed>(
+    slots: &mut SlotArena<R>,
+    id: SlotId,
+    input: &R,
+    context: &mut Context<'_>,
+) {
+    let live = context
+        .with_minima(|storage, workspace| {
+            slots
+                .set(storage, id, input, workspace)
+                .map_err(|_| Error::Corrupt)
+        })
+        .expect("Ashroot Minima approved replacement");
+    crate::invariant(live);
+}
+fn allocate_slot<R: Fixed>(
+    slots: &mut SlotArena<R>,
+    input: &R,
+    context: &mut Context<'_>,
+) -> SlotId {
+    context
+        .with_minima(|storage, workspace| {
+            slots
+                .allocate(storage, input, workspace)
+                .map_err(|_| Error::Corrupt)
+        })
+        .expect("Ashroot Minima approved insertion")
+}
+fn remove_slot<R: Fixed>(slots: &mut SlotArena<R>, id: SlotId, context: &mut Context<'_>) {
+    let removed = context
+        .with_minima(|storage, workspace| {
+            slots
+                .remove(storage, id, workspace)
+                .map_err(|_| Error::Corrupt)
+        })
+        .expect("Ashroot Minima approved removal");
+    crate::invariant(removed.is_some());
+    drop(removed);
+}
+
 /// A collection owns its rooted authority once. Each directory payload therefore
 /// stores only slot index and generation; the collection identity is reconstructed
 /// on access rather than repeated in every primary entry.
@@ -198,35 +248,17 @@ impl<R: Fixed> RowStorage<Minima> for R {
                     }
                     return Err(Error::DuplicatePrimary);
                 }
-                let old = context.with_minima(|storage, workspace| {
-                    rows.slots
-                        .get(storage, id, workspace)
-                        .map_err(|_| Error::Corrupt)?
-                        .ok_or(Error::Corrupt)
-                })?;
+                let old = read_slot(&rows.slots, id, context)?;
                 let (input, output) = prepare(Some(&old), context)?;
                 drop(old);
-                let live = context
-                    .with_minima(|storage, workspace| {
-                        rows.slots
-                            .set(storage, id, &input, workspace)
-                            .map_err(|_| Error::Corrupt)
-                    })
-                    .expect("Ashroot Minima approved replacement");
-                crate::invariant(live);
+                replace_slot(&mut rows.slots, id, &input, context);
                 drop(entry);
                 Ok(output)
             }
             Entry::Vacant(entry) => {
                 mode.check(false)?;
                 let (input, output) = prepare(None, context)?;
-                let id = context
-                    .with_minima(|storage, workspace| {
-                        rows.slots
-                            .allocate(storage, &input, workspace)
-                            .map_err(|_| Error::Corrupt)
-                    })
-                    .expect("Ashroot Minima approved insertion");
+                let id = allocate_slot(&mut rows.slots, &input, context);
                 entry.insert((id.index(), id.generation()));
                 Ok(output)
             }
@@ -425,23 +457,10 @@ impl<R: Fixed> RowStorage<Minima> for R {
         let &(index, generation) = entry.get();
         let id =
             SlotId::new(rows.slots.identity(), index, generation).map_err(|_| Error::Corrupt)?;
-        let old = context.with_minima(|storage, workspace| {
-            rows.slots
-                .get(storage, id, workspace)
-                .map_err(|_| Error::Corrupt)?
-                .ok_or(Error::Corrupt)
-        })?;
+        let old = read_slot(&rows.slots, id, context)?;
         let output = before_remove(&old, context)?;
         drop(old);
-        let removed = context
-            .with_minima(|storage, workspace| {
-                rows.slots
-                    .remove(storage, id, workspace)
-                    .map_err(|_| Error::Corrupt)
-            })
-            .expect("Ashroot Minima approved removal");
-        crate::invariant(removed.is_some());
-        drop(removed);
+        remove_slot(&mut rows.slots, id, context);
         entry.remove();
         Ok(output)
     }

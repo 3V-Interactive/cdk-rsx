@@ -70,7 +70,20 @@ mod native {
         key: u64, row: Row, backend: Nyxus, position: I0,
         indexes: ashroot::list![Custom, Unique<Rank>], policy: POLICY,
     } }
-    ashroot::database! { App { key: u64, tables: [Rows], policy: POLICY } }
+    ashroot::table! { unsafe BulkRows {
+        key:u64,row:Row,backend:Nyxus,position:I1,
+        indexes:ashroot::list![Unique<BulkRank>],policy:POLICY,
+    } }
+    struct BulkRank;
+    impl Projection<BulkRows> for BulkRank {
+        type Key = u64;
+        type Position = I0;
+        const POLICY: [u8; 32] = POLICY;
+        fn project(row: &Row) -> Result<Option<u64>> {
+            Ok(Some(row.rank))
+        }
+    }
+    ashroot::database! { App { key: u64, tables: [Rows,BulkRows], policy: POLICY } }
     struct Rank;
     impl Projection<Rows> for Rank {
         type Key = u64;
@@ -81,16 +94,24 @@ mod native {
         }
     }
     struct Custom;
+    #[derive(NyxusData)]
+    struct CustomStorage {
+        entries: Map<u64, u64>,
+        deleted: usize,
+    }
     // SAFETY: the index owns one immutable rank for each primary identity.
     // prepare/query only read it; commit and clear maintain that exact mapping.
     unsafe impl Definition<Rows> for Custom {
-        type Storage = Map<u64, u64>;
+        type Storage = CustomStorage;
         type Delta = (Option<u64>, Option<u64>);
         type Position = I0;
-        type Query<'a> = usize;
+        type Query<'a> = (usize, usize);
         const POLICY: [u8; 32] = POLICY;
         fn new() -> Self::Storage {
-            Map::new()
+            CustomStorage {
+                entries: Map::new(),
+                deleted: 0,
+            }
         }
         fn prepare(
             _: &Self::Storage,
@@ -111,10 +132,13 @@ mod native {
                 return;
             }
             if let Some(old) = delta.0 {
-                assert_eq!(storage.remove(&id), Some(old));
+                assert_eq!(storage.entries.remove(&id), Some(old));
             }
             if let Some(new) = delta.1 {
-                assert!(storage.insert(id, new).is_none());
+                assert!(storage.entries.insert(id, new).is_none());
+            }
+            if delta.0.is_some() && delta.1.is_none() {
+                storage.deleted += 1;
             }
             if delta == (Some(77), None) {
                 panic!("intentional custom deletion commit failure");
@@ -122,13 +146,14 @@ mod native {
         }
         fn clear(storage: &mut Self::Storage) {
             CLEARED.set(CLEARED.get() + 1);
-            storage.clear();
+            storage.entries.clear();
+            storage.deleted = 0;
             if TRAP_ON_CLEAR.replace(false) {
                 panic!("intentional custom index reset failure");
             }
         }
-        fn query(storage: &Self::Storage) -> usize {
-            storage.len()
+        fn query(storage: &Self::Storage) -> (usize, usize) {
+            (storage.entries.len(), storage.deleted)
         }
     }
     owner!(crate::native::root);
@@ -168,7 +193,7 @@ mod native {
                     assert_eq!(
                         db.read::<Rows, _>(scope, |table| Ok(table.query::<Custom>()))
                             .unwrap(),
-                        3
+                        (3, 0)
                     );
                 }
                 assert_eq!(
@@ -193,7 +218,7 @@ mod native {
                 assert_eq!(CLEARED.get(), 1);
                 assert_eq!(RETIRED.get(), 3, "each actual native row retires once");
                 db.read::<Rows, _>(scope, |table| {
-                    assert_eq!(table.query::<Custom>(), 0);
+                    assert_eq!(table.query::<Custom>(), (0, 0));
                     assert_eq!(table.index::<Rank>().first(1), None);
                     Ok(())
                 })
@@ -246,7 +271,7 @@ mod native {
                 assert_eq!(RETIRED.get(), 0);
                 // Ordinary preparation refusal must not quarantine the database.
                 db.read::<Rows, _>(scope, |table| {
-                    assert_eq!(table.query::<Custom>(), 1);
+                    assert_eq!(table.query::<Custom>(), (1, 0));
                     assert_eq!(table.index::<Rank>().first(99), Some(1));
                     assert_eq!(
                         table.with_row(1, |row| row.map(|row| row.text.len()))?,
@@ -275,7 +300,7 @@ mod native {
                 );
                 assert_eq!(RETIRED.get(), 2);
                 db.read::<Rows, _>(scope, |table| {
-                    assert_eq!(table.query::<Custom>(), 0);
+                    assert_eq!(table.query::<Custom>(), (0, 1));
                     assert_eq!(table.index::<Rank>().first(100), None);
                     Ok(())
                 })
@@ -327,6 +352,204 @@ mod native {
             1,
             "discard retires the actual remaining owner once"
         );
+    }
+
+    #[test]
+    fn table_clear_retires_nonclone_owners_and_keeps_other_tables() {
+        RETIRED.set(0);
+        let (actor, db) = root::install(Store::default(), Resources::default());
+        actor
+            .with(|scope, _| {
+                db.insert::<Rows>(
+                    scope,
+                    9,
+                    Row {
+                        rank: 9,
+                        text: String::from("keep"),
+                    },
+                )
+                .unwrap();
+                for id in 1..=3 {
+                    db.insert::<BulkRows>(
+                        scope,
+                        id,
+                        Row {
+                            rank: id,
+                            text: String::from("owned"),
+                        },
+                    )
+                    .unwrap();
+                }
+                let charge = 2 * core::mem::size_of::<ashroot::RowId<u64>>();
+                for limits in [
+                    Limits {
+                        rows: 2,
+                        ..Limits::default()
+                    },
+                    Limits {
+                        bytes: 3 * charge - 1,
+                        ..Limits::default()
+                    },
+                    Limits {
+                        edges: 0,
+                        ..Limits::default()
+                    },
+                ] {
+                    assert_eq!(db.clear_table::<BulkRows>(scope, limits), Err(Error::Limit));
+                    assert_eq!(RETIRED.get(), 0);
+                }
+                assert_eq!(
+                    db.clear_table::<BulkRows>(
+                        scope,
+                        Limits {
+                            rows: 3,
+                            edges: 1,
+                            bytes: 3 * charge
+                        }
+                    )
+                    .unwrap(),
+                    ashroot::RemoveOutcome {
+                        deleted: 3,
+                        nullified: 0
+                    }
+                );
+                assert_eq!(RETIRED.get(), 3);
+                db.read::<BulkRows, _>(scope, |table| {
+                    assert!(table.is_empty());
+                    assert_eq!(table.index::<BulkRank>().len(), 0);
+                    Ok(())
+                })
+                .unwrap();
+                assert!(db.contains_key::<Rows>(scope, 9).unwrap());
+                assert_eq!(
+                    db.clear_table::<BulkRows>(
+                        scope,
+                        Limits {
+                            rows: 1,
+                            edges: 1,
+                            bytes: 1
+                        }
+                    )
+                    .unwrap(),
+                    ashroot::RemoveOutcome::default()
+                );
+                for limits in [
+                    Limits {
+                        rows: 0,
+                        ..Limits::default()
+                    },
+                    Limits {
+                        edges: 0,
+                        ..Limits::default()
+                    },
+                    Limits {
+                        bytes: 0,
+                        ..Limits::default()
+                    },
+                ] {
+                    assert_eq!(db.clear_table::<BulkRows>(scope, limits), Err(Error::Limit));
+                }
+                db.insert::<BulkRows>(
+                    scope,
+                    1,
+                    Row {
+                        rank: 1,
+                        text: String::from("reuse"),
+                    },
+                )
+                .unwrap();
+                assert_eq!(
+                    db.remove::<BulkRows>(scope, 1, Limits::default()).unwrap(),
+                    1
+                );
+                assert_eq!(RETIRED.get(), 4);
+                Ok(())
+            })
+            .unwrap();
+        drop(db);
+        drop(actor);
+        assert_eq!(RETIRED.get(), 5);
+    }
+
+    #[test]
+    fn custom_default_clear_follows_deletions_and_preserves_query_history() {
+        RETIRED.set(0);
+        CLEARED.set(0);
+        let (actor, db) = root::install(Store::default(), Resources::default());
+        actor
+            .with(|scope, _| {
+                for id in 1..=3 {
+                    db.insert::<Rows>(
+                        scope,
+                        id,
+                        Row {
+                            rank: id,
+                            text: String::from("owned"),
+                        },
+                    )
+                    .unwrap();
+                }
+                PREPARED.set(0);
+                assert_eq!(
+                    db.clear_table::<Rows>(scope, Limits::default())
+                        .unwrap()
+                        .deleted,
+                    3
+                );
+                assert_eq!(PREPARED.get(), 3);
+                assert_eq!(CLEARED.get(), 0);
+                assert_eq!(RETIRED.get(), 3);
+                db.read::<Rows, _>(scope, |table| {
+                    assert_eq!(table.query::<Custom>(), (0, 3));
+                    assert_eq!(table.index::<Rank>().len(), 0);
+                    Ok(())
+                })
+                .unwrap();
+                Ok(())
+            })
+            .unwrap();
+    }
+
+    #[test]
+    fn custom_default_clear_cannot_bypass_deletion_refusal() {
+        RETIRED.set(0);
+        CLEARED.set(0);
+        let (actor, db) = root::install(Store::default(), Resources::default());
+        actor
+            .with(|scope, _| {
+                db.insert::<Rows>(
+                    scope,
+                    1,
+                    Row {
+                        rank: 99,
+                        text: String::from("keep"),
+                    },
+                )
+                .unwrap();
+                Ok(())
+            })
+            .unwrap();
+        PREPARED.set(0);
+        // The existing graph fallback traps custom maintenance refusal; it must
+        // not silently reset an index that has not certified bulk equivalence.
+        let trapped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            actor
+                .with(|scope, _| Ok(db.clear_table::<Rows>(scope, Limits::default())))
+                .unwrap()
+        }));
+        assert!(trapped.is_err());
+        assert_eq!(PREPARED.get(), 1);
+        assert_eq!(CLEARED.get(), 0);
+        assert_eq!(RETIRED.get(), 0);
+        assert_eq!(
+            actor
+                .read(|scope, _| Ok(db.contains_key::<Rows>(scope, 1)))
+                .unwrap(),
+            Err(Error::Corrupt)
+        );
+        drop(db);
+        drop(actor);
+        assert_eq!(RETIRED.get(), 1);
     }
 
     #[test]
@@ -411,7 +634,11 @@ mod stable {
         key: u64, row: Child, backend: Hylix, position: I1,
         indexes: ashroot::list![Foreign<Parent, Rows, Restrict>], policy: POLICY,
     } }
-    ashroot::database! { App { key: u64, tables: [Rows, Children], policy: POLICY } }
+    ashroot::table! { unsafe OwnedLeaf {
+        key:u64,row:Row,backend:Hylix,position:ashroot::I2,
+        indexes:ashroot::list![],policy:POLICY,
+    } }
+    ashroot::database! { App { key: u64, tables: [Rows, Children, OwnedLeaf], policy: POLICY } }
     #[derive(Default)]
     struct Ledger {
         live: HashMap<Block, u64>,
@@ -469,6 +696,127 @@ mod stable {
         }
     }
     owner!(crate::stable::root);
+
+    #[test]
+    fn stable_table_clear_retires_each_owned_payload_and_accepts_reuse() {
+        let ledger = Rc::new(RefCell::new(Ledger::default()));
+        let provider = Counted {
+            arena: Arena::format(VecMemory::new(), [93; 32]).unwrap(),
+            ledger: ledger.clone(),
+        };
+        let (actor, db) = root::install(
+            Store::default().with_hylix(provider).unwrap(),
+            Resources::default(),
+        );
+        actor
+            .with(|scope, _| {
+                ownership::scope(|owners| {
+                    for id in 1..=2 {
+                        db.insert::<OwnedLeaf>(
+                            scope,
+                            id,
+                            Row::from_owned_fields(
+                                owners,
+                                RowFields {
+                                    rank: owners.plain(id),
+                                    payload: owners.blob(&vec![id as u8; 2053]),
+                                },
+                            ),
+                        )
+                        .unwrap();
+                    }
+                });
+                DECODED.set(0);
+                let charge = 2 * core::mem::size_of::<ashroot::RowId<u64>>();
+                assert_eq!(
+                    db.clear_table::<OwnedLeaf>(
+                        scope,
+                        Limits {
+                            rows: 2,
+                            edges: 1,
+                            bytes: 2 * charge - 1
+                        }
+                    ),
+                    Err(Error::Limit)
+                );
+                assert_eq!(DECODED.get(), 0, "budget refusal does not decode payloads");
+                assert_eq!(
+                    ledger
+                        .borrow()
+                        .live
+                        .values()
+                        .filter(|&&n| n == 2053)
+                        .count(),
+                    2
+                );
+                assert_eq!(
+                    db.clear_table::<OwnedLeaf>(
+                        scope,
+                        Limits {
+                            rows: 2,
+                            edges: 1,
+                            bytes: 2 * charge
+                        }
+                    )
+                    .unwrap(),
+                    ashroot::RemoveOutcome {
+                        deleted: 2,
+                        nullified: 0
+                    }
+                );
+                assert_eq!(
+                    ledger
+                        .borrow()
+                        .live
+                        .values()
+                        .filter(|&&n| n == 2053)
+                        .count(),
+                    0
+                );
+                ownership::scope(|owners| {
+                    db.insert::<OwnedLeaf>(
+                        scope,
+                        1,
+                        Row::from_owned_fields(
+                            owners,
+                            RowFields {
+                                rank: owners.plain(3),
+                                payload: owners.blob(&vec![3; 2053]),
+                            },
+                        ),
+                    )
+                    .unwrap();
+                });
+                assert_eq!(
+                    db.with_row::<OwnedLeaf, _>(scope, 1, |row| row
+                        .map(|r| r.payload.to_transient()))
+                        .unwrap(),
+                    Some(vec![3; 2053])
+                );
+                assert_eq!(
+                    db.clear_table::<OwnedLeaf>(scope, Limits::default())
+                        .unwrap()
+                        .deleted,
+                    1
+                );
+                assert_eq!(
+                    ledger
+                        .borrow()
+                        .live
+                        .values()
+                        .filter(|&&n| n == 2053)
+                        .count(),
+                    0
+                );
+                Ok(())
+            })
+            .unwrap();
+        drop(db);
+        drop(actor);
+        let ledger = ledger.borrow();
+        assert!(ledger.live.is_empty());
+        assert_eq!(ledger.allocated, ledger.retired);
+    }
 
     #[test]
     fn stable_presence_and_fk_checks_do_not_decode_payloads_and_clear_retires_them_once() {
@@ -598,6 +946,62 @@ mod minima {
     } }
     ashroot::database! { App { key: u64, tables: [Rows], policy: POLICY } }
     owner!(crate::minima::root);
+
+    #[test]
+    fn minima_table_clear_uses_counts_without_decoding_and_reuses_live_storage() {
+        let arena = Arena::format(VecMemory::new()).unwrap();
+        let resources = Resources::minima(arena.root(), Rc::new(RefCell::new(arena))).unwrap();
+        let (actor, db) = root::install(Store::default(), resources);
+        actor
+            .with(|scope, _| {
+                for id in 1..=3 {
+                    db.insert::<Rows>(scope, id, Row(id * 10)).unwrap();
+                }
+                DECODED.set(0);
+                let charge = 2 * core::mem::size_of::<ashroot::RowId<u64>>();
+                assert_eq!(
+                    db.clear_table::<Rows>(
+                        scope,
+                        Limits {
+                            rows: 3,
+                            edges: 1,
+                            bytes: 3 * charge - 1
+                        }
+                    ),
+                    Err(Error::Limit)
+                );
+                assert_eq!(DECODED.get(), 0);
+                assert_eq!(
+                    db.clear_table::<Rows>(
+                        scope,
+                        Limits {
+                            rows: 3,
+                            edges: 1,
+                            bytes: 3 * charge
+                        }
+                    )
+                    .unwrap(),
+                    ashroot::RemoveOutcome {
+                        deleted: 3,
+                        nullified: 0
+                    }
+                );
+                assert_eq!(
+                    DECODED.get(),
+                    0,
+                    "Fixed payloads need no per-row retirement decode"
+                );
+                assert!(!db.contains_key::<Rows>(scope, 1).unwrap());
+                db.insert::<Rows>(scope, 1, Row(99)).unwrap();
+                assert_eq!(
+                    db.with_row::<Rows, _>(scope, 1, |row| row.map(|row| row.0))
+                        .unwrap(),
+                    Some(99)
+                );
+                Ok(())
+            })
+            .unwrap();
+    }
 
     #[test]
     fn minima_presence_does_not_decode_or_pin_a_workspace_and_clear_releases_slots() {

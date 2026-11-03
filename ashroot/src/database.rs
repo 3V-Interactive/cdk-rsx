@@ -934,6 +934,8 @@ impl<D: DatabaseSpec> Database<D> {
         let mut context = Context::new(&self.resources);
         for _ in 0..max_items {
             gate.begin();
+            #[cfg(feature = "minima")]
+            drop(context.buffer.take());
             let Some((key, input)) = rows.next() else {
                 gate.finish();
                 break;
@@ -1018,6 +1020,41 @@ impl<D: DatabaseSpec> Database<D> {
     {
         let gate = self.root.read(scope, &Memory::<D>::KEY)?;
         gate.healthy()?;
+        if const {
+            !crate::schema::has_incoming(<D::Tables as Tables<D>>::METADATA, S::Position::INDEX)
+                && S::Indexes::BULK_CLEAR
+        } {
+            let reference = <S as membership::Sealed<D>>::reference(&PERMIT, self);
+            let count = Head::<S>::count(reference, scope)?;
+            // Retain the existing enumeration admission before the write loan,
+            // then the planner's stronger logical charge after acquiring it.
+            let row_bytes = core::mem::size_of::<RowId<D::Key>>();
+            if count > limits.rows.min(limits.bytes / row_bytes) {
+                return Err(Error::Limit);
+            }
+            drop(gate);
+            let mut gate = self.root.write(scope, &Memory::<D>::KEY)?;
+            gate.healthy()?;
+            if limits.rows == 0 || limits.edges == 0 || limits.bytes == 0 {
+                return Err(Error::Limit);
+            }
+            if count == 0 {
+                return Ok(crate::RemoveOutcome::default());
+            }
+            let charge = row_bytes.checked_mul(2).ok_or(Error::Limit)?;
+            if count > limits.bytes / charge {
+                return Err(Error::Limit);
+            }
+            let mut context = Context::new(&self.resources);
+            gate.begin();
+            Head::<S>::clear(reference, scope, &mut context)
+                .unwrap_or_else(|_| panic!("Ashroot table clear commit failed"));
+            gate.finish();
+            return Ok(crate::RemoveOutcome {
+                deleted: count,
+                nullified: 0,
+            });
+        }
         let mut ids = Vec::new();
         let mut context = Context::new(&self.resources);
         let reference = <S as membership::Sealed<D>>::reference(&PERMIT, self);
