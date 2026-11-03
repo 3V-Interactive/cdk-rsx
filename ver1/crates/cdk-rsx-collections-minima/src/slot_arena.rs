@@ -395,6 +395,20 @@ impl<T: Fixed> SlotArena<T> {
         Ok(ids)
     }
 
+    /// Check collection, bounds, slot liveness and generation without decoding
+    /// the value. A valid slot reads only its 16-byte header, with no workspace.
+    pub fn contains(&self, storage: &dyn Storage, id: SlotId) -> Result<bool> {
+        if !self.check_address(storage, id)? {
+            return Ok(false);
+        }
+        let (node, at) = position(id.index, Self::SLOTS_PER_NODE, Self::SLOT_BYTES);
+        let mut bytes = [0; HEADER_BYTES];
+        self.collection
+            .read_at(storage, logical_at(node, at)?, &mut bytes)?;
+        let (generation, state) = self.header(&bytes)?;
+        Ok(state == LIVE && generation == id.generation)
+    }
+
     /// Read a complete fixed slot once, checking collection, bounds, liveness,
     /// and generation before decoding its value. A stale same-arena address
     /// returns None. The header and value share one provider read.
@@ -608,6 +622,25 @@ mod tests {
     use cdk_rsx_platform::memory::VecMemory;
 
     #[test]
+    fn presence_rejects_corrupt_slot_headers() {
+        let mut storage = Arena::format(VecMemory::new()).unwrap();
+        let mut buffer = crate::NodeBuffer::new();
+        let mut workspace = buffer.workspace();
+        let mut slots = SlotArena::<u64>::new(&mut storage).unwrap();
+        let id = slots.allocate(&mut storage, &7, &mut workspace).unwrap();
+        for (generation, state) in [(0u64, LIVE), (1, slots.slots)] {
+            let mut bytes = [0; HEADER_BYTES];
+            bytes[..8].copy_from_slice(&generation.to_le_bytes());
+            bytes[8..].copy_from_slice(&state.to_le_bytes());
+            slots.collection.write_at(&mut storage, 0, &bytes).unwrap();
+            assert_eq!(
+                slots.contains(&storage, id),
+                Err(Error::Corrupt("Minima SlotArena slot header"))
+            );
+        }
+    }
+
+    #[test]
     fn batch_free_cycle_rejects_before_mutating_slots_or_counters() {
         let mut storage = Arena::format(VecMemory::new()).unwrap();
         let mut buffer = crate::NodeBuffer::new();
@@ -690,8 +723,10 @@ mod tests {
             slots.remove(&mut storage, last, &mut workspace).unwrap(),
             Some(7)
         );
+        assert!(!slots.contains(&storage, last).unwrap());
         assert_eq!(slots.get(&storage, last, &mut workspace).unwrap(), None);
         let next = slots.allocate(&mut storage, &8, &mut workspace).unwrap();
+        assert!(slots.contains(&storage, next).unwrap());
         assert_ne!(last.index(), next.index());
         assert_eq!(next.generation(), 1);
         assert_eq!(slots.high_water(), 2);

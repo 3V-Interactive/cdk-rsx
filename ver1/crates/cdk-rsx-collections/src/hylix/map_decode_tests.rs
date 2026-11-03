@@ -178,7 +178,13 @@ fn packed_live_rows_keep_keys_contiguous_and_spare_bytes_inert() {
     assert_eq!(storage.written_bytes, 56);
     assert_eq!(&storage.bytes[..56], expected);
     assert!(storage.bytes[56..].iter().all(|&byte| byte == 0xa5));
-    let found = Tree::locate_from(&storage, block(16), &|key| key.cmp(&11))
+    let tree = Tree {
+        root: block(16),
+        len: node.entries.len() as u64,
+        marker: PhantomData,
+    };
+    let found = tree
+        .locate_by(&storage, &|key| key.cmp(&11))
         .unwrap()
         .unwrap();
     assert_eq!((found.0, found.2), (110, 40));
@@ -312,6 +318,35 @@ fn invalid_node_headers_are_rejected_before_decoding_or_allocating_rows() {
 }
 
 #[test]
+fn presence_search_checks_headers_and_children_without_value_decodes() {
+    type Tree = Map<u64, Observed>;
+    DECODES.set(0);
+    let storage = LoanedNode::new(5, true);
+    let (found, counts) =
+        measured(|| Tree::find_from(&storage, block(16), &|key| key.cmp(&4), |_, _, _, _| Ok(())));
+    assert_eq!(found.unwrap(), Some(()));
+    assert_eq!(counts.allocations, 0);
+    assert_eq!(DECODES.get(), 0);
+    assert_eq!(storage.visits.get(), 1);
+    for (count, leaf) in [(Tree::CAPACITY + 1, 1), (0, 2)] {
+        let mut storage = LoanedNode::new(0, true);
+        (count as u16).encode(&mut storage.bytes[..2]);
+        storage.bytes[2] = leaf;
+        assert!(matches!(
+            Tree::find_from(&storage, block(16), &|key| key.cmp(&0), |_, _, _, _| Ok(())),
+            Err(Error::Corrupt("stable map node"))
+        ));
+    }
+    let mut storage = LoanedNode::new(0, false);
+    Block::NULL.encode(&mut storage.bytes[NODE_HEADER..NODE_HEADER + Block::SIZE]);
+    assert!(matches!(
+        Tree::find_from(&storage, block(16), &|key| key.cmp(&0), |_, _, _, _| Ok(())),
+        Err(Error::Corrupt("stable map child"))
+    ));
+    assert_eq!(DECODES.get(), 0);
+}
+
+#[test]
 fn node_visits_preserve_live_generation_and_logical_bounds() {
     use cdk_rsx_engine_hylix::{Arena, using};
     use cdk_rsx_platform::memory::VecMemory;
@@ -330,6 +365,9 @@ fn node_visits_preserve_live_generation_and_logical_bounds() {
             storage.write(current, 0, &encoded.bytes)?;
             assert!(Tree::read_node(storage, old).is_err());
             assert!(Tree::read_remove_node(storage, old).is_err());
+            assert!(
+                Tree::find_from(storage, old, &|key| key.cmp(&4), |_, _, _, _| Ok(())).is_err()
+            );
             assert_eq!(Tree::read_node(storage, current)?.entries.len(), 5);
             let short = storage.allocate(Tree::NODE_SIZE as u64 - 1)?;
             storage.write(short, 0, &encoded.bytes[..Tree::NODE_SIZE - 1])?;
@@ -339,6 +377,10 @@ fn node_visits_preserve_live_generation_and_logical_bounds() {
             ));
             assert!(matches!(
                 Tree::read_remove_node(storage, short),
+                Err(Error::Bounds)
+            ));
+            assert!(matches!(
+                Tree::find_from(storage, short, &|key| key.cmp(&4), |_, _, _, _| Ok(())),
                 Err(Error::Bounds)
             ));
             storage.deallocate(short)?;
