@@ -25,6 +25,8 @@ def main():
     parser.add_argument("--engines", default="nyxus,hylix,minima")
     parser.add_argument("--roles", default="ashroot,reference,flat")
     parser.add_argument("--versions", default="v1,v2")
+    parser.add_argument("--debug-artifacts", action="store_true",
+                        help="Retain canonical DWARF/body maps for exact-artifact instruction profiles")
     args = parser.parse_args()
     output, target = args.output.resolve(), args.target_dir.resolve()
     if not output.is_relative_to(HERE / "tmp") or output == HERE / "tmp":
@@ -68,6 +70,7 @@ def main():
                            "--generated-dir",str(ROOT/"tests/tmp")]
                 for generated in sorted((ROOT/"ashroot/research").glob("*/evidence")):
                     command += ["--generated-dir",str(generated)]
+                if args.debug_artifacts: command += ["--debug-artifacts"]
                 if features: command += ["--features",",".join(features)]
                 log = output / "logs" / f"{name}.log"
                 build = {"name":name,"command":command,"log":str(log)}

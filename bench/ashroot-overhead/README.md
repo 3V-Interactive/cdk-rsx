@@ -24,6 +24,9 @@ artifact directory and a fresh result directory. The canonical builder writes
 It records Newstack and SDK source identities, the exact source closure,
 prepared Wasm/Wire artifacts, Code-section bytes and deterministic local
 gzip level-6 size.
+Pass `--debug-artifacts` to retain the canonical optimized DWARF/body-map bundle
+needed by the SDK symbolizer. Profile exact installed bytes; a separate build's
+debug information is usable only when its installed-byte identity matches.
 
 ```sh
 source tools/env.sh
