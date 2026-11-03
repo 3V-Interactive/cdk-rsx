@@ -46,8 +46,10 @@ records that frozen implementation's checks and measured limits: 46 all-feature 
 13 canonical canister images, mixed-engine upgrades and three actual IC cohorts.
 That historical matched native screen used 2.43–3.60% more instructions excluding bulk seed
 calls, with 57,945 additional prepared Wasm bytes (25,359 executable bytes).
-The [current qualification](research/2026-11-02-evolution/60-qualification.md)
-records the expanded implementation separately. Its
+The [expanded implementation qualification](research/2026-11-02-evolution/60-qualification.md)
+records that source generation separately. The [current authoring qualification](research/2026-11-02-authoring/qualification.md)
+covers the concise domain-owned layout, public generic helpers, policy-capture
+regression and diagnostic changes with fresh native/IC/size evidence. The
 [upgrade-budget research](research/2026-11-02-evolution/10-ic-upgrade-budget.md)
 distinguishes one upgrade's total budget from an ordinary update and DTS slice.
 
