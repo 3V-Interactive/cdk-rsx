@@ -183,7 +183,9 @@ mod tests {
         assert_eq!(STACK_SIZE, 1024 * 1024 + 32 * 1024);
         assert!(linker_profile.contains(&format!("--global-base={STATIC_DATA_BASE}")));
         assert_eq!(
-            linker_profile.matches(&format!("--initial-memory={INITIAL_MEMORY}")).count(),
+            linker_profile
+                .matches(&format!("--initial-memory={INITIAL_MEMORY}"))
+                .count(),
             2
         );
         assert_eq!(STATIC_DATA_BASE, 1085440);
