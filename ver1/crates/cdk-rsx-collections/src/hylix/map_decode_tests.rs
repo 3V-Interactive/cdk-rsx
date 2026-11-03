@@ -475,6 +475,34 @@ fn key_ranges_check_headers_child_identities_and_live_allocation_bounds() {
 }
 
 #[test]
+fn key_spines_copy_only_keys_and_children_in_one_original_node_visit() {
+    DECODES.set(0);
+    for leaf in [true, false] {
+        let storage = LoanedNode::new(5, leaf);
+        let (node, counts) =
+            measured(|| KeyIter::<u64, Observed>::read_encoded(&storage, block(16)));
+        let node = node.unwrap();
+        let end = Map::<u64, Observed>::key_offset(5);
+        let children = if leaf { 0 } else { 6 * Block::SIZE };
+        let mut expected = storage.bytes[..end].to_vec();
+        let at = Map::<u64, Observed>::children_at(5);
+        expected.extend_from_slice(&storage.bytes[at..at + children]);
+        assert_eq!(node.bytes, expected);
+        assert_eq!(counts.allocations, 1);
+        assert_eq!(counts.bytes, end + children);
+        assert_eq!(counts.zeroed_bytes, 0);
+        assert_eq!(storage.visits.get(), 1);
+        assert_eq!(storage.copied_bytes.get(), 0);
+        assert_eq!(Map::<u64, ()>::key_at(&node, 4).unwrap(), 4);
+        assert_eq!(
+            Map::<u64, ()>::child_at(&node, 0).unwrap(),
+            (!leaf).then(|| block(64))
+        );
+    }
+    assert_eq!(DECODES.get(), 0);
+}
+
+#[test]
 fn node_visits_preserve_live_generation_and_logical_bounds() {
     use cdk_rsx_engine_hylix::{Arena, using};
     use cdk_rsx_platform::memory::VecMemory;
