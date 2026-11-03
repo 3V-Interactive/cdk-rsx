@@ -82,8 +82,9 @@ fn export_interface(
             return Err(format!("duplicate Wire payload type: {}", a.name));
         }
     }
-    // Export payload aliases last so ordinary method/constructor TypeN identities
-    // do not depend on whether an application adds a standalone payload.
+    // Collect every generated definition before publishing payload aliases, so a
+    // later payload cannot overwrite an alias with the same generated TypeN name.
+    let mut aliases = Vec::with_capacity(payloads.len());
     for payload in payloads {
         let established = registry.types.clone();
         let schema = (payload.schema)(&mut registry);
@@ -96,10 +97,12 @@ fn export_interface(
                 payload.name
             ));
         }
-        if registry.types.insert(payload.name.into(), schema).is_some() {
+        aliases.push((payload.name, schema));
+    }
+    for (name, schema) in aliases {
+        if registry.types.insert(name.into(), schema).is_some() {
             return Err(format!(
-                "Wire payload type conflicts with registered type: {}",
-                payload.name
+                "Wire payload type conflicts with registered type: {name}"
             ));
         }
     }
@@ -181,6 +184,20 @@ mod tests {
     inventory::submit! {
         PayloadType { package: "deduplicated-snapshots", name: "Snapshot", schema: PublicSnapshot::wire_type }
     }
+    #[derive(WireType)]
+    struct UnitA;
+    #[derive(WireType)]
+    struct UnitB;
+    inventory::submit! {
+        Method { package: "payload-generated-alias-collision", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (<()>::wire_type(r), UnitA::wire_type(r)) }
+    }
+    inventory::submit! {
+        PayloadType { package: "payload-generated-alias-collision", name: "Type1", schema: <()>::wire_type }
+    }
+    inventory::submit! {
+        PayloadType { package: "payload-generated-alias-collision", name: "Z", schema: UnitB::wire_type }
+    }
     inventory::submit! {
         PayloadType { package: "payload-only", name: "PublicSnapshot", schema: PublicSnapshot::wire_type }
     }
@@ -207,6 +224,11 @@ mod tests {
         } }
     }
 
+    #[test]
+    fn explicit_payload_name_cannot_collide_with_a_later_generated_equal_definition() {
+        let error = export_service("payload-generated-alias-collision").unwrap_err();
+        assert_eq!(error, "Wire payload type conflicts with registered type: Type1");
+    }
     #[test]
     fn distinct_rust_types_share_exact_metadata_in_methods_constructor_and_named_payload() {
         let value: Schema = serde_json::from_str(
