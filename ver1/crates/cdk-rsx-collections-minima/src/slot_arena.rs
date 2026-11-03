@@ -585,6 +585,42 @@ impl<T: Fixed> SlotArena<T> {
         Ok(Some(value))
     }
 
+    /// Remove a live slot without reading or decoding its value.
+    ///
+    /// Like `remove`, this checks the collection, provider root, bounds, live
+    /// state and generation, then advances the generation and free list. It
+    /// reads and writes only the 16-byte slot header and needs no workspace.
+    /// The uninterpreted payload is discarded: unlike `remove`, this operation
+    /// does not validate its encoded bits or construct a decoded `T`. Fixed
+    /// payloads own no stable allocations. A stale same-arena address returns
+    /// false; a saturated generation is permanently retired.
+    pub fn remove_discard(&mut self, storage: &mut dyn Storage, id: SlotId) -> Result<bool> {
+        if !self.check_address(storage, id)? {
+            return Ok(false);
+        }
+        let (node, at) = position(id.index, Self::SLOTS_PER_NODE, Self::SLOT_BYTES);
+        let address = logical_at(node, at)?;
+        let mut bytes = [0; HEADER_BYTES];
+        self.collection.read_at(storage, address, &mut bytes)?;
+        let (generation, state) = self.header(&bytes)?;
+        if state != LIVE || generation != id.generation {
+            return Ok(false);
+        }
+        let (next_generation, next) = if generation == u64::MAX {
+            (generation, RETIRED)
+        } else {
+            (generation + 1, self.free)
+        };
+        bytes[..8].copy_from_slice(&next_generation.to_le_bytes());
+        bytes[8..].copy_from_slice(&next.to_le_bytes());
+        self.collection.write_at(storage, address, &bytes)?;
+        self.len -= 1;
+        if next != RETIRED {
+            self.free = id.index;
+        }
+        Ok(true)
+    }
+
     pub fn retire(self, storage: &mut dyn Storage) -> Result<()> {
         self.collection.retire(storage)
     }
@@ -637,6 +673,12 @@ mod tests {
                 slots.contains(&storage, id),
                 Err(Error::Corrupt("Minima SlotArena slot header"))
             );
+            let before = (slots.len, slots.slots, slots.free);
+            assert_eq!(
+                slots.remove_discard(&mut storage, id),
+                Err(Error::Corrupt("Minima SlotArena slot header"))
+            );
+            assert_eq!((slots.len, slots.slots, slots.free), before);
         }
     }
 
@@ -731,5 +773,58 @@ mod tests {
         assert_eq!(next.generation(), 1);
         assert_eq!(slots.high_water(), 2);
         assert_eq!(slots.len(), 1);
+    }
+
+    #[test]
+    fn discard_retires_saturated_generations_without_reuse() {
+        let mut storage = Arena::format(VecMemory::new()).unwrap();
+        let mut buffer = crate::NodeBuffer::new();
+        let mut workspace = buffer.workspace();
+        let mut slots = SlotArena::<u64>::new(&mut storage).unwrap();
+        let first = slots.allocate(&mut storage, &7, &mut workspace).unwrap();
+        slots
+            .collection
+            .write_at(&mut storage, 0, &u64::MAX.to_le_bytes())
+            .unwrap();
+        let last = SlotId {
+            generation: u64::MAX,
+            ..first
+        };
+        assert!(slots.remove_discard(&mut storage, last).unwrap());
+        assert!(!slots.remove_discard(&mut storage, last).unwrap());
+        assert_eq!(slots.len(), 0);
+        let next = slots.allocate(&mut storage, &8, &mut workspace).unwrap();
+        assert_eq!((next.index(), next.generation()), (1, 1));
+        assert_eq!(slots.get(&storage, last, &mut workspace).unwrap(), None);
+        assert_eq!(slots.get(&storage, next, &mut workspace).unwrap(), Some(8));
+    }
+
+    #[test]
+    fn discard_does_not_decode_payload_but_ordinary_remove_still_validates_it() {
+        let mut storage = Arena::format(VecMemory::new()).unwrap();
+        let mut buffer = crate::NodeBuffer::new();
+        let mut workspace = buffer.workspace();
+        let mut slots = SlotArena::<bool>::new(&mut storage).unwrap();
+        let id = slots.allocate(&mut storage, &true, &mut workspace).unwrap();
+        slots
+            .collection
+            .write_at(&mut storage, HEADER_BYTES as u64, &[2])
+            .unwrap();
+        let before = (slots.len, slots.slots, slots.free);
+        assert_eq!(
+            slots.remove(&mut storage, id, &mut workspace),
+            Err(Error::Corrupt("fixed bool"))
+        );
+        assert_eq!((slots.len, slots.slots, slots.free), before);
+        assert!(slots.remove_discard(&mut storage, id).unwrap());
+        assert_eq!(slots.len(), 0);
+        let next = slots
+            .allocate(&mut storage, &false, &mut workspace)
+            .unwrap();
+        assert_eq!((next.index(), next.generation()), (id.index(), 2));
+        assert_eq!(
+            slots.get(&storage, next, &mut workspace).unwrap(),
+            Some(false)
+        );
     }
 }
