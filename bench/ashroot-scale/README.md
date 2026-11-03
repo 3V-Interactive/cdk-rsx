@@ -91,3 +91,48 @@ source generation; changing public DTOs cannot become a claimed table cost.
 An unrun matrix cell is not a capacity, engine or migration claim. Normal
 application ownership and authoring rules remain in
 [Ashroot's conventions](../../ashroot/docs/convention.md).
+
+
+The maintained IC calibration runner consumes a canonical `matrix.json` receipt
+from this builder. It verifies every recorded build input/output, uses each
+artifact's own SDK Wire codec and starts one owned server with the qualified
+PocketIC binary. Frozen artifact/source directories must remain unchanged.
+`--source-root` selects host helpers, separately from the receipt's canister
+source identities. Results must use a fresh directory outside this package.
+
+```sh
+npm ci --ignore-scripts --prefix tests/pocketic
+node --test bench/ashroot-scale/run.test.mjs
+ASHROOT_SCALE_WIRE_TEST_ARTIFACT=/absolute/artifacts/v1/scale \
+  node --test bench/ashroot-scale/wire.test.mjs
+node bench/ashroot-scale/run.mjs \
+  --source-root="$PWD" --artifacts=/absolute/cell/matrix.json \
+  --pocket-ic=/absolute/qualified/pocket-ic \
+  --output=/absolute/fresh-scale-results --population=100
+```
+
+The runner seeds every selected table in batches of100, verifies every primary
+page, score entry and available ordinary/reverse-index digest, then exercises
+CRUD and uniqueness in every table. It checks prefix batches, admission,
+Restrict, Cascade, SetNull, cycles and work budgets. Relationship mutation probes
+cover the first three row-family groups and highest related table position;
+initial FK writes and final reverse-index checks cover every declared relation.
+Optional public API methods receive actual Wire calls for every method and all
+six payload shapes. Each logical call records completed work and complete guest
+instruction charges separately from management debits and uncompressed Wasm
+bytes. Query/statistical inspection stays outside measured update windows.
+
+A supplied matching V2 image receives exactly one KEEP upgrade. The runner
+compares actual pre/post records and appends revision bytes to the actual old
+first-table field digest; it then checks every table/index and the changed
+relationship policy. There is no intermediate application migration protocol.
+`host-key-vectors.rs` is a standalone native host probe, excluded from canister
+modules; its frozen vectors cross-check JS digest math against actual Rust Key
+encoders. Native tests and fake transports start no IC server.
+
+The earlier six-method/seven-DTO capacity fixture remains supported with
+`CAPACITY_V1_ONLY` coverage. Its absent public index digests and V2 converter are
+reported as `NOT_AVAILABLE`. A new fixture without a V2 artifact reports
+`V1_ONLY`; the empty control reports `EMPTY_INTERCEPT_ONLY`. A successful subset
+never becomes a full migration or capacity claim. Actual run receipts list the
+checks performed and unavailable capabilities.

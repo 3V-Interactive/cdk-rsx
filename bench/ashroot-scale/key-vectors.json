@@ -1,0 +1,71 @@
+{
+  "format": "ashroot-scale-rust-key-vectors-v1",
+  "factoryCommit": "4f302c14843b942112ea8039214ed6c8fa7ea402",
+  "sdkCommit": "1c0859eae6ce22db2a8ce2c7f1dccd7faa3877a2",
+  "probe": "host-key-vectors.rs",
+  "probeSha256": "eaae7cde995934e2c1345ceaef676a8438cf67cb2f60062686868d7a765bac9c",
+  "keySourceSha256": "3d0cf39b2b5e792d2c419f34de8140991b97f17e79ee00fddf750652f4f69863",
+  "scope": "Native standalone Rust host probe using actual ashroot::Key::encode; no canister, IC call or storage substitute. Every case seed=17, score=999, id=1, V1, varied row families.",
+  "vectors": [
+    {
+      "family": 0,
+      "parent": null,
+      "digest": "2546830905759390170"
+    },
+    {
+      "family": 1,
+      "parent": null,
+      "digest": "9238936932304926917"
+    },
+    {
+      "family": 2,
+      "parent": null,
+      "digest": "5595206809532529360"
+    },
+    {
+      "family": 3,
+      "parent": null,
+      "digest": "12495705630932011061"
+    },
+    {
+      "family": 4,
+      "parent": null,
+      "digest": "3904437899260726785"
+    },
+    {
+      "family": 5,
+      "parent": null,
+      "digest": "2950556687998101740"
+    },
+    {
+      "family": 0,
+      "parent": 9,
+      "digest": "10956147195865782806"
+    },
+    {
+      "family": 1,
+      "parent": 9,
+      "digest": "13144051070988235609"
+    },
+    {
+      "family": 2,
+      "parent": 9,
+      "digest": "17810342556929115212"
+    },
+    {
+      "family": 3,
+      "parent": 9,
+      "digest": "2278255075876753865"
+    },
+    {
+      "family": 4,
+      "parent": 9,
+      "digest": "3917299933808554997"
+    },
+    {
+      "family": 5,
+      "parent": 9,
+      "digest": "18172061437521271744"
+    }
+  ]
+}
