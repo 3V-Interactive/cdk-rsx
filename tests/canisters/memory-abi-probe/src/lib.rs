@@ -1,7 +1,7 @@
 //! Actual-target mechanism fixture. No persistent heap or upgrade claim.
 #![cfg_attr(target_arch = "wasm64", feature(simd_wasm64))]
 #![feature(arbitrary_self_types_pointers)]
-use cdk_rsx_memory_abi::{Physical, physical};
+use cdk_rsx_memory_abi::{Physical, PhysicalDiagnostics, physical, physical_diagnostics};
 use std::{
     collections::{BTreeMap, BTreeSet},
     rc::Rc,
@@ -23,7 +23,7 @@ struct Root {
 #[repr(align(64))]
 struct Aligned(u64);
 #[allow(dead_code)]
-const ABI: Physical = physical::<Root>();
+const ABI: PhysicalDiagnostics = physical_diagnostics::<Root>();
 
 #[allow(dead_code)]
 #[repr(C, u8)]
@@ -103,8 +103,8 @@ mod wasm {
     }
     #[unsafe(export_name = "canister_query probe")]
     pub extern "C" fn probe() {
-        append(&ABI.digest());
-        append(&(ABI.node_count() as u64).to_le_bytes());
+        append(&ABI.physical().digest());
+        append(&(ABI.physical().node_count() as u64).to_le_bytes());
         ABI.visit(|name, size, align| {
             append(&(size as u64).to_le_bytes());
             append(&(align as u64).to_le_bytes());
