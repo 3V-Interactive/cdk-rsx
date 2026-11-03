@@ -20,12 +20,14 @@ pub const HOT_HYLIX_BASE: usize = HOT_CONTROL_BASE + HOT_CONTROL_BYTES - HOT_HYL
 pub const HOT_ROOT_BASE: usize = HOT_RUNTIME_BASE + HOT_RUNTIME_BYTES;
 pub const HOT_ROOT_BYTES: usize = HOT_HYLIX_BASE - HOT_ROOT_BASE;
 pub const STATIC_DATA_BASE: usize = HOT_CONTROL_BASE + HOT_CONTROL_BYTES;
-pub const STATIC_LIMIT: usize = 2 * 1024 * 1024;
+/// Fixed headroom for linked statics; unused bytes are not reset at startup.
+/// Growing within this reservation never moves retained allocations.
+pub const STATIC_LIMIT: usize = 16 * 1024 * 1024;
 pub const WASM_PAGE: usize = 65536;
 /// Store root prefix and compact page authority share this page.
 pub const CONTROL_BASE: usize = STATIC_LIMIT;
 pub const STORE_ROOT_BYTES: usize = 512;
-pub const BOOTSTRAP_BASE: usize = 16 * 1024 * 1024;
+pub const BOOTSTRAP_BASE: usize = CONTROL_BASE + 14 * 1024 * 1024;
 /// Old-code teardown publishes this protected word before KEEP replacement.
 pub const ROOT_CLEAN_MARKER_OFFSET: usize = 80;
 pub const ROOT_CLEAN_MARKER_MAGIC: u64 = 0x334e_4145_4c43_5453;
@@ -60,8 +62,8 @@ impl MemoryProfile {
     }
     pub const fn platform_format(self) -> u64 {
         match self {
-            Self::Wasm32 => 32,
-            Self::Wasm64 => 3,
+            Self::Wasm32 => 33,
+            Self::Wasm64 => 4,
         }
     }
     pub const fn pool_max_pages(self) -> usize {
@@ -132,6 +134,10 @@ const _: () = {
     assert!(STATIC_DATA_BASE <= STATIC_LIMIT);
     assert!(HOT_CONTROL_BASE / WASM_PAGE == (STATIC_DATA_BASE - 1) / WASM_PAGE);
     assert!(STATIC_LIMIT.is_multiple_of(WASM_PAGE));
+    assert!(BOOTSTRAP_BASE - CONTROL_BASE == 14 * 1024 * 1024);
+    assert!(BOOTSTRAP_BASE.is_multiple_of(WASM_PAGE));
+    assert!(BOOTSTRAP_PAGE == 224);
+    assert!(INITIAL_MEMORY == CONTROL_BASE + (BOOTSTRAP_PAGE + 1) * WASM_PAGE);
     assert!(PROVIDER_HEADER - CONTROL_BASE == 576);
     assert!(PROVIDER_METADATA_END <= WASM_PAGE);
     assert!(INITIAL_MEMORY as u64 <= ARENA_LIMIT);
@@ -145,8 +151,8 @@ mod tests {
     #[test]
     fn profiles_keep_distinct_admission_and_bounded_shared_tables() {
         for (profile, limit, format, pages) in [
-            (MemoryProfile::Wasm32, 4_294_901_760, 32, 65_503),
-            (MemoryProfile::Wasm64, 6_442_450_944, 3, 98_272),
+            (MemoryProfile::Wasm32, 4_294_901_760, 33, 65_279),
+            (MemoryProfile::Wasm64, 6_442_450_944, 4, 98_048),
         ] {
             assert_eq!(profile.address_limit(), limit);
             assert_eq!(profile.platform_format(), format);
@@ -159,8 +165,8 @@ mod tests {
     }
     #[test]
     fn initial_memory_reserves_controls_without_a_payload_quota() {
-        assert_eq!(INITIAL_MEMORY, 257 * WASM_PAGE);
-        assert_eq!(BOOTSTRAP_BASE, 16 * 1024 * 1024);
+        assert_eq!(INITIAL_MEMORY, 481 * WASM_PAGE);
+        assert_eq!(BOOTSTRAP_BASE, 30 * 1024 * 1024);
         assert_eq!(ROOT_CLEAN_MARKER_OFFSET, 80);
         assert_eq!(ROOT_CLEAN_MARKER_MAGIC, 0x334e_4145_4c43_5453);
         assert_eq!(ROOT_CATALOG_OFFSET, 128);
@@ -176,13 +182,17 @@ mod tests {
         assert!(linker_profile.contains(&format!("-zstack-size={STACK_SIZE}")));
         assert_eq!(STACK_SIZE, 1024 * 1024 + 32 * 1024);
         assert!(linker_profile.contains(&format!("--global-base={STATIC_DATA_BASE}")));
+        assert_eq!(
+            linker_profile.matches(&format!("--initial-memory={INITIAL_MEMORY}")).count(),
+            2
+        );
         assert_eq!(STATIC_DATA_BASE, 1085440);
         // Disjoint live byte ranges can occupy one tracked region. This is
         // geometry only: actual frame sizes and hot-static addresses are
         // properties of each linked application and must be profiled there.
         assert_eq!((STACK_SIZE - 1) / WASM_PAGE, STACK_SIZE / WASM_PAGE);
         assert_eq!((STACK_SIZE - 4096) / WASM_PAGE, STACK_SIZE / WASM_PAGE);
-        assert_eq!(STATIC_LIMIT, 2 * 1024 * 1024);
+        assert_eq!(STATIC_LIMIT, 16 * 1024 * 1024);
         assert_eq!(CONTROL_BASE, STATIC_LIMIT);
     }
     #[test]

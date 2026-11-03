@@ -6,7 +6,7 @@ address limit and the canister's configured limit apply to both. Hylix uses sepa
 Ordinary Rust objects survive calls and await until freed; persistent
 application values belong to the Store root-owned module tree.
 
-Stack/statics occupy [0, 2 MiB). The stack is 1 MiB + 32 KiB, with the next
+Stack/statics occupy [0, 16 MiB). The stack is 1 MiB + 32 KiB, with the next
 4 KiB reserved for disjoint SDK headers: executor/Store frame controls, runtime
 allocator controls, the generated root slot and Hylix context.
 Typed size/alignment assertions bound each partition; prepare excludes active
@@ -18,23 +18,27 @@ the executable lifetime. The first method context is inline; concurrent or
 nested contexts use the ordinary overflow allocator. Native roots retain
 ordinary TLS. This co-locates frequently touched SDK controls without packing
 application payloads into those headers. See the [entry path](initpath.md).
-One control page at 2 MiB contains the Store's 512-byte
+One control page at 16 MiB contains the Store's 512-byte
 root prefix and compact page ownership metadata. The fixed bootstrap page at
-16 MiB is protected. Initial linear memory ends at 16 MiB+64 KiB; pages between the
+30 MiB is protected. Initial linear memory ends at 30 MiB+64 KiB; pages between the
 controls are free capacity available to either client. Growing memory adds pages
-only when a claim needs them. Reported Wasm size is the address high-water,
+only when a claim needs them. The static reservation is fixed by this SDK format;
+linking more statics within it needs no relocation or extra allocation checks.
+The initial floor contributes to IC logical-memory accounting even when its
+untouched zero pages have no dirty-page writes. Startup resets only the linked
+static extent, rather than clearing the unused reservation. Reported Wasm heap memory is the address high-water,
 including free pages; returning pages permits reuse without shrinking Wasm.
 
 ## Target memory profiles
 
 | Target | Linear-memory maximum | Retained platform format |
 | --- | --- | --- |
-| `wasm64-unknown-unknown` (default) | 98,304 pages / 6 GiB | 3 |
-| `wasm32-unknown-unknown` (explicit) | 65,535 pages / 4 GiB − 64 KiB | 32 |
+| `wasm64-unknown-unknown` (default) | 98,304 pages / 6 GiB | 4 |
+| `wasm32-unknown-unknown` (explicit) | 65,535 pages / 4 GiB − 64 KiB | 33 |
 
-Both profiles use the addresses and 257-page initial floor above. The shared
-page-table storage keeps 98,304 entries; its admitted claim limit is 98,272 or
-65,503 pages after the 2 MiB origin. Geometry follows the compiled Wasm target.
+Both profiles use the addresses and 481-page initial floor above. The shared
+page-table storage keeps 98,304 entries; its admitted claim limit is 98,048 or
+65,279 pages after the 16 MiB origin. Geometry follows the compiled Wasm target.
 Native artifact tools infer it from the module's declared memory independently
 of their own pointer width. There is no Cargo feature selecting architecture.
 The memory32 limit leaves every exclusive address representable in usize;
@@ -42,7 +46,9 @@ individual Rust allocations/slices also obey their ordinary Layout/isize bounds.
 
 Native retained headers, collection nodes and pointers belong to their compiled
 target and exact source catalog. KEEP cannot convert between these profiles.
-Raw startup checks the matching format, address limit and provider geometry
+The current manifest is `cdk-rsx-shared-pages-wasm{32,64}-v2`. Earlier memory
+geometries are rejected; this prototype has no layout translator or compatibility
+reader. Raw startup checks the matching format, address limit and provider geometry
 before static replay and catalog admission. Fixed saved words remain u64 on
 both profiles. IC buffer/size/callback operands follow the module width;
 timestamps, cycle quantities and every stable64 operand remain fixed-width.
@@ -134,7 +140,7 @@ still receive old-code destruction and rechecks. Ordinary native tests do not
 simulate bulk reclamation behind live native handles or TLS destructors.
 
 A raw guard validates the matching saved platform bootstrap and consumes the clean marker
-at 16 MiB before resetting the new program's SDK-control gap and static range
+at 30 MiB before resetting the new program's SDK-control gap and static range
 `[STACK_SIZE, __data_end)` and replaying initialized data. The canonical builder
 checks these linker bounds and every active initializer before deployment.
 The range includes zero BSS/TLS; old stack bytes and unused static space are not

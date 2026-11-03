@@ -9,10 +9,10 @@ collections attached to the same Store tree.
 Runtime Rust objects retain their ordinary transient lifetimes.
 
 Runtime and retained Store claims share one allocation-free 64 KiB page provider.
-It records owner and exact run boundaries in the common control page at 2 MiB.
+It records owner and exact run boundaries in the common control page at 16 MiB.
 The Store root occupies only its first 512 bytes; safe retained windows reject
 provider controls, runtime pages and free holes. The known bootstrap page at
-16 MiB remains protected. Initial memory is 16 MiB+64 KiB, with intervening pages
+30 MiB remains protected. Initial memory is 30 MiB+64 KiB, with intervening pages
 available to either client. The selected platform maximum is shared capacity,
 not a runtime quota or a request to grow to that size. Canister settings also apply.
 

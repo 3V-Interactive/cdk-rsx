@@ -1,9 +1,9 @@
 # Controlled native-root memory profiles
 
-Production canisters use one checked target profile with one memory and 257 initial
+Production canisters use one checked target profile with one memory and 481 initial
 64-KiB pages. The [memory profiles](../../../docs/runtime-memory.md#target-memory-profiles)
-define the wasm64 default and explicit wasm32 limits. Stack/statics occupy [0, 2 MiB), shared page
-metadata begins at 2 MiB, and the protected bootstrap is at 16 MiB. Nyxus and
+define the wasm64 default and explicit wasm32 limits. Stack/statics occupy [0, 16 MiB), shared page
+metadata begins at 16 MiB, and the protected bootstrap is at 30 MiB. Nyxus and
 transient allocation claim free pages on demand; neither has a fixed payload quota.
 
 Install the pinned local toolchain with setup.sh, source the normal tools/env.sh,

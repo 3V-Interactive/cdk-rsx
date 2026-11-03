@@ -11,7 +11,7 @@ fn source(width: u32, imports: &str, extra: &str) -> String {
     };
     format!(
         r#"(module {imports}
-        ({memory} 257 {maximum})
+        ({memory} 481 {maximum})
         (global (export "__stack_pointer") (mut i{width}) (i{width}.const 1081344))
         (global (export "__heap_base") i{width} (i{width}.const 1085568))
         (global (export "__data_end") i{width} (i{width}.const 1085456))
@@ -67,6 +67,7 @@ fn one_host_process_alternates_profiles_with_guarded_width_correct_startup() {
         Validator::new_with_features(features())
             .validate_all(&out)
             .unwrap();
+        assert_eq!(manifest["profile"], format!("cdk-rsx-shared-pages-wasm{width}-v2"));
         assert_eq!(manifest["pointer_width"], width);
         assert_eq!(manifest["memory64"], width == 64);
         assert_eq!(manifest["address_limit"], profile.address_limit());
@@ -100,8 +101,8 @@ fn one_host_process_alternates_profiles_with_guarded_width_correct_startup() {
             .position(|op| matches!(op, Operator::Call { .. }))
             .unwrap();
         let clean = first_call - 10;
-        assert!(is_address(&upgrade[clean], width, 16777296));
-        assert!(is_address(&upgrade[first_call - 3], width, 16777296));
+        assert!(is_address(&upgrade[clean], width, 31457360));
+        assert!(is_address(&upgrade[first_call - 3], width, 31457360));
         assert!(matches!(upgrade[first_call - 1], Operator::I64Store { .. }));
         assert!(upgrade[..clean].iter().all(|op| !matches!(
             op,
@@ -119,8 +120,11 @@ fn one_host_process_alternates_profiles_with_guarded_width_correct_startup() {
         }
         assert_eq!(sizes, 4);
         for (base, words) in [
-            (16777216, profile.anchor_words().to_vec()),
-            (2097728, profile.provider_words().to_vec()),
+            (31457280, profile.anchor_words().to_vec()),
+            (16777792, profile.provider_words().to_vec()),
+            // Current-only provider protection is required even if payload bytes
+            // happen to resemble the current anchor at its new address.
+            (16777216, vec![(512, 224), (520, 1)]),
         ] {
             for (offset, expected) in words {
                 assert!(upgrade[..clean].windows(4).any(|ops| {
@@ -202,9 +206,9 @@ fn exact_memory_geometry_and_linker_types_are_required_for_both_profiles() {
     for (width, expected) in [(32, "65535"), (64, "98304")] {
         let raw = source(width, "", "");
         let memory = if width == 32 {
-            "memory 257"
+            "memory 481"
         } else {
-            "memory i64 257"
+            "memory i64 481"
         };
         for bad in ["65536", "32768", "98303", ""] {
             assert!(
@@ -218,7 +222,7 @@ fn exact_memory_geometry_and_linker_types_are_required_for_both_profiles() {
                 .is_err()
             );
         }
-        for initial in ["256", "258"] {
+        for initial in ["257", "480", "482"] {
             assert!(
                 transform(
                     &wat::parse_str(raw.replace(
@@ -253,16 +257,16 @@ fn exact_memory_geometry_and_linker_types_are_required_for_both_profiles() {
         assert!(transform(&wat::parse_str(bad_hook).unwrap(), None).is_err());
     }
     for raw in [
-        "(module (import \"ic0\" \"memory\" (memory 257 65535)))",
-        "(module (memory 257 65535) (memory 1 1))",
-        "(module (memory 257 65535 shared))",
+        "(module (import \"ic0\" \"memory\" (memory 481 65535)))",
+        "(module (memory 481 65535) (memory 1 1))",
+        "(module (memory 481 65535 shared))",
     ] {
         assert!(transform(&wat::parse_str(raw).unwrap(), None).is_err());
     }
     let mut custom = wasm_encoder::Module::new();
     let mut memory = wasm_encoder::MemorySection::new();
     memory.memory(wasm_encoder::MemoryType {
-        minimum: 257,
+        minimum: 481,
         maximum: Some(65535),
         memory64: false,
         shared: false,
@@ -302,4 +306,29 @@ fn memory32_profile_diagnostics_reject_on_every_final_artifact_path() {
             .to_string()
             .contains("requires memory64")
     );
+}
+
+#[test]
+fn static_growth_uses_the_reservation_and_resets_only_the_linked_extent() {
+    use cdk_rsx_platform::profile::{STACK_SIZE, STATIC_LIMIT};
+    for width in [32, 64] {
+        for end in [2 * 1024 * 1024 + 16, 10 * 1024 * 1024, STATIC_LIMIT] {
+            let raw = source(width, "", "")
+                .replace("1085568", &end.to_string())
+                .replace("1085456", &end.to_string())
+                .replace(
+                    &format!("(data (i{width}.const 1085440)"),
+                    &format!("(data (i{width}.const {})", end - 4),
+                );
+            let (_, manifest) = transform(&wat::parse_str(raw).unwrap(), None).unwrap();
+            assert_eq!(manifest["startup_reset_bytes"], end - STACK_SIZE);
+            assert_eq!(manifest["control_base"], STATIC_LIMIT);
+        }
+        for end in [STATIC_LIMIT + 16, 30 * 1024 * 1024] {
+            let raw = source(width, "", "")
+                .replace("1085568", &end.to_string())
+                .replace("1085456", &end.to_string());
+            assert!(transform(&wat::parse_str(raw).unwrap(), None).is_err());
+        }
+    }
 }

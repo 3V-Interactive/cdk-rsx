@@ -562,7 +562,7 @@ fn transform_impl(raw: &[u8], wire: Option<&str>, keep_names: bool) -> Result<(V
             .instruction(&enc::Instruction::End);
         new_code.function(&wrapper);
     }
-    let manifest = json!({"profile":format!("cdk-rsx-shared-pages-wasm{}-v1", memory_profile.pointer_width()),
+    let manifest = json!({"profile":format!("cdk-rsx-shared-pages-wasm{}-v2", memory_profile.pointer_width()),
         "memory64":memory_profile == MemoryProfile::Wasm64, "pointer_width":memory_profile.pointer_width(),
         "stack_bytes":STACK_SIZE,"hot_control_base":profile::HOT_CONTROL_BASE,
         "hot_control_bytes":profile::HOT_CONTROL_BYTES,"static_data_base":profile::STATIC_DATA_BASE,"static_limit":STATIC_LIMIT,"control_base":profile::CONTROL_BASE,
@@ -710,8 +710,8 @@ fn guard_bootstrap(body: &mut enc::Function, profile: MemoryProfile) -> Result<(
     ))
     .instruction(&enc::Instruction::I64GtU);
     reject_if(body);
-    // Keep the known protected anchor so an old payload cannot masquerade as a
-    // new-format anchor at an address that the prior allocator could allocate.
+    // Admit only this geometry. Anchor and provider facts are checked together
+    // before any reset or Rust call; a payload resembling an anchor is insufficient.
     for (offset, expected) in profile.anchor_words() {
         expect(body, profile, profile::BOOTSTRAP_BASE, offset, expected)?;
     }

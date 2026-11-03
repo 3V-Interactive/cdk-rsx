@@ -72,7 +72,7 @@ fn inventories_bound_total_bytes_lines_and_duplicate_record_work() {
 fn preparation_preserves_actual_policy_inventory() {
     let raw = wat::parse_str(
         r#"(module
-        (memory i64 257 98304)
+        (memory i64 481 98304)
         (global (export "__stack_pointer") (mut i64) (i64.const 1081344))
         (global (export "__heap_base") i64 (i64.const 1085568))
         (global (export "__data_end") i64 (i64.const 1085456))
