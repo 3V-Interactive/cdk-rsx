@@ -174,9 +174,7 @@ fn children(
     count: &mut usize,
     edges: &mut [Attachment; MAX_ATTACHMENTS],
     edge_count: &mut usize,
-    depth: usize,
 ) {
-    assert!(depth < 32, "rooted catalog child group depth exceeded");
     if core::intrinsics::reflection::type_id_eq(id, TypeId::of::<()>()) {
         return;
     }
@@ -210,6 +208,10 @@ fn children(
             matches!(id.info().kind, TypeKind::Struct),
             "child group must be a struct"
         );
+        // Certified groups contain by-value child fields. Rust rejects an
+        // infinitely sized group; owning slots/maps stop this walk before
+        // following module references. Module cycles are handled by intern.
+        // Visit every occurrence in field order, including repeated group types.
         let mut field = 0;
         while field < id.fields(0) {
             let child = id.field(0, field);
@@ -220,7 +222,6 @@ fn children(
                 count,
                 edges,
                 edge_count,
-                depth + 1,
             );
             field += 1;
         }
@@ -269,7 +270,6 @@ pub fn rooted<M: CatalogModule>() -> RootedCatalog {
             &mut count,
             &mut edges,
             &mut edge_count,
-            0,
         );
         nodes[index] = Node {
             metadata: certificate.get_vtable(),
