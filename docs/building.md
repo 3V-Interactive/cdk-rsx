@@ -77,6 +77,15 @@ is coordinated with output locks and the completion marker is written last.
 A failed build must not leave an older successful marker. Use separate names or
 output directories for revisions you need to retain. Do not delete live locks.
 
+The installed Wasm omits the diagnostic `name` section by default. Full names
+remain in `<app>.raw.wasm`; `<app>.origin.json` maps its exact function indices
+and bodies to the installed artifact. Canister backtraces require those matching
+host artifacts to recover full names. Pass `--keep-names` to retain names in the
+installed module at the cost of its uncompressed size. This changes no function
+body, data, export, compatibility or Wire contract. The receipt records the
+selected names policy. `--debug-artifacts` additionally retains optimized DWARF
+and source sidecars; its strict debug-only stripping check remains unchanged.
+
 For an application named `app`, client outputs include `app.wire.ts`,
 `app.wire.runtime.mts` (the SDK semantic adapter), `app.wire.codec.mts` (the
 official TypeScript codec), and both runtime modules as `.mjs`. The builder

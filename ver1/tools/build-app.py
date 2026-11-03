@@ -433,6 +433,11 @@ def build(args):
         (env["CARGO_TARGET_DIR"], "/build"), (str(rust_sources), "/rust-src"),
     }, key=lambda pair: len(pair[0]))
     debug_artifacts = getattr(args, "debug_artifacts", False)
+    keep_names = getattr(args, "keep_names", False)
+    # Capture full function names in the raw host artifact in both modes.
+    # DWARF stays out of ordinary release output; debug mode keeps its sidecars.
+    env["CARGO_PROFILE_RELEASE_STRIP"] = "none" if debug_artifacts else "debuginfo"
+    native_env["CARGO_PROFILE_RELEASE_STRIP"] = env["CARGO_PROFILE_RELEASE_STRIP"]
     if debug_artifacts:
         profile = [*profile, "-Cdebuginfo=2", "-Cstrip=none",
                    *(f"--remap-path-prefix={physical}={logical}" for physical, logical in remappings)]
@@ -537,7 +542,9 @@ def build(args):
                     if stripped_inventory != raw_inventory:
                         raise ValueError("debug stripping changed compatibility inventory")
                 # prepare has one production runtime: the compiled typed root.
-                run([wasm_tool, "prepare", prepare_input, wasm_path, "--wire-interface", did_path],
+                prepare_options = ["--keep-names"] if keep_names else []
+                run([wasm_tool, "prepare", prepare_input, wasm_path, "--wire-interface", did_path,
+                     *prepare_options],
                     cwd=manifest.parent, env=native_env, pass_fds=pass_fds)
                 inventory = validate_inventory(json.loads(run(
                     [wasm_tool, "compatibility", wasm_path], cwd=manifest.parent, env=native_env,
@@ -552,9 +559,8 @@ def build(args):
                         or memory.get("pointer_width") != width
                         or memory.get("address_limit") != address_limit):
                     raise ValueError("prepared memory profile differs from requested Wasm target")
-                if debug_artifacts:
-                    run([wasm_tool, "origin-map", raw_wasm, wasm_path, stage / f"{name}.origin.json"],
-                        cwd=manifest.parent, env=native_env, pass_fds=pass_fds)
+                run([wasm_tool, "origin-map", raw_wasm, wasm_path, stage / f"{name}.origin.json"],
+                    cwd=manifest.parent, env=native_env, pass_fds=pass_fds)
             inspection = run([wasm_tool, "inspect", wasm_path], cwd=manifest.parent, env=native_env,
                              capture=True, pass_fds=destination_fds)
             (stage / f"{name}.inspect.json").write_text(inspection)
@@ -593,7 +599,8 @@ def build(args):
                 "features": wasm_app["features"], "feature_options": feature_options,
                 "target": wasm_target, "toolchain": toolchain, "rustflags": profile,
                 "compiler_path": rustc, "host": host,
-                "profile": {"lto": "thin", "codegen_units": 1, "opt_level": 3, "panic": "abort"},
+                "profile": {"lto": "thin", "codegen_units": 1, "opt_level": 3, "panic": "abort",
+                            "strip": env["CARGO_PROFILE_RELEASE_STRIP"]},
                 "raw_wasm": str(raw_wasm), "raw_wasm_sha256": raw_sha256, "wasm_tool_sha256": tool_sha256,
                 "cargo_profile": wasm_app["profile"],
                 "wire_source": "generated __cdk_rsx_wire_interface symbol from the application's native rlib",
@@ -602,6 +609,10 @@ def build(args):
                 "runtime": "typed-root", "source_unchanged_during_build": True,
                 "source_files": len(before), "build_seconds": time.monotonic() - started,
                 "debug_artifacts": debug_artifacts,
+                "names": {"installed": "retained" if keep_names else "external",
+                          "raw_artifact": f"{name}.raw.wasm", "origin_map": f"{name}.origin.json",
+                          "backtraces": "full function names" if keep_names else
+                                        "full function names require the matching raw artifact and origin map"},
                 "generated_directories": list(map(str, generated_dirs)),
                 "compatibility": {
                     "status": "candidate" if candidate_path is not None else "approved",
@@ -623,12 +634,12 @@ def build(args):
             artifacts = [stage / f"{name}.{suffix}" for suffix in (
                 "wasm", "raw.wasm", "wire.json", "wire.ts", "memory.json", "inspect.json", "toolchain.txt", "build.json",
                 "metadata.json.gz", "source-before.json", "source-archive.json.gz", "wasm-tool",
-                "raw.policies.json", "policies.json",
+                "raw.policies.json", "policies.json", "origin.json",
             )]
             artifacts.extend([*runtime_sources, *runtime_javascript])
             if debug_artifacts:
                 artifacts.extend(stage / f"{name}.{suffix}" for suffix in
-                                 ("stripped.raw.wasm", "origin.json", "debug-sources.json.gz"))
+                                 ("stripped.raw.wasm", "debug-sources.json.gz"))
             manifest_path = stage / f"{name}.manifest.json"
             manifest_path.write_text(json.dumps({
                 "format": "cdk-rsx-typed-root-artifacts-v1", "implementation": "cdk-rsx",
@@ -666,6 +677,8 @@ def argument_parser():
                         help="exclude a generated output tree from source snapshots; repeat for multiple directories")
     parser.add_argument("--debug-artifacts", action="store_true",
                         help="keep optimized DWARF/source sidecars; strip DWARF before SDK prepare")
+    parser.add_argument("--keep-names", action="store_true",
+                        help="retain full canister backtrace names; default keeps names in raw host artifact only")
     parser.add_argument("--compatibility-candidate", metavar="FILE",
                         help="merge a proposed exact alias payload; label outputs as a qualification candidate")
     parser.add_argument("--offline", action="store_true", required=True, help="use only cached Cargo dependencies")
