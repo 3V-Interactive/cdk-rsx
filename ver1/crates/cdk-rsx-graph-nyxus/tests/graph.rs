@@ -107,7 +107,9 @@ fn complete_native_physical_gate_reaches_allocator_edges_and_vertex_directory() 
     let mut allocator = false;
     let mut blocked = false;
     let mut leaf = false;
-    PHYSICAL.visit(|name, _, _| {
+    const DIAGNOSTICS: cdk_rsx_memory_abi::PhysicalDiagnostics =
+        cdk_rsx_memory_abi::physical_diagnostics::<NyxusGraph>();
+    DIAGNOSTICS.visit(|name, _, _| {
         directory |= name.contains("RawVecInner");
         key |= name.contains("GraphEdge");
         allocator |= name.contains("Nyxus");
