@@ -105,8 +105,9 @@ npm ci --ignore-scripts --prefix tests/pocketic
 node --test bench/ashroot-scale/run.test.mjs
 ASHROOT_SCALE_WIRE_TEST_ARTIFACT=/absolute/artifacts/v1/scale \
   node --test bench/ashroot-scale/wire.test.mjs
-node bench/ashroot-scale/run.mjs \
-  --source-root="$PWD" --artifacts=/absolute/cell/matrix.json \
+env -u LD_LIBRARY_PATH -u LD_PRELOAD -u LD_AUDIT -u RRT_PIC_SERVER_URL \
+  CDK_RSX_BENCH_TMPDIR=/tmp node bench/ashroot-scale/run.mjs \
+  --source-root=/absolute/frozen-canister-source --artifacts=/absolute/cell/matrix.json \
   --pocket-ic=/absolute/qualified/pocket-ic \
   --output=/absolute/fresh-scale-results --population=100
 ```
@@ -136,3 +137,7 @@ reported as `NOT_AVAILABLE`. A new fixture without a V2 artifact reports
 `V1_ONLY`; the empty control reports `EMPTY_INTERCEPT_ONLY`. A successful subset
 never becomes a full migration or capacity claim. Actual run receipts list the
 checks performed and unavailable capabilities.
+
+The IC module hash identifies the exact submitted raw-or-gzip payload. The runner
+checks that hash separately and verifies gzip decompression equals the canonical
+prepared image. Only the uncompressed prepared bytes enter capacity results.
