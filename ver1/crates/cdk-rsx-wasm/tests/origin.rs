@@ -1,6 +1,6 @@
 use cdk_rsx_wasm::{
     origin::{sdk_origin_map, verify_debug_strip},
-    transform,
+    transform, transform_with_names,
 };
 use serde_json::Value;
 use wasm_encoder::{CustomSection, Module};
@@ -108,4 +108,54 @@ fn debug_strip_preserves_all_non_debug_custom_sections_and_code() {
     wrong.pop();
     assert!(verify_debug_strip(&raw, &wrong).is_err());
     assert!(verify_debug_strip(&stripped, &stripped).is_err());
+}
+
+#[test]
+fn external_names_change_only_the_name_section_and_keep_exact_origins() {
+    let module = module(4);
+    let names = custom("name", &[0, 2, 1, b'x']);
+    let mut raw = module[..8].to_vec();
+    raw.extend(&names);
+    raw.extend(&module[8..]); // names may precede Code and change file offsets
+    raw.extend(custom("icp:public test-contract", b"permanent metadata"));
+    let wire = r#"{"format":"cdk-rsx-wire-v1","encoding":"postcard","methods":[],"types":{}}"#;
+    let (external, external_profile) = transform(&raw, Some(wire)).unwrap();
+    let (kept, kept_profile) = transform_with_names(&raw, Some(wire)).unwrap();
+    assert_eq!(external_profile, kept_profile);
+    assert_eq!(kept.len() - external.len(), names.len());
+    let without_names = |bytes: &[u8]| {
+        let mut result = bytes[..8].to_vec();
+        let mut previous = 8;
+        for payload in Parser::new(0).parse_all(bytes) {
+            let payload = payload.unwrap();
+            if let Some((_, range)) = payload.as_section() {
+                if !matches!(&payload, Payload::CustomSection(s) if s.name() == "name") {
+                    result.extend_from_slice(&bytes[previous..range.end as usize]);
+                }
+                previous = range.end as usize;
+            }
+        }
+        result
+    };
+    // Includes every Code/Data/export/custom section byte and section framing.
+    assert_eq!(without_names(&kept), external);
+    let kept_map = sdk_origin_map(&raw, &kept).unwrap();
+    let external_map = sdk_origin_map(&raw, &external).unwrap();
+    for (kept, external) in kept_map["functions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(external_map["functions"].as_array().unwrap())
+    {
+        assert_eq!(kept["function_index"], external["function_index"]);
+        assert_eq!(kept["body_sha256"], external["body_sha256"]);
+        assert_eq!(
+            number(&kept["installed_body_start"]),
+            number(&external["installed_body_start"]) + names.len()
+        );
+    }
+    assert_ne!(
+        kept_map["installed_sha256"],
+        external_map["installed_sha256"]
+    );
 }

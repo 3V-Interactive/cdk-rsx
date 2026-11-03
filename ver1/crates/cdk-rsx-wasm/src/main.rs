@@ -6,9 +6,14 @@ fn main() -> Result<()> {
         Some("prepare") if args.len() >= 3 => {
             let input = fs::read(&args[1]).context("read input Wasm")?;
             let mut did = None;
+            let mut keep_names = false;
             let mut index = 3;
             while index < args.len() {
                 match args[index].as_str() {
+                    "--keep-names" if !keep_names => {
+                        keep_names = true;
+                        index += 1;
+                    }
                     "--wire-interface" if did.is_none() && index + 1 < args.len() => {
                         did = Some(fs::read_to_string(&args[index + 1])?);
                         index += 2;
@@ -19,7 +24,11 @@ fn main() -> Result<()> {
                     ),
                 }
             }
-            let (out, manifest) = cdk_rsx_wasm::transform(&input, did.as_deref())?;
+            let (out, manifest) = if keep_names {
+                cdk_rsx_wasm::transform_with_names(&input, did.as_deref())?
+            } else {
+                cdk_rsx_wasm::transform(&input, did.as_deref())?
+            };
             let path = PathBuf::from(&args[2]);
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent)?;
@@ -110,7 +119,7 @@ fn main() -> Result<()> {
             cdk_rsx_wasm::origin::verify_debug_strip(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
         }
         _ => bail!(
-            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | wire-runtime <output-directory> | inspect <wasm> | compatibility <wasm> | origin-map <raw-debug.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
+            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] [--keep-names] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | wire-runtime <output-directory> | inspect <wasm> | compatibility <wasm> | origin-map <raw.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
         ),
     }
     Ok(())

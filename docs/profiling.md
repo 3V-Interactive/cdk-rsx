@@ -88,6 +88,12 @@ renumber them without changing behavior. Match costs across builds through
 exact origin/symbol maps and logical roles. A missing index is not evidence that
 a callback or its work disappeared.
 
+Ordinary builds retain full function names in the raw host Wasm and emit the
+exact raw-to-installed origin map. The installed module omits names by default,
+so canister backtraces and server dictionaries may lack readable function names.
+Keep the matching raw artifact and origin map, or build with `--keep-names` when
+readable names inside the canister justify the additional uncompressed bytes.
+
 For source locations, use the canonical builder's `--debug-artifacts` option.
 It retains optimized DWARF, verifies that stripping changes only debug sections,
 and records the raw/installed body origin map and hashed source archive, including

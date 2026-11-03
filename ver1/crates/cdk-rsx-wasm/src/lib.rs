@@ -186,7 +186,17 @@ pub mod page_profile;
 
 /// Prepare the closed typed-root lifecycle. Compiled catalog admission runs
 /// after fresh static replay and before retained allocator/module pointers.
+/// Diagnostic names remain in the raw host artifact, outside the installed image.
 pub fn transform(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>, Value)> {
+    transform_impl(raw, wire, false)
+}
+
+/// Prepare while retaining the custom name section for canister backtraces.
+pub fn transform_with_names(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>, Value)> {
+    transform_impl(raw, wire, true)
+}
+
+fn transform_impl(raw: &[u8], wire: Option<&str>, keep_names: bool) -> Result<(Vec<u8>, Value)> {
     page_profile::check_final(raw)?;
     Validator::new_with_features(features())
         .validate_all(raw)
@@ -204,7 +214,9 @@ pub fn transform(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>, Value)> {
     let mut copies = Vec::new();
     for payload in Parser::new(0).parse_all(raw) {
         let payload = payload?;
-        if let Some(section) = payload.as_section() {
+        if let Some(section) = payload.as_section()
+            && (keep_names || !matches!(&payload, Payload::CustomSection(s) if s.name() == "name"))
+        {
             sections.push(section);
         }
         match payload {
