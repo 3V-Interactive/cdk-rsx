@@ -31,6 +31,7 @@ directory with a README stating method, source identity, result and limits.
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
+| [2026-11-03-ashroot-scale](2026-11-03-ashroot-scale/README.md) | Ashroot schema and public API size |
 | [2026-11-03-ashroot-profile](2026-11-03-ashroot-profile/README.md) | Ashroot instruction profiling and optimization round |
 | [2026-11-03-ashroot-overhead](2026-11-03-ashroot-overhead/README.md) | Ashroot structural cost and overhead benchmark |
 | [2026-11-03-ashroot-core](2026-11-03-ashroot-core/README.md) | Ashroot core simplification and SDK qualification |
