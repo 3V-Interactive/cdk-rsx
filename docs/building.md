@@ -86,6 +86,11 @@ body, data, export, compatibility or Wire contract. The receipt records the
 selected names policy. `--debug-artifacts` additionally retains optimized DWARF
 and source sidecars; its strict debug-only stripping check remains unchanged.
 
+Wasm builds remap source, Cargo, target and Rust-source paths in both ordinary
+and debug mode. Panic locations use these logical paths instead of embedding
+the build machine's checkout path. Build receipts retain the actual prefix
+mappings; debug source sidecars use the same mappings.
+
 For an application named `app`, client outputs include `app.wire.ts`,
 `app.wire.runtime.mts` (the SDK semantic adapter), `app.wire.codec.mts` (the
 official TypeScript codec), and both runtime modules as `.mjs`. The builder
