@@ -2,6 +2,7 @@
 """Checks that scale reports reject tampering and incomparable marginal costs."""
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,7 +19,7 @@ def row(tables):
             "rowShapes": "varied", "version": "v1", "ordinaryIndexesPerTable": 4,
             "relationships": "on", "builderSha256": "same-builder", "buildConfiguration": {},
             "source": {"sdkHead": "same-sdk", "newstackHead": "same-app"},
-            "publicApi": {"methods": 6, "namedDtos": 7, "protocolSha256": "same-protocol",
+            "publicApi": {"methods": 6, "declaredRustDtos": 7, "publishedWireDefinitions": 7, "protocolSha256": "same-protocol",
                           "provenance": "canonical publication"}}
 
 
@@ -50,10 +51,10 @@ class EvidenceBoundaries(unittest.TestCase):
 
     def test_changed_public_contract_never_becomes_table_cost(self):
         before, after = row(1), row(10)
-        after["publicApi"].update(methods=7, namedDtos=8, protocolSha256="new-protocol")
+        after["publicApi"].update(methods=7, declaredRustDtos=8, publishedWireDefinitions=8, protocolSha256="new-protocol")
         self.assertEqual(report.marginals([before, after]), [])
         # Equal method/type counts also cannot hide changed field contracts.
-        after["publicApi"].update(methods=6, namedDtos=7)
+        after["publicApi"].update(methods=6, declaredRustDtos=7, publishedWireDefinitions=7)
         self.assertEqual(report.marginals([before, after]), [])
 
     def test_status_or_sdk_change_never_becomes_table_cost(self):
@@ -68,6 +69,23 @@ class EvidenceBoundaries(unittest.TestCase):
     def test_unknown_wire_contract_is_not_inferred(self):
         before, after = row(1), row(10)
         before["publicApi"]["protocolSha256"] = None
+        self.assertEqual(report.marginals([before, after]), [])
+
+    def test_declared_dtos_and_actual_definitions_are_reported_independently(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "wire.json"
+            path.write_text(json.dumps({"format": "cdk-rsx-wire-v1", "methods": [],
+                                        "types": {f"Type{i}": {"k": "unit"} for i in range(20)}}))
+            actual = report.interface(path, "explicit test descriptor", 208, "fixture declaration")
+            self.assertEqual(actual["declaredRustDtos"], 208)
+            self.assertEqual(actual["publishedWireDefinitions"], 20)
+            unknown = report.interface(path, "historical receipt without declared count")
+            self.assertIsNone(unknown["declaredRustDtos"])
+            self.assertEqual(unknown["publishedWireDefinitions"], 20)
+
+    def test_counts_alone_do_not_establish_wire_equivalence(self):
+        before, after = row(1), row(10)
+        after["publicApi"].update(publishedWireDefinitions=3, protocolSha256="different-descriptor")
         self.assertEqual(report.marginals([before, after]), [])
 
     def test_duplicate_population_rejected(self):

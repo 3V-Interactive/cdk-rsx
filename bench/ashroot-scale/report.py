@@ -69,15 +69,20 @@ def measure(wasm, objdump):
     }
 
 
-def interface(path, provenance):
+def interface(path, provenance, declared_rust_dtos=None, declared_basis=None):
     if path is None:
-        return {"methods": None, "namedDtos": None, "protocolSha256": None,
+        return {"methods": None, "declaredRustDtos": None, "publishedWireDefinitions": None,
+                "declaredRustDtosBasis": "unrecorded", "protocolSha256": None,
                 "provenance": "unpublished: build failed before canonical publication"}
     wire = document(path)
     require(wire.get("format") == "cdk-rsx-wire-v1", f"not a Wire descriptor: {path}")
     names = [m["name"] for m in wire["methods"]]
     require(len(names) == len(set(names)), f"duplicate Wire method: {path}")
-    return {"methods": len(names), "namedDtos": len(wire["types"]),
+    require(declared_rust_dtos is None or type(declared_rust_dtos) is int and declared_rust_dtos >= 0,
+            "declared Rust DTO count must be recorded explicitly or unknown")
+    return {"methods": len(names), "declaredRustDtos": declared_rust_dtos,
+            "declaredRustDtosBasis": declared_basis or "unrecorded; not inferred from metadata definitions",
+            "publishedWireDefinitions": len(wire["types"]),
             "methodNames": names,
             "protocolSha256": hashlib.sha256(json.dumps(
                 wire, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
@@ -146,7 +151,12 @@ def cell(matrix_path, matrix, version, size_path, wasm, prepared, objdump, wire=
         stem = str(wasm).removesuffix(".wasm")
         manifest, evidence["manifest"] = canonical(stem)
         wire = Path(stem + ".wire.json")
-    api = interface(wire, "canonical publication" if prepared else "explicit companion descriptor; not published for this raw image")
+    recorded_api = sizes.get("publicInterface", {})
+    api = interface(wire, "canonical publication" if prepared else "explicit companion descriptor; not published for this raw image",
+                    recorded_api.get("declaredRustDtos"), recorded_api.get("declaredRustDtosBasis"))
+    recorded_definitions = recorded_api.get("publishedWireDefinitions", recorded_api.get("namedWireTypes"))
+    require(recorded_definitions is None or recorded_definitions == api["publishedWireDefinitions"],
+            "published Wire definition count differs from descriptor")
     selected = next(b for b in matrix["builds"] if b["version"] == version)
     if wire is not None and not prepared:
         companion, evidence["wireCompanionManifest"] = canonical(str(wire).removesuffix(".wire.json"))
@@ -223,15 +233,17 @@ def markdown(report):
     lines = ["# Ashroot uncompressed Wasm scale", "",
              "Bytes are uncompressed. Section columns are payload bytes; total includes all section framing. "
              f"Conservative planning budget(s): {budgets}; this is not a mainnet limit assertion.", "",
-             "| Cell | State | Tables | Ordinary indexes | FKs | Methods / DTOs | Total MiB | Code B | Data B | Names B | Other custom B | Functions |",
+             "| Cell | State | Tables | Ordinary indexes | FKs | Methods / Rust DTOs / Wire defs | Total MiB | Code B | Data B | Names B | Other custom B | Functions |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for r in report["cells"]:
         api = r["publicApi"]
-        count = f'{api["methods"]} / {api["namedDtos"]}' if api["methods"] is not None else "unpublished"
+        declared = api["declaredRustDtos"] if api["declaredRustDtos"] is not None else "?"
+        count = f'{api["methods"]} / {declared} / {api["publishedWireDefinitions"]}' if api["methods"] is not None else "unpublished"
         lines.append(f'| {r["id"]} | {r["status"]} | {r["tables"]} | {r["ordinaryIndexes"]} | {r["foreignKeys"]} | {count} | '
                      f'{r["totalBytes"] / 1024**2:.3f} | {r["codeBytes"]:,} | {r["dataBytes"]:,} | {r["nameBytes"]:,} | {r["otherCustomBytes"]:,} | {r["definedFunctions"]:,} |')
     lines += ["", "Linked-unprepared rows failed canonical publication and establish no deployable capacity. "
-              "Unknown Wire counts are never inferred from a different fixture. Each declared FK adds one reverse index; "
+              "Wire definitions are counted from each actual descriptor. Rust DTO counts require an explicit source/runtime record; ? means unrecorded. "
+              "Metadata deduplication can reduce Wire definitions while preserving declared Rust DTOs. Each declared FK adds one reverse index; "
               "declared indexes/FKs may be empty at install.", "",
               "## Matched marginal bytes per added table", "",
               "Intervals hold source, SDK, build configuration, engine, row mode, indexes/table, relation setting, "
@@ -306,7 +318,7 @@ def main():
     outputs[0].write_text(json.dumps(report, indent=2) + "\n")
     outputs[1].write_text(markdown(report))
     columns = ["id", "status", "engine", "rowShapes", "version", "tables", "ordinaryIndexesPerTable",
-               "ordinaryIndexes", "foreignKeys", "foreignReverseIndexes", "totalIndexes", "methods", "namedDtos", "totalBytes", "codeBytes", "dataBytes",
+               "ordinaryIndexes", "foreignKeys", "foreignReverseIndexes", "totalIndexes", "methods", "declaredRustDtos", "publishedWireDefinitions", "totalBytes", "codeBytes", "dataBytes",
                "nameBytes", "otherCustomBytes", "definedFunctions", "planningBudgetBytes", "totalBudgetRemainingBytes",
                "codeBudgetRemainingBytes", "newstackHead", "sdkHead", "wasmSha256"]
     with outputs[2].open("w", newline="") as stream:

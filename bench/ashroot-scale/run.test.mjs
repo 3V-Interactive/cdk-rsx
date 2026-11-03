@@ -8,8 +8,8 @@ import {assertPair} from './run.mjs';
 const config={tables:10,indexes:8,relations:true,repeated:false,engine:'nyxus'};
 function info(c,version=1,extra=0,full=true){return{tables:c.tables,base_indexes:c.indexes,foreign_indexes:Array.from({length:c.tables},(_,t)=>target(t,c)).filter(Boolean).length,
   repeated:c.repeated,engine:c.engine,version,...(full?{public_methods:7+extra,named_dtos:8+extra*2,extra_methods:extra}:{})};}
-function iface(extra=0,full=true){return{methods:['info','get','page','score','inspect','run',...(full?['indexes']:[]),...Array.from({length:extra},(_,i)=>`api_${String(i).padStart(3,'0')}`)].map(name=>({name})),
-  types:Object.fromEntries(Array.from({length:(full?8:7)+extra*2},(_,i)=>[`Type${i}`,{}]))};}
+function iface(extra=0,full=true,definitions=(full?8:7)+extra*2){return{methods:['info','get','page','score','inspect','run',...(full?['indexes']:[]),...Array.from({length:extra},(_,i)=>`api_${String(i).padStart(3,'0')}`)].map(name=>({name})),
+  types:Object.fromEntries(Array.from({length:definitions},(_,i)=>[`Type${i}`,{}]))};}
 function fakeApp(world){return{info:async()=>info(world.config,world.version),get:async(t,id)=>optional(world.rows(t).has(id)?summary(world.rows(t).get(id),t,world.config,world.version):null),
   page:async(t,after,limit)=>world.primary(t).filter(r=>unwrap(after)===null||r.id>unwrap(after)).slice(0,limit),
   score:async(t,after,limit)=>world.score(t).filter(r=>{const cursor=unwrap(after);return cursor===null||r.score<cursor[0]||r.score===cursor[0]&&r.id>cursor[1];}).slice(0,limit),
@@ -75,6 +75,13 @@ test('public capabilities and paired upgrade identity reject mismatches',()=>{
   target.canonicalBuild.compatibility.context='v2-context';target.canonicalBuild.compatibility.context_inputs.packages[0].features.push('v2');
   const paired=assertPair(source,target);assert.equal(paired.sourceContext,'v1-context');assert.equal(paired.targetContext,'v2-context');assert.deepEqual(paired.explicitAllowedDiff.addedFeatures,['v2']);
   target.canonicalBuild.compatibility.context_inputs.packages[1].features.push('unexpected-sdk-feature');assert.throws(()=>assertPair(source,target),/beyond declared application/);
+});
+test('metadata deduplication leaves declared DTOs and method coverage unchanged',()=>{
+  const cap=capabilities(iface(100,true,20),info(config,1,100));
+  assert.equal(cap.methods,107);assert.equal(cap.declaredRustDtos,208);assert.equal(cap.publishedWireDefinitions,20);
+  assert.throws(()=>capabilities(iface(100,true,20),{...info(config,1,100),named_dtos:20}));
+  const old=capabilities(iface(0,false),info(config,1,0,false));
+  assert.equal(old.declaredRustDtos,null);assert.equal(old.publishedWireDefinitions,7);
 });
 test('verification catches independently corrupted primary and derived-index evidence',async()=>{
   const w=new World(config);w.apply(request(OPS.INSERT,0,1n,{seed:1n,score:3n}));const app=fakeApp(w);

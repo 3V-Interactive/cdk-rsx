@@ -43,14 +43,19 @@ The native upgrade test mutates source fields independently of the row factory,
 then checks all rows and indexes. Actual IC upgrade qualification must use fresh
 V1/V2 images from this same source generation and target/environment.
 
-The common schema axis has seven public methods and eight named Wire DTOs.
+The common schema axis has seven public methods and eight declared Rust DTOs.
 Optional `api10` or `api100` adds 10 or 100 distinct methods and two distinct
 request/response DTOs per method. These methods perform a point read plus payload
 roundtrip, cycling six nested Wire shapes. This isolates method/DTO costs from
 table-count costs. Every method reaches private storage and exposes an owned
 protocol row. Native checks exercise every handler, encode/decode every DTO,
-reject oversized Vec/text payloads, and verify actual registry counts against
-`info`. Stable memory types never become public protocol records.
+reject oversized Vec/text payloads, and verify declared counts against `info`.
+`Info.named_dtos` counts distinct declared Rust DTOs: API100 reports208 even when
+the SDK shares their definitions into20 published Wire shapes. Reports separately
+count `publishedWireDefinitions` from each actual descriptor and record
+`declaredRustDtos` from the source declaration or runtime `Info`. Old receipts
+without a declared count report it as unknown. Stable memory types never become
+public protocol records.
 
 `generate.py` owns generated Rust files; this is a benchmark generator, not an
 Ashroot product authoring layer. `generate.py --check` detects stale output.
@@ -87,6 +92,12 @@ verifies canonical artifact hashes and actual section sizes, then emits JSON,
 Markdown and CSV. Raw preparation failures remain visibly separate from prepared
 modules. Table marginals require identical protocol, engine, index settings and
 source generation; changing public DTOs cannot become a claimed table cost.
+Definition counts are measurements, not evidence of protocol equivalence. Across
+SDK optimizations, different counts may still describe equivalent methods; that
+comparison requires an explicit proof of all logical method schemas, modes and
+bounds plus complete encoded-payload byte equivalence. Table marginals retain
+their strict source/SDK and complete-descriptor gates. No count-only exception
+changes artifact verification, upgrade admission or those gates.
 
 An unrun matrix cell is not a capacity, engine or migration claim. Normal
 application ownership and authoring rules remain in
@@ -101,7 +112,8 @@ PocketIC binary. Frozen artifact/source directories must remain unchanged.
 Host helpers load beside the frozen runner and are receipted separately. Results must use a fresh directory outside this package.
 
 ```sh
-npm ci --ignore-scripts --prefix tests/pocketic
+# Install locked dependencies only in an owned private real directory.
+# Never run npm ci through a shared node_modules symlink.
 node --test bench/ashroot-scale/run.test.mjs
 ASHROOT_SCALE_WIRE_TEST_ARTIFACT=/absolute/artifacts/v1/scale \
   node --test bench/ashroot-scale/wire.test.mjs
