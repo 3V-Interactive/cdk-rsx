@@ -10,6 +10,7 @@
 use proc_macro::TokenStream;
 use syn::Error;
 
+mod dto;
 mod export;
 mod root;
 mod service;
@@ -121,6 +122,16 @@ pub fn on_low_wasm_memory(attr: TokenStream, item: TokenStream) -> TokenStream {
 }
 
 mod wire_type;
+/// Derive ordinary Wire encoding and native interface metadata together.
+///
+/// Expands to the existing Serde Serialize/Deserialize and WireType derives.
+/// Other derives and Serde/Wire field options remain available. The default
+/// Serde crate path is the SDK reexport; an explicit `serde(crate = ...)` wins.
+#[proc_macro_attribute]
+pub fn dto(attr: TokenStream, item: TokenStream) -> TokenStream {
+    handle_debug_and_errors(dto::expand, "dto", attr, item)
+}
+
 /// Describe the actual Serde representation in native-only endpoint metadata.
 #[proc_macro_derive(WireType, attributes(wire, serde))]
 pub fn wire_type(input: TokenStream) -> TokenStream {
