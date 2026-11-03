@@ -207,6 +207,8 @@ fn project<S: TableSpec, P: Projection<S>>(row: Option<&S::Row>) -> Result<Optio
         None => Ok(None),
     }
 }
+// Keep prepared old/new key facts visible at the commit site.
+#[inline(always)]
 fn apply<K: Key, I: PrimaryKey>(storage: &mut impl OrderedStorage<K, I>, id: I, delta: Change<K>) {
     if delta.changed() {
         if let Some(key) = delta.old {
