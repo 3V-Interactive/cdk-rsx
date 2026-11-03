@@ -12,7 +12,7 @@ fn module(extra: &str) -> Vec<u8> {
 fn module_unchecked(extra: &str) -> Vec<u8> {
     wat::parse_str(format!(
         r#"(module
-        (memory i64 257 98304)
+        (memory i64 481 98304)
         (global (export "__stack_pointer") (mut i64) (i64.const 1081344))
         (global (export "__heap_base") i64 (i64.const 1085568))
         (global (export "__data_end") i64 (i64.const 1085456))
@@ -65,7 +65,7 @@ fn typed_root_requires_shutdown_then_fresh_statics_then_catalog_before_startup()
         manifest["typed_root"]["contract"],
         "cdk-rsx-closed-catalog-v1"
     );
-    assert_eq!(manifest["typed_root"]["clean_marker_address"], 16777296);
+    assert_eq!(manifest["typed_root"]["clean_marker_address"], 31457360);
     assert_eq!(
         manifest["typed_root"]["handoff_policy"],
         "quiescent-owners-runtime-recovery-v1"
@@ -96,10 +96,10 @@ fn typed_root_requires_shutdown_then_fresh_statics_then_catalog_before_startup()
         if mode == 1 {
             // This fixed-format read must precede reset and every Rust call.
             assert!(matches!(&funcs[function][reset - 10..reset], [
-                Operator::I64Const { value: 16777296 }, Operator::I64Load { .. },
+                Operator::I64Const { value: 31457360 }, Operator::I64Load { .. },
                 Operator::I64Const { value }, Operator::I64Ne,
                 Operator::If { .. }, Operator::Unreachable, Operator::End,
-                Operator::I64Const { value: 16777296 }, Operator::I64Const { value: 0 },
+                Operator::I64Const { value: 31457360 }, Operator::I64Const { value: 0 },
                 Operator::I64Store { memarg },
             ] if *value == ROOT_CLEAN_MARKER_MAGIC as i64 && memarg.memory == 0 && memarg.offset == 0));
         } else {
@@ -138,7 +138,7 @@ fn typed_root_rejects_missing_or_mistyped_admission_and_shutdown() {
 fn rejects_memory32_limit_outside_the_selected_profile() {
     let source = String::from_utf8(wat_source())
         .unwrap()
-        .replace("memory i64 257 98304", "memory 257 65536")
+        .replace("memory i64 481 98304", "memory 481 65536")
         .replace("i64", "i32");
     let raw = wat::parse_str(source).unwrap();
     let error = transform(&raw, None).unwrap_err();
@@ -203,17 +203,17 @@ fn startup_preserves_original_bodies_and_replays_only_active_data() {
         .unwrap();
     assert_eq!(manifest["active_data_segments"], 1);
     assert!(manifest.get("runtime_heap_span_bytes").is_none());
-    assert_eq!(manifest["control_base"], 2u64 << 20);
+    assert_eq!(manifest["control_base"], 16u64 << 20);
     assert_eq!(manifest["page_size"], 65536);
-    assert_eq!(manifest["initial_memory_bytes"], (16u64 << 20) + 65536);
+    assert_eq!(manifest["initial_memory_bytes"], (30u64 << 20) + 65536);
     assert_eq!(manifest["startup_reset_offset"], STACK_SIZE);
     assert_eq!(manifest["hot_control_base"], STACK_SIZE);
     assert_eq!(manifest["hot_control_bytes"], 4096);
     assert_eq!(manifest["static_data_base"], 1085440);
     assert_eq!(manifest["startup_reset_bytes"], 4112);
-    assert_eq!(manifest["bootstrap_address"], 16u64 << 20);
+    assert_eq!(manifest["bootstrap_address"], 30u64 << 20);
     assert!(manifest.get("durable_begin").is_none());
-    assert_eq!(manifest["platform_format"], 3);
+    assert_eq!(manifest["platform_format"], 4);
     assert_eq!(&bodies(&out)[..4], bodies(&raw));
     let mut funcs = Vec::new();
     let mut data_count = None;
@@ -280,7 +280,7 @@ fn startup_preserves_original_bodies_and_replays_only_active_data() {
         &guarded[..12],
         [
             Operator::MemorySize { mem: 0 },
-            Operator::I64Const { value: 257 },
+            Operator::I64Const { value: 481 },
             Operator::I64LtU,
             Operator::If { .. },
             Operator::Unreachable,
@@ -299,7 +299,7 @@ fn startup_preserves_original_bodies_and_replays_only_active_data() {
         .zip(cdk_rsx_platform::profile::ANCHOR_WORDS)
     {
         assert!(matches!(chunk,
-            [Operator::I64Const { value: 16777216 }, Operator::I64Load { memarg },
+            [Operator::I64Const { value: 31457280 }, Operator::I64Load { memarg },
              Operator::I64Const { value }, Operator::I64Ne, Operator::If { .. },
              Operator::Unreachable, Operator::End]
             if memarg.offset == offset as u64 && memarg.memory == 0 && *value == expected as i64
@@ -355,10 +355,10 @@ fn aliased_init_and_upgrade_still_guard_only_upgrade() {
 fn rejects_protected_ranges_and_missing_or_wrong_profile() {
     let original = String::from_utf8(wat_source()).unwrap();
     for (from, to) in [
-        ("257 98304", "257 98303"),
-        ("257 98304", "256 98304"),
-        ("257 98304", "16417 98304"),
-        ("(data (i64.const 1085440)", "(data (i64.const 16777216)"),
+        ("481 98304", "481 98303"),
+        ("481 98304", "480 98304"),
+        ("481 98304", "16417 98304"),
+        ("(data (i64.const 1085440)", "(data (i64.const 31457280)"),
         (
             "(mut i64) (i64.const 1081344)",
             "(mut i64) (i64.const 1081352)",
@@ -370,7 +370,7 @@ fn rejects_protected_ranges_and_missing_or_wrong_profile() {
     }
 }
 fn wat_source() -> Vec<u8> {
-    br#"(module (memory i64 257 98304) (global (export "__stack_pointer") (mut i64) (i64.const 1081344)) (global (export "__heap_base") i64 (i64.const 1085568)) (global (export "__data_end") i64 (i64.const 1085456)) (func (export "canister_init")) (func (export "canister_post_upgrade")) (func (export "canister_pre_upgrade")) (func (export "__cdk_rsx_memory_abi_admit") (param i32) (result i32) i32.const 1) (data (i64.const 1085440) "test"))"#.to_vec()
+    br#"(module (memory i64 481 98304) (global (export "__stack_pointer") (mut i64) (i64.const 1081344)) (global (export "__heap_base") i64 (i64.const 1085568)) (global (export "__data_end") i64 (i64.const 1085456)) (func (export "canister_init")) (func (export "canister_post_upgrade")) (func (export "canister_pre_upgrade")) (func (export "__cdk_rsx_memory_abi_admit") (param i32) (result i32) i32.const 1) (data (i64.const 1085440) "test"))"#.to_vec()
 }
 #[test]
 fn rejects_ic_entrypoint_shapes() {

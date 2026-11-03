@@ -684,6 +684,29 @@ mod tests {
         p.validate().unwrap();
     }
     #[test]
+    fn platform_geometry_preserves_absolute_alignment_and_the_free_floor() {
+        use crate::profile;
+        for alignment in [1, 2, 4, 8, 16, 32, 64, 128, 256, 512] {
+            let config = Config {
+                reserved_pages: profile::POOL_RESERVED_PAGES,
+                max_pages: profile::POOL_MAX_PAGES,
+                alignment_origin: profile::CONTROL_BASE / PAGE_BYTES,
+                protected: Some(Run {
+                    start: profile::BOOTSTRAP_PAGE,
+                    count: 1,
+                }),
+            };
+            let mut p = unsafe { Pool::initialize(Image::new(), config).unwrap() };
+            assert_eq!(p.committed_pages(), 225);
+            let run = p.claim(Owner::Runtime, 1, alignment).unwrap();
+            let absolute = profile::CONTROL_BASE + run.address();
+            assert_eq!(absolute % (alignment * PAGE_BYTES), 0);
+            assert_ne!(run.start, profile::BOOTSTRAP_PAGE);
+            assert_eq!(p.containing(Owner::Control, 224), config.protected);
+            p.validate().unwrap();
+        }
+    }
+    #[test]
     fn dense_store_can_exceed_four_gib_without_alignment_holes() {
         let mut p = pool();
         for i in 0..3900 {

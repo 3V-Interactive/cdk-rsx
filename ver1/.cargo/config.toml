@@ -12,7 +12,7 @@ rustflags = [
     "-Cpanic=abort", "-Ctarget-feature=+simd128",
     "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1081344",
     "-Clink-arg=--global-base=1085440",
-    "-Clink-arg=--initial-memory=16842752", "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--initial-memory=31522816", "-Clink-arg=--max-memory=6442450944",
     "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
     "-Clink-arg=--export=__data_end",
 ]
@@ -24,7 +24,7 @@ rustflags = [
     "-Cpanic=abort", "-Ctarget-feature=+simd128",
     "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1081344",
     "-Clink-arg=--global-base=1085440",
-    "-Clink-arg=--initial-memory=16842752", "-Clink-arg=--max-memory=4294901760",
+    "-Clink-arg=--initial-memory=31522816", "-Clink-arg=--max-memory=4294901760",
     "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
     "-Clink-arg=--export=__data_end",
 ]

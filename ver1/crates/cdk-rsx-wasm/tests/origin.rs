@@ -11,7 +11,7 @@ fn module(functions: usize) -> Vec<u8> {
     wat::parse_str(format!(
         r#"(module
         (import "ic0" "time" (func (result i64)))
-        (memory i64 257 98304)
+        (memory i64 481 98304)
         (global (export "__stack_pointer") (mut i64) (i64.const 1081344))
         (global (export "__heap_base") i64 (i64.const 1085568))
         (global (export "__data_end") i64 (i64.const 1085456))
