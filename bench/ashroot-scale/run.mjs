@@ -6,7 +6,7 @@ import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
 import {dirname,join,resolve,relative,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {gzipSync} from 'node:zlib';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import {calibrate} from './calibration.mjs';
 import {json} from './oracle.mjs';
 import {transport} from './wire.mjs';
@@ -50,7 +50,9 @@ export async function main(){const hostRoot=resolve(join(here,'../..')),source=r
     assert.equal(manifest.canonicalBuild.compatibility.status,'approved','Canonical compatibility qualification required');
     const wasm=await readFile(stem+'.wasm');assert.equal(sha(wasm),manifest.wasmSha256);
     const iface=JSON.parse(await readFile(stem+'.wire.json','utf8')),runtime=await import(pathToFileURL(stem+'.wire.runtime.mjs'));
-    const submitted=gzipSync(wasm,{mtime:0});
+    // IC hashes the submitted raw-or-gzip module bytes. Capacity remains the
+    // verified uncompressed prepared image; decompression must be exact.
+    const submitted=gzipSync(wasm,{mtime:0});assert.deepEqual(gunzipSync(submitted),wasm);
     const value={version,stem,manifest,iface,runtime,wasm:submitted,submittedPayloadSha256:sha(submitted),uncompressedBytes:wasm.length,wasmSha256:sha(wasm)};
     artifacts[version]={stem,manifest:await record(manifestPath),filesChecked,wasmSha256:value.wasmSha256,submittedPayloadSha256:value.submittedPayloadSha256,uncompressedBytes:wasm.length,
       methods:iface.methods.length,namedDtos:Object.keys(iface.types).length,runtime:await record(stem+'.wire.runtime.mjs'),codec:await record(stem+'.wire.codec.mjs')};return value;}
