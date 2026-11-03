@@ -438,39 +438,65 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
         storage: &dyn Storage,
         compare: &impl Fn(&K) -> Ordering,
     ) -> Result<Option<(V, Block, u64)>> {
-        Self::find_from(storage, self.root, compare, |bytes, count, index, block| {
-            Ok((
-                Self::value_in(bytes, count, index)?,
-                block,
-                Self::value_offset(count, index) as u64,
-            ))
-        })
+        Self::locate_from(storage, self.root, compare)
     }
-    fn find_from<T>(
+    fn locate_from(
         storage: &dyn Storage,
         mut block: Block,
         compare: &impl Fn(&K) -> Ordering,
-        found: impl Fn(&[u8], usize, usize, Block) -> Result<T>,
-    ) -> Result<Option<T>> {
+    ) -> Result<Option<(V, Block, u64)>> {
         while !block.is_null() {
-            let mut value = None;
+            let mut found = None;
             let mut next = Block::NULL;
             storage.read_with(block, 0, Self::NODE_SIZE, &mut |bytes| {
                 let (count, leaf) = Self::header(bytes)?;
                 match Self::search_in(bytes, count, compare)? {
-                    Ok(index) => value = Some(found(bytes, count, index, block)?),
+                    Ok(index) => {
+                        found = Some((
+                            Self::value_in(bytes, count, index)?,
+                            block,
+                            Self::value_offset(count, index) as u64,
+                        ))
+                    }
                     Err(index) => {
                         next = Self::child_in(bytes, count, leaf, index)?.unwrap_or(Block::NULL)
                     }
                 }
                 Ok(())
             })?;
-            if value.is_some() {
-                return Ok(value);
+            if found.is_some() {
+                return Ok(found);
             }
             block = next;
         }
         Ok(None)
+    }
+    fn contains_from(
+        storage: &dyn Storage,
+        mut block: Block,
+        compare: &impl Fn(&K) -> Ordering,
+    ) -> Result<bool> {
+        // Keep the normal value-read path independent of presence specialization.
+        // Header, key search and child validation still use the same primitives.
+        while !block.is_null() {
+            let mut found = false;
+            let mut next = Block::NULL;
+            storage.read_with(block, 0, Self::NODE_SIZE, &mut |bytes| {
+                let (count, leaf) = Self::header(bytes)?;
+                match Self::search_in(bytes, count, compare)? {
+                    Ok(_) => found = true,
+                    Err(index) => {
+                        next = Self::child_in(bytes, count, leaf, index)?.unwrap_or(Block::NULL)
+                    }
+                }
+                Ok(())
+            })?;
+            if found {
+                return Ok(true);
+            }
+            block = next;
+        }
+        Ok(false)
     }
     pub fn get_by(&self, compare: impl Fn(&K) -> Ordering) -> Option<Read<'_, V>> {
         must(with_storage_read(|storage| {
@@ -542,14 +568,8 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
         K: Key<Q>,
     {
         must(with_storage_read(|storage| {
-            Self::find_from(
-                storage,
-                self.root,
-                &|saved| saved.compare(key, storage),
-                |_, _, _, _| Ok(()),
-            )
+            Self::contains_from(storage, self.root, &|saved| saved.compare(key, storage))
         }))
-        .is_some()
     }
 }
 impl<K: Key<K>, V: HylixValue> Map<K, V> {
