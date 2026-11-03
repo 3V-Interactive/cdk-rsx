@@ -2,7 +2,10 @@
 //! allocator headers reached by arithmetic rather than stored Rust pointers.
 use cdk_rsx_collections::nyxus::{Map, Rc, SharedSlice, Vec};
 use cdk_rsx_engine_nyxus::{NyxusData, allocator_layout_types};
-use cdk_rsx_memory_abi::{Physical, catalog_digest, physical, physical_type, semantic_source};
+use cdk_rsx_memory_abi::{
+    Physical, PhysicalDiagnostics, catalog_digest, physical, physical_diagnostics_type,
+    physical_type, semantic_source,
+};
 use cdk_rsx_store::{MemoryKey, ModuleMemory, PhysicalDirectory, PhysicalModule, Store};
 
 #[repr(C)]
@@ -35,8 +38,13 @@ const HEAP: [Physical; 3] = [
 
 #[test]
 fn retained_allocator_certificate_visits_the_actual_three_by_two_head_tables() {
+    const DIAGNOSTICS: [PhysicalDiagnostics; 3] = [
+        physical_diagnostics_type(allocator_layout_types()[0]),
+        physical_diagnostics_type(allocator_layout_types()[1]),
+        physical_diagnostics_type(allocator_layout_types()[2]),
+    ];
     let mut nodes = std::vec::Vec::new();
-    HEAP[0].visit(|name, bytes, align| nodes.push((name.to_owned(), bytes, align)));
+    DIAGNOSTICS[0].visit(|name, bytes, align| nodes.push((name.to_owned(), bytes, align)));
     let pointer = core::mem::size_of::<usize>();
     assert!(nodes.iter().any(|(name, size, _)| {
         name.contains("AllocatorHeap") && *size == (3 * 77 + 2 * 8) * pointer
@@ -46,8 +54,8 @@ fn retained_allocator_certificate_visits_the_actual_three_by_two_head_tables() {
     assert!(nodes.iter().any(|(_, size, _)| *size == 2 * 8 * pointer));
     let mut slab = std::vec::Vec::new();
     let mut page = std::vec::Vec::new();
-    HEAP[1].visit(|name, bytes, align| slab.push((name.to_owned(), bytes, align)));
-    HEAP[2].visit(|name, bytes, align| page.push((name.to_owned(), bytes, align)));
+    DIAGNOSTICS[1].visit(|name, bytes, align| slab.push((name.to_owned(), bytes, align)));
+    DIAGNOSTICS[2].visit(|name, bytes, align| page.push((name.to_owned(), bytes, align)));
     assert!(
         slab.iter()
             .any(|(name, bytes, _)| name.ends_with("::Slab") && *bytes == 32)
