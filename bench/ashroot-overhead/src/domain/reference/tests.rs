@@ -209,7 +209,7 @@ fn two_null_edges_apply_once_and_unique_collision_is_preflighted() {
     .unwrap();
     let out = app
         .run(Request {
-            op: op::REMOVE,
+            op: op::REMOVE_EFFECTS,
             table: table::PARENTS,
             key: 1,
             ..Default::default()
@@ -866,4 +866,126 @@ fn atomic_single_row_bridge_inserts_request_row_when_batch_is_empty() {
     for index in 0..4 {
         assert_eq!(app.index(table::FOUR, index).len(), 1);
     }
+}
+
+#[test]
+fn remove_alias_reports_only_deletions_but_applies_nullification() {
+    for op in [op::REMOVE, op::REMOVE_EFFECTS] {
+        let app = App::new();
+        app.insert(table::PARENTS, 1, api::Row::seeded(1)).unwrap();
+        let mut row = api::Row::seeded(2);
+        row.has_owner = true;
+        row.owner = 1;
+        app.insert(table::NULLABLE, 2, row).unwrap();
+        let out = app
+            .run(Request {
+                op,
+                table: table::PARENTS,
+                key: 1,
+                ..Default::default()
+            })
+            .unwrap();
+        let reported = if op == op::REMOVE { 0 } else { 1 };
+        assert_eq!(
+            (out.deleted, out.nullified, out.changed),
+            (1, reported, 1 + reported)
+        );
+        assert!(!app.page(table::NULLABLE)[0].1.has_owner);
+        assert!(app.index(table::NULLABLE, 0).is_empty());
+    }
+}
+#[test]
+fn unreferenced_clear_has_exact_planner_byte_and_zero_limit_policy() {
+    let app = App::new();
+    for id in 1..=3 {
+        app.insert(table::FOUR, id, api::Row::seeded(id)).unwrap();
+    }
+    let minimum = (6 * core::mem::size_of::<ashroot::RowId<Id>>()) as u64;
+    for limits in [
+        api::WorkLimits {
+            rows: 2,
+            edges: 1,
+            bytes: minimum,
+        },
+        api::WorkLimits {
+            rows: 3,
+            edges: 1,
+            bytes: minimum - 1,
+        },
+        api::WorkLimits {
+            rows: 3,
+            edges: 0,
+            bytes: minimum,
+        },
+    ] {
+        assert_eq!(
+            app.run(Request {
+                op: op::CLEAR_TABLE,
+                table: table::FOUR,
+                limits,
+                ..Default::default()
+            }),
+            Err(Error::Limit)
+        );
+        assert_eq!(app.page(table::FOUR).len(), 3);
+    }
+    let out = app
+        .run(Request {
+            op: op::CLEAR_TABLE,
+            table: table::FOUR,
+            limits: api::WorkLimits {
+                rows: 3,
+                edges: 1,
+                bytes: minimum,
+            },
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!((out.deleted, out.changed), (3, 3));
+    for index in 0..4 {
+        assert!(app.index(table::FOUR, index).is_empty());
+    }
+    assert_eq!(
+        app.run(Request {
+            op: op::CLEAR_TABLE,
+            table: table::FOUR,
+            limits: api::WorkLimits {
+                rows: 1,
+                edges: 1,
+                bytes: 1
+            },
+            ..Default::default()
+        })
+        .unwrap()
+        .deleted,
+        0
+    );
+}
+#[test]
+fn ordinary_unique_batch_stops_at_collision_and_keeps_preceding_index_owners() {
+    let app = App::new();
+    let mut one = api::Row::seeded(1);
+    one.name = "shared".into();
+    let mut two = api::Row::seeded(2);
+    two.name = "shared".into();
+    let out = app
+        .run(Request {
+            op: op::INSERT_MANY,
+            table: table::UNIQUE,
+            rows: vec![(1, one), (2, two), (3, api::Row::seeded(3))],
+            visits: 3,
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(
+        (out.changed, out.inserted, out.consumed, out.failed_key),
+        (1, 1, 2, Some(2))
+    );
+    assert_eq!(
+        out.code,
+        api::Outcome::failure(Error::Unique { index: 0 }).code
+    );
+    assert_eq!(app.page(table::UNIQUE).len(), 1);
+    assert_eq!(app.index(table::UNIQUE, 0).len(), 1);
+    assert_eq!(app.index(table::UNIQUE, 1).len(), 1);
 }

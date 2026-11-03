@@ -45,12 +45,24 @@ impl Resources {
         Ok(self.inner.as_ref().ok_or(Error::Resource)?.root.clone())
     }
     #[cfg(feature = "minima")]
-    fn with<T>(
+    fn read<T>(
         &self,
-        run: impl FnOnce(
-            &mut dyn cdk_rsx_engine_minima::Storage,
-            &mut cdk_rsx_engine_minima::Workspace<'_>,
-        ) -> Result<T>,
+        run: impl FnOnce(&dyn cdk_rsx_engine_minima::Storage) -> Result<T>,
+    ) -> Result<T> {
+        let resources = self.inner.as_ref().ok_or(Error::Resource)?;
+        let storage = resources
+            .storage
+            .try_borrow()
+            .map_err(|_| Error::Resource)?;
+        if !storage.same_root(&resources.root) {
+            return Err(Error::Resource);
+        }
+        run(&*storage)
+    }
+    #[cfg(feature = "minima")]
+    fn write<T>(
+        &self,
+        run: impl FnOnce(&mut dyn cdk_rsx_engine_minima::Storage) -> Result<T>,
     ) -> Result<T> {
         let resources = self.inner.as_ref().ok_or(Error::Resource)?;
         let mut storage = resources
@@ -60,11 +72,24 @@ impl Resources {
         if !storage.same_root(&resources.root) {
             return Err(Error::Resource);
         }
-        let mut buffer = resources
-            .buffer
-            .try_borrow_mut()
-            .map_err(|_| Error::Resource)?;
-        run(&mut *storage, &mut buffer.workspace())
+        run(&mut *storage)
+    }
+    #[cfg(feature = "minima")]
+    fn with<T>(
+        &self,
+        run: impl FnOnce(
+            &mut dyn cdk_rsx_engine_minima::Storage,
+            &mut cdk_rsx_engine_minima::Workspace<'_>,
+        ) -> Result<T>,
+    ) -> Result<T> {
+        let resources = self.inner.as_ref().ok_or(Error::Resource)?;
+        self.write(|storage| {
+            let mut buffer = resources
+                .buffer
+                .try_borrow_mut()
+                .map_err(|_| Error::Resource)?;
+            run(storage, &mut buffer.workspace())
+        })
     }
 }
 
@@ -79,7 +104,16 @@ pub struct Rows<R: cdk_rsx_engine_minima::Fixed> {
 }
 #[cfg(feature = "minima")]
 unsafe impl<R: cdk_rsx_engine_minima::Fixed> cdk_rsx_engine_nyxus::NyxusData for Rows<R> {
-    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_engine_minima::MINIMA_POLICY;
+    // Own helper meaning is explicit; the compiled walk separately collects
+    // the concrete SlotArena<R> and retained directory carrier contracts.
+    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+        "ashroot-overhead-minima-primary",
+        &[],
+        &[
+            cdk_rsx_engine_minima::MINIMA_POLICY,
+            cdk_rsx_source_policy::source_policy!(),
+        ],
+    );
 }
 
 #[cfg(not(feature = "hylix"))]
@@ -131,23 +165,6 @@ impl Value for Row {
         Self::from_input(row)
     }
 }
-impl Value for crate::model::VersionedRow {
-    fn base(&self) -> &Row {
-        &self.base
-    }
-    fn from_input(row: &crate::api::Row, _: &[u8]) -> Result<Self> {
-        Ok(Self {
-            base: Row::from_input(row)?,
-            bonus: row.bonus,
-        })
-    }
-    fn output(&self) -> crate::api::Row {
-        self.output()
-    }
-    fn bonus(&self) -> Option<u64> {
-        Some(self.bonus)
-    }
-}
 
 #[cfg(not(any(feature = "hylix", feature = "minima")))]
 pub trait Stored: Value + cdk_rsx_engine_nyxus::NyxusData {}
@@ -170,7 +187,7 @@ pub fn rows_new<R: Stored>(resources: &Resources) -> Result<Rows<R>> {
     }
     #[cfg(feature = "minima")]
     {
-        resources.with(|storage, _| {
+        resources.write(|storage| {
             Ok(Rows {
                 slots: cdk_rsx_collections_minima::SlotArena::new(storage)
                     .map_err(|_| Error::Resource)?,
@@ -240,24 +257,116 @@ pub fn contains<R: Stored>(rows: &Rows<R>, key: Id, resources: &Resources) -> Re
         };
         let id = cdk_rsx_collections_minima::SlotId::new(rows.slots.identity(), index, generation)
             .map_err(|_| Error::Corrupt)?;
-        let resources = resources.inner.as_ref().ok_or(Error::Resource)?;
-        let storage = resources
-            .storage
-            .try_borrow()
-            .map_err(|_| Error::Resource)?;
-        if !storage.same_root(&resources.root) {
-            return Err(Error::Resource);
-        }
-        if !rows
-            .slots
-            .contains(&*storage, id)
-            .map_err(|_| Error::Corrupt)?
+        if !resources
+            .read(|storage| rows.slots.contains(storage, id).map_err(|_| Error::Corrupt))?
         {
             return Err(Error::Corrupt);
         }
         Ok(true)
     }
 }
+
+/// Keep the checked primary directory entry until the input is installed.
+/// Ordinary refusals precede callback success; all later failures must trap,
+/// because the callback may already have committed the approved index delta.
+#[cfg(feature = "minima")]
+pub(super) fn edit<R: Stored, T>(
+    rows: &mut Rows<R>,
+    key: Id,
+    mode: super::Mode,
+    resources: &Resources,
+    prepare: impl FnOnce(Option<&R>) -> Result<(R, T)>,
+) -> Result<T> {
+    use std::collections::btree_map::Entry;
+    match rows.directory.entry(key) {
+        Entry::Occupied(entry) => {
+            let &(index, generation) = entry.get();
+            let id =
+                cdk_rsx_collections_minima::SlotId::new(rows.slots.identity(), index, generation)
+                    .map_err(|_| Error::Corrupt)?;
+            if matches!(mode, super::Mode::Insert) {
+                if !resources
+                    .read(|storage| rows.slots.contains(storage, id).map_err(|_| Error::Corrupt))?
+                {
+                    return Err(Error::Corrupt);
+                }
+                return Err(Error::DuplicatePrimary);
+            }
+            let old = resources.with(|storage, workspace| {
+                rows.slots
+                    .get(storage, id, workspace)
+                    .map_err(|_| Error::Corrupt)?
+                    .ok_or(Error::Corrupt)
+            })?;
+            // Both loans ended above, so application factories can read other
+            // tables sharing this provider and node buffer.
+            let (input, output) = prepare(Some(&old))?;
+            drop(old);
+            let live = resources
+                .with(|storage, workspace| {
+                    rows.slots
+                        .set(storage, id, &input, workspace)
+                        .map_err(|_| Error::Corrupt)
+                })
+                .expect("direct Minima approved replacement");
+            assert!(live, "direct Minima approved slot disappeared");
+            drop(entry);
+            Ok(output)
+        }
+        Entry::Vacant(entry) => {
+            if matches!(mode, super::Mode::Replace) {
+                return Err(Error::MissingRow);
+            }
+            let (input, output) = prepare(None)?;
+            let id = resources
+                .with(|storage, workspace| {
+                    rows.slots
+                        .allocate(storage, &input, workspace)
+                        .map_err(|_| Error::Resource)
+                })
+                .expect("direct Minima approved insertion");
+            entry.insert((id.index(), id.generation()));
+            Ok(output)
+        }
+    }
+}
+
+/// Remove the same occupied entry that supplied the immutable preflight row.
+#[cfg(feature = "minima")]
+pub(super) fn remove_with<R: Stored, T>(
+    rows: &mut Rows<R>,
+    key: Id,
+    resources: &Resources,
+    prepare: impl FnOnce(&R) -> Result<T>,
+) -> Result<T> {
+    use std::collections::btree_map::Entry;
+    let Entry::Occupied(entry) = rows.directory.entry(key) else {
+        return Err(Error::MissingRow);
+    };
+    let &(index, generation) = entry.get();
+    let id = cdk_rsx_collections_minima::SlotId::new(rows.slots.identity(), index, generation)
+        .map_err(|_| Error::Corrupt)?;
+    let old = resources.with(|storage, workspace| {
+        rows.slots
+            .get(storage, id, workspace)
+            .map_err(|_| Error::Corrupt)?
+            .ok_or(Error::Corrupt)
+    })?;
+    let output = prepare(&old)?;
+    drop(old);
+    resources
+        .with(|storage, workspace| {
+            rows.slots
+                .remove(storage, id, workspace)
+                .map_err(|_| Error::Corrupt)?
+                .ok_or(Error::Corrupt)
+                .map(drop)
+        })
+        .expect("direct Minima approved removal");
+    entry.remove();
+    Ok(output)
+}
+
 pub fn put<R: Stored>(rows: &mut Rows<R>, key: Id, row: R, resources: &Resources) -> Result<()> {
     #[cfg(not(any(feature = "hylix", feature = "minima")))]
     {
@@ -273,29 +382,34 @@ pub fn put<R: Stored>(rows: &mut Rows<R>, key: Id, row: R, resources: &Resources
     }
     #[cfg(feature = "minima")]
     {
-        if let Some(&(index, generation)) = rows.directory.get(&key) {
-            let id =
-                cdk_rsx_collections_minima::SlotId::new(rows.slots.identity(), index, generation)
-                    .map_err(|_| Error::Corrupt)?;
-            if !resources.with(|storage, workspace| {
-                rows.slots
-                    .set(storage, id, &row, workspace)
-                    .map_err(|_| Error::Corrupt)
-            })? {
-                return Err(Error::Corrupt);
+        use std::collections::btree_map::Entry;
+        match rows.directory.entry(key) {
+            Entry::Occupied(entry) => {
+                let &(index, generation) = entry.get();
+                let id = cdk_rsx_collections_minima::SlotId::new(
+                    rows.slots.identity(),
+                    index,
+                    generation,
+                )
+                .expect("direct Minima slot identity");
+                let live = resources
+                    .with(|storage, workspace| {
+                        rows.slots
+                            .set(storage, id, &row, workspace)
+                            .map_err(|_| Error::Corrupt)
+                    })
+                    .expect("direct Minima replacement");
+                assert!(live, "direct Minima replacement missing");
             }
-        } else {
-            let id = resources.with(|storage, workspace| {
-                rows.slots
-                    .allocate(storage, &row, workspace)
-                    .map_err(|_| Error::Resource)
-            })?;
-            if rows
-                .directory
-                .insert(key, (id.index(), id.generation()))
-                .is_some()
-            {
-                return Err(Error::Corrupt);
+            Entry::Vacant(entry) => {
+                let id = resources
+                    .with(|storage, workspace| {
+                        rows.slots
+                            .allocate(storage, &row, workspace)
+                            .map_err(|_| Error::Resource)
+                    })
+                    .expect("direct Minima insertion");
+                entry.insert((id.index(), id.generation()));
             }
         }
     }
@@ -314,17 +428,23 @@ pub fn remove<R: Stored>(rows: &mut Rows<R>, key: Id, resources: &Resources) -> 
     }
     #[cfg(feature = "minima")]
     {
-        let &(index, generation) = rows.directory.get(&key).ok_or(Error::Corrupt)?;
+        use std::collections::btree_map::Entry;
+        let Entry::Occupied(entry) = rows.directory.entry(key) else {
+            panic!("direct Minima approved primary missing");
+        };
+        let &(index, generation) = entry.get();
         let id = cdk_rsx_collections_minima::SlotId::new(rows.slots.identity(), index, generation)
-            .map_err(|_| Error::Corrupt)?;
-        resources.with(|storage, workspace| {
-            rows.slots
-                .remove(storage, id, workspace)
-                .map_err(|_| Error::Corrupt)?
-                .ok_or(Error::Corrupt)
-                .map(drop)
-        })?;
-        rows.directory.remove(&key).ok_or(Error::Corrupt)?;
+            .expect("direct Minima removal identity");
+        resources
+            .with(|storage, workspace| {
+                rows.slots
+                    .remove(storage, id, workspace)
+                    .map_err(|_| Error::Corrupt)?
+                    .ok_or(Error::Corrupt)
+                    .map(drop)
+            })
+            .expect("direct Minima removal");
+        entry.remove();
     }
     Ok(())
 }
@@ -659,23 +779,27 @@ pub fn index_range<K: Key>(
     out
 }
 pub fn conflict<K: Key>(index: &Index<K>, key: K, skip: Option<Id>) -> Option<Id> {
-    let mut found = None;
-    index_visit(
-        index,
-        (Bound::Included(key), Bound::Included(key)),
-        None,
-        2,
-        |_, id| {
-            if Some(id) != skip {
-                found = Some(id);
-                Ok(false)
-            } else {
-                Ok(true)
-            }
-        },
-    )
-    .expect("infallible direct conflict");
-    found
+    // This inclusive equal-key prefix is nonempty by construction. Reusing
+    // general pagination would add an unrelated tuple MIN/MAX comparison.
+    let range = (
+        Bound::Included((key, Id(0))),
+        Bound::Included((key, Id(u64::MAX))),
+    );
+    #[cfg(not(feature = "hylix"))]
+    {
+        index
+            .range(range)
+            .find_map(|(_, id)| (Some(*id) != skip).then_some(*id))
+    }
+    #[cfg(feature = "hylix")]
+    {
+        index
+            .range((range.0.map(Encoded), range.1.map(Encoded)))
+            .find_map(|entry| {
+                let id = entry.0.1;
+                (Some(id) != skip).then_some(id)
+            })
+    }
 }
 
 /// Consume ascending primary entries without n fresh root searches. The safe
@@ -834,4 +958,191 @@ pub fn unique_cursor<K: Key>(
         .flatten()
         .map(|(key, id)| (key.0, id.0));
     source.skip_while(move |entry| after.is_some_and(|after| *entry <= after))
+}
+
+#[cfg(test)]
+mod controls {
+    use super::*;
+
+    #[test]
+    fn equal_prefix_keeps_primary_extrema_and_skips_only_one_owner() {
+        let check = || {
+            let mut index = index_new::<u64>();
+            for (key, id) in [(10, 7), (11, 0), (11, u64::MAX), (12, 9)] {
+                index_insert(&mut index, key, Id(id));
+            }
+            assert_eq!(conflict(&index, 11, None), Some(Id(0)));
+            assert_eq!(conflict(&index, 11, Some(Id(0))), Some(Id(u64::MAX)));
+            assert_eq!(conflict(&index, 11, Some(Id(u64::MAX))), Some(Id(0)));
+            assert_eq!(conflict(&index, 12, Some(Id(9))), None);
+            assert_eq!(conflict(&index, 13, None), None);
+            #[cfg(feature = "hylix")]
+            cdk_rsx_collections::hylix::retire(index);
+        };
+        #[cfg(not(feature = "hylix"))]
+        check();
+        #[cfg(feature = "hylix")]
+        {
+            let mut arena = cdk_rsx_engine_hylix::Arena::format(
+                cdk_rsx_platform::memory::VecMemory::new(),
+                [83; 32],
+            )
+            .unwrap();
+            cdk_rsx_engine_hylix::using(&mut arena, || {
+                check();
+                Ok(())
+            })
+            .unwrap();
+        }
+    }
+
+    #[cfg(feature = "minima")]
+    fn resources() -> Resources {
+        let arena =
+            cdk_rsx_engine_minima::Arena::format(cdk_rsx_platform::memory::VecMemory::new())
+                .unwrap();
+        Resources::minima(
+            arena.root(),
+            std::rc::Rc::new(std::cell::RefCell::new(arena)),
+        )
+        .unwrap()
+    }
+    #[cfg(feature = "minima")]
+    fn row(id: u64) -> Row {
+        Row::from_input(&crate::api::Row::seeded(id)).unwrap()
+    }
+
+    #[cfg(feature = "minima")]
+    #[test]
+    fn construction_presence_and_retirement_do_not_take_payload_workspace() {
+        let resources = resources();
+        let mut rows = rows_new::<Row>(&resources).unwrap();
+        put(&mut rows, Id(1), row(1), &resources).unwrap();
+        let held = resources.inner.as_ref().unwrap().buffer.borrow_mut();
+        let empty = rows_new::<Row>(&resources).unwrap();
+        assert!(contains(&rows, Id(1), &resources).unwrap());
+        assert_eq!(
+            with(&rows, Id(1), &resources, |row| Ok(row.copied())),
+            Err(Error::Resource)
+        );
+        clear(&mut rows, &resources).unwrap();
+        retire(empty);
+        drop(held);
+        assert_eq!(len(&rows), 0);
+    }
+
+    #[cfg(feature = "minima")]
+    #[test]
+    fn directory_edit_checks_identity_without_duplicate_payload_decode() {
+        use crate::model::counts;
+        let resources = resources();
+        let mut rows = rows_new::<Row>(&resources).unwrap();
+        put(&mut rows, Id(1), row(1), &resources).unwrap();
+        counts::reset();
+        assert_eq!(
+            edit::<_, ()>(
+                &mut rows,
+                Id(1),
+                super::super::Mode::Insert,
+                &resources,
+                |_| panic!("duplicate factory called")
+            ),
+            Err(Error::DuplicatePrimary)
+        );
+        #[cfg(feature = "counted")]
+        {
+            let count = counts::get();
+            assert_eq!(count[counts::ID_COMPARE], 1);
+            assert_eq!(count[counts::VALUE_DECODE], 0);
+        }
+        assert_eq!(
+            edit::<_, ()>(
+                &mut rows,
+                Id(2),
+                super::super::Mode::Replace,
+                &resources,
+                |_| panic!("missing factory called")
+            ),
+            Err(Error::MissingRow)
+        );
+        rows.directory.get_mut(&Id(1)).unwrap().1 += 1;
+        assert_eq!(
+            edit::<_, ()>(
+                &mut rows,
+                Id(1),
+                super::super::Mode::Insert,
+                &resources,
+                |_| panic!("stale slot factory called")
+            ),
+            Err(Error::Corrupt)
+        );
+    }
+
+    #[cfg(feature = "minima")]
+    #[test]
+    fn directory_edit_and_removal_release_loans_and_preserve_refusals() {
+        use crate::model::counts;
+        let resources = resources();
+        let mut rows = rows_new::<Row>(&resources).unwrap();
+        let mut other = rows_new::<Row>(&resources).unwrap();
+        put(&mut rows, Id(1), row(1), &resources).unwrap();
+        put(&mut other, Id(7), row(7), &resources).unwrap();
+        assert_eq!(
+            edit::<_, ()>(
+                &mut rows,
+                Id(1),
+                super::super::Mode::Upsert,
+                &resources,
+                |old| {
+                    assert_eq!(old, Some(&row(1)));
+                    assert_eq!(
+                        with(&other, Id(7), &resources, |saved| Ok(saved.copied()))?,
+                        Some(row(7))
+                    );
+                    Err(Error::InvalidKey)
+                }
+            ),
+            Err(Error::InvalidKey)
+        );
+        assert_eq!(
+            with(&rows, Id(1), &resources, |saved| Ok(saved.copied())).unwrap(),
+            Some(row(1))
+        );
+        assert_eq!(
+            edit(
+                &mut rows,
+                Id(1),
+                super::super::Mode::Replace,
+                &resources,
+                |old| Ok((row(9), old.unwrap().score))
+            )
+            .unwrap(),
+            row(1).score
+        );
+        assert_eq!(
+            remove_with::<_, ()>(&mut rows, Id(1), &resources, |_| Err(Error::InvalidKey)),
+            Err(Error::InvalidKey)
+        );
+        assert_eq!(len(&rows), 1);
+        counts::reset();
+        assert_eq!(
+            remove_with(&mut rows, Id(1), &resources, |saved| Ok(saved.score)).unwrap(),
+            row(9).score
+        );
+        #[cfg(feature = "counted")]
+        {
+            let count = counts::get();
+            assert_eq!(count[counts::ID_COMPARE], 1);
+            // SDK remove returns the removed value and decodes its payload;
+            // the separate fallible preflight also needs an immutable row.
+            assert_eq!(count[counts::VALUE_DECODE], 2);
+        }
+        assert_eq!(len(&rows), 0);
+        assert_eq!(
+            remove_with::<_, ()>(&mut rows, Id(1), &resources, |_| panic!(
+                "missing removal factory called"
+            )),
+            Err(Error::MissingRow)
+        );
+    }
 }

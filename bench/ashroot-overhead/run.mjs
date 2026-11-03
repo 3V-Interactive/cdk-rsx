@@ -6,7 +6,7 @@ import {dirname,join,relative,resolve,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
-import {World,OPS,compare,definitions,expandCase,json,migrationWorld,optional,
+import {World,OPS,compare,definitions,expandCase,json,logicalFloor,migrationWorld,optional,
   outcome,request,semanticOutcome,selfTest as oracleSelfTest} from './oracle.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url));
@@ -64,7 +64,7 @@ const provenance={newstackHead:git(source,'rev-parse','HEAD'),newstackStatus:git
   artifactMatrix:await record(matrixPath),hostBefore:await hostInputs(),oracleSelfTest:oracleSelfTest()};
 const measurements=[],artifacts={},failures=[];let session,ordinal=0;
 function applicable(c,engine,role){if(!(c.engines??spec.engines).includes(engine))return'unsupported engine/ownership capability';
-  if(!(c.roles??spec.roles).includes(role))return'prepared component is not the checked integrity API';return null;}
+  if(!(c.roles??spec.roles).includes(role))return'case excluded from this compiled image role';return null;}
 async function artifact(engine,role,version){const id=`${engine}:${role}:v${version}`;if(artifacts[id])return artifacts[id];
   const entry=matrix.engines?.[engine]?.[role]?.[`v${version}`];assert.ok(entry,`Missing artifact ${id}`);
   const stem=resolve(typeof entry==='string'?entry:entry.stem),manifestPath=stem+'.manifest.json';
@@ -143,7 +143,8 @@ async function ordinary(c,engine,role,n){const a=await artifact(engine,role,1),{
     const statePath=await save(`states/${tag}.json`,{before,after,request:expanded.request,expected,
       semanticResult:measured.r.value?semanticOutcome(measured.r.value):null});
     return{caseId:c.id,engine,role,population:n,status:'PASS',category:c.category??'api',
-      covers:c.covers,minimum:c.minimum??null,setupCalls,measuredCalls:1,info,
+      covers:c.covers,minimum:logicalFloor(w,model,expanded.request,expected,{category:c.category??'api'}),
+      declaredMinimum:c.minimum??null,setupCalls,measuredCalls:1,info,
       requestWire:{bytes:wireRequest.length,sha256:sha(wireRequest),base64:Buffer.from(wireRequest).toString('base64')},
       responseWire:wireResponse?{bytes:wireResponse.length,sha256:sha(wireResponse),base64:Buffer.from(wireResponse).toString('base64')}:null,
       ...Object.fromEntries(Object.entries(measured).filter(([k])=>!['r','error'].includes(k))),
@@ -162,6 +163,7 @@ async function migration(c,engine,role,n){const a=await artifact(engine,role,1),
     const resourcesAfter=await inspectCanister(session,id,{label:tag+'.after'});
     const statePath=await save(`states/${tag}.json`,{before,after,config,trapExpected:model.trap});
     return{caseId:c.id,engine,role,population:n,status:'PASS',category:'migration',covers:c.covers,
+      minimum:logicalFloor(model.old,model.expected,{},model.trap?{trap:true}:outcome(),{category:'migration',config}),
       setupCalls:1,measuredCalls:1,info,config,artifact:a.id,targetArtifact:target.id,
       ...Object.fromEntries(Object.entries(measured).filter(([k])=>!['r','error'].includes(k))),
       trap:measured.error?String(measured.error):null,state:await record(statePath),resourcesBefore,resourcesAfter,

@@ -92,13 +92,44 @@ the runner falls back to full cursor pagination. Owning bodies, omitted from
 row snapshots, are verified with unmeasured full-digest updates. Those updates
 and all oracle queries are outside the measured trace window.
 
-Prepared components 100–108 use separate collections and are explicitly
-`NOT_APPLICABLE` to the Ashroot role. They measure primary-only, individual
+Prepared components 100–108 use separate collections in **every compiled image
+role**, including the image containing Ashroot. Their category remains
+`component`; invoking one is not invoking an Ashroot integrity API. They measure primary-only, individual
 set, composed five-write, validation/projection, temporary unique map/set,
 sorted build and Minima grouped-read work. Their oracle checks their exact
 partial state, not fictitious full-table coherence. Populated component
 inserts match the API populations; empty-tree cases stay separate. Do not sum
 isolated component instruction samples to predict a composed call.
+
+The report compares a zero-index API insert with prepared primary100 and a
+four-index API insert with composed102 inside the same compiled image, engine
+and population. It first checks the source rows, ordered index entries and
+candidate match exactly. These composition gaps omit some integrity work and
+remain separate from the primary API-versus-complete-reference comparison.
+There is no prepared primary-plus-one-Set control, so the report marks that composition
+unavailable rather than summing100+101. Differences between component samples
+in different image roles describe compiled-image effects, not Ashroot dispatch.
+
+Every measured point includes a logical cost contract linked to the research
+model. Successful writes count primary row installations and exact ordered
+entry additions/removals, including replacement with identical values and
+per-step batch prefixes whose final changes might cancel. Counts describe
+logical requirements; bulk builders/clearers need not perform one physical
+tree call per row. Read cases record logical metadata/point decisions or
+observed candidates. Trap work, failing guards, decoding, allocation and
+ownership/provider transport retain conditional explanations rather than an
+invented universal operation count. Final state alone cannot price discarded
+work or a migration that safely reuses an owner.
+
+The original corpus at source `4c49aaf1cc5514f4b70795616f1573dd93f0c92e`
+has SHA-256
+`52f8117508c2a4c2c98e9cd7d2cff99e6f48b11b3e25b31082927aa661baced5`.
+The current corpus records that identity under `previous_corpus`; its only
+case-selection change enables prepared components in every image role. Its
+SHA-256 is
+`0cc2fc174be1c0650756bd61a393f9bc59573b59d697e9fe863f316aacc8d267`.
+It has 231 cases, 2388 supported matrix cells and 33 explicit N/A cells. Fresh native
+model expansion and fresh runs are required; old result identities stay intact.
 
 Sorted builders use available safe public APIs: Nyxus uses an end cursor;
 Minima stages rows/slot IDs, allocates slots in bulk and builds its sorted

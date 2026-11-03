@@ -25,7 +25,7 @@ def applies(case, engine, role):
     if engine not in case.get("engines", ENGINES):
         return False, "operation or owning representation is not supported by this engine"
     if role not in case.get("roles", ROLES):
-        return False, "prepared structural component is separate from the checked integrity API"
+        return False, "case excluded from this compiled image role"
     return True, None
 
 
@@ -61,8 +61,6 @@ def validate_spec(spec, api_path=None):
         assert all(n >= 0 for n in populations(spec, c))
         assert set(c.get("engines", ENGINES)) <= set(ENGINES)
         assert set(c.get("roles", ROLES)) <= set(ROLES)
-        if c.get("category") == "component":
-            assert "ashroot" not in c["roles"], "components are not integrity-preserving public operations"
     if api_path:
         text = Path(api_path).read_text().split("pub mod table", 1)[0]
         declared = set(re.findall(r"pub const ([A-Z_]+): u16", text))

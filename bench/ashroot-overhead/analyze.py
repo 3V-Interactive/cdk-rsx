@@ -139,7 +139,7 @@ def check_protocol_samples(samples):
 def compare_roles(samples):
     by_point = defaultdict(dict)
     for row in samples:
-        if row["status"] == "PASS":
+        if row["status"] == "PASS" and row["category"] != "component":
             by_point[(row["caseId"], row["engine"], row["population"])][row["role"]] = row
     output = []
     for (case_id, engine, n), roles in sorted(by_point.items()):
@@ -164,6 +164,47 @@ def compare_roles(samples):
                            r["role"]: r["metrics"] for r in refs},
                        "sourceScope": "Observed point minimum among audited direct layouts, not a universally optimal algorithm or pure dispatch overhead."})
     return output
+
+
+def compare_components(samples):
+    """Compare complete prepared compositions in the same compiled image."""
+    by_point = {(r["caseId"], r["engine"], r["role"], r["population"]): r
+                for r in samples if r["status"] == "PASS"}
+    output = []
+    mapping = {"insert-table-0": ("component-primary", 0, 240),
+               "insert-table-2": ("component-composed-five", 2, 241),
+               "insert-four-minimum": ("component-composed-five", 2, 241)}
+    for api in samples:
+        if api["status"] != "PASS" or api["caseId"] not in mapping:
+            continue
+        component_id, table, prepared_table = mapping[api["caseId"]]
+        component = by_point.get((component_id, api["engine"], api["role"], api["population"]))
+        if component is None:
+            continue
+        assert api["artifact"] == component["artifact"], "different compiled-image envelope"
+        a, b = load(api["state"]["path"]), load(component["state"]["path"])
+        for field in ("key", "row", "payload"):
+            assert a["request"][field] == b["request"][field], (api["caseId"], field)
+        primary = lambda state, target: next(rows for t, rows in state["before"]["tables"] if t == target)
+        indexes = lambda state, target: [(i, entries) for t, i, entries in state["before"]["indexes"] if t == target]
+        assert primary(a, table) == primary(b, prepared_table), "unequal prepared primary rows/order"
+        assert indexes(a, table) == indexes(b, prepared_table), "unequal prepared index entries/order"
+        assert int(api["logicalWork"]["code"]) == int(component["logicalWork"]["code"]) == 0
+        metrics = {}
+        for name in ("instructions", "includedPageInstructions", "totalExecutionInstructions", "cycleDebit",
+                     "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages",
+                     "apiInstructions", "frameInstructions"):
+            old, new = component["metrics"].get(name), api["metrics"].get(name)
+            if old is not None and new is not None:
+                metrics[name] = diff(int(old), int(new))
+        output.append({"apiCase": api["caseId"], "componentCase": component_id,
+                       "engine": api["engine"], "compiledImageRole": api["role"], "population": api["population"],
+                       "artifact": api["artifact"], "metrics": metrics,
+                       "scope": "Same image, same prepared collection rows/entries and candidate. The component omits API integrity/coordination work; its gap is not the full integrity-preserving reference tax."})
+    return {"pairs": output, "oneIndexComposition": {
+        "status": "NO_COMPLETE_PREPARED_CONTROL",
+        "reason": "Primitive101 measures one Set mutation only. No complete primary-plus-one-Set composition exists; isolated100+101 samples are never added to fabricate one."},
+        "acrossImageRoleScope": "The shared component implementation can vary with its surrounding compiled image. Such differences are image effects, not Ashroot API dispatch tax."}
 
 
 def compare_variants(samples_by_variant):
@@ -230,6 +271,7 @@ def main():
         check_protocol_samples(samples)
         complete = coverage.result_coverage(spec, [r for _, r in entries])
         pairs = compare_roles(samples)
+        components = compare_components(samples)
         artifact_rows = {}
         for _, run in entries:
             for name, artifact in run["artifacts"].items():
@@ -237,7 +279,10 @@ def main():
                 if name in artifact_rows:
                     assert artifact_rows[name] == value, "different artifacts under one profile identity"
                 artifact_rows[name] = value
-        profiles[variant] = {"coverage": complete, "comparisons": pairs, "rawAudits": audits,
+        profiles[variant] = {"coverage": complete, "comparisons": pairs, "componentComparisons": components,
+            "logicalFloors": [{"caseId": s["caseId"], "engine": s["engine"], "role": s["role"],
+                "population": s["population"], "minimum": s.get("minimum")} for s in samples if s["status"] == "PASS"],
+            "rawAudits": audits,
             "runs": [{"path": str(path), "sha256": sha(path), "provenance": r["provenance"]} for path, r in entries],
             "artifacts": artifact_rows}
         for s in samples:
@@ -270,6 +315,13 @@ def main():
             metric = pair["metrics"]["instructions"]
             lines.append(f"| {pair['caseId']} | {pair['engine']} | {pair['population']} | {pair['bestObservedReference']} | {metric['before']:,} | {metric['after']:,} | {metric['delta']:+,} |")
         lines += ["", "The reference is selected per measured point. Gaps include validation, ownership/layout and coordination; they are not all generic-dispatch cost.", ""]
+        lines += ["### Same-image prepared compositions", "",
+                  "| API case | Prepared component | Engine | Image role | N | API minus component instructions |",
+                  "| --- | --- | --- | --- | ---: | ---: |"]
+        for pair in profile["componentComparisons"]["pairs"]:
+            lines.append(f"| {pair['apiCase']} | {pair['componentCase']} | {pair['engine']} | {pair['compiledImageRole']} | {pair['population']} | {pair['metrics']['instructions']['delta']:+,} |")
+        lines += ["", "Components measure prepared structural work inside the same image; they are separate from the complete integrity reference. Individual primary and Set samples are never summed. The one-index composed control is unavailable.", "",
+                  "Every measured point includes a logical cost contract in report.json. Exact row installations and per-step index-entry deltas are derived independently; traps and conditional guards receive no invented universal count.", ""]
     if result["variantChanges"]:
         lines += ["## Matched variant changes", "",
                   "| Baseline → variant | Case | Engine | Role | N | Instruction delta |",

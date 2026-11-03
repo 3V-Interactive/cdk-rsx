@@ -75,13 +75,13 @@ macro_rules! declare_world_fields{
         cdk_rsx_store::module_children!{pub struct Children{$($(#[$field_attr])*pub $field:cdk_rsx_store::ChildSlot<module::Table<$spec,$row,$indexes>>,)*}}
 
         #[cfg(all(feature="flat",not(feature="hylix")))]
-        #[cdk_rsx_store::memory(owner=crate::domain::implementation,data=Data,children=())]
+        #[cdk_rsx_store::memory(owner=crate::domain::implementation,data=Data,children=(),dependencies=[POLICY])]
         pub struct Memory;
         #[cfg(all(feature="flat",feature="hylix"))]
-        #[cdk_rsx_store::memory(owner=crate::domain::implementation,data=Data,children=(),hylix)]
+        #[cdk_rsx_store::memory(owner=crate::domain::implementation,data=Data,children=(),hylix,dependencies=[POLICY])]
         pub struct Memory;
         #[cfg(not(feature="flat"))]
-        #[cdk_rsx_store::memory(owner=crate::domain::implementation,data=Meta,children=Children)]
+        #[cdk_rsx_store::memory(owner=crate::domain::implementation,data=Meta,children=Children,dependencies=[POLICY])]
         pub struct Memory;
 
         pub struct Handles{pub root:ModuleRef<Memory>,$($(#[$field_attr])*#[cfg(not(feature="flat"))]pub $field:ModuleRef<module::Table<$spec,$row,$indexes>>,)*}
