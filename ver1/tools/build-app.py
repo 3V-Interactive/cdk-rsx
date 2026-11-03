@@ -331,6 +331,35 @@ def archive_sources(sources):
     return {"format": "cdk-rsx-exact-source-v1", "recorded_build_root": str(root) + "/", "files": files}
 
 
+def source_remappings(metadata, cargo_home, target, rust_sources):
+    """Give every local Cargo source a stable path without changing known roots."""
+    remappings = sorted({
+        (str(SDK.parent.resolve()), "/icrustmem"), (str(Path(cargo_home).resolve()), "/cargo"),
+        (str(Path(target).resolve()), "/build"), (str(Path(rust_sources).resolve()), "/rust-src"),
+    }, key=lambda pair: len(pair[0]))
+
+    def covered(path, roots):
+        return any(path.is_relative_to(root) for root, _ in roots)
+
+    workspace = Path(metadata["workspace_root"]).resolve()
+    if not covered(workspace, remappings):
+        remappings.append((str(workspace), "/workspace"))
+    roots = tuple(remappings)
+    local = {}
+    for package in metadata["packages"]:
+        if package.get("source") is not None:
+            continue
+        directory = Path(package["manifest_path"]).resolve().parent
+        if covered(directory, roots):
+            continue
+        logical = f"/packages/{package['name']}-{package['version']}"
+        previous = local.setdefault(logical, str(directory))
+        if previous != str(directory):
+            raise ValueError(f"local package path mapping {logical} is ambiguous: {previous}, {directory}")
+    remappings.extend((physical, logical) for logical, physical in sorted(local.items()))
+    return sorted(remappings, key=lambda pair: len(pair[0]))
+
+
 def debug_source_archive(sources, generated_directories, remappings, installed_sha256):
     """Archive compiled inputs and exact OUT_DIR Rust, never browse live files."""
     rows = {row["path"]: row for row in sources}
@@ -428,10 +457,7 @@ def build(args):
     ]
     profile = tomllib.loads((SDK / ".cargo/config.toml").read_text())["target"][wasm_target]["rustflags"]
     rust_sources = compiler_dir.parent / "lib/rustlib/src/rust"
-    remappings = sorted({
-        (str(SDK.parent.resolve()), "/icrustmem"), (env["CARGO_HOME"], "/cargo"),
-        (env["CARGO_TARGET_DIR"], "/build"), (str(rust_sources), "/rust-src"),
-    }, key=lambda pair: len(pair[0]))
+    remappings = source_remappings(metadata, env["CARGO_HOME"], env["CARGO_TARGET_DIR"], rust_sources)
     debug_artifacts = getattr(args, "debug_artifacts", False)
     keep_names = getattr(args, "keep_names", False)
     # Capture full function names in the raw host artifact in both modes.

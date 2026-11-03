@@ -128,6 +128,71 @@ class Integrity(unittest.TestCase):
             self.assertNotEqual(before, tooling_fingerprint([document], sdk)[0])
 
 
+class SourcePaths(unittest.TestCase):
+    def remappings(self, root, metadata):
+        with patch.object(builder, "SDK", root / "sdk/ver1"):
+            return builder.source_remappings(metadata, root / "cargo", root / "target", root / "rust")
+
+    @staticmethod
+    def package(directory, name, version="0.1.0", source=None):
+        return {"manifest_path": str(directory / "Cargo.toml"), "name": name,
+                "version": version, "source": source}
+
+    def test_existing_sdk_cargo_target_and_rust_roots_keep_their_order(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            metadata = {"workspace_root": str(root / "sdk/ver1"), "packages": [
+                self.package(root / "sdk/ver1/crates/owner", "owner"),
+                self.package(root / "cargo/registry/dependency", "dependency", source="registry+registry")]}
+            expected = sorted({(str(root / "sdk"), "/icrustmem"), (str(root / "cargo"), "/cargo"),
+                               (str(root / "target"), "/build"), (str(root / "rust"), "/rust-src")},
+                              key=lambda pair: len(pair[0]))
+            self.assertEqual(self.remappings(root, metadata), expected)
+
+    def test_external_workspace_and_local_packages_use_distinct_stable_prefixes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            metadata = {"workspace_root": str(root / "app"), "packages": [
+                self.package(root / "app/member", "app"),
+                self.package(root / "sdk/ver1/crates/sdk", "sdk"),
+                self.package(root / "sdk-other", "helper"),
+                self.package(root / "outside", "parent"),
+                self.package(root / "outside/child", "child")]}
+            actual = dict(self.remappings(root, metadata))
+            self.assertEqual(actual[str(root / "sdk")], "/icrustmem")
+            self.assertEqual(actual[str(root / "app")], "/workspace")
+            self.assertNotIn(str(root / "app/member"), actual)
+            self.assertEqual(actual[str(root / "sdk-other")], "/packages/helper-0.1.0")
+            self.assertEqual(actual[str(root / "outside")], "/packages/parent-0.1.0")
+            self.assertEqual(actual[str(root / "outside/child")], "/packages/child-0.1.0")
+
+    def test_distinct_local_directories_cannot_claim_the_same_logical_package(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            metadata = {"workspace_root": str(root / "app"), "packages": [
+                self.package(root / "one", "same"), self.package(root / "two", "same")]}
+            with self.assertRaisesRegex(ValueError, "local package path mapping /packages/same-0.1.0 is ambiguous"):
+                self.remappings(root, metadata)
+
+    def test_debug_archive_uses_the_same_workspace_dependency_and_generated_mappings(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            metadata = {"workspace_root": str(root / "app"), "packages": [
+                self.package(root / "app", "app"), self.package(root / "outside", "helper")]}
+            paths = [root / "app/src/lib.rs", root / "outside/src/lib.rs",
+                     root / "sdk/ver1/crates/sdk/src/lib.rs", root / "target/build/generated.rs"]
+            for path in paths:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("source")
+            mappings = self.remappings(root, metadata)
+            archive = builder.debug_source_archive([builder.record(path) for path in paths], [], mappings, "a" * 64)
+            self.assertEqual({row["path"] for row in archive["files"]}, {
+                "/workspace/src/lib.rs", "/packages/helper-0.1.0/src/lib.rs",
+                "/icrustmem/ver1/crates/sdk/src/lib.rs", "/build/build/generated.rs"})
+            self.assertEqual(archive["path_remappings"],
+                             [{"physical": physical, "logical": logical} for physical, logical in mappings])
+
+
 class AliasCache(unittest.TestCase):
     def test_identical_payload_keeps_path_and_mtime_without_republication(self):
         with tempfile.TemporaryDirectory() as temporary:
