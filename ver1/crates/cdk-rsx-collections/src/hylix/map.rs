@@ -943,7 +943,7 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
     /// range checks. Explicit value reads validate value codec bytes.
     pub fn range_keys<R: RangeBounds<K>>(&self, bounds: R) -> impl Iterator<Item = Read<'_, K>> {
         KeyRange {
-            inner: Iter::seek(self, bounds.start_bound()),
+            inner: KeyIter::seek(self, bounds.start_bound()),
             bounds,
             finished: false,
         }
@@ -1032,22 +1032,6 @@ impl<'a, K: HylixValue, V: HylixValue> Iter<'a, K, V> {
                 Some(child) => block = child,
                 None => return,
             }
-        }
-    }
-    fn next_key(&mut self) -> Option<Read<'a, K>> {
-        loop {
-            let top = self.frames.last_mut()?;
-            if top.next < top.node.count {
-                let key = must(Map::<K, V>::key_at(&top.node, top.next));
-                top.next += 1;
-                let child = must(Map::<K, V>::child_at(&top.node, top.next));
-                if let Some(child) = child {
-                    self.descend(child);
-                }
-                self.remaining -= 1;
-                return Some(Read::new(key));
-            }
-            self.frames.pop();
         }
     }
 }
@@ -1147,8 +1131,84 @@ impl<'a, K: Key<K>, V: HylixValue, R: RangeBounds<K>> Iterator for Range<'a, K, 
     }
 }
 
+struct KeyIter<'a, K: Key<K>, V: HylixValue> {
+    frames: std::vec::Vec<Frame>,
+    remaining: usize,
+    borrowed: PhantomData<&'a Map<K, V>>,
+}
+impl<'a, K: Key<K>, V: HylixValue> KeyIter<'a, K, V> {
+    fn seek(map: &'a Map<K, V>, start: Bound<&K>) -> Self {
+        let mut result = Self {
+            frames: std::vec::Vec::new(),
+            remaining: map.len(),
+            borrowed: PhantomData,
+        };
+        if !map.root.is_null() {
+            result.descend(map.root, start);
+        }
+        result
+    }
+    fn read_encoded(storage: &dyn Storage, block: Block) -> Result<EncodedNode> {
+        let mut encoded = None;
+        // Retain the original single provider span and its allocation checks.
+        // Only our transient copy omits values: it has Map<K,()> geometry and
+        // is never written to stable storage or treated as an owning map.
+        storage.read_with(block, 0, Map::<K, V>::NODE_SIZE, &mut |source| {
+            let (count, leaf) = Map::<K, V>::header(source)?;
+            let keys_end = Map::<K, V>::key_offset(count);
+            let children_start = Map::<K, V>::children_at(count);
+            let end = Map::<K, V>::encoded_size(count, leaf);
+            let mut bytes = std::vec::Vec::with_capacity(keys_end + (end - children_start));
+            bytes.extend_from_slice(&source[..keys_end]);
+            bytes.extend_from_slice(&source[children_start..end]);
+            encoded = Some(EncodedNode { bytes, count, leaf });
+            Ok(())
+        })?;
+        Ok(encoded.expect("Storage::read_with must call its visitor"))
+    }
+    fn descend(&mut self, mut block: Block, start: Bound<&K>) {
+        loop {
+            let (node, index) = must(with_storage_read(|storage| {
+                let node = Self::read_encoded(storage, block)?;
+                let index = match start {
+                    Bound::Unbounded => 0,
+                    Bound::Included(key) | Bound::Excluded(key) => {
+                        match Map::<K, ()>::search(&node, &|saved| saved.compare(key, storage))? {
+                            Ok(index) => index + usize::from(matches!(start, Bound::Excluded(_))),
+                            Err(index) => index,
+                        }
+                    }
+                };
+                Ok((node, index))
+            }));
+            let next = must(Map::<K, ()>::child_at(&node, index));
+            self.frames.push(Frame { node, next: index });
+            match next {
+                Some(child) => block = child,
+                None => return,
+            }
+        }
+    }
+    fn next_key(&mut self) -> Option<Read<'a, K>> {
+        loop {
+            let top = self.frames.last_mut()?;
+            if top.next < top.node.count {
+                let key = must(Map::<K, ()>::key_at(&top.node, top.next));
+                top.next += 1;
+                let child = must(Map::<K, ()>::child_at(&top.node, top.next));
+                if let Some(child) = child {
+                    self.descend(child, Bound::Unbounded);
+                }
+                self.remaining -= 1;
+                return Some(Read::new(key));
+            }
+            self.frames.pop();
+        }
+    }
+}
+
 struct KeyRange<'a, K: Key<K>, V: HylixValue, R: RangeBounds<K>> {
-    inner: Iter<'a, K, V>,
+    inner: KeyIter<'a, K, V>,
     bounds: R,
     finished: bool,
 }
