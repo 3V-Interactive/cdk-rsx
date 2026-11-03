@@ -133,6 +133,18 @@ use super::{Blob, Cell, HylixValue, Key, Map, Queue, Set, Shared, String, Vec, m
 use cdk_rsx_engine_hylix::{ContextLoan, Error, context_id, with_storage};
 use core::ops::Deref;
 
+#[cfg(not(all(target_family = "wasm", panic = "abort")))]
+use std::thread::panicking as unwinding;
+
+// An aborting IC invocation cannot resume after a panic, including an explicit
+// drop in its panic hook: retirement is rolled back with that invocation.
+// Native/unwinding hosts retain their existing quarantine behavior.
+#[cfg(all(target_family = "wasm", panic = "abort"))]
+#[inline]
+fn unwinding() -> bool {
+    false
+}
+
 mod sealed {
     pub trait Plain {}
 }
@@ -187,7 +199,7 @@ pub fn scope<R>(run: impl for<'s> FnOnce(&'s Owners) -> R) -> R {
 }
 impl Drop for Owners {
     fn drop(&mut self) {
-        if std::thread::panicking() {
+        if unwinding() {
             core::mem::forget(self.loan.take());
         }
     }
@@ -208,7 +220,7 @@ pub struct Owned<'s, T: HylixValue> {
 struct Disposal<'a>(&'a mut Option<ContextLoan>);
 impl Drop for Disposal<'_> {
     fn drop(&mut self) {
-        if std::thread::panicking() {
+        if unwinding() {
             core::mem::forget(self.0.take());
         }
     }
@@ -269,12 +281,12 @@ impl<T: HylixValue> Drop for Owned<'_, T> {
     fn drop(&mut self) {
         let loan = self.loan.as_ref().expect("temporary owner loan");
         if let Err(error) = loan.check() {
-            if !std::thread::panicking() {
+            if !unwinding() {
                 must::<()>(Err(error));
             }
             return;
         }
-        if std::thread::panicking() {
+        if unwinding() {
             core::mem::forget(self.loan.take());
             return;
         }
