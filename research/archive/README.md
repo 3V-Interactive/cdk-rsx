@@ -1,6 +1,6 @@
 # Historical archive
 
-Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/8038c58b8426f900cae7c27445c6279da0faaacd/docs/README.md) and the
+Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/7500a65998c1e8798822a7af94905444d2ae5213/docs/README.md) and the
 [orchestration guide](../../docs/rrt.md) for APIs and design, the
 [benchmark catalog](../benchmarks/README.md) for selected recorded results, and
 [experiments](../experiments/README.md) to find attempted ideas.
