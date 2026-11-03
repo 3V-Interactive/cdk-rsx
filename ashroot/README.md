@@ -59,6 +59,11 @@ and a tracked [Hylix-only treasury example](examples/treasury/main.rs). It recor
 fresh native, actual IC, exact protocol and size checks separately from earlier
 workloads.
 
+The [core simplification](../research/experiments/2026-11-03-ashroot-core/README.md)
+adds key-only presence, bulk domain clearing, streamed migration validation and
+inline table validators. Its qualification includes matched before/after IC
+workloads and separate Nyxus RRT and Hylix RRts SDK regression controls.
+
 The [research brief](research/2026-11-02-design/00-brief.md) links the initial
 design reviews. The [closed-ownership decision](research/2026-11-02-design/70-closed-ownership.md)
 and [initial implementation review](research/2026-11-02-design/80-implementation-review.md)
