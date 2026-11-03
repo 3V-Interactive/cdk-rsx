@@ -181,10 +181,15 @@ counters are interval observations, not substitutes for the finished trace.
 
 Whole-call instructions **already include** `includedPageInstructions`; never
 add the page field again.
-`instructionsExcludingPages` in the report removes only that finished trace's
-included page debit, retaining other execution/system charges. It is not a pure
-CPU count. Whole-call page costs cannot be subtracted from the shorter API/frame
-interval counters.
+That raw `page_access_instructions` field describes **heap** access/write
+charges. `instructionsExcludingHeapPages` removes only that finished trace's
+heap debit; stable-page fees and other execution/system charges remain. It is
+not a CPU count. Exact stable-page fees are unavailable in the unprofiled trace;
+the complete instruction-profile ledger exposes them separately. Stable coverage
+can include direct-read touches that avoid native fees, so multiplying its ranges
+by a region price would invent a cost. Whole-call page costs cannot be subtracted
+from the shorter API/frame interval counters. Earlier frozen reports retain their
+original field names and bytes.
 
 Upgrade management charges such as compilation are
 recorded separately as non-Wasm instruction debits and included once in

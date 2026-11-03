@@ -232,7 +232,7 @@ def compare_roles(samples):
         best = min(refs, key=lambda r: int(r["metrics"]["instructions"]))
         measured = roles["ashroot"]
         metrics = {}
-        for key in ("instructions", "includedPageInstructions", "instructionsExcludingPages", "totalExecutionInstructions",
+        for key in ("instructions", "includedPageInstructions", "instructionsExcludingHeapPages", "totalExecutionInstructions",
                     "cycleDebit", "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages", "executions",
                     "apiInstructions", "frameInstructions", "hostMillis"):
             a, b = best["metrics"].get(key), measured["metrics"].get(key)
@@ -275,7 +275,7 @@ def compare_components(samples):
             assert indexes(a[phase], table) == indexes(b[phase], prepared_table), "unequal prepared index entries/order"
         assert int(api["logicalWork"]["code"]) == int(component["logicalWork"]["code"]) == 0
         metrics = {}
-        for name in ("instructions", "includedPageInstructions", "instructionsExcludingPages", "totalExecutionInstructions", "cycleDebit",
+        for name in ("instructions", "includedPageInstructions", "instructionsExcludingHeapPages", "totalExecutionInstructions", "cycleDebit",
                      "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages",
                      "apiInstructions", "frameInstructions"):
             old, new = component["metrics"].get(name), api["metrics"].get(name)
@@ -313,7 +313,7 @@ def compare_variants(samples_by_variant):
             if "requestWire" in row:
                 assert row["requestWire"] == previous["requestWire"], identity
             metrics = {}
-            for key in ("instructions", "includedPageInstructions", "instructionsExcludingPages", "totalExecutionInstructions",
+            for key in ("instructions", "includedPageInstructions", "instructionsExcludingHeapPages", "totalExecutionInstructions",
                         "cycleDebit", "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages", "apiInstructions", "frameInstructions"):
                 a, b = previous["metrics"].get(key), row["metrics"].get(key)
                 if a is not None and b is not None:
@@ -349,8 +349,8 @@ def main():
         for sample in samples:
             if sample["status"] == "PASS":
                 metrics = dict(sample["metrics"])
-                metrics["instructionsExcludingPages"] = int(metrics["instructions"])-int(metrics["includedPageInstructions"])
-                assert metrics["instructionsExcludingPages"] >= 0
+                metrics["instructionsExcludingHeapPages"] = int(metrics["instructions"])-int(metrics["includedPageInstructions"])
+                assert metrics["instructionsExcludingHeapPages"] >= 0
                 sample["metrics"] = metrics
         samples_by_variant[variant] = samples
         # Never pool repeated real samples silently. Their complete raw data stays
@@ -390,15 +390,18 @@ def main():
                 "api": ";".join(s.get("covers", [])),
                 **s.get("metrics", {}), **memory, "trace": s.get("trace", {}).get("path")})
     native = [native_attachment(path) for path in args.native_counts]
-    result = {"format": "ashroot-overhead-report-v1", "status": "PASS" if all(
+    result = {"format": "ashroot-overhead-report-v2", "status": "PASS" if all(
         p["coverage"]["status"] == "PASS" for p in profiles.values()) else "INCOMPLETE",
         "casesSha256": sha(args.cases), "analyzerSha256": sha(Path(__file__)),
-        "scope": "API/direct comparisons preserve integrity. Prepared component samples are separate; never sum their isolated instruction measurements to predict composed cost. Whole instructions include page charges; instructionsExcludingPages subtracts that same finished trace's included page charge and retains other execution/system charges. Do not subtract whole-call pages from API/frame counter intervals. Local host times are diagnostic. Memory is capacity/accounting, not live/peak/RSS.",
+        "scope": "API/direct comparisons preserve integrity. Prepared component samples are separate; never sum their isolated instruction measurements to predict composed cost. Whole instructions include heap and stable page charges; instructionsExcludingHeapPages subtracts only the finished trace's page_access_instructions heap charge and retains stable page fees and other execution/system charges. Exact stable page fees are unavailable in an unprofiled trace; coverage ranges must not be multiplied into an invented fee. Do not subtract whole-call pages from API/frame counter intervals. Local host times are diagnostic. Memory is capacity/accounting, not live/peak/RSS.",
         "profiles": profiles, "variantChanges": compare_variants(samples_by_variant), "nativeCounts": native,
-        "nativeCountsStatus": "ATTACHED" if native else "NOT_SUPPLIED"}
+        "nativeCountsStatus": "ATTACHED" if native else "NOT_SUPPLIED",
+        "pageAccounting": {"includedPageInstructions": "Raw trace page_access_instructions: heap access/write charges only; already included in instructions.",
+            "instructionsExcludingHeapPages": "Subtracts that heap field only; stable-page fees remain. Not a CPU count.",
+            "unprofiledStablePageFee": "UNAVAILABLE: exact fee requires the complete instruction-profile ledger; stable ranges also include direct-read touches that can avoid native fees."}}
     (args.output/"report.json").write_text(json.dumps(result, indent=2)+"\n")
     fields = ["variant", "caseId", "api", "engine", "role", "population", "category", "status",
-              "instructions", "includedPageInstructions", "instructionsExcludingPages", "totalExecutionInstructions",
+              "instructions", "includedPageInstructions", "instructionsExcludingHeapPages", "totalExecutionInstructions",
               "cycleDebit", "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages", "executions", "discarded",
               "apiInstructions", "frameInstructions", "hostMillis", "trace"]
     fields[-1:-1] = [key+label for label in ("Before", "After") for key in
