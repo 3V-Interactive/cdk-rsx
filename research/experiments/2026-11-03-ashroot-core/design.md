@@ -13,8 +13,10 @@ of this work.
   `record!` forwards ordinary field attributes; conditional fields reject with an
   explicit diagnostic because all generated codecs/proofs must name the same
   fields. Ordinary declarations remain available for conditional layouts.
-- Add a real primary-presence primitive. Hylix shares existing key traversal but
-  skips value decoding. Minima checks the slot's owner, bounds, live state and
+- Add a real primary-presence primitive. Hylix uses the existing header, key and
+  child validation primitives in an explicit `contains_by` traversal that skips
+  value decoding. Ashroot selects it internally; ordinary SDK key lookup keeps
+  its existing implementation. Minima checks the slot's owner, bounds, live state and
   generation through its header. Public presence, foreign existence and deletion
   graph checks use it. Presence no longer incidentally validates value payload
   codecs; `get` retains that obligation. No payload owner is adopted or retired.
@@ -54,3 +56,14 @@ Nyxus/RRts Hylix Heavy16 runs compare exact work, instructions, simulated latenc
 call counts and memory on the pinned PocketIC binary. Source relocation requires
 fresh builds and receipts; old absolute paths do not become current qualification.
 IC source review remains separate from the measured server identity.
+
+The initial shared generic Hylix lookup helper passed correctness checks but
+failed the RRts performance gate: complete instructions rose 0.179%, stable
+capacity rose 1.6MiB, and root p95 grew one round, despite faster overall drain.
+The second candidate preserved ordinary value lookup and used a small bool-only
+presence loop. It lowered instructions but still grew Hylix's stable capacity
+and p95 latency. The chosen scope adds `contains_by`, alongside `get_by`, and
+selects it in Ashroot's adapter. Existing SDK `contains_key` retains its point-read
+path. Source and WABT inspection found changed ordinary-read bodies in
+the initial variant; complete-run attribution also depends on changed batching.
+Both rejected candidates' complete evidence remains separately recorded.
