@@ -67,7 +67,10 @@ fn one_host_process_alternates_profiles_with_guarded_width_correct_startup() {
         Validator::new_with_features(features())
             .validate_all(&out)
             .unwrap();
-        assert_eq!(manifest["profile"], format!("cdk-rsx-shared-pages-wasm{width}-v2"));
+        assert_eq!(
+            manifest["profile"],
+            format!("cdk-rsx-shared-pages-wasm{width}-v2")
+        );
         assert_eq!(manifest["pointer_width"], width);
         assert_eq!(manifest["memory64"], width == 64);
         assert_eq!(manifest["address_limit"], profile.address_limit());
