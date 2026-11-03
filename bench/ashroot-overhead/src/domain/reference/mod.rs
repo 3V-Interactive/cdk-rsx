@@ -3,8 +3,11 @@ mod graph;
 pub mod memory;
 mod module;
 mod owning;
+#[cfg(not(feature = "minima"))]
+mod owning_v2;
 mod storage;
 mod tables;
+mod value_v2;
 pub use storage::Resources;
 pub type Memory = memory::current::Memory;
 use crate::{
@@ -358,6 +361,144 @@ enum Mode {
     Replace,
     Upsert,
 }
+/// Static fixture policy: these tables have no outgoing foreign projections.
+/// The optimizer discards this branch after each typed dispatch.
+fn has_foreign(table: u8) -> bool {
+    matches!(
+        table,
+        api::table::CASCADE
+            | api::table::RESTRICT
+            | api::table::NULLABLE
+            | api::table::CYCLE
+            | api::table::MIG_CHILD
+    )
+}
+fn prepare_change<S: Spec, R: Stored>(
+    indexes: &S::Indexes,
+    request: &api::Request,
+    id: Id,
+    source: &api::Row,
+    mode: Mode,
+    factory: bool,
+    supplied: Option<owning::Pending<R>>,
+    old: Option<&R>,
+    exists: &mut impl FnMut(u8, Id) -> Result<bool>,
+) -> Result<(owning::Pending<R>, S::Delta, bool)> {
+    match (mode, old.is_some()) {
+        (Mode::Insert, true) => return Err(Error::DuplicatePrimary),
+        (Mode::Replace, false) => return Err(Error::MissingRow),
+        _ => {}
+    }
+    if factory {
+        model::counts::add(model::counts::FACTORY, 1);
+        if request.fail_at == 1 {
+            return Err(Error::InvalidKey);
+        }
+    }
+    let input = match supplied {
+        Some(input) => input,
+        None => owning::Pending::new(R::from_input(source, &request.payload)?),
+    };
+    model::validate(input.row().base())?;
+    let delta = S::prepare(
+        indexes,
+        id,
+        old.map(Value::base),
+        Some(input.row().base()),
+        exists,
+    )?;
+    Ok((input, delta, old.is_some()))
+}
+fn prepare_local<S: Spec, R: Stored>(
+    indexes: &S::Indexes,
+    request: &api::Request,
+    id: Id,
+    source: &api::Row,
+    mode: Mode,
+    factory: bool,
+    supplied: Option<owning::Pending<R>>,
+    old: Option<&R>,
+) -> Result<(owning::Pending<R>, S::Delta, bool)> {
+    prepare_change::<S, R>(
+        indexes,
+        request,
+        id,
+        source,
+        mode,
+        factory,
+        supplied,
+        old,
+        &mut |_, _| Err(Error::Corrupt),
+    )
+}
+/// One actual table loan can serve one row or an entire successful prefix.
+fn put_local<S: Spec, R: Stored>(
+    state: &mut State<R, S::Indexes>,
+    resources: &Resources,
+    request: &api::Request,
+    id: Id,
+    source: &api::Row,
+    mode: Mode,
+    factory: bool,
+    supplied: Option<owning::Pending<R>>,
+) -> Result<bool> {
+    #[cfg(not(any(feature = "hylix", feature = "minima")))]
+    {
+        use std::collections::btree_map::Entry;
+        let entry = state.rows.entry(id);
+        let old = match &entry {
+            Entry::Vacant(_) => None,
+            Entry::Occupied(entry) => Some(entry.get()),
+        };
+        let (input, delta, replaced) = prepare_local::<S, R>(
+            &state.indexes,
+            request,
+            id,
+            source,
+            mode,
+            factory,
+            supplied,
+            old,
+        )?;
+        S::apply(&mut state.indexes, id, delta);
+        match entry {
+            Entry::Vacant(entry) => {
+                entry.insert(input.take());
+            }
+            Entry::Occupied(mut entry) => drop(entry.insert(input.take())),
+        }
+        let _ = resources;
+        Ok(replaced)
+    }
+    #[cfg(feature = "hylix")]
+    {
+        let (input, delta, replaced) = storage::with(&state.rows, id, resources, |old| {
+            prepare_local::<S, R>(
+                &state.indexes,
+                request,
+                id,
+                source,
+                mode,
+                factory,
+                supplied,
+                old,
+            )
+        })?;
+        S::apply(&mut state.indexes, id, delta);
+        storage::put(&mut state.rows, id, input.take(), resources)?;
+        Ok(replaced)
+    }
+    #[cfg(feature = "minima")]
+    {
+        let State { rows, indexes } = state;
+        storage::edit(rows, id, mode, resources, |old| {
+            let (input, delta, replaced) =
+                prepare_local::<S, R>(indexes, request, id, source, mode, factory, supplied, old)?;
+            S::apply(indexes, id, delta);
+            Ok((input.take(), replaced))
+        })
+    }
+}
 impl View<'_, Scope<'_>> {
     fn put_table<S: Spec, R: Stored>(
         &self,
@@ -378,6 +519,47 @@ impl View<'_, Scope<'_>> {
                 &request.payload,
             )?))
         };
+        if !has_foreign(S::ID) {
+            return self
+                .bench
+                .handles
+                .write(self.access, |state: &mut State<R, S::Indexes>| {
+                    put_local::<S, R>(
+                        state,
+                        &self.bench.resources,
+                        request,
+                        id,
+                        input,
+                        mode,
+                        factory,
+                        supplied,
+                    )
+                });
+        }
+        #[cfg(feature = "minima")]
+        if S::ID != api::table::CYCLE && (!cfg!(feature = "flat") || !has_foreign(S::ID)) {
+            return self
+                .bench
+                .handles
+                .write(self.access, |state: &mut State<R, S::Indexes>| {
+                    let State { rows, indexes } = state;
+                    storage::edit(rows, id, mode, &self.bench.resources, |old| {
+                        let (input, delta, replaced) = prepare_change::<S, R>(
+                            indexes,
+                            request,
+                            id,
+                            input,
+                            mode,
+                            factory,
+                            supplied,
+                            old,
+                            &mut |table, key| self.contains(table, key),
+                        )?;
+                        S::apply(indexes, id, delta);
+                        Ok((input.take(), replaced))
+                    })
+                });
+        }
         #[cfg(not(any(feature = "hylix", feature = "minima")))]
         if S::ID != api::table::CYCLE
             && (!cfg!(feature = "flat")
@@ -490,7 +672,6 @@ impl View<'_, Scope<'_>> {
         mode: Mode,
         factory: bool,
     ) -> Result<bool> {
-        use std::collections::btree_map::Entry;
         let supplied = if factory {
             None
         } else {
@@ -499,72 +680,84 @@ impl View<'_, Scope<'_>> {
         <memory::current::Handles as Location<tables::UniqueName, Row>>::write(
             &self.bench.handles,
             self.access,
-            |state| {
-                let primary = state.rows.entry(id);
-                let old = match &primary {
-                    Entry::Vacant(_) => None,
-                    Entry::Occupied(entry) => Some(*entry.get()),
-                };
-                match (mode, old.is_some()) {
-                    (Mode::Insert, true) => return Err(Error::DuplicatePrimary),
-                    (Mode::Replace, false) => return Err(Error::MissingRow),
-                    _ => {}
-                }
-                if factory {
-                    model::counts::add(model::counts::FACTORY, 1);
-                    if request.fail_at == 1 {
-                        return Err(Error::InvalidKey);
-                    }
-                }
-                let input = match supplied {
-                    Some(input) => input,
-                    None => Row::from_input(input)?,
-                };
-                model::validate(&input)?;
-                let old_name = old.as_ref().map(model::name);
-                let name = model::name(&input);
-                let unique = if old_name != Some(name) {
-                    Some(state.indexes.0.entry(name))
-                } else {
-                    None
-                };
-                if let Some(Entry::Occupied(entry)) = &unique
-                    && *entry.get() != id
-                {
-                    return Err(Error::Unique { index: 0 });
-                }
-                let old_age = old.as_ref().map(model::age);
-                let age = model::age(&input);
-                if old_age != Some(age) {
-                    if let Some(old) = old_age {
-                        storage::index_remove(&mut state.indexes.1, old, id)
-                    }
-                    storage::index_insert(&mut state.indexes.1, age, id)
-                }
-                if let Some(unique) = unique {
-                    match unique {
-                        Entry::Vacant(entry) => {
-                            entry.insert(id);
-                        }
-                        Entry::Occupied(mut entry) => {
-                            entry.insert(id);
-                        }
-                    }
-                    if let Some(old) = old_name {
-                        storage::unique_remove(&mut state.indexes.0, old, id)
-                    }
-                }
-                match primary {
-                    Entry::Vacant(entry) => {
-                        entry.insert(input);
-                    }
-                    Entry::Occupied(mut entry) => {
-                        entry.insert(input);
-                    }
-                }
-                Ok(old.is_some())
-            },
+            |state| Self::put_unique_state(state, request, id, input, mode, factory, supplied),
         )
+    }
+    #[cfg(not(any(feature = "hylix", feature = "minima")))]
+    fn put_unique_state(
+        state: &mut State<Row, tables::UniqueNameIndexes>,
+        request: &api::Request,
+        id: Id,
+        input: &api::Row,
+        mode: Mode,
+        factory: bool,
+        supplied: Option<Row>,
+    ) -> Result<bool> {
+        use std::collections::btree_map::Entry;
+
+        let primary = state.rows.entry(id);
+        let old = match &primary {
+            Entry::Vacant(_) => None,
+            Entry::Occupied(entry) => Some(*entry.get()),
+        };
+        match (mode, old.is_some()) {
+            (Mode::Insert, true) => return Err(Error::DuplicatePrimary),
+            (Mode::Replace, false) => return Err(Error::MissingRow),
+            _ => {}
+        }
+        if factory {
+            model::counts::add(model::counts::FACTORY, 1);
+            if request.fail_at == 1 {
+                return Err(Error::InvalidKey);
+            }
+        }
+        let input = match supplied {
+            Some(input) => input,
+            None => Row::from_input(input)?,
+        };
+        model::validate(&input)?;
+        let old_name = old.as_ref().map(model::name);
+        let name = model::name(&input);
+        let unique = if old_name != Some(name) {
+            Some(state.indexes.0.entry(name))
+        } else {
+            None
+        };
+        if let Some(Entry::Occupied(entry)) = &unique
+            && *entry.get() != id
+        {
+            return Err(Error::Unique { index: 0 });
+        }
+        let old_age = old.as_ref().map(model::age);
+        let age = model::age(&input);
+        if old_age != Some(age) {
+            if let Some(old) = old_age {
+                storage::index_remove(&mut state.indexes.1, old, id)
+            }
+            storage::index_insert(&mut state.indexes.1, age, id)
+        }
+        if let Some(unique) = unique {
+            match unique {
+                Entry::Vacant(entry) => {
+                    entry.insert(id);
+                }
+                Entry::Occupied(mut entry) => {
+                    entry.insert(id);
+                }
+            }
+            if let Some(old) = old_name {
+                storage::unique_remove(&mut state.indexes.0, old, id)
+            }
+        }
+        match primary {
+            Entry::Vacant(entry) => {
+                entry.insert(input);
+            }
+            Entry::Occupied(mut entry) => {
+                entry.insert(input);
+            }
+        }
+        Ok(old.is_some())
     }
     fn put_dispatch(
         &self,
@@ -582,6 +775,92 @@ impl View<'_, Scope<'_>> {
             request.table,
             self,
             put_table(request, id, input, mode, factory)
+        )
+    }
+    fn batch_table<S: Spec, R: Stored>(
+        &self,
+        request: &api::Request,
+        mode: Mode,
+    ) -> Result<api::Outcome>
+    where
+        memory::current::Handles: Location<S, R>,
+    {
+        if request.visits == 0 || request.rows.is_empty() {
+            return Ok(api::Outcome::default());
+        }
+        if has_foreign(S::ID) {
+            return self.batch_foreign(request, mode);
+        }
+        self.bench
+            .handles
+            .write(self.access, |state: &mut State<R, S::Indexes>| {
+                let mut out = api::Outcome::default();
+                for &(id, ref row) in request.rows.iter().take(request.visits as usize) {
+                    out.consumed += 1;
+                    let result = (|| {
+                        let input = owning::Pending::new(R::from_input(row, &request.payload)?);
+                        put_local::<S, R>(
+                            state,
+                            &self.bench.resources,
+                            request,
+                            Id(id),
+                            row,
+                            mode,
+                            false,
+                            Some(input),
+                        )
+                    })();
+                    if !batch_result(&mut out, id, result) {
+                        break;
+                    }
+                }
+                Ok(out)
+            })
+    }
+    fn batch_foreign(&self, request: &api::Request, mode: Mode) -> Result<api::Outcome> {
+        let mut out = api::Outcome::default();
+        for &(id, ref row) in request.rows.iter().take(request.visits as usize) {
+            out.consumed += 1;
+            if !batch_result(
+                &mut out,
+                id,
+                self.put_dispatch(request, Id(id), row, mode, false),
+            ) {
+                break;
+            }
+        }
+        Ok(out)
+    }
+    #[cfg(not(any(feature = "hylix", feature = "minima")))]
+    fn batch_unique(&self, request: &api::Request, mode: Mode) -> Result<api::Outcome> {
+        if request.visits == 0 || request.rows.is_empty() {
+            return Ok(api::Outcome::default());
+        }
+        <memory::current::Handles as Location<tables::UniqueName, Row>>::write(
+            &self.bench.handles,
+            self.access,
+            |state| {
+                let mut out = api::Outcome::default();
+                for &(id, ref row) in request.rows.iter().take(request.visits as usize) {
+                    out.consumed += 1;
+                    let result = (|| {
+                        let input = Row::from_input(row)?;
+                        Self::put_unique_state(
+                            state,
+                            request,
+                            Id(id),
+                            row,
+                            mode,
+                            false,
+                            Some(input),
+                        )
+                    })();
+                    if !batch_result(&mut out, id, result) {
+                        break;
+                    }
+                }
+                Ok(out)
+            },
         )
     }
     pub fn seed(&self, table: u8, start: u64, count: u16) -> Result<()> {
@@ -726,23 +1005,11 @@ impl View<'_, Scope<'_>> {
                     op::UPSERT_MANY => Mode::Upsert,
                     _ => Mode::Replace,
                 };
-                for &(id, ref row) in request.rows.iter().take(request.visits as usize) {
-                    out.consumed += 1;
-                    match self.put_dispatch(&request, Id(id), row, mode, false) {
-                        Ok(replaced) => {
-                            out.changed += 1;
-                            out.replaced += replaced as u64;
-                            out.inserted += (!replaced) as u64
-                        }
-                        Err(error) => {
-                            let failed = api::Outcome::failure(error);
-                            out.code = failed.code;
-                            out.detail = failed.detail;
-                            out.failed_key = Some(id);
-                            break;
-                        }
-                    }
+                #[cfg(not(any(feature = "hylix", feature = "minima")))]
+                if request.table == api::table::UNIQUE {
+                    return self.batch_unique(&request, mode);
                 }
+                return dispatch!(request.table, self, batch_table(&request, mode));
             }
             op::ATOMIC | op::ATOMIC_TRAP => {
                 let source = request.rows.iter().map(|(id, row)| (*id, row)).chain(
@@ -767,7 +1034,12 @@ impl View<'_, Scope<'_>> {
                 }
             }
             op::REMOVE | op::REMOVE_EFFECTS | op::REMOVE_MANY | op::CLEAR_TABLE => {
-                return graph::remove(self, &request);
+                let mut result = graph::remove(self, &request)?;
+                if request.op == op::REMOVE {
+                    result.changed = result.deleted;
+                    result.nullified = 0;
+                }
+                return Ok(result);
             }
             op::CLEAR_ALL => {
                 out.deleted = self.clear_all(request.limits.get())? as u64;
@@ -812,6 +1084,23 @@ impl View<'_, Scope<'_>> {
             _ => return Err(Error::InvalidKey),
         }
         Ok(out)
+    }
+}
+fn batch_result(out: &mut api::Outcome, id: u64, result: Result<bool>) -> bool {
+    match result {
+        Ok(replaced) => {
+            out.changed += 1;
+            out.replaced += replaced as u64;
+            out.inserted += (!replaced) as u64;
+            true
+        }
+        Err(error) => {
+            let failed = api::Outcome::failure(error);
+            out.code = failed.code;
+            out.detail = failed.detail;
+            out.failed_key = Some(id);
+            false
+        }
     }
 }
 pub(super) fn all_tables() -> impl Iterator<Item = u8> {

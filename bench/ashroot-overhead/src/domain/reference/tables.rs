@@ -5,6 +5,16 @@ use crate::{
 };
 use ashroot::{DeleteRule, Error, Key, Result, Text};
 
+/// Frozen source-row interpretation and common carrier helpers. Future row
+/// conversion/output bodies belong only to their version's recipe below.
+pub const COMMON_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
+    "tables.rs",
+    "storage.rs",
+    "module.rs",
+    "owning.rs",
+    "../../model.rs"
+);
+
 #[cfg(not(feature = "hylix"))]
 pub trait IndexState: Default + cdk_rsx_engine_nyxus::NyxusData {}
 #[cfg(not(feature = "hylix"))]
@@ -28,12 +38,12 @@ impl<R: Stored, I: IndexState> State<R, I> {
 }
 #[cfg(not(feature = "hylix"))]
 unsafe impl<R: Stored, I: IndexState> cdk_rsx_engine_nyxus::NyxusData for State<R, I> {
-    const __NYXUS_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
+    const __NYXUS_POLICY: [u8; 32] = COMMON_POLICY;
 }
 #[cfg(feature = "hylix")]
 impl<R: Stored, I: IndexState> cdk_rsx_engine_hylix::Codec for State<R, I> {
     const SIZE: usize = Rows::<R>::SIZE + I::SIZE;
-    const __CODEC_POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
+    const __CODEC_POLICY: [u8; 32] = COMMON_POLICY;
     fn encode(&self, out: &mut [u8]) {
         self.rows.encode(&mut out[..Rows::<R>::SIZE]);
         self.indexes.encode(&mut out[Rows::<R>::SIZE..]);
@@ -240,7 +250,7 @@ fn p_owner_score(row: &Row) -> Option<(u64, u64)> {
 
 pub trait Spec: 'static {
     const ID: u8;
-    const POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
+    const POLICY: [u8; 32] = COMMON_POLICY;
     type Indexes: IndexState;
     type Delta: Copy;
     fn prepare(

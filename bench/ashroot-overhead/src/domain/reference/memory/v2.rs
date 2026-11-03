@@ -1,4 +1,18 @@
 use super::*;
+pub const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+    "overhead-reference-v2",
+    &[],
+    &[
+        tables::COMMON_POLICY,
+        cdk_rsx_source_policy::source_policy!(
+            "v2.rs",
+            "mod.rs",
+            "../owning_v2.rs",
+            "../value_v2.rs",
+            "../../../model_v2.rs"
+        ),
+    ],
+);
 #[cfg(not(feature = "minima"))]
 type Owned = owning::OwnedRowV2;
 declare_world! {

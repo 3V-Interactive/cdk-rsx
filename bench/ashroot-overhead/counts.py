@@ -45,6 +45,7 @@ def main():
             env=dict(os.environ,CARGO_TARGET_DIR=str(target),CARGO_PROFILE_TEST_OPT_LEVEL="0",ASHROOT_COUNTS_OUTPUT=str(output/f"{name}.json"))
             if args.corpus:
                 env["ASHROOT_NATIVE_CORPUS"]=str(args.corpus.resolve())
+                env["ASHROOT_NATIVE_FAILURES"]=str(output/f"{name}.corpus-failures.json")
                 command=[x for x in command if x!="--exact"]
                 command[command.index("root::tests::structural_counters")]="root::tests"
             entry={"name":name,"command":command,"log":str(output/f"{name}.log")}

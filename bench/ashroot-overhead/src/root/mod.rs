@@ -322,6 +322,7 @@ mod tests {
         };
         let observe = |app: &App| serde_json::to_value(app.read(|v| v.inspect()).unwrap()).unwrap();
         let mut checked = 0;
+        let mut failures = Vec::new();
         for line in lines {
             let case: serde_json::Value = serde_json::from_str(&line.unwrap()).unwrap();
             if case["engine"] != engine
@@ -358,18 +359,44 @@ mod tests {
                     );
                 }
             }
-            assert_eq!(observe(&app), case["before"], "before {label}");
+            let before = observe(&app);
+            if before != case["before"] {
+                failures.push(serde_json::json!({"case":label,"stage":"before","actual":before,"expected":case["before"]}));
+            }
             let request = serde_json::from_value(case["request"].clone())
                 .unwrap_or_else(|e| panic!("request {label}: {e}; {}", case["request"]));
             let out = app.with(|v| v.run(request)).unwrap();
             let mut actual = serde_json::to_value(out).unwrap();
             actual.as_object_mut().unwrap().remove("api_instructions");
             actual.as_object_mut().unwrap().remove("frame_instructions");
-            assert_eq!(actual, case["expected"], "outcome {label}");
-            assert_eq!(observe(&app), case["after"], "after {label}");
+            if actual != case["expected"] {
+                failures.push(serde_json::json!({"case":label,"stage":"outcome","actual":actual,"expected":case["expected"]}));
+            }
+            let after = observe(&app);
+            if after != case["after"] {
+                failures.push(serde_json::json!({"case":label,"stage":"after","actual":after,"expected":case["after"]}));
+            }
             checked += 1;
         }
         assert!(checked > 150, "corpus unexpectedly incomplete: {checked}");
+        if !failures.is_empty() {
+            if let Some(path) = std::env::var_os("ASHROOT_NATIVE_FAILURES") {
+                use std::io::Write;
+                let mut file = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(path)
+                    .unwrap();
+                writeln!(file, "{}", serde_json::to_string_pretty(&failures).unwrap()).unwrap();
+            }
+            panic!(
+                "native corpus mismatches: {:?}",
+                failures
+                    .iter()
+                    .map(|f| (&f["case"], &f["stage"]))
+                    .collect::<Vec<_>>()
+            );
+        }
         println!("native corpus {engine}/{role}: {checked} cases passed");
     }
     #[test]

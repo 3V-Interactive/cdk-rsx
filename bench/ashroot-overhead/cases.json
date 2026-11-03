@@ -7317,6 +7317,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7350,6 +7351,7 @@
         ]
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7377,6 +7379,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7410,6 +7413,7 @@
         ]
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7437,6 +7441,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7464,6 +7469,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7492,6 +7498,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7526,6 +7533,7 @@
         ]
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7554,6 +7562,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7588,6 +7597,7 @@
         ]
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7616,6 +7626,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7650,6 +7661,7 @@
         ]
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7678,6 +7690,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7712,6 +7725,7 @@
         ]
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -7932,6 +7946,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -8148,6 +8163,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -8361,6 +8377,7 @@
         "seed": []
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -8396,6 +8413,7 @@
         "filter": 1
       },
       "roles": [
+        "ashroot",
         "reference",
         "flat"
       ],
@@ -8724,5 +8742,10 @@
         }
       }
     }
-  ]
+  ],
+  "previous_corpus": {
+    "sha256": "52f8117508c2a4c2c98e9cd7d2cff99e6f48b11b3e25b31082927aa661baced5",
+    "source": "4c49aaf1cc5514f4b70795616f1573dd93f0c92e",
+    "change": "Prepared components now run in all compiled image roles; their category remains separate from integrity API comparisons."
+  }
 }

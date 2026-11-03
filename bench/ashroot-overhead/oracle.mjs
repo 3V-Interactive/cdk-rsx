@@ -295,6 +295,86 @@ export function migrationWorld(engine,config,source=null){const old=source??new 
   if(config.fault&1)return{old,expected:old.clone(),trap:true};
   return{old,expected:next,trap:false};}
 
+// Logical requirements are independent of engine dispatch, tree searches,
+// page geometry and allocation strategies. These counts are not instruction
+// predictions: a bulk clear/build can implement many row changes in one call.
+export function logicalFloor(before,after,raw,result,{category='api',config=null}={}){
+  const q=request(raw),exact={},unknown=[];
+  const name=Object.entries(OPS).find(([,value])=>value===q.op)?.[0]??'MIGRATE';
+  const floor={format:'ashroot-logical-cost-v1',behavior:config?'MIGRATE':name,category,
+    costModel:'research/experiments/2026-11-03-ashroot-overhead/api-cost-model.md',
+    units:'Logical row/entry requirements, not separate tree calls, decoded values, allocations or instructions.',
+    exact,conditional:unknown};
+  if(result.trap){floor.status='ROLLED_BACK';exact.committedRowChanges=0n;
+    unknown.push('Executed work before the trap remains charged; final state does not determine its search/mutation/retirement counts.');return floor;}
+  if(config){floor.status='MIGRATION_SUCCESS';const n=BigInt(config.migration_rows),mode=Number(config.migration_mode);
+    exact.sourceRows=BigInt([...before.tables.values()].reduce((n,m)=>n+m.size,0));
+    exact.targetRows=BigInt([...after.tables.values()].reduce((n,m)=>n+m.size,0));
+    exact.sourceOrderedEntries=BigInt([...before.tables.keys()].reduce((n,t)=>n+definitions(t,before.version).reduce((a,d,i)=>a+(d.custom?0:before.entries(t,i).length),0),0));
+    exact.targetOrderedEntries=BigInt([...after.tables.keys()].reduce((n,t)=>n+definitions(t,after.version).reduce((a,d,i)=>a+(d.custom?0:after.entries(t,i).length),0),0));
+    if([12,21,22].includes(mode))exact.convertedSourceRows=n;
+    if(mode===20)exact.rowsWhoseIndexContractChanges=n;
+    if(mode===23)exact.droppedRows=n;if(mode===24)exact.finalForeignReferences=n;
+    if(mode===26)exact.seededRows=n;
+    unknown.push('Owner reuse, consuming conversion, index rebuild strategy and final contract validation vary by migration mode and engine.');
+    return floor;}
+  const batch=[OPS.INSERT_MANY,OPS.REPLACE_MANY,OPS.UPSERT_MANY].includes(q.op);
+  if(result.code&&!batch){floor.status='REFUSED_BEFORE_MUTATION';exact.committedRowChanges=0n;
+    unknown.push('Required first-failure preflight depends on the selected guard, error priority and changing inputs; no universal search/validation count is assigned.');return floor;}
+  floor.status=result.code?'COMMITTED_BATCH_PREFIX':'SUCCESS';
+  const add=(key,n=1n)=>{exact[key]=(exact[key]??0n)+BigInt(n);};
+  const transition=(table,id,old,next)=>{if(next){add('primaryRowInstalls');add(old?'replacedRows':'insertedRows');add('candidateRowsValidated');}
+    else add('primaryRowsRemoved');
+    for(const def of definitions(table,before.version)){if(def.custom){if(Boolean(old)!==Boolean(next))add('customIndexMembershipChanges');continue;}
+      const a=old?project(def,old):null,b=next?project(def,next):null;if(sameKey(def,a,b))continue;
+      if(a)add('orderedIndexEntryRemovals');if(b)add('orderedIndexEntryInsertions');
+      if(def.unique&&b)add('uniqueKeyDecisions');if(def.target!==undefined&&b)add('foreignReferenceDecisions');}
+    if(table===12){if(next){add('ownedRowsInstalled');add('ownedPayloadBytesInstalled',(next._payload??[]).length);}
+      if(old){add('owningRowsRetired');add('ownedPayloadBytesRetired',(old._payload??[]).length);}}};
+  const write=[OPS.INSERT,OPS.REPLACE,OPS.UPSERT,OPS.UPDATE_WITH,OPS.ATOMIC].includes(q.op)||batch;
+  if(write){Object.assign(exact,{primaryRowInstalls:0n,primaryRowsRemoved:0n,orderedIndexEntryInsertions:0n,orderedIndexEntryRemovals:0n});
+    const map=copy(before.rows(q.table));const inputs=batch?q.rows.slice(0,Number(result.changed)):
+      q.op===OPS.ATOMIC?(q.rows.length?q.rows:[[q.key,q.row]]):[[q.key,q.row]];
+    for(const[id,input]of inputs){const old=map.get(id),next=before.normalized(q.table,input,q.payload);transition(q.table,id,old,next);map.set(id,next);}
+    add('primaryKeyModeDecisions',inputs.length);
+    if(batch){add('inputItemsConsumed',result.consumed);if(result.code)unknown.push('The refused suffix item adds guard work beyond the successful prefix counted here.');}
+    unknown.push('Primary mode checks can share a tree search with installation; logical decisions are not extra independent lookups.');return floor;}
+  if([OPS.REMOVE,OPS.REMOVE_EFFECTS,OPS.REMOVE_MANY,OPS.CLEAR_TABLE,OPS.CLEAR_ALL].includes(q.op)){
+    Object.assign(exact,{primaryRowInstalls:0n,primaryRowsRemoved:0n,orderedIndexEntryInsertions:0n,orderedIndexEntryRemovals:0n});
+    for(const[t,rows]of before.tables)if(t<240)for(const[id,old]of rows){const next=after.rows(t).get(id);
+      if(!next||JSON.stringify(old,json)!==JSON.stringify(next,json))transition(t,id,old,next);}
+    exact.committedRowChanges=(exact.primaryRowInstalls??0n)+(exact.primaryRowsRemoved??0n);
+    unknown.push('Relationship traversal requires existence, reverse-edge and budget guards. Bulk clear can detach collections without one tree deletion per removed row.');return floor;}
+  if([OPS.DB_WITH_ROW,OPS.TABLE_WITH_ROW,OPS.DB_CONTAINS,OPS.TABLE_CONTAINS].includes(q.op))add('primaryPointDecisions');
+  if([OPS.DB_WITH_ROW,OPS.TABLE_WITH_ROW,OPS.ROWS,OPS.ROWS_HINT,OPS.VISIT_ROWS,OPS.LOOKUP,OPS.LOOKUP_HINT,OPS.INDEX_ROWS].includes(q.op)){
+    add('observedRowCandidates',result.visited);add('acceptedRowResults',result.returned);}
+  if([OPS.LOOKUP,OPS.LOOKUP_HINT,OPS.INDEX_ROWS].includes(q.op))add('primaryPointDecisions',result.visited);
+  if(q.op===OPS.SCAN_KEYS)add('emittedPrimaryKeys',result.returned);
+  if([OPS.INDEX_SCAN,OPS.INDEX_ENTRIES,OPS.ENTRIES_HINT].includes(q.op))add('observedOrderedIndexEntries',result.visited);
+  if(q.op===OPS.INDEX_ROWS)add('observedOrderedIndexEntries',result.visited);
+  if([OPS.LEN,OPS.IS_EMPTY,OPS.INDEX_LEN,OPS.INDEX_IS_EMPTY].includes(q.op))add('collectionMetadataDecisions');
+  if(q.op===OPS.INDEX_FIRST)add('orderedIndexPointDecisions');
+  if([OPS.PLANNER,OPS.PLAN_ACCESSORS].includes(q.op)){add('plannedDeletedRows',result.deleted);add('plannedNullifyIntents',result.nullified);
+    unknown.push('Planner roots, reverse edges, cycle de-duplication and first refusal determine guard and scratch work.');}
+  if([OPS.PRIMITIVE_PRIMARY,OPS.PRIMITIVE_COMPOSED,OPS.PRIMITIVE_SORTED_BUILD].includes(q.op)){
+    const inputs=q.op===OPS.PRIMITIVE_SORTED_BUILD?q.rows:[[q.key,q.row]];
+    add('primaryRowInstalls',inputs.length);
+    if(q.op===OPS.PRIMITIVE_COMPOSED)add('orderedIndexEntryInsertions',4);
+    if(q.op===OPS.PRIMITIVE_SORTED_BUILD)unknown.push('Sorted bulk construction does not imply one ordinary insertion/search per installed row.');}
+  if(q.op===OPS.PRIMITIVE_INDEX)add('orderedIndexEntryInsertions');
+  if(q.op===OPS.PRIMITIVE_VALIDATE)add('candidateRowsValidated');
+  if(q.op===OPS.PRIMITIVE_PROJECT)add('orderedKeyProjections',4);
+  if([OPS.PRIMITIVE_UNIQUE_MAP,OPS.PRIMITIVE_UNIQUE_SET].includes(q.op)){add('temporaryEntriesSupplied',q.rows.length);add('temporaryUniqueKeyQueries');
+    unknown.push('Temporary build, query and owner retirement are included; node allocation and retirement call counts depend on the builder.');}
+  if(q.op===OPS.PRIMITIVE_GROUPED_READ){add('observedRowCandidates',result.visited);add('acceptedRowResults',result.returned);
+    add('prefetchCandidateIds',q.limit?Math.min(q.keys.length,q.visits):0);unknown.push('Grouped prefetch may read candidates beyond the accepted output limit.');}
+  if([OPS.EMPTY,OPS.READ,OPS.INDEX_VIEW,OPS.QUERY_VIEW].includes(q.op)){
+    exact.collectionMutations=0n;unknown.push(q.table===11&&q.op===OPS.QUERY_VIEW?'The custom query reads its maintained counter.':'A transient view constructor need not traverse or decode collection entries.');}
+  if([OPS.BIND,OPS.CREATE,OPS.RESOURCE,OPS.MINIMA_ROOT].includes(q.op))unknown.push('Lifecycle descriptor/provider validation, creation and retirement are measured as their actual installed contract, with no universal per-row floor.');
+  if([OPS.TEXT,OPS.KEY_CODEC].includes(q.op))unknown.push('Pure helper work depends on bounded input length and representation; no tree search is required.');
+  if(!unknown.length)unknown.push('Seek, comparison, decode and page work depend on engine and cursor state; numeric fields count logical observations only.');
+  return floor;}
+
 export function selfTest(){
   const w=new World();w.seed(2,1n,4);assert.equal(w.apply({op:OPS.DB_CONTAINS,table:2,key:1n}).digest,1n);
   assert.equal(w.apply({op:OPS.INSERT,table:2,key:1n,row:seeded(99n)}).code,1);

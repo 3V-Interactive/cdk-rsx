@@ -302,7 +302,28 @@ impl View<'_, Scope<'_>> {
                     Ok(())
                 })?;
         }
-        #[cfg(any(feature = "hylix", feature = "minima"))]
+        #[cfg(feature = "minima")]
+        {
+            if limits.bytes < 2 * core::mem::size_of::<Identity>() {
+                return Err(if self.contains(S::ID, key)? {
+                    Error::Limit
+                } else {
+                    Error::MissingRow
+                });
+            }
+            self.bench
+                .handles
+                .write(self.access, |state: &mut State<R, S::Indexes>| {
+                    let State { rows, indexes } = state;
+                    storage::remove_with(rows, key, &self.bench.resources, |old| {
+                        let delta =
+                            S::prepare(indexes, key, Some(old.base()), None, &mut |_, _| Ok(true))?;
+                        S::apply(indexes, key, delta);
+                        Ok(())
+                    })
+                })?;
+        }
+        #[cfg(feature = "hylix")]
         {
             if limits.bytes < 2 * core::mem::size_of::<Identity>() {
                 return Err(if self.contains(S::ID, key)? {
@@ -337,6 +358,34 @@ impl View<'_, Scope<'_>> {
             changed: 1,
             ..Default::default()
         })
+    }
+    fn clear_unreferenced<S: Spec, R: Stored>(&self, limits: Limits) -> Result<api::Outcome>
+    where
+        memory::current::Handles: Location<S, R>,
+    {
+        if limits.rows == 0 || limits.edges == 0 || limits.bytes == 0 {
+            return Err(Error::Limit);
+        }
+        self.bench
+            .handles
+            .write(self.access, |state: &mut State<R, S::Indexes>| {
+                let n = storage::len(&state.rows);
+                let per_row = 2 * core::mem::size_of::<ashroot::RowId<Id>>();
+                if n > limits.rows || n > limits.bytes / per_row {
+                    return Err(Error::Limit);
+                }
+                // No incoming definition exists for this table, so the exact
+                // planner has n unique known roots and zero dependent edges.
+                if n > 0 {
+                    storage::clear(&mut state.rows, &self.bench.resources)?;
+                    S::clear(&mut state.indexes);
+                }
+                Ok(api::Outcome {
+                    deleted: n as u64,
+                    changed: n as u64,
+                    ..Default::default()
+                })
+            })
     }
     fn roots_table<S: Spec, R: Stored>(&self, cap: usize) -> Result<Vec<Id>>
     where
@@ -492,6 +541,18 @@ pub(super) fn remove(view: &View<'_, Scope<'_>>, request: &api::Request) -> Resu
             request.table,
             view,
             leaf_table(Id(request.key), request.limits.get())
+        );
+    }
+    if request.op == op::CLEAR_TABLE
+        && !matches!(
+            request.table,
+            api::table::PARENTS | api::table::CYCLE | api::table::MIG_REINDEX
+        )
+    {
+        return dispatch!(
+            request.table,
+            view,
+            clear_unreferenced(request.limits.get())
         );
     }
     let limits = request.limits.get();
