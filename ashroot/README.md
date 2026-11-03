@@ -64,6 +64,13 @@ adds key-only presence, bulk domain clearing, streamed migration validation and
 inline table validators. Its qualification includes matched before/after IC
 workloads and separate Nyxus RRT and Hylix RRts SDK regression controls.
 
+The [structural overhead bench](../bench/ashroot-overhead/README.md) compares
+logical operation counts, prepared collection work and independent direct
+integrity controls across Nyxus, Hylix and Minima. Its
+[qualification](../research/experiments/2026-11-03-ashroot-overhead/qualification.md)
+records retained-entry mutation and proven bulk table clearing, with explicit
+remaining primitive and control limits.
+
 The [research brief](research/2026-11-02-design/00-brief.md) links the initial
 design reviews. The [closed-ownership decision](research/2026-11-02-design/70-closed-ownership.md)
 and [initial implementation review](research/2026-11-02-design/80-implementation-review.md)
