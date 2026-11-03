@@ -1,7 +1,7 @@
 # Factory test sources
 
 These standalone fixtures and host tools qualify the nested
-[cdk-rsx product](https://github.com/Neutrinomic/cdk-rsx/blob/7500a65998c1e8798822a7af94905444d2ae5213/README.md). Crate-local and inline SDK tests remain
+[cdk-rsx product](https://github.com/Neutrinomic/cdk-rsx/blob/d1db2f1b2e2e3a6d98bb0f248a5022d1e1c62567/README.md). Crate-local and inline SDK tests remain
 inside the product beside their owners.
 
 | Source | Owns |
