@@ -69,9 +69,12 @@ test('zero-index, repeated and empty controls keep capability claims honest',asy
 });
 test('public capabilities and paired upgrade identity reject mismatches',()=>{
   assert.throws(()=>capabilities(iface(10),info(config,1,0)),/strictly equal/);
-  const base={target:'wasm64-unknown-unknown',toolchain:'pinned',compiler_path:'/compiler',host:'native',rustflags:['same'],profile:{opt:3},compatibility:{status:'approved',context:'same'}};
-  const source={canonicalBuild:base,features:['default','tables10']},target={canonicalBuild:structuredClone(base),features:['default','tables10','v2']};assertPair(source,target);
-  target.canonicalBuild.compatibility.context='other';assert.throws(()=>assertPair(source,target),/identity differs/);
+  const facts={format:'context',target:'target',compiler:'compiler',tooling:'tooling',rustflags:['same'],packages:[{name:'ashroot-scale-canister',version:'0.1.0',features:['default','tables10']},{name:'sdk',version:'1',features:[]}]};
+  const base={target:'wasm64-unknown-unknown',toolchain:'pinned',compiler_path:'/compiler',host:'native',rustflags:['same'],profile:{opt:3},compatibility:{status:'approved',context:'v1-context',context_inputs:facts}};
+  const source={package:'ashroot-scale-canister',canonicalBuild:base,features:['default','tables10']},target={package:'ashroot-scale-canister',canonicalBuild:structuredClone(base),features:['default','tables10','v2']};
+  target.canonicalBuild.compatibility.context='v2-context';target.canonicalBuild.compatibility.context_inputs.packages[0].features.push('v2');
+  const paired=assertPair(source,target);assert.equal(paired.sourceContext,'v1-context');assert.equal(paired.targetContext,'v2-context');assert.deepEqual(paired.explicitAllowedDiff.addedFeatures,['v2']);
+  target.canonicalBuild.compatibility.context_inputs.packages[1].features.push('unexpected-sdk-feature');assert.throws(()=>assertPair(source,target),/beyond declared application/);
 });
 test('verification catches independently corrupted primary and derived-index evidence',async()=>{
   const w=new World(config);w.apply(request(OPS.INSERT,0,1n,{seed:1n,score:3n}));const app=fakeApp(w);

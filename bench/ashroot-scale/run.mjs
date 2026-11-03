@@ -18,9 +18,19 @@ export function assertPair(source,target){for(const field of['target','toolchain
   assert.deepEqual(target.canonicalBuild.rustflags,source.canonicalBuild.rustflags,'Upgrade compiler flags differ');
   assert.deepEqual(target.canonicalBuild.profile,source.canonicalBuild.profile,'Upgrade profile differs');
   assert.equal(target.canonicalBuild.compatibility.status,'approved');assert.equal(source.canonicalBuild.compatibility.status,'approved');
-  assert.equal(target.canonicalBuild.compatibility.context,source.canonicalBuild.compatibility.context,'Upgrade compilation identity differs');
+  const sourceFacts=source.canonicalBuild.compatibility.context_inputs,targetFacts=structuredClone(target.canonicalBuild.compatibility.context_inputs);
+  assert.ok(sourceFacts&&targetFacts,'Complete approved producer context inputs required');
+  assert.equal(source.package,'ashroot-scale-canister');assert.equal(target.package,source.package);
+  const sourceApps=sourceFacts.packages.filter(p=>p.name===source.package);assert.equal(sourceApps.length,1,'Exact application package identity required');
+  const oldApp=sourceApps[0],newApps=targetFacts.packages.filter(p=>p.name===oldApp.name&&p.version===oldApp.version);assert.equal(newApps.length,1);
+  const newApp=newApps[0],added=newApp.features.filter(f=>!oldApp.features.includes(f)),removed=oldApp.features.filter(f=>!newApp.features.includes(f));
+  assert.deepEqual(added,['v2'],'Only declared application v2 feature may differ');assert.deepEqual(removed,[]);
+  const delta={package:{name:oldApp.name,version:oldApp.version},sourceFeatures:oldApp.features.slice(),targetFeatures:newApp.features.slice(),addedFeatures:added,removedFeatures:removed};
+  newApp.features=newApp.features.filter(f=>f!=='v2');
+  assert.deepEqual(targetFacts,sourceFacts,'Producer inputs differ beyond declared application v2 feature');
   assert.ok(!source.features.includes('v2'));assert.ok(target.features.includes('v2'));
-  assert.deepEqual(target.features.filter(f=>f!=='v2').sort(),source.features.slice().sort(),'Upgrade schema axes differ');}
+  assert.deepEqual(target.features.filter(f=>f!=='v2').sort(),source.features.slice().sort(),'Upgrade schema axes differ');
+  return{sourceContext:source.canonicalBuild.compatibility.context,targetContext:target.canonicalBuild.compatibility.context,explicitAllowedDiff:delta,scope:'Paired-build applicability only. Actual Wasm identities, SDK admission and declared migration guards are unchanged.'};}
 export async function main(){const hostRoot=resolve(join(here,'../..')),source=resolve(option('source-root')??hostRoot),output=required('output'),receiptPath=required('artifacts'),binary=required('pocket-ic');
   const inside=relative(here,output);assert.ok(inside.startsWith('..')||isAbsolute(inside),'Keep results outside benchmark/source closure');
   const population=Number(option('population')??100);assert.ok(Number.isInteger(population)&&population>=1&&population<=4090);
@@ -75,7 +85,7 @@ export async function main(){const hostRoot=resolve(join(here,'../..')),source=r
       executionSummary:r.summary,hostMillis:r.hostMillis,cycleDebit:r.metadata.cycleDebit,
       trace:{path:r.tracePath,receipt:join(dirname(r.tracePath),'receipt.json'),rawSha256:r.metadata.rawSha256,traceGzipSha256:r.metadata.gzipSha256}};
     measurements.push(row);await save(`measurements/${tag}.json`,row);return r.value;}
-  try{const first=await artifact('v1');let second=null;if(receipt.versions.v2){second=await artifact('v2');assertPair(first.manifest,second.manifest);
+  try{const first=await artifact('v1');let second=null;if(receipt.versions.v2){second=await artifact('v2');provenance.upgradePair=assertPair(first.manifest,second.manifest);
       assert.deepEqual(first.iface,second.iface,'Public Wire contract changed across migration');assert.equal(artifacts.v1.runtime.sha256,artifacts.v2.runtime.sha256);assert.equal(artifacts.v1.codec.sha256,artifacts.v2.codec.sha256);}
     session=await createSession({outputDir:output,binaryPath:binary});
     id=await session.pic.createCanister({sender:controller,controllers:[controller],cycles:1_000_000_000_000_000n});
