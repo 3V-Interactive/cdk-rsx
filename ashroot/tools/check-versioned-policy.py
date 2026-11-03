@@ -67,20 +67,15 @@ use cdk_rsx_store::{Detached, Upgrade};
 #[path = "v2_rules.rs"]
 mod rules;
 pub struct Domain;
-pub struct Rows;
+#[path = "v2_table.rs"]
+mod table;
+pub use table::Rows;
 // The target owns the complete converter and its explicit frozen helper input.
 const POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!("v2.rs", "v2_rules.rs");
 ashroot::record! { pub struct Row { pub score: u64, pub level: u64 } }
 ashroot::projection! { pub ByScore for Rows [I0] -> u64 {
     dependencies: [POLICY], project: |row: &Row| Ok(Some(row.score)),
 } }
-// SAFETY: immutable resource-free rows and pure projections; POLICY captures
-// this declaration, all conversion code, bounds and the external frozen rule.
-unsafe impl TableSpec for Rows {
-    type Key = u64; type Row = Row; type Backend = Nyxus;
-    type Position = I0; type Indexes = ashroot::list![Ordered<ByScore>];
-    const POLICY: [u8; 32] = POLICY;
-}
 impl DatabaseSpec for Domain {
     type Key = u64; type Tables = ashroot::list![Rows];
     const POLICY: [u8; 32] = POLICY;
@@ -101,6 +96,18 @@ mod tests {
     #[test]
     fn test_only_value() { assert_eq!(1, 1); }
 }
+''',
+    "src/domain/memory/v2_table.rs": r'''
+use super::{ByScore, Row};
+// This isolated constant base policy makes the macro itself responsible for
+// capturing the inline validator: the parent does not source-capture this file.
+// SAFETY: resource-free immutable rows and pure literal validation/projection.
+// Inline validator documentation A.
+ashroot::table! { unsafe pub Rows {
+    key: u64, row: Row, backend: ashroot::backend::Nyxus, position: ashroot::I0,
+    indexes: ashroot::list![ashroot::Ordered<ByScore>], policy: [0x51; 32],
+    validate: |row| if row.level <= 7 { Ok(()) } else { Err(ashroot::Error::InvalidKey) },
+} }
 ''',
     "src/domain/memory/v2_rules.rs": r'''
 // External frozen rule documentation A.
@@ -276,10 +283,12 @@ def main() -> int:
             ("baseline", (), 11, False),
             ("converter-only", (("src/domain/memory/v2.rs", "score(row.score) + 1", "score(row.score) + 2"),), 12, True),
             ("frozen-rule-only", (("src/domain/memory/v2_rules.rs", "value + 3", "value + 5"),), 13, True),
+            ("validator-body-only", (("src/domain/memory/v2_table.rs", "row.level <= 7", "row.level <= 8"),), 11, True),
             ("comments-and-tests-only", (
                 ("src/domain/memory/v2.rs", "conversion documentation A", "conversion documentation B"),
                 ("src/domain/memory/v2_rules.rs", "rule documentation A", "rule documentation B"),
                 ("src/domain/memory/v2.rs", "assert_eq!(1, 1)", "assert_eq!(1, 2)"),
+                ("src/domain/memory/v2_table.rs", "validator documentation A", "validator documentation B"),
             ), 11, False),
             ("baseline-restored", (), 11, False),
         ]

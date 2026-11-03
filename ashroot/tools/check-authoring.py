@@ -191,6 +191,12 @@ CASES = [
             Ok(db.with_row::<Source, _>(scope, 1, |row| row.unwrap()).unwrap())
         }).unwrap();''',
      "pattern": r"lifetime may not live long enough|borrowed data escapes"},
+    {"name": "record_conditional_field", "extra": r'''
+        ashroot::record! { struct Conditional { #[cfg(any())] hidden:u64, visible:u64 } }
+        ''', "codes": [], "pattern": r"record! does not support field cfg or cfg_attr"},
+    {"name": "record_conditional_field_attribute", "extra": r'''
+        ashroot::record! { struct Conditional { #[cfg_attr(all(), cfg(any()))] hidden:u64, visible:u64 } }
+        ''', "codes": [], "pattern": r"record! does not support field cfg or cfg_attr"},
     {"name": "query_cannot_write", "body": r'''
         actor.read(|scope, _| {
             db.insert::<Source>(scope, 1, Row { score: 7, parent: 0, has_parent: false }).unwrap();

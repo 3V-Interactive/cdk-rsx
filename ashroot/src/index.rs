@@ -553,7 +553,10 @@ pub trait Indexes<S: TableSpec>: sealed::Tuple<S> + 'static {
         visit: impl FnMut(S::Key) -> Result<()>,
     ) -> Result<()>;
     fn clear(state: &mut Self::State);
-    fn references(row: &S::Row, out: &mut Vec<(usize, DeleteRule, S::Key)>) -> Result<()>;
+    fn visit_references(
+        row: &S::Row,
+        visit: &mut impl FnMut(usize, S::Key) -> Result<()>,
+    ) -> Result<()>;
 }
 #[doc(hidden)]
 pub trait IndexChain<S: TableSpec>: sealed::Chain<S> + 'static {
@@ -599,7 +602,10 @@ pub trait IndexChain<S: TableSpec>: sealed::Chain<S> + 'static {
         visit: impl FnMut(S::Key) -> Result<()>,
     ) -> Result<()>;
     fn clear(state: &mut Self::State);
-    fn references(row: &S::Row, out: &mut Vec<(usize, DeleteRule, S::Key)>) -> Result<()>;
+    fn visit_references(
+        row: &S::Row,
+        visit: &mut impl FnMut(usize, S::Key) -> Result<()>,
+    ) -> Result<()>;
 }
 impl<S: TableSpec> sealed::Chain<S> for Nil {}
 impl<S: TableSpec> IndexChain<S> for Nil {
@@ -647,7 +653,7 @@ impl<S: TableSpec> IndexChain<S> for Nil {
         Err(Error::Corrupt)
     }
     fn clear(_: &mut ()) {}
-    fn references(_: &S::Row, _: &mut Vec<(usize, DeleteRule, S::Key)>) -> Result<()> {
+    fn visit_references(_: &S::Row, _: &mut impl FnMut(usize, S::Key) -> Result<()>) -> Result<()> {
         Ok(())
     }
 }
@@ -760,11 +766,14 @@ where
         H::clear(&mut state.0);
         T::clear(&mut state.1);
     }
-    fn references(row: &S::Row, out: &mut Vec<(usize, DeleteRule, S::Key)>) -> Result<()> {
-        if let Some(reference) = H::reference(row)? {
-            out.push(reference);
+    fn visit_references(
+        row: &S::Row,
+        visit: &mut impl FnMut(usize, S::Key) -> Result<()>,
+    ) -> Result<()> {
+        if let Some((table, _, key)) = H::reference(row)? {
+            visit(table, key)?;
         }
-        T::references(row, out)
+        T::visit_references(row, visit)
     }
 }
 const fn flatten_indexes<const N: usize>(mut node: &MetaNode<IndexMeta>) -> [IndexMeta; N] {
@@ -850,8 +859,11 @@ impl<S: TableSpec, L: IndexChain<S>, const N: usize> Indexes<S> for List<L, N> {
     fn clear(state: &mut Self::State) {
         L::clear(state)
     }
-    fn references(row: &S::Row, out: &mut Vec<(usize, DeleteRule, S::Key)>) -> Result<()> {
-        L::references(row, out)
+    fn visit_references(
+        row: &S::Row,
+        visit: &mut impl FnMut(usize, S::Key) -> Result<()>,
+    ) -> Result<()> {
+        L::visit_references(row, visit)
     }
 }
 pub trait IndexAt<S: TableSpec, P: Position>: Indexes<S> + sealed::At<S, P> {

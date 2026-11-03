@@ -14,7 +14,7 @@ use cdk_rsx_engine_nyxus::NyxusData;
 use cdk_rsx_store::{Actor, Store};
 use core::ops::Bound::Unbounded;
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     panic::{AssertUnwindSafe, catch_unwind},
     rc::Rc,
 };
@@ -54,6 +54,57 @@ struct PostV2 {
 #[derive(NyxusData)]
 struct Tag {
     value: u32,
+}
+
+// Diagnostic events observe ordering only; validity and projections depend on
+// the candidate row alone. Owning rows intentionally remain non-Clone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NativeEvent {
+    Convert(u32),
+    Validate(u64),
+    Project(u64),
+}
+thread_local! { static NATIVE_EVENTS: RefCell<Vec<NativeEvent>> = const { RefCell::new(Vec::new()) }; }
+fn event(value: NativeEvent) {
+    NATIVE_EVENTS.with_borrow_mut(|events| events.push(value));
+}
+fn native_events() -> Vec<NativeEvent> {
+    NATIVE_EVENTS.with_borrow_mut(core::mem::take)
+}
+struct FusedPeople;
+struct FusedPoints;
+struct Fused;
+// SAFETY: the same admitted immutable owning row as the existing converter;
+// validation/projection decisions depend only on the row. POLICY includes this file.
+unsafe impl TableSpec for FusedPeople {
+    type Key = u64;
+    type Row = PersonV2;
+    type Backend = Nyxus;
+    type Indexes = ashroot::list![Unique<FusedPoints>];
+    type Position = I0;
+    const POLICY: [u8; 32] = POLICY;
+    fn validate(row: &PersonV2) -> Result<()> {
+        event(NativeEvent::Validate(row.points));
+        if row.points == u64::MAX {
+            Err(Error::InvalidKey)
+        } else {
+            Ok(())
+        }
+    }
+}
+impl Projection<FusedPeople> for FusedPoints {
+    type Key = u64;
+    type Position = I0;
+    const POLICY: [u8; 32] = POLICY;
+    fn project(row: &PersonV2) -> Result<Option<u64>> {
+        event(NativeEvent::Project(row.points));
+        Ok(Some(row.points))
+    }
+}
+impl DatabaseSpec for Fused {
+    type Key = u64;
+    type Tables = ashroot::list![FusedPeople];
+    const POLICY: [u8; 32] = POLICY;
 }
 
 struct OldPeople;
@@ -215,6 +266,49 @@ mod root {
             pub struct Memory;
             pub struct Children { pub(in crate::root) db: ashroot::Memory<Original> }
         }
+    }
+    pub mod fused {
+        use super::*;
+        cdk_rsx_store::module_memory! {
+            owner = crate::root, data = (), dependencies = [POLICY];
+            pub struct Memory;
+            pub struct Children { pub(in crate::root) db: ashroot::Memory<Fused> }
+        }
+    }
+    pub fn native_values(
+        actor: Actor<v1::Memory>,
+        map: impl FnMut(Person) -> Result<PersonV2>,
+    ) -> (Actor<fused::Memory>, Database<Fused>) {
+        let actor = actor
+            .upgrade(
+                &v1::KEY,
+                &fused::KEY,
+                |_, ()| Ok(()),
+                |upgrade, old, new| {
+                    let source = old.db.take(upgrade.scope())?.unwrap();
+                    let target = migration::migrate::<Original, Fused, _>(
+                        upgrade,
+                        source,
+                        &Resources::default(),
+                        ashroot::mappers!(migration::from::<OldPeople, _>(NativeValues(map))),
+                        Limits::default(),
+                    );
+                    new.db.attach(upgrade.scope(), target)?;
+                    Ok(())
+                },
+            )
+            .unwrap();
+        let db = actor
+            .read(|scope, root| {
+                let reference = root
+                    .children(scope, &fused::KEY)?
+                    .db
+                    .reference(scope)?
+                    .unwrap();
+                Ok(Database::bind(scope, reference, Resources::default()).unwrap())
+            })
+            .unwrap();
+        (actor, db)
     }
     pub mod indexed {
         use super::*;
@@ -589,6 +683,118 @@ fn populate(actor: &Actor<root::v1::Memory>, db: &Database<Original>) {
         .unwrap();
 }
 
+fn move_person(row: Person, points: u64) -> PersonV2 {
+    event(NativeEvent::Convert(row.score));
+    PersonV2 {
+        points,
+        name: row.name,
+        payload: row.payload,
+        revision: 4,
+    }
+}
+
+#[test]
+fn native_values_validates_and_indexes_each_owner_before_mapping_the_next() {
+    let (actor, old_db) = root::install();
+    populate(&actor, &old_db);
+    let source_payload = actor
+        .read(|scope, _| {
+            Ok(old_db
+                .with_row::<OldPeople, _>(scope, 1, |row| row.unwrap().payload.as_ptr() as usize)
+                .unwrap())
+        })
+        .unwrap();
+    native_events();
+    let (actor, db) = root::native_values(actor, |row| {
+        let points = u64::from(row.score);
+        Ok(move_person(row, points))
+    });
+    assert_eq!(
+        native_events(),
+        vec![
+            NativeEvent::Convert(7),
+            NativeEvent::Validate(7),
+            NativeEvent::Project(7),
+            NativeEvent::Convert(4),
+            NativeEvent::Validate(4),
+            NativeEvent::Project(4),
+        ]
+    );
+    actor
+        .read(|scope, _| {
+            db.with_row::<FusedPeople, _>(scope, 1, |row| {
+                let row = row.unwrap();
+                assert_eq!(row.payload.as_ptr() as usize, source_payload);
+                assert_eq!(row.payload.as_str(), "one");
+                assert_eq!((row.points, row.revision), (7, 4));
+            })
+            .unwrap();
+            db.read::<FusedPeople, _>(scope, |table| {
+                assert_eq!(table.len(), 2);
+                assert_eq!(table.index::<FusedPoints>().first(4), Some(2));
+                assert_eq!(table.index::<FusedPoints>().first(7), Some(1));
+                Ok(())
+            })
+            .unwrap();
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn native_values_stops_mapping_at_first_validation_or_unique_rejection() {
+    for invalid in [false, true] {
+        let (actor, old_db) = root::install();
+        populate(&actor, &old_db);
+        actor
+            .with(|scope, _| {
+                old_db
+                    .insert::<OldPeople>(
+                        scope,
+                        3,
+                        Person {
+                            score: 9,
+                            name: Text::new("carol").unwrap(),
+                            payload: NativeString::from("three"),
+                        },
+                    )
+                    .unwrap();
+                Ok(())
+            })
+            .unwrap();
+        let store = actor.store().clone();
+        native_events();
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            root::native_values(actor, |row| {
+                Ok(move_person(row, if invalid { u64::MAX } else { 7 }))
+            })
+        }));
+        assert!(result.is_err());
+        assert_poisoned(&store);
+        let events = native_events();
+        if invalid {
+            assert_eq!(
+                events,
+                vec![NativeEvent::Convert(7), NativeEvent::Validate(u64::MAX)]
+            );
+        } else {
+            assert_eq!(
+                events,
+                vec![
+                    NativeEvent::Convert(7),
+                    NativeEvent::Validate(7),
+                    NativeEvent::Project(7),
+                    NativeEvent::Convert(4),
+                    NativeEvent::Validate(7),
+                    NativeEvent::Project(7),
+                ]
+            );
+        }
+        // The owning failed Store is discarded. Catching this native panic did
+        // not roll it back; no row/index or provider in it is read again.
+    }
+}
+
 fn recode_person(row: &Person, sink: &mut Sink<'_, '_, RecodedPeople>) -> Result<()> {
     sink.store(PersonV2 {
         points: u64::from(row.score) * 100,
@@ -732,18 +938,51 @@ fn assert_poisoned(store: &Store) {
 }
 
 #[test]
-fn global_source_and_target_limits_reject_without_publishing_partial_migrations() {
+fn empty_migration_needs_no_row_edge_or_reference_staging_budget() {
+    let (actor, _) = root::install();
+    let actor = root::recode(
+        actor,
+        recode_person,
+        recode_post,
+        Limits {
+            rows: 0,
+            edges: 0,
+            bytes: 0,
+        },
+    );
+    let db = root::recoded_db(&actor);
+    actor
+        .read(|scope, _| {
+            assert!(
+                db.read::<RecodedPeople, _>(scope, |table| Ok(table.is_empty()))
+                    .unwrap()
+            );
+            assert!(
+                db.read::<RecodedPosts, _>(scope, |table| Ok(table.is_empty()))
+                    .unwrap()
+            );
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn global_limits_reject_and_fk_streaming_needs_no_reference_staging() {
     for limits in [
         Limits {
             rows: 3,
             ..Limits::default()
         },
         Limits {
-            edges: 1,
+            rows: 0,
             ..Limits::default()
         },
         Limits {
-            bytes: core::mem::size_of::<(usize, ashroot::DeleteRule, u64)>() - 1,
+            edges: 0,
+            ..Limits::default()
+        },
+        Limits {
+            edges: 1,
             ..Limits::default()
         },
     ] {
@@ -776,7 +1015,7 @@ fn global_source_and_target_limits_reject_without_publishing_partial_migrations(
     let exact = Limits {
         rows: 4,
         edges: 2,
-        bytes: core::mem::size_of::<(usize, ashroot::DeleteRule, u64)>(),
+        bytes: 0, // Reference validation streams without a staging allocation.
     };
     let actor = root::recode(actor, recode_person, recode_post, exact);
     let db = root::recoded_db(&actor);

@@ -104,8 +104,13 @@ relationships and table count/order to change. Target actions explicitly select
 Unselected source tables retire. `NativeValues` and `HylixValues` move unchanged
 owning fields without cloning their payloads. Row/unique checks build the target;
 the complete target foreign graph is validated before publication. Limits bound
-source/target population, foreign-key validation work and logical scratch. Arbitrary
-mapper allocation or execution is the mapper author's responsibility. Conversion
+source/target population and conservative foreign-key validation work. Native
+owned-value conversion builds indexes as it maps rows; final foreign references
+stream directly into validation without a temporary collector. With no library
+reference staging, migration does not charge the shared `Limits.bytes` field;
+zero bytes is valid, as are zero row/edge limits for an empty migration. This is
+not a cap on backend/workspace/mapper allocations or peak memory. Bound and
+qualify those and arbitrary mapper execution separately. Conversion
 failures trap so the IC rolls back the whole upgrade execution; native callers
 must restore or discard the complete failed Store snapshot.
 

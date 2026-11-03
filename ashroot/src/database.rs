@@ -126,7 +126,23 @@ impl<S: TableSpec> Head<S> {
         context: &mut Context<'_>,
     ) -> Result<bool> {
         S::Backend::read(&PERMIT, reference, access, |state| {
-            S::Row::get(&state.rows, key, context, |row, _context| Ok(row.is_some()))
+            S::Row::contains(&state.rows, key, context)
+        })
+    }
+    fn count<A: Access>(reference: TableReference<S>, access: &A) -> Result<usize> {
+        S::Backend::read(&PERMIT, reference, access, |state| {
+            Ok(S::Row::len(&state.rows))
+        })
+    }
+    fn clear(
+        reference: TableReference<S>,
+        scope: &Scope<'_>,
+        context: &mut Context<'_>,
+    ) -> Result<()> {
+        S::Backend::write(&PERMIT, reference, scope, |state| {
+            S::Row::clear(&mut state.rows, context)?;
+            S::Indexes::clear(&mut state.indexes);
+            Ok(())
         })
     }
     fn incoming<A: Access>(
@@ -296,24 +312,6 @@ impl<S: TableSpec> Head<S> {
         })?;
         Ok(count)
     }
-    fn keys<A: Access>(
-        reference: TableReference<S>,
-        access: &A,
-        context: &mut Context<'_>,
-        limit: usize,
-        out: &mut Vec<RowId<S::Key>>,
-    ) -> Result<()> {
-        let mut keys = Vec::new();
-        let remaining = limit.checked_sub(out.len()).ok_or(Error::Limit)?;
-        S::Backend::read(&PERMIT, reference, access, |state| {
-            S::Row::keys(&state.rows, context, remaining, &mut keys)
-        })?;
-        out.extend(keys.into_iter().map(|key| RowId {
-            table: S::Position::INDEX as usize,
-            key,
-        }));
-        Ok(())
-    }
 }
 
 /// Infrastructure-only recursion over the private owning child group.
@@ -344,6 +342,9 @@ pub trait ChildList<D: DatabaseSpec>: ModuleChildren + cdk_rsx_memory_abi::Catal
     ) -> Result<usize>;
     fn create(&self, scope: &Scope<'_>, context: &mut Context<'_>) -> Result<Self::Handles>;
     fn bind<A: Access>(&self, access: &A) -> Result<Self::Handles>;
+    fn count(handles: &Self::Handles, access: &impl Access) -> Result<usize>;
+    fn clear(handles: &Self::Handles, scope: &Scope<'_>, context: &mut Context<'_>) -> Result<()>;
+
     fn exists<A: Access>(
         handles: &Self::Handles,
         access: &A,
@@ -361,13 +362,6 @@ pub trait ChildList<D: DatabaseSpec>: ModuleChildren + cdk_rsx_memory_abi::Catal
         scope: &Scope<'_>,
         row: RowId<D::Key>,
         context: &mut Context<'_>,
-    ) -> Result<()>;
-    fn keys<A: Access>(
-        handles: &Self::Handles,
-        access: &A,
-        context: &mut Context<'_>,
-        limit: usize,
-        out: &mut Vec<RowId<D::Key>>,
     ) -> Result<()>;
 }
 impl<D: DatabaseSpec> ChildList<D> for End {
@@ -397,6 +391,13 @@ impl<D: DatabaseSpec> ChildList<D> for End {
     fn bind<A: Access>(&self, _: &A) -> Result<()> {
         Ok(())
     }
+    fn count(_: &(), _: &impl Access) -> Result<usize> {
+        Ok(0)
+    }
+    fn clear(_: &(), _: &Scope<'_>, _: &mut Context<'_>) -> Result<()> {
+        Ok(())
+    }
+
     fn exists<A: Access>(_: &(), _: &A, _: RowId<D::Key>, _: &mut Context<'_>) -> Result<bool> {
         Err(Error::Corrupt)
     }
@@ -410,15 +411,6 @@ impl<D: DatabaseSpec> ChildList<D> for End {
     }
     fn erase(_: &(), _: &Scope<'_>, _: RowId<D::Key>, _: &mut Context<'_>) -> Result<()> {
         Err(Error::Corrupt)
-    }
-    fn keys<A: Access>(
-        _: &(),
-        _: &A,
-        _: &mut Context<'_>,
-        _: usize,
-        _: &mut Vec<RowId<D::Key>>,
-    ) -> Result<()> {
-        Ok(())
     }
 }
 impl<D, M, T> ChildList<D> for ChildFields<M, T>
@@ -510,15 +502,14 @@ where
             T::erase(&handles.1, scope, row, context)
         }
     }
-    fn keys<A: Access>(
-        handles: &Self::Handles,
-        access: &A,
-        context: &mut Context<'_>,
-        limit: usize,
-        out: &mut Vec<RowId<D::Key>>,
-    ) -> Result<()> {
-        Head::<M::Schema>::keys(handles.0, access, context, limit, out)?;
-        T::keys(&handles.1, access, context, limit, out)
+    fn count(handles: &Self::Handles, access: &impl Access) -> Result<usize> {
+        Head::<M::Schema>::count(handles.0, access)?
+            .checked_add(T::count(&handles.1, access)?)
+            .ok_or(Error::Limit)
+    }
+    fn clear(handles: &Self::Handles, scope: &Scope<'_>, context: &mut Context<'_>) -> Result<()> {
+        Head::<M::Schema>::clear(handles.0, scope, context)?;
+        T::clear(&handles.1, scope, context)
     }
 }
 
@@ -714,7 +705,7 @@ impl<D: DatabaseSpec> Database<D> {
     where
         S: TableIn<D>,
     {
-        self.with_row::<S, _>(access, id, |row| row.is_some())
+        self.read::<S, _>(access, |table| table.contains_key(id))
     }
     pub fn insert<'a, S>(&self, scope: &Scope<'_>, id: S::Key, input: RowInput<'a, S>) -> Result<()>
     where
@@ -1097,35 +1088,27 @@ impl<D: DatabaseSpec> Database<D> {
         })
     }
     /// Explicit complete-domain reset: every referencing and referenced row is
-    /// removed together. Bounds are checked before changing any table.
+    /// removed together. Bounds are checked before changing any table. The byte
+    /// charge remains logical reset work, not an allocated row-ID staging array.
     pub fn clear_all(&self, scope: &Scope<'_>, limits: Limits) -> Result<usize> {
         let mut gate = self.root.write(scope, &Memory::<D>::KEY)?;
         gate.healthy()?;
-        let mut context = Context::new(&self.resources);
-        let mut rows = Vec::new();
         if limits.rows == 0 || limits.bytes == 0 {
             return Err(Error::Limit);
         }
+        let count = Child::<D>::count(&self.handles, scope)?;
         let row_bytes = core::mem::size_of::<RowId<D::Key>>()
             .checked_mul(2)
             .ok_or(Error::Limit)?;
-        let cap = limits.rows.min(limits.bytes / row_bytes);
-        Child::<D>::keys(&self.handles, scope, &mut context, cap, &mut rows)?;
-        if rows
-            .len()
-            .checked_mul(core::mem::size_of::<RowId<D::Key>>())
-            .ok_or(Error::Limit)?
-            > limits.bytes
-        {
+        if count > limits.rows || count > limits.bytes / row_bytes {
             return Err(Error::Limit);
         }
+        let mut context = Context::new(&self.resources);
         gate.begin();
-        for &row in &rows {
-            Child::<D>::erase(&self.handles, scope, row, &mut context)
-                .unwrap_or_else(|_| panic!("Ashroot clear commit failed"));
-        }
+        Child::<D>::clear(&self.handles, scope, &mut context)
+            .unwrap_or_else(|_| panic!("Ashroot clear commit failed"));
         gate.finish();
-        Ok(rows.len())
+        Ok(count)
     }
 }
 
@@ -1190,7 +1173,7 @@ impl<S: TableSpec> TableRead<'_, S> {
     }
     /// Test primary identity existence in the current read frame.
     pub fn contains_key(&mut self, id: S::Key) -> Result<bool> {
-        self.with_row(id, |row| row.is_some())
+        S::Row::contains(&self.state.rows, id, &mut self.context)
     }
 
     /// Lazily map at most max_visits primary rows in identity order. The bound

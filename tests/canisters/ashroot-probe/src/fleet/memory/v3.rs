@@ -30,7 +30,6 @@ impl CarRow {
 }
 pub struct Fleet;
 pub struct People;
-pub struct Cars;
 pub struct Passes;
 pub struct Tags;
 pub struct Receipts;
@@ -113,21 +112,19 @@ table!(
 );
 // SAFETY: CarRow is a portable resource-free record. Its projections, validation
 // and nullable setter are pure and preserve all unrelated fields exactly.
-unsafe impl TableSpec for Cars {
-    type Key = u64;
-    type Row = CarRow;
-    type Backend = CarsBackend;
-    type Position = I3;
-    type Indexes = ashroot::list![Foreign<CarOwner,People,SetNull>,Unique<AttachedName>];
-    const POLICY: [u8; 32] = POLICY;
-    fn validate(row: &CarRow) -> ashroot::Result<()> {
+ashroot::table! { unsafe pub Cars {
+    key: u64, row: CarRow, backend: CarsBackend, position: I3,
+    indexes: ashroot::list![Foreign<CarOwner,People,SetNull>,Unique<AttachedName>],
+    policy: POLICY,
+    validate: |row| {
         if !row.has_owner && row.owner != 0 {
             Err(ashroot::Error::InvalidKey)
         } else {
             Ok(())
         }
-    }
-}
+    },
+} }
+
 ashroot::projection! { pub Score for People[I0] -> u64 {
     dependencies: [POLICY], project: |row| Ok(Some(row.score / 10))
 } }
@@ -193,7 +190,7 @@ macro_rules! migrate_from {
                 ),
                 ashroot::migration::New,
                 ashroot::migration::from::<crate::fleet::memory::$source::Cars, _>(
-                    ashroot::migration::Recode(v3_car)
+                    ashroot::migration::NativeValues(native_car)
                 ),
                 ashroot::migration::New
             );
@@ -241,12 +238,29 @@ fn v3_pass(
 ) -> ashroot::Result<()> {
     sink.store(*row)
 }
-#[cfg(feature = "v3")]
+#[cfg(all(feature = "v3", feature = "mixed"))]
 fn v3_car(
     row: &crate::api::Row,
     sink: &mut ashroot::migration::Sink<'_, '_, crate::fleet::memory::v3::Cars>,
 ) -> ashroot::Result<()> {
-    let row = crate::fleet::memory::v3::CarRow {
+    let row = car(row);
+    #[cfg(feature = "v3-hylix-car")]
+    {
+        cdk_rsx_collections::hylix::ownership::scope(|o| sink.store(row.into_stable(o)))
+    }
+    #[cfg(not(feature = "v3-hylix-car"))]
+    {
+        sink.store(row)
+    }
+}
+
+#[cfg(not(feature = "mixed"))]
+fn native_car(row: crate::api::Row) -> ashroot::Result<CarRow> {
+    Ok(car(&row))
+}
+
+fn car(row: &crate::api::Row) -> CarRow {
+    CarRow {
         has_owner: true,
         owner: if cfg!(feature = "v3-missing-parent") {
             u64::MAX
@@ -255,13 +269,5 @@ fn v3_car(
         },
         score: row.score,
         name: row.name,
-    };
-    #[cfg(feature = "v3-hylix-car")]
-    {
-        cdk_rsx_collections::hylix::ownership::scope(|o| sink.store(row.into_stable(o)))
-    }
-    #[cfg(not(feature = "v3-hylix-car"))]
-    {
-        sink.store(row)
     }
 }

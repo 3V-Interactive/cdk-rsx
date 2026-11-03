@@ -37,12 +37,17 @@ macro_rules! nullable_projection {
 
 /// Declare a portable immutable record made of resource-free Key fields. The
 /// same Rust row works with Nyxus, Hylix and Minima when those features are used.
+/// Ordinary field attributes are preserved. Conditional fields (`cfg` and
+/// `cfg_attr`) require an ordinary struct and explicit engine implementations.
 #[macro_export]
 macro_rules! record {
-    ($(#[$attr:meta])* $vis:vis struct $name:ident { $($fvis:vis $field:ident : $ty:ty),+ $(,)? }) => {
+    ($(#[$attr:meta])* $vis:vis struct $name:ident {
+        $($(#[$($field_attr:tt)*])* $fvis:vis $field:ident : $ty:ty),+ $(,)?
+    }) => {
+        $($crate::__record_field_attributes!($(#[$($field_attr)*])*);)+
         $(#[$attr])*
         #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-        $vis struct $name { $($fvis $field:$ty),+ }
+        $vis struct $name { $($(#[$($field_attr)*])* $fvis $field:$ty),+ }
         impl $name {
             pub const ASHROOT_POLICY:[u8;32]=$crate::__private::semantic_contract(
                 concat!(module_path!(),"::",stringify!($name)),
@@ -57,6 +62,21 @@ macro_rules! record {
         }
         $crate::__record_hylix!($name {$($field:$ty),+});
         $crate::__record_minima!($name {$($field:$ty),+});
+    };
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __record_field_attributes {
+    () => {};
+    (#[cfg $($condition:tt)*] $($rest:tt)*) => {
+        compile_error!("record! does not support field cfg or cfg_attr; use an ordinary struct and explicit engine implementations for conditional fields");
+    };
+    (#[cfg_attr $($condition:tt)*] $($rest:tt)*) => {
+        compile_error!("record! does not support field cfg or cfg_attr; use an ordinary struct and explicit engine implementations for conditional fields");
+    };
+    (#[$attribute:meta] $($rest:tt)*) => {
+        $crate::__record_field_attributes!($($rest)*);
     };
 }
 
@@ -132,15 +152,27 @@ macro_rules! __record_minima {
 
 /// Declare a table. `unsafe` explicitly certifies the TableSpec obligations;
 /// declaration sugar does not infer purity or arbitrary helper equivalence.
+/// Optional `validate: |row| ...` supplies ordinary candidate validation. Its
+/// inline tokens join the supplied interpretation policy; external helpers and
+/// configuration still belong in that supplied policy.
 #[macro_export]
 macro_rules! table {
-    (unsafe $vis:vis $name:ident {key:$key:ty,row:$row:ty,backend:$backend:ty,position:$position:ty,indexes:$indexes:ty,policy:$policy:expr $(,)?})=>{
+    (unsafe $vis:vis $name:ident {key:$key:ty,row:$row:ty,backend:$backend:ty,position:$position:ty,indexes:$indexes:ty,policy:$policy:expr $(,validate:$validate:expr)? $(,)?})=>{
         $vis struct $name;
         // SAFETY: the declaration explicitly certifies the TableSpec contract.
         unsafe impl $crate::TableSpec for $name {
             type Key=$key;type Row=$row;type Backend=$backend;type Position=$position;type Indexes=$indexes;
-            const POLICY:[u8;32]=$policy;
+            const POLICY:[u8;32]=$crate::table!(@policy $name,$policy $(,$validate)?);
+            $(fn validate(row:&$row)->$crate::Result<()>{
+                let validate:fn(&$row)->$crate::Result<()>=$validate;validate(row)
+            })?
         }
+    };
+    (@policy $name:ident,$policy:expr) => {$policy};
+    (@policy $name:ident,$policy:expr,$validate:expr) => {
+        $crate::__private::semantic_contract(
+            concat!(module_path!(),"::",stringify!($name)),
+            &[stringify!($validate)],&[$policy])
     };
 }
 
