@@ -258,8 +258,7 @@ impl<'i> Context<'i> {
                 marker: PhantomData,
             },
         };
-        let data =
-            data_convert(&upgrade, data.into_inner()).unwrap_or_else(|_| fatal(Error::Conversion));
+        let data = data_convert(&upgrade, data.into_inner()).unwrap_or_else(|error| fatal(error));
         let children = N::Children::default();
         let cell = std::boxed::Box::new_in(
             PhysicalModule::<N> {
@@ -286,7 +285,7 @@ impl<'i> Context<'i> {
         // Only immutable projections cross application code. Ownership changes
         // use accounted APIs; forgetting a reference cannot strand an owner.
         child_convert(&upgrade, &old_children, unsafe { &(*pointer).children })
-            .unwrap_or_else(|_| fatal(Error::Conversion));
+            .unwrap_or_else(|error| fatal(error));
         drop(old_children); // all nonadopted owners enter this frame's orphan list
         self.store
             .update(reference.identity, |s| s.state = expected)

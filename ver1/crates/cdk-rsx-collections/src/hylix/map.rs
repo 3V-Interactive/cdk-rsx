@@ -438,34 +438,35 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
         storage: &dyn Storage,
         compare: &impl Fn(&K) -> Ordering,
     ) -> Result<Option<(V, Block, u64)>> {
-        Self::locate_from(storage, self.root, compare)
+        Self::find_from(storage, self.root, compare, |bytes, count, index, block| {
+            Ok((
+                Self::value_in(bytes, count, index)?,
+                block,
+                Self::value_offset(count, index) as u64,
+            ))
+        })
     }
-    fn locate_from(
+    fn find_from<T>(
         storage: &dyn Storage,
         mut block: Block,
         compare: &impl Fn(&K) -> Ordering,
-    ) -> Result<Option<(V, Block, u64)>> {
+        found: impl Fn(&[u8], usize, usize, Block) -> Result<T>,
+    ) -> Result<Option<T>> {
         while !block.is_null() {
-            let mut found = None;
+            let mut value = None;
             let mut next = Block::NULL;
             storage.read_with(block, 0, Self::NODE_SIZE, &mut |bytes| {
                 let (count, leaf) = Self::header(bytes)?;
                 match Self::search_in(bytes, count, compare)? {
-                    Ok(index) => {
-                        found = Some((
-                            Self::value_in(bytes, count, index)?,
-                            block,
-                            Self::value_offset(count, index) as u64,
-                        ))
-                    }
+                    Ok(index) => value = Some(found(bytes, count, index, block)?),
                     Err(index) => {
                         next = Self::child_in(bytes, count, leaf, index)?.unwrap_or(Block::NULL)
                     }
                 }
                 Ok(())
             })?;
-            if found.is_some() {
-                return Ok(found);
+            if value.is_some() {
+                return Ok(value);
             }
             block = next;
         }
@@ -534,11 +535,21 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
         }))
         .map(|(value, block, at)| Edit::new(value, block, at))
     }
+    /// Test key presence without decoding the value. Search-path keys, node
+    /// headers and block identities are checked; value codecs run only on reads.
     pub fn contains_key<Q: ?Sized>(&self, key: &Q) -> bool
     where
         K: Key<Q>,
     {
-        self.get(key).is_some()
+        must(with_storage_read(|storage| {
+            Self::find_from(
+                storage,
+                self.root,
+                &|saved| saved.compare(key, storage),
+                |_, _, _, _| Ok(()),
+            )
+        }))
+        .is_some()
     }
 }
 impl<K: Key<K>, V: HylixValue> Map<K, V> {

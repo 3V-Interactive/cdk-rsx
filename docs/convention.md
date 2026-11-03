@@ -142,6 +142,15 @@ conversion failure requiring rollback, restore or discard the complete affected
 Store/provider image before continuing. Do not catch a panic and treat rebuilding
 a transient service as recovery.
 
+Store callbacks use the SDK's error type. Preserve a domain error from binding
+by returning it as the callback value, for example
+`actor.read(|scope, root| Ok(bind_domain(scope, root)))??`; the two `?` operators
+preserve the frame error and domain error separately. Do not replace either with
+generic `Conversion`. Validate expected business refusals before construction;
+unexpected domain failures inside installation must trap with their original
+cause. Conversion callback errors already trap after ownership is consumed and
+retain their specific SDK cause.
+
 Plan memory versions for the [single-upgrade migration policy](upgrades.md#single-upgrade-migration-policy).
 The whole conversion, startup, validation, reindexing and restoration must fit
 the selected canister upgrade budget. Large stable structures may require
