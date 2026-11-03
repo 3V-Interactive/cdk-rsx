@@ -144,6 +144,18 @@ fn map_ranges_and_borrowed_dynamic_keys_use_exact_ordering() {
                 .collect::<std::vec::Vec<_>>(),
             [b"middle".to_vec(), b"z".to_vec()]
         );
+        let lower = Vec::from_slice(b"m");
+        assert_eq!(
+            bytes
+                .range_keys((
+                    std::ops::Bound::Included(&lower),
+                    std::ops::Bound::Unbounded
+                ))
+                .map(|key| key.to_transient())
+                .collect::<std::vec::Vec<_>>(),
+            [b"middle".to_vec(), b"z".to_vec()]
+        );
+        hylix::retire(lower);
         let mut names = Map::new();
         names.insert(String::from("two"), 2u64);
         names.insert(String::from("one"), 1);

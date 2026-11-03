@@ -101,6 +101,11 @@ Map ordering uses `hylix::Key`; the ordinary `Ord` implementation covers suitabl
 scalar keys, and custom keys can compare immutable stable payloads through the
 borrowed storage provider. Such comparison must not reenter its storage context.
 
+`Map::range_keys(bounds)` streams borrowed keys without decoding or validating
+their values. It retains checked node headers, allocation identities, key order
+and range bounds. Use ordinary `range`, `keys` or explicit value reads when
+value-codec validation is required; those existing paths retain their behavior.
+
 Reads return decoded transient `Read` values, rather than references into stable
 memory. Row `Edit` guards publish to the arena on Drop; all guards must end inside
 the actor frame. Replacing an owning field still needs retirement or transfer.

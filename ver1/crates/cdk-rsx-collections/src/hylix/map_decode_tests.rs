@@ -346,6 +346,135 @@ fn presence_search_checks_headers_and_children_without_value_decodes() {
 }
 
 #[test]
+fn key_ranges_match_model_without_decoding_or_changing_value_owners() {
+    use cdk_rsx_engine_hylix::{Arena, using};
+    use cdk_rsx_platform::memory::VecMemory;
+    let mut arena = Arena::format(VecMemory::new(), [0x2a; 32]).unwrap();
+    using(&mut arena, || {
+        let mut map = Map::<u64, Observed>::new();
+        let mut expected = std::collections::BTreeMap::new();
+        for key in 0..600 {
+            map.insert(key, Observed(1000 + key % 31));
+            expected.insert(key, ());
+        }
+        DECODES.set(0);
+        RETAINS.set(0);
+        RETIRES.set(0);
+        let ranges = [
+            (Bound::Unbounded, Bound::Unbounded),
+            (Bound::Included(31), Bound::Excluded(98)),
+            (Bound::Excluded(31), Bound::Included(98)),
+            (Bound::Included(599), Bound::Unbounded),
+            (Bound::Included(600), Bound::Unbounded),
+            (Bound::Unbounded, Bound::Excluded(0)),
+            (Bound::Included(98), Bound::Included(31)),
+        ];
+        for range in ranges {
+            let matches = |key: &u64| {
+                let lower = match range.0 {
+                    Bound::Unbounded => true,
+                    Bound::Included(start) => *key >= start,
+                    Bound::Excluded(start) => *key > start,
+                };
+                let upper = match range.1 {
+                    Bound::Unbounded => true,
+                    Bound::Included(end) => *key <= end,
+                    Bound::Excluded(end) => *key < end,
+                };
+                lower && upper
+            };
+            let model = expected
+                .keys()
+                .filter(|key| matches(key))
+                .copied()
+                .collect::<std::vec::Vec<_>>();
+            let mut keys = map.range_keys(range);
+            assert_eq!(keys.size_hint(), (0, Some(map.len())));
+            assert_eq!(
+                keys.by_ref().map(|key| *key).collect::<std::vec::Vec<_>>(),
+                model
+            );
+            assert!(keys.next().is_none());
+        }
+        assert_eq!(
+            map.range_keys(17..)
+                .take(3)
+                .map(|key| *key)
+                .collect::<std::vec::Vec<_>>(),
+            [17, 18, 19]
+        );
+        assert_eq!((DECODES.get(), RETAINS.get(), RETIRES.get()), (0, 0, 0));
+        // Opt-in specialization leaves existing value-validating paths intact.
+        assert_eq!(map.range(..).take(3).count(), 3);
+        assert_eq!(DECODES.get(), 3);
+        assert_eq!(map.keys().take(3).count(), 3);
+        assert_eq!(DECODES.get(), 6);
+        map.clear();
+        assert_eq!(RETIRES.get(), 600);
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn key_ranges_check_headers_child_identities_and_live_allocation_bounds() {
+    use cdk_rsx_engine_hylix::{Arena, using};
+    use cdk_rsx_platform::memory::VecMemory;
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    type Tree = Map<u64, Observed>;
+    let mut arena = Arena::format(VecMemory::new(), [0x2b; 32]).unwrap();
+    using(&mut arena, || {
+        DECODES.set(0);
+        let mut encoded = LoanedNode::new(5, true).bytes;
+        let check = |bytes: &[u8], short: bool, stale: bool| {
+            let (map, live) = with_storage(|storage| {
+                let root = storage.allocate(bytes.len() as u64)?;
+                storage.write(root, 0, bytes)?;
+                let live = if stale {
+                    storage.deallocate(root)?;
+                    let current = storage.allocate(bytes.len() as u64)?;
+                    assert_eq!(current.offset(), root.offset());
+                    assert_ne!(current.generation(), root.generation());
+                    storage.write(current, 0, bytes)?;
+                    current
+                } else {
+                    root
+                };
+                Ok((
+                    Tree {
+                        root,
+                        len: 5,
+                        marker: PhantomData,
+                    },
+                    live,
+                ))
+            })
+            .unwrap();
+            let error = catch_unwind(AssertUnwindSafe(|| map.range_keys(..).next())).unwrap_err();
+            let error = error.downcast_ref::<Error>().unwrap();
+            if short {
+                assert!(matches!(error, Error::Bounds));
+            }
+            with_storage(|storage| storage.deallocate(live)).unwrap();
+        };
+        check(&encoded[..Tree::NODE_SIZE - 1], true, false);
+        check(&encoded, false, true);
+        for (count, leaf) in [(Tree::CAPACITY + 1, 1), (5, 2)] {
+            (count as u16).encode(&mut encoded[..2]);
+            encoded[2] = leaf;
+            check(&encoded, false, false);
+        }
+        let mut branch = LoanedNode::new(1, false).bytes;
+        let at = Tree::children_at(1);
+        Block::NULL.encode(&mut branch[at..at + Block::SIZE]);
+        check(&branch, false, false);
+        assert_eq!(DECODES.get(), 0);
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
 fn node_visits_preserve_live_generation_and_logical_bounds() {
     use cdk_rsx_engine_hylix::{Arena, using};
     use cdk_rsx_platform::memory::VecMemory;
