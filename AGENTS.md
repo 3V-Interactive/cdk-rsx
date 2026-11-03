@@ -3,9 +3,9 @@
 Read [README.md](README.md), the [orchestration guide](docs/rrt.md), the
 [Takt authoring guide](docs/takt-authoring.md) and each workspace's instructions
 before editing it. The SDK product is an independent Git repository
-at `cdk-rsx/`; use its [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/75e858b29e266071aba051bcd1e7747a4fa69021/docs/convention.md),
-[Wire contract](https://github.com/Neutrinomic/cdk-rsx/blob/75e858b29e266071aba051bcd1e7747a4fa69021/docs/wire.md) and
-[upgrade rules](https://github.com/Neutrinomic/cdk-rsx/blob/75e858b29e266071aba051bcd1e7747a4fa69021/docs/upgrades.md) when authoring persistent modules.
+at `cdk-rsx/`; use its [conventions](https://github.com/Neutrinomic/cdk-rsx/blob/481bafd811cc34abb6536f446e7f21c49e73026c/docs/convention.md),
+[Wire contract](https://github.com/Neutrinomic/cdk-rsx/blob/481bafd811cc34abb6536f446e7f21c49e73026c/docs/wire.md) and
+[upgrade rules](https://github.com/Neutrinomic/cdk-rsx/blob/481bafd811cc34abb6536f446e7f21c49e73026c/docs/upgrades.md) when authoring persistent modules.
 Do not edit neighboring repositories unless the task authorizes it.
 
 Clone with `git clone --recurse-submodules`; initialize existing checkouts with
