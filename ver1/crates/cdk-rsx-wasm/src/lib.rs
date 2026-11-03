@@ -631,9 +631,10 @@ fn transform_impl(raw: &[u8], wire: Option<&str>, keep_names: bool) -> Result<(V
     });
     if let Some(did) = wire {
         ensure!(!did.trim().is_empty(), "empty Wire interface");
+        let interface: Value = serde_json::from_str(did)?;
         out.section(&enc::CustomSection {
             name: WIRE_NAME.into(),
-            data: did.as_bytes().into(),
+            data: serde_json::to_vec(&interface)?.into(),
         });
     }
     let out = out.finish();
@@ -937,7 +938,7 @@ fn check_wire_inner(raw: &[u8], expected: &[u8], allow_pending_profile: bool) ->
         match p? {
             Payload::CustomSection(s) if s.name() == WIRE_NAME => {
                 ensure!(
-                    s.data() == expected,
+                    serde_json::from_slice::<Value>(s.data())? == interface,
                     "Wire metadata differs from generated interface"
                 );
                 found += 1;
