@@ -71,7 +71,9 @@ The descriptor exports that named alias in its existing `types` map. It adds no
 method, poll, Wasm registry or runtime protocol branch. Registration is scoped
 to the exact application package; duplicate names, conflicts with registered
 types, invalid client identifiers and invalid schemas reject descriptor
-generation. Method and constructor schemas are collected first, so registering
+generation. All payload schemas are collected before publishing their explicit
+names; a name conflicting with any generated definition rejects even when their
+schemas are equal. Method and constructor schemas are collected first, so registering
 a payload does not renumber their existing reflected type identities.
 
 ## Limits and owned values
