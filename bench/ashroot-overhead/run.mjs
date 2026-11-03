@@ -40,6 +40,11 @@ const roles=(option('roles')??spec.roles.join(',')).split(',');
 assert.ok(engines.every(e=>spec.engines.includes(e))&&roles.every(r=>spec.roles.includes(r)));
 const select=option('select')?new RegExp(option('select')):null;
 const selected=spec.cases.filter(c=>!select||select.test(c.id));assert.ok(selected.length,'No selected cases');
+const profileOption=option('profile')??'false';
+assert.ok(['true','false'].includes(profileOption),'--profile must be true or false');
+const instructionProfiling=profileOption==='true';
+assert.ok(!instructionProfiling||selected.every(c=>c.category!=='migration'),
+  'Bounded instruction profiles require an ordinary selected call, not a multi-execution upgrade');
 const loads=spec.populations;
 const load=p=>import(pathToFileURL(join(source,p)));
 const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
@@ -58,8 +63,10 @@ async function hostInputs(){const paths=new Set([fileURLToPath(import.meta.url),
   for(const folder of['tests/pocketic','tests/pocketic/.generated','bench/minima','bench/minima-graph'])
     for(const name of await readdir(join(source,folder)))if(name.endsWith('.mjs'))paths.add(join(source,folder,name));
   return Promise.all([...paths].sort().map(record));}
-const provenance={newstackHead:git(source,'rev-parse','HEAD'),newstackStatus:git(source,'status','--short'),
-  sdkHead:git(join(source,'cdk-rsx'),'rev-parse','HEAD'),sdkStatus:git(join(source,'cdk-rsx'),'status','--short'),
+const provenance={...matrix.source,
+  hostRepository:{newstackHead:git(source,'rev-parse','HEAD'),newstackStatus:git(source,'status','--short'),
+    sdkHead:git(join(source,'cdk-rsx'),'rev-parse','HEAD'),sdkStatus:git(join(source,'cdk-rsx'),'status','--short')},
+  instructionProfiling,
   node:process.version,runner:await record(fileURLToPath(import.meta.url)),cases:await record(casesPath),
   artifactMatrix:await record(matrixPath),hostBefore:await hostInputs(),oracleSelfTest:oracleSelfTest()};
 const measurements=[],artifacts={},failures=[];let session,ordinal=0;
@@ -105,7 +112,7 @@ async function verify(app,w,label){const expected=expectedSnapshot(w),snap=await
     assert.deepEqual(semanticOutcome(await app.run(q)),w.clone().apply(q),`${label}: owning body ${id}`);}
   return{...actual,truncatedSnapshot:snap.truncated};}
 async function capture(id,label,invoke,expectedTrap=false,upgrade=false){let r,error;
-  try{r=await traceCall(session,{canisterId:id,label,invoke,expectedCalls:upgrade?null:1});}catch(e){error=e;r=e.measurement;if(!r)throw e;}
+  try{r=await traceCall(session,{canisterId:id,label,invoke,profile:instructionProfiling,expectedCalls:upgrade?null:1});}catch(e){error=e;r=e.measurement;if(!r)throw e;}
   assert.equal(Boolean(error),expectedTrap,`${label}: unexpected trap outcome ${error??''}`);
   assert.equal(r.trace.server_binary_hash,PINNED_POCKET_IC_SHA256);
   assert.equal(r.summary.instructionTotalsComplete,true);assert.equal(r.summary.memoryDetailsComplete,true);
