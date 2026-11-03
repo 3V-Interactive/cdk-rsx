@@ -721,14 +721,23 @@ fn build(root: TypeId, diagnostics: bool) -> PhysicalDiagnostics {
                 }
                 TypeKind::Array => {
                     let element = id.element_ty().unwrap();
-                    // The reflection MVP's array_len intrinsic ICEs on private
-                    // std array lengths expressed by an associated constant.
-                    // A sealed generic impl materializes the exact N instead;
-                    // the raw-pointer receiver forms no value or reference.
-                    let Some(facts) = id.trait_info_of::<dyn ArrayFacts>() else {
-                        panic!("array length unavailable");
+                    let Some(element_size) = element.size() else {
+                        panic!("array element layout unavailable");
                     };
-                    array = Some(facts.get_vtable());
+                    if element_size != 0 {
+                        // Rust arrays contain N contiguous elements, including
+                        // each element's padding. Freeze N without a vtable.
+                        assert!(size % element_size == 0, "array layout size mismatch");
+                        array_len = size / element_size;
+                    } else {
+                        // Zero-sized elements carry no count in their size.
+                        // Keep the sealed fallback; the reflection MVP's
+                        // array_len intrinsic ICEs on private associated consts.
+                        let Some(facts) = id.trait_info_of::<dyn ArrayFacts>() else {
+                            panic!("array length unavailable");
+                        };
+                        array = Some(facts.get_vtable());
+                    }
                     edge(
                         &mut result,
                         &mut types,
@@ -1058,6 +1067,48 @@ mod tests {
                         == 11
                 })
         }));
+    }
+    #[test]
+    fn nonzero_sized_array_counts_are_frozen_including_empty_and_padded_elements() {
+        #[allow(dead_code)]
+        #[repr(C, align(64))]
+        struct Padded {
+            value: u8,
+        }
+        const PADDED: Physical = physical::<[Padded; 3]>();
+        const EMPTY: Physical = physical::<[Padded; 0]>();
+        assert_eq!(PADDED.nodes[0].size, 3 * size_of::<Padded>());
+        assert_eq!(PADDED.nodes[0].align, 64);
+        assert_eq!(PADDED.nodes[0].array_len, 3);
+        assert!(PADDED.nodes[0].array.is_none());
+        assert_eq!(EMPTY.nodes[0].size, 0);
+        assert_eq!(EMPTY.nodes[0].array_len, 0);
+        assert!(EMPTY.nodes[0].array.is_none());
+
+        // Actual private BTree arrays use associated-constant lengths. Recover
+        // their count without the reflection MVP's array_len intrinsic.
+        const TREE: Physical = physical::<BTreeMap<u64, u64>>();
+        assert!(TREE.nodes.iter().all(|node| node.array.is_none()));
+        assert!(
+            TREE.nodes
+                .iter()
+                .any(|node| node.kind == 2 && node.array_len == 11)
+        );
+    }
+    #[test]
+    fn aligned_and_nested_zero_sized_elements_keep_the_exact_count_fallback() {
+        #[repr(align(64))]
+        struct Zero;
+        const A: Physical = physical::<[Zero; 7]>();
+        const B: Physical = physical::<[Zero; 8]>();
+        const NESTED: Physical = physical::<[[u64; 0]; 7]>();
+        assert_eq!(A.nodes[0].size, 0);
+        assert_eq!(A.nodes[0].align, 64);
+        assert!(A.nodes[0].array.is_some());
+        assert!(NESTED.nodes[0].array.is_some());
+        assert_ne!(A.digest(), B.digest());
+        assert_eq!(NESTED.nodes[1].array_len, 0);
+        assert!(NESTED.nodes[1].array.is_none());
     }
     #[test]
     fn refcell_infrastructure_is_part_of_the_measured_graph() {
