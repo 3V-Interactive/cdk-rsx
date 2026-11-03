@@ -53,6 +53,12 @@ regression and diagnostic changes with fresh native/IC/size evidence. The
 [upgrade-budget research](research/2026-11-02-evolution/10-ic-upgrade-budget.md)
 distinguishes one upgrade's total budget from an ordinary update and DTS slice.
 
+The [second simplification](research/2026-11-03-concise/qualification.md) adds
+direct borrowed point reads, concise Wire declarations, generated service reuse
+and a tracked [Hylix-only treasury example](examples/treasury/main.rs). It records
+fresh native, actual IC, exact protocol and size checks separately from earlier
+workloads.
+
 The [research brief](research/2026-11-02-design/00-brief.md) links the initial
 design reviews. The [closed-ownership decision](research/2026-11-02-design/70-closed-ownership.md)
 and [initial implementation review](research/2026-11-02-design/80-implementation-review.md)
