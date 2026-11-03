@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import shlex
 import subprocess
 import sys
 
@@ -23,6 +24,39 @@ def git(path, *args):
     return subprocess.check_output(["git", "-C", str(path), *args], text=True).strip()
 
 
+def measure(wasm, objdump, prepared):
+    """Section payloads, with linked failures explicitly separate from prepared images."""
+    sections = subprocess.check_output([objdump, "-h", str(wasm)], text=True)
+    parsed = []
+    for line in sections.splitlines():
+        match = re.match(r'\s*(\w+) start=0x[0-9a-f]+ end=0x[0-9a-f]+ \(size=0x([0-9a-f]+)\)(.*)$', line)
+        if not match:
+            continue
+        kind, size, extra = match.groups()
+        name = re.search(r'"(.*)"', extra)
+        count = re.search(r'count: (\d+)', extra)
+        parsed.append({"kind": kind, "bytes": int(size, 16),
+                       "name": name[1] if name else None,
+                       "count": int(count[1]) if count else None})
+    code = next(s["bytes"] for s in parsed if s["kind"] == "Code")
+    sizes = {"format": "ashroot-schema-scale-sizes-v2", "prepared": prepared,
+             "uncompressedBytes": wasm.stat().st_size, "sha256": sha(wasm),
+             "codeSectionBytes": code,
+             "dataSectionBytes": sum(s["bytes"] for s in parsed if s["kind"] == "Data"),
+             "nameSectionBytes": sum(s["bytes"] for s in parsed if s["name"] == "name"),
+             "otherCustomSectionBytes": sum(s["bytes"] for s in parsed if s["kind"] == "Custom" and s["name"] != "name"),
+             "definedFunctions": next(s["count"] for s in parsed if s["kind"] == "Function"),
+             "sections": parsed, "planningBudgetBytes": 10 * 1024**2,
+             "totalBudgetRemaining": 10 * 1024**2 - wasm.stat().st_size,
+             "codeBudgetRemaining": 10 * 1024**2 - code,
+             "objdump": {"path": objdump, "sha256": sha(Path(objdump)),
+                         "version": subprocess.check_output([objdump, "--version"], text=True).strip()},
+             "scope": "Uncompressed Wasm and WABT section payload bytes. No compressed size used."}
+    if prepared:
+        sizes.update(preparedBytes=wasm.stat().st_size, preparedSha256=sha(wasm))
+    return sizes, sections
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--engine", choices=("nyxus", "hylix", "minima"), default="nyxus")
@@ -30,6 +64,8 @@ def main():
     p.add_argument("--indexes", type=int, choices=(0, 4, 8), default=4)
     p.add_argument("--relations", choices=("on", "off"), default="on")
     p.add_argument("--rows", choices=("varied", "repeated"), default="varied")
+    p.add_argument("--public-api", type=int, choices=(0, 10, 100), default=0,
+                   help="additional distinct public methods and request/response DTO pairs")
     p.add_argument("--versions", default="v1")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--target-dir", type=Path, required=True)
@@ -59,7 +95,8 @@ def main():
                    "sdkStatus": git(ROOT / "cdk-rsx", "status", "--porcelain=v1")},
         "configuration": {"engine": a.engine, "tables": a.tables,
                           "ordinaryIndexesPerTable": a.indexes,
-                          "relationships": a.relations, "rowShapes": a.rows},
+                          "relationships": a.relations, "rowShapes": a.rows,
+                          "additionalPublicMethods": a.public_api},
         "builderSha256": sha(Path(__file__)), "target": str(target),
         "capacity": {"unit": "uncompressed bytes", "planningBudgetBytes": 10 * 1024**2,
                      "gzipUsed": False,
@@ -82,6 +119,8 @@ def main():
             features.append("repeated")
         if version == "v2":
             features.append("v2")
+        if a.public_api:
+            features.append(f"api{a.public_api}")
         artifact = out / "artifacts" / version
         command = [sys.executable, str(ROOT / "cdk-rsx/ver1/tools/build-app.py"),
                    "--manifest-path", str(HERE / "Cargo.toml"),
@@ -106,43 +145,49 @@ def main():
         build["exitCode"] = result.returncode
         save()
         if result.returncode:
+            # A successful link can fail protected-memory validation. Preserve
+            # that exact selected input; never present it as a prepared image.
+            for line in reversed(log.read_text().splitlines()):
+                if not line.startswith("+ "):
+                    continue
+                args = shlex.split(line[2:])
+                if len(args) > 3 and args[1] == "prepare":
+                    linked = Path(args[2])
+                    if linked.is_file():
+                        artifact.mkdir(parents=True, exist_ok=True)
+                        captured = artifact / "scale.linked-unprepared.wasm"
+                        shutil.copy2(linked, captured)
+                        sizes, sections = measure(captured, objdump, False)
+                        (artifact / "scale.linked.sections.txt").write_text(sections)
+                        size_path = artifact / "scale.linked.sizes.json"
+                        size_path.write_text(json.dumps(sizes, indent=2) + "\n")
+                        build["linkedFailure"] = {"wasm": str(captured), "sizes": str(size_path),
+                                                  "sizesSha256": sha(size_path)}
+                        save()
+                    break
             print(log.read_text()[-12000:], file=sys.stderr)
             raise subprocess.CalledProcessError(result.returncode, command)
         wasm = artifact / "scale.wasm"
-        sections = subprocess.check_output([objdump, "-h", str(wasm)], text=True)
+        sizes, sections = measure(wasm, objdump, True)
         (artifact / "scale.sections.txt").write_text(sections)
-        parsed = []
-        for line in sections.splitlines():
-            m = re.match(r'\s*(\w+) start=0x[0-9a-f]+ end=0x[0-9a-f]+ \(size=0x([0-9a-f]+)\)(.*)$', line)
-            if not m:
-                continue
-            kind, size, extra = m.groups()
-            name = re.search(r'"(.*)"', extra)
-            count = re.search(r'count: (\d+)', extra)
-            parsed.append({"kind": kind, "bytes": int(size, 16),
-                           "name": name[1] if name else None,
-                           "count": int(count[1]) if count else None})
-        code = next(s["bytes"] for s in parsed if s["kind"] == "Code")
-        sizes = {"format": "ashroot-schema-scale-sizes-v1",
-                 "preparedBytes": wasm.stat().st_size, "preparedSha256": sha(wasm),
-                 "codeSectionBytes": code,
-                 "dataSectionBytes": sum(s["bytes"] for s in parsed if s["kind"] == "Data"),
-                 "nameSectionBytes": sum(s["bytes"] for s in parsed if s["name"] == "name"),
-                 "otherCustomSectionBytes": sum(s["bytes"] for s in parsed if s["kind"] == "Custom" and s["name"] != "name"),
-                 "definedFunctions": next(s["count"] for s in parsed if s["kind"] == "Function"),
-                 "sections": parsed, "planningBudgetBytes": 10 * 1024**2,
-                 "preparedBudgetRemaining": 10 * 1024**2 - wasm.stat().st_size,
-                 "codeBudgetRemaining": 10 * 1024**2 - code,
-                 "objdump": {"path": objdump, "sha256": sha(Path(objdump)),
-                             "version": subprocess.check_output([objdump, "--version"], text=True).strip()},
-                 "scope": "Uncompressed canonical prepared Wasm and WABT section payload bytes. No compressed size used."}
+        interface = json.loads((artifact / "scale.wire.json").read_text())
+        sizes["publicInterface"] = {
+            "applicationMethods": len(interface["methods"]),
+            "queries": sum(m["mode"] == "query" for m in interface["methods"]),
+            "updates": sum(m["mode"] == "update" for m in interface["methods"]),
+            "namedWireTypes": len(interface["types"]),
+            "methodNames": [m["name"] for m in interface["methods"]],
+            "wireJsonBytes": (artifact / "scale.wire.json").stat().st_size,
+        }
         size_path = artifact / "scale.sizes.json"
         size_path.write_text(json.dumps(sizes, indent=2) + "\n")
         receipt["versions"][version] = {"stem": str(artifact / "scale"),
                                       "sizes": str(size_path), "sizesSha256": sha(size_path)}
         save()
         print(json.dumps({"version": version, "tables": a.tables,
-                          "preparedBytes": sizes["preparedBytes"], "codeSectionBytes": code}), flush=True)
+                          "preparedBytes": sizes["preparedBytes"],
+                          "codeSectionBytes": sizes["codeSectionBytes"],
+                          "publicInterface": sizes["publicInterface"]}), flush=True)
     receipt["completedUtc"] = datetime.now(timezone.utc).isoformat()
     save()
     print(path, flush=True)

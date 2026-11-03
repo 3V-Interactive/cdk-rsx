@@ -5,5 +5,5 @@ cdk_rsx_store::module_memory!{
     data=super::Data,
     dependencies=[HYLIX_CONTRACT,crate::config::POLICY];
     pub struct Memory;
-    pub struct Children{pub(in crate::root) database:crate::schema::Memory}
+    pub struct Children{pub(in crate::root) database:crate::schema::v1::Memory}
 }

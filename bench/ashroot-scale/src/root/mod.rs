@@ -1,5 +1,6 @@
 //! Declarative root ownership and common protocol work; typed operations are narrow.
-#[cdk_rsx::root(state=App,error=ashroot::Error,init=install,restore=reopen,policies=[crate::config::POLICY,memory::v1::HYLIX_CONTRACT])]
+#[cfg_attr(not(feature="v2"),cdk_rsx::root(state=App,error=ashroot::Error,init=install,restore=reopen,policies=[crate::config::POLICY,memory::current::HYLIX_CONTRACT]))]
+#[cfg_attr(feature="v2",cdk_rsx::root(state=App,error=ashroot::Error,init=install,restore=reopen,policies=[crate::config::POLICY,memory::current::HYLIX_CONTRACT],previous=[memory::v1::Memory]))]
 pub mod memory;
 mod storage;
 use crate::{api,config,dispatch,operations,schema};
@@ -27,6 +28,7 @@ impl<A:Access>AppView<'_,A>{
         #[cfg(feature="indexes0")] {let _=(table,after,limit);Err(ashroot::Error::InvalidKey)}
         #[cfg(not(feature="indexes0"))] {dispatch::score(&self.service.database,self.access(),table,after.map(|(score,id)|(ashroot::Desc(score),id)),limit)}
     }
+    pub fn indexes(&self,table:u16)->Result<Vec<api::IndexStatus>>{dispatch::indexes(&self.service.database,self.access(),table)}
     pub fn inspect(&self)->Result<Vec<api::TableStatus>>{
         (0..config::TABLES).map(|table|dispatch::status(&self.service.database,self.access(),table as u16)).collect()
     }
@@ -52,7 +54,7 @@ impl AppView<'_,Scope<'_>>{
 }
 pub fn info()->api::Info{
     let mut digest=0u64;for value in schema::POLICY{api::mix(&mut digest,value as u64);}
-    api::Info{tables:config::TABLES as u16,base_indexes:config::INDEXES as u8,foreign_indexes:config::relation_count()as u16,repeated:config::REPEATED,engine:if cfg!(feature="hylix"){"hylix"}else if cfg!(feature="minima"){"minima"}else{"nyxus"}.into(),version:config::VERSION,schema_digest:digest}
+    api::Info{tables:config::TABLES as u16,base_indexes:config::INDEXES as u8,foreign_indexes:config::relation_count()as u16,repeated:config::REPEATED,engine:if cfg!(feature="hylix"){"hylix"}else if cfg!(feature="minima"){"minima"}else{"nyxus"}.into(),version:config::VERSION,schema_digest:digest,public_methods:config::PUBLIC_METHODS,named_dtos:config::NAMED_DTOS,extra_methods:config::EXTRA_METHODS}
 }
 fn fresh()->Result<App>{
     let(store,resources)=storage::install()?;
@@ -68,8 +70,16 @@ fn install(():())->Result<()>{save(fresh()?);Ok(())}
 fn reopen()->Result<()>{
     #[cfg(target_family="wasm")]{
         let store=unsafe{cdk_rsx_store::Store::reopen()}?;
-        let(store,resources)=storage::reopen(store,1)?;
-        save(App::bind(store.open(&memory::KEY)?,resources)?);Ok(())
+        use cdk_rsx_store::ModuleMemory;
+        let source_version=if store.root_contract()?==<memory::v1::Memory as ModuleMemory>::CONTRACT{1}else{2};
+        let(store,resources)=storage::reopen(store,source_version)?;
+        #[cfg(feature="v2")]
+        let actor=if source_version==1{memory::v2::upgrade(store.open(&memory::v1::KEY)?,&resources.database)?}else{store.open(&memory::KEY)?};
+        #[cfg(not(feature="v2"))]let actor=store.open(&memory::KEY)?;
+        save(App::bind(actor,resources)?);Ok(())
     }
     #[cfg(not(target_family="wasm"))]Err(cdk_rsx_store::Error::NotInstalled.into())
 }
+
+#[cfg(all(test,not(target_family="wasm")))]
+mod tests;

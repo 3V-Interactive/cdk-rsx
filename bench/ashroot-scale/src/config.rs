@@ -16,6 +16,11 @@ compile_error!("select at most one stable engine");
 #[cfg(feature = "indexes8")] pub const INDEXES: usize = 8;
 pub const RELATIONS: bool = cfg!(feature = "relations");
 pub const REPEATED: bool = cfg!(feature = "repeated");
+#[cfg(all(feature="api10",feature="api100"))]
+compile_error!("select at most one api10/api100 feature");
+pub const EXTRA_METHODS:u16=if cfg!(feature="api100"){100}else if cfg!(feature="api10"){10}else{0};
+pub const PUBLIC_METHODS:u16=7+EXTRA_METHODS;
+pub const NAMED_DTOS:u16=8+2*EXTRA_METHODS;
 pub const VERSION: u8 = if cfg!(feature = "v2") { 2 } else { 1 };
 pub const MAX_BATCH: u16 = 128;
 pub const MAX_PAGE: u16 = 100;
@@ -34,7 +39,7 @@ pub const fn target(table: usize) -> Option<(usize, u8)> {
     match table % 4 {
         0 if table + 1 < TABLES => Some((table + 1, 1)),
         1 => Some((parent, 1)),
-        2 => Some((parent, 2)),
+        2 => Some((parent, if VERSION == 2 { 1 } else { 2 })),
         3 => Some((parent, 3)),
         _ => None,
     }

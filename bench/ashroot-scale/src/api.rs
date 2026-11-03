@@ -9,6 +9,9 @@ pub struct Info {
     pub engine: String,
     pub version: u8,
     pub schema_digest: u64,
+    pub public_methods:u16,
+    pub named_dtos:u16,
+    pub extra_methods:u16,
 }
 #[cdk_rsx::dto]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -66,6 +69,9 @@ pub struct TableStatus {
     pub indexes: u8,
     pub row_family: u8,
 }
+#[cdk_rsx::dto]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct IndexStatus { pub position:u8,pub entries:u64,pub digest:u64 }
 pub mod op {
     pub const EMPTY: u8 = 0;
     pub const INSERT: u8 = 1;
