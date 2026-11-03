@@ -17,7 +17,8 @@ fn replace_wire(raw: &[u8], replacement: Option<&[u8]>) -> Vec<u8> {
         } else if let Some((id, range)) = payload.as_section() {
             module.section(&RawSection {
                 id,
-                data: &raw[range],
+                data: &raw[usize::try_from(range.start).unwrap()
+                    ..usize::try_from(range.end).unwrap()],
             });
         }
     }
