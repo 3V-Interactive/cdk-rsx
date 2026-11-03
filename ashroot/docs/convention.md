@@ -9,7 +9,7 @@ Using SDK collections without Ashroot remains a separate supported choice.
 ## Keep managed tables in their domain's memory version
 
 Follow the SDK's canonical
-[owner folder and version layout](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/convention.md#owner-folders-and-versions).
+[owner folder and version layout](https://github.com/Neutrinomic/cdk-rsx/blob/c9e963a27dee9aac296d0b116fea9144c919332f/docs/convention.md#owner-folders-and-versions).
 For a DAO, `governance/memory/vN.rs` owns its managed row/table/index/relationship
 declarations, interpreting rules and complete target-version converter, plus
 ordinary `Data` and `Children` when needed. A domain containing only the managed
@@ -103,7 +103,10 @@ ancestor services to choose the conversion, depend on another owner's conversion
 order, or perform business effects. Preparing a target-owned value and handing
 it to the library is distinct from modifying an unrelated owner.
 
-Bounds on rows, edges and staging bytes cover the work named by that API. They
+Bounds on rows, edges and logical bytes cover the work named by that API.
+`clear_all` retains its logical per-row admission charge while clearing storage
+in bulk. Migrations enforce row/edge work and stream foreign references without
+a collector; their shared `bytes` field is not an allocator or mapper-memory cap. They
 do not bound arbitrary mapper allocation, custom comparisons, helper recursion
 or execution instructions. Keep those implementations bounded and include their
 cost in qualification. A custom index's unsafe proof covers exact insert,
@@ -125,7 +128,7 @@ policies must cover the remaining application interpretation. Reusing an old
 digest after changing a projection or comparator does not make old indexes
 valid. Use the SDK's separate physical and semantic admission contracts; never
 replace them with a root-digest waiver. See
-[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/upgrades.md).
+[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/c9e963a27dee9aac296d0b116fea9144c919332f/docs/upgrades.md).
 
 Preserve engine ownership differences. Native rows move admitted Nyxus owners.
 Hylix inputs transfer actual scoped stable owners; decoded snapshots and ordinary

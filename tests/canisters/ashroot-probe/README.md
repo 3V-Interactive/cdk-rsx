@@ -245,3 +245,9 @@ candidate/control outcomes. Prefix completion is explicit; it is not labelled
 all-or-nothing batch admission. Complete traces, instruction/page coverage,
 cycles, local host time, source hashes and platform quota-retry attempts remain
 separate evidence. The runner performs no external deployment.
+
+The current native V3 car conversion uses `NativeValues` to exercise consuming
+conversion and index construction in one pass; mixed-engine car conversion uses
+`Recode`. Both use the same pure row mapper and host oracle. The V3 `Cars` table
+uses `table!`'s inline validator. The native declaration test also checks forwarded
+Serde field attributes and exact Wire/engine codec behavior.

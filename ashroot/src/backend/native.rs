@@ -167,6 +167,9 @@ impl<R: NyxusData> RowStorage<Nyxus> for R {
         read(rows.get(&key), context)
     }
 
+    fn contains<I: PrimaryKey>(rows: &Self::Rows<I>, key: I, _: &mut Context<'_>) -> Result<bool> {
+        Ok(rows.contains_key(&key))
+    }
     fn len<I: PrimaryKey>(rows: &Self::Rows<I>) -> usize {
         rows.len()
     }

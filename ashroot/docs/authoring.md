@@ -52,6 +52,14 @@ ashroot::table! {
 An owning Nyxus row can instead derive `NyxusData`; Hylix owning rows use their
 real scoped constructors. Neither kind needs `Clone`. `projection!` captures its
 inline body; its dependencies capture external helpers and configuration.
+`table!` also accepts an optional `validate: |row| ...` returning
+`ashroot::Result<()>`. It emits the ordinary candidate-validation method and
+captures the inline body in the selected table policy alongside the supplied
+policy. External helpers and configuration still belong in that supplied policy.
+`record!` preserves ordinary field attributes, including Serde/Wire annotations.
+Conditional `cfg`/`cfg_attr` fields reject at compilation; use an ordinary struct
+with explicit engine implementations for conditional persisted layouts.
+
 `POLICY` is a frozen source contract, not an arbitrary version number. Include
 additional interpreting sources explicitly and actually select their policies
 in the owning declarations. Use `semantic_contract` to include compiled
@@ -203,7 +211,9 @@ directly in ID order. `index::<P>().entries(bounds, after, max_visits)` yields
 ordered key/ID pairs. `index_rows::<P, _>(...)` joins those IDs to primary rows
 inside the same read frame, with one primary lookup for each secondary entry.
 `lookup(&mut ids, max_visits, mapper)` preserves input order and passes missing
-rows as `None`. `contains_key(id)` checks one primary identity. The callback-only
+rows as `None`. `contains_key(id)` checks one primary identity without decoding its row.
+Hylix searches keys; Minima also validates the live slot generation. Presence
+checks do not validate the row's payload codec; reading the row still does. The callback-only
 `visit_rows` and caller-buffer `scan`/`scan_keys` remain useful for allocation-free
 output processing.
 
@@ -320,7 +330,11 @@ restriction, not deferred SQL constraint behavior. A row/edge/byte refusal retur
 distinct affected rows, examined reverse entries and logical planning/staging
 bytes. They do not bound allocator overhead, spare Vec capacity or arbitrary
 application preview allocation. `clear_all(scope, limits)` is an explicit bounded
-whole-domain reset and includes referencing/referenced rows together.
+whole-domain reset and includes referencing/referenced rows together. It
+preflights total counts, then clears each private table's rows and indexes in
+bulk with actual owning-value retirement. The existing logical byte admission
+charge is twice `size_of::<RowId<Key>>()` per row; it no longer allocates a row-ID
+staging array. This charge is a work rule, not physical allocation accounting.
 
 For a `Copy` row with direct boolean/key fields, use the
 [`nullable_projection!` example](convention.md#keep-validation-projection-and-mapping-pure)
@@ -369,7 +383,7 @@ Resource-free index keys do not remove the row's independent ownership rules.
 `ownership::scope` creates a lexical ownership brand, not a write overlay or
 transaction. Insert/replace consumes the temporary owner; unused owning fields
 retire on ordinary Drop. See the SDK's
-[owning-record example](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs)
+[owning-record example](https://github.com/Neutrinomic/cdk-rsx/blob/c9e963a27dee9aac296d0b116fea9144c919332f/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs)
 for complete nested field moves.
 
 Minima cannot present a frozen hash map as a mutable primary table. Its retained
@@ -380,7 +394,7 @@ to the supplied root, and borrowing remains synchronous. When Hylix and Minima
 coexist, one Minima stable authority must provide Hylix's virtual byte image;
 independent allocators cannot both claim physical stable memory. Reconstruct
 transient provider bindings after KEEP and qualify the actual installed artifact.
-See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/engines.md).
+See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/c9e963a27dee9aac296d0b116fea9144c919332f/docs/engines.md).
 
 ## Custom index capabilities
 
@@ -439,7 +453,7 @@ upgrade, with DTS allowed to span scheduler rounds. Application continuation
 messages, background migration jobs and migration-denial flags are outside the
 chosen architecture. Actual populated KEEP, wrong-contract
 rejection and trap rollback are separate qualification gates. See
-[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/upgrades.md).
+[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/c9e963a27dee9aac296d0b116fea9144c919332f/docs/upgrades.md).
 
 ## Check authoring boundaries
 

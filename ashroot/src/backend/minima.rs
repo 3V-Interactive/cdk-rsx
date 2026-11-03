@@ -36,24 +36,17 @@ impl<'a> Context<'a> {
         &mut self,
         visit: impl FnOnce(&mut dyn Storage, &mut Workspace<'_>) -> Result<T>,
     ) -> Result<T> {
-        let resources: &'a super::MinimaResources =
-            self.resources.minima.as_ref().ok_or(Error::Resource)?;
+        let mut storage = self.minima_storage()?;
         if self.buffer.is_none() {
             self.buffer = Some(
-                resources
+                self.resources
+                    .minima
+                    .as_ref()
+                    .ok_or(Error::Resource)?
                     .buffer
                     .try_borrow_mut()
                     .map_err(|_| Error::Resource)?,
             );
-        }
-        let mut storage = resources
-            .storage
-            .try_borrow_mut()
-            .map_err(|_| Error::Resource)?;
-        // Resources can share a caller-owned RefCell. Replacing that external
-        // provider cannot silently change the rooted authority after binding.
-        if !storage.same_root(&resources.root) {
-            return Err(Error::Resource);
         }
         let mut workspace = self
             .buffer
@@ -61,6 +54,21 @@ impl<'a> Context<'a> {
             .expect("Minima workspace loan")
             .workspace();
         visit(&mut *storage, &mut workspace)
+    }
+
+    /// Presence reads need the provider but no node workspace loan.
+    fn minima_storage(&self) -> Result<std::cell::RefMut<'a, dyn Storage>> {
+        let resources: &'a super::MinimaResources =
+            self.resources.minima.as_ref().ok_or(Error::Resource)?;
+        let storage = resources
+            .storage
+            .try_borrow_mut()
+            .map_err(|_| Error::Resource)?;
+        // A caller may replace an externally shared provider between calls.
+        if !storage.same_root(&resources.root) {
+            return Err(Error::Resource);
+        }
+        Ok(storage)
     }
 }
 
@@ -165,6 +173,26 @@ impl<R: Fixed> RowStorage<Minima> for R {
         // loans before the callback, allowing source-to-target migration writes
         // to reuse this same Context without a second workspace borrow.
         read(Some(&row), context)
+    }
+    fn contains<I: PrimaryKey>(
+        rows: &Self::Rows<I>,
+        key: I,
+        context: &mut Context<'_>,
+    ) -> Result<bool> {
+        let Some(&(index, generation)) = rows.primary.get(&key) else {
+            return Ok(false);
+        };
+        let id =
+            SlotId::new(rows.slots.identity(), index, generation).map_err(|_| Error::Corrupt)?;
+        let storage = context.minima_storage()?;
+        if !rows
+            .slots
+            .contains(&*storage, id)
+            .map_err(|_| Error::Corrupt)?
+        {
+            return Err(Error::Corrupt);
+        }
+        Ok(true)
     }
     fn len<I: PrimaryKey>(rows: &Self::Rows<I>) -> usize {
         rows.primary.len()
@@ -397,5 +425,46 @@ where
     ) -> Result<T> {
         let mut guard = memory.write(scope, &Memory::<S>::KEY)?;
         write(&mut guard)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cdk_rsx_engine_minima::Arena;
+    use cdk_rsx_platform::memory::VecMemory;
+    use cdk_rsx_store::Store;
+    use std::{cell::RefCell, rc::Rc};
+
+    #[test]
+    fn stale_directory_entry_is_corruption_in_key_only_presence() {
+        let arena = Arena::format(VecMemory::new()).unwrap();
+        let resources =
+            super::super::Resources::minima(arena.root(), Rc::new(RefCell::new(arena))).unwrap();
+        Store::default()
+            .with(|_| {
+                let mut context = Context::new(&resources);
+                let mut rows = <u64 as RowStorage<Minima>>::new::<u64>(&mut context).unwrap();
+                <u64 as RowStorage<Minima>>::put(&mut rows, 7, 42, &mut context);
+                let &(index, generation) = rows.primary.get(&7).unwrap();
+                let id = SlotId::new(rows.slots.identity(), index, generation).unwrap();
+                context
+                    .with_minima(|storage, workspace| {
+                        assert_eq!(rows.slots.remove(storage, id, workspace).unwrap(), Some(42));
+                        Ok(())
+                    })
+                    .unwrap();
+                assert_eq!(
+                    <u64 as RowStorage<Minima>>::contains(&rows, 7, &mut context),
+                    Err(Error::Corrupt)
+                );
+                assert_eq!(
+                    <u64 as RowStorage<Minima>>::contains(&rows, 8, &mut context),
+                    Ok(false)
+                );
+                <u64 as RowStorage<Minima>>::retire_rows(rows, &mut context).unwrap();
+                Ok(())
+            })
+            .unwrap();
     }
 }

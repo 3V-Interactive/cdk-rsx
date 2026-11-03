@@ -207,6 +207,13 @@ pub trait RowStorage<E: Engine>: Sized + 'static {
         context: &mut Context<'_>,
         read: impl FnOnce(Option<&Self>, &mut Context<'_>) -> Result<R>,
     ) -> Result<R>;
+    /// Test primary identity without decoding its payload. Live address and
+    /// ownership checks remain part of each backend's presence operation.
+    fn contains<I: PrimaryKey>(
+        rows: &Self::Rows<I>,
+        key: I,
+        context: &mut Context<'_>,
+    ) -> Result<bool>;
     fn len<I: PrimaryKey>(rows: &Self::Rows<I>) -> usize;
     /// Construct an ordered cursor. Mapping starts only when it advances.
     fn cursor<I: PrimaryKey>(
@@ -244,6 +251,13 @@ pub trait RowStorage<E: Engine>: Sized + 'static {
     /// Consume actual private primary ownership during an owner conversion.
     /// Decoded aliases must never be passed to this operation.
     fn retire_rows<I: PrimaryKey>(rows: Self::Rows<I>, context: &mut Context<'_>) -> Result<()>;
+    /// Reset the actual private primary owner, retiring every displaced value.
+    /// No borrowed/decoded descriptor may be supplied as `rows`.
+    fn clear<I: PrimaryKey>(rows: &mut Self::Rows<I>, context: &mut Context<'_>) -> Result<()> {
+        let empty = Self::new::<I>(context)?;
+        Self::retire_rows::<I>(core::mem::replace(rows, empty), context)
+    }
+
     fn edit<I: PrimaryKey>(
         rows: &mut Self::Rows<I>,
         key: I,

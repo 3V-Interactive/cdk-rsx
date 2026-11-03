@@ -214,6 +214,9 @@ impl<R: HylixValue> RowStorage<Hylix> for R {
         let row = rows.entries.get(&Encoded(key));
         read(row.as_deref(), context)
     }
+    fn contains<I: PrimaryKey>(rows: &Self::Rows<I>, key: I, _: &mut Context<'_>) -> Result<bool> {
+        Ok(rows.entries.contains_key(&Encoded(key)))
+    }
     fn len<I: PrimaryKey>(rows: &Self::Rows<I>) -> usize {
         rows.entries.len()
     }

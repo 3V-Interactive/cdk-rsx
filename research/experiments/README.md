@@ -4,7 +4,7 @@ Designs, simulations, profiles and implementation attempts are retained here,
 including rejected, incomplete and superseded work. Titles are historical;
 words such as ‘current’ or ‘selected’ apply to the recorded revision.
 
-Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/0cad0e28baf8383def0a7ab515fd6b67a83bba39/docs/README.md) and the
+Use [SDK documentation](https://github.com/Neutrinomic/cdk-rsx/blob/c9e963a27dee9aac296d0b116fea9144c919332f/docs/README.md) and the
 [orchestration guide](../../docs/rrt.md) for today's implementation. The
 [benchmark catalog](../benchmarks/README.md) selects recorded results.
 Frozen inputs and receipts keep their original paths and hashes. A local
@@ -31,6 +31,7 @@ directory with a README stating method, source identity, result and limits.
 | [early-store](early-store) | early store |
 | [design-reviews](design-reviews/README.md) | Historical research supporting the persistence kernel |
 | [compact-access-bench](compact-access-bench) | compact access bench |
+| [2026-11-03-ashroot-core](2026-11-03-ashroot-core/design.md) | Ashroot core simplification |
 | [2026-10-30-tripwire-round4](2026-10-30-tripwire-round4/README.md) | Tripwire round 4: repeated work and packet bytes |
 | [2026-10-30-tripwire-round3](2026-10-30-tripwire-round3/README.md) | Tripwire transport and generated-code experiments — 30 October 2026 |
 | [2026-10-30-tripwire-optimization](2026-10-30-tripwire-optimization/README.md) | Tripwire and RRT optimization — 30 October 2026 |

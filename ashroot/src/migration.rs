@@ -285,15 +285,26 @@ where
         if count > limits.rows {
             return Err(Error::Limit);
         }
-        let mut rows = N::Row::new::<N::Key>(context)?;
-        for (id, row) in source.rows {
-            N::Row::put::<N::Key>(&mut rows, id, (self.0)(row)?, context);
-        }
+        // Mappers consume row owners only. Retire source-derived entries before
+        // building target indexes, avoiding overlapping old/new populations.
         O::Indexes::clear(&mut source.indexes);
-        if N::Row::len::<N::Key>(&rows) != count {
+        let mut state = State::<N> {
+            rows: N::Row::new::<N::Key>(context)?,
+            indexes: N::Indexes::new(),
+        };
+        for (id, row) in source.rows {
+            Sink::<N> {
+                id,
+                state: &mut state,
+                context,
+                stored: false,
+            }
+            .store((self.0)(row)?)?;
+        }
+        if N::Row::len::<N::Key>(&state.rows) != count {
             return Err(Error::Corrupt);
         }
-        rebuild::<N>(rows, context, limits)
+        Ok(state)
     }
 }
 #[cfg(feature = "hylix")]
@@ -692,7 +703,6 @@ const fn valid_sources(
 }
 #[doc(hidden)]
 pub trait Inspect<D: DatabaseSpec, W: ChildList<D>>: ChildList<D> + sealed::Inspect<D, W> {
-    fn count(handles: &Self::Handles, access: &impl Access) -> Result<usize>;
     fn validate(
         handles: &Self::Handles,
         all: &W::Handles,
@@ -709,9 +719,6 @@ pub struct ValidationBudget {
 }
 impl<D: DatabaseSpec, W: ChildList<D>> sealed::Inspect<D, W> for End {}
 impl<D: DatabaseSpec, W: ChildList<D>> Inspect<D, W> for End {
-    fn count(_: &(), _: &impl Access) -> Result<usize> {
-        Ok(0)
-    }
     fn validate(
         _: &(),
         _: &W::Handles,
@@ -741,13 +748,6 @@ where
     <M::Schema as TableSpec>::Backend: Backend<M::Schema, Memory = M>,
     T: ChildList<D> + Inspect<D, W>,
 {
-    fn count(handles: &Self::Handles, access: &impl Access) -> Result<usize> {
-        let head = <M::Schema as TableSpec>::Backend::read(&PERMIT, handles.0, access, |state| {
-            Ok(<M::Schema as TableSpec>::Row::len(&state.rows))
-        })?;
-        head.checked_add(T::count(&handles.1, access)?)
-            .ok_or(Error::Limit)
-    }
     fn validate(
         handles: &Self::Handles,
         all: &W::Handles,
@@ -778,7 +778,6 @@ fn validate_table<D, S, W>(
 where
     D: DatabaseSpec,
     S: TableSpec<Key = D::Key>,
-    S::Backend: Backend<S>,
     W: ChildList<D>,
 {
     S::Backend::read(&PERMIT, reference, access, |state| {
@@ -801,17 +800,6 @@ where
         if count == 0 || foreign == 0 {
             return Ok(());
         }
-        if foreign
-            .checked_mul(core::mem::size_of::<(usize, crate::DeleteRule, D::Key)>())
-            .ok_or(Error::Limit)?
-            > budget.limits.bytes
-        {
-            return Err(Error::Limit);
-        }
-        let mut references = Vec::new();
-        references
-            .try_reserve_exact(foreign)
-            .map_err(|_| Error::Resource)?;
         let visited = S::Row::visit_rows(
             &state.rows,
             (Unbounded, Unbounded),
@@ -819,17 +807,13 @@ where
             count,
             context,
             |_, row, context| {
-                references.clear();
-                S::Indexes::references(row, &mut references)?;
-                if references.len() > foreign {
-                    return Err(Error::Corrupt);
-                }
-                for &(table, _, key) in &references {
-                    if !W::exists(all, access, RowId { table, key }, context)? {
-                        return Err(Error::MissingParent { table });
+                S::Indexes::visit_references(row, &mut |table, key| {
+                    if W::exists(all, access, RowId { table, key }, context)? {
+                        Ok(())
+                    } else {
+                        Err(Error::MissingParent { table })
                     }
-                }
-                Ok(())
+                })
             },
         )?;
         if visited != count {
@@ -883,9 +867,6 @@ where
     Children<O>: Inspect<O, Children<O>>,
     Children<N>: Build<O, N, Children<O>, A> + Inspect<N, Children<N>>,
 {
-    if limits.rows == 0 || limits.bytes == 0 {
-        return Err(Error::Limit);
-    }
     let reference = source.reference();
     {
         let old = reference.read(upgrade.scope(), memory_key::<O>())?;
@@ -906,8 +887,7 @@ where
     {
         let children = reference.children(upgrade.scope(), memory_key::<O>())?;
         let handles = children.bind(upgrade.scope())?;
-        if <Children<O> as Inspect<O, Children<O>>>::count(&handles, upgrade.scope())? > limits.rows
-        {
+        if <Children<O> as ChildList<O>>::count(&handles, upgrade.scope())? > limits.rows {
             return Err(Error::Limit);
         }
     }
