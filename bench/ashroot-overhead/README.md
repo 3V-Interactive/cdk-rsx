@@ -3,7 +3,9 @@
 This local PocketIC bench compares each Ashroot behavior with two independent,
 safe direct implementations over Nyxus, Hylix and Minima. `reference` uses split
 private owners; `flat` keeps the same collections in one private owner. The
-report selects the cheaper observed direct layout at each point. That is a
+report selects the direct layout with fewer finished replicated instructions
+at each point; upgrade compilation/management debits stay separate, with their
+observed totals shown alongside execution. That is a
 best known reference among the measured layouts, not a proof of a globally
 optimal implementation.
 
@@ -20,7 +22,8 @@ Use the pinned compiler from `tools/env.sh`, an exclusive Cargo target, a fresh
 artifact directory and a fresh result directory. The canonical builder writes
 `matrix.json` with all three roles, three engines and both upgrade versions.
 It records Newstack and SDK source identities, the exact source closure,
-prepared Wasm/Wire artifacts, Code-section bytes and local gzip size.
+prepared Wasm/Wire artifacts, Code-section bytes and deterministic local
+gzip level-6 size.
 
 ```sh
 source tools/env.sh
@@ -49,9 +52,17 @@ variant labels. Missing or failed supported cells make reporting fail. Static
 `coverage.py` success only means `SPEC_VALID`, never measured performance.
 
 When only Ashroot changes, `reuse-controls.py --variant final --output FRESH
-BASELINE_RUN...` composes the existing reference/flat samples into the new profile
+--against-artifacts NEW_MATRIX BASELINE_RUN...` composes the existing reference/flat samples into the new profile
 with their original immutable artifact and trace receipts. It records source-run
 hashes and never edits old evidence or calls reused samples fresh measurements.
+Repeat `--against-artifacts` for disjoint engine/version matrices. Every reused
+engine/version must have a candidate Ashroot image, and every candidate pair must
+be checked. Reuse requires identical captured SDK inputs, benchmark Rust sources,
+common model/protocol/runner inputs, shared Ashroot key/record/error/planner
+definitions, SDK identity and compiler/build settings. Receipts include both
+matrix and manifest hashes and the shared-source digest. Controller-only Ashroot
+implementation changes are allowed; this check does not claim that rebuilding
+the direct images against changed Ashroot would produce identical machine code.
 Analyze those partial files together with the new Ashroot runs; normal raw-trace,
 logical-work and complete-coverage checks still apply.
 
@@ -110,8 +121,9 @@ isolated component instruction samples to predict a composed call.
 
 The report compares a zero-index API insert with prepared primary100 and a
 four-index API insert with composed102 inside the same compiled image, engine
-and population. It first checks the source rows, ordered index entries and
-candidate match exactly. These composition gaps omit some integrity work and
+and population. It checks both before/after rows, ordered index entries and
+candidate match exactly. Components report entry changes while API results
+report row insertions, so gaps also include that result bookkeeping. These composition gaps omit some integrity work and
 remain separate from the primary API-versus-complete-reference comparison.
 There is no prepared primary-plus-one-Set control, so the report marks that composition
 unavailable rather than summing100+101. Differences between component samples
@@ -165,7 +177,13 @@ before the API counter and remains inside the frame/full call. Performance
 counters are interval observations, not substitutes for the finished trace.
 
 Whole-call instructions **already include** `includedPageInstructions`; never
-add the page field again. Upgrade management charges such as compilation are
+add the page field again.
+`instructionsExcludingPages` in the report removes only that finished trace's
+included page debit, retaining other execution/system charges. It is not a pure
+CPU count. Whole-call page costs cannot be subtracted from the shorter API/frame
+interval counters.
+
+Upgrade management charges such as compilation are
 recorded separately as non-Wasm instruction debits and included once in
 `totalExecutionInstructions`. For a complete single prepayment/refund pair,
 the analyzer reconciles upgrade Wasm plus management instructions with the
@@ -224,5 +242,12 @@ binary traces remain authoritative for measured limits and costs.
 
 `analyze.py` produces maintained JSON, CSV and Markdown with per-case source
 and baseline identities, observed direct alternatives, coverage status and
-unrun cells. Native counted-I/O output may be attached with repeated
+unrun cells. JSON retains before/after capacity and accounting values for every
+point; CSV exposes total accounted, heap, stable and installed-binary bytes.
+These are IC status values, not live or peak allocations. Native counted-I/O output may be attached with repeated
 `--native-counts=FILE`; that instrumentation stays outside Release Wasm.
+Attachments are checked against their successful opt0 receipt, corpus hash,
+engine/role identities and counter widths. Those receipts record start source
+status; they do not independently prove compiler/binary identity or source
+freshness throughout a native build. The frozen source workflow and canonical
+IC build receipts remain separate evidence.

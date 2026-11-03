@@ -7,6 +7,7 @@ qualification of subsequent documentation, tooling or source changes.
 
 | Workload | Latest adequate record | Scope |
 | --- | --- | --- |
+| Ashroot structural overhead, all three engines | [Structural cost qualification](../experiments/2026-11-03-ashroot-overhead/qualification.md) | 35 public methods, 231 cases, independent direct layouts, prepared components, logical contracts and matched retained-entry/bulk-table-clear changes; explicit control/SDK limits |
 | Ashroot ordinary operations, bulk clear and migrations | [Core simplification](../experiments/2026-11-03-ashroot-core/qualification.md) | Matched 1,000-row-per-table before/after, 3,996-row clear, twelve-image evolution, one 200k-source-row upgrade across DTS, source and size evidence |
 | RRT Heavy16, optional Tripwire | [Bounded SIMD LZ4 encoder](bench-2026-10-30-lz4-simd.md) | Matched complete costs, unchanged work/latency/pages and current-image recovery; [previous clock/compression round](heavy16/bench-2026-10-30-tripwire-round4.md) retains the transport tradeoffs |
 | Reusable LZ4 compression | [Encoder and decoder experiments](bench-2026-10-30-lz4-simd.md) | Staged bulk codec instructions, actual Wasm interoperability and rejected SIMD decoder paths |

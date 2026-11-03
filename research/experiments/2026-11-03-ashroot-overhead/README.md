@@ -1,5 +1,11 @@
 # Ashroot structural cost and overhead benchmark
 
+Start with the [qualification](qualification.md),
+[native structural observations](counter-summary.md) and
+[maintained bench](../../../bench/ashroot-overhead/README.md). The design brief
+below records the comparison chosen before implementation; qualified source
+generations and their measurement limits are recorded separately.
+
 3 November 2026. User request: measure the necessary underlying structure work
 for every Ashroot data API, compare Ashroot with a well-structured direct
 implementation, then optimize measured gaps. This follows the separately
