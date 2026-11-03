@@ -1,6 +1,6 @@
 # Native Nyxus useful graph work
 
-The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/c9e963a27dee9aac296d0b116fea9144c919332f/docs/graphs.md) owns application usage and API
+The [shared graph guide](https://github.com/Neutrinomic/cdk-rsx/blob/b1b321672aab1cfcbb9642d6e863f8abc5eb1982/docs/graphs.md) owns application usage and API
 scope. This fixture documents its workload and qualification commands.
 
 This standalone wasm64 fixture owns a `NyxusGraph` in a private lab memory beneath
