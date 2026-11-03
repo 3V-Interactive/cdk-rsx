@@ -38,6 +38,22 @@ extern crate self as cdk_rsx_memory_abi;
 const MAX_TYPES: usize = 512;
 const MAX_EDGES: usize = 4096;
 const MAX_DEPTH: usize = 32;
+// Every frozen graph index/range fits in u16. A range may end at MAX_EDGES;
+// targets are strictly below MAX_TYPES. These are transient catalog records,
+// independent of the persisted layouts and their u64 digest framing.
+const _: () = {
+    assert!(MAX_TYPES <= u16::MAX as usize + 1);
+    assert!(MAX_EDGES <= u16::MAX as usize);
+};
+
+#[rustc_comptime]
+fn catalog_index(value: usize) -> u16 {
+    assert!(
+        value <= u16::MAX as usize,
+        "ABI catalog index exceeds representation"
+    );
+    value as u16
+}
 
 /// Source-qualified recipe revision. Bump when traversal, initialization or
 /// allocation policy changes, even when individual field layouts stay equal.
@@ -150,8 +166,8 @@ struct Node {
     array_len: usize,
     array: Option<DynMetadata<dyn ArrayFacts>>,
     tagged: Option<DynMetadata<dyn Tagged>>,
-    first_edge: usize,
-    edge_count: usize,
+    first_edge: u16,
+    edge_count: u16,
 }
 const UNIT_DIAGNOSTIC: DynMetadata<dyn DiagnosticMeta> = const {
     TypeId::of::<()>()
@@ -174,9 +190,9 @@ const EMPTY_NODE: Node = Node {
 struct Edge {
     name: &'static str,
     role: u8,
-    variant: usize,
+    variant: u16,
     offset: usize,
-    target: usize,
+    target: u16,
 }
 const EMPTY_EDGE: Edge = Edge {
     name: "",
@@ -266,11 +282,13 @@ impl Physical {
                 );
                 let mut variants = 0;
                 let mut used = [false; 256];
-                for edge in &self.edges[node.first_edge..node.first_edge + node.edge_count] {
+                for edge in &self.edges
+                    [node.first_edge as usize..node.first_edge as usize + node.edge_count as usize]
+                {
                     if edge.role == 4 {
                         let case = &recipe.variants[variants];
                         assert!(
-                            edge.variant == variants && edge.name == case.name,
+                            edge.variant as usize == variants && edge.name == case.name,
                             "tag recipe case mismatch"
                         );
                         assert!(!used[case.value as usize], "tag recipe duplicate value");
@@ -299,7 +317,9 @@ impl Physical {
                 }
             }
             hash.update((node.edge_count as u64).to_le_bytes());
-            for edge in &self.edges[node.first_edge..node.first_edge + node.edge_count] {
+            for edge in &self.edges
+                [node.first_edge as usize..node.first_edge as usize + node.edge_count as usize]
+            {
                 hash.update([edge.role]);
                 hash.update((edge.variant as u64).to_le_bytes());
                 hash.update((edge.offset as u64).to_le_bytes());
@@ -447,7 +467,8 @@ const fn intern(types: &mut [TypeId; MAX_TYPES], count: &mut usize, id: TypeId) 
     *count += 1;
     index
 }
-const fn edge(
+#[rustc_comptime]
+fn edge(
     graph: &mut Builder,
     types: &mut [TypeId; MAX_TYPES],
     count: &mut usize,
@@ -465,9 +486,9 @@ const fn edge(
     graph.edges[graph.edge_count] = Edge {
         name,
         role,
-        variant,
+        variant: catalog_index(variant),
         offset,
-        target,
+        target: catalog_index(target),
     };
     graph.edge_count += 1;
 }
@@ -745,8 +766,8 @@ fn build(root: TypeId, diagnostics: bool) -> PhysicalDiagnostics {
             array_len,
             array,
             tagged,
-            first_edge: first,
-            edge_count: result.edge_count - first,
+            first_edge: catalog_index(first),
+            edge_count: catalog_index(result.edge_count - first),
         };
         index += 1;
     }
@@ -965,6 +986,27 @@ mod tests {
         const WITHOUT_NAMES: PhysicalDiagnostics = build(TypeId::of::<Root>(), false);
         assert!(WITHOUT_NAMES.names.is_empty());
         assert_eq!(PLAIN.digest(), WITHOUT_NAMES.physical().digest());
+    }
+    #[test]
+    #[cfg(target_pointer_width = "64")]
+    fn bounded_catalog_records_are_compact_and_keep_the_legacy_digest() {
+        #[repr(C)]
+        struct Record {
+            value: u64,
+        }
+        const ABI: Physical = physical::<Vec<Record>>();
+        assert_eq!(core::mem::size_of::<Node>(), 48);
+        assert_eq!(core::mem::size_of::<Edge>(), 32);
+        // Exact native64 digest captured by the pinned compiler from the
+        // pre-narrowing catalog. Nominal type names do not enter this recipe.
+        assert_eq!(
+            ABI.digest(),
+            [
+                0xc3, 0x45, 0x42, 0xea, 0x96, 0xde, 0x78, 0x94, 0x62, 0xb8, 0xc4, 0x07, 0x4d, 0xcd,
+                0x02, 0x4d, 0x14, 0xb3, 0xfc, 0xef, 0xe9, 0xa2, 0x20, 0x20, 0x29, 0x99, 0x16, 0x00,
+                0x70, 0xa5, 0x0d, 0x68,
+            ]
+        );
     }
     #[test]
     fn field_order_and_element_shape_change_digest() {
