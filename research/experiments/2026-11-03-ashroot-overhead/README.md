@@ -81,9 +81,10 @@ state, ordinary refusals, bounds, owning input disposal and IC trap rollback.
 Migration cases stay within one upgrade, using a populated source mode and an
 empty matched upgrade to expose fixed costs without hiding whole-upgrade totals.
 
-Native counted builds establish comparisons, provider/node/header traffic,
-value decodes, projections, actual allocation and retirement. Counters stay out
-of release Wasm. Canonical IC builds measure full replicated instructions,
+Native counted builds establish ID comparisons, key/value codecs, validation,
+projections, factories and body bytes. Provider/node/header and allocator traffic
+are not yet separately instrumented; ownership tests and IC page traces remain
+separate evidence. Counters stay out of release Wasm. Canonical IC builds measure full replicated instructions,
 included page charges, cycles, returned/completed work, memory and artifact size.
 Keep every baseline, failed attempt and source/build receipt in fresh directories.
 

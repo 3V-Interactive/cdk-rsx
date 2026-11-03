@@ -1,0 +1,8728 @@
+{
+  "format": "ashroot-overhead-cases-v1",
+  "engines": [
+    "nyxus",
+    "hylix",
+    "minima"
+  ],
+  "roles": [
+    "ashroot",
+    "reference",
+    "flat"
+  ],
+  "populations": {
+    "small": [
+      32
+    ],
+    "scale": [
+      32,
+      1024
+    ]
+  },
+  "required_methods": [
+    "Database.create",
+    "Database.bind",
+    "Database.minima_root",
+    "Database.read",
+    "Database.with_row",
+    "Database.contains_key",
+    "Database.insert",
+    "Database.replace",
+    "Database.upsert",
+    "Database.update_with",
+    "Database.insert_many",
+    "Database.replace_many",
+    "Database.upsert_many",
+    "Database.atomic",
+    "Database.remove_with_effects",
+    "Database.remove_many",
+    "Database.clear_table",
+    "Database.remove",
+    "Database.clear_all",
+    "TableRead.len",
+    "TableRead.is_empty",
+    "TableRead.scan_keys",
+    "TableRead.with_row",
+    "TableRead.contains_key",
+    "TableRead.rows",
+    "TableRead.lookup",
+    "TableRead.index_rows",
+    "TableRead.visit_rows",
+    "TableRead.query",
+    "TableRead.index",
+    "IndexView.len",
+    "IndexView.is_empty",
+    "IndexView.scan",
+    "IndexView.first",
+    "IndexView.entries"
+  ],
+  "compile_only": [
+    "record!",
+    "table!",
+    "projection!",
+    "nullable_projection!",
+    "database!",
+    "list!",
+    "positions!",
+    "source contracts",
+    "schema membership"
+  ],
+  "cases": [
+    {
+      "id": "frame-hit",
+      "op": "EMPTY",
+      "table": 2,
+      "populations": "scale",
+      "covers": [],
+      "request": {
+        "key": "$hit"
+      }
+    },
+    {
+      "id": "read-empty-hit",
+      "op": "READ",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.read"
+      ],
+      "request": {
+        "key": "$hit"
+      }
+    },
+    {
+      "id": "db-with-row-hit",
+      "op": "DB_WITH_ROW",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.with_row"
+      ],
+      "request": {
+        "key": "$hit"
+      }
+    },
+    {
+      "id": "db-with-row-miss",
+      "op": "DB_WITH_ROW",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.with_row"
+      ],
+      "request": {
+        "key": "$miss"
+      }
+    },
+    {
+      "id": "table-with-row-hit",
+      "op": "TABLE_WITH_ROW",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.with_row"
+      ],
+      "request": {
+        "key": "$hit"
+      }
+    },
+    {
+      "id": "table-with-row-miss",
+      "op": "TABLE_WITH_ROW",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.with_row"
+      ],
+      "request": {
+        "key": "$miss"
+      }
+    },
+    {
+      "id": "db-contains-hit",
+      "op": "DB_CONTAINS",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.contains_key"
+      ],
+      "request": {
+        "key": "$hit"
+      }
+    },
+    {
+      "id": "db-contains-miss",
+      "op": "DB_CONTAINS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.contains_key"
+      ],
+      "request": {
+        "key": "$miss"
+      }
+    },
+    {
+      "id": "table-contains-hit",
+      "op": "TABLE_CONTAINS",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.contains_key"
+      ],
+      "request": {
+        "key": "$hit"
+      }
+    },
+    {
+      "id": "table-contains-miss",
+      "op": "TABLE_CONTAINS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.contains_key"
+      ],
+      "request": {
+        "key": "$miss"
+      }
+    },
+    {
+      "id": "length-nonempty",
+      "op": "LEN",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.len"
+      ],
+      "request": {}
+    },
+    {
+      "id": "length-zero",
+      "op": "LEN",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.len"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "empty-nonempty",
+      "op": "IS_EMPTY",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.is_empty"
+      ],
+      "request": {}
+    },
+    {
+      "id": "empty-zero",
+      "op": "IS_EMPTY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.is_empty"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "scan-keys-all",
+      "op": "SCAN_KEYS",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.scan_keys"
+      ],
+      "request": {
+        "limit": 16
+      }
+    },
+    {
+      "id": "scan-keys-zero",
+      "op": "SCAN_KEYS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.scan_keys"
+      ],
+      "request": {
+        "limit": 0
+      }
+    },
+    {
+      "id": "scan-keys-bounded",
+      "op": "SCAN_KEYS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.scan_keys"
+      ],
+      "request": {
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 10
+          },
+          "upper_kind": 2,
+          "upper": {
+            "a": 20
+          }
+        }
+      }
+    },
+    {
+      "id": "scan-keys-after",
+      "op": "SCAN_KEYS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.scan_keys"
+      ],
+      "request": {
+        "after": [
+          {},
+          16
+        ],
+        "limit": 8
+      }
+    },
+    {
+      "id": "scan-keys-reversed",
+      "op": "SCAN_KEYS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.scan_keys"
+      ],
+      "request": {
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 20
+          },
+          "upper_kind": 1,
+          "upper": {
+            "a": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "scan-keys-empty",
+      "op": "SCAN_KEYS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.scan_keys"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "scan-keys-bad-kind",
+      "op": "SCAN_KEYS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.scan_keys"
+      ],
+      "request": {
+        "bounds": {
+          "lower_kind": 3
+        }
+      }
+    },
+    {
+      "id": "rows-all",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 10000,
+        "visits": 10000
+      }
+    },
+    {
+      "id": "rows-prefix",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 3,
+        "visits": 8
+      }
+    },
+    {
+      "id": "rows-zero",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 0,
+        "visits": 0
+      }
+    },
+    {
+      "id": "rows-filter",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 5,
+        "visits": 20,
+        "filter": 3
+      }
+    },
+    {
+      "id": "rows-mapper-first",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "fail_at": 1
+      }
+    },
+    {
+      "id": "rows-mapper-third",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "fail_at": 3
+      }
+    },
+    {
+      "id": "rows-empty",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "rows-bounded",
+      "op": "ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 10
+          },
+          "upper_kind": 2,
+          "upper": {
+            "a": 20
+          }
+        },
+        "after": [
+          {},
+          12
+        ],
+        "visits": 8,
+        "limit": 8
+      }
+    },
+    {
+      "id": "visit-all",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 10000,
+        "visits": 10000
+      }
+    },
+    {
+      "id": "visit-prefix",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 3,
+        "visits": 8
+      }
+    },
+    {
+      "id": "visit-zero",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 0,
+        "visits": 0
+      }
+    },
+    {
+      "id": "visit-filter",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "limit": 5,
+        "visits": 20,
+        "filter": 3
+      }
+    },
+    {
+      "id": "visit-mapper-first",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "fail_at": 1
+      }
+    },
+    {
+      "id": "visit-mapper-third",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "fail_at": 3
+      }
+    },
+    {
+      "id": "visit-empty",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "visit-bounded",
+      "op": "VISIT_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.visit_rows",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 10
+          },
+          "upper_kind": 2,
+          "upper": {
+            "a": 20
+          }
+        },
+        "after": [
+          {},
+          12
+        ],
+        "visits": 8,
+        "limit": 8
+      }
+    },
+    {
+      "id": "lookup-ordered",
+      "op": "LOOKUP",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "keys": [
+          1,
+          3,
+          2,
+          1,
+          999999
+        ],
+        "visits": 5,
+        "limit": 5
+      }
+    },
+    {
+      "id": "lookup-prefix",
+      "op": "LOOKUP",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "visits": 2,
+        "limit": 10
+      }
+    },
+    {
+      "id": "lookup-take",
+      "op": "LOOKUP",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "visits": 5,
+        "limit": 2
+      }
+    },
+    {
+      "id": "lookup-zero",
+      "op": "LOOKUP",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2
+        ],
+        "visits": 20,
+        "limit": 0
+      }
+    },
+    {
+      "id": "lookup-filter",
+      "op": "LOOKUP",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "visits": 8,
+        "limit": 3,
+        "filter": 3
+      }
+    },
+    {
+      "id": "lookup-error",
+      "op": "LOOKUP",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.next",
+        "Iterator.fused"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "visits": 4,
+        "fail_at": 3
+      }
+    },
+    {
+      "id": "rows-hint-initial",
+      "op": "ROWS_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 0,
+        "visits": 8,
+        "keys": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "rows-hint-partial",
+      "op": "ROWS_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 2,
+        "visits": 8,
+        "keys": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "rows-hint-filter",
+      "op": "ROWS_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 2,
+        "visits": 8,
+        "filter": 3,
+        "keys": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "rows-hint-exhausted",
+      "op": "ROWS_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.rows",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 100,
+        "visits": 100,
+        "keys": [
+          1,
+          2
+        ]
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "lookup-hint-initial",
+      "op": "LOOKUP_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 0,
+        "visits": 8,
+        "keys": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "lookup-hint-partial",
+      "op": "LOOKUP_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 2,
+        "visits": 8,
+        "keys": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "lookup-hint-filter",
+      "op": "LOOKUP_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 2,
+        "visits": 8,
+        "filter": 3,
+        "keys": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "lookup-hint-exhausted",
+      "op": "LOOKUP_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.lookup",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 100,
+        "visits": 100,
+        "keys": [
+          1,
+          2
+        ]
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "entries-hint-initial",
+      "op": "ENTRIES_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 0,
+        "visits": 8,
+        "keys": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "entries-hint-partial",
+      "op": "ENTRIES_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 2,
+        "visits": 8,
+        "keys": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "entries-hint-filter",
+      "op": "ENTRIES_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 2,
+        "visits": 8,
+        "filter": 3,
+        "keys": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "entries-hint-exhausted",
+      "op": "ENTRIES_HINT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.size_hint"
+      ],
+      "request": {
+        "limit": 100,
+        "visits": 100,
+        "keys": [
+          1,
+          2
+        ]
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "index-view",
+      "op": "INDEX_VIEW",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.index"
+      ],
+      "request": {
+        "index": 0
+      }
+    },
+    {
+      "id": "query-view",
+      "op": "QUERY_VIEW",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.query"
+      ],
+      "request": {
+        "index": 0
+      }
+    },
+    {
+      "id": "custom-query",
+      "op": "QUERY_VIEW",
+      "table": 11,
+      "populations": "small",
+      "covers": [
+        "TableRead.query",
+        "Definition.query"
+      ],
+      "request": {}
+    },
+    {
+      "id": "index-length",
+      "op": "INDEX_LEN",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "IndexView.len"
+      ],
+      "request": {
+        "index": 3
+      }
+    },
+    {
+      "id": "index-length-zero",
+      "op": "INDEX_LEN",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.len"
+      ],
+      "request": {
+        "index": 3
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "index-empty",
+      "op": "INDEX_IS_EMPTY",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "IndexView.is_empty"
+      ],
+      "request": {
+        "index": 3
+      }
+    },
+    {
+      "id": "index-empty-zero",
+      "op": "INDEX_IS_EMPTY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.is_empty"
+      ],
+      "request": {
+        "index": 3
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "index-first-hit",
+      "op": "INDEX_FIRST",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.first"
+      ],
+      "request": {
+        "index": 0,
+        "bounds": {
+          "lower": {
+            "a": 37
+          }
+        }
+      }
+    },
+    {
+      "id": "index-first-miss",
+      "op": "INDEX_FIRST",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.first"
+      ],
+      "request": {
+        "index": 0,
+        "bounds": {
+          "lower": {
+            "a": 999
+          }
+        }
+      }
+    },
+    {
+      "id": "index-first-name",
+      "op": "INDEX_FIRST",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.first"
+      ],
+      "request": {
+        "index": 1,
+        "bounds": {
+          "lower": {
+            "text": "user-0000000000000001"
+          }
+        }
+      }
+    },
+    {
+      "id": "index-scan-score",
+      "op": "INDEX_SCAN",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "IndexView.scan",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3,
+        "limit": 100,
+        "visits": 100
+      }
+    },
+    {
+      "id": "index-scan-zero",
+      "op": "INDEX_SCAN",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.scan",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3,
+        "limit": 0,
+        "visits": 100
+      }
+    },
+    {
+      "id": "index-scan-country-after",
+      "op": "INDEX_SCAN",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.scan",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 2,
+        "after": [
+          {
+            "a": 4
+          },
+          5
+        ],
+        "limit": 8,
+        "visits": 8
+      }
+    },
+    {
+      "id": "index-scan-text",
+      "op": "INDEX_SCAN",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.scan",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 1,
+        "limit": 16,
+        "visits": 16
+      }
+    },
+    {
+      "id": "index-scan-bounds",
+      "op": "INDEX_SCAN",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.scan",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 0,
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 20
+          },
+          "upper_kind": 2,
+          "upper": {
+            "a": 80
+          }
+        },
+        "limit": 8,
+        "visits": 8
+      }
+    },
+    {
+      "id": "index-scan-empty",
+      "op": "INDEX_SCAN",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.scan",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "entries-score",
+      "op": "INDEX_ENTRIES",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3,
+        "limit": 100,
+        "visits": 100
+      }
+    },
+    {
+      "id": "entries-zero",
+      "op": "INDEX_ENTRIES",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3,
+        "limit": 0,
+        "visits": 100
+      }
+    },
+    {
+      "id": "entries-country-after",
+      "op": "INDEX_ENTRIES",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 2,
+        "after": [
+          {
+            "a": 4
+          },
+          5
+        ],
+        "limit": 8,
+        "visits": 8
+      }
+    },
+    {
+      "id": "entries-text",
+      "op": "INDEX_ENTRIES",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 1,
+        "limit": 16,
+        "visits": 16
+      }
+    },
+    {
+      "id": "entries-bounds",
+      "op": "INDEX_ENTRIES",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 0,
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 20
+          },
+          "upper_kind": 2,
+          "upper": {
+            "a": 80
+          }
+        },
+        "limit": 8,
+        "visits": 8
+      }
+    },
+    {
+      "id": "entries-empty",
+      "op": "INDEX_ENTRIES",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "index-rows-score",
+      "op": "INDEX_ROWS",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "TableRead.index_rows",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3,
+        "limit": 100,
+        "visits": 100
+      }
+    },
+    {
+      "id": "index-rows-zero",
+      "op": "INDEX_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.index_rows",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3,
+        "limit": 0,
+        "visits": 100
+      }
+    },
+    {
+      "id": "index-rows-country-after",
+      "op": "INDEX_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.index_rows",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 2,
+        "after": [
+          {
+            "a": 4
+          },
+          5
+        ],
+        "limit": 8,
+        "visits": 8
+      }
+    },
+    {
+      "id": "index-rows-text",
+      "op": "INDEX_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.index_rows",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 1,
+        "limit": 16,
+        "visits": 16
+      }
+    },
+    {
+      "id": "index-rows-bounds",
+      "op": "INDEX_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.index_rows",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 0,
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 20
+          },
+          "upper_kind": 2,
+          "upper": {
+            "a": 80
+          }
+        },
+        "limit": 8,
+        "visits": 8
+      }
+    },
+    {
+      "id": "index-rows-empty",
+      "op": "INDEX_ROWS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "TableRead.index_rows",
+        "Iterator.next"
+      ],
+      "request": {
+        "index": 3
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "descending-tie-order",
+      "op": "INDEX_ROWS",
+      "table": 1,
+      "populations": "small",
+      "covers": [
+        "TableRead.index_rows",
+        "Descending"
+      ],
+      "request": {
+        "limit": 100,
+        "visits": 100,
+        "filter": 1
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 1,
+            "key": 3,
+            "row": {
+              "seed": 3,
+              "patch": {
+                "score": 100
+              }
+            }
+          },
+          {
+            "table": 1,
+            "key": 1,
+            "row": {
+              "seed": 1,
+              "patch": {
+                "score": 100
+              }
+            }
+          },
+          {
+            "table": 1,
+            "key": 2,
+            "row": {
+              "seed": 2,
+              "patch": {
+                "score": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "composite-range",
+      "op": "INDEX_ENTRIES",
+      "table": 10,
+      "populations": "small",
+      "covers": [
+        "IndexView.entries",
+        "Composite"
+      ],
+      "request": {
+        "index": 0,
+        "limit": 16,
+        "visits": 16,
+        "bounds": {
+          "lower_kind": 1,
+          "lower": {
+            "a": 2,
+            "b": 0
+          },
+          "upper_kind": 1,
+          "upper": {
+            "a": 8,
+            "b": 1000
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-table-0",
+      "op": "INSERT",
+      "table": 0,
+      "populations": "scale",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-table-1",
+      "op": "INSERT",
+      "table": 1,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-table-2",
+      "op": "INSERT",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-table-3",
+      "op": "INSERT",
+      "table": 3,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-table-4",
+      "op": "INSERT",
+      "table": 4,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-table-10",
+      "op": "INSERT",
+      "table": 10,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-table-11",
+      "op": "INSERT",
+      "table": 11,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-four-minimum",
+      "op": "INSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "minimum": {
+        "primary_mutations": 1,
+        "index_insertions": 4,
+        "validations": 1,
+        "projections": 4
+      }
+    },
+    {
+      "id": "insert-duplicate",
+      "op": "INSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": "$new"
+        }
+      }
+    },
+    {
+      "id": "insert-invalid-age",
+      "op": "INSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new",
+          "patch": {
+            "age": 201
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-long-name",
+      "op": "INSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "patch": {
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-unique",
+      "op": "INSERT",
+      "table": 3,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new",
+          "patch": {
+            "name": "user-0000000000000001"
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-sparse-absent",
+      "op": "INSERT",
+      "table": 4,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new",
+          "patch": {
+            "enabled": false
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-missing-parent",
+      "op": "INSERT",
+      "table": 6,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new",
+          "patch": {
+            "owner": "$miss",
+            "has_owner": true
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-bad-canonical-null",
+      "op": "INSERT",
+      "table": 6,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new",
+          "patch": {
+            "owner": 1,
+            "has_owner": false
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-self-reference",
+      "op": "INSERT",
+      "table": 9,
+      "populations": "small",
+      "covers": [
+        "Database.insert"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new",
+          "patch": {
+            "owner": "$new",
+            "has_owner": true
+          }
+        }
+      }
+    },
+    {
+      "id": "replace-same",
+      "op": "REPLACE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1
+        }
+      }
+    },
+    {
+      "id": "replace-score-only",
+      "op": "REPLACE",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "score": 700
+          }
+        }
+      }
+    },
+    {
+      "id": "replace-all-indexes",
+      "op": "REPLACE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 100,
+          "patch": {
+            "name": "new-name"
+          }
+        }
+      }
+    },
+    {
+      "id": "replace-missing",
+      "op": "REPLACE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": "$miss",
+        "row": {
+          "seed": "$miss"
+        }
+      }
+    },
+    {
+      "id": "replace-invalid",
+      "op": "REPLACE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "country": 1000
+          }
+        }
+      }
+    },
+    {
+      "id": "upsert-same",
+      "op": "UPSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1
+        }
+      }
+    },
+    {
+      "id": "upsert-score-only",
+      "op": "UPSERT",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.upsert"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "score": 700
+          }
+        }
+      }
+    },
+    {
+      "id": "upsert-all-indexes",
+      "op": "UPSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 100,
+          "patch": {
+            "name": "new-name"
+          }
+        }
+      }
+    },
+    {
+      "id": "upsert-missing",
+      "op": "UPSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert"
+      ],
+      "request": {
+        "key": "$miss",
+        "row": {
+          "seed": "$miss"
+        }
+      }
+    },
+    {
+      "id": "upsert-invalid",
+      "op": "UPSERT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "country": 1000
+          }
+        }
+      }
+    },
+    {
+      "id": "update-same",
+      "op": "UPDATE_WITH",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.update_with"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1
+        }
+      }
+    },
+    {
+      "id": "update-score-only",
+      "op": "UPDATE_WITH",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.update_with"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "score": 700
+          }
+        }
+      }
+    },
+    {
+      "id": "update-all-indexes",
+      "op": "UPDATE_WITH",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.update_with"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 100,
+          "patch": {
+            "name": "new-name"
+          }
+        }
+      }
+    },
+    {
+      "id": "update-missing",
+      "op": "UPDATE_WITH",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.update_with"
+      ],
+      "request": {
+        "key": "$miss",
+        "row": {
+          "seed": "$miss"
+        }
+      }
+    },
+    {
+      "id": "update-invalid",
+      "op": "UPDATE_WITH",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.update_with"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "country": 1000
+          }
+        }
+      }
+    },
+    {
+      "id": "update-factory-refusal",
+      "op": "UPDATE_WITH",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.update_with"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1
+        },
+        "fail_at": 1
+      }
+    },
+    {
+      "id": "replace-unique-refusal",
+      "op": "REPLACE",
+      "table": 3,
+      "populations": "small",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "name": "user-0000000000000002"
+          }
+        }
+      }
+    },
+    {
+      "id": "replace-sparse-absence",
+      "op": "REPLACE",
+      "table": 4,
+      "populations": "small",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "enabled": false
+          }
+        }
+      }
+    },
+    {
+      "id": "replace-sparse-presence",
+      "op": "REPLACE",
+      "table": 4,
+      "populations": "small",
+      "covers": [
+        "Database.replace"
+      ],
+      "request": {
+        "key": 3,
+        "row": {
+          "seed": 3,
+          "patch": {
+            "enabled": true
+          }
+        }
+      }
+    },
+    {
+      "id": "insert-batch-0",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [],
+        "visits": 0
+      }
+    },
+    {
+      "id": "insert-batch-1",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ]
+        ],
+        "visits": 1
+      }
+    },
+    {
+      "id": "insert-batch-16",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "insert-batch-100",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ],
+          [
+            1016,
+            {
+              "seed": 1016
+            }
+          ],
+          [
+            1017,
+            {
+              "seed": 1017
+            }
+          ],
+          [
+            1018,
+            {
+              "seed": 1018
+            }
+          ],
+          [
+            1019,
+            {
+              "seed": 1019
+            }
+          ],
+          [
+            1020,
+            {
+              "seed": 1020
+            }
+          ],
+          [
+            1021,
+            {
+              "seed": 1021
+            }
+          ],
+          [
+            1022,
+            {
+              "seed": 1022
+            }
+          ],
+          [
+            1023,
+            {
+              "seed": 1023
+            }
+          ],
+          [
+            1024,
+            {
+              "seed": 1024
+            }
+          ],
+          [
+            1025,
+            {
+              "seed": 1025
+            }
+          ],
+          [
+            1026,
+            {
+              "seed": 1026
+            }
+          ],
+          [
+            1027,
+            {
+              "seed": 1027
+            }
+          ],
+          [
+            1028,
+            {
+              "seed": 1028
+            }
+          ],
+          [
+            1029,
+            {
+              "seed": 1029
+            }
+          ],
+          [
+            1030,
+            {
+              "seed": 1030
+            }
+          ],
+          [
+            1031,
+            {
+              "seed": 1031
+            }
+          ],
+          [
+            1032,
+            {
+              "seed": 1032
+            }
+          ],
+          [
+            1033,
+            {
+              "seed": 1033
+            }
+          ],
+          [
+            1034,
+            {
+              "seed": 1034
+            }
+          ],
+          [
+            1035,
+            {
+              "seed": 1035
+            }
+          ],
+          [
+            1036,
+            {
+              "seed": 1036
+            }
+          ],
+          [
+            1037,
+            {
+              "seed": 1037
+            }
+          ],
+          [
+            1038,
+            {
+              "seed": 1038
+            }
+          ],
+          [
+            1039,
+            {
+              "seed": 1039
+            }
+          ],
+          [
+            1040,
+            {
+              "seed": 1040
+            }
+          ],
+          [
+            1041,
+            {
+              "seed": 1041
+            }
+          ],
+          [
+            1042,
+            {
+              "seed": 1042
+            }
+          ],
+          [
+            1043,
+            {
+              "seed": 1043
+            }
+          ],
+          [
+            1044,
+            {
+              "seed": 1044
+            }
+          ],
+          [
+            1045,
+            {
+              "seed": 1045
+            }
+          ],
+          [
+            1046,
+            {
+              "seed": 1046
+            }
+          ],
+          [
+            1047,
+            {
+              "seed": 1047
+            }
+          ],
+          [
+            1048,
+            {
+              "seed": 1048
+            }
+          ],
+          [
+            1049,
+            {
+              "seed": 1049
+            }
+          ],
+          [
+            1050,
+            {
+              "seed": 1050
+            }
+          ],
+          [
+            1051,
+            {
+              "seed": 1051
+            }
+          ],
+          [
+            1052,
+            {
+              "seed": 1052
+            }
+          ],
+          [
+            1053,
+            {
+              "seed": 1053
+            }
+          ],
+          [
+            1054,
+            {
+              "seed": 1054
+            }
+          ],
+          [
+            1055,
+            {
+              "seed": 1055
+            }
+          ],
+          [
+            1056,
+            {
+              "seed": 1056
+            }
+          ],
+          [
+            1057,
+            {
+              "seed": 1057
+            }
+          ],
+          [
+            1058,
+            {
+              "seed": 1058
+            }
+          ],
+          [
+            1059,
+            {
+              "seed": 1059
+            }
+          ],
+          [
+            1060,
+            {
+              "seed": 1060
+            }
+          ],
+          [
+            1061,
+            {
+              "seed": 1061
+            }
+          ],
+          [
+            1062,
+            {
+              "seed": 1062
+            }
+          ],
+          [
+            1063,
+            {
+              "seed": 1063
+            }
+          ],
+          [
+            1064,
+            {
+              "seed": 1064
+            }
+          ],
+          [
+            1065,
+            {
+              "seed": 1065
+            }
+          ],
+          [
+            1066,
+            {
+              "seed": 1066
+            }
+          ],
+          [
+            1067,
+            {
+              "seed": 1067
+            }
+          ],
+          [
+            1068,
+            {
+              "seed": 1068
+            }
+          ],
+          [
+            1069,
+            {
+              "seed": 1069
+            }
+          ],
+          [
+            1070,
+            {
+              "seed": 1070
+            }
+          ],
+          [
+            1071,
+            {
+              "seed": 1071
+            }
+          ],
+          [
+            1072,
+            {
+              "seed": 1072
+            }
+          ],
+          [
+            1073,
+            {
+              "seed": 1073
+            }
+          ],
+          [
+            1074,
+            {
+              "seed": 1074
+            }
+          ],
+          [
+            1075,
+            {
+              "seed": 1075
+            }
+          ],
+          [
+            1076,
+            {
+              "seed": 1076
+            }
+          ],
+          [
+            1077,
+            {
+              "seed": 1077
+            }
+          ],
+          [
+            1078,
+            {
+              "seed": 1078
+            }
+          ],
+          [
+            1079,
+            {
+              "seed": 1079
+            }
+          ],
+          [
+            1080,
+            {
+              "seed": 1080
+            }
+          ],
+          [
+            1081,
+            {
+              "seed": 1081
+            }
+          ],
+          [
+            1082,
+            {
+              "seed": 1082
+            }
+          ],
+          [
+            1083,
+            {
+              "seed": 1083
+            }
+          ],
+          [
+            1084,
+            {
+              "seed": 1084
+            }
+          ],
+          [
+            1085,
+            {
+              "seed": 1085
+            }
+          ],
+          [
+            1086,
+            {
+              "seed": 1086
+            }
+          ],
+          [
+            1087,
+            {
+              "seed": 1087
+            }
+          ],
+          [
+            1088,
+            {
+              "seed": 1088
+            }
+          ],
+          [
+            1089,
+            {
+              "seed": 1089
+            }
+          ],
+          [
+            1090,
+            {
+              "seed": 1090
+            }
+          ],
+          [
+            1091,
+            {
+              "seed": 1091
+            }
+          ],
+          [
+            1092,
+            {
+              "seed": 1092
+            }
+          ],
+          [
+            1093,
+            {
+              "seed": 1093
+            }
+          ],
+          [
+            1094,
+            {
+              "seed": 1094
+            }
+          ],
+          [
+            1095,
+            {
+              "seed": 1095
+            }
+          ],
+          [
+            1096,
+            {
+              "seed": 1096
+            }
+          ],
+          [
+            1097,
+            {
+              "seed": 1097
+            }
+          ],
+          [
+            1098,
+            {
+              "seed": 1098
+            }
+          ],
+          [
+            1099,
+            {
+              "seed": 1099
+            }
+          ]
+        ],
+        "visits": 100
+      }
+    },
+    {
+      "id": "insert-batch-failure-0",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "insert-batch-failure-7",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "insert-batch-failure-15",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "insert-batch-suffix",
+      "op": "INSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.insert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 7
+      }
+    },
+    {
+      "id": "replace-batch-0",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [],
+        "visits": 0
+      }
+    },
+    {
+      "id": "replace-batch-1",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ]
+        ],
+        "visits": 1
+      }
+    },
+    {
+      "id": "replace-batch-16",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "replace-batch-100",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015
+            }
+          ],
+          [
+            17,
+            {
+              "seed": 1016
+            }
+          ],
+          [
+            18,
+            {
+              "seed": 1017
+            }
+          ],
+          [
+            19,
+            {
+              "seed": 1018
+            }
+          ],
+          [
+            20,
+            {
+              "seed": 1019
+            }
+          ],
+          [
+            21,
+            {
+              "seed": 1020
+            }
+          ],
+          [
+            22,
+            {
+              "seed": 1021
+            }
+          ],
+          [
+            23,
+            {
+              "seed": 1022
+            }
+          ],
+          [
+            24,
+            {
+              "seed": 1023
+            }
+          ],
+          [
+            25,
+            {
+              "seed": 1024
+            }
+          ],
+          [
+            26,
+            {
+              "seed": 1025
+            }
+          ],
+          [
+            27,
+            {
+              "seed": 1026
+            }
+          ],
+          [
+            28,
+            {
+              "seed": 1027
+            }
+          ],
+          [
+            29,
+            {
+              "seed": 1028
+            }
+          ],
+          [
+            30,
+            {
+              "seed": 1029
+            }
+          ],
+          [
+            31,
+            {
+              "seed": 1030
+            }
+          ],
+          [
+            32,
+            {
+              "seed": 1031
+            }
+          ],
+          [
+            1,
+            {
+              "seed": 1032
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1033
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1034
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1035
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1036
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1037
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1038
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1039
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1040
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1041
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1042
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1043
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1044
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1045
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1046
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1047
+            }
+          ],
+          [
+            17,
+            {
+              "seed": 1048
+            }
+          ],
+          [
+            18,
+            {
+              "seed": 1049
+            }
+          ],
+          [
+            19,
+            {
+              "seed": 1050
+            }
+          ],
+          [
+            20,
+            {
+              "seed": 1051
+            }
+          ],
+          [
+            21,
+            {
+              "seed": 1052
+            }
+          ],
+          [
+            22,
+            {
+              "seed": 1053
+            }
+          ],
+          [
+            23,
+            {
+              "seed": 1054
+            }
+          ],
+          [
+            24,
+            {
+              "seed": 1055
+            }
+          ],
+          [
+            25,
+            {
+              "seed": 1056
+            }
+          ],
+          [
+            26,
+            {
+              "seed": 1057
+            }
+          ],
+          [
+            27,
+            {
+              "seed": 1058
+            }
+          ],
+          [
+            28,
+            {
+              "seed": 1059
+            }
+          ],
+          [
+            29,
+            {
+              "seed": 1060
+            }
+          ],
+          [
+            30,
+            {
+              "seed": 1061
+            }
+          ],
+          [
+            31,
+            {
+              "seed": 1062
+            }
+          ],
+          [
+            32,
+            {
+              "seed": 1063
+            }
+          ],
+          [
+            1,
+            {
+              "seed": 1064
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1065
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1066
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1067
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1068
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1069
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1070
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1071
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1072
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1073
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1074
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1075
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1076
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1077
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1078
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1079
+            }
+          ],
+          [
+            17,
+            {
+              "seed": 1080
+            }
+          ],
+          [
+            18,
+            {
+              "seed": 1081
+            }
+          ],
+          [
+            19,
+            {
+              "seed": 1082
+            }
+          ],
+          [
+            20,
+            {
+              "seed": 1083
+            }
+          ],
+          [
+            21,
+            {
+              "seed": 1084
+            }
+          ],
+          [
+            22,
+            {
+              "seed": 1085
+            }
+          ],
+          [
+            23,
+            {
+              "seed": 1086
+            }
+          ],
+          [
+            24,
+            {
+              "seed": 1087
+            }
+          ],
+          [
+            25,
+            {
+              "seed": 1088
+            }
+          ],
+          [
+            26,
+            {
+              "seed": 1089
+            }
+          ],
+          [
+            27,
+            {
+              "seed": 1090
+            }
+          ],
+          [
+            28,
+            {
+              "seed": 1091
+            }
+          ],
+          [
+            29,
+            {
+              "seed": 1092
+            }
+          ],
+          [
+            30,
+            {
+              "seed": 1093
+            }
+          ],
+          [
+            31,
+            {
+              "seed": 1094
+            }
+          ],
+          [
+            32,
+            {
+              "seed": 1095
+            }
+          ],
+          [
+            1,
+            {
+              "seed": 1096
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1097
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1098
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1099
+            }
+          ]
+        ],
+        "visits": 100
+      }
+    },
+    {
+      "id": "replace-batch-failure-0",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            999999,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "replace-batch-failure-7",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            999999,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "replace-batch-failure-15",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            999999,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "replace-batch-suffix",
+      "op": "REPLACE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.replace_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 7
+      }
+    },
+    {
+      "id": "upsert-batch-0",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [],
+        "visits": 0
+      }
+    },
+    {
+      "id": "upsert-batch-1",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ]
+        ],
+        "visits": 1
+      }
+    },
+    {
+      "id": "upsert-batch-16",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "upsert-batch-100",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many",
+        "BatchCounts.len",
+        "BatchCounts.is_empty"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ],
+          [
+            1016,
+            {
+              "seed": 1016
+            }
+          ],
+          [
+            1017,
+            {
+              "seed": 1017
+            }
+          ],
+          [
+            1018,
+            {
+              "seed": 1018
+            }
+          ],
+          [
+            1019,
+            {
+              "seed": 1019
+            }
+          ],
+          [
+            1020,
+            {
+              "seed": 1020
+            }
+          ],
+          [
+            1021,
+            {
+              "seed": 1021
+            }
+          ],
+          [
+            1022,
+            {
+              "seed": 1022
+            }
+          ],
+          [
+            1023,
+            {
+              "seed": 1023
+            }
+          ],
+          [
+            1024,
+            {
+              "seed": 1024
+            }
+          ],
+          [
+            1025,
+            {
+              "seed": 1025
+            }
+          ],
+          [
+            1026,
+            {
+              "seed": 1026
+            }
+          ],
+          [
+            1027,
+            {
+              "seed": 1027
+            }
+          ],
+          [
+            1028,
+            {
+              "seed": 1028
+            }
+          ],
+          [
+            1029,
+            {
+              "seed": 1029
+            }
+          ],
+          [
+            1030,
+            {
+              "seed": 1030
+            }
+          ],
+          [
+            1031,
+            {
+              "seed": 1031
+            }
+          ],
+          [
+            1032,
+            {
+              "seed": 1032
+            }
+          ],
+          [
+            1033,
+            {
+              "seed": 1033
+            }
+          ],
+          [
+            1034,
+            {
+              "seed": 1034
+            }
+          ],
+          [
+            1035,
+            {
+              "seed": 1035
+            }
+          ],
+          [
+            1036,
+            {
+              "seed": 1036
+            }
+          ],
+          [
+            1037,
+            {
+              "seed": 1037
+            }
+          ],
+          [
+            1038,
+            {
+              "seed": 1038
+            }
+          ],
+          [
+            1039,
+            {
+              "seed": 1039
+            }
+          ],
+          [
+            1040,
+            {
+              "seed": 1040
+            }
+          ],
+          [
+            1041,
+            {
+              "seed": 1041
+            }
+          ],
+          [
+            1042,
+            {
+              "seed": 1042
+            }
+          ],
+          [
+            1043,
+            {
+              "seed": 1043
+            }
+          ],
+          [
+            1044,
+            {
+              "seed": 1044
+            }
+          ],
+          [
+            1045,
+            {
+              "seed": 1045
+            }
+          ],
+          [
+            1046,
+            {
+              "seed": 1046
+            }
+          ],
+          [
+            1047,
+            {
+              "seed": 1047
+            }
+          ],
+          [
+            1048,
+            {
+              "seed": 1048
+            }
+          ],
+          [
+            1049,
+            {
+              "seed": 1049
+            }
+          ],
+          [
+            1050,
+            {
+              "seed": 1050
+            }
+          ],
+          [
+            1051,
+            {
+              "seed": 1051
+            }
+          ],
+          [
+            1052,
+            {
+              "seed": 1052
+            }
+          ],
+          [
+            1053,
+            {
+              "seed": 1053
+            }
+          ],
+          [
+            1054,
+            {
+              "seed": 1054
+            }
+          ],
+          [
+            1055,
+            {
+              "seed": 1055
+            }
+          ],
+          [
+            1056,
+            {
+              "seed": 1056
+            }
+          ],
+          [
+            1057,
+            {
+              "seed": 1057
+            }
+          ],
+          [
+            1058,
+            {
+              "seed": 1058
+            }
+          ],
+          [
+            1059,
+            {
+              "seed": 1059
+            }
+          ],
+          [
+            1060,
+            {
+              "seed": 1060
+            }
+          ],
+          [
+            1061,
+            {
+              "seed": 1061
+            }
+          ],
+          [
+            1062,
+            {
+              "seed": 1062
+            }
+          ],
+          [
+            1063,
+            {
+              "seed": 1063
+            }
+          ],
+          [
+            1064,
+            {
+              "seed": 1064
+            }
+          ],
+          [
+            1065,
+            {
+              "seed": 1065
+            }
+          ],
+          [
+            1066,
+            {
+              "seed": 1066
+            }
+          ],
+          [
+            1067,
+            {
+              "seed": 1067
+            }
+          ],
+          [
+            1068,
+            {
+              "seed": 1068
+            }
+          ],
+          [
+            1069,
+            {
+              "seed": 1069
+            }
+          ],
+          [
+            1070,
+            {
+              "seed": 1070
+            }
+          ],
+          [
+            1071,
+            {
+              "seed": 1071
+            }
+          ],
+          [
+            1072,
+            {
+              "seed": 1072
+            }
+          ],
+          [
+            1073,
+            {
+              "seed": 1073
+            }
+          ],
+          [
+            1074,
+            {
+              "seed": 1074
+            }
+          ],
+          [
+            1075,
+            {
+              "seed": 1075
+            }
+          ],
+          [
+            1076,
+            {
+              "seed": 1076
+            }
+          ],
+          [
+            1077,
+            {
+              "seed": 1077
+            }
+          ],
+          [
+            1078,
+            {
+              "seed": 1078
+            }
+          ],
+          [
+            1079,
+            {
+              "seed": 1079
+            }
+          ],
+          [
+            1080,
+            {
+              "seed": 1080
+            }
+          ],
+          [
+            1081,
+            {
+              "seed": 1081
+            }
+          ],
+          [
+            1082,
+            {
+              "seed": 1082
+            }
+          ],
+          [
+            1083,
+            {
+              "seed": 1083
+            }
+          ],
+          [
+            1084,
+            {
+              "seed": 1084
+            }
+          ],
+          [
+            1085,
+            {
+              "seed": 1085
+            }
+          ],
+          [
+            1086,
+            {
+              "seed": 1086
+            }
+          ],
+          [
+            1087,
+            {
+              "seed": 1087
+            }
+          ],
+          [
+            1088,
+            {
+              "seed": 1088
+            }
+          ],
+          [
+            1089,
+            {
+              "seed": 1089
+            }
+          ],
+          [
+            1090,
+            {
+              "seed": 1090
+            }
+          ],
+          [
+            1091,
+            {
+              "seed": 1091
+            }
+          ],
+          [
+            1092,
+            {
+              "seed": 1092
+            }
+          ],
+          [
+            1093,
+            {
+              "seed": 1093
+            }
+          ],
+          [
+            1094,
+            {
+              "seed": 1094
+            }
+          ],
+          [
+            1095,
+            {
+              "seed": 1095
+            }
+          ],
+          [
+            1096,
+            {
+              "seed": 1096
+            }
+          ],
+          [
+            1097,
+            {
+              "seed": 1097
+            }
+          ],
+          [
+            1098,
+            {
+              "seed": 1098
+            }
+          ],
+          [
+            1099,
+            {
+              "seed": 1099
+            }
+          ]
+        ],
+        "visits": 100
+      }
+    },
+    {
+      "id": "upsert-batch-failure-0",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000,
+              "patch": {
+                "age": 201
+              }
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "upsert-batch-failure-7",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007,
+              "patch": {
+                "age": 201
+              }
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "upsert-batch-failure-15",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 1015,
+              "patch": {
+                "age": 201
+              }
+            }
+          ]
+        ],
+        "visits": 16
+      }
+    },
+    {
+      "id": "upsert-batch-suffix",
+      "op": "UPSERT_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.upsert_many"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ],
+          [
+            1002,
+            {
+              "seed": 1002
+            }
+          ],
+          [
+            1003,
+            {
+              "seed": 1003
+            }
+          ],
+          [
+            1004,
+            {
+              "seed": 1004
+            }
+          ],
+          [
+            1005,
+            {
+              "seed": 1005
+            }
+          ],
+          [
+            1006,
+            {
+              "seed": 1006
+            }
+          ],
+          [
+            1007,
+            {
+              "seed": 1007
+            }
+          ],
+          [
+            1008,
+            {
+              "seed": 1008
+            }
+          ],
+          [
+            1009,
+            {
+              "seed": 1009
+            }
+          ],
+          [
+            1010,
+            {
+              "seed": 1010
+            }
+          ],
+          [
+            1011,
+            {
+              "seed": 1011
+            }
+          ],
+          [
+            1012,
+            {
+              "seed": 1012
+            }
+          ],
+          [
+            1013,
+            {
+              "seed": 1013
+            }
+          ],
+          [
+            1014,
+            {
+              "seed": 1014
+            }
+          ],
+          [
+            1015,
+            {
+              "seed": 1015
+            }
+          ]
+        ],
+        "visits": 7
+      }
+    },
+    {
+      "id": "atomic-success",
+      "op": "ATOMIC",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.atomic"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ]
+        ]
+      },
+      "expect_trap": false
+    },
+    {
+      "id": "atomic-late-refusal",
+      "op": "ATOMIC",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.atomic"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1,
+            {
+              "seed": 1001
+            }
+          ]
+        ]
+      },
+      "expect_trap": true
+    },
+    {
+      "id": "atomic-explicit-trap",
+      "op": "ATOMIC_TRAP",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.atomic"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ]
+        ]
+      },
+      "expect_trap": true
+    },
+    {
+      "id": "atomic-factory-trap",
+      "op": "ATOMIC",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.atomic"
+      ],
+      "request": {
+        "rows": [
+          [
+            1000,
+            {
+              "seed": 1000
+            }
+          ],
+          [
+            1001,
+            {
+              "seed": 1001
+            }
+          ]
+        ],
+        "fail_at": 2
+      },
+      "expect_trap": true
+    },
+    {
+      "id": "remove-existing",
+      "op": "REMOVE",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.remove"
+      ],
+      "request": {
+        "key": 1
+      }
+    },
+    {
+      "id": "remove-missing",
+      "op": "REMOVE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove"
+      ],
+      "request": {
+        "key": "$miss"
+      }
+    },
+    {
+      "id": "remove-effects-existing",
+      "op": "REMOVE_EFFECTS",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.remove_with_effects"
+      ],
+      "request": {
+        "key": 1
+      }
+    },
+    {
+      "id": "remove-effects-missing",
+      "op": "REMOVE_EFFECTS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects"
+      ],
+      "request": {
+        "key": "$miss"
+      }
+    },
+    {
+      "id": "remove-many-two",
+      "op": "REMOVE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove_many"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "remove-many-duplicates",
+      "op": "REMOVE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove_many"
+      ],
+      "request": {
+        "keys": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "remove-many-missing",
+      "op": "REMOVE_MANY",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove_many"
+      ],
+      "request": {
+        "keys": [
+          1,
+          999999
+        ]
+      }
+    },
+    {
+      "id": "clear-table",
+      "op": "CLEAR_TABLE",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.clear_table"
+      ],
+      "request": {}
+    },
+    {
+      "id": "clear-table-empty",
+      "op": "CLEAR_TABLE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_table"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "clear-table-zero-rows",
+      "op": "CLEAR_TABLE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_table"
+      ],
+      "request": {
+        "limits": {
+          "rows": 0
+        }
+      }
+    },
+    {
+      "id": "clear-table-zero-edges",
+      "op": "CLEAR_TABLE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_table"
+      ],
+      "request": {
+        "limits": {
+          "edges": 0
+        }
+      }
+    },
+    {
+      "id": "clear-table-zero-bytes",
+      "op": "CLEAR_TABLE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_table"
+      ],
+      "request": {
+        "limits": {
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "id": "clear-table-bound-rows",
+      "op": "CLEAR_TABLE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_table"
+      ],
+      "request": {
+        "limits": {
+          "rows": 1
+        }
+      }
+    },
+    {
+      "id": "clear-table-bound-bytes",
+      "op": "CLEAR_TABLE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_table"
+      ],
+      "request": {
+        "limits": {
+          "bytes": 31
+        }
+      }
+    },
+    {
+      "id": "clear-all",
+      "op": "CLEAR_ALL",
+      "table": 2,
+      "populations": "scale",
+      "covers": [
+        "Database.clear_all"
+      ],
+      "request": {}
+    },
+    {
+      "id": "clear-all-empty",
+      "op": "CLEAR_ALL",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_all"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "clear-all-zero-rows",
+      "op": "CLEAR_ALL",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_all"
+      ],
+      "request": {
+        "limits": {
+          "rows": 0
+        }
+      }
+    },
+    {
+      "id": "clear-all-zero-bytes",
+      "op": "CLEAR_ALL",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_all"
+      ],
+      "request": {
+        "limits": {
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "id": "clear-all-bound-rows",
+      "op": "CLEAR_ALL",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_all"
+      ],
+      "request": {
+        "limits": {
+          "rows": 1
+        }
+      }
+    },
+    {
+      "id": "clear-all-bound-bytes",
+      "op": "CLEAR_ALL",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.clear_all"
+      ],
+      "request": {
+        "limits": {
+          "bytes": 31
+        }
+      }
+    },
+    {
+      "id": "relationship-cascade",
+      "op": "REMOVE_EFFECTS",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects",
+        "Foreign.cascade"
+      ],
+      "request": {
+        "key": 1
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 6,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-restrict",
+      "op": "REMOVE_EFFECTS",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects",
+        "Foreign.restrict"
+      ],
+      "request": {
+        "key": 1
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 7,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-null",
+      "op": "REMOVE_EFFECTS",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects",
+        "Foreign.null"
+      ],
+      "request": {
+        "key": 1
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 8,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2,
+                "score": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-null-conflict",
+      "op": "REMOVE_EFFECTS",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects",
+        "Foreign.null-conflict"
+      ],
+      "request": {
+        "key": 1
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 8,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2,
+                "score": 100
+              }
+            }
+          },
+          {
+            "table": 8,
+            "key": 11,
+            "row": {
+              "seed": 11,
+              "patch": {
+                "owner": 0,
+                "score": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-null-grouped",
+      "op": "REMOVE_MANY",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_many",
+        "SetNull.grouped"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2
+        ]
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 8,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2,
+                "score": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-null-alias",
+      "op": "REMOVE",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove"
+      ],
+      "request": {
+        "key": 1
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 8,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2,
+                "score": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-cascade-bound-rows",
+      "op": "REMOVE_EFFECTS",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects"
+      ],
+      "request": {
+        "key": 1,
+        "limits": {
+          "rows": 1
+        }
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 6,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-cascade-bound-edges",
+      "op": "REMOVE_EFFECTS",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects"
+      ],
+      "request": {
+        "key": 1,
+        "limits": {
+          "edges": 1
+        }
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 6,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2
+              }
+            }
+          },
+          {
+            "table": 6,
+            "key": 11,
+            "row": {
+              "seed": 11,
+              "patch": {
+                "has_owner": true,
+                "owner": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-cascade-bound-bytes",
+      "op": "REMOVE_EFFECTS",
+      "table": 5,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects"
+      ],
+      "request": {
+        "key": 1,
+        "limits": {
+          "bytes": 1
+        }
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 5,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 5,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 5,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          },
+          {
+            "table": 6,
+            "key": 10,
+            "row": {
+              "seed": 10,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "relationship-cycle-diamond",
+      "op": "REMOVE_EFFECTS",
+      "table": 9,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects",
+        "Cascade.dedup"
+      ],
+      "request": {
+        "key": 3
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 9,
+            "key": 1,
+            "row": {
+              "seed": 1
+            }
+          },
+          {
+            "table": 9,
+            "key": 2,
+            "row": {
+              "seed": 2
+            }
+          },
+          {
+            "table": 9,
+            "key": 3,
+            "row": {
+              "seed": 3
+            }
+          }
+        ],
+        "steps": [
+          {
+            "op": "REPLACE",
+            "table": 9,
+            "key": 1,
+            "row": {
+              "seed": 1,
+              "patch": {
+                "has_owner": true,
+                "owner": 2,
+                "has_car": true,
+                "car": 3
+              }
+            }
+          },
+          {
+            "op": "REPLACE",
+            "table": 9,
+            "key": 2,
+            "row": {
+              "seed": 2,
+              "patch": {
+                "has_owner": true,
+                "owner": 1,
+                "has_car": true,
+                "car": 3
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bind-full-world",
+      "op": "BIND",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.bind"
+      ],
+      "request": {}
+    },
+    {
+      "id": "create-attach-bind",
+      "op": "CREATE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.create"
+      ],
+      "request": {}
+    },
+    {
+      "id": "minima-root",
+      "op": "MINIMA_ROOT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.minima_root"
+      ],
+      "request": {},
+      "engines": [
+        "minima"
+      ]
+    },
+    {
+      "id": "minima-resource-construction",
+      "op": "RESOURCE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Resources.minima"
+      ],
+      "request": {},
+      "engines": [
+        "minima"
+      ]
+    },
+    {
+      "id": "planner-empty",
+      "op": "PLANNER",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [],
+        "keys": [],
+        "filter": 0
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "planner-cascade",
+      "op": "PLANNER",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2,
+              "patch": {
+                "owner": 1,
+                "has_owner": true
+              }
+            }
+          ]
+        ],
+        "keys": [
+          1
+        ],
+        "filter": 0
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "planner-restrict",
+      "op": "PLANNER",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2,
+              "patch": {
+                "owner": 1,
+                "has_owner": true
+              }
+            }
+          ]
+        ],
+        "keys": [
+          1
+        ],
+        "filter": 1
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "planner-null",
+      "op": "PLANNER",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2,
+              "patch": {
+                "owner": 1,
+                "has_owner": true
+              }
+            }
+          ]
+        ],
+        "keys": [
+          1
+        ],
+        "filter": 2
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "plan-accessors-empty",
+      "op": "PLAN_ACCESSORS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [],
+        "keys": [],
+        "filter": 0
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "plan-accessors-cascade",
+      "op": "PLAN_ACCESSORS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2,
+              "patch": {
+                "owner": 1,
+                "has_owner": true
+              }
+            }
+          ]
+        ],
+        "keys": [
+          1
+        ],
+        "filter": 0
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "plan-accessors-restrict",
+      "op": "PLAN_ACCESSORS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2,
+              "patch": {
+                "owner": 1,
+                "has_owner": true
+              }
+            }
+          ]
+        ],
+        "keys": [
+          1
+        ],
+        "filter": 1
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "plan-accessors-null",
+      "op": "PLAN_ACCESSORS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "planner.plan",
+        "Plan.rows",
+        "Plan.nullifies",
+        "Plan.len",
+        "Plan.is_empty",
+        "Plan.logical_bytes"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2,
+              "patch": {
+                "owner": 1,
+                "has_owner": true
+              }
+            }
+          ]
+        ],
+        "keys": [
+          1
+        ],
+        "filter": 2
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "text-empty",
+      "op": "TEXT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Text.new",
+        "Text.as_str",
+        "Text.as_bytes",
+        "Text.len",
+        "Text.is_empty"
+      ],
+      "request": {
+        "row": {
+          "patch": {
+            "name": ""
+          }
+        }
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "text-valid",
+      "op": "TEXT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Text.new",
+        "Text.as_str",
+        "Text.as_bytes",
+        "Text.len",
+        "Text.is_empty"
+      ],
+      "request": {
+        "row": {
+          "patch": {
+            "name": "valid-name"
+          }
+        }
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "text-utf8-full",
+      "op": "TEXT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Text.new",
+        "Text.as_str",
+        "Text.as_bytes",
+        "Text.len",
+        "Text.is_empty"
+      ],
+      "request": {
+        "row": {
+          "patch": {
+            "name": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+          }
+        }
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "text-overlength",
+      "op": "TEXT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Text.new",
+        "Text.as_str",
+        "Text.as_bytes",
+        "Text.len",
+        "Text.is_empty"
+      ],
+      "request": {
+        "row": {
+          "patch": {
+            "name": "xxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "key-codec",
+      "op": "KEY_CODEC",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Key.encode",
+        "Key.decode"
+      ],
+      "request": {
+        "key": "$max"
+      },
+      "setup": {
+        "seed": []
+      }
+    },
+    {
+      "id": "owning-projected",
+      "op": "DB_WITH_ROW",
+      "table": 12,
+      "populations": "small",
+      "covers": [
+        "Database.with_row",
+        "Ownership.payload"
+      ],
+      "request": {
+        "key": 1,
+        "filter": 0
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 12,
+            "key": 1,
+            "row": {
+              "seed": 1
+            },
+            "payload": [
+              111,
+              119,
+              110,
+              101,
+              100,
+              32,
+              112,
+              97,
+              121,
+              108,
+              111,
+              97,
+              100
+            ]
+          }
+        ]
+      },
+      "engines": [
+        "nyxus",
+        "hylix"
+      ]
+    },
+    {
+      "id": "owning-body",
+      "op": "DB_WITH_ROW",
+      "table": 12,
+      "populations": "small",
+      "covers": [
+        "Database.with_row",
+        "Ownership.payload"
+      ],
+      "request": {
+        "key": 1,
+        "filter": 2
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 12,
+            "key": 1,
+            "row": {
+              "seed": 1
+            },
+            "payload": [
+              111,
+              119,
+              110,
+              101,
+              100,
+              32,
+              112,
+              97,
+              121,
+              108,
+              111,
+              97,
+              100
+            ]
+          }
+        ]
+      },
+      "engines": [
+        "nyxus",
+        "hylix"
+      ]
+    },
+    {
+      "id": "owning-contains",
+      "op": "DB_CONTAINS",
+      "table": 12,
+      "populations": "small",
+      "covers": [
+        "Database.contains_key",
+        "Ownership.payload"
+      ],
+      "request": {
+        "key": 1
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 12,
+            "key": 1,
+            "row": {
+              "seed": 1
+            },
+            "payload": [
+              111,
+              119,
+              110,
+              101,
+              100,
+              32,
+              112,
+              97,
+              121,
+              108,
+              111,
+              97,
+              100
+            ]
+          }
+        ]
+      },
+      "engines": [
+        "nyxus",
+        "hylix"
+      ]
+    },
+    {
+      "id": "owning-replace",
+      "op": "REPLACE",
+      "table": 12,
+      "populations": "small",
+      "covers": [
+        "Database.replace",
+        "Ownership.retire"
+      ],
+      "request": {
+        "key": 1,
+        "row": {
+          "seed": 1,
+          "patch": {
+            "score": 700
+          }
+        },
+        "payload": [
+          110,
+          101,
+          119,
+          32,
+          111,
+          119,
+          110,
+          101,
+          100,
+          32,
+          98,
+          111,
+          100,
+          121
+        ]
+      },
+      "setup": {
+        "put": [
+          {
+            "table": 12,
+            "key": 1,
+            "row": {
+              "seed": 1
+            },
+            "payload": [
+              111,
+              108,
+              100,
+              32,
+              98,
+              111,
+              100,
+              121
+            ]
+          }
+        ]
+      },
+      "engines": [
+        "nyxus",
+        "hylix"
+      ]
+    },
+    {
+      "id": "component-primary-empty",
+      "op": "PRIMITIVE_PRIMARY",
+      "table": 240,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_PRIMARY"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 1,
+        "logical_index_writes": 0
+      }
+    },
+    {
+      "id": "component-primary",
+      "op": "PRIMITIVE_PRIMARY",
+      "table": 240,
+      "populations": "scale",
+      "covers": [
+        "PRIMITIVE_PRIMARY"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": [
+          {
+            "table": 240,
+            "start": 1,
+            "count": "$n"
+          }
+        ]
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 1,
+        "logical_index_writes": 0
+      }
+    },
+    {
+      "id": "component-composed-five-empty",
+      "op": "PRIMITIVE_COMPOSED",
+      "table": 241,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_COMPOSED"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 1,
+        "logical_index_writes": 4
+      }
+    },
+    {
+      "id": "component-composed-five",
+      "op": "PRIMITIVE_COMPOSED",
+      "table": 241,
+      "populations": "scale",
+      "covers": [
+        "PRIMITIVE_COMPOSED"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": [
+          {
+            "table": 241,
+            "start": 1,
+            "count": "$n"
+          }
+        ]
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 1,
+        "logical_index_writes": 4
+      }
+    },
+    {
+      "id": "component-validation",
+      "op": "PRIMITIVE_VALIDATE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_VALIDATE"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 0
+      }
+    },
+    {
+      "id": "component-projections",
+      "op": "PRIMITIVE_PROJECT",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_PROJECT"
+      ],
+      "request": {
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 0
+      }
+    },
+    {
+      "id": "component-index-0-empty",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 0,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-index-0",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "scale",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 0,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": [
+          {
+            "table": 246,
+            "start": 1,
+            "count": "$n"
+          }
+        ]
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-index-1-empty",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 1,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-index-1",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "scale",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 1,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": [
+          {
+            "table": 246,
+            "start": 1,
+            "count": "$n"
+          }
+        ]
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-index-2-empty",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 2,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-index-2",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "scale",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 2,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": [
+          {
+            "table": 246,
+            "start": 1,
+            "count": "$n"
+          }
+        ]
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-index-3-empty",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 3,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-index-3",
+      "op": "PRIMITIVE_INDEX",
+      "table": 246,
+      "populations": "scale",
+      "covers": [
+        "PRIMITIVE_INDEX"
+      ],
+      "request": {
+        "index": 3,
+        "key": "$new",
+        "row": {
+          "seed": "$new"
+        }
+      },
+      "setup": {
+        "seed": [
+          {
+            "table": 246,
+            "start": 1,
+            "count": "$n"
+          }
+        ]
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component",
+      "minimum": {
+        "logical_primary_writes": 0,
+        "logical_index_writes": 1
+      }
+    },
+    {
+      "id": "component-unique-map",
+      "op": "PRIMITIVE_UNIQUE_MAP",
+      "table": 242,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_UNIQUE_MAP"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 3
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 4
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 5
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 6
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 7
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 8
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 9
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 10
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 11
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 12
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 13
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 14
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 15
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 16
+            }
+          ],
+          [
+            17,
+            {
+              "seed": 17
+            }
+          ],
+          [
+            18,
+            {
+              "seed": 18
+            }
+          ],
+          [
+            19,
+            {
+              "seed": 19
+            }
+          ],
+          [
+            20,
+            {
+              "seed": 20
+            }
+          ],
+          [
+            21,
+            {
+              "seed": 21
+            }
+          ],
+          [
+            22,
+            {
+              "seed": 22
+            }
+          ],
+          [
+            23,
+            {
+              "seed": 23
+            }
+          ],
+          [
+            24,
+            {
+              "seed": 24
+            }
+          ],
+          [
+            25,
+            {
+              "seed": 25
+            }
+          ],
+          [
+            26,
+            {
+              "seed": 26
+            }
+          ],
+          [
+            27,
+            {
+              "seed": 27
+            }
+          ],
+          [
+            28,
+            {
+              "seed": 28
+            }
+          ],
+          [
+            29,
+            {
+              "seed": 29
+            }
+          ],
+          [
+            30,
+            {
+              "seed": 30
+            }
+          ],
+          [
+            31,
+            {
+              "seed": 31
+            }
+          ],
+          [
+            32,
+            {
+              "seed": 32
+            }
+          ]
+        ],
+        "row": {
+          "seed": 1
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component"
+    },
+    {
+      "id": "component-unique-set",
+      "op": "PRIMITIVE_UNIQUE_SET",
+      "table": 243,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_UNIQUE_SET"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 3
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 4
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 5
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 6
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 7
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 8
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 9
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 10
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 11
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 12
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 13
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 14
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 15
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 16
+            }
+          ],
+          [
+            17,
+            {
+              "seed": 17
+            }
+          ],
+          [
+            18,
+            {
+              "seed": 18
+            }
+          ],
+          [
+            19,
+            {
+              "seed": 19
+            }
+          ],
+          [
+            20,
+            {
+              "seed": 20
+            }
+          ],
+          [
+            21,
+            {
+              "seed": 21
+            }
+          ],
+          [
+            22,
+            {
+              "seed": 22
+            }
+          ],
+          [
+            23,
+            {
+              "seed": 23
+            }
+          ],
+          [
+            24,
+            {
+              "seed": 24
+            }
+          ],
+          [
+            25,
+            {
+              "seed": 25
+            }
+          ],
+          [
+            26,
+            {
+              "seed": 26
+            }
+          ],
+          [
+            27,
+            {
+              "seed": 27
+            }
+          ],
+          [
+            28,
+            {
+              "seed": 28
+            }
+          ],
+          [
+            29,
+            {
+              "seed": 29
+            }
+          ],
+          [
+            30,
+            {
+              "seed": 30
+            }
+          ],
+          [
+            31,
+            {
+              "seed": 31
+            }
+          ],
+          [
+            32,
+            {
+              "seed": 32
+            }
+          ]
+        ],
+        "row": {
+          "seed": 1
+        }
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component"
+    },
+    {
+      "id": "component-sorted-build",
+      "op": "PRIMITIVE_SORTED_BUILD",
+      "table": 244,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_SORTED_BUILD"
+      ],
+      "request": {
+        "rows": [
+          [
+            1,
+            {
+              "seed": 1
+            }
+          ],
+          [
+            2,
+            {
+              "seed": 2
+            }
+          ],
+          [
+            3,
+            {
+              "seed": 3
+            }
+          ],
+          [
+            4,
+            {
+              "seed": 4
+            }
+          ],
+          [
+            5,
+            {
+              "seed": 5
+            }
+          ],
+          [
+            6,
+            {
+              "seed": 6
+            }
+          ],
+          [
+            7,
+            {
+              "seed": 7
+            }
+          ],
+          [
+            8,
+            {
+              "seed": 8
+            }
+          ],
+          [
+            9,
+            {
+              "seed": 9
+            }
+          ],
+          [
+            10,
+            {
+              "seed": 10
+            }
+          ],
+          [
+            11,
+            {
+              "seed": 11
+            }
+          ],
+          [
+            12,
+            {
+              "seed": 12
+            }
+          ],
+          [
+            13,
+            {
+              "seed": 13
+            }
+          ],
+          [
+            14,
+            {
+              "seed": 14
+            }
+          ],
+          [
+            15,
+            {
+              "seed": 15
+            }
+          ],
+          [
+            16,
+            {
+              "seed": 16
+            }
+          ],
+          [
+            17,
+            {
+              "seed": 17
+            }
+          ],
+          [
+            18,
+            {
+              "seed": 18
+            }
+          ],
+          [
+            19,
+            {
+              "seed": 19
+            }
+          ],
+          [
+            20,
+            {
+              "seed": 20
+            }
+          ],
+          [
+            21,
+            {
+              "seed": 21
+            }
+          ],
+          [
+            22,
+            {
+              "seed": 22
+            }
+          ],
+          [
+            23,
+            {
+              "seed": 23
+            }
+          ],
+          [
+            24,
+            {
+              "seed": 24
+            }
+          ],
+          [
+            25,
+            {
+              "seed": 25
+            }
+          ],
+          [
+            26,
+            {
+              "seed": 26
+            }
+          ],
+          [
+            27,
+            {
+              "seed": 27
+            }
+          ],
+          [
+            28,
+            {
+              "seed": 28
+            }
+          ],
+          [
+            29,
+            {
+              "seed": 29
+            }
+          ],
+          [
+            30,
+            {
+              "seed": 30
+            }
+          ],
+          [
+            31,
+            {
+              "seed": 31
+            }
+          ],
+          [
+            32,
+            {
+              "seed": 32
+            }
+          ]
+        ]
+      },
+      "setup": {
+        "seed": []
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "category": "component"
+    },
+    {
+      "id": "component-grouped-read",
+      "op": "PRIMITIVE_GROUPED_READ",
+      "table": 245,
+      "populations": "small",
+      "covers": [
+        "PRIMITIVE_GROUPED_READ"
+      ],
+      "request": {
+        "keys": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "filter": 1
+      },
+      "roles": [
+        "reference",
+        "flat"
+      ],
+      "engines": [
+        "minima"
+      ],
+      "category": "component",
+      "setup": {
+        "seed": [
+          {
+            "table": 245,
+            "start": 1,
+            "count": "$n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "migration-12",
+      "op": "MIGRATE",
+      "table": 12,
+      "populations": "small",
+      "covers": [
+        "migration.migrate",
+        "migration.Owned",
+        "migration.New"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 12,
+        "migration_rows": 32,
+        "fault": 0
+      },
+      "engines": [
+        "nyxus",
+        "hylix"
+      ]
+    },
+    {
+      "id": "migration-20",
+      "op": "MIGRATE",
+      "table": 20,
+      "populations": "scale",
+      "covers": [
+        "migration.migrate",
+        "migration.Reindex",
+        "migration.New"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 20,
+        "migration_rows": "$n",
+        "fault": 0
+      },
+      "engines": [
+        "nyxus",
+        "hylix",
+        "minima"
+      ]
+    },
+    {
+      "id": "migration-21",
+      "op": "MIGRATE",
+      "table": 21,
+      "populations": "scale",
+      "covers": [
+        "migration.migrate",
+        "migration.Recode",
+        "migration.New",
+        "migration.Sink.store"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 21,
+        "migration_rows": "$n",
+        "fault": 0
+      },
+      "engines": [
+        "nyxus",
+        "hylix",
+        "minima"
+      ]
+    },
+    {
+      "id": "migration-22",
+      "op": "MIGRATE",
+      "table": 22,
+      "populations": "scale",
+      "covers": [
+        "migration.migrate",
+        "migration.Consume",
+        "migration.New"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 22,
+        "migration_rows": "$n",
+        "fault": 0
+      },
+      "engines": [
+        "nyxus",
+        "hylix",
+        "minima"
+      ]
+    },
+    {
+      "id": "migration-23",
+      "op": "MIGRATE",
+      "table": 23,
+      "populations": "small",
+      "covers": [
+        "migration.migrate",
+        "migration.Drop",
+        "migration.New"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 23,
+        "migration_rows": 32,
+        "fault": 0
+      },
+      "engines": [
+        "nyxus",
+        "hylix",
+        "minima"
+      ]
+    },
+    {
+      "id": "migration-24",
+      "op": "MIGRATE",
+      "table": 24,
+      "populations": "scale",
+      "covers": [
+        "migration.migrate",
+        "migration.Foreign",
+        "migration.New"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 24,
+        "migration_rows": "$n",
+        "fault": 0
+      },
+      "engines": [
+        "nyxus",
+        "hylix",
+        "minima"
+      ]
+    },
+    {
+      "id": "migration-26",
+      "op": "MIGRATE",
+      "table": 26,
+      "populations": "small",
+      "covers": [
+        "migration.migrate",
+        "migration.Seed",
+        "migration.New",
+        "migration.TableSink.store"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 26,
+        "migration_rows": 32,
+        "fault": 0
+      },
+      "engines": [
+        "nyxus",
+        "hylix",
+        "minima"
+      ]
+    },
+    {
+      "id": "migration-bad-final-parent",
+      "op": "MIGRATE",
+      "table": 24,
+      "populations": "scale",
+      "covers": [
+        "migration.migrate",
+        "migration.rollback",
+        "migration.New"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 24,
+        "migration_rows": "$n",
+        "fault": 1
+      },
+      "expect_trap": true
+    },
+    {
+      "id": "migration-late-trap",
+      "op": "MIGRATE",
+      "table": 21,
+      "populations": "scale",
+      "covers": [
+        "migration.migrate",
+        "migration.rollback",
+        "migration.New",
+        "migration.Sink.store"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 21,
+        "migration_rows": "$n",
+        "fault": 2
+      },
+      "expect_trap": true
+    },
+    {
+      "id": "migration-mapper-refusal",
+      "op": "MIGRATE",
+      "table": 21,
+      "populations": "scale",
+      "covers": [
+        "migration.migrate",
+        "migration.rollback",
+        "migration.New",
+        "migration.Sink.store"
+      ],
+      "request": {},
+      "setup": {
+        "seed": []
+      },
+      "category": "migration",
+      "migration": {
+        "migration_mode": 21,
+        "migration_rows": "$n",
+        "fault": 4
+      },
+      "expect_trap": true
+    },
+    {
+      "id": "remove-missing-tiny-byte-budget",
+      "op": "REMOVE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove"
+      ],
+      "request": {
+        "key": "$miss",
+        "limits": {
+          "bytes": 1
+        }
+      }
+    },
+    {
+      "id": "remove-present-tiny-byte-budget",
+      "op": "REMOVE",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove"
+      ],
+      "request": {
+        "key": 1,
+        "limits": {
+          "bytes": 1
+        }
+      }
+    },
+    {
+      "id": "remove-effects-missing-tiny-byte-budget",
+      "op": "REMOVE_EFFECTS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects"
+      ],
+      "request": {
+        "key": "$miss",
+        "limits": {
+          "bytes": 1
+        }
+      }
+    },
+    {
+      "id": "remove-effects-present-tiny-byte-budget",
+      "op": "REMOVE_EFFECTS",
+      "table": 2,
+      "populations": "small",
+      "covers": [
+        "Database.remove_with_effects"
+      ],
+      "request": {
+        "key": 1,
+        "limits": {
+          "bytes": 1
+        }
+      }
+    }
+  ]
+}

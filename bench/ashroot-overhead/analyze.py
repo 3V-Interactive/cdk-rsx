@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Verify raw evidence and report per-operation costs against direct controls."""
+from __future__ import annotations
+import argparse
+from collections import defaultdict
+import csv
+import gzip
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+module = importlib.util.spec_from_file_location("coverage_ledger", HERE / "coverage.py")
+coverage = importlib.util.module_from_spec(module)
+module.loader.exec_module(coverage)
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def integer(value):
+    return None if value is None else int(value)
+
+
+def diff(before, after):
+    return {"before": before, "after": after, "delta": after-before,
+            "percent": None if before == 0 else 100*(after-before)/before}
+
+
+def verify_row(row):
+    if row["status"] != "PASS":
+        return None
+    trace_path = Path(row["trace"]["path"])
+    assert sha(trace_path) == row["trace"]["gzipSha256"], trace_path
+    raw = gzip.decompress(trace_path.read_bytes())
+    assert len(raw) == row["trace"]["rawBytes"]
+    assert hashlib.sha256(raw).hexdigest() == row["trace"]["rawSha256"]
+    trace = json.loads(raw)
+    assert trace["server_binary_hash"] == "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+    for flag in ["truncated", "dropped_instructions_incomplete", "runtime_costs_truncated",
+                 "subnet_runtime_costs_truncated", "runtime_cost_totals_incomplete",
+                 "subnet_runtime_cost_totals_incomplete"]:
+        assert trace[flag] is False, (trace_path, flag)
+    assert int(trace["dropped_executions"]) == int(trace["dropped_instructions"]) == 0
+    executed = pages = stable_accessed = stable_dirty = 0
+    assert int(trace["wasm_page_size"]) == 65536
+    for event in trace["executions"]:
+        assert event["attempt"]["instructions_available"]
+        assert event["attempt"]["memory_details_available"]
+        assert not event["detail_truncated"]
+        assert not event["attempt"]["slice_details_truncated"]
+        assert "non replicated" not in event["api_type"].lower(), "oracle/query work in update trace"
+        executed += int(event["instructions"])
+        pages += int(event["page_access_instructions"])
+        stable_accessed += sum(int(end)-int(start) for start, end in event["stable_accessed_pages"])
+        stable_dirty += sum(int(end)-int(start) for start, end in event["stable_dirty_pages"])
+    metrics = row["metrics"]
+    assert executed == int(metrics["instructions"])
+    assert pages == int(metrics["includedPageInstructions"])
+    assert stable_accessed == int(metrics["stableAccessedPages"])
+    assert stable_dirty == int(metrics["stableDirtyPages"])
+    assert metrics["pageCoverage"]["unitBytes"] == 65536
+    non_wasm = sum(int(e["amount"]) for e in trace["runtime_cost_totals"]
+                   if e["unit"] == "execution_instructions" and e["kind"] == "debit")
+    assert executed+non_wasm == int(metrics["totalExecutionInstructions"])
+    pre = [int(e["details"]["instruction_limit"]) for e in trace["runtime_costs"]
+           if e["rule_id"] == "ic.cycles.execution.v1" and e["kind"] == "prepayment"
+           and "instruction_limit" in e.get("details", {})]
+    refunds = [int(e["details"]["unused_instructions"]) for e in trace["runtime_costs"]
+               if e["rule_id"] == "ic.cycles.execution.v1" and e["kind"] == "refund"
+               and "unused_instructions" in e.get("details", {})]
+    budget = pre[0]-refunds[0] if len(pre) == len(refunds) == 1 else None
+    if row["category"] == "migration" and budget is not None:
+        assert budget == executed+non_wasm, "upgrade management charge omitted/double-counted"
+    receipt = load(row["trace"]["receipt"])
+    assert int(receipt["beforeCycles"])-int(receipt["afterCycles"]) == int(metrics["cycleDebit"])
+    state_path = Path(row["state"]["path"])
+    assert sha(state_path) == row["state"]["sha256"]
+    assert state_path.stat().st_size == row["state"]["bytes"]
+    return {"traceSha256": sha(trace_path), "instructions": executed,
+            "includedPages": pages, "nonWasmInstructions": non_wasm,
+            "upgradeBudgetFromPrepaymentRefund": budget, "stateSha256": sha(state_path)}
+
+
+def sizes(artifact):
+    stem = Path(artifact["stem"])
+    manifest_path = Path(artifact["manifest"])
+    assert sha(manifest_path) == artifact["manifestSha256"]
+    manifest = load(manifest_path)
+    assert manifest["wasmSha256"] == artifact["wasmSha256"]
+    assert sha(str(stem)+".wasm") == artifact["wasmSha256"]
+    # These are canonical inspection values; Code bytes are intentionally not
+    # guessed by a handwritten Wasm parser. Root's builder records WABT sizes.
+    inspect = load(str(stem)+".inspect.json")
+    build = load(str(stem)+".build.json")
+    wabt = shutil.which("wasm-objdump")
+    assert wabt, "WABT wasm-objdump is required for executable Code-section sizes"
+    sections = subprocess.run([wabt, "-h", str(stem)+".wasm"], text=True,
+                              capture_output=True, check=True).stdout
+    code_match = re.search(r"^\s*Code\s+start=.*?size=0x([0-9a-f]+)", sections, re.M)
+    assert code_match, "WABT did not report a Code section"
+    code = int(code_match[1], 16)
+    return {"stem": str(stem), "wasmSha256": artifact["wasmSha256"],
+            "preparedBytes": Path(str(stem)+".wasm").stat().st_size,
+            "localGzipBytes": len(gzip.compress(Path(str(stem)+".wasm").read_bytes(), mtime=0)),
+            "canonicalInspection": inspect, "canonicalBuild": build,
+            "codeSectionBytes": code,
+            "codeScope": "WABT Code-section size; local deterministic gzip is distinct from PocketIC module accounting.",
+            "wabt": {"path": wabt, "sha256": sha(wabt), "sections": sections}}
+
+
+def check_protocol_samples(samples):
+    """Same case/engine/population across roles must perform the same API work."""
+    groups = defaultdict(list)
+    for s in samples:
+        if s["status"] == "PASS" and s["category"] != "component":
+            groups[(s["caseId"], s["engine"], s["population"])].append(s)
+    for key, rows in groups.items():
+        first = rows[0]
+        for row in rows[1:]:
+            assert row["logicalWork"] == first["logicalWork"], f"unequal completed logical work: {key}"
+            assert bool(row["trap"]) == bool(first["trap"]), key
+            if "requestWire" in row:
+                assert row["requestWire"] == first["requestWire"], f"different runtime arguments: {key}"
+            a, b = load(row["state"]["path"]), load(first["state"]["path"])
+            assert a == b, f"different independent full-state oracle outputs: {key}"
+
+
+def compare_roles(samples):
+    by_point = defaultdict(dict)
+    for row in samples:
+        if row["status"] == "PASS":
+            by_point[(row["caseId"], row["engine"], row["population"])][row["role"]] = row
+    output = []
+    for (case_id, engine, n), roles in sorted(by_point.items()):
+        if "ashroot" not in roles:
+            continue
+        refs = [roles[r] for r in ("reference", "flat") if r in roles]
+        if not refs:
+            continue
+        best = min(refs, key=lambda r: int(r["metrics"]["instructions"]))
+        measured = roles["ashroot"]
+        metrics = {}
+        for key in ("instructions", "includedPageInstructions", "totalExecutionInstructions",
+                    "cycleDebit", "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages", "executions",
+                    "apiInstructions", "frameInstructions", "hostMillis"):
+            a, b = best["metrics"].get(key), measured["metrics"].get(key)
+            if a is not None and b is not None:
+                a, b = (float(a), float(b)) if key == "hostMillis" else (int(a), int(b))
+                metrics[key] = diff(a, b)
+        output.append({"caseId": case_id, "engine": engine, "population": n,
+                       "category": measured["category"], "bestObservedReference": best["role"],
+                       "metrics": metrics, "referenceAlternatives": {
+                           r["role"]: r["metrics"] for r in refs},
+                       "sourceScope": "Observed point minimum among audited direct layouts, not a universally optimal algorithm or pure dispatch overhead."})
+    return output
+
+
+def compare_variants(samples_by_variant):
+    """Keep optimization changes separate from Ashroot-versus-direct gaps."""
+    names = list(samples_by_variant)
+    if len(names) < 2:
+        return []
+    baseline = "baseline" if "baseline" in names else names[0]
+    old = {(r["caseId"], r["engine"], r["role"], r["population"]): r
+           for r in samples_by_variant[baseline] if r["status"] == "PASS"}
+    result = []
+    for name in names:
+        if name == baseline:
+            continue
+        for row in samples_by_variant[name]:
+            identity = (row["caseId"], row["engine"], row["role"], row["population"])
+            previous = old.get(identity)
+            if row["status"] != "PASS" or previous is None:
+                continue
+            assert row["logicalWork"] == previous["logicalWork"], identity
+            assert load(row["state"]["path"]) == load(previous["state"]["path"]), identity
+            if "requestWire" in row:
+                assert row["requestWire"] == previous["requestWire"], identity
+            metrics = {}
+            for key in ("instructions", "includedPageInstructions", "totalExecutionInstructions",
+                        "cycleDebit", "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages", "apiInstructions", "frameInstructions"):
+                a, b = previous["metrics"].get(key), row["metrics"].get(key)
+                if a is not None and b is not None:
+                    metrics[key] = diff(int(a), int(b))
+            result.append({"baseline": baseline, "variant": name,
+                           **dict(zip(("caseId", "engine", "role", "population"), identity)),
+                           "metrics": metrics})
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("runs", nargs="+", type=Path)
+    p.add_argument("--cases", type=Path, default=HERE / "cases.json")
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--native-counts", action="append", type=Path, default=[])
+    args = p.parse_args()
+    args.output.mkdir(parents=True, exist_ok=False)
+    spec = load(args.cases)
+    coverage.validate_spec(spec, HERE / "src/api.rs")
+    grouped = defaultdict(list)
+    for path in args.runs:
+        run = load(path)
+        assert run["format"] == "ashroot-overhead-run-v1"
+        assert run["provenance"]["cases"]["sha256"] == sha(args.cases), "case corpus changed"
+        assert not run.get("failures"), f"run has preserved failures: {path}"
+        grouped[run.get("variant", "current")].append((path, run))
+    profiles = {}
+    samples_by_variant = {}
+    csv_rows = []
+    for variant, entries in sorted(grouped.items()):
+        samples = [s for _, r in entries for s in r["measurements"]]
+        samples_by_variant[variant] = samples
+        # Never pool repeated real samples silently. Their complete raw data stays
+        # in the run, and this report requires one sample per role/case point.
+        keys = [(s["caseId"], s["engine"], s["role"], s["population"]) for s in samples]
+        assert len(keys) == len(set(keys)), f"duplicate samples in variant {variant}; use another variant label"
+        audits = [verify_row(s) for s in samples if s["status"] == "PASS"]
+        check_protocol_samples(samples)
+        complete = coverage.result_coverage(spec, [r for _, r in entries])
+        pairs = compare_roles(samples)
+        artifact_rows = {}
+        for _, run in entries:
+            for name, artifact in run["artifacts"].items():
+                value = sizes(artifact)
+                if name in artifact_rows:
+                    assert artifact_rows[name] == value, "different artifacts under one profile identity"
+                artifact_rows[name] = value
+        profiles[variant] = {"coverage": complete, "comparisons": pairs, "rawAudits": audits,
+            "runs": [{"path": str(path), "sha256": sha(path), "provenance": r["provenance"]} for path, r in entries],
+            "artifacts": artifact_rows}
+        for s in samples:
+            csv_rows.append({"variant": variant, **{k:s.get(k) for k in
+                ("caseId", "engine", "role", "population", "category", "status")},
+                **s.get("metrics", {}), "trace": s.get("trace", {}).get("path")})
+    native = [{"path": str(path), "sha256": sha(path), "result": load(path)} for path in args.native_counts]
+    result = {"format": "ashroot-overhead-report-v1", "status": "PASS" if all(
+        p["coverage"]["status"] == "PASS" for p in profiles.values()) else "INCOMPLETE",
+        "casesSha256": sha(args.cases), "analyzerSha256": sha(Path(__file__)),
+        "scope": "API/direct comparisons preserve integrity. Prepared component samples are separate; never sum their isolated instruction measurements to predict composed cost. Whole instructions include page charges. Local host times are diagnostic. Memory is capacity/accounting, not live/peak/RSS.",
+        "profiles": profiles, "variantChanges": compare_variants(samples_by_variant), "nativeCounts": native,
+        "nativeCountsStatus": "ATTACHED" if native else "NOT_SUPPLIED"}
+    (args.output/"report.json").write_text(json.dumps(result, indent=2)+"\n")
+    fields = ["variant", "caseId", "engine", "role", "population", "category", "status",
+              "instructions", "includedPageInstructions", "totalExecutionInstructions",
+              "cycleDebit", "accessedPages", "dirtyPages", "stableAccessedPages", "stableDirtyPages", "executions", "discarded",
+              "apiInstructions", "frameInstructions", "hostMillis", "trace"]
+    with (args.output/"operations.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader(); writer.writerows(csv_rows)
+    lines = ["# Ashroot structural overhead measurements", "", result["scope"], "",
+             "Status: **"+result["status"]+"**. Native counters: "+result["nativeCountsStatus"]+".", ""]
+    for variant, profile in profiles.items():
+        lines += ["## "+variant, "", "Coverage: "+profile["coverage"]["status"]+"; "+
+                  str(profile["coverage"]["unrunOrFailed"])+" unrun/failed cells.", "",
+                  "| Case | Engine | N | Best direct layout | Direct instructions | Ashroot instructions | Delta |",
+                  "| --- | --- | ---: | --- | ---: | ---: | ---: |"]
+        for pair in profile["comparisons"]:
+            metric = pair["metrics"]["instructions"]
+            lines.append(f"| {pair['caseId']} | {pair['engine']} | {pair['population']} | {pair['bestObservedReference']} | {metric['before']:,} | {metric['after']:,} | {metric['delta']:+,} |")
+        lines += ["", "The reference is selected per measured point. Gaps include validation, ownership/layout and coordination; they are not all generic-dispatch cost.", ""]
+    if result["variantChanges"]:
+        lines += ["## Matched variant changes", "",
+                  "| Baseline → variant | Case | Engine | Role | N | Instruction delta |",
+                  "| --- | --- | --- | --- | ---: | ---: |"]
+        for change in result["variantChanges"]:
+            lines.append(f"| {change['baseline']} → {change['variant']} | {change['caseId']} | {change['engine']} | {change['role']} | {change['population']} | {change['metrics']['instructions']['delta']:+,} |")
+    (args.output/"report.md").write_text("\n".join(lines)+"\n")
+    print(json.dumps({"status": result["status"], "profiles": list(profiles), "samples": len(csv_rows)}))
+    return 0 if result["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
