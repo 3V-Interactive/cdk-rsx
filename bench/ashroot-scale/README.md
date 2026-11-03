@@ -59,16 +59,34 @@ generation before canonical builds. In particular, an earlier frozen V1 fixture
 is separate evidence and is not this generation's upgrade source.
 
 ```sh
-export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+source tools/env.sh
+export CARGO_HOME="$HOME/.cargo"
 export CARGO_TARGET_DIR="$PWD/bench/tmp/scale-native"
 export TMPDIR="$PWD/bench/tmp/scale-temp"
-source tools/env.sh
+mkdir -p "$TMPDIR"
 python3 bench/ashroot-scale/generate.py --check
 # opt0 is a native semantic screen, not a performance measurement.
 CARGO_PROFILE_TEST_OPT_LEVEL=0 cargo test --lib \
   --manifest-path bench/ashroot-scale/Cargo.toml \
   --features tables100,indexes4,relations,api100 --offline --locked
 ```
+
+Select the complete Cargo registry cache used by your checkout. Keep separate
+native and Wasm targets; reused compiler artifacts can retain another source
+root's proc-macro paths.
+
+Build a fresh size cell with `build.py --engine nyxus --tables 100 --indexes 4
+--relations on --public-api 0 --versions v1 --output
+bench/ashroot-scale/tmp/size-100 --target-dir <exclusive-wasm-target>`.
+`--public-api 10` or `100` selects the independent public-interface axis.
+
+Aggregate explicit completed receipts with `report.py --matrix
+bench/ashroot-scale/tmp/size-100/matrix.json --output
+bench/ashroot-scale/tmp/size-report`. Repeat `--matrix` to add cells. The report
+verifies canonical artifact hashes and actual section sizes, then emits JSON,
+Markdown and CSV. Raw preparation failures remain visibly separate from prepared
+modules. Table marginals require identical protocol, engine, index settings and
+source generation; changing public DTOs cannot become a claimed table cost.
 
 An unrun matrix cell is not a capacity, engine or migration claim. Normal
 application ownership and authoring rules remain in

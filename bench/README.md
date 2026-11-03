@@ -18,6 +18,7 @@ repository root with `source tools/env.sh`.
 | [Tripwire input preparation](protocols/tripwire-path/README.md), [persistent uploads](protocols/tripwire-storage/CONTRACT.md) | Checksum-free input-path comparisons and direct Nyxus / streamed Hylix uploads with exact readback and lifecycle checks |
 | [Minima](minima/README.md), [paper additions](minima-papers/README.md), [writes](minima-writes/README.md) | Fixed-width collections, sketches and complete mutation/build workloads |
 | [Ashroot overhead](ashroot-overhead/README.md) | Prepared collection costs, direct integrity controls and matched Ashroot API measurements across all three engines |
+| [Ashroot schema scale](ashroot-scale/README.md) | Uncompressed Wasm growth across tables, indexes, relationships and distinct public Wire methods/types |
 | [Minima graphs](minima-graph/README.md), [Nyxus graphs](nyxus-graph/README.md) | Exact graph work, lifecycle checks and bounded measurement scopes |
 | [Allocator affinity](allocator-affinity/README.md) | Explicit allocation-priority workload and profiles |
 | [tools](tools/) | Offline collection-report publishers and archive audits |
