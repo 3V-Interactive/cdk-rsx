@@ -12,6 +12,7 @@ pub mod binding;
 mod catalog;
 mod children;
 pub mod hylix;
+mod module_memory;
 mod scope;
 
 pub use backend::{PhysicalDirectory, Store};
@@ -39,6 +40,7 @@ pub use children::{ChildMap, ChildSlot, ModuleChildren};
 /// Implementation details used by generated memory declarations.
 #[doc(hidden)]
 pub mod __private {
+    pub use crate::module_memory::MODULE_MEMORY_POLICY;
     pub use cdk_rsx_engine_hylix::{Codec, HYLIX_POLICY};
     pub use cdk_rsx_memory_abi::{
         CatalogGroup, CatalogSpec, Declaration, Physical, physical, semantic_contract,
