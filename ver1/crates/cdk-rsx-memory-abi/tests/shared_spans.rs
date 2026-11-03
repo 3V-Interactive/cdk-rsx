@@ -1,6 +1,6 @@
 //! Retained spans use ordinary owner-private Data and the complete root catalog.
 use cdk_rsx_collections::nyxus::{NyxusData, Queue, SharedBytes, SharedBytesBuilder, SharedText};
-use cdk_rsx_memory_abi::{Physical, physical};
+use cdk_rsx_memory_abi::{Physical, physical, physical_diagnostics};
 use cdk_rsx_store::{Catalog, ModuleMemory, PhysicalModule, Store, catalog};
 
 mod packet {
@@ -80,7 +80,9 @@ const ROOT: Catalog = catalog::<root::Memory>();
 #[test]
 fn exact_span_physical_graph_reaches_the_actual_shared_allocation_header() {
     let mut nodes = std::vec::Vec::new();
-    SPAN.visit(|name, bytes, align| nodes.push((name.to_owned(), bytes, align)));
+    const DIAGNOSTICS: cdk_rsx_memory_abi::PhysicalDiagnostics =
+        physical_diagnostics::<SharedBytes>();
+    DIAGNOSTICS.visit(|name, bytes, align| nodes.push((name.to_owned(), bytes, align)));
     assert!(nodes.iter().any(|(name, bytes, _)| {
         name.ends_with("::SharedBytes") && *bytes == size_of::<usize>() + 8
     }));

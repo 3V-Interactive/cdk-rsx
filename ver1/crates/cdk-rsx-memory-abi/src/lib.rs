@@ -1,7 +1,8 @@
 //! Target-specific native-layout certificates, computed before retained access.
 //!
 //! Reflection runs in const evaluation, including private standard-library fields.
-//! The cold digest adds actual target alignments from fresh compiler metadata.
+//! Layout facts, including target alignments, are frozen in const evaluation.
+//! Full type names are retained only by explicitly requested diagnostics.
 //! Metadata/vtables/TypeIds are never written into the retained image. This is a
 //! deliberately closed, source-qualified contract, not a general Rust ABI.
 #![feature(
@@ -85,10 +86,15 @@ pub const fn semantic_contract(
     hash.finalize()
 }
 
-trait Meta {
+// Alignment needs only a compiled vtable during const evaluation. Keeping this
+// trait empty prevents an ordinary catalog from retaining diagnostic names.
+trait Layout {}
+impl<T> Layout for T {}
+
+trait DiagnosticMeta {
     fn name(self: *const Self) -> &'static str;
 }
-impl<T> Meta for T {
+impl<T> DiagnosticMeta for T {
     fn name(self: *const Self) -> &'static str {
         core::any::type_name::<T>()
     }
@@ -138,7 +144,7 @@ fn type_kind(id: TypeId) -> TypeKind {
 
 #[derive(Clone, Copy)]
 struct Node {
-    metadata: DynMetadata<dyn Meta>,
+    align: usize,
     kind: u8,
     size: usize,
     array_len: usize,
@@ -147,14 +153,14 @@ struct Node {
     first_edge: usize,
     edge_count: usize,
 }
-const UNIT_META: DynMetadata<dyn Meta> = const {
+const UNIT_DIAGNOSTIC: DynMetadata<dyn DiagnosticMeta> = const {
     TypeId::of::<()>()
-        .trait_info_of::<dyn Meta>()
+        .trait_info_of::<dyn DiagnosticMeta>()
         .unwrap()
         .get_vtable()
 };
 const EMPTY_NODE: Node = Node {
-    metadata: UNIT_META,
+    align: 1,
     kind: 0,
     size: 0,
     array_len: 0,
@@ -239,7 +245,7 @@ impl Physical {
         for node in self.nodes {
             hash.update([node.kind]);
             hash.update((node.size as u64).to_le_bytes());
-            hash.update((node.metadata.align_of() as u64).to_le_bytes());
+            hash.update((node.align as u64).to_le_bytes());
             let array_len = if let Some(metadata) = node.array {
                 let pointer =
                     core::ptr::from_raw_parts::<dyn ArrayFacts>(core::ptr::null::<()>(), metadata);
@@ -287,7 +293,7 @@ impl Physical {
                 );
                 if matches!(recipe.representation, TagRepresentation::U8) {
                     assert!(
-                        node.size == 1 && node.metadata.align_of() == 1,
+                        node.size == 1 && node.align == 1,
                         "nullary byte tag layout mismatch"
                     );
                 }
@@ -307,13 +313,27 @@ impl Physical {
     pub fn node_count(&self) -> usize {
         self.nodes.len()
     }
-    /// Diagnostic visitor; no type names contribute identity or the digest.
+}
+
+/// Explicit diagnostic catalog. Ordinary [`Physical`] catalogs retain no full
+/// type names or name-method vtables. Neither names nor metadata are identity.
+pub struct PhysicalDiagnostics {
+    physical: Physical,
+    names: &'static [DynMetadata<dyn DiagnosticMeta>],
+}
+impl PhysicalDiagnostics {
+    /// The identical physical and interpretation certificates, without a second
+    /// graph walk or a diagnostic contribution to either digest.
+    pub fn physical(&self) -> &Physical {
+        &self.physical
+    }
+    /// Visit full compiler type names with their exact target size/alignment.
     pub fn visit(&self, mut f: impl FnMut(&str, usize, usize)) {
-        for node in self.nodes {
+        for (node, &metadata) in self.physical.nodes.iter().zip(self.names) {
             let pointer =
-                core::ptr::from_raw_parts::<dyn Meta>(core::ptr::null::<()>(), node.metadata);
-            // The raw receiver is never dereferenced by our sole Meta impl.
-            f(pointer.name(), node.size, node.metadata.align_of());
+                core::ptr::from_raw_parts::<dyn DiagnosticMeta>(core::ptr::null::<()>(), metadata);
+            // The sole implementation never dereferences its raw receiver.
+            f(pointer.name(), node.size, node.align);
         }
     }
 }
@@ -478,8 +498,26 @@ pub fn physical<T: 'static>() -> Physical {
 /// PageHeader metadata reached by arithmetic rather than by a saved pointer.
 #[rustc_comptime]
 pub fn physical_type(root: TypeId) -> Physical {
+    build(root, false).physical
+}
+
+/// Compile full type names only when diagnostics are explicitly needed.
+#[rustc_comptime]
+pub fn physical_diagnostics<T: 'static>() -> PhysicalDiagnostics {
+    physical_diagnostics_type(TypeId::of::<T>())
+}
+
+/// Diagnostic counterpart to [`physical_type`] for private layout roots.
+#[rustc_comptime]
+pub fn physical_diagnostics_type(root: TypeId) -> PhysicalDiagnostics {
+    build(root, true)
+}
+
+#[rustc_comptime]
+fn build(root: TypeId, diagnostics: bool) -> PhysicalDiagnostics {
     let mut types = [TypeId::of::<()>(); MAX_TYPES];
     let mut count = 1;
+    let mut names = [UNIT_DIAGNOSTIC; MAX_TYPES];
     types[0] = root;
     let mut result = Builder {
         nodes: [EMPTY_NODE; MAX_TYPES],
@@ -496,9 +534,20 @@ pub fn physical_type(root: TypeId) -> Physical {
         let Some(size) = id.size() else {
             panic!("unsized native ABI is not admitted");
         };
-        let Some(meta) = id.trait_info_of::<dyn Meta>() else {
+        let Some(layout) = id.trait_info_of::<dyn Layout>() else {
             panic!("native ABI alignment is unavailable");
         };
+        let pointer =
+            core::ptr::from_raw_parts::<dyn Layout>(core::ptr::null::<()>(), layout.get_vtable());
+        // SAFETY: metadata is the compiler's actual vtable for this sized type.
+        // align_of_val_raw reads only that metadata, never the null data pointer.
+        let align = unsafe { core::mem::align_of_val_raw(pointer) };
+        if diagnostics {
+            names[index] = id
+                .trait_info_of::<dyn DiagnosticMeta>()
+                .unwrap()
+                .get_vtable();
+        }
         let nonnull = id.trait_info_of::<dyn NullNiche>().is_some();
         let tagged = if let Some(recipe) = id.trait_info_of::<dyn Tagged>() {
             assert!(
@@ -690,7 +739,7 @@ pub fn physical_type(root: TypeId) -> Physical {
             }
         }
         result.nodes[index] = Node {
-            metadata: meta.get_vtable(),
+            align,
             kind,
             size,
             array_len,
@@ -701,10 +750,13 @@ pub fn physical_type(root: TypeId) -> Physical {
         };
         index += 1;
     }
-    Physical {
-        nodes: freeze(&result.nodes, count),
-        edges: freeze(&result.edges, result.edge_count),
-        interpretation: interpretations(&types, count),
+    PhysicalDiagnostics {
+        physical: Physical {
+            nodes: freeze(&result.nodes, count),
+            edges: freeze(&result.edges, result.edge_count),
+            interpretation: interpretations(&types, count),
+        },
+        names: freeze(&names, if diagnostics { count } else { 0 }),
     }
 }
 
@@ -880,7 +932,7 @@ mod tests {
         map: BTreeMap<u64, u64>,
         shared: Rc<u64>,
     }
-    const ROOT: Physical = physical::<Root>();
+    const ROOT: PhysicalDiagnostics = physical_diagnostics::<Root>();
     #[test]
     fn reaches_private_allocation_layouts_and_alignments() {
         let mut saw = [false; 4];
@@ -893,7 +945,26 @@ mod tests {
             saw[3] |= name.contains("InternalNode<u64, u64>");
         });
         assert_eq!(saw, [true; 4]);
-        assert_eq!(ROOT.digest(), ROOT.digest());
+        assert_eq!(ROOT.physical().digest(), ROOT.physical().digest());
+    }
+    #[test]
+    fn diagnostics_preserve_exact_catalog_and_compiler_alignment() {
+        const PLAIN: Physical = physical::<Root>();
+        assert_eq!(PLAIN.digest(), ROOT.physical().digest());
+        assert_eq!(
+            PLAIN.interpretation_digest(),
+            ROOT.physical().interpretation_digest()
+        );
+        assert_eq!(PLAIN.node_count(), ROOT.names.len());
+        for (node, metadata) in PLAIN.nodes.iter().zip(ROOT.names) {
+            // This is the former digest's alignment source, independent from
+            // the scalar now frozen by align_of_val_raw in const evaluation.
+            assert_eq!(node.align, metadata.align_of());
+            assert_eq!(node.size, metadata.size_of());
+        }
+        const WITHOUT_NAMES: PhysicalDiagnostics = build(TypeId::of::<Root>(), false);
+        assert!(WITHOUT_NAMES.names.is_empty());
+        assert_eq!(PLAIN.digest(), WITHOUT_NAMES.physical().digest());
     }
     #[test]
     fn field_order_and_element_shape_change_digest() {
@@ -921,7 +992,7 @@ mod tests {
         #[allow(dead_code)]
         #[repr(align(32))]
         struct Aligned(u64);
-        const A: Physical = physical::<Vec<Aligned>>();
+        const A: PhysicalDiagnostics = physical_diagnostics::<Vec<Aligned>>();
         let mut saw = false;
         A.visit(|name, _, align| {
             if name.ends_with("::Aligned") {
@@ -948,7 +1019,8 @@ mod tests {
     }
     #[test]
     fn refcell_infrastructure_is_part_of_the_measured_graph() {
-        const CELL: Physical = physical::<core::cell::RefCell<(u64, Vec<u64>)>>();
+        const CELL: PhysicalDiagnostics =
+            physical_diagnostics::<core::cell::RefCell<(u64, Vec<u64>)>>();
         let mut cell = false;
         let mut inner = false;
         CELL.visit(|name, _, _| {

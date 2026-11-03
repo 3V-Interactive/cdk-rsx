@@ -3,10 +3,20 @@
 `const ABI: Physical = physical::<Concrete>();` compiles the actual target's
 field/pointee graph, including private standard-library allocation nodes.
 `physical_type(TypeId)` also admits explicitly exposed private allocator roots.
-The cold, allocation-free `ABI.digest()` adds actual target alignments and array
-lengths from fresh compiler metadata. The metadata is transient; only the digest
-may enter the saved image. TypeId numbers, vtable addresses and code pointers do
-not enter the hash.
+Target sizes and alignments are frozen during const evaluation. The cold,
+allocation-free `ABI.digest()` hashes those facts and exact array lengths from
+fresh compiler metadata. The metadata is transient; only the digest may enter
+the saved image. TypeId numbers, vtable addresses and code pointers do not enter
+the hash.
+
+Ordinary `Physical` catalogs retain no full compiler type names or name-method
+vtables. Diagnostic tools explicitly request
+`const INFO: PhysicalDiagnostics = physical_diagnostics::<Concrete>();` and call
+`INFO.visit(|name, size, align| ...)`. `physical_diagnostics_type(TypeId)` covers
+private allocator roots. `INFO.physical()` exposes the identical certificate;
+names contribute neither physical nor interpretation identity. Both constructors
+use the same const-only traversal, so enabling diagnostics changes no admission
+rule and requires no application-wide feature.
 
 The const-only builder has explicit work limits. Only visited records are frozen
 into immutable compiled slices; unused capacity is not emitted into the bounded
