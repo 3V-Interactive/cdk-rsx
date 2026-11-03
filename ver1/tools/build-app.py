@@ -439,8 +439,9 @@ def build(args):
     env["CARGO_PROFILE_RELEASE_STRIP"] = "none" if debug_artifacts else "debuginfo"
     native_env["CARGO_PROFILE_RELEASE_STRIP"] = env["CARGO_PROFILE_RELEASE_STRIP"]
     if debug_artifacts:
-        profile = [*profile, "-Cdebuginfo=2", "-Cstrip=none",
-                   *(f"--remap-path-prefix={physical}={logical}" for physical, logical in remappings)]
+        profile = [*profile, "-Cdebuginfo=2", "-Cstrip=none"]
+    profile = [*profile, *(f"--remap-path-prefix={physical}={logical}"
+                          for physical, logical in remappings)]
     wasm_env = dict(env, CARGO_BUILD_TARGET=wasm_target, CARGO_ENCODED_RUSTFLAGS="\x1f".join(profile))
     if debug_artifacts:
         wasm_env["CARGO_PROFILE_RELEASE_DEBUG"] = "2"
