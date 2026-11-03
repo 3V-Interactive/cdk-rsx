@@ -15,8 +15,6 @@ pub(super) struct Resources {
     pub database: ashroot::backend::Resources,
     #[cfg(feature = "minima")]
     pub root: cdk_rsx_engine_minima::Root,
-    #[cfg(feature = "minima")]
-    provider: std::rc::Rc<std::cell::RefCell<cdk_rsx_engine_minima::Arena<Physical>>>,
 }
 impl Resources {
     pub fn data(&self) -> super::memory::Data {
@@ -25,15 +23,7 @@ impl Resources {
             minima: Some(self.root.clone()),
         }
     }
-    pub fn reconstruct(&self) -> Result<()> {
-        #[cfg(feature = "minima")]
-        {
-            let _ = ashroot::backend::Resources::minima(self.root.clone(), self.provider.clone())?;
-            Ok(())
-        }
-        #[cfg(not(feature = "minima"))]
-        Err(Error::Resource)
-    }
+
 }
 
 pub(super) fn install() -> Result<(Store, Resources)> {
@@ -49,7 +39,7 @@ pub(super) fn install() -> Result<(Store, Resources)> {
         let physical = Physical::new();
         #[cfg(feature = "hylix")]
         {
-            let arena = cdk_rsx_engine_hylix::Arena::format(physical, super::memory::v1::HYLIX_CONTRACT)
+            let arena = cdk_rsx_engine_hylix::Arena::format(physical, super::memory::current::HYLIX_CONTRACT)
                 .map_err(|_| Error::Resource)?;
             Ok((
                 store.with_hylix(arena)?,
@@ -87,7 +77,6 @@ fn attach_minima(
         Resources {
             database,
             root,
-            provider,
         },
     ))
 }
@@ -98,7 +87,7 @@ pub(super) fn reopen(store: Store, source_version: u8) -> Result<(Store, Resourc
     {
         // SAFETY: generated shutdown retired the previous transient provider.
         let physical = unsafe { Physical::acquire() };
-        let arena = cdk_rsx_engine_hylix::Arena::open(physical, super::memory::v1::HYLIX_CONTRACT)
+        let arena = cdk_rsx_engine_hylix::Arena::open(physical, super::memory::current::HYLIX_CONTRACT)
             .map_err(|_| Error::Resource)?;
         let _ = source_version;
         Ok((
@@ -110,9 +99,11 @@ pub(super) fn reopen(store: Store, source_version: u8) -> Result<(Store, Resourc
     }
     #[cfg(feature = "minima")]
     {
-        let root = store.open(&super::memory::KEY)?
-            .read(|scope,root|Ok(root.read(scope,&super::memory::KEY)?.minima.clone()))?;
-        let _ = source_version;
+        let root = if source_version==1{
+            store.open(&super::memory::v1::KEY)?.read(|scope,root|Ok(root.read(scope,&super::memory::v1::KEY)?.minima.clone()))?
+        }else{
+            store.open(&super::memory::KEY)?.read(|scope,root|Ok(root.read(scope,&super::memory::KEY)?.minima.clone()))?
+        };
         let root = root.ok_or(Error::Resource)?;
         // SAFETY: generated shutdown retired the previous transient provider.
         let physical = unsafe { Physical::acquire() };

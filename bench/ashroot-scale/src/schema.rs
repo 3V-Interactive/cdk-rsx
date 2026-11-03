@@ -1,13 +1,14 @@
 //! Pure interpreting rules shared by the fixture's static declarations.
 use crate::rows::Model;
 use ashroot::*;
+pub const RULES_POLICY:[u8;32]=cdk_rsx_memory_abi::semantic_contract("ashroot-scale-rules-v1",&[],&[crate::config::POLICY,cdk_rsx_source_policy::source_policy!("schema.rs","rows.rs","generated_rows.rs")]);
 macro_rules! projection {
     ($name:ident,$position:ty,$key:ty,$body:expr) => {
         pub struct $name;
         impl<S:TableSpec> Projection<S> for $name where S::Row:Model {
             type Key=$key;
             type Position=$position;
-            const POLICY:[u8;32]=POLICY;
+            const POLICY:[u8;32]=RULES_POLICY;
             fn project(row:&S::Row)->Result<Option<Self::Key>> { ($body)(row) }
         }
     };
@@ -25,7 +26,7 @@ projection!(Nested,I7,((u32,u64),u64),|row:&S::Row|Ok(Some(((row.country(),row.s
 #[cfg(feature="indexes8")]type ParentPosition=Next<I7>;
 pub struct Parent;
 impl<S:TableSpec<Key=u64>>Projection<S>for Parent where S::Row:Model{
-    type Key=u64;type Position=ParentPosition;const POLICY:[u8;32]=POLICY;
+    type Key=u64;type Position=ParentPosition;const POLICY:[u8;32]=RULES_POLICY;
     fn project(row:&S::Row)->Result<Option<u64>>{Ok(row.parent())}
 }
 // SAFETY: Model rows are Copy/resource-free. Both paths invoke the same pure
@@ -34,4 +35,8 @@ unsafe impl<S:TableSpec<Key=u64>>NullableProjection<S>for Parent where S::Row:Mo
     fn preview<R>(row:&S::Row,read:impl FnOnce(&S::Row)->Result<R>)->Result<R>{let mut next=*row;next.set_parent(None);read(&next)}
     fn clear(row:&mut S::Row){row.set_parent(None)}
 }
-include!("generated_schema.rs");
+pub mod v1 { use super::*; include!("generated_schema.rs"); }
+#[cfg(feature="v2")]
+pub mod v2 { use super::*; include!("generated_schema_v2.rs"); include!("generated_migration.rs"); }
+#[cfg(not(feature="v2"))]pub use v1::*;
+#[cfg(feature="v2")]pub use v2::*;

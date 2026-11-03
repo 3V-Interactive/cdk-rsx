@@ -2217,3 +2217,25 @@ fn summary(&self,id:u64)->api::Row{api::Row{id,seed:self.seed,score:self.score,c
 #[cfg(all(any(feature="tables100"),feature="repeated"))]
 
 pub type Row099=SharedRow;
+
+#[cfg(all(feature="v2",any(feature="tables1",feature="tables10",feature="tables25",feature="tables50",feature="tables100")))]
+ashroot::record! { #[repr(C)] pub struct Row000V2 { pub seed:u64,pub score:u64,pub country:u32,pub name:ashroot::Text<8>,pub active:bool,pub has_parent:bool,pub parent:u64,pub amount:u128,pub state:u8,pub revision:u64 } }
+#[cfg(all(feature="v2",any(feature="tables1",feature="tables10",feature="tables25",feature="tables50",feature="tables100")))]
+unsafe impl Model for Row000V2 {
+type Name = ashroot::Text<8>;
+fn make(input:api::Input)->Result<Self>{if input.seed>0x0fff_ffff{return Err(Error::InvalidKey);} Ok(Self{seed:input.seed,score:input.score,country:(input.seed % 31) as u32,name:ashroot::Text::new(&format!("r{:07x}",input.seed))?,active:input.seed % 3 != 0,has_parent:input.parent.is_some(),parent:input.parent.unwrap_or(0),amount:u128::from(input.seed) * 101,state:(input.seed % 7) as u8,revision:2})}
+fn seed(&self)->u64{self.seed}
+fn score(&self)->u64{self.score}
+fn country(&self)->u32{self.country}
+fn name(&self)->Self::Name{self.name}
+fn parent(&self)->Option<u64>{self.has_parent.then_some(self.parent)}
+fn set_parent(&mut self,parent:Option<u64>){self.has_parent=parent.is_some();self.parent=parent.unwrap_or(0);}
+fn active(&self)->bool{self.active}
+fn revision(&self)->u64{self.revision}
+fn digest(&self)->u64{let mut state=0xcbf29ce484222325;digest(&mut state,self.seed);digest(&mut state,self.score);digest(&mut state,self.country);digest(&mut state,self.name);digest(&mut state,self.active);digest(&mut state,self.has_parent);digest(&mut state,self.parent);digest(&mut state,self.amount);digest(&mut state,self.state);digest(&mut state,self.revision);state}
+fn summary(&self,id:u64)->api::Row{api::Row{id,seed:self.seed,score:self.score,country:self.country,name:self.name.as_str().into(),parent:self.parent(),revision:self.revision(),digest:self.digest()}}
+}
+
+#[cfg(all(feature="v2",any(feature="tables1",feature="tables10",feature="tables25",feature="tables50",feature="tables100")))]
+
+impl Row000V2 { pub fn upgrade(row:&Row000)->Self{Self{seed:row.seed,score:row.score,country:row.country,name:row.name,active:row.active,has_parent:row.has_parent,parent:row.parent,amount:row.amount,state:row.state,revision:2}} }

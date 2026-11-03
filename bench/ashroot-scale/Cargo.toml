@@ -28,6 +28,8 @@ indexes4 = []
 indexes8 = []
 relations = []
 repeated = []
+api10 = []
+api100 = []
 
 [dependencies]
 ashroot = { path = "../../ashroot", default-features = false }

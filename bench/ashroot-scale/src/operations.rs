@@ -37,7 +37,8 @@ pub fn limits(request:&api::Request)->Limits{
 }
 pub fn batch<S>(db:&Database<Spec>,scope:&Scope<'_>,request:&api::Request)->Result<api::Outcome>
 where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input{
-    if request.count>config::MAX_BATCH || request.input.seed.checked_add(request.count as u64).is_none_or(|n|n>0x0fff_ffff) || request.key.checked_add(request.count as u64).is_none(){return Err(ashroot::Error::Limit);}
+    let last=u64::from(request.count.saturating_sub(1));
+    if request.count>config::MAX_BATCH || request.input.seed.checked_add(last).is_none_or(|n|n>0x0fff_ffff) || request.key.checked_add(last).is_none(){return Err(ashroot::Error::Limit);}
     let make=|i:u64|{
         let row=S::Row::make(api::input(request,i).expect("admitted parent mode and bounded seed")).expect("bounded canonical generated row");
         (request.key+i,row)
@@ -94,5 +95,21 @@ ashroot::query::IndexDefinition<S,Score>:ashroot::index::OrderedDefinition<S,Pro
         let mut entries=[(Desc(0),0);100];
         let written=table.index::<Score>().scan((Unbounded,Unbounded),after,&mut entries[..limit as usize])?;
         Ok(entries[..written].iter().map(|(score,id)|api::Entry{score:score.0,id:*id}).collect())
+    })
+}
+/// Bounded public evidence for every maintained ordinary and reverse index.
+pub fn index_status<S,P,A:Access>(db:&Database<Spec>,access:&A,position:u8)->Result<api::IndexStatus>
+where S:TableIn<Spec,Key=u64,Backend=rows::Engine>,S::Row:Input,
+P:ashroot::Projection<S>,S::Indexes:ashroot::index::IndexAt<S,P::Position>,
+ashroot::query::IndexDefinition<S,P>:ashroot::index::OrderedDefinition<S,Projector=P>{
+    db.read::<S,_>(access,|table|{
+        let index=table.index::<P>();let expected=index.len();
+        if expected>4096{return Err(ashroot::Error::Limit);}
+        let mut digest=0xcbf29ce484222325;let mut entries=0;
+        for entry in index.entries((Unbounded,Unbounded),None,expected+1)?{
+            let(key,id)=entry?;rows::digest(&mut digest,key);api::mix(&mut digest,id);entries+=1;
+        }
+        if entries!=expected{return Err(ashroot::Error::Corrupt);}
+        Ok(api::IndexStatus{position,entries:entries as u64,digest})
     })
 }

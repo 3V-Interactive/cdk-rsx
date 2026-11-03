@@ -2,6 +2,9 @@
 #![recursion_limit="2048"]
 #![cfg_attr(not(target_family="wasm"),allow(dead_code))]
 mod api;
+#[cfg(any(feature="api10",feature="api100"))]
+#[path="generated_api.rs"]
+mod api_scale;
 mod config;
 mod rows;
 mod schema;
@@ -18,6 +21,8 @@ fn get(table:u16,key:u64)->Option<api::Row>{root::read(|app|app.get(table,key))}
 fn page(table:u16,after:Option<u64>,limit:u16)->Vec<api::Row>{root::read(|app|app.page(table,after,limit))}
 #[cdk_rsx::query(request_limits=INPUT,response_limits=OUTPUT)]
 fn score(table:u16,after:Option<(u64,u64)>,limit:u16)->Vec<api::Entry>{root::read(|app|app.score(table,after,limit))}
+#[cdk_rsx::query(request_limits=INPUT,response_limits=OUTPUT)]
+fn indexes(table:u16)->Vec<api::IndexStatus>{root::read(|app|app.indexes(table))}
 #[cdk_rsx::query(response_limits=OUTPUT)]
 fn inspect()->Vec<api::TableStatus>{root::read(|app|app.inspect())}
 #[cdk_rsx::update(request_limits=INPUT,response_limits=OUTPUT)]
