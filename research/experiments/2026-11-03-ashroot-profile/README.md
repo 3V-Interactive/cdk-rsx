@@ -1,5 +1,11 @@
 # Ashroot instruction profiling and optimization round
 
+The round is complete: [qualification and per-case results](qualification.md),
+[profiled trials and rejected approaches](profiled-trials.md), and the
+[verified evidence packet](evidence/README.md). Prepared benchmark Wasm shrinks
+6.8–14.0%; instruction wins and small regressions remain explicit per API.
+The original plan follows.
+
 Baseline: Newstack `3838f9ee184964c51a7607d42f6306a2e0b435a9`, SDK
 `51f050bae1ea43114c95bd21010355bf67163220`. This round follows the
 [structural overhead qualification](../2026-11-03-ashroot-overhead/qualification.md).

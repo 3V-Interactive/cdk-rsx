@@ -27,6 +27,10 @@ gzip level-6 size.
 Pass `--debug-artifacts` to retain the canonical optimized DWARF/body-map bundle
 needed by the SDK symbolizer. Profile exact installed bytes; a separate build's
 debug information is usable only when its installed-byte identity matches.
+Build upgrade pairs with the same Cargo target and environment. Debug remap
+origins are included in the compiler contract; composing V1/V2 from different
+target directories can correctly fail catalog admission. The default builder
+keeps both versions in one target. Separate invocations must preserve that context.
 
 ```sh
 source tools/env.sh
