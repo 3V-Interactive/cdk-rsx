@@ -322,9 +322,8 @@ fn presence_search_checks_headers_and_children_without_value_decodes() {
     type Tree = Map<u64, Observed>;
     DECODES.set(0);
     let storage = LoanedNode::new(5, true);
-    let (found, counts) =
-        measured(|| Tree::find_from(&storage, block(16), &|key| key.cmp(&4), |_, _, _, _| Ok(())));
-    assert_eq!(found.unwrap(), Some(()));
+    let (found, counts) = measured(|| Tree::contains_from(&storage, block(16), &|key| key.cmp(&4)));
+    assert!(found.unwrap());
     assert_eq!(counts.allocations, 0);
     assert_eq!(DECODES.get(), 0);
     assert_eq!(storage.visits.get(), 1);
@@ -333,14 +332,14 @@ fn presence_search_checks_headers_and_children_without_value_decodes() {
         (count as u16).encode(&mut storage.bytes[..2]);
         storage.bytes[2] = leaf;
         assert!(matches!(
-            Tree::find_from(&storage, block(16), &|key| key.cmp(&0), |_, _, _, _| Ok(())),
+            Tree::contains_from(&storage, block(16), &|key| key.cmp(&0)),
             Err(Error::Corrupt("stable map node"))
         ));
     }
     let mut storage = LoanedNode::new(0, false);
     Block::NULL.encode(&mut storage.bytes[NODE_HEADER..NODE_HEADER + Block::SIZE]);
     assert!(matches!(
-        Tree::find_from(&storage, block(16), &|key| key.cmp(&0), |_, _, _, _| Ok(())),
+        Tree::contains_from(&storage, block(16), &|key| key.cmp(&0)),
         Err(Error::Corrupt("stable map child"))
     ));
     assert_eq!(DECODES.get(), 0);
@@ -365,9 +364,7 @@ fn node_visits_preserve_live_generation_and_logical_bounds() {
             storage.write(current, 0, &encoded.bytes)?;
             assert!(Tree::read_node(storage, old).is_err());
             assert!(Tree::read_remove_node(storage, old).is_err());
-            assert!(
-                Tree::find_from(storage, old, &|key| key.cmp(&4), |_, _, _, _| Ok(())).is_err()
-            );
+            assert!(Tree::contains_from(storage, old, &|key| key.cmp(&4)).is_err());
             assert_eq!(Tree::read_node(storage, current)?.entries.len(), 5);
             let short = storage.allocate(Tree::NODE_SIZE as u64 - 1)?;
             storage.write(short, 0, &encoded.bytes[..Tree::NODE_SIZE - 1])?;
@@ -380,7 +377,7 @@ fn node_visits_preserve_live_generation_and_logical_bounds() {
                 Err(Error::Bounds)
             ));
             assert!(matches!(
-                Tree::find_from(storage, short, &|key| key.cmp(&4), |_, _, _, _| Ok(())),
+                Tree::contains_from(storage, short, &|key| key.cmp(&4)),
                 Err(Error::Bounds)
             ));
             storage.deallocate(short)?;
