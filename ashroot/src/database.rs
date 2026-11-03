@@ -199,6 +199,11 @@ impl<S: TableSpec> Head<S> {
         limits: Limits,
         check: &mut impl FnMut(RowId<S::Key>, &mut Context<'_>) -> Result<bool>,
     ) -> Result<Vec<PreparedChange<S>>> {
+        // Planner intents originate only from declared SetNull targets. Keep
+        // unrelated table specializations out of the grouped patch path.
+        if !const { crate::schema::has_null_target(S::Indexes::METADATA) } {
+            return Ok(Vec::new());
+        }
         let mut selected = edits
             .iter()
             .filter(|edit| edit.row.table == S::Position::INDEX)
@@ -281,7 +286,7 @@ impl<S: TableSpec> Head<S> {
         scope: &Scope<'_>,
         changes: &[PreparedChange<S>],
     ) -> Result<()> {
-        if changes.is_empty() {
+        if !const { crate::schema::has_null_target(S::Indexes::METADATA) } || changes.is_empty() {
             return Ok(());
         }
         S::Backend::write(&PERMIT, reference, scope, |state| {
@@ -297,7 +302,7 @@ impl<S: TableSpec> Head<S> {
         changes: Vec<PreparedChange<S>>,
         context: &mut Context<'_>,
     ) -> Result<usize> {
-        if changes.is_empty() {
+        if !const { crate::schema::has_null_target(S::Indexes::METADATA) } || changes.is_empty() {
             return Ok(0);
         }
         let count = changes.len();

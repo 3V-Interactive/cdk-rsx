@@ -14,15 +14,17 @@ ashroot::record! { pub struct Car {pub has_owner:bool,pub owner:u64,pub price:u6
 ashroot::record! { pub struct Person {pub stamp:u64} }
 ashroot::table! {unsafe pub Cars {
     key:u64,row:Car,backend:ashroot::backend::Nyxus,position:I0,
-    indexes:ashroot::list![ashroot::Foreign<Owner,People,ashroot::SetNull>,ashroot::Ordered<Price>],policy:POLICY,
+    // Keep the nullable edge after an ordinary index to exercise the complete
+    // metadata walk used by per-table grouped-null specialization.
+    indexes:ashroot::list![ashroot::Ordered<Price>,ashroot::Foreign<Owner,People,ashroot::SetNull>],policy:POLICY,
 }}
 ashroot::table! {unsafe pub People {
     key:u64,row:Person,backend:ashroot::backend::Nyxus,position:I1,indexes:ashroot::list![],policy:POLICY,
 }}
-ashroot::nullable_projection! {pub Owner for Cars [I0] {
+ashroot::nullable_projection! {pub Owner for Cars [I1] {
     present:has_owner,key:owner,dependencies:[POLICY],
 }}
-ashroot::projection! {pub Price for Cars [I1] -> u64 {
+ashroot::projection! {pub Price for Cars [I0] -> u64 {
     dependencies:[POLICY],project:|row|Ok(Some(row.price)),
 }}
 ashroot::database! {pub App {key:u64,tables:ashroot::list![Cars,People],policy:POLICY}}

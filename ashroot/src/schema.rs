@@ -140,18 +140,24 @@ pub(crate) const fn has_incoming(tables: &[TableMeta], position: usize) -> bool 
     false
 }
 
+pub(crate) const fn has_null_target(indexes: &[IndexMeta]) -> bool {
+    let mut index = 0;
+    while index < indexes.len() {
+        if let Some(target) = indexes[index].target
+            && matches!(target.rule, crate::DeleteRule::SetNull)
+        {
+            return true;
+        }
+        index += 1;
+    }
+    false
+}
+
 pub(crate) const fn has_set_null(tables: &[TableMeta]) -> bool {
     let mut table = 0;
     while table < tables.len() {
-        let indexes = tables[table].indexes;
-        let mut index = 0;
-        while index < indexes.len() {
-            if let Some(target) = indexes[index].target
-                && matches!(target.rule, crate::DeleteRule::SetNull)
-            {
-                return true;
-            }
-            index += 1;
+        if has_null_target(tables[table].indexes) {
+            return true;
         }
         table += 1;
     }
