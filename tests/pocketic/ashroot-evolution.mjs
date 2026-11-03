@@ -100,7 +100,7 @@ try{
   for(const predecessor of [normal,...(variant==='mixed-hylix-car'?[]:[artifacts[`${variant}-v2`]])].filter(Boolean)){
    const {id,app}=await fresh(predecessor,small),version=Number(await app.version()),before=initial(small);await verify(app,before,version);
    const image=await stable(id),bad=artifacts[`${variant}-v3-missing-parent`],trap=artifacts[`${variant}-v3-trap`];
-   if(bad){await reject(`${variant}: final target FK refuses`,/(?:Store invariant: Conversion|Ashroot migration failed)/,()=>quota('missing-parent',()=>upgrade(id,bad)));await verify(app,before,version);assert.deepEqual(await stable(id),image);}
+   if(bad){await reject(`${variant}: final target FK refuses`,/Ashroot migration validate failed \(target table 3\): MissingParent \{ table: 1 \}/,()=>quota('missing-parent',()=>upgrade(id,bad)));await verify(app,before,version);assert.deepEqual(await stable(id),image);}
    if(trap){await reject(`${variant}: late target trap`,/intentional Ashroot three-engine update rollback/,()=>quota('late-target-trap',()=>upgrade(id,trap)));await verify(app,before,version);assert.deepEqual(await stable(id),image);}
    await measuredUpgrade(id,target,`${variant}.v${version}-v3`);const next=appFor(id,target),model=converted(before);await verify(next,model,3,17);
    await quota('target-KEEP',()=>upgrade(id,target));await verify(appFor(id,target),model,3);

@@ -1,7 +1,7 @@
 //! Checked workload, complete bounded reads and explicit portable row ownership.
 use crate::{
     api::{Row, Snapshot},
-    schema::*,
+    fleet::memory::*,
 };
 use ashroot::{Database, Limits, Result, backend::Resources, key::Desc};
 #[cfg(feature = "mixed")]

@@ -4,7 +4,7 @@
 use crate::{
     Error, Limits, Result, RowId,
     backend::{Backend, Context, PERMIT, Resources, RowStorage, State, TableMemory},
-    database::{ChildFields, ChildList, End, Memory, RootData, RuntimeTables, memory_key},
+    database::{ChildFields, ChildList, End, Memory, RootData, memory_key},
     index::Indexes,
     schema::{DatabaseSpec, I0, Next, Position, TableAt, TableSpec, Tables},
 };
@@ -14,7 +14,24 @@ use core::{marker::PhantomData, ops::Bound::Unbounded};
 
 type Input<'a, S> = <<S as TableSpec>::Row as RowStorage<<S as TableSpec>::Backend>>::Input<'a>;
 type Reference<S> = ModuleRef<<<S as TableSpec>::Backend as Backend<S>>::Memory>;
-type Children<D> = <<D as DatabaseSpec>::Tables as RuntimeTables<D>>::Children;
+type Children<D> = <<D as DatabaseSpec>::Tables as Tables<D>>::Children;
+
+// Conversion already consumed the detached owner. Preserve the original cause
+// here, before Store's conversion callback can replace it with Conversion.
+#[cold]
+#[inline(never)]
+#[track_caller]
+fn fail(phase: &str, source: Option<usize>, target: Option<usize>, error: Error) -> ! {
+    match (source, target) {
+        (Some(source), Some(target)) => panic!(
+            "Ashroot migration {phase} failed (source table {source}, target table {target}): {error:?}"
+        ),
+        (_, Some(target)) => {
+            panic!("Ashroot migration {phase} failed (target table {target}): {error:?}")
+        }
+        _ => panic!("Ashroot migration {phase} failed: {error:?}"),
+    }
+}
 
 /// Move unchanged primary storage and rebuild target indexes in one pass.
 pub struct Reindex;
@@ -527,13 +544,16 @@ where
             O::Backend::key(&PERMIT),
             N::Backend::key(&PERMIT),
             |_, old| {
+                let source = Some(O::Position::INDEX);
+                let target = Some(N::Position::INDEX);
                 let state = O::Backend::into_state(&PERMIT, old)
-                    .map_err(|_| cdk_rsx_store::Error::Conversion)?;
+                    .unwrap_or_else(|error| fail("read source", source, target, error));
                 let state = self
                     .mapper
                     .run(state, context, limits)
-                    .map_err(|_| cdk_rsx_store::Error::Conversion)?;
-                N::Backend::from_state(&PERMIT, state).map_err(|_| cdk_rsx_store::Error::Conversion)
+                    .unwrap_or_else(|error| fail("map", source, target, error));
+                Ok(N::Backend::from_state(&PERMIT, state)
+                    .unwrap_or_else(|error| fail("store target", source, target, error)))
             },
             |_, _, _| Ok(()),
         )?;
@@ -618,7 +638,15 @@ where
     ) -> Result<()> {
         actions
             .0
-            .apply(source, &self.head, upgrade, context, limits, construction)?;
+            .apply(source, &self.head, upgrade, context, limits, construction)
+            .unwrap_or_else(|error| {
+                fail(
+                    "build",
+                    A::SOURCE,
+                    Some(<M::Schema as TableSpec>::Position::INDEX),
+                    error,
+                )
+            });
         self.tail.build(
             source,
             upgrade,
@@ -727,7 +755,16 @@ where
         context: &mut Context<'_>,
         budget: &mut ValidationBudget,
     ) -> Result<()> {
-        validate_table::<D, M::Schema, W>(handles.0, all, access, context, budget)?;
+        validate_table::<D, M::Schema, W>(handles.0, all, access, context, budget).unwrap_or_else(
+            |error| {
+                fail(
+                    "validate",
+                    None,
+                    Some(<M::Schema as TableSpec>::Position::INDEX),
+                    error,
+                )
+            },
+        );
         T::validate(&handles.1, all, access, context, budget)
     }
 }
@@ -815,8 +852,6 @@ pub fn migrate<'s, O, N, A>(
 where
     O: DatabaseSpec,
     N: DatabaseSpec<Key = O::Key>,
-    O::Tables: RuntimeTables<O>,
-    N::Tables: RuntimeTables<N>,
     Children<O>: Inspect<O, Children<O>>,
     Children<N>: Build<O, N, Children<O>, A> + Inspect<N, Children<N>>,
 {
@@ -833,7 +868,7 @@ where
         );
     };
     try_migrate(upgrade, source, resources, actions, limits)
-        .unwrap_or_else(|error| panic!("Ashroot migration failed: {error:?}"))
+        .unwrap_or_else(|error| fail("prepare", None, None, error))
 }
 fn try_migrate<'s, O, N, A>(
     upgrade: &Upgrade<'s>,
@@ -845,8 +880,6 @@ fn try_migrate<'s, O, N, A>(
 where
     O: DatabaseSpec,
     N: DatabaseSpec<Key = O::Key>,
-    O::Tables: RuntimeTables<O>,
-    N::Tables: RuntimeTables<N>,
     Children<O>: Inspect<O, Children<O>>,
     Children<N>: Build<O, N, Children<O>, A> + Inspect<N, Children<N>>,
 {
@@ -884,7 +917,7 @@ where
         memory_key::<N>(),
         |_, old| {
             old.healthy()
-                .map_err(|_| cdk_rsx_store::Error::Conversion)?;
+                .unwrap_or_else(|error| fail("read source", None, None, error));
             Ok(RootData::new(resources))
         },
         |upgrade, old, new| {
@@ -901,10 +934,10 @@ where
                 limits,
                 &mut construction,
             )
-            .map_err(|_| cdk_rsx_store::Error::Conversion)?;
+            .unwrap_or_else(|error| fail("build", None, None, error));
             let handles = new
                 .bind(upgrade.scope())
-                .map_err(|_| cdk_rsx_store::Error::Conversion)?;
+                .unwrap_or_else(|error| fail("bind target", None, None, error));
             let mut budget = ValidationBudget {
                 rows: 0,
                 edges: 0,
@@ -917,7 +950,8 @@ where
                 &mut context,
                 &mut budget,
             )
-            .map_err(|_| cdk_rsx_store::Error::Conversion)
+            .unwrap_or_else(|error| fail("validate", None, None, error));
+            Ok(())
         },
     )?)
 }

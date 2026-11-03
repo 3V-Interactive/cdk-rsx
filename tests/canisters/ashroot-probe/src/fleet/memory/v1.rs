@@ -1,8 +1,8 @@
 //! Current-generation predecessor: the original four-table business schema.
 use crate::api::Row;
 use ashroot::{
-    Cascade, DatabaseSpec, Descending, Foreign, I0, I1, I2, I3, Ordered, Projection, Restrict,
-    TableSpec, Unique,
+    Cascade, DatabaseSpec, Descending, Foreign, I0, I1, I2, I3, Ordered, Restrict, TableSpec,
+    Unique,
 };
 
 pub struct Fleet;
@@ -10,22 +10,18 @@ pub struct People;
 pub struct Cars;
 pub struct Passes;
 pub struct Locks;
-pub struct Score;
-pub struct Name;
-pub struct CountryScore;
-pub struct CarOwner;
-pub struct PassOwner;
-pub struct PassCar;
-pub struct LockPass;
 
 const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
     "ashroot-probe/schema-v1",
-    &[include_str!("v1.rs"), include_str!("../api.rs")],
-    &[if cfg!(feature = "mixed") {
-        [0x61; 32]
-    } else {
-        [0x62; 32]
-    }],
+    &[],
+    &[
+        cdk_rsx_source_policy::source_policy!("v1.rs", "../../api.rs"),
+        if cfg!(feature = "mixed") {
+            [0x61; 32]
+        } else {
+            [0x62; 32]
+        },
+    ],
 );
 
 impl DatabaseSpec for Fleet {
@@ -86,29 +82,24 @@ table!(
     ashroot::list![Foreign<LockPass, Passes, Restrict>]
 );
 
-macro_rules! field {
-    ($projection:ty, $table:ty, $position:ty, $field:ident) => {
-        impl Projection<$table> for $projection {
-            type Key = u64;
-            type Position = $position;
-            const POLICY: [u8; 32] = POLICY;
-            fn project(row: &Row) -> ashroot::Result<Option<u64>> {
-                Ok(Some(row.$field))
-            }
-        }
-    };
-}
-field!(Score, People, I0, score);
-field!(Name, People, I1, name);
-field!(CarOwner, Cars, I0, a);
-field!(PassOwner, Passes, I0, a);
-field!(PassCar, Passes, I1, b);
-field!(LockPass, Locks, I0, a);
-impl Projection<People> for CountryScore {
-    type Key = (u64, u64);
-    type Position = I2;
-    const POLICY: [u8; 32] = POLICY;
-    fn project(row: &Row) -> ashroot::Result<Option<Self::Key>> {
-        Ok(Some((row.b, row.score)))
-    }
-}
+ashroot::projection! { pub Score for People[I0] -> u64 {
+    dependencies: [POLICY], project: |row| Ok(Some(row.score))
+} }
+ashroot::projection! { pub Name for People[I1] -> u64 {
+    dependencies: [POLICY], project: |row| Ok(Some(row.name))
+} }
+ashroot::projection! { pub CountryScore for People[I2] -> (u64,u64) {
+    dependencies: [POLICY], project: |row| Ok(Some((row.b, row.score)))
+} }
+ashroot::projection! { pub CarOwner for Cars[I0] -> u64 {
+    dependencies: [POLICY], project: |row| Ok(Some(row.a))
+} }
+ashroot::projection! { pub PassOwner for Passes[I0] -> u64 {
+    dependencies: [POLICY], project: |row| Ok(Some(row.a))
+} }
+ashroot::projection! { pub PassCar for Passes[I1] -> u64 {
+    dependencies: [POLICY], project: |row| Ok(Some(row.b))
+} }
+ashroot::projection! { pub LockPass for Locks[I0] -> u64 {
+    dependencies: [POLICY], project: |row| Ok(Some(row.a))
+} }

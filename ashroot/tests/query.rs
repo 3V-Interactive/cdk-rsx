@@ -204,7 +204,7 @@ macro_rules! fixture {
         }
         mod root {
             use super::*;
-            ashroot::memory! {
+            cdk_rsx_store::module_memory! {
                 owner=crate::$module::root,data=(),dependencies=[POLICY];
                 pub(crate) struct Memory;
                 pub struct Children { db:ashroot::Memory<App> }

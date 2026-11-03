@@ -6,13 +6,30 @@ conversion mappers. Read them before writing an unsafe implementation. The
 [engine selection and changes](engines.md) explains representation and ownership.
 Using SDK collections without Ashroot remains a separate supported choice.
 
+## Keep managed tables in their domain's memory version
+
+Follow the SDK's canonical
+[owner folder and version layout](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/convention.md#owner-folders-and-versions).
+For a DAO, `governance/memory/vN.rs` owns its managed row/table/index/relationship
+declarations, interpreting rules and complete target-version converter, plus
+ordinary `Data` and `Children` when needed. A domain containing only the managed
+database can expose that opaque memory type directly. `governance/mod.rs` owns
+transient business methods. Endpoint handlers call those methods. There is no separate crate-wide
+`schema/` layer, and `memory/mod.rs` only selects versions.
+
+Keep a small version together. Split into `memory/vN/` subfiles only when useful,
+with every interpreting helper/configuration source wired into the owning
+contract's `sources` or `dependencies`. A declared but unused policy constant
+does not affect admission. Frozen parents name exact child versions and
+converters; their version numbers need not match.
+
 ## Keep ownership and mutation authority explicit
 
 Ashroot owns the private table memories, primary rows and derived indexes of a
 closed database. Application owners attach the opaque database and call its
-services. Keep application MemoryKeys private, use `memory!` for the declared
-attachments, and preserve the library's private database/table keys. Transient
-service sharing grants no persistent ownership or raw table access.
+services. Keep application MemoryKeys private, use the SDK's `module_memory!` for
+named attachments, and preserve the library's private database/table keys.
+Transient service sharing grants no persistent ownership or raw table access.
 
 All logical row changes go through the database's checked write operations.
 Shared row reads and aliases must not mutate logical row contents, projected
@@ -108,7 +125,7 @@ policies must cover the remaining application interpretation. Reusing an old
 digest after changing a projection or comparator does not make old indexes
 valid. Use the SDK's separate physical and semantic admission contracts; never
 replace them with a root-digest waiver. See
-[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/61b7045a1c006b9b92daafe008c73e30ba69786e/docs/upgrades.md).
+[SDK upgrade admission](https://github.com/Neutrinomic/cdk-rsx/blob/548671901faa292a3125915573fdc99575fa031c/docs/upgrades.md).
 
 Preserve engine ownership differences. Native rows move admitted Nyxus owners.
 Hylix inputs transfer actual scoped stable owners; decoded snapshots and ordinary

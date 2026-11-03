@@ -6,54 +6,37 @@
 #![allow(internal_features)]
 
 use ashroot::{
-    Database, DatabaseSpec, Desc, Descending, I0, Projection, Result, TableSpec, Text,
+    Database, Desc, Descending, I0, Text,
     backend::{Nyxus, Resources},
 };
 use cdk_rsx_engine_nyxus::NyxusData;
 use cdk_rsx_store::Store;
 use core::ops::Bound::Unbounded;
 
-const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
-    "leaderboard-example-v1",
-    &[include_str!("leaderboard.rs")],
-);
+const POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!();
 
 #[derive(NyxusData)]
 struct Player {
     name: Text<24>,
     score: u32,
 }
-struct Players;
-struct ByScore;
-struct Leaderboard;
-
-impl Projection<Players> for ByScore {
-    type Key = u32;
-    type Position = I0;
-    const POLICY: [u8; 32] = POLICY;
-    fn project(player: &Player) -> Result<Option<u32>> {
-        Ok(Some(player.score))
+ashroot::projection! {
+    ByScore for Players[I0] -> u32 {
+        dependencies: [POLICY], project: |player| Ok(Some(player.score)),
     }
 }
-unsafe impl TableSpec for Players {
-    type Key = u64;
-    type Row = Player;
-    type Backend = Nyxus;
-    type Indexes = ashroot::list![Descending<ByScore>,];
-    type Position = I0;
-    const POLICY: [u8; 32] = POLICY;
-}
-impl DatabaseSpec for Leaderboard {
-    type Key = u64;
-    type Tables = ashroot::list![Players,];
-    const POLICY: [u8; 32] = POLICY;
-}
+// SAFETY: rows have no mutable aliases and projection is a pure field read.
+ashroot::table! { unsafe Players {
+    key: u64, row: Player, backend: Nyxus, position: I0,
+    indexes: ashroot::list![Descending<ByScore>], policy: POLICY,
+} }
+ashroot::database! { Leaderboard { key: u64, tables: [Players], policy: POLICY } }
 
 mod app {
     use super::*;
     use cdk_rsx_store::Actor;
 
-    ashroot::memory! {
+    cdk_rsx_store::module_memory! {
         owner = crate::app,
         data = (),
         dependencies = [POLICY];

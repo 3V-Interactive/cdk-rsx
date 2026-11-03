@@ -164,7 +164,7 @@ mod stable {
 
     mod root {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner=crate::stable::root, data=(), dependencies=[POLICY];
             pub(crate) struct Memory;
             pub struct Children { db:ashroot::Memory<App> }
@@ -419,7 +419,7 @@ mod minima {
     }
     mod root {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner=crate::minima::root, data=(), dependencies=[POLICY];
             pub(crate) struct Memory;
             pub struct Children {db:ashroot::Memory<App>}

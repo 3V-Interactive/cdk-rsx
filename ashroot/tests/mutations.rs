@@ -83,7 +83,7 @@ mod native {
     }
     mod root {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner=crate::native::root,data=(),dependencies=[POLICY];
             pub(crate) struct Memory;
             pub struct Children { db:ashroot::Memory<App> }
@@ -647,7 +647,7 @@ mod stable {
     }
     mod root {
         use super::*;
-        ashroot::memory! {
+        cdk_rsx_store::module_memory! {
             owner=crate::stable::root,data=(),dependencies=[POLICY];
             pub(crate) struct Memory;
             pub struct Children {db:ashroot::Memory<App>}

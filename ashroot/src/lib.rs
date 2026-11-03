@@ -13,7 +13,7 @@ pub mod planner;
 pub mod query;
 mod schema;
 
-pub use database::{Database, Memory, TableRead};
+pub use database::{Database, Memory, RowInput, TableIn, TableRead};
 pub use index::{
     Cascade, Descending, Foreign, NullableProjection, Ordered, Projection, Restrict, SetNull,
     Unique,
@@ -141,7 +141,6 @@ pub(crate) const POLICY: [u8; 32] = cdk_rsx_source_policy::source_policy!(
 
 #[doc(hidden)]
 pub mod __private {
-    pub const MEMORY_POLICY: [u8; 32] = crate::POLICY;
     pub use crate::schema::Tables;
     #[cfg(feature = "hylix")]
     pub use cdk_rsx_collections::hylix::ownership::{Owned, Owners};
@@ -152,9 +151,5 @@ pub mod __private {
     #[cfg(feature = "minima")]
     pub use cdk_rsx_engine_minima::{Error as MinimaError, Fixed, Result as MinimaResult};
     pub use cdk_rsx_engine_nyxus::NyxusData;
-    pub use cdk_rsx_memory_abi::CatalogGroup;
     pub use cdk_rsx_memory_abi::semantic_contract;
-    pub use cdk_rsx_store::{
-        ChildSlot, Identity, MemoryKey, ModuleChildren, ModuleMemory, Result as StoreResult, memory,
-    };
 }

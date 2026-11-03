@@ -130,7 +130,7 @@ impl Projection<Rows> for Composite {
 mod root {
     use super::*;
     use cdk_rsx_store::Store;
-    ashroot::memory! { owner=crate::root,data=(),dependencies=[POLICY];
+    cdk_rsx_store::module_memory! { owner=crate::root,data=(),dependencies=[POLICY];
     pub(crate) struct Memory; pub struct Children { db:ashroot::Memory<App> } }
     pub fn install() -> (Actor<Memory>, Database<App>) {
         let actor = Store::default()
@@ -415,7 +415,7 @@ mod cyclic {
     mod root {
         use super::*;
         use cdk_rsx_store::Store;
-        ashroot::memory! {owner=crate::cyclic::root,data=(),dependencies=[POLICY];
+        cdk_rsx_store::module_memory! {owner=crate::cyclic::root,data=(),dependencies=[POLICY];
         pub(crate) struct Memory; pub struct Children{db:ashroot::Memory<Graph>}}
         pub fn install() -> (Actor<Memory>, Database<Graph>) {
             let actor = Store::default()
@@ -629,7 +629,7 @@ mod stable {
     mod root {
         use super::*;
         use cdk_rsx_store::Store;
-        ashroot::memory! {owner=crate::stable::root,data=(),dependencies=[POLICY];
+        cdk_rsx_store::module_memory! {owner=crate::stable::root,data=(),dependencies=[POLICY];
         pub(crate) struct Memory;pub struct Children{db:ashroot::Memory<StableApp>}}
         pub fn install() -> (Actor<Memory>, Database<StableApp>, Ledger) {
             let live = Rc::new(RefCell::new(HashMap::new()));

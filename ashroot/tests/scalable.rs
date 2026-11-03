@@ -105,7 +105,7 @@ ashroot::database! {Empty{key:u64,tables:[],policy:POLICY}}
 
 mod root {
     use super::*;
-    ashroot::memory! {
+    cdk_rsx_store::module_memory! {
         owner=crate::root,data=(),dependencies=[POLICY];
         pub(crate) struct Memory;
         pub struct Children{large:ashroot::Memory<Large>,empty:ashroot::Memory<Empty>}

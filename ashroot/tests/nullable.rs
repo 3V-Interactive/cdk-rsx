@@ -28,7 +28,7 @@ ashroot::projection! {pub Price for Cars [I1] -> u64 {
 ashroot::database! {pub App {key:u64,tables:ashroot::list![Cars,People],policy:POLICY}}
 mod root {
     use super::*;
-    ashroot::memory! {
+    cdk_rsx_store::module_memory! {
         owner=crate::root,data=(),dependencies=[POLICY];
         pub(crate) struct Memory;
         pub struct Children {db:ashroot::Memory<App>}

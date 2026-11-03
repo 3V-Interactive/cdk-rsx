@@ -94,7 +94,7 @@ impl DatabaseSpec for Demo {
 mod app {
     use super::*;
     use cdk_rsx_store::{Actor, Store};
-    ashroot::memory! {
+    cdk_rsx_store::module_memory! {
         owner = crate::app,
         data = (),
         dependencies = [POLICY];

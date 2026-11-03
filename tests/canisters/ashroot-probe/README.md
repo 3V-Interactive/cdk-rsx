@@ -1,5 +1,38 @@
 # Ashroot integrity and lifecycle probe
 
+This fixture is also the versioned authoring reference. Domain declarations,
+relationships, projections and complete converters live together:
+
+```text
+src/
+  lib.rs                     endpoints delegate to domain views
+  api.rs                     bounded Wire records for this fixture
+  fleet/
+    mod.rs                   domain service selection
+    checked.rs               transient managed-table view and business methods
+    manual.rs                matched handwritten benchmark control
+    memory/
+      mod.rs                 frozen versions and current selector
+      v1.rs                  predecessor tables and interpretation
+      v2.rs                  successor tables and complete V1 → V2 converter
+      v3.rs                  successor tables and complete V1/V2 → V3 converters
+  root/
+    mod.rs                   declarative lifecycle and service binding
+    storage.rs               one physical authority and provider restoration
+    memory/
+      mod.rs                 version selector only
+      v1.rs                  root Data/Children/Memory wiring
+      v2.rs                  root wiring and opaque child conversion
+      v3.rs                  root wiring and opaque child conversion
+```
+
+The domain's version policies capture the complete production version file and
+shared fixture row definition, with explicit engine/configuration inputs. Root
+converters only delegate opaque children. The extra handwritten control and
+feature matrix are qualification machinery; an application needs its own domain
+view and the versions it actually supports. See the [convention](../../../ashroot/docs/convention.md)
+for the placement and authoring obligations.
+
 This fixture owns four private table modules. The default selects Nyxus for all
 four. With `mixed`, People uses Nyxus, Cars and Locks use Hylix, and Passes uses
 Minima fixed slots with retained primary/index storage. Hylix and Minima share
@@ -26,7 +59,7 @@ rollback to the V1 state.
 Build each feature variant separately with the canonical SDK builder, fresh
 artifact destinations and one owned Cargo target. Root workspace entry is
 `tests/Cargo.toml`, package `ashroot-probe-canister`. SDK sources and the source
-pin remain unchanged. These feature combinations are deliberately separate
+pin must stay fixed throughout each qualification. These feature combinations are deliberately separate
 images; the fixture does not support an all-features build.
 
 The `manual` feature selects a native handwritten control with the same four
