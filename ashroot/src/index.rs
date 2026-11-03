@@ -760,6 +760,7 @@ where
         T::commit_batch_new(&mut state.1, id, delta.1);
     }
 
+    #[inline(always)]
     fn commit(state: &mut Self::State, id: S::Key, delta: Self::Delta) {
         H::commit(&mut state.0, id, delta.0);
         T::commit(&mut state.1, id, delta.1);
