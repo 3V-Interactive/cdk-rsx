@@ -198,17 +198,17 @@ audit retain the complete source set and original artifact verification.
 | `canister/src/fresh_schnorr.rs` | `d87bb1ba7fd33769804e9ed7f5529895c6b3247569750477faa465cdaf99091f` |
 | `canister/src/fresh_schnorr_simd.rs` | `ff30d202e299b24df0ab117f23ffefbf8ce8484a8023f35b8af59946a7f0297a` |
 
-Durable receipts under `crypto/bench/results/`:
+The following historical raw receipts are unavailable; their recorded hashes
+are retained:
 
 | Audit | SHA256 of `audit.json` |
 | --- | --- |
-| [N100 P+R backend comparison](../../bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/audit.json) | `75f902f5c548f1a9f3e06da52f1cafbf8159cc38a115d9688e8bb97873976a07` |
-| [N100 hint/failure matrix and profiles](../../bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/audit.json) | `9e54bb58944102f6ef0427b36158422a3808d8fc9f48894f27327cf1ca1a9784` |
-| [Odd tails and fallback diagnostics](../../bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/audit.json) | `931e5c65b76060eceb319a8573487918c14865dbdd17fa16f3c7982290d10bc6` |
-| [N100 malformed points and canonical zero S](../../bench/results/schnorr-simd-r4-malformed-points-20261026-msm-06/audit.json) | `b01171ec45bbf42941ff1ea71e01bad8fb3019c6411c7a786a9b192aeef3004c` |
+| N100 P+R backend comparison | `75f902f5c548f1a9f3e06da52f1cafbf8159cc38a115d9688e8bb97873976a07` |
+| N100 hint/failure matrix and profiles | `9e54bb58944102f6ef0427b36158422a3808d8fc9f48894f27327cf1ca1a9784` |
+| Odd tails and fallback diagnostics | `931e5c65b76060eceb319a8573487918c14865dbdd17fa16f3c7982290d10bc6` |
+| N100 malformed points and canonical zero S | `b01171ec45bbf42941ff1ea71e01bad8fb3019c6411c7a786a9b192aeef3004c` |
 
-The [exact-artifact disassembly receipt](../../bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/simd-stack-prologues.json)
-has SHA256
+The exact-artifact disassembly receipt has SHA256
 `1abf21a4253ba8d974dbeac8633c05e8c91f230b6272b86c945b42b5b410c344`.
 Its initial unsuccessful demangled-symbol selection is preserved separately.
 The successful verification and control source-profile SHA256 values are

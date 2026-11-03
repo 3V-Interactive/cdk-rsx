@@ -114,6 +114,9 @@ four actual-Wire adapter tests and eight host packet/oracle tests pass. The
 private target is 237 MiB with j4 and no incremental/debug symbols for the
 larger adapter builds. No local Wasm build, server or runtime edit was made.
 
+The original raw receipts cited below are unavailable. The recorded results
+remain historical summaries.
+
 Actual IC qualification on 26 October 2026 uses the same artifact and exact
 saved corpus for every candidate. All 100 unrelated SEC1 keys, compact
 signatures and client inverse hints arrive in the measured update. Every
@@ -132,17 +135,17 @@ subtracted. Dense also wins the compressed-key result (136,457,418 versus
 158,958,489 whole) and every matched valid/changed-digest-invalid/mixed row.
 All three samples per row are identical, every expected 100/0/50 verdict is
 checked, and every primary call reports 100 fresh tables, one tile and no
-reuse/fallback. See the [full matrix and costs](../../bench/results/ecdsa-simd-firstwave100-matrix-20261026/comparison.csv)
-and [pinned qualification/closure receipts](../../bench/results/ecdsa-simd-firstwave100-matrix-20261026/qualification-summary.json).
+reuse/fallback. The original full matrix and pinned qualification/closure
+receipts are unavailable.
 
-The [actual 500-record matrix](../../bench/results/ecdsa-simd-firstwave500-matrix-20261026/results.json)
+The actual 500-record matrix
 uses a separate archived 500-person corpus and five capacity-100 tiles. Dense
 SEC1-65 costs 590,950,109 whole / 570,692,214 body / 3,680,000 page instructions;
 the same-artifact scalar control costs 706,377,842 / 686,119,947 / 3,040,000.
-This is measured directly. [Partial-group diagnostics](../../bench/results/ecdsa-simd-firstwave-tails-20261026/results.json)
+This is measured directly. Partial-group diagnostics
 pass counts 1/2/3/5/8/32/99/101/128 with both encodings and all three patterns.
 
-[Actual malformed-input and recovery checks](../../bench/results/ecdsa-simd-firstwave-fallback-20261026/results.json)
+Actual malformed-input and recovery checks
 cover SEC1 identity, zero r, nonzero wrong inverse, missing hint, inverse checking
 before high-S rejection, valid high-S false, and healthy recovery. A late bad
 hint at row 137 of 500 returns all 499 other successes and reports 599 complete
@@ -153,7 +156,7 @@ These single-sample error/tail checks are coverage evidence, not cheap full-poin
 throughput. Across all checks, 235 actual updates pass; all five owned servers
 exit cleanly and their temporary directories/executable copies are removed.
 
-The [emitted-code preflight](../../bench/results/ecdsa-simd-firstwave-preflight-20261026/preflight.json)
+The emitted-code preflight
 confirms actual unsigned SIMD widening products: field multiply has 100 low and
 100 high products; square has 55 and 55. LLVM also emits 22 `i64x2.mul` operations
 in each kernel, including constant reductions; the earlier source-level intent
