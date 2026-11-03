@@ -67,7 +67,7 @@ fn export_interface(
             "requestNodes":m.request_limits.nodes,"responseNodes":m.response_limits.nodes,
             "requestDepth":m.request_limits.depth,"responseDepth":m.response_limits.depth}));
     }
-    let constructor = constructor.map(|(f, limits)| {
+    let mut constructor = constructor.map(|(f, limits)| {
         json!({"request":f(&mut registry),"requestBytes":limits.bytes,
         "requestAllocation":limits.allocation,"requestNodes":limits.nodes,
         "requestDepth":limits.depth})
@@ -103,6 +103,19 @@ fn export_interface(
             ));
         }
     }
+    let roots = output
+        .iter_mut()
+        .flat_map(|method| {
+            method
+                .as_object_mut()
+                .unwrap()
+                .iter_mut()
+                .filter_map(|(key, schema)| {
+                    matches!(key.as_str(), "request" | "response").then_some(schema)
+                })
+        })
+        .chain(constructor.iter_mut().map(|value| &mut value["request"]));
+    registry.deduplicate(roots);
     // Validate schema references, supported shapes and client identifiers at build time.
     cdk_rsx_wire::typescript::generate_method_registry(
         &registry.types,
@@ -150,6 +163,24 @@ mod tests {
             })
         }
     }
+    struct EquivalentSnapshot;
+    impl WireType for EquivalentSnapshot {
+        fn wire_type(r: &mut Registry) -> Schema {
+            r.define::<Self>(|r| {
+                json!({"k":"record","fields":[
+                    {"name":"revision","value":u64::wire_type(r)},
+                    {"name":"rows","value":Vec::<u32>::wire_type(r)}
+                ]})
+            })
+        }
+    }
+    inventory::submit! {
+        Method { package: "deduplicated-snapshots", name: "state", mode: "query", request_limits: crate::wire::DEFAULT_LIMITS,
+            response_limits: crate::wire::DEFAULT_LIMITS, signature: |r| (EquivalentSnapshot::wire_type(r), PublicSnapshot::wire_type(r)) }
+    }
+    inventory::submit! {
+        PayloadType { package: "deduplicated-snapshots", name: "Snapshot", schema: PublicSnapshot::wire_type }
+    }
     inventory::submit! {
         PayloadType { package: "payload-only", name: "PublicSnapshot", schema: PublicSnapshot::wire_type }
     }
@@ -176,6 +207,20 @@ mod tests {
         } }
     }
 
+    #[test]
+    fn distinct_rust_types_share_exact_metadata_in_methods_constructor_and_named_payload() {
+        let value: Schema = serde_json::from_str(
+            &export::<PublicSnapshot>("deduplicated-snapshots", crate::wire::DEFAULT_LIMITS)
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(value["types"].as_object().unwrap().len(), 2);
+        let canonical = json!({"k":"ref","name":"Type0"});
+        assert_eq!(value["methods"][0]["request"], canonical);
+        assert_eq!(value["methods"][0]["response"], canonical);
+        assert_eq!(value["constructor"]["request"], canonical);
+        assert_eq!(value["types"]["Snapshot"], canonical);
+    }
     #[test]
     fn standalone_payload_exports_a_named_schema_without_creating_an_endpoint() {
         let value: Schema = serde_json::from_str(&export_service("payload-only").unwrap()).unwrap();
