@@ -1,0 +1,45 @@
+{
+  "common_class_invariant": true,
+  "format": "cdk-rsx-compat-review-v1",
+  "reviewer": "/root/round1_profile_review (independent source and IC accounting reviewer)",
+  "scopes": [
+    {
+      "context": "6eae100d2681fc109288b0a853d517ca511550b588bd1ecb22b57bb1f2c6c870",
+      "identity": "dff37db89a62000db8f07d7b222110fddf6af7ac1cb31db4bb9647d51c2ef7e2",
+      "raw": "d9001fe74391068c514abadb7cf0cf84f06d46a1c698fb7fb00f8ebd92d68d61",
+      "scope": "compiler/wasm64-unknown-unknown",
+      "unchanged_read_interpretation": "Same recorded pinned rustc7df81381d/LLVM23.1.3, wasm64 flags, package/features, registry closure, memory geometry and ABI/startup/layout recipes. Raw compiler class changes because its conservative tooling closure hashes four changed Hylix source/test files; context differs only tooling digest. Map additions are transient read-only cursors; abort-only owner guard elision cannot commit a panic. No persisted codec/owner/root interpretation changes.",
+      "unchanged_write_interpretation": "Pre-existing writers, loan/generation checks, retirement and publication remain unchanged. Ownership guard changes only cfg(all(target_family=wasm,panic=abort)); explicit Drop in an aborting hook may change failed diagnostics/work but cannot publish state, and IC rollback restores writes. Native and wasm-unwind retain exact std guard. Native suites and actual forward/reverse KEEP, fresh writes, rollback and rejection checks passed. No actual compiler upgrade or arbitrary application compatibility asserted."
+    },
+    {
+      "context": "6eae100d2681fc109288b0a853d517ca511550b588bd1ecb22b57bb1f2c6c870",
+      "identity": "fc36e5ce1b6ad64d3940f31fcbbd968f7c50b8124b795daf861b4cd9d8a23139",
+      "raw": "146de7f8c50c975b57de71c620ac130e35c9e7fa2884e7a885cf612bed9a84d0",
+      "scope": "sdk/ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs:slot_arena.rs,indexed.rs",
+      "unchanged_read_interpretation": "SlotArena representation/constants, Collection identity, header/payload widths, root/bounds/live-generation checks and existing methods are preserved by insertion-only extension; indexed.rs is identical. New remove_discard checks the same16-byte header and deliberately omits payload decode. Fixed payloads own no stable allocation or retirement hook; old readers keep their exact interpretation.",
+      "unchanged_write_interpretation": "remove_discard emits the same generation/free/RETIRED header and len/free transitions as remove, including saturated retirement and scalar free-list order. Payload bytes remain untouched; free payloads were already uninterpreted and overwritten on allocation. Every emitted state remains understood by old/new implementations. Original remove/all writers are identical. Native boundary/counter tests and forward/reverse KEEP with fresh slot reuse passed."
+    },
+    {
+      "context": "6eae100d2681fc109288b0a853d517ca511550b588bd1ecb22b57bb1f2c6c870",
+      "identity": "08c69224ca641de1da74117d7da0fb13612ed12af42e7c755224ae81b19358a0",
+      "raw": "b577c843285bd7595a2b868bcc09fdab765ff1e5b127e61440b31a747fadda18",
+      "scope": "sdk/ver1/crates/cdk-rsx-collections/src/hylix/map.rs:mod.rs,map.rs,map_build.rs",
+      "unchanged_read_interpretation": "Map carrier/node geometry, header/keys/values/children, comparison/codecs and old methods are preserved by insertion-only map.rs changes; mod.rs/map_build.rs are identical. New range_keys retains original Map<K,V> provider span/header/generation checks. Transient compact keys/children use pure Map<K,()> offsets without its capacity/NODE_SIZE; bounds/order/lifetime remain. Skipping unused value decode is explicit; old value-validating reads remain identical.",
+      "unchanged_write_interpretation": "New cursor performs no persistent write, value ownership transfer, retain or retirement and constructs no owning Map<K,()>. Existing insert/replace/remove/split/build/clear and persistent declarations are identical. No new representation is emitted; supported members share read/write invariants. Multilevel bounds/corruption/ownership counters, exact-artifact profiles and actual forward/reverse KEEP/fresh writes support this source proof, without claiming exhaustive state coverage."
+    }
+  ],
+  "qualification_binding": {
+    "qualificationSha256": "9959b6834e8a54fa41a38cb2aa2340aa5d1de2ccad063530eb9708ce0fa2b461",
+    "candidateWasmSha256": "bc2be71ddd697f654a0954ea551dbc60160a3ae219a83367baa646206adc0edb",
+    "independentProof": "compatibility-independent-proof.json",
+    "approvalAuthority": "Root maintainer; reviewer did not run approve or modify registry."
+  },
+  "limits": [
+    "No registry edited or approve command run by this reviewer.",
+    "Exact SDK implementation classes and wasm64 context only; no owner, physical-layout, external Ashroot/application meaning or wasm32 alias.",
+    "IC probe exercises256-entry Map<u64,u64>, SlotArena<u64>/FixedVec<u64> and Blob. Source proofs, native tests and prior profiles support generic invariants; finite tests do not prove all-state semantic equivalence.",
+    "Compiler/version/path/flags and source recipes are recorded equal; no detached historical compiler/LLVM/rust-src archive is created by this review.",
+    "Explicit owner Drop inside a replacement aborting panic hook remains source-proof coverage; actual fixture tests ordinary SDK-hook update/restoration rollback.",
+    "New key-only reads and discard deliberately omit unused payload validation; old value-validating APIs and storage interpretation remain unchanged."
+  ]
+}
