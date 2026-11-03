@@ -16,7 +16,7 @@ frozen exact relationships, distinct from the approximate graph cutset sampler.
 | Type | Construction and access | Constraint |
 | --- | --- | --- |
 | `FixedVec<T>` | `new`, `push`, `extend_from_slice`, `pop`, `get`, `set`, `set_slice`, `get_many`, `scan` | Nonzero fixed values fit one 4 KiB node; contiguous slice writes and sorted grouped reads |
-| `SlotArena<T>` | `new`, `allocate`, `allocate_from_slice`, `get`, `get_many`, `set`, `remove` | A 16-byte slot header plus value fits a node; IDs include collection and generation; grouped reads are sorted by slot index |
+| `SlotArena<T>` | `new`, `allocate`, `allocate_from_slice`, `contains`, `get`, `get_many`, `set`, `remove`, `remove_discard` | A 16-byte slot header plus value fits a node; IDs include collection and generation; grouped reads are sorted by slot index |
 | `BitmapSet` | `new(storage, id_bound)`, `insert`/`insert_grouped`, `remove`/`remove_grouped`, `contains`/`contains_grouped`, `range` | Exact IDs below the bound; grouped inputs are sorted; allocation grows through the highest used block |
 | `FrozenHashMap<K, V>`, `FrozenHashSet<K>` | `build` with `HashBuildConfig`; `get`/`contains`, `get_many`/`contains_many` | Finite transient build; duplicates reject; at most two buckets per scalar lookup; grouped requests preserve caller order; bounded reseed/growth can reject |
 | `FrozenSortedMap<K, V>` | `build`/`from_sorted` with `SortedBuildConfig`; `get`, `get_many`, `scan` | Frozen ordered keys; duplicates reject; `from_sorted` requires increasing keys; bounded output scans |
@@ -176,6 +176,12 @@ allocation order, including free-slot reuse. It checks counts, addresses and
 free headers before mutation and writes adjacent complete slots per node.
 Reused slots add a transient index permutation; include its preparation and
 the returned vector's allocation when comparing with scalar calls.
+
+`SlotArena::remove_discard` checks the same address, header and generation as
+`remove`, but discards the encoded payload without decoding it or borrowing a
+workspace. It reads and writes only the 16-byte slot header. It does not validate
+the payload's encoded bits; use `remove` when that validation or its decoded
+value is needed. Both preserve free-list order and retire saturated generations.
 
 `FixedVec::extend_from_slice` returns the appended index range; `set_slice`
 replaces an in-bounds contiguous range. Both encode one write per occupied node
