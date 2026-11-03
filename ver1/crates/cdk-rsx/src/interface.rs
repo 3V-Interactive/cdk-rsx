@@ -227,7 +227,10 @@ mod tests {
     #[test]
     fn explicit_payload_name_cannot_collide_with_a_later_generated_equal_definition() {
         let error = export_service("payload-generated-alias-collision").unwrap_err();
-        assert_eq!(error, "Wire payload type conflicts with registered type: Type1");
+        assert_eq!(
+            error,
+            "Wire payload type conflicts with registered type: Type1"
+        );
     }
     #[test]
     fn distinct_rust_types_share_exact_metadata_in_methods_constructor_and_named_payload() {
