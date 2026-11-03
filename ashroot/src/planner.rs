@@ -83,40 +83,6 @@ pub fn plan<K: Copy + Ord>(
             limits,
         )?;
     }
-    expand(
-        graph,
-        &mut rows,
-        &mut visited,
-        &mut null_rows,
-        &mut nullifies,
-        &mut affected,
-        &mut bytes,
-        limits,
-    )?;
-    let nullifies = nullifies
-        .into_iter()
-        .filter(|edit| !visited.contains(&edit.row))
-        .collect();
-    Ok(Plan {
-        rows,
-        nullifies,
-        bytes,
-    })
-}
-
-// Expansion depends on the admitted graph, not the caller's root iterator.
-// Share this walk across table/iterator specializations without staging roots.
-#[inline(never)]
-fn expand<K: Copy + Ord>(
-    graph: &impl Graph<K>,
-    rows: &mut Vec<RowId<K>>,
-    visited: &mut BTreeSet<RowId<K>>,
-    null_rows: &mut BTreeSet<RowId<K>>,
-    nullifies: &mut BTreeSet<Nullify<K>>,
-    affected: &mut usize,
-    bytes: &mut usize,
-    limits: Limits,
-) -> Result<()> {
     let mut cursor = 0;
     let mut edges = 0usize;
     while cursor < rows.len() {
@@ -146,11 +112,11 @@ fn expand<K: Copy + Ord>(
                     DeleteRule::Cascade if deleted => Ok(()),
                     DeleteRule::Cascade => admit(
                         dependent.row,
-                        rows,
-                        visited,
-                        null_rows,
-                        affected,
-                        bytes,
+                        &mut rows,
+                        &mut visited,
+                        &null_rows,
+                        &mut affected,
+                        &mut bytes,
                         limits,
                     ),
                     DeleteRule::SetNull if deleted => Ok(()),
@@ -175,10 +141,10 @@ fn expand<K: Copy + Ord>(
                                 0
                             })
                             .ok_or(Error::Limit)?;
-                        charge(bytes, extra, limits)?;
+                        charge(&mut bytes, extra, limits)?;
                         if new_row {
                             null_rows.insert(dependent.row);
-                            *affected += 1;
+                            affected += 1;
                         }
                         nullifies.insert(edit);
                         Ok(())
@@ -195,7 +161,15 @@ fn expand<K: Copy + Ord>(
         }
         result?;
     }
-    Ok(())
+    let nullifies = nullifies
+        .into_iter()
+        .filter(|edit| !visited.contains(&edit.row))
+        .collect();
+    Ok(Plan {
+        rows,
+        nullifies,
+        bytes,
+    })
 }
 fn charge(bytes: &mut usize, extra: usize, limits: Limits) -> Result<()> {
     let next = bytes.checked_add(extra).ok_or(Error::Limit)?;
