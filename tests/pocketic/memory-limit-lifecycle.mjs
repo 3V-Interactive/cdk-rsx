@@ -60,9 +60,9 @@ try {
   assert.equal(manifest.canonicalBuild.wire_source, "generated __cdk_rsx_wire_interface symbol from the application's native rlib");
   assert.equal(memory.pointer_width, 32);
   assert.equal(memory.memory64, false);
-  assert.equal(memory.platform_format, 32);
+  assert.equal(memory.platform_format, 33);
   assert.equal(memory.address_limit, Number(limit));
-  assert.equal(memory.initial_memory_bytes, 257 * Number(page));
+  assert.equal(memory.initial_memory_bytes, 481 * Number(page));
   assert.equal(inspect.pointer_width, 32);
   assert.equal(inspect.memory64, false);
   report.artifact = {stem, wasm_sha256: manifest.wasmSha256, files_checked: filesChecked, memory, inspect};
@@ -103,7 +103,7 @@ try {
   };
 
   const initial = await snapshot('initial');
-  assert.equal(initial.committed_pages, 257n);
+  assert.equal(initial.committed_pages, 481n);
   empty(initial.retained);
   initial.runtime.forEach(empty);
   await management('configured-before-growth');
