@@ -1,6 +1,6 @@
 # cdk-rsx-harness
 
-This repository is the harness for the [cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/8038c58b8426f900cae7c27445c6279da0faaacd/README.md): orchestration
+This repository is the harness for the [cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/7500a65998c1e8798822a7af94905444d2ae5213/README.md): orchestration
 libraries, standalone test fixtures, benchmark tooling and research live here.
 The product at `cdk-rsx/` is an independent Git repository, pinned here as a Git
 submodule, with its own crates, crate-local tests, compiler environment, builder
@@ -43,7 +43,7 @@ git submodule update --init --recursive
 ```
 
 The factory gitlink selects SDK revision
-`51f050bae1ea43114c95bd21010355bf67163220`. Each factory commit records the exact
+`7500a65998c1e8798822a7af94905444d2ae5213`. Each factory commit records the exact
 SDK source it uses. To update it, publish and review the SDK commit first, then
 select that exact commit and stage the new gitlink:
 
@@ -85,7 +85,7 @@ cdk-rsx-harness/
 ```
 
 Cargo dependencies point into `cdk-rsx/ver1`. Install the SDK's
-[pinned compiler](https://github.com/Neutrinomic/cdk-rsx/blob/8038c58b8426f900cae7c27445c6279da0faaacd/docs/building.md)
+[pinned compiler](https://github.com/Neutrinomic/cdk-rsx/blob/7500a65998c1e8798822a7af94905444d2ae5213/docs/building.md)
 once per checkout, then use the environment from the harness root:
 
 ```sh
@@ -98,7 +98,7 @@ cargo test --manifest-path rrt/Cargo.toml --workspace --locked --offline
 Use `rrts/Cargo.toml` or `hrrt/Cargo.toml` for the other orchestration workspaces.
 The environment selects the product's pinned compiler and checksum freshness
 controls, with factory target and temporary directories. One process owns a
-Cargo target at a time. [Product tests](https://github.com/Neutrinomic/cdk-rsx/blob/8038c58b8426f900cae7c27445c6279da0faaacd/docs/testing.md) remain runnable
+Cargo target at a time. [Product tests](https://github.com/Neutrinomic/cdk-rsx/blob/7500a65998c1e8798822a7af94905444d2ae5213/docs/testing.md) remain runnable
 from a standalone SDK clone; `bash tools/check-sdk.sh` checks the SDK and factory
 fixture workspaces together.
 

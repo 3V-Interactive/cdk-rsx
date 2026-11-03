@@ -1,7 +1,7 @@
 # Ashroot
 
 An optional Rust table, secondary-index and relationship layer above the
-[cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/8038c58b8426f900cae7c27445c6279da0faaacd/README.md). Applications may continue to use SDK
+[cdk-rsx SDK](https://github.com/Neutrinomic/cdk-rsx/blob/7500a65998c1e8798822a7af94905444d2ae5213/README.md). Applications may continue to use SDK
 collections directly. Ashroot adds no dependency or runtime registration to them.
 
 The crate provides private primary tables, automatically maintained ordered,
