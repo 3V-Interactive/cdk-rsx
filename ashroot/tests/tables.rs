@@ -1156,3 +1156,283 @@ mod self_foreign {
             .unwrap();
     }
 }
+
+#[test]
+fn bulk_leaf_clear_keeps_parents_and_rebuilds_outgoing_indexes_on_reuse() {
+    let f = Fixture::new();
+    diamond(&f, Some(1));
+    let charge = 2 * core::mem::size_of::<ashroot::RowId<u64>>();
+    for limits in [
+        Limits {
+            rows: 0,
+            ..Limits::default()
+        },
+        Limits {
+            edges: 0,
+            ..Limits::default()
+        },
+        Limits {
+            bytes: 0,
+            ..Limits::default()
+        },
+        Limits {
+            bytes: charge - 1,
+            ..Limits::default()
+        },
+    ] {
+        assert_eq!(
+            f.write(|scope| f.db.clear_table::<Leaves>(scope, limits)),
+            Err(Error::Limit)
+        );
+        assert_eq!(f.counts(), [2, 1, 1, 1]);
+    }
+    let exact = Limits {
+        rows: 1,
+        edges: 1,
+        bytes: charge,
+    };
+    assert_eq!(
+        f.write(|scope| f.db.clear_table::<Leaves>(scope, exact))
+            .unwrap(),
+        ashroot::RemoveOutcome {
+            deleted: 1,
+            nullified: 0
+        }
+    );
+    assert_eq!(f.counts(), [2, 1, 1, 0]);
+    f.read(|scope| {
+        f.db.read::<Leaves, _>(scope, |table| {
+            assert_eq!(table.index::<LeafPost>().len(), 0);
+            assert_eq!(table.index::<LeafNote>().len(), 0);
+            assert_eq!(table.index::<LeafLock>().len(), 0);
+            Ok(())
+        })
+    })
+    .unwrap();
+    f.write(|scope| {
+        f.db.insert::<Leaves>(
+            scope,
+            31,
+            Leaf {
+                post: 11,
+                note: 21,
+                lock_person: Some(1).into(),
+            },
+        )?;
+        f.db.read::<Leaves, _>(scope, |table| {
+            assert_eq!(table.index::<LeafPost>().first(11), Some(31));
+            assert_eq!(table.index::<LeafLock>().first(1), Some(31));
+            Ok(())
+        })?;
+        f.db.clear_table::<Leaves>(scope, exact)?;
+        assert_eq!(
+            f.db.clear_table::<Leaves>(
+                scope,
+                Limits {
+                    rows: 1,
+                    edges: 1,
+                    bytes: 1
+                }
+            )?,
+            ashroot::RemoveOutcome::default()
+        );
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(
+        f.write(|scope| f.db.remove::<People>(scope, 1, Limits::default())),
+        Ok(3)
+    );
+    assert_eq!(f.counts(), [1, 0, 0, 0]);
+}
+
+#[test]
+fn table_clear_with_incoming_references_keeps_graph_policies() {
+    let f = Fixture::new();
+    diamond(&f, Some(1));
+    assert_eq!(
+        f.write(|scope| f.db.clear_table::<People>(scope, Limits::default())),
+        Err(Error::Restricted { table: 3 })
+    );
+    assert_eq!(f.counts(), [2, 1, 1, 1]);
+    f.write(|scope| {
+        f.db.replace::<Leaves>(
+            scope,
+            31,
+            Leaf {
+                post: 11,
+                note: 21,
+                lock_person: None.into(),
+            },
+        )
+    })
+    .unwrap();
+    assert_eq!(
+        f.write(|scope| f.db.clear_table::<People>(scope, Limits::default()))
+            .unwrap(),
+        ashroot::RemoveOutcome {
+            deleted: 5,
+            nullified: 0
+        }
+    );
+    assert_eq!(f.counts(), [0, 0, 0, 0]);
+}
+
+#[test]
+fn table_clear_preserves_enumeration_and_write_loan_error_order() {
+    let f = Fixture::new();
+    diamond(&f, None);
+    f.write(|scope| {
+        f.db.read::<Leaves, _>(scope, |_table| {
+            assert_eq!(
+                f.db.clear_table::<Leaves>(
+                    scope,
+                    Limits {
+                        rows: 0,
+                        ..Limits::default()
+                    }
+                ),
+                Err(Error::Limit)
+            );
+            let positive_short = 2 * core::mem::size_of::<ashroot::RowId<u64>>() - 1;
+            assert_eq!(
+                f.db.clear_table::<Leaves>(
+                    scope,
+                    Limits {
+                        bytes: positive_short,
+                        ..Limits::default()
+                    }
+                ),
+                Err(Error::Store(cdk_rsx_store::Error::Borrowed))
+            );
+            Ok(())
+        })
+    })
+    .unwrap();
+    assert_eq!(f.counts(), [2, 1, 1, 1]);
+}
+
+#[cfg(feature = "minima")]
+mod shared_workspace {
+    use super::*;
+    use ashroot::backend::Minima;
+    struct Numbers;
+    struct NumbersApp;
+    // SAFETY: resource-free scalar rows, no indexes or hidden aliases.
+    unsafe impl TableSpec for Numbers {
+        type Key = u64;
+        type Row = u64;
+        type Backend = Minima;
+        type Position = I0;
+        type Indexes = ashroot::list![];
+        const POLICY: [u8; 32] = POLICY;
+    }
+    impl DatabaseSpec for NumbersApp {
+        type Key = u64;
+        type Tables = ashroot::list![Numbers];
+        const POLICY: [u8; 32] = POLICY;
+    }
+    mod root {
+        use super::*;
+        cdk_rsx_store::module_memory! {
+            owner=crate::shared_workspace::root,data=(),dependencies=[POLICY];
+            pub(super) struct Memory;
+            pub struct Children { left:ashroot::Memory<NumbersApp>,right:ashroot::Memory<NumbersApp> }
+        }
+        pub(super) fn install() -> (Actor<Memory>, Database<NumbersApp>, Database<NumbersApp>) {
+            let arena =
+                cdk_rsx_engine_minima::Arena::format(cdk_rsx_platform::memory::VecMemory::new())
+                    .unwrap();
+            let resources = Resources::minima(
+                arena.root(),
+                std::rc::Rc::new(std::cell::RefCell::new(arena)),
+            )
+            .unwrap();
+            let actor = cdk_rsx_store::Store::default()
+                .install(&KEY, |scope| {
+                    let root = scope.create(&KEY, ())?;
+                    let children = root.reference().children(scope, &KEY)?;
+                    children.left.attach(
+                        scope,
+                        Database::<NumbersApp>::create(scope, &resources).unwrap(),
+                    )?;
+                    children.right.attach(
+                        scope,
+                        Database::<NumbersApp>::create(scope, &resources).unwrap(),
+                    )?;
+                    Ok(root)
+                })
+                .unwrap();
+            let (left, right) = actor
+                .read(|scope, root| {
+                    let children = root.children(scope, &KEY)?;
+                    Ok((
+                        Database::bind(
+                            scope,
+                            children.left.reference(scope)?.unwrap(),
+                            resources.clone(),
+                        )
+                        .unwrap(),
+                        Database::bind(scope, children.right.reference(scope)?.unwrap(), resources)
+                            .unwrap(),
+                    ))
+                })
+                .unwrap();
+            (actor, left, right)
+        }
+    }
+    #[test]
+    fn batch_producer_can_read_another_database_sharing_its_workspace() {
+        let (actor, db, other) = root::install();
+        actor
+            .with(|scope, _| {
+                other.insert::<Numbers>(scope, 7, 70).unwrap();
+                let calls = std::cell::Cell::new(0);
+                let mut rows = (1..=3).map(|id| {
+                    calls.set(calls.get() + 1);
+                    let value = other
+                        .with_row::<Numbers, _>(scope, 7, |row| row.copied())
+                        .unwrap()
+                        .unwrap();
+                    (id, value + id)
+                });
+                assert_eq!(
+                    db.insert_many::<Numbers, _>(scope, &mut rows, 0)
+                        .unwrap()
+                        .len(),
+                    0
+                );
+                assert_eq!(calls.get(), 0);
+                assert_eq!(
+                    db.insert_many::<Numbers, _>(scope, &mut rows, 2)
+                        .unwrap()
+                        .inserted,
+                    2
+                );
+                assert_eq!(calls.get(), 2);
+                assert_eq!(rows.next(), Some((3, 73)));
+                let mut rows = [4, 4, 5].into_iter().map(|id| {
+                    let value = other
+                        .with_row::<Numbers, _>(scope, 7, |row| row.copied())
+                        .unwrap()
+                        .unwrap();
+                    (id, value + id)
+                });
+                let error = db
+                    .insert_many::<Numbers, _>(scope, &mut rows, 3)
+                    .unwrap_err();
+                assert_eq!(error.completed.inserted, 1);
+                assert_eq!(error.key, Some(4));
+                assert_eq!(error.error, Error::DuplicatePrimary);
+                assert_eq!(rows.next(), Some((5, 75)));
+                db.read::<Numbers, _>(scope, |table| {
+                    assert_eq!(table.len(), 3);
+                    assert_eq!(table.with_row(2, |row| row.copied())?, Some(72));
+                    Ok(())
+                })
+                .unwrap();
+                Ok(())
+            })
+            .unwrap();
+    }
+}

@@ -137,6 +137,11 @@ pub unsafe trait Definition<S: TableSpec>: 'static {
         Self: 'a;
     const POLICY: [u8; 32];
     const TARGET: Option<Target> = None;
+    /// Certify that clear has exactly the logical/query result of deleting all
+    /// valid stored rows through ordinary deltas, with no deletion refusal.
+    /// This extends the unsafe implementation's proof and captured POLICY;
+    /// custom constraints or auxiliary query state must not be bypassed.
+    const BULK_CLEAR: bool = false;
     fn new() -> Self::Storage;
     fn prepare(
         storage: &Self::Storage,
@@ -221,6 +226,7 @@ macro_rules! ordered {
             type Delta = Change<P::Key>;
             type Position = P::Position;
             type Query<'a> = IndexView<'a, S, Self>;
+            const BULK_CLEAR: bool = true;
             const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
                 stringify!($kind),
                 &[include_str!("index.rs")],
@@ -341,6 +347,7 @@ unsafe impl<S: TableSpec, P: Projection<S>> Definition<S> for Descending<P> {
     type Delta = Change<crate::key::Desc<P::Key>>;
     type Position = P::Position;
     type Query<'a> = IndexView<'a, S, Self>;
+    const BULK_CLEAR: bool = true;
     const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
         "descending",
         &[include_str!("index.rs")],
@@ -410,6 +417,7 @@ where
     type Delta = Change<S::Key>;
     type Position = P::Position;
     type Query<'a> = IndexView<'a, S, Self>;
+    const BULK_CLEAR: bool = true;
     const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
         "foreign",
         &[
@@ -514,6 +522,7 @@ where
 pub trait Indexes<S: TableSpec>: sealed::Tuple<S> + 'static {
     type State: 'static;
     type Delta: Copy;
+    const BULK_CLEAR: bool;
     const POLICY: [u8; 32];
     const METADATA: &'static [IndexMeta];
     fn new() -> Self::State;
@@ -562,6 +571,7 @@ pub trait Indexes<S: TableSpec>: sealed::Tuple<S> + 'static {
 pub trait IndexChain<S: TableSpec>: sealed::Chain<S> + 'static {
     type State: 'static;
     type Delta: Copy;
+    const BULK_CLEAR: bool;
     const LEN: usize;
     const POLICY: [u8; 32];
     const META: &'static MetaNode<IndexMeta>;
@@ -611,6 +621,7 @@ impl<S: TableSpec> sealed::Chain<S> for Nil {}
 impl<S: TableSpec> IndexChain<S> for Nil {
     type State = ();
     type Delta = ();
+    const BULK_CLEAR: bool = true;
     const LEN: usize = 0;
     const POLICY: [u8; 32] = [0; 32];
     const META: &'static MetaNode<IndexMeta> = &MetaNode::Nil;
@@ -672,6 +683,7 @@ where
 {
     type State = (H::Storage, T::State);
     type Delta = (H::Delta, T::Delta);
+    const BULK_CLEAR: bool = H::BULK_CLEAR && T::BULK_CLEAR;
     const LEN: usize = 1usize.checked_add(T::LEN).expect("index count overflow");
     const POLICY: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
         "ashroot-index-cons-v1",
@@ -795,6 +807,7 @@ impl<S: TableSpec, L: IndexChain<S>, const N: usize> sealed::Tuple<S> for List<L
 impl<S: TableSpec, L: IndexChain<S>, const N: usize> Indexes<S> for List<L, N> {
     type State = L::State;
     type Delta = L::Delta;
+    const BULK_CLEAR: bool = L::BULK_CLEAR;
     const POLICY: [u8; 32] = L::POLICY;
     const METADATA: &'static [IndexMeta] = &flatten_indexes::<N>(L::META);
     fn new() -> Self::State {

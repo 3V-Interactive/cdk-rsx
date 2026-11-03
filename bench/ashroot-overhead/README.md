@@ -48,6 +48,13 @@ in the analyzer to complete a variant. Repeated samples require separate
 variant labels. Missing or failed supported cells make reporting fail. Static
 `coverage.py` success only means `SPEC_VALID`, never measured performance.
 
+When only Ashroot changes, `reuse-controls.py --variant final --output FRESH
+BASELINE_RUN...` composes the existing reference/flat samples into the new profile
+with their original immutable artifact and trace receipts. It records source-run
+hashes and never edits old evidence or calls reused samples fresh measurements.
+Analyze those partial files together with the new Ashroot runs; normal raw-trace,
+logical-work and complete-coverage checks still apply.
+
 Each case gets a fresh canister with the same rows and insertion order in
 every role. Setup and complete before/after state checks sit outside the
 measured update. The runner owns its local server and deletes its canisters
