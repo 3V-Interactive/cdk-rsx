@@ -1,8 +1,14 @@
 use cdk_rsx_collections::nyxus::{SharedBytes, SharedBytesBuilder, SharedSlice, SharedText};
 use std::{cell::Cell, mem::MaybeUninit, panic::AssertUnwindSafe};
 
+// Native Nyxus tracks current page runs process-wide. Another test could reuse
+// an address between the final drop and contains(), invalidating a lifetime
+// assertion even after correct reclamation. Keep this binary's allocations apart.
+static ALLOCATOR_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn nested_spans_keep_exact_ranges_on_the_original_retained_owner() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     let owner = SharedSlice::copy_from_slice(b"header|alpha|beta|tail");
     let pointer = owner.as_ptr();
     let packet = SharedBytes::whole(owner.clone());
@@ -26,6 +32,7 @@ fn nested_spans_keep_exact_ranges_on_the_original_retained_owner() {
 
 #[test]
 fn invalid_ranges_do_not_clone_and_empty_ranges_stay_relative() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     let bytes = SharedBytes::copy_from_slice(b"prefix|body|suffix");
     let body = bytes.slice(7..11).unwrap();
     let count = SharedBytes::strong_count(&bytes);
@@ -43,6 +50,7 @@ fn invalid_ranges_do_not_clone_and_empty_ranges_stay_relative() {
 
 #[test]
 fn the_final_small_span_keeps_then_releases_the_complete_large_allocation() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     const LENGTH: usize = 3 * cdk_rsx_engine_nyxus::PAGE_BYTES;
     let bytes = SharedBytes::from_reader(LENGTH, |output| {
         output.fill(MaybeUninit::new(0xa5));
@@ -60,6 +68,7 @@ fn the_final_small_span_keeps_then_releases_the_complete_large_allocation() {
 
 #[test]
 fn text_validates_only_its_span_and_nested_slices_preserve_utf8_boundaries() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     let owner = SharedBytes::copy_from_slice(b"\xffroute.\xce\xb1\xf0\x9f\x8c\x8d\xff");
     let bytes = owner.slice(1..13).unwrap();
     let pointer = bytes.as_ptr();
@@ -84,6 +93,7 @@ fn text_validates_only_its_span_and_nested_slices_preserve_utf8_boundaries() {
 
 #[test]
 fn value_comparison_hashing_and_serialization_use_only_the_selected_span() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     let packet = SharedBytes::copy_from_slice(b"prefix|body|suffix");
     let body = packet.slice(7..11).unwrap();
     assert_eq!(body, SharedBytes::copy_from_slice(b"body"));
@@ -104,6 +114,7 @@ fn value_comparison_hashing_and_serialization_use_only_the_selected_span() {
 
 #[test]
 fn appends_fill_exact_disjoint_final_ranges_while_earlier_borrows_live() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     let mut builder = SharedBytesBuilder::new(32);
     let first = builder.append_copy(b"first").unwrap();
     let first_borrow = first.as_slice();
@@ -131,6 +142,7 @@ fn appends_fill_exact_disjoint_final_ranges_while_earlier_borrows_live() {
 
 #[test]
 fn exhausted_and_empty_appends_do_not_invoke_readers() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     let mut builder = SharedBytesBuilder::new(3);
     assert!(builder.is_empty());
     let empty = builder
@@ -164,6 +176,7 @@ fn exhausted_and_empty_appends_do_not_invoke_readers() {
 
 #[test]
 fn failed_appends_reinitialize_only_unpublished_bytes_and_release_the_whole_owner() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     const LENGTH: usize = 3 * cdk_rsx_engine_nyxus::PAGE_BYTES;
     for failure in 0..3 {
         let mut builder = SharedBytesBuilder::new(LENGTH);
@@ -196,6 +209,7 @@ fn failed_appends_reinitialize_only_unpublished_bytes_and_release_the_whole_owne
 
 #[test]
 fn spans_have_a_thin_owner_and_two_u32_words() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     assert_eq!(size_of::<SharedSlice<u8>>(), size_of::<usize>());
     assert_eq!(size_of::<SharedBytes>(), size_of::<usize>() + 8);
     assert_eq!(size_of::<SharedText>(), size_of::<SharedBytes>());
@@ -204,6 +218,7 @@ fn spans_have_a_thin_owner_and_two_u32_words() {
 #[cfg(target_pointer_width = "64")]
 #[test]
 fn oversized_span_construction_rejects_before_allocating_or_filling() {
+    let _allocator = ALLOCATOR_TEST.lock().unwrap();
     let too_large = u32::MAX as usize + 1;
     assert!(
         std::panic::catch_unwind(|| {
