@@ -1,7 +1,7 @@
 # Benchmark evidence
 
-[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/481bafd811cc34abb6536f446e7f21c49e73026c/docs/benchmarks.md) and
-[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/481bafd811cc34abb6536f446e7f21c49e73026c/docs/profiling.md) explain how to produce and interpret results.
+[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/757bf506bb84c6487d6b367d56bb7f7bed96aea3/docs/benchmarks.md) and
+[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/757bf506bb84c6487d6b367d56bb7f7bed96aea3/docs/profiling.md) explain how to produce and interpret results.
 These links identify the latest adequate **recorded** evidence, not fresh
 qualification of subsequent documentation, tooling or source changes.
 
