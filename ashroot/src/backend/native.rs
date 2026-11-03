@@ -1,7 +1,7 @@
 //! Native retained rows and ordered entries, without schema-specific algorithms.
 use super::{
     Backend, Context, Engine, OrderedStorage, Permit, RowCursor, RowStorage, State, StoredState,
-    empty_bounds, entry_bounds, key_bounds,
+    WriteMode, empty_bounds, entry_bounds, key_bounds,
 };
 use crate::{Error, Key, PrimaryKey, Result, index::Indexes, schema::TableSpec};
 use cdk_rsx_collections::nyxus::{Map, NyxusData, Set};
@@ -167,6 +167,30 @@ impl<R: NyxusData> RowStorage<Nyxus> for R {
         read(rows.get(&key), context)
     }
 
+    fn edit_with<'a, I: PrimaryKey, T>(
+        rows: &mut Self::Rows<I>,
+        key: I,
+        mode: WriteMode,
+        context: &mut Context<'_>,
+        prepare: impl FnOnce(Option<&Self>, &mut Context<'_>) -> Result<(Self::Input<'a>, T)>,
+    ) -> Result<T> {
+        use std::collections::btree_map::Entry;
+        let entry = rows.entry(key);
+        let old = match &entry {
+            Entry::Vacant(_) => None,
+            Entry::Occupied(entry) => Some(entry.get()),
+        };
+        mode.check(old.is_some())?;
+        let (input, output) = prepare(old, context)?;
+        match entry {
+            Entry::Vacant(entry) => {
+                entry.insert(input);
+            }
+            Entry::Occupied(mut entry) => drop(entry.insert(input)),
+        }
+        Ok(output)
+    }
+
     fn contains<I: PrimaryKey>(rows: &Self::Rows<I>, key: I, _: &mut Context<'_>) -> Result<bool> {
         Ok(rows.contains_key(&key))
     }
@@ -258,6 +282,20 @@ impl<R: NyxusData> RowStorage<Nyxus> for R {
     fn remove<I: PrimaryKey>(rows: &mut Self::Rows<I>, key: I, _: &mut Context<'_>) {
         crate::invariant(rows.remove(&key).is_some());
     }
+    fn remove_with<I: PrimaryKey, T>(
+        rows: &mut Self::Rows<I>,
+        key: I,
+        context: &mut Context<'_>,
+        before_remove: impl FnOnce(&Self, &mut Context<'_>) -> Result<T>,
+    ) -> Result<T> {
+        use std::collections::btree_map::Entry;
+        let Entry::Occupied(entry) = rows.entry(key) else {
+            return Err(Error::MissingRow);
+        };
+        let output = before_remove(entry.get(), context)?;
+        drop(entry.remove());
+        Ok(output)
+    }
 }
 
 #[cdk_rsx_store::memory(
@@ -301,6 +339,7 @@ where
     <S::Indexes as Indexes<S>>::State: NyxusData,
 {
     type Memory = Memory<S>;
+    const PREPARE_IN_WRITE: bool = true;
 
     fn key(_: &Permit) -> &'static MemoryKey<Self::Memory> {
         &Memory::<S>::KEY
@@ -346,5 +385,140 @@ where
     ) -> Result<T> {
         let mut guard = memory.write(scope, &Memory::<S>::KEY)?;
         write(&mut guard)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cdk_rsx_collections::nyxus::Vec;
+    use cdk_rsx_store::Store;
+    use core::cell::Cell;
+
+    thread_local! { static DROPS: Cell<usize> = const { Cell::new(0) }; }
+    struct OwnedRow {
+        value: u64,
+        bytes: Vec<u8>,
+    }
+    // SAFETY: exactly the admitted scalar and actual owning native Vec. This
+    // test's own Drop and helper interpretation are captured in NATIVE_POLICY.
+    unsafe impl NyxusData for OwnedRow {
+        const __NYXUS_POLICY: [u8; 32] = NATIVE_POLICY;
+    }
+    impl OwnedRow {
+        fn new(value: u64) -> Self {
+            let mut bytes = Vec::new();
+            bytes.push(value as u8);
+            Self { value, bytes }
+        }
+    }
+    impl Drop for OwnedRow {
+        fn drop(&mut self) {
+            DROPS.with(|n| n.set(n.get() + 1));
+        }
+    }
+    fn frame(run: impl FnOnce() -> Result<()>) {
+        Store::default().with(|_| Ok(run())).unwrap().unwrap();
+    }
+
+    #[test]
+    fn fused_edits_and_removals_preserve_nonclone_owners_and_refusals() {
+        DROPS.with(|n| n.set(0));
+        frame(|| {
+            let resources = super::super::Resources::default();
+            let mut context = Context::new(&resources);
+            let mut rows = <OwnedRow as RowStorage<Nyxus>>::new::<u64>(&mut context)?;
+            <OwnedRow as RowStorage<Nyxus>>::put(&mut rows, 7, OwnedRow::new(1), &mut context);
+            let unused = OwnedRow::new(9);
+            assert_eq!(
+                <OwnedRow as RowStorage<Nyxus>>::edit_with(
+                    &mut rows,
+                    7,
+                    WriteMode::Insert,
+                    &mut context,
+                    move |_, _| Ok((unused, ()))
+                ),
+                Err(Error::DuplicatePrimary)
+            );
+            assert_eq!(DROPS.with(Cell::get), 1);
+            assert_eq!(
+                <OwnedRow as RowStorage<Nyxus>>::edit_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    WriteMode::Replace,
+                    &mut context,
+                    |_, _| {
+                        let _rejected = OwnedRow::new(8);
+                        Err(Error::InvalidKey)
+                    }
+                ),
+                Err(Error::InvalidKey)
+            );
+            assert_eq!(DROPS.with(Cell::get), 2);
+            let old = <OwnedRow as RowStorage<Nyxus>>::edit_with(
+                &mut rows,
+                7,
+                WriteMode::Upsert,
+                &mut context,
+                |old, _| Ok((OwnedRow::new(3), old.unwrap().value)),
+            )?;
+            assert_eq!(old, 1);
+            assert_eq!(DROPS.with(Cell::get), 3);
+            assert_eq!(rows.get(&7).unwrap().bytes.as_slice(), &[3]);
+            assert_eq!(
+                <OwnedRow as RowStorage<Nyxus>>::remove_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    &mut context,
+                    |_, _| Err(Error::InvalidKey)
+                ),
+                Err(Error::InvalidKey)
+            );
+            assert_eq!(rows.get(&7).unwrap().value, 3);
+            assert_eq!(
+                <OwnedRow as RowStorage<Nyxus>>::remove_with(
+                    &mut rows,
+                    7,
+                    &mut context,
+                    |row, _| Ok(row.value)
+                )?,
+                3
+            );
+            assert_eq!(DROPS.with(Cell::get), 4);
+            assert_eq!(
+                <OwnedRow as RowStorage<Nyxus>>::remove_with::<_, ()>(
+                    &mut rows,
+                    7,
+                    &mut context,
+                    |_, _| panic!("missing remove callback")
+                ),
+                Err(Error::MissingRow)
+            );
+            let unused = OwnedRow::new(4);
+            assert_eq!(
+                <OwnedRow as RowStorage<Nyxus>>::edit_with(
+                    &mut rows,
+                    7,
+                    WriteMode::Replace,
+                    &mut context,
+                    move |_, _| Ok((unused, ()))
+                ),
+                Err(Error::MissingRow)
+            );
+            assert_eq!(DROPS.with(Cell::get), 5);
+            <OwnedRow as RowStorage<Nyxus>>::edit_with(
+                &mut rows,
+                7,
+                WriteMode::Upsert,
+                &mut context,
+                |old, _| {
+                    assert!(old.is_none());
+                    Ok((OwnedRow::new(5), ()))
+                },
+            )?;
+            <OwnedRow as RowStorage<Nyxus>>::retire_rows(rows, &mut context)?;
+            assert_eq!(DROPS.with(Cell::get), 6);
+            Ok(())
+        });
     }
 }

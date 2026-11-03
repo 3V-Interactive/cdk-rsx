@@ -1,7 +1,7 @@
 //! Closed private table ownership and synchronous mutation coordination.
 use crate::{
     Error, Limits, Result, RowId,
-    backend::{Backend, Context, PERMIT, Resources, RowStorage, State, TableMemory},
+    backend::{Backend, Context, PERMIT, Resources, RowStorage, State, TableMemory, WriteMode},
     index::{Definition, IndexAt, IndexView, Indexes, OrderedDefinition, Projection},
     planner::{Dependent, Graph},
     schema::{DatabaseSpec, I0, Next, Position, TableAt, TableSpec, Tables},
@@ -616,13 +616,6 @@ impl<D: DatabaseSpec> Clone for Database<D> {
     }
 }
 
-#[derive(Clone, Copy)]
-enum WriteMode {
-    Insert,
-    Replace,
-    Upsert,
-}
-
 impl<D: DatabaseSpec> Database<D> {
     pub fn create<'s>(scope: &Scope<'s>, resources: &Resources) -> Result<Detached<'s, Memory<D>>> {
         let () = const { <D::Tables as Tables<D>>::CHECK };
@@ -790,6 +783,43 @@ impl<D: DatabaseSpec> Database<D> {
         S: TableIn<D>,
     {
         let reference = <S as membership::Sealed<D>>::reference(&PERMIT, self);
+        // A self-FK may need another read from this same table. Keep that
+        // preflight outside its write loan; other parents own distinct modules.
+        if const { S::Backend::PREPARE_IN_WRITE }
+            && !const { crate::schema::has_target(S::Indexes::METADATA, S::Position::INDEX) }
+        {
+            let outcome = S::Backend::write(&PERMIT, reference, scope, |state| {
+                let (rows, indexes) = (&mut state.rows, &mut state.indexes);
+                S::Row::edit_with(rows, id, mode, context, |old, context| {
+                    let outcome = if old.is_some() {
+                        crate::PutOutcome::Replaced
+                    } else {
+                        crate::PutOutcome::Inserted
+                    };
+                    #[cfg(feature = "minima")]
+                    if _release_factory {
+                        drop(context.buffer.take());
+                    }
+                    let input = make(old)?;
+                    let candidate = S::Row::candidate(&input);
+                    S::validate(candidate)?;
+                    let delta = S::Indexes::prepare(
+                        indexes,
+                        id,
+                        old,
+                        Some(candidate),
+                        &mut |table, key| {
+                            Child::<D>::exists(&self.handles, scope, RowId { table, key }, context)
+                        },
+                    )?;
+                    gate.begin();
+                    S::Indexes::commit(indexes, id, delta);
+                    Ok((input, outcome))
+                })
+            })?;
+            gate.finish();
+            return Ok(outcome);
+        }
         let (input, delta, outcome) = S::Backend::read(&PERMIT, reference, scope, |state| {
             S::Row::get(&state.rows, id, context, |old, context| {
                 match (mode, old.is_some()) {
@@ -962,14 +992,7 @@ impl<D: DatabaseSpec> Database<D> {
     where
         S: TableIn<D>,
     {
-        self.delete(
-            scope,
-            [RowId {
-                table: S::Position::INDEX,
-                key: id,
-            }],
-            limits,
-        )
+        self.remove_one::<S>(scope, id, limits)
     }
     pub fn remove_many<S>(
         &self,
@@ -1012,15 +1035,87 @@ impl<D: DatabaseSpec> Database<D> {
     where
         S: TableIn<D>,
     {
-        self.delete(
-            scope,
-            [RowId {
-                table: S::Position::INDEX as usize,
-                key: id,
-            }],
-            limits,
-        )
-        .map(|outcome| outcome.deleted)
+        self.remove_one::<S>(scope, id, limits)
+            .map(|outcome| outcome.deleted)
+    }
+    fn remove_one<S>(
+        &self,
+        scope: &Scope<'_>,
+        id: S::Key,
+        limits: Limits,
+    ) -> Result<crate::RemoveOutcome>
+    where
+        S: TableIn<D>,
+    {
+        if const { crate::schema::has_incoming(<D::Tables as Tables<D>>::METADATA, S::Position::INDEX) }
+        {
+            return self.delete(
+                scope,
+                [RowId {
+                    table: S::Position::INDEX,
+                    key: id,
+                }],
+                limits,
+            );
+        }
+        let mut gate = self.root.write(scope, &Memory::<D>::KEY)?;
+        gate.healthy()?;
+        if limits.rows == 0 || limits.edges == 0 || limits.bytes == 0 {
+            return Err(Error::Limit);
+        }
+        let reference = <S as membership::Sealed<D>>::reference(&PERMIT, self);
+        let mut context = Context::new(&self.resources);
+        let charge = core::mem::size_of::<RowId<D::Key>>().checked_mul(2);
+        if charge.is_none_or(|charge| charge > limits.bytes) {
+            // The planner checks existence before charging positive byte limits.
+            // Preserve that order without decoding a Minima/Hylix payload.
+            let exists = S::Backend::read(&PERMIT, reference, scope, |state| {
+                S::Row::contains(&state.rows, id, &mut context)
+            })?;
+            return Err(if exists {
+                Error::Limit
+            } else {
+                Error::MissingRow
+            });
+        }
+        if const { S::Backend::PREPARE_IN_WRITE } {
+            S::Backend::write(&PERMIT, reference, scope, |state| {
+                let (rows, indexes) = (&mut state.rows, &mut state.indexes);
+                S::Row::remove_with(rows, id, &mut context, |old, _context| {
+                    let delta =
+                        S::Indexes::prepare(indexes, id, Some(old), None, &mut |_, _| Ok(true))?;
+                    gate.begin();
+                    S::Indexes::commit(indexes, id, delta);
+                    Ok(())
+                })
+            })?;
+        } else {
+            // Opening a Hylix write guard marks its module dirty, so ordinary
+            // refusals must be decided through the read guard first.
+            let delta = S::Backend::read(&PERMIT, reference, scope, |state| {
+                S::Row::get(&state.rows, id, &mut context, |old, _context| {
+                    S::Indexes::prepare(
+                        &state.indexes,
+                        id,
+                        Some(old.ok_or(Error::MissingRow)?),
+                        None,
+                        &mut |_, _| Ok(true),
+                    )
+                })
+            })?;
+            gate.begin();
+            S::Backend::write(&PERMIT, reference, scope, |state| {
+                S::Indexes::commit(&mut state.indexes, id, delta);
+                S::Row::remove(&mut state.rows, id, &mut context);
+                Ok(())
+            })
+            .unwrap_or_else(|_| panic!("Ashroot removal commit failed"));
+        }
+        gate.finish();
+        Ok(crate::RemoveOutcome {
+            deleted: 1,
+            nullified: 0,
+        })
     }
     fn delete(
         &self,

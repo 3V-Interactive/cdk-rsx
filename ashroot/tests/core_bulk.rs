@@ -100,6 +100,10 @@ mod native {
             _: &mut impl FnMut(usize, u64) -> Result<bool>,
         ) -> Result<Self::Delta> {
             PREPARED.set(PREPARED.get() + 1);
+            // A pure row-local constraint exercises expected deletion refusal.
+            if new.is_none() && old.is_some_and(|row| row.rank == 99) {
+                return Err(Error::InvalidKey);
+            }
             Ok((old.map(|r| r.rank), new.map(|r| r.rank)))
         }
         fn commit(storage: &mut Self::Storage, id: u64, delta: Self::Delta) {
@@ -111,6 +115,9 @@ mod native {
             }
             if let Some(new) = delta.1 {
                 assert!(storage.insert(id, new).is_none());
+            }
+            if delta == (Some(77), None) {
+                panic!("intentional custom deletion commit failure");
             }
         }
         fn clear(storage: &mut Self::Storage) {
@@ -209,6 +216,117 @@ mod native {
         drop(db);
         drop(actor);
         assert_eq!(RETIRED.get(), 4);
+    }
+
+    #[test]
+    fn leaf_custom_refusal_preserves_rows_indexes_and_owners() {
+        RETIRED.set(0);
+        let (actor, db) = root::install(Store::default(), Resources::default());
+        actor
+            .with(|scope, _| {
+                db.insert::<Rows>(
+                    scope,
+                    1,
+                    Row {
+                        rank: 99,
+                        text: String::from("retained"),
+                    },
+                )
+                .unwrap();
+                PREPARED.set(0);
+                assert_eq!(
+                    db.remove::<Rows>(scope, 1, Limits::default()),
+                    Err(Error::InvalidKey)
+                );
+                assert_eq!(
+                    db.remove_with_effects::<Rows>(scope, 1, Limits::default()),
+                    Err(Error::InvalidKey)
+                );
+                assert_eq!(PREPARED.get(), 2);
+                assert_eq!(RETIRED.get(), 0);
+                // Ordinary preparation refusal must not quarantine the database.
+                db.read::<Rows, _>(scope, |table| {
+                    assert_eq!(table.query::<Custom>(), 1);
+                    assert_eq!(table.index::<Rank>().first(99), Some(1));
+                    assert_eq!(
+                        table.with_row(1, |row| row.map(|row| row.text.len()))?,
+                        Some(8)
+                    );
+                    Ok(())
+                })
+                .unwrap();
+                db.replace::<Rows>(
+                    scope,
+                    1,
+                    Row {
+                        rank: 100,
+                        text: String::from("replacement"),
+                    },
+                )
+                .unwrap();
+                assert_eq!(RETIRED.get(), 1);
+                assert_eq!(
+                    db.remove_with_effects::<Rows>(scope, 1, Limits::default())
+                        .unwrap(),
+                    ashroot::RemoveOutcome {
+                        deleted: 1,
+                        nullified: 0
+                    }
+                );
+                assert_eq!(RETIRED.get(), 2);
+                db.read::<Rows, _>(scope, |table| {
+                    assert_eq!(table.query::<Custom>(), 0);
+                    assert_eq!(table.index::<Rank>().first(100), None);
+                    Ok(())
+                })
+                .unwrap();
+                Ok(())
+            })
+            .unwrap();
+    }
+
+    #[test]
+    fn leaf_custom_commit_failure_quarantines_before_primary_retirement() {
+        RETIRED.set(0);
+        let (actor, db) = root::install(Store::default(), Resources::default());
+        actor
+            .with(|scope, _| {
+                db.insert::<Rows>(
+                    scope,
+                    1,
+                    Row {
+                        rank: 77,
+                        text: String::from("owned"),
+                    },
+                )
+                .unwrap();
+                Ok(())
+            })
+            .unwrap();
+        let trapped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            actor
+                .with(|scope, _| Ok(db.remove_with_effects::<Rows>(scope, 1, Limits::default())))
+                .unwrap()
+        }));
+        assert!(trapped.is_err());
+        assert_eq!(
+            RETIRED.get(),
+            0,
+            "the custom commit panicked before primary removal"
+        );
+        assert_eq!(
+            actor
+                .read(|scope, _| Ok(db.contains_key::<Rows>(scope, 1)))
+                .unwrap(),
+            Err(Error::Corrupt)
+        );
+        drop(db);
+        drop(actor);
+        assert_eq!(
+            RETIRED.get(),
+            1,
+            "discard retires the actual remaining owner once"
+        );
     }
 
     #[test]

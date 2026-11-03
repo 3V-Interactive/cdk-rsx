@@ -194,6 +194,24 @@ pub trait RowCursor<R, I: PrimaryKey> {
     ) -> Result<Option<T>>;
 }
 
+/// Primary-presence policy for privileged backend row edits.
+#[doc(hidden)]
+#[derive(Clone, Copy)]
+pub enum WriteMode {
+    Insert,
+    Replace,
+    Upsert,
+}
+impl WriteMode {
+    pub fn check(self, present: bool) -> Result<()> {
+        match (self, present) {
+            (Self::Insert, true) => Err(crate::Error::DuplicatePrimary),
+            (Self::Replace, false) => Err(crate::Error::MissingRow),
+            _ => Ok(()),
+        }
+    }
+}
+
 /// Engine-specific row ownership and primary storage. These operations manipulate
 /// only caller-owned storage; Ashroot never exposes its private stored Rows.
 pub trait RowStorage<E: Engine>: Sized + 'static {
@@ -207,6 +225,26 @@ pub trait RowStorage<E: Engine>: Sized + 'static {
         context: &mut Context<'_>,
         read: impl FnOnce(Option<&Self>, &mut Context<'_>) -> Result<R>,
     ) -> Result<R>;
+    /// Prepare one replacement from immutable current data, then install its
+    /// actual owning input. Mode checks precede the callback. A callback error
+    /// changes nothing; after callback success every installation failure traps,
+    /// because the callback may already have committed approved index changes.
+    /// Provider/workspace views end before callbacks; Context may retain its
+    /// reusable buffer until the database releases it for an application factory.
+    fn edit_with<'a, I: PrimaryKey, T>(
+        rows: &mut Self::Rows<I>,
+        key: I,
+        mode: WriteMode,
+        context: &mut Context<'_>,
+        prepare: impl FnOnce(Option<&Self>, &mut Context<'_>) -> Result<(Self::Input<'a>, T)>,
+    ) -> Result<T> {
+        let (input, output) = Self::get(rows, key, context, |old, context| {
+            mode.check(old.is_some())?;
+            prepare(old, context)
+        })?;
+        Self::put(rows, key, input, context);
+        Ok(output)
+    }
     /// Test primary identity without decoding its payload. Live address and
     /// ownership checks remain part of each backend's presence operation.
     fn contains<I: PrimaryKey>(
@@ -265,6 +303,21 @@ pub trait RowStorage<E: Engine>: Sized + 'static {
         edit: impl FnOnce(&mut Self),
     );
     fn remove<I: PrimaryKey>(rows: &mut Self::Rows<I>, key: I, context: &mut Context<'_>);
+    /// Lend the current row to fallible preflight, then remove its actual owner.
+    /// Missing rows and callback errors precede mutation. Once the callback
+    /// succeeds, removal/retirement failures must trap rather than return Err.
+    fn remove_with<I: PrimaryKey, T>(
+        rows: &mut Self::Rows<I>,
+        key: I,
+        context: &mut Context<'_>,
+        before_remove: impl FnOnce(&Self, &mut Context<'_>) -> Result<T>,
+    ) -> Result<T> {
+        let output = Self::get(rows, key, context, |old, context| {
+            before_remove(old.ok_or(crate::Error::MissingRow)?, context)
+        })?;
+        Self::remove(rows, key, context);
+        Ok(output)
+    }
 }
 
 /// Backend contract for a private table module.
@@ -279,6 +332,11 @@ pub unsafe trait Backend<S: TableSpec<Backend = Self>>: Engine {
     type Memory: ModuleMemory<Children = ()>
         + TableMemory<Schema = S>
         + cdk_rsx_memory_abi::CatalogSpec;
+    /// Opt into fallible preparation under a native module write loan. Acquiring
+    /// that loan and returning a preflight error must publish no logical change.
+    /// After a successful callback, installation/publication failures must trap.
+    /// Stable record adapters that eagerly mark writes dirty retain the default.
+    const PREPARE_IN_WRITE: bool = false;
     fn key(permit: &Permit) -> &'static MemoryKey<Self::Memory>;
     fn into_state(permit: &Permit, data: <Self::Memory as ModuleMemory>::Data) -> Result<State<S>>;
     fn from_state(permit: &Permit, state: State<S>)

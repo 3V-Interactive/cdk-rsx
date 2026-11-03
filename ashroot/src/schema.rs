@@ -116,6 +116,30 @@ pub trait Tables<D: DatabaseSpec>: sealed::Tables<D> + 'static {
     const CHECK: ();
 }
 // Evaluate only compiler-produced metadata, never saved state or live rows.
+pub(crate) const fn has_target(indexes: &[IndexMeta], position: usize) -> bool {
+    let mut index = 0;
+    while index < indexes.len() {
+        if let Some(target) = indexes[index].target
+            && target.position == position
+        {
+            return true;
+        }
+        index += 1;
+    }
+    false
+}
+
+pub(crate) const fn has_incoming(tables: &[TableMeta], position: usize) -> bool {
+    let mut table = 0;
+    while table < tables.len() {
+        if has_target(tables[table].indexes, position) {
+            return true;
+        }
+        table += 1;
+    }
+    false
+}
+
 pub(crate) const fn has_set_null(tables: &[TableMeta]) -> bool {
     let mut table = 0;
     while table < tables.len() {
