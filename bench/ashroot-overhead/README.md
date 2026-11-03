@@ -54,6 +54,16 @@ in the analyzer to complete a variant. Repeated samples require separate
 variant labels. Missing or failed supported cells make reporting fail. Static
 `coverage.py` success only means `SPEC_VALID`, never measured performance.
 
+Use `--profile=true --select=REGEX` for a bounded ordinary-call instruction
+profile. Select a separate variant/output and compare the same artifact, inputs
+and full state with profiling off. Upgrade profiling is rejected because its
+multiple executions do not fit that one-execution capture. Profile ledgers,
+blocks, origin dictionaries and physical stacks have separate completeness
+limits; inspect them before attributing cost. `pocket-ic explain --compact`
+describes the pinned binary's charge catalog, while the captured execution
+provides actual hotspots. The run records artifact source identities separately
+from the host repository used for its helper scripts.
+
 When only Ashroot changes, `reuse-controls.py --variant final --output FRESH
 --against-artifacts NEW_MATRIX BASELINE_RUN...` composes the existing reference/flat samples into the new profile
 with their original immutable artifact and trace receipts. It records source-run
