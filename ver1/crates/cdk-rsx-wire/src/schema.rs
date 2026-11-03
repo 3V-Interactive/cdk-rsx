@@ -41,6 +41,79 @@ impl Registry {
         self.types.insert(name.clone(), schema);
         json!({"k":"ref", "name":name})
     }
+
+    /// Share exactly equal generated definitions after collecting all schemas.
+    /// Explicit payload aliases remain named. This does not expand references or
+    /// identify recursive graphs; every property and existing reference matters.
+    pub fn deduplicate<'a>(&mut self, roots: impl IntoIterator<Item = &'a mut Schema>) {
+        let mut definitions: BTreeMap<String, String> = BTreeMap::new();
+        let mut aliases = BTreeMap::new();
+        // Registration order preserves established names when payloads are added.
+        for index in 0..self.names.len() {
+            let name = format!("Type{index}");
+            let Some(schema) = self.types.get(&name) else {
+                continue;
+            };
+            let key = serde_json::to_string(schema).expect("JSON schema serialization");
+            if let Some(canonical) = definitions.get(&key) {
+                aliases.insert(name, canonical.clone());
+            } else {
+                definitions.insert(key, name);
+            }
+        }
+        if aliases.is_empty() {
+            return;
+        }
+        self.types.retain(|name, _| !aliases.contains_key(name));
+        for schema in self.types.values_mut() {
+            rewrite_refs(schema, &aliases);
+        }
+        for schema in roots {
+            rewrite_refs(schema, &aliases);
+        }
+        for name in self.names.values_mut() {
+            if let Some(canonical) = aliases.get(name) {
+                *name = canonical.clone();
+            }
+        }
+    }
+}
+
+fn rewrite_refs(schema: &mut Schema, aliases: &BTreeMap<String, String>) {
+    match schema["k"].as_str() {
+        Some("ref") => {
+            if let Some(canonical) = schema["name"].as_str().and_then(|name| aliases.get(name)) {
+                schema["name"] = canonical.clone().into();
+            }
+        }
+        Some("newtype" | "list" | "array" | "option") => {
+            rewrite_refs(&mut schema["item"], aliases);
+        }
+        Some("result") => {
+            rewrite_refs(&mut schema["ok"], aliases);
+            rewrite_refs(&mut schema["err"], aliases);
+        }
+        Some("tuple") => {
+            if let Some(items) = schema["items"].as_array_mut() {
+                for item in items {
+                    rewrite_refs(item, aliases);
+                }
+            }
+        }
+        Some("record" | "enum") => {
+            let key = if schema["k"] == "record" {
+                "fields"
+            } else {
+                "variants"
+            };
+            if let Some(fields) = schema[key].as_array_mut() {
+                for field in fields {
+                    rewrite_refs(&mut field["value"], aliases);
+                }
+            }
+        }
+        _ => {}
+    }
 }
 macro_rules! scalar {
     ($t:ty, $kind:literal) => { impl WireType for $t { fn wire_type(_: &mut Registry)->Schema { json!({"k":$kind}) } } };

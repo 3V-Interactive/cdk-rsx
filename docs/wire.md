@@ -32,6 +32,10 @@ that order changes the protocol. Peers update contracts together and preserve
 exact retained retry bytes; no compatibility reader is generated.
 
 `WireType` emits native-only interface metadata, not runtime Wasm type tables.
+Descriptor generation shares exactly equal anonymous definitions across distinct
+Rust DTOs. Field names, ordering, bounds and all other metadata must match;
+explicitly named payload aliases remain exported. This only reduces descriptor
+size and does not change typed Rust codecs or message bytes.
 Use `cdk_rsx_wire::WireType` for shared DTO crates without the IC SDK. The derive
 supports ordinary structs, tuples, enums, renames, and byte-buffer adapters.
 Public integer fields must use explicit fixed-width types such as u32/u64 or
