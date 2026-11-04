@@ -17,6 +17,9 @@ local bin effects; full allocation histories remain open. The
 [platform checks](docs/workstreams/platform.md) separate numeric wrapper proofs
 from physical permissions and real target compilation. Use
 [composition](docs/composition.md) before reusing a contract across layers or tools.
+The [physical byte checks](docs/workstreams/physical.md) qualify selected raw
+read/write bodies in an owned native window; provider permission construction
+remains open.
 The original [assessment](docs/allocator.md) and [pilot](docs/allocator-pilot.md)
 preserve the research and explicitly unqualified experiments.
 
