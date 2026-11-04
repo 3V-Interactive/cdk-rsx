@@ -32,7 +32,7 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
     'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs', 'initialize.rs',
-    'lifecycle.rs', 'recovery.rs', 'counting.rs',
+    'lifecycle.rs', 'recovery.rs', 'counting.rs', 'claim.rs',
 ))
 ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs')) + (PROOF_DIR.parent / 'shared/count_model.rs',)
 MODEL_CONTROLS = {
@@ -46,6 +46,21 @@ MODEL_CONTROLS = {
                        'left.count != right.count', 'equality/run_model_matches_oracle'),
     'option-equality-model': ('option_equality.rs', '(None, None) => true',
                               '(None, None) => false', 'option_equality/option_model_matches_oracle'),
+}
+
+
+ERASURE_CONTROLS = {
+    'erasure': (
+        'control.rs',
+        '((self.word_proof(OWNER_OFFSET, page / 32, words) >> ((page % 32) * 2)) & 3) as u8',
+        '((self.word_proof(OWNER_OFFSET, page / 32, words) >> ((page % 32) * 2)) & 1) as u8',
+        'page_pool::proof::<impl page_pool::Pool<B>>::owner_proof',
+    ),
+    'claim-erasure': (
+        'claim.rs', 'let run = Run { start: p, count };',
+        'let run = Run { start: p, count: count + 1 };',
+        'page_pool::proof::claim::<impl page_pool::Pool<B>>::claim_proof',
+    ),
 }
 
 
@@ -167,7 +182,7 @@ def audit_proof():
     trusted = [re.search(r'\bfn (\w+)\b', source[m.end():]).group(1)
                for m in re.finditer(r'#\[\s*(?:[A-Za-z_]\w*\s*::\s*)*trusted\s*\]', source)]
     require(trusted == ['read_proof', 'write_proof', 'observed_pages',
-                        'grow_pages', 'observed_control_ptr', 'control_add', 'zero_metadata',
+                        'grow_pages', 'observed_control_ptr', 'control_add', 'zero_metadata', 'zero_payload',
                         *equality_bridge.LEAVES, *equality_bridge.OPTION_LEAVES, *equality_bridge.COUNT_LEAVES],
             'Unexpected trusted proof function')
     equality_bridge.audit_wrappers((PROOF_DIR / 'equality.rs').read_text())
@@ -204,6 +219,7 @@ def audit_proof():
         'observed_control_ptr': '{backing.control_ptr()}',
         'control_add': '{unsafe{pointer.add(offset)}}',
         'zero_metadata': '{unsafe{ptr::write_bytes(pointer,value,count)}}',
+        'zero_payload': '{unsafe{backing.zero(bytes)}}',
     }
     for name, body in primitives.items():
         require(re.sub(r'\s+', '', function_body(source, name)) == body,
@@ -261,11 +277,12 @@ def run(translate_only, control=None):
     bridge, bridge_paths = equality_bridge.qualify(output, TOOL / 'bin/rustc', paths)
     stage(output)
     staged_proof = output / 'src/control.rs'
-    if control == 'erasure':
+    if control in ERASURE_CONTROLS:
+        filename, old, new, _ = ERASURE_CONTROLS[control]
+        staged_proof = output / 'src' / filename
         source = staged_proof.read_text()
-        old = '((self.word_proof(OWNER_OFFSET, page / 32, words) >> ((page % 32) * 2)) & 3) as u8'
         require(source.count(old) == 1, 'Missing erasure-control mutation target')
-        staged_proof.write_text(source.replace(old, old.replace('& 3)', '& 1)')))
+        staged_proof.write_text(source.replace(old, new))
         translate_only = True
     elif control == 'semantic':
         source = staged_proof.read_text()
@@ -300,9 +317,9 @@ def run(translate_only, control=None):
                                 stdout=log, stderr=subprocess.STDOUT)
     require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Proof inputs changed during run')
     equality_bridge.verify(bridge, output, bridge_paths)
-    if control == 'erasure':
+    if control in ERASURE_CONTROLS:
         log = (output / 'run.log').read_text()
-        designated = 'error: failed #[erasure] check for page_pool::proof::<impl page_pool::Pool<B>>::owner_proof'
+        designated = 'error: failed #[erasure] check for ' + ERASURE_CONTROLS[control][3]
         require(result.returncode != 0 and designated in log,
                 'Altered executable body was not rejected by erasure checking')
         require(log.count('error: failed #[erasure] check') == 1,
@@ -316,7 +333,7 @@ def run(translate_only, control=None):
             elif line.startswith('Error:'):
                 require(line == 'Error: Compilation failed',
                         'Unrelated erasure-control tool failure: ' + line)
-        print('EXPECTED_ERASURE_REJECTION: ' + str(output))
+        print('EXPECTED_' + control.upper().replace('-', '_') + '_REJECTION: ' + str(output))
         return
     if control == 'semantic':
         report_path = output / 'verif/page_pool_creusot_rlib/page_pool/proof/owner_chunk/proof.json'
@@ -365,13 +382,13 @@ def main():
         if args.action == 'setup':
             setup()
         elif args.action == 'controls':
-            run(False, 'erasure')
-            run(False, 'semantic')
+            for control in (*ERASURE_CONTROLS, 'semantic'):
+                run(False, control)
         else:
             run(args.translate_only)
             if not args.translate_only:
-                run(False, 'erasure')
-                run(False, 'semantic')
+                for control in (*ERASURE_CONTROLS, 'semantic'):
+                    run(False, control)
 
 
 if __name__ == '__main__':

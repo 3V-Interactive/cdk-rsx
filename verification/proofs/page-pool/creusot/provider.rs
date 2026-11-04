@@ -68,7 +68,8 @@ pub(super) fn physical_ready(state: PhysicalState) -> bool {
 }
 
 // Physical TCB, pinned-control scope: growth preserves the existing control
-// allocation and its words. A failed request may still have grown the provider.
+// allocation and its words. This is the exact, failure-atomic count contract
+// required by unsafe Backing::grow_to; implementations are still physical TCB.
 #[trusted]
 #[check(terminates)]
 #[erasure(<B as Backing>::grow_to)]
@@ -78,7 +79,8 @@ pub(super) fn physical_ready(state: PhysicalState) -> bool {
 #[ensures(physical_key(^*state) == physical_key(**state))]
 #[ensures(physical_words(^*state) == physical_words(**state))]
 #[ensures(page_count(**state) <= page_count(^*state))]
-#[ensures(result ==> pages <= page_count(^*state))]
+#[ensures(page_count(^*state) == if result { if page_count(**state) < pages { pages } else { page_count(**state) } }
+    else { page_count(**state) })]
 pub(super) fn grow_pages<B: Backing>(
     backing: &mut B, pages: usize, state: Ghost<&mut PhysicalState>,
 ) -> bool {
@@ -129,4 +131,23 @@ pub(super) unsafe fn zero_metadata(
     pointer: *mut u8, value: u8, count: usize, state: Ghost<&mut PhysicalState>,
 ) {
     unsafe { ptr::write_bytes(pointer, value, count) }
+}
+
+// Physical TCB: clear only payload bytes. The proof tracks the exact requested
+// range and control-page frame; byte-level payload contents are not modeled.
+#[trusted]
+#[check(terminates)]
+#[erasure(<B as Backing>::zero)]
+#[requires(physical_bound(*backing, **state) && physical_ready(**state))]
+#[requires(PAGE_BYTES <= bytes.start && bytes.start <= bytes.end)]
+#[requires(bytes.end@ <= page_count(**state)@ * PAGE_BYTES@)]
+#[ensures(physical_bound(^backing, ^*state) && physical_ready(^*state))]
+#[ensures(backing_key(^backing) == backing_key(*backing))]
+#[ensures(physical_key(^*state) == physical_key(**state))]
+#[ensures(physical_words(^*state) == physical_words(**state))]
+#[ensures(page_count(^*state) == page_count(**state))]
+pub(super) unsafe fn zero_payload<B: Backing>(
+    backing: &mut B, bytes: Range<usize>, state: Ghost<&mut PhysicalState>,
+) {
+    unsafe { backing.zero(bytes) }
 }
