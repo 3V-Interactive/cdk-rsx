@@ -64,6 +64,11 @@ pub enum PoolError {
 pub unsafe trait Backing {
     fn control_ptr(&self) -> *mut u8;
     fn pages(&self) -> usize;
+    /// On success, the page count is exactly `max(old_count, pages)`: newly
+    /// exposed pages are zero and all pre-existing bytes remain unchanged.
+    /// On failure, the page count and pre-existing bytes remain unchanged.
+    /// The saved authority records this exact count without a second observation.
+    /// Implementations must not overgrow or partially commit a failed request.
     fn grow_to(&mut self, pages: usize) -> bool;
     /// Zero only the specified already-addressable range; no allocation/reentry.
     unsafe fn zero(&mut self, bytes: Range<usize>);
@@ -652,9 +657,14 @@ mod tests {
         let mut p = pool();
         p.backing.limit = 5;
         let live = p.claim(Owner::Runtime, 4, 1).unwrap();
+        assert_eq!(p.backing.pages, 5);
+        assert_eq!(p.committed_pages(), p.backing.pages);
+        p.validate().unwrap();
         let before = p.backing.words.to_vec();
         assert_eq!(p.claim(Owner::Store, 1, 1), Err(PoolError::Exhausted));
         assert_eq!(p.backing.words.as_ref(), before);
+        assert_eq!(p.committed_pages(), p.backing.pages);
+        p.validate().unwrap();
         assert_eq!(p.containing(Owner::Runtime, 3), Some(live));
         assert_eq!(p.claim(Owner::Store, 0, 1), Err(PoolError::Invalid));
         assert_eq!(
