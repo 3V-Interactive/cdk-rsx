@@ -147,7 +147,7 @@ def audit_proof():
     require(names == {name + '_proof' for name in creusot_report.METHODS} |
             {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
     trusted = [re.search(r'\bfn (\w+)\b', source[m.end():]).group(1)
-               for m in re.finditer(r'#\[trusted\]', source)]
+               for m in re.finditer(r'#\[\s*(?:[A-Za-z_]\w*\s*::\s*)*trusted\s*\]', source)]
     require(trusted == ['read_proof', 'write_proof', 'observed_pages',
                         *equality_bridge.LEAVES, *equality_bridge.OPTION_LEAVES],
             'Unexpected trusted proof function')
