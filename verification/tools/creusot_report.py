@@ -8,7 +8,7 @@ BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
-METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize', 'validate')
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize', 'validate', 'recover_runtime', 'attach', 'into_backing')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
@@ -101,6 +101,14 @@ EXPECTED = {
     'release/release_table_frame/proof.json': 'vc_release_table_frame',
     'release/release_keeps_partition/proof.json': 'vc_release_keeps_partition',
     'release/impl_Pool_B/release_proof/proof.json': 'vc_release_proof_B',
+    **{f'recovery/{name}/proof.json': f'vc_{name}' for name in (
+        'header_frame', 'prefix_start', 'prefix_no_runtime', 'skip_non_runtime',
+        'run_starts_at_cursor', 'prefix_after_release', 'valid_after_release',
+        'retained_run_preserved', 'prefix_complete', 'all_retained_runs_preserved',
+        'recovery_cases',
+    )},
+    **{f'recovery/impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
+       for name in ('recover_runtime', 'attach', 'into_backing')},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
