@@ -270,6 +270,7 @@ impl<B: Backing> Pool<B> {
     #[requires(page < MAX_PAGES)]
     #[ensures(result == ((word_at(control_words(**words), OWNER_OFFSET, div32(page)) >> ((mod32(page)) * 2usize)) & 3u64) as u8)]
     #[ensures(result <= 3u8)]
+    #[ensures(result as u64 == owner_bits(control_words(**words), page))]
     fn owner_proof(&self, page: usize, words: Ghost<&Perm<*const [u64]>>) -> u8 {
         ((self.word_proof(OWNER_OFFSET, page / 32, words) >> ((page % 32) * 2)) & 3) as u8
     }
@@ -517,3 +518,5 @@ fn free_summary_invariant_reachable() {
 
 #[path="option_equality.rs"] mod option_equality;
 #[path="release.rs"] mod release;
+
+#[path="recovery.rs"] mod recovery;
