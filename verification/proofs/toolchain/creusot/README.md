@@ -25,8 +25,11 @@ controls distinguishing an explicit enum discriminant from its implicit offset.
 The [for fixture](for_loops.rs) adds two proved count/evaluation functions and
 four erasure controls. Five further functions check borrowed temporaries, nested
 labels, tuple-array patterns, name shadowing and owned non-Copy tuples by strict
-translation only. In total twenty logical proof files and fourteen expected
-rejections pass.
+translation only. The [tail-loop fixture](tail_loops.rs) adds two logical
+proofs for loops wrapped in never-to-value coercions, including nested renamed
+targets. Its three controls change a jump kind, target or body; debug rejection
+also checks that expression-label diagnostics do not crash. In total twenty-two
+logical proof files and seventeen expected rejections pass.
 
 The separate [closure fixture](closures.rs) checks ten positive source erasures
 and eleven designated rejections, including captured read timing and unsupported

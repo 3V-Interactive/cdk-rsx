@@ -17,6 +17,7 @@ from creusot_report import parse_report, validate_report, report_goals, proof_co
 ROOT = creusot.ROOT
 FIXTURE = ROOT / 'verification/proofs/toolchain/creusot/enum_casts.rs'
 CONTINUE_FIXTURE = FIXTURE.with_name('continue.rs')
+TAIL_FIXTURE = FIXTURE.with_name('tail_loops.rs')
 LITERAL_FIXTURE = FIXTURE.with_name('enum_literals.rs')
 FOR_FIXTURE = FIXTURE.with_name('for_loops.rs')
 CACHE = creusot.TEMP / 'creusot-frontend-owner'
@@ -25,6 +26,7 @@ FUNCTIONS = ('checked_byte', 'checked_byte_bv', 'checked_wide', 'checked_wide_bv
              'logical_native', 'logic_context', 'logic_context_bv',
              'ghost_program_context', 'ghost_program_context_bv')
 CONTINUE_FUNCTIONS = ('checked_simple', 'checked_nested')
+TAIL_FUNCTIONS = ('checked_tail', 'checked_nested')
 LITERAL_FUNCTIONS = ('checked_literal_control', 'checked_literal_is_control', 'checked_literal_after_control')
 FOR_FUNCTIONS = ('checked_count', 'checked_named_effectful')
 
@@ -83,7 +85,7 @@ def run():
         home = CACHE / 'cargo-home'
         if not home.exists():
             shutil.copytree(creusot.INSTALL / 'cargo-home', home)
-        paths = [FIXTURE, CONTINUE_FIXTURE, LITERAL_FIXTURE, FOR_FIXTURE,
+        paths = [FIXTURE, CONTINUE_FIXTURE, TAIL_FIXTURE, LITERAL_FIXTURE, FOR_FIXTURE,
                  Path(__file__), Path(creusot.__file__),
                  Path(creusot.__file__).with_suffix('.toml'),
                  Path(creusot.__file__).with_suffix('.nix'),
@@ -123,6 +125,17 @@ def run():
         cases += [('continue-positive', continued),
                   ('continue-break', continued.replace(anchor, "if j == 1 { break 'attempts; }")),
                   ('continue-target', continued.replace(anchor, "if j == 1 { continue 'rounds; }"))]
+        tails = TAIL_FIXTURE.read_text()
+        anchor = "if m == 1 { continue 'attempts; }"
+        body_anchor = 'fn checked_tail(mut n: usize) -> usize {'
+        require(tails.count(anchor) == 1 and tails.count(body_anchor) == 1,
+                'Tail-loop control anchors changed')
+        prefix, checked = tails.split(body_anchor)
+        require(checked.count('n -= 1;') == 2, 'Tail-loop body mutation anchor changed')
+        cases += [('tail-positive', tails),
+                  ('tail-break', tails.replace(anchor, "if m == 1 { break 'attempts; }")),
+                  ('tail-target', tails.replace(anchor, "if m == 1 { continue 'rounds; }")),
+                  ('tail-body', prefix + body_anchor + checked.replace('n -= 1;', 'n -= 2;', 1))]
         literals = LITERAL_FIXTURE.read_text()
         variant_anchor = 'fn checked_literal_control() -> u8 { Tag::Control as u8 }'
         offset_anchor = 'fn checked_literal_after_control() -> u8 { Tag::AfterControl as u8 }'
@@ -161,19 +174,24 @@ def run():
                 stage(directory, source)
                 selected = 'translation' if label in ('for-translation-positive', 'for-tuple-field', 'for-shadowed-field') else 'proof'
                 args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', selected]
-                if label not in ('positive', 'wrong-tag', 'continue-positive', 'literal-positive', 'for-positive'):
+                if label not in ('positive', 'wrong-tag', 'continue-positive', 'tail-positive', 'literal-positive', 'for-positive'):
                     args.append('--only=coma')
                 args += ['--', '--locked', '--offline']
                 with (directory / 'run.log').open('w') as log:
-                    process = subprocess.run(args, cwd=directory, env=env,
+                    case_env = dict(env)
+                    if label == 'tail-target':
+                        # Exercise expression-label diagnostics as well as rejection.
+                        case_env['RUST_LOG'] = 'creusot::validate::erasure=debug'
+                    process = subprocess.run(args, cwd=directory, env=case_env,
                                              stdout=log, stderr=subprocess.STDOUT, timeout=240)
                 log = (directory / 'run.log').read_text()
                 if label == 'for-translation-positive':
                     require(process.returncode == 0, 'Positive for-erasure translation failed: ' + str(directory))
                     print('PASS for-translation-positive: strict erasure translated (not logically proved)', flush=True)
-                elif label in ('positive', 'continue-positive', 'literal-positive', 'for-positive'):
+                elif label in ('positive', 'continue-positive', 'tail-positive', 'literal-positive', 'for-positive'):
                     require(process.returncode == 0, 'Positive frontend fixture failed: ' + str(directory))
                     functions = (CONTINUE_FUNCTIONS if label == 'continue-positive' else
+                                 TAIL_FUNCTIONS if label == 'tail-positive' else
                                  FOR_FUNCTIONS if label == 'for-positive' else
                                  LITERAL_FUNCTIONS if label == 'literal-positive' else FUNCTIONS)
                     print('PASS ' + label + ': ' + str(check_reports(directory, functions=functions)), flush=True)
@@ -186,6 +204,11 @@ def run():
                     if label == 'erasure' or label.startswith('continue-'):
                         name = 'checked_byte' if label == 'erasure' else 'checked_nested'
                         require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                    elif label.startswith('tail-'):
+                        name = 'checked_tail' if label == 'tail-body' else 'checked_nested'
+                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                        require('panicked at' not in log and 'internal compiler error' not in log,
+                                'Tail-loop diagnostics crashed the compiler')
                     elif label in ('literal-variant', 'literal-offset'):
                         name = 'checked_literal_control' if label == 'literal-variant' else 'checked_literal_after_control'
                         require_rejection(log, 'failed #[erasure] check for proof::' + name)
