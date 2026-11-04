@@ -26,6 +26,13 @@ SUITES = {
     'pointer-fit': ('pointer_fit.rs', 1),
     'negative': ('negative.rs', 1),
     'contracts': ('contracts.rs', 2),
+    'equality': ('equality.rs', 2),
+    'equality-negative': ('equality_negative.rs', 1),
+}
+
+NEGATIVE_CONTROLS = {
+    'negative': 'NEGATIVE_CONTROL_EXACT_STRIDE',
+    'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
 }
 
 
@@ -42,6 +49,11 @@ EXPECTED_HARNESSES = {
         'transient::proofs::prove_span_contract',
         'transient::proofs::span_contract_composes_into_placement',
     },
+    'equality': {
+        'page_pool::proofs::owner_eq_ne_contract',
+        'page_pool::proofs::run_eq_ne_contract',
+    },
+    'equality-negative': {'page_pool::proofs::negative_run_identity_drops_count'},
     'page-pool': {
         'proofs::bounded_claim_release_history_preserves_partition',
         'proofs::word_boundaries_preserve_exact_runs_and_protected_pages',
@@ -118,7 +130,8 @@ def validate_report(report, suite, exit_code):
     require(all(isinstance(result, dict) for result in results), 'Invalid harness result')
     require({result['harness_id'] for result in results} == expected,
             'Missing, duplicate or unexpected harness identity')
-    expected_status = 'Failure' if suite == 'negative' else 'Success'
+    is_negative = suite in NEGATIVE_CONTROLS
+    expected_status = 'Failure' if is_negative else 'Success'
     for result in results:
         require(result['status'] == expected_status,
                 'Unexpected harness result status: ' + str(result['status']))
@@ -131,20 +144,20 @@ def validate_report(report, suite, exit_code):
                 # An unreachable cover does not establish its nonvacuity claim.
                 require(check['status'] == 'Satisfied', 'Mandatory cover was not satisfied')
             else:
-                allowed = ('Success', 'Unreachable', 'Failure') if suite == 'negative' else (
+                allowed = ('Success', 'Unreachable', 'Failure') if is_negative else (
                     'Success', 'Unreachable')
                 require(check['status'] in allowed,
                         'Failed, unsupported or undetermined property check')
-        if suite != 'negative':
+        if not is_negative:
             require(any(check['category'] == 'assertion' and check['status'] == 'Success'
                         for check in checks),
                     'Harness has no reachable successful assertion: ' + result['harness_id'])
     checks = [check for result in results for check in result['checks']]
-    if suite == 'negative':
+    if is_negative:
         failures = [check for check in checks if check['status'] == 'Failure']
         require(exit_code == 1 and summary['successful'] == 0 and summary['failed'] == count
                 and len(failures) == 1 and failures[0]['category'] == 'assertion'
-                and failures[0]['description'].strip('"') == 'NEGATIVE_CONTROL_EXACT_STRIDE',
+                and failures[0]['description'].strip('"') == NEGATIVE_CONTROLS[suite],
                 'Negative control must fail only its designated false assertion')
     else:
         require(exit_code == 0 and summary['failed'] == 0
@@ -168,9 +181,23 @@ def run(suite, timeout):
                    VERIFY / 'proofs/page-pool/kani/Cargo.toml']
         env['CARGO_TARGET_DIR'] = str(output / 'target')
         argv = [LAUNCHER / 'cargo-kani', '--manifest-path', sources[-1], *args]
+    elif suite in ('equality', 'equality-negative'):
+        proof = VERIFY / 'proofs/page-pool/kani' / SUITES[suite][0]
+        sources = [PLATFORM / 'memory/page_pool.rs', proof]
+        production_source = sources[0]
+        original = production_source.read_bytes()
+        tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
+        staged = output / 'page_pool.rs'
+        staged.write_bytes(original + tail)
+        require(staged.read_bytes() == original + tail, 'Source staging differs')
+        main = output / 'main.rs'
+        main.write_text('extern crate core;\nmod page_pool;\nfn main() {}\n')
+        env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
+        argv = [LAUNCHER / 'kani', main, '--target-dir', output / 'target', *args]
     else:
         proof = VERIFY / 'proofs/allocator/kani' / SUITES[suite][0]
         sources = [PLATFORM / 'allocation.rs', PLATFORM / 'transient.rs', proof]
+        production_source = sources[1]
         original = sources[1].read_bytes()
         tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
         staged = output / 'transient.rs'
@@ -186,7 +213,7 @@ def run(suite, timeout):
             argv += ['-Z', 'function-contracts', '-Z', 'stubbing']
     before = {str(p.relative_to(ROOT)): sha(p) for p in sources}
     if suite != 'page-pool':
-        require(hashlib.sha256(original).hexdigest() == before[str(sources[1].relative_to(ROOT))],
+        require(hashlib.sha256(original).hexdigest() == before[str(production_source.relative_to(ROOT))],
                 'Production source changed during staging')
     identities = {'factory': git(ROOT, 'rev-parse', 'HEAD'),
                   'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
@@ -202,10 +229,12 @@ def run(suite, timeout):
                               stdout=log, stderr=subprocess.STDOUT)
     require(before == {str(p.relative_to(ROOT)): sha(p) for p in sources},
             'Source changed while verification was running')
+    if suite != 'page-pool':
+        require(staged.read_bytes() == original + tail, 'Staged source changed during verification')
     require(result_path.is_file(), 'Verifier produced no result; inspect run.log')
     report = json.loads(result_path.read_text())
     summary = validate_report(report, suite, proc.returncode)
-    print(json.dumps({'suite': suite, 'status': 'EXPECTED_COUNTEREXAMPLE' if suite == 'negative'
+    print(json.dumps({'suite': suite, 'status': 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS
                       else 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
 
 
@@ -220,7 +249,12 @@ def main():
     TEMP.mkdir(exist_ok=True)
     with (TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        setup() if options.action == 'setup' else run(options.suite, options.timeout)
+        if options.action == 'setup':
+            setup()
+        else:
+            run(options.suite, options.timeout)
+            if options.suite == 'equality':
+                run('equality-negative', options.timeout)
 
 
 if __name__ == '__main__':

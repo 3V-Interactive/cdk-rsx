@@ -1,0 +1,148 @@
+--- a/creusot/src/backend/term.rs
++++ b/creusot/src/backend/term.rs
+@@ -20,8 +20,9 @@
+         specification::Condition,
+     },
+ };
++use rustc_abi::{Integer, IntegerType};
+ use rustc_ast::Mutability;
+-use rustc_hir::{def::DefKind, def_id::DefId};
++use rustc_hir::{def::{CtorKind, DefKind}, def_id::DefId};
+ use rustc_middle::{
+     mir::PlaceTy,
+     ty::{self, Ty, TyCtxt, TyKind},
+@@ -118,6 +119,46 @@
+         span,
+         format!("unsupported cast from {src} to {tgt} (allowed: bool as integer, integer as integer, or pointer as pointer)"),
+     )
++}
++
++/// Only unit-variant enums whose explicit representation is unsigned u8.
++/// Keep this predicate shared with MIR discriminant materialization.
++pub(crate) fn is_unit_u8_enum<'tcx>(tcx: TyCtxt<'tcx>, source: Ty<'tcx>) -> bool {
++    let TyKind::Adt(def, _) = source.kind() else { return false };
++    def.is_enum()
++        && !def.variants().is_empty()
++        && def.repr().int == Some(IntegerType::Fixed(Integer::I8, false))
++        && def.variants().iter().all(|variant| {
++            variant.fields.is_empty() && variant.ctor_kind() == Some(CtorKind::Const)
++        })
++        && def.discriminants(tcx).all(|(_, discriminant)| discriminant.val <= 255)
++}
++
++/// Lower exactly the supported Rust enum casts, without introducing an axiom.
++/// The scrutinee occurs once. Branches use actual discriminants, not ordinals.
++pub(crate) fn lower_unit_enum_cast<'tcx>(
++    ctx: &Why3Generator<'tcx>,
++    names: &impl Namer<'tcx>,
++    source: Ty<'tcx>,
++    target: Ty<'tcx>,
++    arg: Exp,
++    span: Span,
++) -> Exp {
++    let TyKind::Uint(uty @ (ty::UintTy::U8 | ty::UintTy::U64 | ty::UintTy::Usize)) = target.kind()
++    else { unsupported_cast(ctx, span, source, target) };
++    if !is_unit_u8_enum(ctx.tcx, source) {
++        unsupported_cast(ctx, span, source, target)
++    }
++    let TyKind::Adt(def, subst) = source.kind() else { unreachable!() };
++    if !matches!(classify_adt(ctx, names.source_id(), *def, subst), crate::backend::ty::AdtKind::Enum) {
++        unsupported_cast(ctx, span, source, target)
++    }
++    arg.match_(def.discriminants(ctx.tcx).map(|(index, discriminant)| {
++        let variant = def.variant(index);
++        let pattern = WPattern::ConsP(Name::local(names.item_ident(variant.def_id, subst)), Box::new([]));
++        let value = lower_literal(ctx, names, &Literal::MachUnsigned(discriminant.val, *uty), target);
++        (pattern, value)
++    }))
+ }
+ 
+ struct Lower<'a, 'tcx, N: Namer<'tcx>> {
+@@ -199,6 +240,9 @@
+                         };
+                         cast_int(self.names, argty, term.ty, arg)
+                     }
++                    TyKind::Adt(..) => lower_unit_enum_cast(
++                        self.ctx, self.names, argty, term.ty, arg, term.span,
++                    ),
+                     // Pointer-to-pointer casts
+                     TyKind::RawPtr(ty1, _) if let TyKind::RawPtr(ty2, _) = term.ty.kind() => {
+                         match ptr_cast_kind(self.ctx.tcx, self.names.typing_env(), ty1, ty2) {
+--- a/creusot/src/backend/program.rs
++++ b/creusot/src/backend/program.rs
+@@ -17,7 +17,7 @@
+         optimization::optimizations,
+         projections::{Focus, borrow_generated_id, projections_to_expr},
+         signature::{Contract, ProgramSignature, lower_program_sig},
+-        term::{cast_int, lower_pure, unsupported_cast},
++        term::{cast_int, lower_pure, lower_unit_enum_cast, unsupported_cast},
+         ty::{
+             constructor, floatty_to_prelude, int, ity_to_prelude, sign_extend, translate_ty,
+             ty_to_prelude, uty_to_prelude,
+@@ -839,6 +839,9 @@
+                         }
+                         _ => unsupported_cast(lower.ctx, span, source, target),
+                     },
++                    TyKind::Adt(..) => {
++                        lower_unit_enum_cast(lower.ctx, lower.names, source, target, arg, span)
++                    }
+                     // Pointer-to-pointer casts
+                     TyKind::RawPtr(ty1, _) if let TyKind::RawPtr(ty2, _) = target.kind() => {
+                         match ptr_cast_kind(lower.ctx.tcx, lower.names.typing_env(), ty1, ty2) {
+--- a/creusot/src/backend/logic/vcgen.rs
++++ b/creusot/src/backend/logic/vcgen.rs
+@@ -7,7 +7,7 @@
+         signature::lower_contract,
+         term::{
+             binop_to_binop, cast_int, lower_literal, lower_pat, lower_pure, tyconst_to_term_final,
+-            unsupported_cast,
++            lower_unit_enum_cast, unsupported_cast,
+         },
+         ty::{constructor, translate_ty, ty_to_prelude},
+     },
+@@ -132,6 +132,9 @@
+                         };
+                         self.build_wp(arg, &|arg| k(cast_int(self.names, argty, t.ty, arg)))
+                     }
++                    TyKind::Adt(..) => self.build_wp(arg, &|arg| {
++                        k(lower_unit_enum_cast(self.ctx, self.names, argty, t.ty, arg, t.span))
++                    }),
+                     // Pointer-to-pointer casts
+                     TyKind::RawPtr(ty1, _) if let TyKind::RawPtr(ty2, _) = t.ty.kind() => {
+                         match ptr_cast_kind(self.ctx.tcx, self.names.typing_env(), ty1, ty2) {
+--- a/creusot/src/translation/function/statement.rs
++++ b/creusot/src/translation/function/statement.rs
+@@ -1,5 +1,6 @@
+ use super::BodyTranslator;
+ use crate::{
++    backend::term::is_unit_u8_enum,
+     contracts_items::{
+         is_assertion, is_before_loop, is_erasure, is_invariant, is_snapshot_closure, is_spec,
+         is_variant,
+@@ -100,7 +101,25 @@
+                     return;
+                 }
+             },
+-            Rvalue::Discriminant(_) => return,
++            Rvalue::Discriminant(discriminated) => {
++                let source = discriminated.ty(self.body, self.tcx()).ty;
++                if is_unit_u8_enum(self.tcx(), source) {
++                    // Enum-to-integer casts lower to an explicit MIR discriminant
++                    // read, possibly followed by an ordinary integer conversion.
++                    // Materialize the read instead of leaving its scalar local free.
++                    let operand = Copy(*discriminated);
++                    RValue::Cast(self.translate_operand(&operand, span), source, ty)
++                } else {
++                    let block = &self.body.basic_blocks[loc.block];
++                    if loc.statement_index + 1 == block.statements.len()
++                        && super::terminator::discriminator_for_switch(block) == Some(*discriminated)
++                    {
++                        // The terminator translates this exact read into a match.
++                        return;
++                    }
++                    self.ctx.crash_and_error(span, "Unsupported enum discriminant read outside a constructor switch")
++                }
++            }
+             Rvalue::BinaryOp(op, box (l, r)) => {
+                 RValue::BinOp(*op, self.translate_operand(l, span), self.translate_operand(r, span))
+             }

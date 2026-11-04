@@ -1,4 +1,39 @@
-# Shared page-pool Kani harness
+# Page-pool Kani proofs
+
+## Checked equality contracts
+
+From the repository root:
+
+```sh
+python3 verification/tools/kani.py run equality
+```
+
+The [equality harness](equality.rs) calls the actual production `Owner` and
+`Run` implementations of both `PartialEq::eq` and `PartialEq::ne`, without
+contracts or stubs. Both native-64 harnesses pass. The Owner oracle independently
+matches variants; all nine variant pairs and aliased/distinct references are
+reachable. The Run oracle compares its start and count fields, with arbitrary
+native word values and no allocation-geometry assumptions. Covers include both
+alias modes, equal/different keys and maximum word values.
+
+The command also runs a [deliberately false identity contract](equality_negative.rs)
+that discards the count. Only its designated assertion must fail; equal and
+different counts are covered before that assertion. These are expected bad
+contracts, not allocator defects.
+
+The runner stages the unchanged production file with an appended proof module,
+checks the complete production prefix and source hashes before/after, and
+requires the exact harness set, successful safety checks and reachable covers.
+Qualification uses the [pinned Kani toolchain](../../../tools/kani.toml).
+
+This establishes equality for valid Rust values and read-only references in
+Kani's native model, including aliased references. It does not prove allocation,
+memory-provider behavior or arbitrary unsafe reference histories. No Creusot
+equality assumption is imported by these harnesses. A future cross-verifier
+consumer must also qualify the model mapping, compiler-generated derive bodies
+under its compiler pins, matching targets and producer recheck gate.
+
+## Unqualified allocation-history harness
 
 This standalone crate includes the production
 [`page_pool.rs`](https://github.com/Neutrinomic/cdk-rsx/blob/757bf506bb84c6487d6b367d56bb7f7bed96aea3/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs)
@@ -7,8 +42,8 @@ recovery algorithms. Run the library without `--tests`, so the SDK module's
 ordinary native test modules stay excluded.
 
 Qualification on 4 November 2026 used Kani 0.68.0 and CBMC 6.11.0 on native
-`x86_64-unknown-linux-gnu`. The production module compiled, but no page-pool
-property has been verified. An initial boxed aggregate caused a CBMC
+`x86_64-unknown-linux-gnu`. The production module compiled, but no property in
+this allocation-history crate has been verified. An initial boxed aggregate caused a CBMC
 instrumentation crash; the owned raw control allocation below avoids that
 representation failure. The focused growth-failure profile timed out at 120 and
 300 seconds; a fresh run with array-UF encoding also timed out at 180 seconds.

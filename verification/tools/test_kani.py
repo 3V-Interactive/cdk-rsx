@@ -53,6 +53,23 @@ class ReportValidationTests(unittest.TestCase):
         self.assertEqual(kani.validate_report(value, 'negative', 1),
                          value['verification_results']['summary'])
 
+    def test_equality_suite_requires_both_producers(self):
+        value = report()
+        for result, name in zip(value['verification_results']['results'],
+                                sorted(kani.EXPECTED_HARNESSES['equality'])):
+            result['harness_id'] = name
+        kani.validate_report(value, 'equality', 0)
+        value['verification_results']['results'].pop()
+        self.reject(value, 'equality')
+
+    def test_equality_negative_requires_its_own_assertion(self):
+        value = report(negative=True)
+        result = value['verification_results']['results'][0]
+        result['harness_id'] = next(iter(kani.EXPECTED_HARNESSES['equality-negative']))
+        self.reject(value, 'equality-negative', 1)
+        result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['equality-negative']
+        kani.validate_report(value, 'equality-negative', 1)
+
     def test_missing_harness_despite_success_summary(self):
         value = report()
         value['verification_results']['results'].pop()

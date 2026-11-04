@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Qualify the pinned Creusot frontend patches with positive/negative fixtures."""
+from pathlib import Path
+import datetime
+import fcntl
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import uuid
+
+import creusot
+from creusot_report import parse_report, validate_report, report_goals, proof_counts
+
+ROOT = creusot.ROOT
+FIXTURE = ROOT / 'verification/proofs/toolchain/creusot/enum_casts.rs'
+CONTINUE_FIXTURE = FIXTURE.with_name('continue.rs')
+CACHE = creusot.TEMP / 'creusot-frontend-owner'
+FUNCTIONS = ('checked_byte', 'checked_byte_bv', 'checked_wide', 'checked_wide_bv',
+             'checked_native', 'checked_native_bv', 'logical_byte', 'logical_wide',
+             'logical_native', 'logic_context', 'logic_context_bv',
+             'ghost_program_context', 'ghost_program_context_bv')
+CONTINUE_FUNCTIONS = ('checked_simple', 'checked_nested')
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def unsupported_source(representation, variants, target='u64'):
+    return ('use creusot_std::prelude::*;\n#[derive(DeepModel)]\n'
+            '#[repr(' + representation + ')]\nenum Tag { ' + variants + ' }\n'
+            'mod proof {\nuse super::*;\n#[logic(open(self))]\n'
+            'fn cast(tag: Tag) -> ' + target + ' { tag as ' + target + ' }\n'
+            '#[check(ghost)]\nfn use_cast(tag: Tag) { proof_assert!(cast(tag) == 0' + target + '); }\n}\n')
+
+
+def stage(output, source):
+    (output / 'src').mkdir(parents=True)
+    (output / 'src/lib.rs').write_text('#![allow(dead_code)]\n' + source)
+    for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
+        shutil.copyfile(creusot.PROOF.parent / name, output / name)
+
+
+def check_reports(output, negative=False, functions=FUNCTIONS):
+    proof_root = output / 'verif/page_pool_creusot_rlib/proof'
+    found = {p.parent.name: p for p in proof_root.rglob('proof.json')}
+    require(set(found) == set(functions), 'Missing or unexpected toolchain proof files: ' + str(sorted(found)))
+    leaves = 0
+    for name, path in found.items():
+        report = parse_report(path.read_text())
+        if negative and name == 'checked_byte':
+            goals = report_goals(report, 'vc_' + name)
+            require(set(goals) == {'vc_' + name}, 'Unexpected wrong-tag control goals')
+            proved, open_goals = proof_counts(goals['vc_' + name], allow_open=True)
+            require(open_goals == 1, 'Wrong-tag control must have exactly one open goal')
+            leaves += proved
+        else:
+            leaves += validate_report(report, 'vc_' + name)['prover_leaves']
+    return {'files': len(found), 'prover_leaves': leaves}
+
+
+def require_rejection(log, fragment):
+    headers = re.findall(r'^error(?:\[[^\]]+\])?: (.+)$', log, re.MULTILINE)
+    primary = [h for h in headers if not h.startswith(('aborting due to ', 'could not compile '))]
+    require(len(primary) == 1 and fragment in primary[0],
+            'Fixture failed for an unexpected reason: ' + str(primary))
+
+
+def run():
+    creusot.validate_source()
+    creusot.validate_binaries()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with (CACHE / 'lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        home = CACHE / 'cargo-home'
+        if not home.exists():
+            shutil.copytree(creusot.INSTALL / 'cargo-home', home)
+        paths = [FIXTURE, CONTINUE_FIXTURE, Path(__file__), Path(creusot.__file__),
+                 Path(creusot.__file__).with_suffix('.toml'),
+                 Path(creusot.__file__).with_suffix('.nix'),
+                 ROOT / 'verification/tools/creusot_report.py',
+                 *creusot.FRONTEND_PATCHES,
+                 *[creusot.PROOF.parent / name for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
+        before = {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths}
+        output = creusot.TEMP / ('creusot-frontend-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8])
+        output.mkdir()
+        (output / 'inputs.json').write_text(json.dumps({
+            'factory': creusot.git(ROOT, 'rev-parse', 'HEAD'),
+            'sdk': creusot.git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+            'sources': before, 'tool': str(creusot.TOOL.resolve()),
+        }, indent=2) + '\n')
+        print('Frontend qualification: ' + str(output), flush=True)
+        env = creusot.environment(output)
+        identity = hashlib.sha256(str(creusot.TOOL.resolve()).encode()).hexdigest()[:12]
+        env.update(CARGO_HOME=str(home), CARGO_TARGET_DIR=str(CACHE / ('target-' + identity)),
+                   XDG_CONFIG_HOME=str(CACHE / ('config-' + identity)),
+                   XDG_CACHE_HOME=str(CACHE / ('cache-' + identity)), CARGO_TERM_COLOR='never')
+        original = FIXTURE.read_text()
+        wrong_anchor = '#[erasure(super::byte)]\n    #[ensures(result == expected_byte(tag))]\n    fn checked_byte('
+        require(original.count(wrong_anchor) == 1, 'Wrong-tag mutation anchor changed')
+        wrong = original.replace(wrong_anchor, wrong_anchor.replace('expected_byte(tag)',
+            'match tag { Tag::Zero => 0u8, Tag::Middle => 18u8, Tag::Last => 255u8, Tag::AfterMiddle => 18u8 }'))
+        body_anchor = 'fn checked_byte(tag: Tag) -> u8 { tag as u8 }'
+        require(original.count(body_anchor) == 1, 'Erasure mutation anchor changed')
+        erasure = original.replace(body_anchor, body_anchor.replace('tag as u8', '(tag as u8) & 1u8'))
+        cases = [('positive', original), ('wrong-tag', wrong), ('erasure', erasure),
+                 ('repr-u16', unsupported_source('u16', 'A = 0, B = 256')),
+                 ('repr-i8', unsupported_source('i8', 'A = -1, B = 17')),
+                 ('logical-target-u16', unsupported_source('u8', 'A = 0, B = 255', 'u16')),
+                 ('payload', unsupported_source('u8', 'A(u8), B'))]
+        continued = CONTINUE_FIXTURE.read_text()
+        anchor = "if j == 1 { continue 'attempts; }"
+        require(continued.count(anchor) == 1, 'Continue-control mutation anchor changed')
+        cases += [('continue-positive', continued),
+                  ('continue-break', continued.replace(anchor, "if j == 1 { break 'attempts; }")),
+                  ('continue-target', continued.replace(anchor, "if j == 1 { continue 'rounds; }"))]
+        try:
+            for label, source in cases:
+                directory = output / label
+                stage(directory, source)
+                args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', 'proof']
+                if label not in ('positive', 'wrong-tag', 'continue-positive'):
+                    args.append('--only=coma')
+                args += ['--', '--locked', '--offline']
+                with (directory / 'run.log').open('w') as log:
+                    process = subprocess.run(args, cwd=directory, env=env,
+                                             stdout=log, stderr=subprocess.STDOUT, timeout=240)
+                log = (directory / 'run.log').read_text()
+                if label in ('positive', 'continue-positive'):
+                    require(process.returncode == 0, 'Positive enum fixture failed: ' + str(directory))
+                    functions = CONTINUE_FUNCTIONS if label == 'continue-positive' else FUNCTIONS
+                    print('PASS ' + label + ': ' + str(check_reports(directory, functions=functions)), flush=True)
+                elif label == 'wrong-tag':
+                    require(process.returncode != 0 and 'Goal Coma.vc_checked_byte:' in log
+                            and 'Error: 1 unproved file' in log, 'Wrong-tag control failed for an unexpected reason')
+                    print('EXPECTED_REJECTION ' + label + ': ' + str(check_reports(directory, True)), flush=True)
+                else:
+                    require(process.returncode != 0, 'Unsupported/altered source was accepted: ' + label)
+                    if label == 'erasure' or label.startswith('continue-'):
+                        name = 'checked_byte' if label == 'erasure' else 'checked_nested'
+                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                    elif label == 'payload':
+                        require_rejection(log, 'non-primitive cast')
+                    else:
+                        require_rejection(log, 'unsupported cast from Tag to ')
+                    print('EXPECTED_REJECTION ' + label, flush=True)
+        finally:
+            require(before == {str(p.relative_to(ROOT)): creusot.sha(p) for p in paths},
+                    'Toolchain qualification inputs changed')
+
+
+if __name__ == '__main__':
+    try:
+        run()
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        print('Frontend qualification refused: ' + str(error), file=sys.stderr)
+        sys.exit(1)

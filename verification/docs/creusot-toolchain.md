@@ -1,0 +1,89 @@
+# Creusot frontend qualification
+
+The production page authority uses `#[repr(u8)] Owner` casts. Upstream Creusot
+0.14.0 does not support these enum casts in its logic and program backends.
+Its MIR translation also drops discriminant reads intended for constructor
+switches, while a numeric enum cast needs that read's value. The allocator
+source remains unchanged; a small, reviewed verifier frontend patch supplies
+the missing translation.
+
+## Patch boundary
+
+The [enum-cast patch](../tools/patches/creusot-enum-casts.patch) is applied to
+upstream revision `65349025c67e69fcd7479f1f420fa5904f69bc27`. Its SHA-256 and
+the installed frontend binaries are pinned in [creusot.toml](../tools/creusot.toml).
+The [Nix override](../tools/creusot.nix) applies that immutable patch to the
+frontend derivation, leaving the upstream checkout clean and the solver
+dependencies unchanged. No product toolchain is modified. Translation caches
+are keyed by the resulting Nix installation identity.
+
+One shared helper translates a nonempty enum with unit constructors and an
+explicit unsigned eight-bit representation. It matches the actual Rust
+constructors and emits their actual rustc discriminant values, rather than
+their declaration positions. The operand occurs once. Numeric literals use
+the verifier's existing target-typed literal machinery in both integer and
+bitvector modes.
+
+The helper covers ordinary logical terms, logical verification conditions and
+program expressions. Supported MIR discriminant reads become explicit numeric
+values before any subsequent ordinary integer conversion. Direct logical enum
+casts support `u8`, `u64` and `usize`. Runtime casts may reach other integer types
+through that intermediate `u8` and the existing integer-conversion support;
+those are not blanket rejections.
+
+A second reviewed [patch](../tools/patches/creusot-erasure-continue.patch) adds
+`continue` to the erasure check's ANF representation
+as a distinct operation, retaining the target loop's existing alpha mapping.
+It neither ignores the operation nor conflates it with `break`. The tag is
+appended to the encoded operation set, and all dependencies/erasure metadata
+are rebuilt in a fresh installation-identity cache. This is a correspondence
+checker change; runtime control-flow verification retains the existing MIR
+translation.
+
+Other enum representations and non-unit constructors remain outside the added
+feature. The old constructor-switch handling remains for unsupported enums
+when the discriminant read is the last statement consumed by the same switch.
+The patch does not establish the soundness of that existing switch translation
+or of the verifier itself.
+
+This is an explicit extension to the trusted verifier frontend. It adds no
+allocator axiom, trusted ownership algorithm or source normalization. Production
+shadows still pass `--erasure-check=error` against the true original bodies,
+including the inline enum casts.
+
+## Regression qualification
+
+Run the [fixture suite](../proofs/toolchain/creusot/README.md):
+
+```sh
+python3 verification/tools/creusot.py setup
+python3 verification/tools/creusot_frontend.py
+```
+
+The fixture uses symbolic enum arguments with discriminants 0, 17, 18 and 255.
+Declarations are deliberately out of numeric order, and 18 is implicit after 17.
+Expected results are independent literal matches. Rust const evaluation also
+checks every declared tag and target. Comparing two translated cast expressions
+alone would not detect a common translation error.
+
+Qualification passes 13 enum proof files covering `u8`, `u64` and `usize` in ordinary,
+bitvector, logical and ghost-program contexts, including source-body erasure.
+The wrong-tag control leaves exactly the designated function's obligation open
+while all other twelve functions prove. Other controls require an erasure
+failure for an altered body and compilation rejection for unsigned-16-bit,
+signed-eight-bit, payload and unsupported direct logical-target cases. A
+generic compiler failure does not satisfy a designated control.
+
+Two additional source-erasure-linked loop proofs check ordinary and nested
+`continue`, including renamed loop labels and checked decreasing variants.
+They pass for arbitrary native `usize` inputs. Mutating a continue into a break,
+or changing its target from the inner loop to the outer loop, must fail erasure.
+The combined fixture command therefore checks fifteen positive proof files and
+eight expected rejections.
+
+The dedicated suite and page-authority proofs are the qualification performed
+here. The Nix override disables the frontend package's upstream check phase;
+dependency and prover package checks remain enabled. This is not a claim that
+the complete upstream verifier test suite or the compiler has been formally
+verified. Creusot, rustc, Why3, their library specifications and the SMT solvers
+remain trusted components.
