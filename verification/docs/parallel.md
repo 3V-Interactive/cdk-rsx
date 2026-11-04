@@ -256,3 +256,30 @@ and reusable dependency caches were retained. The final native platform rerun
 at SDK `409a7176` again passed all 44 unit tests with source hashes checked before
 and after compilation/execution. Documentation checks pass with 1,254 local
 links across 194 Markdown files, and research indexes are current.
+
+## Third batch: foundation producers
+
+The fresh [foundation review](foundation.md) begins from factory
+`5e04d6c3d868a88caa2e8e1172d24be8680fc5e8` and SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. Its initial dependency map was
+committed as factory `9386ed0117ed78188d05cfd4ce760c320bbe66d9` before branching.
+Four worktrees under ignored `playground/verification-20261104-03/` have private
+SDK checkouts at that pin, source mirrors, dependency homes, targets and solver
+configuration/output. They reuse the existing immutable tools read-only and
+do not run setup/update/install commands. Root plus four agents is the entire
+active team; no nested agents are started.
+
+| Worktree | Contract producer | Deliberately separate boundary |
+| --- | --- | --- |
+| `physical` | Actual unaligned word primitives, byte interpretation and exact range frames | Owned initialized window is not a proof of provider construction, global aliasing or growth permission transport |
+| `buddy` | Actual span transitions and pointwise free-cell effects | Local effects are not yet an arbitrary-history allocator invariant |
+| `slab` | Actual partial-list effects and existing-slab slot allocation | Span admission, payload initialization and exact live-release authority must still be established |
+| `stable` | Actual full-domain capacity/growth arithmetic and stable adapter count semantics | An unchanged cache on a changed lease is not physical rollback; exclusive lease and IC primitives remain explicit |
+
+Each stream qualifies a small source-linked checkpoint before expanding. Failed
+or timed-out experiments remain unqualified and are summarized separately.
+The integration owner reviews compatibility between exported contracts and
+their consumers, checks negative controls and reruns the merged producers.
+No runtime implementation edit or performance claim is planned for these
+proof-only contracts. Confirmed SDK bugs still require a coordinated repair and
+the usual qualification before the source pin changes.

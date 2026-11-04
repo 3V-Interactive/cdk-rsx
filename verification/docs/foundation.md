@@ -27,9 +27,35 @@ shows why a correct consumer does not establish its provider's admission contrac
 | 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Checked runtime lifecycle rules; application/domain proof open | Restored modules and services |
 | 10. Ashroot and protocols | Primary/index/FK correspondence, bounded encoding, exact retry bytes and durable workflow identities | Extensive tests/benchmarks; formal invariants open | Application integrity and orchestration |
 
+```mermaid
+flowchart TD
+    T[Execution semantics and trusted primitives] --> P[Physical bytes and capabilities]
+    P --> A[Main-memory page authority]
+    A --> B[Buddy spans and bins]
+    B --> S[Slab slots and allocation facade]
+    S --> N[Nyxus ownership and collections]
+    P --> C[Stable capacity and byte access]
+    C --> H[Hylix arena and working set]
+    C --> M[Minima stable blocks]
+    N --> M
+    N --> O[Store module ownership]
+    H --> O
+    M --> O
+    O --> U[Signature admission and synchronous upgrades]
+    U --> R[Ashroot integrity and application state]
+```
+
+Arrows are required contracts, not completed proofs. Memory and execution
+capabilities also constrain every intermediate layer, not only the immediate
+child shown. Bounded Wire parsing and executor/task lifecycles are further
+branches: they must establish their own arithmetic, resource and scheduling
+contracts before protocol/workflow proofs consume them.
+
 Main memory and stable memory are parallel foundations. Hylix/Minima are not
 proved by a Nyxus heap theorem. Minima and Hylix sharing stable memory must consume
-one physical capability, not two independent assumed allocators. Upgrade proofs
+one physical capability, not two independent assumed allocators. Minima additionally
+keeps its allocation authority in Nyxus-owned Vec/Rc data, so it needs both
+branches. Upgrade proofs
 retain the existing one synchronous upgrade/DTS policy; no continuation protocol
 or migration-denial flags are introduced.
 
@@ -51,6 +77,22 @@ Cross-verifier imports remain explicit assumptions until producer/model/target
 correspondence is checked. Our current bridge refreshes actual-source Kani
 producers and rejects wrong models before each Creusot consumer. This does not
 create a shared proof kernel. Each new bridge must add equally explicit gates.
+
+The next handoffs must connect actual adapters, not just matching function names:
+
+| Producer to consumer | Obligation at the handoff |
+| --- | --- |
+| Pool to runtime `PageSource` | Exactly owned live run, correct address/alignment, pinned payload and exclusive release token; numeric run metadata alone is insufficient |
+| Buddy to slabs | Reserved/live/free partition; acquired span belongs to one slab; release consumes the exact live span and preserves neighboring slots |
+| Slabs to Nyxus `Allocator` | Requested initialized length, layout, failure behavior, resize prefix and exact deallocation; dirty reused slots must be initialized by the caller |
+| Stable capacity to Hylix/Minima | One exclusive physical lease, checked byte access and coherent capacity observations; unchanged cached length on lease failure does not imply unchanged physical memory |
+| Engines to Store | Owning edges and generations, exact destruction, loan scope and frame publication/discard; Minima needs retained metadata and stable payload contracts |
+| Store to upgrades/Ashroot | Signatures before typed interpretation, private owner identities, migration/drop exactly once, then index/FK and policy invariants |
+
+Concrete next consumer sources include platform `wasm.rs` and `memory/region.rs`,
+Nyxus `allocator.rs`, Hylix `arena.rs`/`working_set.rs`, Minima `storage.rs`, Store
+`scope.rs`/`backend.rs`, and memory-ABI admission. Counts, checked casts and local
+list proofs must not be promoted into those broader ownership guarantees.
 
 ## Tool assessment
 
@@ -77,9 +119,30 @@ and specification fragment before relying on it; passing an unchecked stubbed
 consumer is insufficient. Full-domain fixed-word checks remain useful, while
 repeating the previous arena-history timeouts is not a new result.
 
-Foundational alternatives such as RefinedRust/VeriFast and Wasm semantic
-frameworks remain research candidates for pointer/target gaps. They require a
-small actual-source compatibility/refinement trial before any claimed coverage.
+The tool watchlist has several distinct uses, rather than one replacement:
+
+- [RefinedRust](https://plv.mpi-sws.org/refinedrust/) targets safe and unsafe Rust
+  through a Rust model and proofs checked by Rocq/Coq. Its
+  [2026 follow-up](https://2026.splashcon.org/details/oopsla-2026/110/Bringing-Foundational-Verification-to-Real-World-Rust-Code)
+  adds traits, closures and iterators and reports a real page-allocator case.
+  This makes it a candidate for a small physical-provider/ownership pilot;
+  compatibility with our custom compiler and actual sources is unqualified.
+- [VeriFast's Rust reference](https://verifast.github.io/verifast/rust-reference/intro.html)
+  offers separation-logic contracts for unsafe Rust. Any pilot must explicitly
+  account for overflow, unwind and aliasing options before claiming soundness
+  for our execution model.
+- [Aeneas](https://github.com/AeneasVerif/aeneas) currently emphasizes a safe
+  Rust subset. It is a candidate for later pure collection/codec algorithms;
+  unsafe support is under development, so it does not close our raw-pointer gap.
+- Wasm semantic frameworks could address target refinement. First establish a
+  minimal real compiled load/store/growth case and its connection to the
+  [IC system API](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/#stable-memory).
+  A Rust native theorem or IC source reading alone does not verify that binary.
+
+These are source-research findings, not new installed or qualified verifiers.
+Every alternative needs a small actual-source compatibility/refinement trial
+before any claimed coverage. Current web documentation does not qualify features
+of our installed pins.
 Compiler or verifier updates do not silently qualify the custom production
 compiler, wasm32/wasm64 layout or IC binary.
 
