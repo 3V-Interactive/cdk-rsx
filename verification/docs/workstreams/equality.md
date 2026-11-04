@@ -113,3 +113,30 @@ The imports target value PartialEq for Owner/Run. Rust's blanket comparison impl
 for references is a distinct callee; the erasure fixtures dereference their
 arguments to call the qualified value impl. A proof caller cannot substitute a
 reference/container comparison and rely on the value import implicitly.
+
+## Explicit Option<Run> extension for release
+
+Release compares `containing(...) != Some(run)`. The four value imports do not
+justify that additional core PartialEq instance. The separate
+[`option_equality.rs` Kani producer](../../proofs/page-pool/kani/option_equality.rs)
+executes actual instantiated `Option<Run>::eq` **and** `ne`, checking every
+None/Some pair, arbitrary Run fields and shared-reference aliases. Covers
+include unequal counts, unequal starts and full native-width records.
+
+Two additional exact-call leaves, `option_run_eq` and `option_run_ne`, live in
+[`option_equality.rs`](../../proofs/page-pool/creusot/option_equality.rs).
+Creusot proves their own Option DeepModel/oracle mapping and both caller
+erasures. They are audited separately, and the mandatory gate refuses to run
+with only the original value producers. The total comparison boundary is now
+six leaves, in addition to the two raw-memory provider leaves.
+
+Production core's reviewed Option implementation compares matching Some values
+using their actual value equality, returns true for None/None, and false for
+mixed variants. Its `ne` inherits the core `!eq` default. The original Kani
+producer actually executes this instantiated library operation in its pinned
+stdlib. Equivalence of this small core Option comparison across the Kani,
+Creusot and production stdlib pins remains an **explicit standard-library trust
+assumption**. Only the Owner/Run generated derive bodies are mechanically
+compared across all three compilers; no claim is made that expanded product
+source includes external stdlib bodies. The extension imports no Option
+allocator lookup or mutation algorithm.

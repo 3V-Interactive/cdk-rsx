@@ -36,7 +36,7 @@ fn owner_code_range(owner: Owner) {
     ==> boundary_consistent(*after, HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
 #[ensures(boundary_consistent(*before, END_OFFSET, END_SUMMARY_OFFSET)
     ==> boundary_consistent(*after, END_OFFSET, END_SUMMARY_OFFSET))]
-fn owner_update_keeps_boundaries(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>) {
+pub(super) fn owner_update_keeps_boundaries(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>) {
     proof_assert!(forall<q: usize> q < MAX_PAGES ==> div64(q) < BOUNDARY_WORDS);
     proof_assert!(forall<n: usize> n < BOUNDARY_WORDS ==> div64(n) < BOUNDARY_SUMMARY_WORDS);
     proof_assert!(forall<n: usize> n < BOUNDARY_WORDS ==>
@@ -85,7 +85,7 @@ fn boundary_summary_bits(before: Snapshot<u64>, after: Snapshot<u64>, word: Snap
     ==> boundary_consistent(*after, HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
 #[ensures(boundary_consistent(*before, END_OFFSET, END_SUMMARY_OFFSET)
     ==> boundary_consistent(*after, END_OFFSET, END_SUMMARY_OFFSET))]
-fn boundary_update_effect(
+pub(super) fn boundary_update_effect(
     before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>,
     table: usize, summary: usize, page: usize, value: bool,
 ) {
