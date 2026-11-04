@@ -10,7 +10,15 @@ covers 25 actual page-pool
 methods, their checked guarantees and remaining physical/target boundaries.
 The [parallel report](docs/parallel.md) records source identities and integration.
 The [native image report](docs/workstreams/native-image.md) describes the concrete
-implementation bug found and fixed during this round.
+implementation bug found and fixed in the previous round.
+
+The new foundation checkpoints cover [native byte windows](docs/workstreams/physical.md),
+[buddy metadata transitions](docs/workstreams/buddy.md),
+[local slab lists](docs/workstreams/slab.md), and
+[stable capacity and adapter growth](docs/workstreams/stable.md). Their notes
+separate checked local effects from still-open provider and global ownership
+contracts. Experimental Kani function-contract reuse is currently
+[unqualified](docs/composition.md).
 
 The [engine checks](docs/workstreams/engine.md) cover actual buddy bitmap and
 local bin effects; full allocation histories remain open. The

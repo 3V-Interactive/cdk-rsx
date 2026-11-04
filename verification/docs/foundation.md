@@ -16,12 +16,12 @@ shows why a correct consumer does not establish its provider's admission contrac
 | Brick | Required guarantee | Current frontier | Downstream consumers |
 | --- | --- | --- | --- |
 | 0. Execution semantics | Rust/compiler memory semantics, target widths, IC memory/grow/rollback behavior | Explicit trust; real wasm32 compilation is not a target proof | Every later brick |
-| 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Raw primitives trusted; aligned native word permission; empty provisioning, relocation and payload semantics open | Main/stable providers and typed access |
+| 1. Physical bytes and capabilities | Live disjoint ranges, correct observations, byte/word correspondence, zeroing and byte preservation, resource construction/transport | Selected raw bodies checked on native 24-byte objects; existing word-permission trust remains; actual provider provisioning, relocation and payload semantics open | Main/stable providers and typed access |
 | 2. Address geometry and page authority | Checked arithmetic, exact runs, nonoverlap, Control protection, validation, reclamation and counts | 25 source-linked Pool methods checked conditionally; search completeness and some whole-function termination open | PageSource adapters and allocation engine |
-| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Bitmap primitives and local bin effects checked; complete span transitions open | Slab span ownership and direct allocations |
-| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Layout geometry checked; complete slot transitions and liveness open | Allocator/GlobalAlloc, owning values |
+| 3. Buddy spans and bins | Valid free forest, reserved/live/free partition, exact split/coalesce and local/global membership | Bitmap/bin effects and selection/split fragment checked; one coalesce witness; complete owned-span transitions open | Slab span ownership and direct allocations |
+| 4. Slab slots | Disjoint live/free/bump slots, valid free chains, live counts, list membership and exact release | Geometry and local lists checked for both policies; general slot transitions and liveness open | Allocator/GlobalAlloc, owning values |
 | 5. Allocation facade | Layout/alignment, zeroed allocation, failure preservation, resize prefix, ownership token consumption | Geometry/pointer feasibility and native tests; full composition open | Runtime heap and Nyxus |
-| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Native tests and implementations; source proofs mostly open | Hylix and Minima |
+| 6. Stable storage | Exclusive lease, rounded growth, byte-range bounds, allocation ownership, codecs and flush discipline | Full-domain capacity source and adapter count model checked; exclusive resource, byte I/O, arenas/codecs/flush open | Hylix and Minima |
 | 7. Owning containers | Element initialization/drop, unique ownership, iterator/borrow lifetime and structural invariants | Runtime/compile tests; no general formal layer | Engine collections and module values |
 | 8. Store ownership | One root, private module identity, generation/epoch safety, attachment retirement and scoped access | Compiler/runtime protections; formal refinement open | Application memories and upgrades |
 | 9. Admission and upgrades | Signature checked before interpretation; converters preserve ownership and retire old data exactly once | Checked runtime lifecycle rules; application/domain proof open | Restored modules and services |
@@ -148,6 +148,34 @@ before any claimed coverage. Current web documentation does not qualify features
 of our installed pins.
 Compiler or verifier updates do not silently qualify the custom production
 compiler, wasm32/wasm64 layout or IC binary.
+
+## Priority after these checkpoints
+
+1. Construct and transport an actual provider capability: exposed control bytes,
+   independently observed physical size, representation, exclusive payload ranges
+   and growth frames. Use a small source/target pilot before extending the model.
+2. Establish the complete buddy initial invariant and preserve it across acquire
+   and release, including reserved/live/free coverage and global bin membership.
+   General coalescing needs a deductive step; native arena timeouts are not progress
+   toward an arbitrary-history theorem.
+3. Compose owned spans into general slab free chains and slot transitions, then
+   the allocation facade's zeroing, resize-prefix and failure guarantees. Existing
+   local list/bitmap/byte checks can supply only their narrow stated premises.
+4. Prove retained-region admission and owning-container initialization, mutation,
+   iterator loans and destruction against Nyxus's allocator contract. A safe
+   container API does not independently verify its unsafe allocator implementation.
+5. Build the parallel stable branch from byte access into Hylix's arena/working-set
+   coherence and Minima's physical mapping/generation authority, joining the Nyxus
+   metadata obligations where needed.
+6. Lift those contracts into Store privacy, attachment/drop and frame lifetimes;
+   then signature-before-interpretation and synchronous upgrades; then Ashroot
+   index/FK integrity. Wire parsing and executor/task lifecycles have their own
+   consumers and must not inherit an unrelated allocator theorem.
+
+This is a dependency order, not a requirement to leave every pure upper-layer
+lemma idle. Independent arithmetic/codecs can be checked in parallel, provided
+their ownership and execution assumptions remain unresolved premises until their
+actual producers are qualified.
 
 ## Next parallel batch
 
