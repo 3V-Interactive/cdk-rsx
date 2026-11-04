@@ -8,7 +8,7 @@ BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
-METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize', 'validate', 'recover_runtime', 'attach', 'into_backing')
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize', 'validate', 'recover_runtime', 'attach', 'into_backing', 'allocated_pages')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
@@ -109,6 +109,14 @@ EXPECTED = {
     )},
     **{f'recovery/impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
        for name in ('recover_runtime', 'attach', 'into_backing')},
+    **{f'counting/{name}/proof.json': f'vc_{name}' for name in (
+        'bit_population', 'bit_count_checked', 'ceil32_model_checked',
+        'pair_population', 'matching_pair', 'matching_population',
+        'owner_population', 'word_slot', 'word_count_step', 'free_padding',
+        'owner_cast', 'rounded_value', 'counting_cases', 'bit_population_anchor',
+    )},
+    'counting/impl_Pool_B/allocated_pages_proof/proof.json': 'vc_allocated_pages_proof_B',
+    'counting/validated_count_client/proof.json': 'vc_validated_count_client_B',
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
