@@ -93,3 +93,13 @@ the full report directory was validated again. No contract was weakened.
 
 All 67 tooling unit tests, documentation links and research indexes passed.
 Generated translations, solver reports and logs remain ignored and uncommitted.
+
+The integration audit made the intended nonempty physical prefix explicit:
+`physical_ready` now requires at least one provider-exposed page. A live initialized
+capacity buffer alone does not imply that the provider already exposes page zero.
+At count zero, conforming growth may zero that newly exposed page and therefore
+cannot promise arbitrary prior control-word preservation. The stronger admission
+fixes that proof-boundary gap without a production change. It leaves runtime
+initialization from an empty image supported but its permission provisioning
+unproved, as stated above. Validation may still observe zero pages and reject;
+this is not a global invariant on every PhysicalState value.

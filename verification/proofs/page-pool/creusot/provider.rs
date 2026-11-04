@@ -62,7 +62,8 @@ use creusot_std::std::ptr::{PointerExt, SizedPointerExt};
 #[logic(open(super))]
 pub(super) fn physical_ready(state: PhysicalState) -> bool {
     pearlite! {
-        well_sized(physical_words(state))
+        1usize <= page_count(state)
+        && well_sized(physical_words(state))
         && (physical_key(state) as *mut u8).addr_logic()@ + PAGE_BYTES@ <= usize::MAX@
     }
 }

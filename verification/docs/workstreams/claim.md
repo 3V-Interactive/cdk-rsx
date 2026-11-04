@@ -48,7 +48,8 @@ The proof establishes which range the allocator requests; it does not model
 payload bytes or prove a provider's memset implementation.
 
 The native proof target is 64-bit, little-endian, with a live aligned pinned
-control page, no live payload loans, exclusive mutation and no provider reentry.
+control page already in the provider's exposed prefix (`page_count >= 1`),
+no live payload loans, exclusive mutation and no provider reentry.
 Relocating native permissions, resource provisioning, Wasm execution and
 byte-level payload-zero refinement remain separate obligations. Existing
 partial-correctness limits of downstream checked methods remain in force.

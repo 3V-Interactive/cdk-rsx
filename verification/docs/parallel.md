@@ -185,3 +185,13 @@ a new Store allocation. The repair rejects them before mutation. All 44
 platform tests pass; the normal Wasm provider and allocation engine sources are
 unchanged. Component results at the previous SDK identity retain that identity;
 the final merged qualification must use this pin.
+
+A final independent primitive review found a proof-admission gap: the pinned
+control-page growth frame needed `page_count >= 1`, rather than only ownership
+of a capacity buffer. Growth from count zero may zero its newly exposed control
+page. The interface now states the intended exposed-page precondition explicitly;
+empty-memory permission provisioning remains open and no runtime API changed.
+The first integration attempt was stopped before completion to make this change
+and is not counted as a qualified run. Only that owned verifier process group
+was stopped, after checking its leader, descendants and dedicated group identity.
+The final integration starts from the corrected interface.
