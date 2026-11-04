@@ -11,6 +11,8 @@ python3 verification/tools/kani.py run pointer-fit
 python3 verification/tools/kani.py run negative
 python3 verification/tools/kani.py run buddy
 python3 verification/tools/kani.py run buddy-negative
+python3 verification/tools/kani.py run buddy-bins
+python3 verification/tools/kani.py run buddy-bins-negative
 ```
 
 Setup installs Kani and its compiler under ignored `verification/tmp/`, using
@@ -27,6 +29,8 @@ revisions, and checks the source again after verification.
 | [Negative control](negative.rs) | Deliberately claim every small class has exactly the requested size | Must produce the single designated assertion counterexample; compilation errors, timeouts and unrelated failures do not count |
 | [Buddy primitives](buddy.rs) | Actual `tree_index`, masks, `largest_order`, `set_free` and `clear_free`; exact bitmap effects, summaries and named-field framing; set/clear roundtrip | Every admitted native order/node and all eight symbolic u64 words, with initially consistent summaries; no free-forest/heap-history assumption needed for these primitive effects |
 | [Buddy negative control](buddy_negative.rs) | Deliberately claim clearing one order empties a shared summary word while another order still has a free node | Must fail only `NEGATIVE_CONTROL_BUDDY_SHARED_WORD` |
+| [Page-bin local contracts](buddy_bins.rs) | Actual `link_page`, `unlink_page` and `rebin_page`; exact head/neighbor updates, payload framing and other-bin preservation | Every valid bin/band, arbitrary metadata and valid distinct local neighbors; no arbitrary-history/global-list claim |
+| [Page-bin negative control](buddy_bins_negative.rs) | Deliberately claim an old head keeps a null predecessor when a new head is inserted | Must fail only `NEGATIVE_CONTROL_BIN_PREDECESSOR` |
 
 The runner stages `transient.rs` verbatim in an ignored directory and appends a
 child module including the proof source. This gives the harness access to private
