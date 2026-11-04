@@ -18,6 +18,12 @@ refactoring just to satisfy a verifier. Check erasure, layout and production cod
 when adding annotations; runtime changes require matched instruction, work,
 latency and memory qualification under the normal repository rules.
 
+Invoke Kani only through its runner's isolated environment, including help and
+version commands. Its raw launcher can install default tools even for `--help`.
+Use `python3 verification/tools/kani.py tool-help` to inspect verifier options.
+Do not run setup/update/install from a component worktree or through a shared
+tool installation; the integration owner manages immutable tool changes.
+
 Commit concise explanations, specifications, harnesses and tool pins. Write
 generated solver output, translations, logs and counterexamples to ignored
 `tmp/`; summarize useful findings in Markdown. Never commit evidence archives.

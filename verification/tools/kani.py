@@ -281,6 +281,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('setup')
+    sub.add_parser('tool-help', help='Show Kani options using the isolated installation')
     p = sub.add_parser('run')
     p.add_argument('suite', choices=[*SUITES, 'page-pool'])
     p.add_argument('--timeout', type=int, default=180)
@@ -290,6 +291,10 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if options.action == 'setup':
             setup()
+        elif options.action == 'tool-help':
+            require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
+                    'Install the pinned isolated tools before inspecting Kani options')
+            command([LAUNCHER / 'kani', '--help'], env=environment())
         else:
             run(options.suite, options.timeout)
             if options.suite == 'equality':
