@@ -85,8 +85,22 @@ valid initial partition and a free candidate interval. It reuses the checked
 producer contract without reopening the marker's body, while retaining the
 producer's memory assumptions and partial-correctness boundary.
 
-The separate Kani equality proofs are not silently imported as Creusot axioms.
-Future transfer must bind the producer and consumer to the same target and
-models, and compare compiler-generated derive bodies or state their equivalence
-as compiler trust. A producer gate must reject changed sources or missing
-proofs before its consumer can claim qualification.
+The [equality bridge](workstreams/equality.md) imports six narrow comparison
+contracts into Creusot after fresh actual-source Kani proofs. Each consumer run
+checks native target, unchanged producer/consumer inputs, complete reports,
+compiler-generated derive bodies across the three pinned compilers, and checked
+DeepModel/oracle correspondence. Missing proofs or changed sources fail closed.
+The six wrappers remain explicit cross-verifier trust leaves: this mechanism
+does not make Kani and Creusot share a proof kernel. Standard-library default
+inequality and compiler correctness retain their stated trust boundary.
+
+
+The checked [lifecycle lemma](../proofs/page-pool/creusot/lifecycle.rs) connects
+the independently proved initializer and saved-image contracts. Every image
+satisfying the actual initializer's `initialized` postcondition also satisfies
+`config_well_formed` and the validator's `saved_valid`, including protected-run
+coverage within physical pages. The first focused attempt needed the header
+conjunction split into its concrete fields; all final obligations close without
+new assumptions. This is checked contract compatibility, not a separate proof
+of an IC startup entry point. It retains both methods' physical-memory and
+partial-correctness boundaries.

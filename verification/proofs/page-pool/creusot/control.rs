@@ -10,6 +10,7 @@ use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 #[path="lookup.rs"] mod lookup;
 
 #[path="initialize.rs"] mod initialize;
+#[path="lifecycle.rs"] mod lifecycle;
 #[path="bit_queries.rs"] mod bit_queries;
 #[path="queries.rs"] mod queries;
 #[path="updates.rs"] mod updates;

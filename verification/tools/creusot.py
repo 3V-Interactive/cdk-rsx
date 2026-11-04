@@ -32,6 +32,7 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
     'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs', 'initialize.rs',
+    'lifecycle.rs',
 ))
 ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs'))
 MODEL_CONTROLS = {
