@@ -1,4 +1,0 @@
-{
-  "name": "mutable-map",
-  "ocaml_packages": ["num", "wasm"]
-}

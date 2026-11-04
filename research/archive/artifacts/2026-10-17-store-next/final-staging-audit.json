@@ -1,9 +1,0 @@
-{
-  "staged_files_before_this_receipt": 974,
-  "compiled_binary_or_symlink_paths": [],
-  "local_links_checked": 610,
-  "missing_local_links": [],
-  "sdk_inventory_sha256": "19e0ccf8c9ed4ce1bb236b285556dd48193242bfeccc384121a7c94483279c34",
-  "docs_only_after_tests": true,
-  "runtime_source_unchanged_after_final_sdk_freeze": true
-}

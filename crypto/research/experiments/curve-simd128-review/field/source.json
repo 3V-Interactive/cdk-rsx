@@ -1,7 +1,0 @@
-{
-  "commit": "ffe6a33400c91cee12495ad0f023ead300df5f01",
-  "frozen_source_sha256": {
-    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/field.rs": "e737de297854231782d6159f984325963379dfd8f6bc00bed34c92f73c1f872a",
-    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "9bd2c93188e625a25ffdcfe1e8a93c70c6cd88882ca114c0f4761152595e5b5b"
-  }
-}

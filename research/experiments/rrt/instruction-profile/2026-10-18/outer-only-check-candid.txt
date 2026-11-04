@@ -1,1 +1,0 @@
-PASS: typed Candid metadata matches rrt/tmp/instruction-profile/outer-only.wasm

@@ -1,7 +1,0 @@
-{
-  "compiled_archive": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/codec32-screen",
-  "compiled_revision": "920f492844dc225c8c00d4bc13b5f987a9245af4",
-  "all_327_compiled_source_inputs_current_equal": true,
-  "artifact_hashes_exact": true,
-  "change": "Run full size matrix on the unchanged focused-screen artifacts; no source or compiler changes."
-}

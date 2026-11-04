@@ -1,2 +1,0 @@
-   Compiling owning-degree-probe v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/research/experiments/owning-degree-probe)
-    Finished `dev` profile [unoptimized] target(s) in 1m 07s

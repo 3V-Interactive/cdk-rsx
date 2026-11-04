@@ -1,2 +1,0 @@
-mode,bytes,rounds,completed,work_ns,live_resources,retired_resources,allocated_bytes,physical_bytes
-take,65536,256,4096,26820305,26,1,215808,3425280

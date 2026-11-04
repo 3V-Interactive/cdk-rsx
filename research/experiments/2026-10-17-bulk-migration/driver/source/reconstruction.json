@@ -1,7 +1,0 @@
-{
-  "base": "1eadee26811bbee62521ae24abee52154adda695",
-  "source_candidate": "6c8f9990839637badef9fdd8a98ada9b6f39571e",
-  "patch_sha256": "6802da474e32805cfa3d0175faf6c8a2f159913b86eace3ae9dcb39ee4a64f01",
-  "method": "temporary GIT_INDEX_FILE: read-tree base; apply --cached --unidiff-zero; diff --cached --exit-code source -- ver1",
-  "status": "exact SDK reconstruction passed; no worktree source mutation"
-}

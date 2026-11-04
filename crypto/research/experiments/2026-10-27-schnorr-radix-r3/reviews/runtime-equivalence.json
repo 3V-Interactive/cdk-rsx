@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "measuredRuntimeSource": "8659f5d0c6066f0a2cf67965a007aa94df3bc22d",
-  "restoredSource": "01e134b8f28224fd3f7b7505f60b2b8ab8052d42",
-  "scope": "Git-tracked Rust, Cargo manifests and lockfiles; publication documentation/evidence excluded",
-  "changedRuntimeFiles": [],
-  "selectedWasmSha256": "3cae0da013c4d6638b16731ab1583a390a6709f02a18a7e98be93a8862918103",
-  "sdkSource": "33f54b62b46a6693ff6e193a752e052eaa124884"
-}

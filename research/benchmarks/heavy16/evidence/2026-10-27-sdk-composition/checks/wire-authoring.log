@@ -1,7 +1,0 @@
-     Locking 38 packages to highest Rust 1.101.0-nightly compatible versions
-      Adding generic-array v0.14.7 (available: v0.14.9)
-fixed-width descriptor and extreme-value roundtrip: passed
-unsigned-field: intended WireType E0277 only
-signed-field: intended WireType E0277 only
-nested-unsigned-alias: intended WireType E0277 only
-nested-signed-alias: intended WireType E0277 only

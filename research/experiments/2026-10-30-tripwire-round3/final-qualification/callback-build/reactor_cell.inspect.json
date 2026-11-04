@@ -1,1 +1,0 @@
-{"bytes":1637214,"memory64":true,"operators":355134,"pointer_width":64,"raw_methods":{"<cdk-rsx internal> timer_executor":"update","gate_step":"update","native_echo":"update","reactor_receive":"update","reactor_turn":"update"},"simd_operators":5108}

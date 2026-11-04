@@ -1,9 +1,0 @@
-service : (bool) -> {
-  fill : () -> (vec nat64);
-  fill_set : () -> (vec nat64);
-  fill_then_trap : () -> ();
-  len : () -> (nat64) query;
-  stats : () -> (vec nat64) query;
-  verify : () -> (vec nat64) query;
-  verify_set : () -> (nat64) query;
-}

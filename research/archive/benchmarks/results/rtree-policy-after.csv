@@ -1,7 +1,0 @@
-geometry,size,queries,visited_nodes,result_count
-horizontal,10000,32,309,32
-vertical,10000,32,309,32
-narrow-grid,10000,32,765,32
-square-grid,10000,32,709,32
-uniform,10000,32,595,32
-overlap,10000,32,993,552

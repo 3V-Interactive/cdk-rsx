@@ -1,8 +1,0 @@
-{
-  "action": "Paused waiting serial orchestration parent only; live v2 canonical build child continues unchanged",
-  "parentPid": 1216055,
-  "parentCommand": "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3 rrt/tests/takt-ic/build.py --out-dir /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase4-qual/rrt/tmp/phase4-takt ",
-  "v2ChildPid": 1220358,
-  "v2ChildCommand": "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3.12 ver1/tools/build-app.py --manifest-path rrt/examples/takt-probe/Cargo.toml --package rrt-takt-probe --out-dir /srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase4-qual/rrt/tmp/phase4-takt/v2 --locked --features revision-two ",
-  "time": "2026-10-19T00:31:32.980322+00:00"
-}

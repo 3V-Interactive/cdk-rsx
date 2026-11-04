@@ -1,6 +1,0 @@
-{
-  "status": "diagnostic-passed-after-fixture-fix",
-  "qualified_final_run": false,
-  "original_failure": "growth keys inferred Vec<i32> instead of Vec<u64>; Candid correctly rejected before entering collection method",
-  "diagnostic": "all 15 size100 cohorts and IC lifecycle gates pass after runner-only Vec<u64> correction; rebuilt runner and unchanged canonical Wasms used, final source receipt pending fresh build"
-}

@@ -1,9 +1,0 @@
-side,phase,ic_total_accounting_memory_bytes,wasm_linear_heap_bytes,stable_memory_bytes,wasm_linear_heap_limit_bytes,scope
-before,installed,17594179,16842752,131072,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."
-before,communityPopulated,2891151363,1207042048,1683488768,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."
-before,beforeLifecycle,2901768195,1207369728,1693777920,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."
-before,afterLifecycle,2901768387,1207369728,1693777920,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."
-after,installed,17594653,16842752,131072,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."
-after,communityPopulated,2891151837,1207042048,1683488768,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."
-after,beforeLifecycle,2901768669,1207369728,1693777920,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."
-after,afterLifecycle,2901768861,1207369728,1693777920,3221225472,"Default 3 GiB limit applies only to the Wasm linear heap; stable and IC total memory are reported separately, not live bytes or host RSS."

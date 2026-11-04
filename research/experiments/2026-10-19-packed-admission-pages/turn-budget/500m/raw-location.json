@@ -1,5 +1,0 @@
-{
-  "result": "research/experiments/2026-10-19-page-locality/runs/rrt-packed-ingress-maintenance-500m-complete/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-325e1dba-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
-  "result_sha256": "029895ff363c5d0f7f1314ceae1ff590d2c72a536f28e38cb03ded6e78e41e04",
-  "trace_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-packed-ingress-maintenance-500m-complete/memory-trace/1000load-1024batch/completed"
-}

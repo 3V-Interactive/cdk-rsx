@@ -1,2 +1,0 @@
-checking file Cargo.toml
-checking file src/hash_tree/mod.rs

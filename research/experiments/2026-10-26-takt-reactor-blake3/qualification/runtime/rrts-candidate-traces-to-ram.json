@@ -1,7 +1,0 @@
-{
-  "source": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/after/rrts-heavy16/memory-trace",
-  "target": "/dev/shm/takt-hash-heavy-traces-20261026/after-rrts",
-  "files": 3778,
-  "bytes": 126889921,
-  "sha256_and_size_verified": true
-}

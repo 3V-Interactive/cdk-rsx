@@ -1,6 +1,0 @@
-service : () -> {
-  build_revision : () -> (nat32) query;
-  default_feature : () -> (bool) query;
-  set_value : (nat64) -> ();
-  value : () -> (nat64) query;
-}

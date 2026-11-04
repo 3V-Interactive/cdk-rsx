@@ -1,7 +1,0 @@
-{
-  "expected": true,
-  "reason": "Unchanged shared synchronous observer intentionally leaves original public Candid metadata byte-exact and adds a raw benchmark-only query outside it. SDK check-candid rejects only benchmark_instruction_totals. Ordinary canonical artifact and fresh native DID passed; original application signatures/custom sections unchanged. Root approved this diagnostic protocol.",
-  "query": "benchmark_instruction_totals",
-  "wire": "Six separate nat64 values: measure_sum,measure_count,measure_last,noop_sum,noop_count,noop_last",
-  "qualification": "Diagnostic observer only, not canonical deployable artifact."
-}

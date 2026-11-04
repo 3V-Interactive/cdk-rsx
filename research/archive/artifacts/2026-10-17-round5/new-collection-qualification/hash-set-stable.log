@@ -1,2 +1,0 @@
-2026-10-17T05:05:52.994612Z  INFO pocket_ic_server: The PocketIC server is listening on port 46417
-PASS hash-set-stable: actual IC lifecycle, query discard, trap rollback, retry, and boundaries

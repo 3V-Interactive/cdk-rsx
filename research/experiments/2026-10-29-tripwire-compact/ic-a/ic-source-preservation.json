@@ -1,5 +1,0 @@
-{
-  "existing_source_and_generated_files_unchanged": true,
-  "changed": [],
-  "scope": "Every tracked source path, Git identity/status, and generated runtime file present before the canonical builds remains byte-identical after both actual-IC runners. Two newly generated fixture MTS outputs are separately qualified in build-source-qualified.json."
-}

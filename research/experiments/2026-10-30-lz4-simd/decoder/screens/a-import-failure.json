@@ -1,7 +1,0 @@
-{
-  "status": "failed-before-output-or-server",
-  "cause": "The inherited sparse patterns omitted tracked crypto/bench/profile.mjs, required by the benchmark host imports.",
-  "source_change": false,
-  "remedy": "Include only the exact tracked host file in A/C before running; B will be adjusted after its active canonical build ends.",
-  "failure_log": "/srv/shared/code/newstack/research/experiments/2026-10-30-lz4-simd/decoder/screens/a-run-initial-import-failure.log.txt"
-}

@@ -1,8 +1,0 @@
-service : () -> {
-  clear : () -> (vec nat64);
-  inspect : () -> (vec nat64) query;
-  noop : () -> ();
-  populate : (nat8, nat16, nat32, nat32) -> ();
-  reclaim : (nat32) -> (nat64);
-  run : (nat8, nat32, nat32) -> (vec nat64);
-}

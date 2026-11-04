@@ -1,7 +1,0 @@
-variant,collection,storage,size,operation,before_blocks,after_blocks,before_bytes,after_bytes
-baseline,deque,retained,256,first-pop,12918,12918,10023424,10023424
-baseline,deque,retained,241,chunk-boundary-pop,12918,12917,10023424,10022912
-baseline,deque,retained,0,drained-reuse,12908,12909,10018304,10018816
-baseline,deque,stable,256,first-pop,12918,12918,10023424,10023424
-baseline,deque,stable,241,chunk-boundary-pop,12918,12917,10023424,10022912
-baseline,deque,stable,0,drained-reuse,12908,12909,10018304,10018816

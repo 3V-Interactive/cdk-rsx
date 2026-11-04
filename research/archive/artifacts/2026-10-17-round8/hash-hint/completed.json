@@ -1,9 +1,0 @@
-{
-  "status": "failed",
-  "exit_code": 1,
-  "run": "bench/results/2026-10-17-132653",
-  "candidate_sha256": "eaade96083c58619e7261a65eb9262c41cb15808014e736df0346c1aa8577324",
-  "started_unix_ms": 1792243613457,
-  "finished_unix_ms": 1792243865141,
-  "log_sha256": "7d7a628402953041d7d636e8a17de7ae12adf8f656514da9e911216b659e5258"
-}

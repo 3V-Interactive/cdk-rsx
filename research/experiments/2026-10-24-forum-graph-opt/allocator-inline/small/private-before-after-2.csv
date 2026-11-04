@@ -1,3 +1,0 @@
-sample,before_sequence,after_sequence,before_instructions,after_instructions,delta_instructions,before_heap_fees,after_heap_fees,static_delta,other_ledger_component_deltas,page21_access_fee_before,page21_access_fee_after,source_dictionary_before,source_dictionary_after,physical_stacks_before,physical_stacks_after,whole_observer_delta_before,whole_observer_delta_after
-0,3595,3575,6652933,6651856,-1077,1440000,1440000,-1077,0,80000,80000,COMPLETE,COMPLETE,PARTIAL,PARTIAL,0,0
-1,3596,3576,6653227,6652150,-1077,1440000,1440000,-1077,0,80000,80000,COMPLETE,COMPLETE,PARTIAL,PARTIAL,0,0

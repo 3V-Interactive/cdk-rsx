@@ -1,7 +1,0 @@
-service : () -> {
-  build_revision : () -> (nat32) query;
-  count : () -> (nat64) query;
-  get : (nat64) -> (opt nat32) query;
-  put : (nat64, nat32) -> ();
-  remove : (nat64) -> (bool);
-}

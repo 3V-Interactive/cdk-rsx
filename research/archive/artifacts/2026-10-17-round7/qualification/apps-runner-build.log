@@ -1,8 +1,0 @@
-   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
-   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx)
-   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
-   Compiling world-canister v0.1.0 (/srv/shared/code/icrustmem/ver1/canisters/world)
-   Compiling shop-canister v0.1.0 (/srv/shared/code/icrustmem/ver1/canisters/shop)
-   Compiling workflow-canister v0.1.0 (/srv/shared/code/icrustmem/ver1/canisters/workflow)
-   Compiling cdk-rsx-app-tests v0.1.0 (/srv/shared/code/icrustmem/ver1/tests/apps)
-    Finished `release` profile [optimized] target(s) in 12.91s

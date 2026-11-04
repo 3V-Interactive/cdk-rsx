@@ -1,5 +1,0 @@
-variant,collection,storage,size,operation,before_blocks,after_blocks,before_bytes,after_bytes
-affinity,ring,retained,10000,overwrite32,38,38,118016,118016
-affinity,ring,retained,100000,overwrite32,245,245,965888,965888
-affinity,ring,stable,10000,overwrite32,38,38,118016,118016
-affinity,ring,stable,100000,overwrite32,245,245,965888,965888

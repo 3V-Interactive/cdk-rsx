@@ -1,6 +1,0 @@
-{
-  "path": "build-app-guard.py",
-  "sha256": "b2f88e1664e9573447323bd4b3197e40c382a7d1eedba5326e1ef07701a534ca",
-  "jobs": 4,
-  "note": "Captured launched guard before adding jobs option for future builds; current process unchanged."
-}

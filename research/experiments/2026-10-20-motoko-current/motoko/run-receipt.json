@@ -1,9 +1,0 @@
-{
-  "exitCode": 0,
-  "wall_seconds": 74.6578348929761,
-  "input_count": 2904,
-  "inputs_unchanged": true,
-  "changed": [],
-  "finished_utc": "2026-10-20T02:02:05.290057+00:00",
-  "shared_server": "No server process owned or stopped; session deletes only its created instance"
-}

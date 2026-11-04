@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/worktrees/page-log-lifecycle/rrt/tests/reactor-ic/build.py", line 73, in <module>
-    main()
-  File "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/worktrees/page-log-lifecycle/rrt/tests/reactor-ic/build.py", line 52, in main
-    subprocess.run(command, cwd=ROOT, check=True, stdout=log, stderr=subprocess.STDOUT)
-  File "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/lib/python3.12/subprocess.py", line 571, in run
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12', 'ver1/tools/build-app.py', '--manifest-path', 'rrt/examples/reactor-probe/Cargo.toml', '--package', 'rrt-reactor-probe', '--out-dir', '/srv/shared/code/icrustmem/rrt/tmp/perf-round9/page-log-lifecycle/artifacts-55210ab5/v1', '--locked']' returned non-zero exit status 1.

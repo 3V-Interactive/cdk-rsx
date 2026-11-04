@@ -1,6 +1,0 @@
-{
-  "status": "HOST_REPORT_TEXT_ONLY",
-  "frozenV1Preserved": true,
-  "diff": "--- frozen-v1\n+++ general-scoped-publisher\n@@ -393,7 +393,7 @@\n         shown = 'unmeasured' if interval is None else f'{float(interval[0]):.4f}% to {float(interval[1]):.4f}%'\n         text.append(f\"| {item['family']} | {item['matchedRows']} | {triple('instructions')} | {shown} | {triple('heapPageFees')} | {', '.join(item['lanes'])} |\")\n     text.extend(['', 'Rows absent from either side remain explicitly unmatched. A future different API requires a separately named equivalent-work lane and an explicit workload proof; this tool never substitutes it for a missing same function.', '',\n-                 'The paper lane is the frozen 2,048-item matched trial, not the separate full-paper qualification. Core and sketches use the fresh original9ede baseline with the exact two-field host reply recorder.', '',\n+                 'Scope: ' + report['scope'], '',\n                  'Full per-function metrics are in functions.csv; comparison.json retains exact rational deltas, full saved statistics, reply equality, raw trace paths, lifecycle/memory receipts, and artifact/source/protocol pins.', ''])\n     (output / 'coverage.md').write_text('\\n'.join(text))\n \n",
-  "metricsOrAssertionsChanged": false
-}

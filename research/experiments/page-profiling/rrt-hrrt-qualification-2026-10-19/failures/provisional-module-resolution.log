@@ -1,3 +1,0 @@
-error: Cannot find module '@icp-sdk/core/candid' from '/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/rrt/bench/chat-rsx/bench/resources.mjs'
-
-Bun v1.2.13 (Linux x64)

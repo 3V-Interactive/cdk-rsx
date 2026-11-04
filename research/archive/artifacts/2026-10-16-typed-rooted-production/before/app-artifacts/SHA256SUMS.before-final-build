@@ -1,8 +1,0 @@
-8f91b5b776c22e83520474248b8ba6093805d0a9298530d868945c8fd0247bba  target/ic-apps/quickstart-v1.wasm
-d7eda8cd6ed4beecbfa5c2e6565a2df1b0e2597dfeea839733908b2106748cea  target/ic-apps/quickstart-v2.wasm
-d48041be502ab447b334e42309c9801801f9c13d9f85872de8457c7da9e364f5  target/ic-apps/shop-v1.wasm
-f8bf82dc500a069008dfc42d139dfdb6f7c98dcd49ac0913a5a62937482b9604  target/ic-apps/shop-v2.wasm
-71b3dfbfff5df19560d0e46ba73a07d289dcc2f0d6b576905c7870e86439a310  target/ic-apps/workflow-v1.wasm
-3a1d1d724b8d83374596220c6b12921a351a731ae93bc2ad4999acb494368d84  target/ic-apps/workflow-v2.wasm
-b046a5363d8cd38aff03b5c1994301ff1da4a16eac0c582b6bf73e524c874177  target/ic-apps/world-v1.wasm
-0fac2c7937b9fd9ccbec9a5c51b70e4ef67aef9aa980bebee78493ccf595aadb  target/ic-apps/world-v2.wasm

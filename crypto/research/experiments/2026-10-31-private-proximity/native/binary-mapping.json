@@ -1,6 +1,0 @@
-{
-  "declared_path": "/dev/shm/lz4-finish-target/x86_64-unknown-linux-gnu/release/los-reference",
-  "sha256": "7ae25007df9e0ad707d8996cfe11d4303f8afee558a4657c6da9007e8c21366a",
-  "stored": "native/reference-binary.gz",
-  "reference_sha256": "54f2792dad57463cd1bd85162ee69964bdf44382431ece0204ae38a2aa8a47ca"
-}

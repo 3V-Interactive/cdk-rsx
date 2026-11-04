@@ -1,8 +1,0 @@
-{
-  "sdk_commit": "5d673a2401b035e301f21ff2251a1d38fbb4377e",
-  "native_command": "cargo test --locked --manifest-path ver1/Cargo.toml -p cdk-rsx-store -p cdk-rsx-collections -p cdk-rsx-platform",
-  "passed": 807,
-  "failed": 0,
-  "groups": 115,
-  "wasm32_command": "cargo check --locked --manifest-path ver1/Cargo.toml -p cdk-rsx -p cdk-rsx-collections -p cdk-rsx-management -p cdk-rsx-timers -Z build-std=std,panic_abort --target wasm32-unknown-unknown"
-}

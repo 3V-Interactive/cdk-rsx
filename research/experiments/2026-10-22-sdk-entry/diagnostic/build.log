@@ -1,5 +1,0 @@
-complete exact artifact pinned 5c 5a4a90910dddef3e0f3f236a5b59b3e9b11e7fb07016f66a1e3dc25ceeb16691
-complete exact artifact pinned c865 b0f00d4c429ef6eed6b882e34080e7f2967ae241c7c606d70c1d602078de364a
-source snapshots pinned {'7516': 1732, '5c': 1737, 'c865': 1737}
-packing 5648 logical files; 285719706 unique bytes
-{"status": "BUILT_PENDING_VERIFY", "archive": "sdk-entry-root-census-diagnostic-2026-10-22.tar.xz", "bytes": 47087616, "sha256": "abce03e58ee02dcd7585eb05ec0a5d869a06392add06a8061e8634d5d9864fb4", "indexSha256": "4d19125886b2bed02d02d8516e1023cc89137619c220693fc64ee9ec7455d7fa", "logicalFiles": 5648, "objects": 8791, "uniqueBytesBeforeXz": 285719706, "source_commits": {"7516": "7516eaf425c4098a38588526a3c57a100dd8fe81", "5c": "5c2237f70547470fa5d5a0b79076dcb2b07911ed", "c865": "c865965a5a028c2f96784f5da9d60b70188fcf50"}}

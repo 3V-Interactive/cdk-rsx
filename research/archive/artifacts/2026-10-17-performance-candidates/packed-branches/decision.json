@@ -1,5 +1,0 @@
-{
-  "decision": "shortlist for combined candidate",
-  "basis": "NodeStore10k single insert improves10\u201312%;100k32remove improves31\u201332%;Map lookup/miss controls unchanged;548APIrows234improve/304same/10tinyregressions",
-  "qualification": "47 native passes; exploratory one-trial screen and three-trial points; final combined qualification required"
-}

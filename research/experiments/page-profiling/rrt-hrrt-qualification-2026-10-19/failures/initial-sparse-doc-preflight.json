@@ -1,7 +1,0 @@
-{
-  "result": "failed before Cargo",
-  "reason": "sparse checkout omitted SDK interface documentation included by full-source guard",
-  "path": "rrt/page-profile-interface.md",
-  "correction": "materialized exact frozen Git blob, no tracked source delta",
-  "sha256": "f465e1940edfd5015949c9104ae1f62791cedeea6085cc218eb30ae404d17b49"
-}

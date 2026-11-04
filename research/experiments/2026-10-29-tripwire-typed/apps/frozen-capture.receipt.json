@@ -1,8 +1,0 @@
-{
-  "archive": "/srv/shared/code/newstack/playground/tripwire-typed-20261029/frozen-captures/typed-orders-v2.tar.gz",
-  "bytes": 29243762,
-  "sha256": "35d8ac30e7843c0c78643cae7355862ade1e9c74630825be449d3d6ca7eac608",
-  "original_root": "/dev/shm/tripwire-typed-20261029",
-  "scope": "Immutable artifact/packet/result/trace archive. Original absolute canonical paths remain in receipts; this archive is not a fresh build or relocated execution. Source-only archive is separately validated in research.",
-  "excluded": "Duplicate owned PocketIC server binary, pinned6a9a75 immutable original recorded in session receipt; all other artifact tools/native CLI are artifact data, not source."
-}

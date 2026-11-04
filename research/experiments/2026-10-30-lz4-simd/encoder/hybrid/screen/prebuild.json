@@ -1,9 +1,0 @@
-{
-  "factory_head": "52301b18b165b6132acbe77062db748667908aa1",
-  "source_commit": "de0a68403c2ebcc2774d9f83f80d0eb8fedc05b8",
-  "sdk_head": "d0e53afc7b7fdc4b7cf4e2ccbe1e55a386133c4b",
-  "tmpdir": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-temp-001",
-  "target": "/dev/shm/newstack-rrt-parity-20261027/target",
-  "source_peer_review": "PASS without blockers before build; actual inlining and measurements remain required",
-  "scope": "No generic producer, graph, API, hashing, output format or decoder changes; exact original benchmark fixtures and immutable corpus/oracle."
-}

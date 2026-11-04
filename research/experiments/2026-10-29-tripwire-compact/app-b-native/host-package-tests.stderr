@@ -1,8 +1,0 @@
-
-bench/runtime-metrics.test.mjs:
-(pass) missing Rust RTS or stock replica profile stays unavailable [1.00ms]
-(pass) source RTS counters retain exact integer aggregation
-
- 2 pass
- 0 fail
-Ran 2 tests across 1 files. [28.00ms]

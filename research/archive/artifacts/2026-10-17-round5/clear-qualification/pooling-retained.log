@@ -1,2 +1,0 @@
-2026-10-17T05:07:09.877946Z  INFO pocket_ic_server: The PocketIC server is listening on port 35395
-PASS pooling-retained: pooled values, ownership, IC rollback/retry, KEEP, directed Hash geometry, inline profiles and committed bounded-clear rollback/retry

@@ -1,8 +1,0 @@
-{
-  "frozen_utc": "2026-10-17T15:24:01.213559+00:00",
-  "phase": "workspace native compile; before check.sh builder unit phase",
-  "files": {
-    "ver1/tools/build-app.py": "f0b911293415bc8697f08662d1f9a35a0100190d5e1b6b5c63c38163319d3fdb",
-    "ver1/tools/test-build-app.py": "51be9faa9de10f01495975424eef1b8bd7350bb716a4ef590349cabfb6be3503"
-  }
-}

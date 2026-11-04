@@ -1,8 +1,0 @@
-{
-  "status": "complete",
-  "exit_code": 0,
-  "passed_executions": 1,
-  "log_sha256": "4293472f6f23d15b0b617b3c396a486e26f41522df9dca96336336347daeb073",
-  "preflight_sha256": "7fc70b5654ad2def656997b0d88ee35006ba9b8487ff658a9bf72ba97586c770",
-  "scope": "Baseline production plus identical diagnostic/tests only; native backing operations, not IC metering"
-}

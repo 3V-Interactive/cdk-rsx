@@ -1,8 +1,0 @@
-{
-  "time_utc": "2026-10-18T00:49:20.797705+00:00",
-  "available_disk_bytes": 46133313536,
-  "mem_available": "247547376 kB",
-  "logical_large_payload_bytes": 134217728,
-  "source_and_destination_are_both_live": "source-preserving migration; no consuming API inselectedSDK",
-  "temporary_server_policy": "ownedserverdropkill+wait; shorttmpdir"
-}

@@ -1,9 +1,0 @@
-{
-  "status": "PASS",
-  "passed": 323,
-  "failed": 0,
-  "ignored": 1,
-  "suites": 39,
-  "log_sha256": "fc1161906980f7f8699452013ebc64fcc340b5ecccd1a25cc149a93414d2e990",
-  "free_before_build": 992284672
-}

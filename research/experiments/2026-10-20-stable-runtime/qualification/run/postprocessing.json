@@ -1,8 +1,0 @@
-{
-  "status": "PASS",
-  "mode": "postprocessing only; no workload rerun",
-  "reason": "Frozen worktree auditor assumed rrt graph paths. Current auditor selects rrt or rrts from the manifest while preserving all seven exact graph hashes, settings and work checks.",
-  "auditor": "rrt/tools/audit-heavy.mjs",
-  "auditor_sha256": "edc09404c92e9f05d16013493e01dad1bd9bc0bf5c922560b17c7c3639ff4592",
-  "command": "node rrt/tools/audit-heavy.mjs research/experiments/2026-10-20-stable-runtime/qualification/run research/experiments/2026-10-20-stable-runtime/qualification/build --archived-metadata"
-}

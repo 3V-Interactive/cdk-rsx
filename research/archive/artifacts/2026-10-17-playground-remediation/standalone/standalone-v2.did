@@ -1,7 +1,0 @@
-service : () -> {
-  bonus : () -> (nat64) query;
-  build_revision : () -> (nat32) query;
-  extra_feature : () -> (bool) query;
-  set_value : (nat64) -> ();
-  value : () -> (nat64) query;
-}

@@ -1,8 +1,0 @@
-{
-  "base": "1f0076f4e40a2863da31446490a54646f12af445",
-  "baseline_benchmark": "022339",
-  "source_sha256": "ce56253c8a44c0da15005f77e891e4800b1be81ec644ff23ee67b86ff2dcf3cf",
-  "patch_sha256": "68666f03c05202005651c3bd816aaaef4ca835601136bf47b51d9128763feb94",
-  "status": "source review passed; native and IC measurements pending",
-  "changes": "adaptive private node extents only; point read fusion separate"
-}

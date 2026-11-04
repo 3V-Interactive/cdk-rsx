@@ -1,5 +1,0 @@
-{
-  "base_sha256": "9cf3da98d532f88230b7c3cba7790213dba5da7fd637fb9c616580d39db61e75",
-  "proposed_sha256": "fddfd89885c23107b9d76baf849751dd9bb69ad0f018d63e9a834349cc4f5077",
-  "note": "Separate documentation patch preserves current014045 optimization-only publication; apply after expanded source integration."
-}

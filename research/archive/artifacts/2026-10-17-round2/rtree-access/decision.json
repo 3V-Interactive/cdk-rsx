@@ -1,6 +1,0 @@
-{
-  "status": "shortlisted",
-  "decision": "Root provisionally selected large broad RTree win with disclosed tiny regressions, conditional independent audit and combined qualification",
-  "evidence": "report.md",
-  "baseline": "../baseline.json"
-}

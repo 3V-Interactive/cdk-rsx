@@ -1,7 +1,0 @@
-{
-  "target": "native",
-  "binary": "/dev/shm/gc-ot-20261031/reproduction-native/probe-build/gc_ot_probe",
-  "sha256": "ec41b697507140bf2f8f47b912c492ce1517582812a6175fb844c6cc88205303",
-  "bytes": 1703120,
-  "scope": "Standalone qualification fixture; not an IC canister or a Rust OT adapter"
-}

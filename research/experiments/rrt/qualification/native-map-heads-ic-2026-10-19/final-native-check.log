@@ -1,9 +1,0 @@
-    Checking libc v0.2.190
-    Checking getrandom v0.4.3
-    Checking stacker v0.1.25
-    Checking candid v0.10.38
-    Checking cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/native-map-ic/ver1/crates/cdk-rsx-store)
-    Checking cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/native-map-ic/ver1/crates/cdk-rsx-collections)
-    Checking cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/native-map-ic/ver1/crates/cdk-rsx)
-    Checking native-map-screen-canister v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/native-map-ic/ver1/canisters/native-map-screen)
-    Finished `release` profile [optimized] target(s) in 9.52s

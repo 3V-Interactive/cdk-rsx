@@ -1,9 +1,0 @@
-{
-  "base_commit": "a86104512464a5c1f25e7bf1491f4347144469ce",
-  "source_guard": "All414 baseline inputs verified before applying baseline-compatible tests only; unrelated current-design prose edits are outside source closure",
-  "tests_sha256": "1e82058587474bf753ad7a618c5a5b577e7fc0a73607e0bf9d974d4623c37f3e",
-  "source_files": {
-    "ver1/crates/cdk-rsx-store/src/storage/placement.rs": "d0023de2eda19badc8ac8e86154439987d85631e040ccf7c1a840c5327800c85",
-    "ver1/crates/cdk-rsx-store/tests/group_allocation.rs": "628d168d1bbf0d602cdb629b47d6ca0af0e5479a3b4c9da0f58c2dd047b84d81"
-  }
-}

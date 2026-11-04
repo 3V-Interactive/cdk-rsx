@@ -1,8 +1,0 @@
-{
-  "status": "PASS",
-  "scope": "Parent-added analytics table: all66 printed cost values checked against portable matched16 methods; prose reviewed against underlying recorded capability contracts. The peer-reviewed25-file packet remains unchanged.",
-  "tableRows": 14,
-  "costCells": 66,
-  "analyticsSha256": "aa2e505a385b5059ad30b2f246f6b2b8bdefe14148aadf0e002b361a59928cce",
-  "methodsSha256": "a057ff9103f428bd7cde4302e37e83d2a46d66c261392bc1ef03cb8c7c7a8234"
-}

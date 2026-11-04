@@ -1,7 +1,0 @@
-{
-  "historical_producer_commit": "f2906e71",
-  "old_patch_sha256": "7115cb56a298ed063b5bfb8d21ad69bf5cfa328bc519b543cc63c4c23d0cbed5",
-  "zero_context_patch_sha256": "849a1901777875509ad46628a25ab4d0f0fb4b78156e977a74d6a013c4333db2",
-  "all_three_instrumented_storage_sources_identical_to_recorded_builds": true,
-  "reason": "Remove trailing-space context records from the stored diff; no instrumentation or native-source behavior change, no benchmark rerun."
-}

@@ -1,7 +1,0 @@
-{
-  "status": "failed-before-Cargo",
-  "reason": "Sparse tree omitted ver1/.cargo/config.toml used by Wasm env and explicit canonical source guard",
-  "source": "1703534da8c8d6991f5cdfdaec733bbbd21cdf8e",
-  "corrected": "Materialized exact tracked ver1/.cargo before launch; no source change or compiler launched",
-  "at": "2026-10-19T13:42:03.209886+00:00"
-}

@@ -1,7 +1,0 @@
-{
-  "source_snapshot_sha256": "907cf6b31567b999e4fc73f2fe0196dcc3f8105489f6ffbf21bc76b15228441f",
-  "source_files": 266,
-  "source_unchanged_during_build": true,
-  "wasm_sha256": "93614f0da936a4e26b4404cba811a1bc0a45a77c209bcd8bc0dc5869ec9f09d6",
-  "wasm_bytes": 3954097
-}

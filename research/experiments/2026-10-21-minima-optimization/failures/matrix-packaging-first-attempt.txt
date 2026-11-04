@@ -1,4 +1,0 @@
-Packaging attempt failed before tar creation.
-ValueError: relative driver artifact path playground/minima-opt-20261021/results/artifacts/alignment-v1 was passed to repository-relative inventory code.
-Correction: resolve relative artifact paths against /srv/shared/code/icrustmem before inventory.
-No benchmark, source, executable or original evidence was changed.

@@ -1,7 +1,0 @@
-{
-  "error": "AssertionError [ERR_ASSERTION]: Measurement checkout path is too long for PocketIC temporary Unix sockets\n    at createSession (file:///srv/shared/code/newstack/playground/lz4-simd-20261030/screen-encoder-hybrid/bench/minima-graph/measurement.mjs:51:10)\n    at async main (file:///srv/shared/code/newstack/playground/lz4-simd-20261030/screen-encoder-hybrid/compression/bench/run.mjs:107:15)",
-  "results": [],
-  "diagnostics": [],
-  "scope": "Host launch failed before server spawn, installation or any IC case; artifact/corpus/oracle/source unchanged. Retry002 sets the existing CDK_RSX_BENCH_TMPDIR knob to a private short /dev/shm root.",
-  "original_results": "/srv/shared/code/newstack/playground/lz4-simd-20261030/encoder-hybrid-screen-results-001"
-}
