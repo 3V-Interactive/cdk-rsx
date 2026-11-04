@@ -49,17 +49,55 @@ The negative completed in 0.73 seconds with exactly that assertion failing.
 The [failure harness](../../proofs/allocator/kani/buddy_step.rs) calls the complete
 actual `HintedHeap::acquire_span` with an exhausted provider and an empty heap.
 For arbitrary valid order/hint, it checks one exact `(1,1)` provider call, `None`,
-and unchanged arbitrary queried page-bin and partial-slab slots. No backing
+and unchanged arbitrary independently queried page-bin and partial-slab slots. No backing
 allocation or successful-provider behavior is assumed by this branch check.
-This harness passed in 3.54 seconds. All 102 verification-runner unit checks
-pass, including four source-extraction checks and complete split-producer and
-designated-negative report checks.
+Independent review found that the first draft coupled the queried bin order to
+the request order. The corrected harness quantifies a separate bin order and
+covers a failed largest request while inspecting order zero. Its fresh run
+passed in 3.99 seconds; no production behavior changed. At the first checkpoint, all 102
+verification-runner unit checks passed, including four source-extraction checks
+and complete split-producer and designated-negative report checks.
 
 ```sh
 python3 verification/tools/kani.py run buddy-split --timeout 90
 python3 verification/tools/kani.py run buddy-split-negative --timeout 30
 python3 verification/tools/kani.py run buddy-step --timeout 30
 python3 -m unittest discover -s verification/tools -p 'test_*.py'
+```
+
+## Coalescing witness and open general proof
+
+The same extractor preserves the complete contiguous production coalescing loop
+and final `set_free` in `release_span`. Its wrapper accepts the existing local
+offset/order and returns their final values. It excludes pointer/header recovery,
+the live decrement and final-page return branch, and rebinning. Actual primitive
+calls, pointer accesses, buddy tests, offset updates and control flow remain
+unchanged. Source-extraction tests check the entire loop/final-insertion boundary;
+the manifest records this separately scoped fragment.
+
+The [seven-level witness](../../proofs/allocator/kani/buddy_coalesce_witness.rs)
+starts with the seven right siblings of the first minimum block in the upper
+half-page. The actual fragment consumes those siblings and inserts exactly one
+upper-half order-seven node. It checks the exact resulting eight words,
+summaries, returned offset/order and all named header frames, with a reachable
+cover. It passes in 1.86 seconds. The
+[negative control](../../proofs/allocator/kani/buddy_coalesce_negative.rs) falsely
+claims that the consumed minimum sibling remains free; only
+`NEGATIVE_CONTROL_COALESCED_LEAF_FREE` fails (1.26 seconds).
+This is one concrete free-forest input and all arbitrary framed header fields,
+not a general coalescing or release contract.
+
+The [general coalescing research](../../proofs/allocator/kani/buddy_coalesce.rs)
+separates arbitrary-header exact effects from pointwise free conservation. Each
+hit its 90-second cap without returning property checks. Neither was retried
+with a larger cap or accepted as qualified. The suite is explicitly named
+`buddy-coalesce-research`; the source is retained for further deductive work.
+All 106 verification-runner unit checks pass, including complete research-suite
+membership, the coalesce negative marker and six fragment-extraction checks.
+
+```sh
+python3 verification/tools/kani.py run buddy-coalesce-witness --timeout 30
+python3 verification/tools/kani.py run buddy-coalesce-negative --timeout 30
 ```
 
 ## Composition still required

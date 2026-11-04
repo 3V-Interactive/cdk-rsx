@@ -15,7 +15,24 @@ def unique_between(source, start, end):
     return source[begin:finish]
 
 
-def stage(source):
+def stage(source, kind='split'):
+    if kind == 'coalesce':
+        release = unique_between(source, b'    unsafe fn release_span(', b'    unsafe fn rebin_page(')
+        fragment = unique_between(release, b'            while order + 1 < ORDERS {',
+                                  b'            self.rebin_page(page, previous_bin);')
+        if not fragment.endswith(b'            set_free(page, offset, order);\n'):
+            raise RuntimeError('Buddy coalesce fragment no longer ends at free insertion')
+        wrapper = (b'\n#[cfg(kani)] unsafe fn proof_release_metadata('
+                   b'page: *mut PageHeader, mut offset: usize, mut order: usize) -> (usize, usize) {\n'
+                   b'    unsafe {\n' + fragment + b'            (offset, order)\n    }\n}\n')
+        if wrapper.count(fragment) != 1:
+            raise RuntimeError('Buddy wrapper does not preserve the complete source fragment')
+        return wrapper, {'releaseMetadata': {
+            'sha256': hashlib.sha256(fragment).hexdigest(), 'bytes': len(fragment),
+            'scope': 'contiguous coalesce/free-insertion fragment; excludes pointer recovery, live counter, page return and bins',
+        }}
+    if kind != 'split':
+        raise RuntimeError('Unknown buddy source fragment')
     acquire = unique_between(source, b'    unsafe fn acquire_span(', b'    unsafe fn release_span(')
     split = unique_between(acquire,
         b'            let mut found = ((*page).available',
