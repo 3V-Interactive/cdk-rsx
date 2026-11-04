@@ -13,6 +13,7 @@ python3 verification/tools/kani.py run buddy
 python3 verification/tools/kani.py run buddy-negative
 python3 verification/tools/kani.py run buddy-bins
 python3 verification/tools/kani.py run buddy-bins-negative
+python3 verification/tools/kani.py tool-help
 ```
 
 Setup installs Kani and its compiler under ignored `verification/tmp/`, using
@@ -20,6 +21,9 @@ Setup installs Kani and its compiler under ignored `verification/tmp/`, using
 1.99.1 available. The production retention compiler is not selected or modified.
 Each run writes fresh, ignored logs and JSON, records source hashes and source
 revisions, and checks the source again after verification.
+Use the runner's `tool-help` command for verifier options. Calling the raw Kani
+launcher without its isolated environment may install default tools, even for
+`--help`; component agents must not run installation commands.
 
 | Suite | Actual assertions | Scope |
 | --- | --- | --- |

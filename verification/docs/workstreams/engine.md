@@ -167,3 +167,12 @@ membership, slab slot ownership and resize/copy/failure preservation still need
 checked source-level composition. The existing independent `buddy_state` test
 provides a useful cell-coverage specification but is not silently imported as
 a proved invariant. No production bug has been found in this primitive scope.
+
+The integration owner audited this second default-tool incident: only the newly
+created Kani 0.68.0 directory, default nightly-2026-08-21 toolchain and its new
+update hash were removed, after finding no process references. Shared Rustup
+settings retained their 2025 modification time; existing installations and
+ambiguous caches were left alone. The isolated proof tools and SDK compiler
+were unchanged. The runner now provides `tool-help` in its isolated environment,
+and verification instructions prohibit raw help/version invocation. Its help
+command was checked with default tool locations absent before and afterward.
