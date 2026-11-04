@@ -43,8 +43,10 @@ translation.
 A [for-annotation patch](../tools/patches/creusot-for-erasure.patch) changes
 only the proof macro expansion. It uses the compiler's outer iterator match,
 None-before-Some arms and a statement-valued inner match. Snapshot initialization
-is inline and the erased marker is direct. This preserves iterator evaluation,
-borrowed-temporary lifetime and loop labels without relaxing ANF equality.
+is inline and the erased marker is direct. The runtime match keeps the original
+pattern; an erased Option-to-sequence snapshot precedes it, including an empty
+append for None, so names in the user pattern cannot shadow ghost tracking.
+This preserves iterator evaluation, borrowed-temporary lifetime and loop labels without relaxing ANF equality.
 Earlier proposed checker changes for uninitialized ghost declarations and
 empty-block markers were superseded and are not part of the pinned tool.
 
@@ -102,11 +104,11 @@ The original enum/continue subset checks fifteen positive proof files and
 eight expected rejections. Three further literal proofs check explicit and
 implicit discriminants, with two negatives separately altering the NamedConst
 variant and the scalar offset. Two for-loop proofs establish the exact iteration
-count and single evaluation of an effectful iterator expression. Two changed-body
-and changed-iterator controls fail erasure. Two additional for fixtures check
-borrowed temporaries and nested labeled control flow by strict translation only.
-The complete frontend command passes twenty logical proof files and twelve
-expected rejections.
+count and single evaluation of an effectful iterator expression. Four controls
+change a body, iterator, tuple field use or a shadowed pattern value and must fail erasure. Five additional for functions check borrowed
+temporaries, nested labeled flow, tuple-array nesting, patterns named `produced`
+and owned non-Copy tuples by strict translation only. The complete frontend
+command passes twenty logical proof files and fourteen expected rejections.
 
 Run `python3 verification/tools/creusot_closures.py` for the separate closure
 correspondence suite. Ten positive functions pass strict erasure translation;

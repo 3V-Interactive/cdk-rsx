@@ -43,6 +43,33 @@ fn nested_original(n: usize) -> usize {
     total
 }
 
+#[trusted]
+fn consume_tuple(_table: usize, _summary: usize, _n: usize) {}
+
+#[trusted]
+fn tuple_array_nested_original() {
+    for (table, summary) in [(1usize, 2usize), (3usize, 4usize)] {
+        for n in 0..4usize { consume_tuple(table, summary, n); }
+    }
+}
+
+#[trusted]
+fn shadowed_original() {
+    for produced in 0..2usize { consume_tuple(produced, 0, 0); }
+    for (produced, other) in [(1usize, 2usize)] { consume_tuple(produced, other, 0); }
+}
+
+#[trusted]
+fn owned_items() -> Vec<(String, String)> {
+    std::vec![(String::new(), String::new())]
+}
+#[trusted]
+fn consume_owned(_left: String, _right: String) {}
+#[trusted]
+fn owned_tuple_original() {
+    for (left, right) in owned_items() { consume_owned(left, right); }
+}
+
 mod proof {
     use super::*;
 
@@ -92,4 +119,28 @@ mod translation {
         }
         total
     }
+
+    #[erasure(super::tuple_array_nested_original)]
+    fn checked_tuple_array_nested() {
+        #[invariant(true)]
+        for (table, summary) in [(1usize, 2usize), (3usize, 4usize)] {
+            #[invariant(true)]
+            for n in 0..4usize { consume_tuple(table, summary, n); }
+        }
+    }
+
+    #[erasure(super::shadowed_original)]
+    fn checked_shadowed() {
+        #[invariant(true)]
+        for produced in 0..2usize { consume_tuple(produced, 0, 0); }
+        #[invariant(true)]
+        for (produced, other) in [(1usize, 2usize)] { consume_tuple(produced, other, 0); }
+    }
+
+    #[erasure(super::owned_tuple_original)]
+    fn checked_owned_tuple() {
+        #[invariant(true)]
+        for (left, right) in owned_items() { consume_owned(left, right); }
+    }
+
 }
