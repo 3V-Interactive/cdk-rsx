@@ -8,7 +8,7 @@ BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
-METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free')
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'validate')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
@@ -63,6 +63,11 @@ EXPECTED = {
     'validation_helpers/partition_scan_accepts/proof.json': 'vc_partition_scan_accepts',
     'validation_helpers/partition_scan_closed/proof.json': 'vc_partition_scan_closed',
     'validation_helpers/saved_image_witness/proof.json': 'vc_saved_image_witness',
+    'validation_helpers/coverage_step/proof.json': 'vc_coverage_step',
+    'validation_helpers/control_guard/proof.json': 'vc_control_guard',
+    'validation_helpers/free_scan_step/proof.json': 'vc_free_scan_step',
+    'validation_helpers/boundary_scan_step/proof.json': 'vc_boundary_scan_step',
+    'validation/impl_Pool_B/validate_proof/proof.json': 'vc_validate_proof_B',
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
