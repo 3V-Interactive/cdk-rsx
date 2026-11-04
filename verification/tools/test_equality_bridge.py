@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Fail-closed cross-verifier inputs, reviewed derive forms and contract leaves."""
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+import equality_bridge as bridge
+
+
+class EqualityBridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.consumer = Path('/unused/consumer')
+        self.ticket = {'consumer': str(self.consumer), 'target': bridge.TARGET,
+                       'sources': {}, 'producers': {}, 'compilers': {}}
+
+    def reject(self, ticket, message):
+        with self.assertRaisesRegex(RuntimeError, message):
+            bridge.verify(ticket, self.consumer, [])
+
+    def test_missing_qualification_blocks_consumer(self):
+        self.reject(None, 'missing producer qualification')
+
+    def test_missing_actual_producer_blocks_consumer(self):
+        self.reject(self.ticket, 'missing actual equality producer')
+
+    def test_changed_target_blocks_consumer(self):
+        self.ticket['target'] = 'wasm32-unknown-unknown'
+        self.reject(self.ticket, 'target mismatch')
+
+    def test_other_consumer_cannot_reuse_ticket(self):
+        self.ticket['consumer'] = '/unused/older-consumer'
+        self.reject(self.ticket, 'different consumer run')
+
+    def test_changed_source_blocks_consumer(self):
+        with patch.object(bridge, 'snapshot', return_value={'page_pool.rs': 'new'}):
+            self.reject(self.ticket, 'inputs changed')
+
+    def test_one_producer_is_insufficient(self):
+        self.ticket['producers']['equality'] = {}
+        self.reject(self.ticket, 'missing actual equality producer')
+
+    def test_current_source_and_exact_four_wrappers_are_audited(self):
+        bridge.audit_source()
+
+    def test_extra_trusted_leaf_is_rejected(self):
+        source = (bridge.PROOF_DIR / 'equality.rs').read_text()
+        with self.assertRaisesRegex(RuntimeError, 'trusted-leaf count'):
+            bridge.audit_wrappers(source + '\n#[trusted] fn hidden() {}')
+
+    def test_changed_wrapper_body_is_rejected(self):
+        source = (bridge.PROOF_DIR / 'equality.rs').read_text()
+        source = source.replace('::eq(left, right)', '::ne(left, right)', 1)
+        with self.assertRaisesRegex(RuntimeError, 'qualified direct call'):
+            bridge.audit_wrappers(source)
+
+    def test_hidden_wrapper_precondition_is_rejected(self):
+        source = (bridge.PROOF_DIR / 'equality.rs').read_text()
+        source = source.replace('#[trusted]', '#[requires(false)]\n#[trusted]', 1)
+        with self.assertRaisesRegex(RuntimeError, 'unreviewed wrapper attributes'):
+            bridge.audit_wrappers(source)
+
+    def test_false_mapping_is_rejected_before_import(self):
+        source = (bridge.PROOF_DIR / 'equality.rs').read_text()
+        source = source.replace('left.count == right.count', 'left.count != right.count')
+        with self.assertRaisesRegex(RuntimeError, 'oracle differs'):
+            bridge.audit_wrappers(source)
+
+    def test_only_reviewed_owner_normalization_is_accepted(self):
+        direct = '''impl ::core::cmp::PartialEq for Owner {
+          #[inline] fn eq(&self, other: &Self) -> bool {
+            ::core::intrinsics::discriminant_value(self) ==
+            ::core::intrinsics::discriminant_value(other) } }'''
+        lets = '''impl ::core::cmp::PartialEq for Owner {
+          #[inline] fn eq(&self, other: &Owner) -> bool {
+            let __self_discr = ::core::intrinsics::discriminant_value(self);
+            let __arg1_discr = ::core::intrinsics::discriminant_value(other);
+            __self_discr == __arg1_discr } }'''
+        self.assertEqual(bridge.canonical_impl(direct, 'Owner'),
+                         bridge.canonical_impl(lets, 'Owner'))
+        with self.assertRaisesRegex(RuntimeError, 'unreviewed Owner derive'):
+            bridge.canonical_impl(lets.replace('__self_discr == __arg1_discr', 'true'), 'Owner')
+        with self.assertRaisesRegex(RuntimeError, 'unreviewed Owner derive'):
+            bridge.canonical_impl(direct.replace('==', '!='), 'Owner')
+        with self.assertRaisesRegex(RuntimeError, 'unreviewed Owner derive'):
+            bridge.canonical_impl(direct[:-1] + 'fn ne(&self, _: &Self) -> bool { false }}', 'Owner')
+
+    def test_run_requires_both_fields(self):
+        source = '''impl ::core::cmp::PartialEq for Run { #[inline]
+          fn eq(&self, other: &Run) -> bool {
+            self.start == other.start && self.count == other.count } }'''
+        bridge.canonical_impl(source, 'Run')
+        with self.assertRaisesRegex(RuntimeError, 'unreviewed Run derive'):
+            bridge.canonical_impl(source.replace(' && self.count == other.count', ''), 'Run')
+
+
+if __name__ == '__main__':
+    unittest.main()

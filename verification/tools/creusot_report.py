@@ -72,6 +72,10 @@ EXPECTED = {
     'lookup/lookup_adjacent_cases/proof.json': 'vc_lookup_adjacent_cases',
     'lookup/impl_Pool_B/adjacent_boundary_proof/proof.json': 'vc_adjacent_boundary_proof_B',
     'lookup/impl_Pool_B/containing_proof/proof.json': 'vc_containing_proof_B',
+    **{f'equality/{name}/proof.json': f'vc_{name}' for name in (
+        'owner_model_matches_oracle', 'run_model_matches_oracle',
+        'owner_eq_client', 'owner_ne_client', 'run_eq_client', 'run_ne_client',
+    )},
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
