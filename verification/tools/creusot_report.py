@@ -13,6 +13,8 @@ EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
 } | {
+    'provider/impl_PhysicalState/control/proof.json': "vc_control'0",
+    'provider/impl_PhysicalState/control_mut/proof.json': 'vc_control_mut',
     'owner_chunk/proof.json': 'vc_owner_chunk',
     'admitted_owner_update_exists/proof.json': 'vc_admitted_owner_update_exists',
     'install_client/proof.json': 'vc_install_client_B',
