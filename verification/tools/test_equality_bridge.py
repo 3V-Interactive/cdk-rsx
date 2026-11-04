@@ -39,6 +39,10 @@ class EqualityBridgeTests(unittest.TestCase):
         self.ticket['producers']['equality'] = {}
         self.reject(self.ticket, 'missing actual equality producer')
 
+    def test_option_comparison_requires_its_own_producer(self):
+        self.ticket['producers'] = {'equality': {}, 'equality-negative': {}}
+        self.reject(self.ticket, 'missing actual equality producer')
+
     def test_current_source_and_exact_four_wrappers_are_audited(self):
         bridge.audit_source()
 
@@ -64,6 +68,17 @@ class EqualityBridgeTests(unittest.TestCase):
         source = source.replace('left.count == right.count', 'left.count != right.count')
         with self.assertRaisesRegex(RuntimeError, 'oracle differs'):
             bridge.audit_wrappers(source)
+
+    def test_option_wrappers_are_audited_separately(self):
+        source = (bridge.PROOF_DIR / 'option_equality.rs').read_text()
+        bridge.audit_option_wrappers(source)
+        with self.assertRaisesRegex(RuntimeError, 'unreviewed Option wrapper'):
+            bridge.audit_option_wrappers(source.replace('::ne(left, right)', '::eq(left, right)'))
+
+    def test_false_option_mapping_is_rejected_before_import(self):
+        source = (bridge.PROOF_DIR / 'option_equality.rs').read_text()
+        with self.assertRaisesRegex(RuntimeError, 'Option oracle differs'):
+            bridge.audit_option_wrappers(source.replace('(None, None) => true', '(None, None) => false'))
 
     def test_only_reviewed_owner_normalization_is_accepted(self):
         direct = '''impl ::core::cmp::PartialEq for Owner {

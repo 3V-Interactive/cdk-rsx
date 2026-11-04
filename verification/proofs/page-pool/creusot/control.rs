@@ -504,3 +504,6 @@ fn free_summary_invariant_reachable() {
     proof_assert!(well_sized(*empty));
     proof_assert!(free_consistent(*empty));
 }
+
+#[path="option_equality.rs"] mod option_equality;
+#[path="release.rs"] mod release;
