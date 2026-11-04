@@ -1,0 +1,2 @@
+# Unified-diff context lines use a space to represent blank source lines.
+*.patch whitespace=-blank-at-eol

@@ -1,0 +1,50 @@
+--- a/creusot/src/validate/erasure.rs
++++ b/creusot/src/validate/erasure.rs
+@@ -339,6 +339,8 @@
+     Loop,
+     /// `match` guards are represented by a `Guard` statement at the start of a block
+     Guard,
++    // Append to retain existing serialized tag numbers in erasure metadata.
++    Continue,
+ }
+ 
+ impl<'tcx> AnfOp<'tcx> {
+@@ -404,6 +406,10 @@
+                 Some(value) => vec![label, value],
+             },
+         )
++    }
++
++    fn continue_(label: (AnfValue<'tcx>, Span)) -> Self {
++        Self::by_value(OpTag::Continue, vec![label])
+     }
+ 
+     fn control(
+@@ -481,7 +487,7 @@
+     Cast(ty::Ty<'tcx>, ty::Ty<'tcx>, Box<AnfValue<'tcx>>),
+     /// Pointer unsizing (e.g., `&[T;N]` to `&[T]`)
+     Unsize(Box<AnfValue<'tcx>>),
+-    /// Labels for `break` are represented as values too
++    /// Targets of `break` and `continue` are represented as values too
+     Label(
+         #[type_visitable(ignore)]
+         #[type_foldable(identity)]
+@@ -793,6 +799,10 @@
+                 let label = (AnfValue::Label(*label), label.span(self.tcx, self.scope_tree));
+                 let value = value.map(|value| self.a_normal_form_expr(value, stmts)).transpose()?;
+                 bind_var(stmts, AnfOp::break_(label, value))
++            }
++            Continue { label } => {
++                let label = (AnfValue::Label(*label), label.span(self.tcx, self.scope_tree));
++                bind_var(stmts, AnfOp::continue_(label))
+             }
+             Block { block } => self.a_normal_form_block(*block, stmts)?,
+             VarRef { id } => match self.alias.get(&id.0.local_id) {
+@@ -1817,6 +1827,7 @@
+             &Const(def_id, _) => write!(f, "const {}", self.tcx.def_path_str(def_id)),
+             Guard => write!(f, "guard"),
+             Break => write!(f, "break"),
++            Continue => write!(f, "continue"),
+             Loop => write!(f, "loop"),
+         }
+     }

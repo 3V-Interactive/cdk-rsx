@@ -77,3 +77,16 @@ The Creusot proofs establish their own bit arithmetic; they do not silently
 import the Verus results as axioms. The abstract Verus recovery theorem still
 needs a refinement proof for the production cursor loop before callers can
 treat it as a guarantee of `recover_runtime`.
+
+The checked `mark_preserves_partition` client now gives a concrete source-level
+example: it calls the erasure-checked production marker, then proves the packed
+run invariant from that method's exact owner/head/end effects. It requires a
+valid initial partition and a free candidate interval. It reuses the checked
+producer contract without reopening the marker's body, while retaining the
+producer's memory assumptions and partial-correctness boundary.
+
+The separate Kani equality proofs are not silently imported as Creusot axioms.
+Future transfer must bind the producer and consumer to the same target and
+models, and compare compiler-generated derive bodies or state their equivalence
+as compiler trust. A producer gate must reject changed sources or missing
+proofs before its consumer can claim qualification.

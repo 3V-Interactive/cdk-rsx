@@ -4,6 +4,13 @@
 use super::*;
 use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 
+#[path="bit_queries.rs"] mod bit_queries;
+#[path="queries.rs"] mod queries;
+#[path="updates.rs"] mod updates;
+#[path="partition.rs"] mod partition;
+#[path="free_bits.rs"] mod free_bits;
+#[path="free_queries.rs"] mod free_queries;
+
 // Nonforgeable ownership of the actual control-page words. The trusted raw
 // bridges below bind this permission's pointer to the backing's stable identity.
 // `pool_key` has no axioms; its correspondence to Backing::control_ptr is part

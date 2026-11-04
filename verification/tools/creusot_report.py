@@ -4,13 +4,14 @@ import json
 import math
 
 
-METHODS = (
+BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
-    for name in METHODS
+    for name in BASE_METHODS
 } | {
     'owner_chunk/proof.json': 'vc_owner_chunk',
     'admitted_owner_update_exists/proof.json': 'vc_admitted_owner_update_exists',
@@ -22,6 +23,37 @@ EXPECTED = {
     'summary_bit_update/proof.json': 'vc_summary_bit_update',
     'free_summary_step/proof.json': 'vc_free_summary_step',
     'free_summary_invariant_reachable/proof.json': 'vc_free_summary_invariant_reachable',
+    'queries/impl_Pool_B/contains_proof/proof.json': 'vc_contains_proof_B',
+    'queries/impl_Pool_B/first_occupied_proof/proof.json': 'vc_first_occupied_proof_B',
+    'queries/query_geometry/proof.json': 'vc_query_geometry',
+    'queries/range_match_correspondence/proof.json': 'vc_range_match_correspondence',
+    'queries/occupied_chunk_correspondence/proof.json': 'vc_occupied_chunk_correspondence',
+    'queries/query_cases/proof.json': 'vc_query_cases',
+    'queries/contains_client/proof.json': 'vc_contains_client_B',
+    'bit_queries/chunk_matches/proof.json': 'vc_chunk_matches',
+    'bit_queries/first_set_bit/proof.json': 'vc_first_set_bit',
+    'bit_queries/chunk_first_occupied/proof.json': 'vc_chunk_first_occupied',
+    'updates/owner_code_range/proof.json': 'vc_owner_code_range',
+    'updates/owner_update_keeps_boundaries/proof.json': 'vc_owner_update_keeps_boundaries',
+    'updates/boundary_update_effect/proof.json': 'vc_boundary_update_effect',
+    'updates/boundary_summary_bits/proof.json': 'vc_boundary_summary_bits',
+    'updates/mark_table_frame/proof.json': 'vc_mark_table_frame',
+    'updates/boundary_summaries_reachable/proof.json': 'vc_boundary_summaries_reachable',
+    'updates/impl_Pool_B/mark_proof/proof.json': 'vc_mark_proof_B',
+    'partition/mark_keeps_partition/proof.json': 'vc_mark_keeps_partition',
+    'partition/mark_preserves_partition/proof.json': 'vc_mark_preserves_partition_B',
+    'partition/empty_partition_reachable/proof.json': 'vc_empty_partition_reachable',
+    'partition/partition_examples/proof.json': 'vc_partition_examples',
+    'free_bits/free_pair_facts/proof.json': 'vc_free_pair_facts',
+    'free_bits/first_set_in_suffix/proof.json': 'vc_first_set_in_suffix',
+    'free_bits/first_free_in_word/proof.json': 'vc_first_free_in_word',
+    'free_queries/free_word_correspondence/proof.json': 'vc_free_word_correspondence',
+    'free_queries/summary_geometry/proof.json': 'vc_summary_geometry',
+    'free_queries/summary_choice_correspondence/proof.json': 'vc_summary_choice_correspondence',
+    'free_queries/summary_prefix_full/proof.json': 'vc_summary_prefix_full',
+    'free_queries/free_query_cases/proof.json': 'vc_free_query_cases',
+    'free_queries/impl_Pool_B/next_free_proof/proof.json': 'vc_next_free_proof_B',
+    'free_queries/next_free_limit_client/proof.json': 'vc_next_free_limit_client_B',
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))

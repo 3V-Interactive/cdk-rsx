@@ -4,6 +4,7 @@ Run from the factory root:
 
 ```sh
 python3 verification/tools/creusot.py setup
+python3 verification/tools/creusot_frontend.py
 python3 verification/tools/creusot.py run
 python3 -m unittest discover -s verification/tools -p 'test_creusot_report.py'
 ```
@@ -20,11 +21,13 @@ under `verification/tmp/`.
 
 ## Checked implementation
 
-The 4 November 2026 run passes 21 proof files, 72 reported obligations and
-235 SMT proof leaves, plus both expected-failure controls. It uses SDK
-`757bf506bb84c6487d6b367d56bb7f7bed96aea3`, initially from factory
-`a822cdcf8292a394c5fa70d50993652dbb68e0e0`. These are native source proofs; no SDK
-source or production build input was changed.
+The 4 November 2026 continuation passes 52 proof files, 173 reported obligations
+and 545 SMT proof leaves, plus both expected-failure controls. Fifteen production
+methods have checked bodies connected by enforced erasure. The run uses SDK
+`757bf506bb84c6487d6b367d56bb7f7bed96aea3` from factory base
+`43a1b3cda55e833c600c4519877ffe476658a889`. The initial 21-file qualification
+used factory base `a822cdcf8292a394c5fa70d50993652dbb68e0e0`. These are native
+source proofs; no SDK source or production build input was changed.
 
 | Implementation | Checked guarantee |
 | --- | --- |
@@ -35,21 +38,49 @@ source or production build input was changed.
 | `owners` | Every page in an arbitrary admitted run gets the requested two-bit owner; every other page keeps its owner; words outside the owner and free-summary tables remain unchanged; a valid free-summary table remains valid |
 | Public `installed`, `install_store` | Exact installation-header validation and transition; errors preserve the control image; ownership-table words remain unchanged |
 | `install_client` | A checked caller derives successful installation and ownership-table preservation from the checked public operation |
+| Public `contains` | Exact ownership coverage for an admitted range, true for admitted empty ranges, false for invalid ranges |
+| `first_occupied` | Exact earliest nonfree page, with `None` if and only if the whole admitted interval is free |
+| `mark` | Exact owner/head/end updates, unrelated metadata preservation, and conditional free/boundary-summary consistency |
+| `mark_preserves_partition` | A checked caller of production `mark` preserves the concrete packed partition when the nonempty target interval is free |
+| `next_free` | Exact first free page in the full-capacity suffix when `from` is below the configured limit; otherwise `None`; whole-function termination |
+| `next_free_limit_client` | A checked caller establishes that searching from page 69 with limit 70 can return free page 70 |
 
 The ownership loop uses an inductive invariant over the full production
 capacity of 98,304 pages. It does not unroll a reduced arena or a short history.
-Its decreasing loop variant is checked. Whole-function termination of `owners`
-and `install_store` remains outside the result: the pinned Creusot standard
-contracts do not mark `Ord::min` and `Result`'s `Try` operations terminating.
-The other checked table helpers and ghost lemmas have termination checks.
+The ownership and range-query loops have checked decreasing variants.
+Whole-function termination of `owners`, `contains`, `first_occupied`,
+`install_store` and the composing `mark` remains outside the result: the pinned
+Creusot standard contracts do not mark `Ord::min` and `Result`'s `Try` operations
+terminating. `next_free` and the other checked table helpers and ghost lemmas
+have whole-function termination checks.
 
 The free-summary preservation contract is conditional on consistency before
 the operation. It retains the same admitted input domain as the per-page update
 contract. A checked concrete all-free logical image witnesses that the
 consistency predicate is satisfiable; it does not establish a backing provider's
-physical permission. These proofs do not establish the complete run partition,
-`claim`, exact-run lookup, `release`, `validate`, recovery, initialization or
-arbitrary public allocation histories.
+physical permission. `mark` also preserves both initially correct boundary
+summaries. The concrete partition predicate describes free-page boundary bits,
+run endpoints and adjacent-page owner/boundary agreement. Its checked marking
+client preserves distinct adjacent runs even when their owners match.
+`contains` can span those runs and does not provide exact-run authority.
+
+`next_free` requires a consistent free summary and a configuration limit within
+the production capacity. The source checks that limit only for the starting
+page. A successful result can equal or exceed the configured limit, or exceed
+committed pages; `claim` separately checks fit and growth. The proof preserves
+this behavior. Concrete scalar and complete control-image examples check empty
+queries, wrong owners, last-slot searches and the page-69/page-70 limit case.
+
+These results do not establish initialization, the public allocation history,
+`claim`, nearest-boundary or exact-run lookup, `release`, `validate` or recovery.
+
+The proof modules keep distinct responsibilities: `control.rs` owns word and
+multiword updates, `bit_queries.rs` owns scalar bit facts, `queries.rs` connects
+range predicates/search to production, and `updates.rs` composes run marking and
+boundary-summary preservation. `partition.rs` checks the packed partition and
+its marking client. `free_bits.rs` supplies free-pair and summary-bit selection
+facts; `free_queries.rs` connects the hierarchical free search to production.
+All seven proof sources are staged and input-hashed by the runner.
 
 ## Source correspondence and trust
 
@@ -105,7 +136,18 @@ rustc 1.99.0-nightly (`11177f223`, toolchain `nightly-2026-08-03`), Why3
 CVC5 1.4.1. All prover commands resolve through that isolated package. The
 reproduction pin covers `x86_64-unknown-linux-gnu` only.
 
+The frontend includes [two small pinned patches](../../../docs/creusot-toolchain.md)
+for unit-enum casts and exact `continue` erasure. Production `Owner` casts and
+loop control flow remain unchanged. The independent frontend suite checks
+fifteen positive proof files and eight expected rejections, including changed
+tags, changed erased bodies, unsupported casts, and changed continuation kinds
+or target loops. Run it with `python3 verification/tools/creusot_frontend.py`.
+These patches extend the trusted verifier frontend; they do not add trusted
+allocator algorithms. Their qualification does not formally prove the verifier.
+
 The installation follows the official
 [release installation instructions](https://guide.creusot.rs/v0.14.0/installation.html).
-It builds the released source and its pinned dependencies; no global Rust,
-Opam or production toolchain configuration is modified.
+It builds the released source with the tracked, hash-pinned patches and its
+pinned dependencies. Tool and solver caches are isolated; compiler targets are
+keyed by the installed verifier identity. No global Rust, Opam or production
+toolchain configuration is modified.

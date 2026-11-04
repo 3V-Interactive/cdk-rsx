@@ -8,8 +8,8 @@ flake_lock_sha256 = "b48ed3d3d2483a9e1224c7f46bdd8e6266fd5043afa2079bdc8ed4364b7
 cargo_lock_sha256 = "2cb7ee2d97a4a031e52dde42ccaa44e5cafc4516d6269e73b14ec827da20375e"
 
 [binary_sha256]
-"cargo-creusot" = "a473e29eb7da2867e5859dccea5c4fdc83d4550f2d95bd8463833b0d09c09e74"
-"creusot-rustc" = "190b08d81ffb70b4f3aead8f74860f0f182ecebc6c7879749a214f347b5b7de5"
+"cargo-creusot" = "b4b2794653abeedc09f673e765525c2f2adb0791734231aae62131c476955bdf"
+"creusot-rustc" = "cbf6ada2c2683b7641e2cddb48224560957aba73634a3af00c3cacb56eeb48be"
 "why3" = "791b1a01c699fa2a6d03e078c680ace9ff358c4902bf5278284e686b3c4012f2"
 "why3find" = "4d04488aea727158cb95d7b92879dba7b1f88186ad1744f27d71f16531da370b"
 "alt-ergo" = "0e1d1269e6376fd058f362dbb506906cd8d7bb70cf63c7833c0ca0688b0c95f3"
@@ -18,4 +18,12 @@ cargo_lock_sha256 = "2cb7ee2d97a4a031e52dde42ccaa44e5cafc4516d6269e73b14ec827da2
 "cvc5" = "683bc3d4eef57bbfa2ce2d1268b14825e657523b7078c32b1fff8028a381f60f"
 "rustc" = "8b830aab84ff6d03fd0575dadc72e70672bc33cfb31d51b5d5b2e8c16107fbf6"
 "cargo-creusot-payload" = "072594287b40565290185537ac2ac1e7c2b4ec76a9a988449955e60bf60f00f1"
-"creusot-rustc-payload" = "9bc91400fb4367570b0d35f43ccef7a159534c5374dd064a26471a374fc3f61c"
+"creusot-rustc-payload" = "a7329e08f52bd4a1fbd39e6535ba670cf6ae72270e0e161d93a499a23329099c"
+
+[[frontend_patches]]
+path = "patches/creusot-enum-casts.patch"
+sha256 = "92ffef023d02db81fcb29d7b192059582e50c6a27b8f2deab071da8444549288"
+
+[[frontend_patches]]
+path = "patches/creusot-erasure-continue.patch"
+sha256 = "558155c46f0f90474bda6ab80263fc5f526b79673bc7daaf4808cd2a2cc35009"

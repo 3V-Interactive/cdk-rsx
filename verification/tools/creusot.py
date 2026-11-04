@@ -21,9 +21,15 @@ INSTALL = TEMP / 'creusot-install'
 SOURCE = INSTALL / 'source'
 TOOL = INSTALL / 'nix-result'
 PIN = tomllib.loads(Path(__file__).with_suffix('.toml').read_text())
+FRONTEND_PATCHES = tuple(Path(__file__).parent / entry['path'] for entry in PIN['frontend_patches'])
+NIX_EXPRESSION = Path(__file__).with_suffix('.nix')
 PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs'
 PROOF = VERIFY / 'proofs/page-pool/creusot/control.rs'
 PROOF_DIR = PROOF.parent
+PROOF_FILES = tuple(PROOF_DIR / name for name in (
+    'control.rs', 'queries.rs', 'bit_queries.rs', 'updates.rs',
+    'partition.rs', 'free_bits.rs', 'free_queries.rs',
+))
 
 
 def require(condition, message):
@@ -49,6 +55,10 @@ def validate_source():
     require(not git(SOURCE, 'status', '--porcelain'), 'Creusot source checkout has changes')
     require(sha(SOURCE / 'flake.lock') == PIN['flake_lock_sha256'], 'Unexpected Nix lock')
     require(sha(SOURCE / 'Cargo.lock') == PIN['cargo_lock_sha256'], 'Unexpected Cargo lock')
+    require(len(FRONTEND_PATCHES) == len(set(FRONTEND_PATCHES)), 'Duplicate verifier frontend patch')
+    for patch, entry in zip(FRONTEND_PATCHES, PIN['frontend_patches']):
+        require(set(entry) == {'path', 'sha256'} and sha(patch) == entry['sha256'],
+                'Unexpected verifier frontend patch: ' + str(patch))
 
 
 def validate_binaries():
@@ -79,7 +89,10 @@ def setup():
                  PIN['source_url'], SOURCE])
     validate_source()
     command(['nix', '--extra-experimental-features', 'nix-command flakes',
-             'build', '.#' + PIN['nix_package'], '--out-link', TOOL], cwd=SOURCE)
+             'build', '--impure', '--file', NIX_EXPRESSION, '--argstr', 'source', SOURCE,
+             '--argstr', 'revision', PIN['revision'], '--argstr', 'patches_json',
+             json.dumps([str(path) for path in FRONTEND_PATCHES]),
+             '--out-link', TOOL], cwd=ROOT)
     validate_binaries()
     command([TOOL / 'bin/cargo-creusot', 'creusot', 'version'])
     print('Pinned Creusot installed; production compiler and sources unchanged')
@@ -92,10 +105,11 @@ def environment(output):
                 'CREUSOT_DATA_HOME', 'LD_LIBRARY_PATH', 'WHY3CONFIG', 'WHY3_CONFIG',
                 'WHY3FIND_CONFIG', 'WHY3LIB', 'WHY3DATA', 'WHY3LOADPATH'):
         env.pop(key, None)
+    tool_identity = TOOL.resolve().name
     env.update(PATH=str(TOOL / 'bin') + ':' + env['PATH'],
                CARGO_HOME=str(INSTALL / 'cargo-home'),
-               CARGO_TARGET_DIR=str(INSTALL / 'target'),
-               XDG_CACHE_HOME=str(INSTALL / 'cache'),
+               CARGO_TARGET_DIR=str(INSTALL / 'targets' / tool_identity),
+               XDG_CACHE_HOME=str(INSTALL / 'cache' / tool_identity),
                XDG_CONFIG_HOME=str(INSTALL / 'config'))
     return env
 
@@ -113,7 +127,7 @@ def function_body(source, name):
 
 
 def audit_proof():
-    source = PROOF.read_text()
+    source = '\n'.join(path.read_text() for path in PROOF_FILES)
     names = set(re.findall(r'\bfn (\w+_proof)\b', source))
     require(names == {name + '_proof' for name in creusot_report.METHODS} |
             {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
@@ -154,7 +168,8 @@ def stage(output):
     require(recovered == original, 'Production-body staging changed source')
     (output / 'src').mkdir()
     (output / 'src/page_pool.rs').write_text(staged + '\n#[path="control.rs"] mod proof;\n')
-    (output / 'src/control.rs').write_bytes(PROOF.read_bytes())
+    for path in PROOF_FILES:
+        (output / 'src' / path.name).write_bytes(path.read_bytes())
     for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
         (output / name).write_bytes((PROOF_DIR / name).read_bytes())
     (output / 'src/lib.rs').write_text('#![allow(dead_code, unexpected_cfgs)]\n#![recursion_limit="512"]\nmod page_pool;\n')
@@ -169,7 +184,8 @@ def run(translate_only, control=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = TEMP / ('creusot-' + stamp + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True, exist_ok=False)
-    paths = [PRODUCT, PROOF, Path(__file__), Path(__file__).with_suffix('.toml'),
+    paths = [PRODUCT, *PROOF_FILES, *FRONTEND_PATCHES, NIX_EXPRESSION,
+             Path(__file__), Path(__file__).with_suffix('.toml'),
              Path(creusot_report.__file__), *[PROOF_DIR / name for name in
                 ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
     before = {str(p.relative_to(ROOT)): sha(p) for p in paths}
@@ -190,6 +206,7 @@ def run(translate_only, control=None):
         'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
         'sdk_status': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
         'sources': before, 'creusot_revision': PIN['revision'],
+        'creusot_frontend_patches': PIN['frontend_patches'],
         'nix_store': str(TOOL.resolve()), 'binaries': binaries, 'negative_control': control,
     }, indent=2) + '\n')
     print('Creusot output: ' + str(output), flush=True)
