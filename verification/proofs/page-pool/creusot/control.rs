@@ -12,6 +12,8 @@ use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 #[path="partition.rs"] mod partition;
 #[path="free_bits.rs"] mod free_bits;
 #[path="free_queries.rs"] mod free_queries;
+#[path="validation_helpers.rs"] mod validation_helpers;
+#[path="validation.rs"] mod validation;
 
 // Nonforgeable ownership of the actual control-page words. The trusted raw
 // bridges below bind this permission's pointer to the backing's stable identity.
