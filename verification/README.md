@@ -4,7 +4,9 @@ Formal verification plans, specifications, proof harnesses and verification tool
 runners live here. Product implementation stays in the SDK. Verification should
 preserve production algorithms, layouts and instruction costs.
 
-Start with the [current proof scope](docs/page-authority.md): 25 actual page-pool
+Start with the [bottom-up foundation map](docs/foundation.md) for the complete
+dependency order and next proof producers. The [current proof scope](docs/page-authority.md)
+covers 25 actual page-pool
 methods, their checked guarantees and remaining physical/target boundaries.
 The [parallel report](docs/parallel.md) records source identities and integration.
 The [native image report](docs/workstreams/native-image.md) describes the concrete
