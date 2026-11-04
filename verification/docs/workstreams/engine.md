@@ -108,6 +108,57 @@ python3 verification/tools/kani.py run buddy-bins --timeout 90
 python3 verification/tools/kani.py run buddy-bins-negative --timeout 30
 ```
 
+## Unqualified span frontier
+
+The retained [one-page fixture](../../proofs/allocator/kani/buddy_span_support.rs)
+owns one real, 64-KiB aligned native allocation. It implements the explicit
+`PageSource` contract for these one-page calls: exclusive initialized ownership
+state, disjoint pinned writable bytes, no reentry, exact release identity, and
+failure without mutating the owned page. Its physical allocation and Kani's
+native pointer model remain assumptions/limitations; this does not verify a
+production provider or flat Wasm addresses.
+
+The independent partition oracle chooses an arbitrary one of all 256 cells,
+counts free ancestors using the literal forest level starts, and adds the
+reserved prefix and supplied live intervals. It requires exactly one owner per
+cell, exact summaries, exact live count, aligned extents and exact singleton bin
+membership. The [span histories](../../proofs/allocator/kani/buddy_spans.rs)
+exercise selected two-span orders, exhausted-provider failure, nonfinal release,
+survivor bytes, final provider return, and a seven-level split/coalesce with six
+other live spans. These are bounded reachable histories, not an inductive
+arbitrary-history argument even if they eventually close.
+
+Two fully symbolic order/band histories each exceeded a 90-second cap without
+returning property checks or an assertion counterexample. Separating fresh
+allocation into eight constant-order cases and selecting six fixed histories
+also exceeded 30 seconds for the six histories and sampled fresh orders; later
+cases were cancelled after the repeated limits. No completed suite result was
+accepted. A further [minimal acquire-only probe](../../proofs/allocator/kani/buddy_acquire_probe.rs)
+uses constant order zero and band zero, literal expected header words, pointer
+equality and one mandatory cover. It also exceeded 30 seconds with no returned
+property checks. This demonstrates that neither symbolic order selection nor
+release/header recovery alone explains the remaining solver cost. It does not
+identify a product defect.
+
+The minimal probe drops the test heap and deallocates its fixture at the end;
+that teardown is explicitly not a call to, or proof of, allocator release.
+Research suites are named separately and fail on timeout/incomplete checks;
+they are excluded from qualified checkpoint claims. Future work should split
+the remaining source-level loops/ownership obligations into checked contracts
+rather than silently stubbing operations or extending unbounded solver searches.
+All failed-run output remains ignored and can be removed after integration.
+
+A tooling incident occurred at approximately 21:21:47–21:22:09 UTC on 2026-11-04:
+invoking the Kani launcher directly for `--help` bypassed `kani.environment()`
+and automatically provisioned its default nightly/Kani installation. The exact
+trigger, from the engine checkout, was
+`verification/tmp/kani-launcher/bin/kani --help | rg -n -A 5 -B 2 'cbmc-args|solver|array'`.
+It was reported immediately to the root agent, which owns the process audit and
+cleanup. Qualified proofs all used the isolated pinned runner environment;
+the proof inputs, SDK and shared verification tool installations did not change.
+Never call a launcher directly, including help/version diagnostics, outside the
+runner's isolated environment.
+
 ## Remaining engine boundary
 
 These are complete one-operation bitmap contracts, not an arbitrary-history

@@ -32,6 +32,20 @@ revisions, and checks the source again after verification.
 | [Page-bin local contracts](buddy_bins.rs) | Actual `link_page`, `unlink_page` and `rebin_page`; exact head/neighbor updates, payload framing and other-bin preservation | Every valid bin/band, arbitrary metadata and valid distinct local neighbors; no arbitrary-history/global-list claim |
 | [Page-bin negative control](buddy_bins_negative.rs) | Deliberately claim an old head keeps a null predecessor when a new head is inserted | Must fail only `NEGATIVE_CONTROL_BIN_PREDECESSOR` |
 
+The [fresh acquire probe](buddy_acquire_probe.rs) and
+[bounded span histories](buddy_spans.rs) are **unqualified research harnesses**.
+They compile against the same verbatim implementation but did not close within
+the stated solver budgets. They establish no allocator correctness result.
+Their separate suites retain the same fail-closed result/source checks:
+
+```sh
+python3 verification/tools/kani.py run buddy-acquire-research --timeout 30
+python3 verification/tools/kani.py run buddy-spans-research --timeout 30
+```
+
+See the [engine workstream](../../../docs/workstreams/engine.md) for attempted
+decompositions, fixture assumptions and exact unresolved scope.
+
 The runner stages `transient.rs` verbatim in an ignored directory and appends a
 child module including the proof source. This gives the harness access to private
 helpers without editing SDK code or maintaining a second allocator implementation.
