@@ -8,8 +8,8 @@ flake_lock_sha256 = "b48ed3d3d2483a9e1224c7f46bdd8e6266fd5043afa2079bdc8ed4364b7
 cargo_lock_sha256 = "2cb7ee2d97a4a031e52dde42ccaa44e5cafc4516d6269e73b14ec827da20375e"
 
 [binary_sha256]
-"cargo-creusot" = "b4b2794653abeedc09f673e765525c2f2adb0791734231aae62131c476955bdf"
-"creusot-rustc" = "cbf6ada2c2683b7641e2cddb48224560957aba73634a3af00c3cacb56eeb48be"
+"cargo-creusot" = "8187f04001ab093d9befd4577d35569f2a40d5bd66ae09d536b3ce9732463e32"
+"creusot-rustc" = "3d91c2012134e7e590e784ee2dabe6c31a8ee01a789268649cf27b558eb89040"
 "why3" = "791b1a01c699fa2a6d03e078c680ace9ff358c4902bf5278284e686b3c4012f2"
 "why3find" = "4d04488aea727158cb95d7b92879dba7b1f88186ad1744f27d71f16531da370b"
 "alt-ergo" = "0e1d1269e6376fd058f362dbb506906cd8d7bb70cf63c7833c0ca0688b0c95f3"
@@ -18,7 +18,7 @@ cargo_lock_sha256 = "2cb7ee2d97a4a031e52dde42ccaa44e5cafc4516d6269e73b14ec827da2
 "cvc5" = "683bc3d4eef57bbfa2ce2d1268b14825e657523b7078c32b1fff8028a381f60f"
 "rustc" = "8b830aab84ff6d03fd0575dadc72e70672bc33cfb31d51b5d5b2e8c16107fbf6"
 "cargo-creusot-payload" = "072594287b40565290185537ac2ac1e7c2b4ec76a9a988449955e60bf60f00f1"
-"creusot-rustc-payload" = "a7329e08f52bd4a1fbd39e6535ba670cf6ae72270e0e161d93a499a23329099c"
+"creusot-rustc-payload" = "6fd2eb481bc2ebe88bac9c99c967ddff4df587d0790d4fd3dfb64ed8bcafb83d"
 
 [[frontend_patches]]
 path = "patches/creusot-enum-casts.patch"
@@ -27,3 +27,15 @@ sha256 = "92ffef023d02db81fcb29d7b192059582e50c6a27b8f2deab071da8444549288"
 [[frontend_patches]]
 path = "patches/creusot-erasure-continue.patch"
 sha256 = "558155c46f0f90474bda6ab80263fc5f526b79673bc7daaf4808cd2a2cc35009"
+
+[[frontend_patches]]
+path = "patches/creusot-for-erasure.patch"
+sha256 = "02adb94761a302c4a927d424b18c38601cddf394eddc8410807cdb0310df945c"
+
+[[frontend_patches]]
+path = "patches/creusot-erasure-closures.patch"
+sha256 = "b7925fc8a494dc46f886913aa35161d5bda2bb2be163c29496086ecd9fcb9496"
+
+[[frontend_patches]]
+path = "patches/creusot-erasure-typed-literal.patch"
+sha256 = "760cd57a1937420eced3c9d115076718b833bc0ca8511ec7168f7521e547db22"
