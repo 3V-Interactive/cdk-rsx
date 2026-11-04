@@ -70,6 +70,19 @@ class ReportValidationTests(unittest.TestCase):
         result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['equality-negative']
         kani.validate_report(value, 'equality-negative', 1)
 
+    def test_buddy_checkpoint_requires_every_primitive(self):
+        names = sorted(kani.EXPECTED_HARNESSES['buddy'])
+        value = report()
+        template = value['verification_results']['results'][0]
+        value['verification_results']['results'] = [
+            dict(copy.deepcopy(template), harness_id=name) for name in names
+        ]
+        value['verification_results']['summary'].update(
+            executed=len(names), total_harnesses=len(names), successful=len(names))
+        kani.validate_report(value, 'buddy', 0)
+        value['verification_results']['results'].pop()
+        self.reject(value, 'buddy')
+
     def test_missing_harness_despite_success_summary(self):
         value = report()
         value['verification_results']['results'].pop()
