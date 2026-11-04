@@ -29,11 +29,14 @@ SUITES = {
     'equality': ('equality.rs', 2),
     'equality-negative': ('equality_negative.rs', 1),
     'option-equality': ('option_equality.rs', 1),
+    'buddy': ('buddy.rs', 4),
+    'buddy-negative': ('buddy_negative.rs', 1),
 }
 
 NEGATIVE_CONTROLS = {
     'negative': 'NEGATIVE_CONTROL_EXACT_STRIDE',
     'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
+    'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
 }
 
 
@@ -45,6 +48,13 @@ EXPECTED_HARNESSES = {
         'transient::proofs::priority_band_roundtrip',
     },
     'pointer-fit': {'transient::proofs::real_arena_header_recovery'},
+    'buddy': {
+        'transient::proofs::buddy_geometry',
+        'transient::proofs::buddy_set_exact',
+        'transient::proofs::buddy_clear_exact',
+        'transient::proofs::buddy_roundtrip',
+    },
+    'buddy-negative': {'transient::proofs::negative_clearing_one_order_empties_shared_word'},
     'negative': {'transient::proofs::negative_exact_size_class'},
     'contracts': {
         'transient::proofs::prove_span_contract',
@@ -199,6 +209,8 @@ def run(suite, timeout):
     else:
         proof = VERIFY / 'proofs/allocator/kani' / SUITES[suite][0]
         sources = [PLATFORM / 'allocation.rs', PLATFORM / 'transient.rs', proof]
+        if suite in ('buddy', 'buddy-negative'):
+            sources.append(VERIFY / 'proofs/allocator/kani/buddy_support.rs')
         production_source = sources[1]
         original = sources[1].read_bytes()
         tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
