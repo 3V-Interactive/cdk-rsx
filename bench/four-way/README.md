@@ -12,4 +12,4 @@ interpret source-pinned historical evidence; they do not qualify today's SDK.
 Keep each artifact's recorded source, protocol and measurement boundaries.
 [Original workload guide](../../research/archive/docs/bench/four-way/README.md),
 [archived reports](../../research/archive/benchmarks/reports/README.md) and
-[current measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/ff9fdbd3cea0a79a75bd0fe3afeeb029a7322209/docs/benchmarks.md) have different scopes.
+[current measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/docs/benchmarks.md) have different scopes.

@@ -383,7 +383,7 @@ Resource-free index keys do not remove the row's independent ownership rules.
 `ownership::scope` creates a lexical ownership brand, not a write overlay or
 transaction. Insert/replace consumes the temporary owner; unused owning fields
 retire on ordinary Drop. See the SDK's
-[owning-record example](https://github.com/Neutrinomic/cdk-rsx/blob/ff9fdbd3cea0a79a75bd0fe3afeeb029a7322209/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs)
+[owning-record example](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/ver1/crates/cdk-rsx-collections/tests/hylix_named.rs)
 for complete nested field moves.
 
 Minima cannot present a frozen hash map as a mutable primary table. Its retained
@@ -394,7 +394,7 @@ to the supplied root, and borrowing remains synchronous. When Hylix and Minima
 coexist, one Minima stable authority must provide Hylix's virtual byte image;
 independent allocators cannot both claim physical stable memory. Reconstruct
 transient provider bindings after KEEP and qualify the actual installed artifact.
-See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/ff9fdbd3cea0a79a75bd0fe3afeeb029a7322209/docs/engines.md).
+See the SDK [engines guide](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/docs/engines.md).
 
 ## Custom index capabilities
 
@@ -453,7 +453,7 @@ upgrade, with DTS allowed to span scheduler rounds. Application continuation
 messages, background migration jobs and migration-denial flags are outside the
 chosen architecture. Actual populated KEEP, wrong-contract
 rejection and trap rollback are separate qualification gates. See
-[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/ff9fdbd3cea0a79a75bd0fe3afeeb029a7322209/docs/upgrades.md).
+[SDK upgrades](https://github.com/Neutrinomic/cdk-rsx/blob/409a7176096c06c2dd9b7e491e8dc630951e83b4/docs/upgrades.md).
 
 ## Check authoring boundaries
 

@@ -176,3 +176,12 @@ is identical after removing full-line comments (normalized SHA-256
 This change adds no production instruction or layout change. New component
 qualification must use this SDK identity; earlier batch results above retain
 their original identity. These commits remain local; no upload is authorized.
+
+A second, concrete provider-construction bug was reproduced and fixed in SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`, now selected by the factory. See the
+[native image report](workstreams/native-image.md): partial-page images were
+accepted for retained initialization and could expose a preserved tail byte in
+a new Store allocation. The repair rejects them before mutation. All 44
+platform tests pass; the normal Wasm provider and allocation engine sources are
+unchanged. Component results at the previous SDK identity retain that identity;
+the final merged qualification must use this pin.
