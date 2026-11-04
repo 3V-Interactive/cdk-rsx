@@ -1,0 +1,64 @@
+# How proofs compose
+
+A lower layer exports a contract: what it requires from callers and what it
+guarantees when it returns. A caller proves those requirements at each call and
+then uses the guarantees to establish its own contract. This keeps each proof
+from reopening the entire implementation beneath it.
+
+The executable [span-contract example](../proofs/allocator/kani/contracts.rs)
+demonstrates this using Kani:
+
+1. `prove_span_contract` checks a wrapper that calls production `span_bytes`.
+   For a valid class, the result is a power of two between 256 and 32,768 bytes.
+2. `span_contract_composes_into_placement` calls that wrapper using
+   `stub_verified`. Kani abstracts the callee by its checked contract. The caller
+   establishes the class precondition and proves that the resulting span divides
+   a half-page and fits in that interval.
+3. The [runner](../tools/kani.py) requires both harnesses, their successful
+   property checks and the caller's reachable cover. It does not accept a
+   successful stubbed caller while omitting the callee's proof.
+
+Run the example from the repository root:
+
+```sh
+python3 verification/tools/kani.py run contracts
+```
+
+This is a verified arithmetic interface and a caller using it. It does not prove
+slot allocation, pointer safety or the entire allocator. The contract and
+verified-stubbing features are experimental parts of the pinned Kani toolchain.
+
+## Intended memory-layer contracts
+
+| Producer | Guarantee available to its consumer | Consumer obligation |
+| --- | --- | --- |
+| Physical page provider | Owned, disjoint, pinned, aligned runs; growth preserves live bytes | Request valid sizes/alignment; obey ownership and release contracts |
+| Slab/buddy allocation engine | Owned, aligned byte extents; correct resize and release | Supply exact live pointer/Layout; preserve exclusive ownership |
+| Owning containers | Safe element access and lifetime management | Uphold element type and ownership contracts |
+| Store/module memories | Scoped access, private ownership and checked lifecycle transitions | Respect module boundaries, access scopes and upgrade admission |
+
+This table is a roadmap. Most of these guarantees have not yet been established
+by formal proofs here. In particular, a provider that models only control
+metadata cannot establish actual payload zeroing, pinning or preservation.
+
+## Limits must also compose
+
+A bounded claim remains bounded when used by a caller. For example, proving a
+three-operation history in a 70-page arena does not justify arbitrary histories
+or the full production address range. Either the caller stays within that scope,
+or another proof establishes the required general invariant.
+
+For arbitrary legal histories, a typical inductive proof establishes a valid
+initial state and proves that every operation preserves the invariant. It must
+also connect the invariant to the advertised API guarantees. Preconditions must
+be satisfiable and useful; making all calls unreachable is not verification.
+
+Every result retains its language/memory model and trusted assumptions. A native
+source proof does not automatically establish compiler correctness, Wasm layout,
+absolute address behavior, IC execution or upgrade quiescence. Higher layers may
+reuse only the guarantees actually established by the checked lower layer.
+
+Proof source and specifications are versioned together with their implementation
+dependencies. Changed code or contracts require rechecking affected consumers.
+Verification remains a development/CI activity; the contracts add no runtime
+ownership tables or recursive proof checks to application execution.

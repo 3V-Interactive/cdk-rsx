@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Install isolated pinned Kani or run source-linked allocator proof suites."""
+from pathlib import Path
+import argparse
+import datetime
+import fcntl
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+import tomllib
+import urllib.request
+import uuid
+
+ROOT = Path(__file__).resolve().parents[2]
+VERIFY = ROOT / 'verification'
+TEMP = VERIFY / 'tmp'
+PIN = tomllib.loads(Path(__file__).with_suffix('.toml').read_text())
+PLATFORM = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src'
+LAUNCHER = TEMP / 'kani-launcher/bin'
+KANI = TEMP / 'kani-home' / ('kani-' + PIN['version'])
+SUITES = {
+    'geometry': ('geometry.rs', 4),
+    'pointer-fit': ('pointer_fit.rs', 1),
+    'negative': ('negative.rs', 1),
+    'contracts': ('contracts.rs', 2),
+}
+
+
+EXPECTED_HARNESSES = {
+    'geometry': {
+        'transient::proofs::small_layout_geometry',
+        'transient::proofs::classifier_covers_valid_layouts',
+        'transient::proofs::direct_run_geometry',
+        'transient::proofs::priority_band_roundtrip',
+    },
+    'pointer-fit': {'transient::proofs::real_arena_header_recovery'},
+    'negative': {'transient::proofs::negative_exact_size_class'},
+    'contracts': {
+        'transient::proofs::prove_span_contract',
+        'transient::proofs::span_contract_composes_into_placement',
+    },
+    'page-pool': {
+        'proofs::bounded_claim_release_history_preserves_partition',
+        'proofs::word_boundaries_preserve_exact_runs_and_protected_pages',
+        'proofs::growth_failure_preserves_control_and_distinguished_live_run',
+        'proofs::rejected_claims_and_releases_do_not_change_control',
+        'proofs::recycled_store_zero_request_is_exactly_the_previously_committed_prefix',
+        'proofs::corrupt_header_recovery_rejects_before_any_write',
+    },
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def command(argv, **kwargs):
+    return subprocess.run([str(x) for x in argv], check=True, **kwargs)
+
+
+def git(repo, *args):
+    return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
+
+
+def environment():
+    env = dict(os.environ)
+    # Proof tools never select or modify the SDK's retention compiler.
+    for key in ('RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'CARGO_ENCODED_RUSTFLAGS',
+                'RUSTFLAGS', 'RUSTUP_TOOLCHAIN', 'RUSTC', 'CARGO_BUILD_TARGET'):
+        env.pop(key, None)
+    env.update(KANI_HOME=str(TEMP / 'kani-home'), RUSTUP_HOME=str(TEMP / 'rustup'),
+               RUSTC=str(KANI / 'toolchain/bin/rustc'),
+               PYTHONDONTWRITEBYTECODE='1')
+    return env
+
+
+def setup():
+    require(sys.platform == 'linux' and platform.machine() == 'x86_64',
+            'This tool pin covers x86_64 Linux only')
+    if not (LAUNCHER / 'kani').exists():
+        env = dict(os.environ, CARGO_TARGET_DIR=str(TEMP / 'install-target'))
+        command(['rustup', 'run', PIN['bootstrap_toolchain'], 'cargo', 'install',
+                 '--locked', '--version', PIN['version'], '--root',
+                 TEMP / 'kani-launcher', 'kani-verifier'], env=env)
+    # Always authenticate a downloaded bundle before handing it to the installer.
+    bundle = TEMP / ('kani-' + PIN['version'] + '.tar.gz')
+    if not bundle.exists():
+        urllib.request.urlretrieve(PIN['bundle_url'], bundle)
+    require(sha(bundle) == PIN['bundle_sha256'], 'Kani release bundle hash mismatch')
+    command([LAUNCHER / 'cargo-kani', 'setup', '--use-local-bundle', bundle],
+            env=environment())
+    require((KANI / 'rust-toolchain-version').read_text().strip() == PIN['rust_toolchain'],
+            'Unexpected verifier toolchain')
+    print('Installed pinned Kani in verification/tmp; production toolchain untouched')
+
+
+def validate_report(report, suite, exit_code):
+    require(report['tools']['kani'] == PIN['version'], 'Unexpected Kani result version')
+    require(report['metadata']['target'] == PIN['target'], 'Unexpected proof target')
+    require(report['tools']['rustc'] == PIN['rustc_version'], 'Unexpected proof rustc')
+    require(report['tools']['cbmc'].startswith(PIN['cbmc_version'] + ' '), 'Unexpected CBMC')
+    summary = report['verification_results']['summary']
+    expected = EXPECTED_HARNESSES[suite]
+    count = len(expected)
+    require(summary['status'] == 'completed' and summary['executed'] == count
+            and summary['total_harnesses'] == count, 'Incomplete or unexpected harness set')
+    results = report['verification_results']['results']
+    require(isinstance(results, list) and len(results) == count,
+            'Missing or unexpected per-harness results')
+    require(all(isinstance(result, dict) for result in results), 'Invalid harness result')
+    require({result['harness_id'] for result in results} == expected,
+            'Missing, duplicate or unexpected harness identity')
+    expected_status = 'Failure' if suite == 'negative' else 'Success'
+    for result in results:
+        require(result['status'] == expected_status,
+                'Unexpected harness result status: ' + str(result['status']))
+        checks = result['checks']
+        require(isinstance(checks, list) and len(checks) > 0,
+                'Harness has no property checks: ' + result['harness_id'])
+        require(all(isinstance(check, dict) for check in checks), 'Invalid property check')
+        for check in checks:
+            if check['category'] == 'cover':
+                # An unreachable cover does not establish its nonvacuity claim.
+                require(check['status'] == 'Satisfied', 'Mandatory cover was not satisfied')
+            else:
+                allowed = ('Success', 'Unreachable', 'Failure') if suite == 'negative' else (
+                    'Success', 'Unreachable')
+                require(check['status'] in allowed,
+                        'Failed, unsupported or undetermined property check')
+        if suite != 'negative':
+            require(any(check['category'] == 'assertion' and check['status'] == 'Success'
+                        for check in checks),
+                    'Harness has no reachable successful assertion: ' + result['harness_id'])
+    checks = [check for result in results for check in result['checks']]
+    if suite == 'negative':
+        failures = [check for check in checks if check['status'] == 'Failure']
+        require(exit_code == 1 and summary['successful'] == 0 and summary['failed'] == count
+                and len(failures) == 1 and failures[0]['category'] == 'assertion'
+                and failures[0]['description'].strip('"') == 'NEGATIVE_CONTROL_EXACT_STRIDE',
+                'Negative control must fail only its designated false assertion')
+    else:
+        require(exit_code == 0 and summary['failed'] == 0
+                and summary['successful'] == count, 'Verification did not pass')
+    return summary
+
+
+def run(suite, timeout):
+    require((LAUNCHER / 'kani').is_file() and (KANI / 'toolchain/bin/rustc').is_file(),
+            'Run python3 verification/tools/kani.py setup first')
+    suffix = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    output = TEMP / 'runs' / (suffix + '-' + suite + '-' + uuid.uuid4().hex[:8])
+    output.mkdir(parents=True, exist_ok=False)
+    env = environment()
+    result_path = output / 'result.json'
+    args = ['-Z', 'unstable-options', '--harness-timeout', str(timeout) + 's',
+            '--export-json', str(result_path)]
+    if suite == 'page-pool':
+        sources = [PLATFORM / 'memory/page_pool.rs',
+                   VERIFY / 'proofs/page-pool/kani/src/lib.rs',
+                   VERIFY / 'proofs/page-pool/kani/Cargo.toml']
+        env['CARGO_TARGET_DIR'] = str(output / 'target')
+        argv = [LAUNCHER / 'cargo-kani', '--manifest-path', sources[-1], *args]
+    else:
+        proof = VERIFY / 'proofs/allocator/kani' / SUITES[suite][0]
+        sources = [PLATFORM / 'allocation.rs', PLATFORM / 'transient.rs', proof]
+        original = sources[1].read_bytes()
+        tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
+        staged = output / 'transient.rs'
+        staged.write_bytes(original + tail)
+        require(staged.read_bytes() == original + tail, 'Source staging differs')
+        # Append a child module to access private helpers; do not edit SDK source.
+        main = output / 'main.rs'
+        main.write_text('extern crate core;\n#[path=' + json.dumps(str(sources[0]))
+                        + '] mod allocation;\nmod transient;\nfn main() {}\n')
+        env['RUSTFLAGS'] = '--edition=2024 -A dead_code --check-cfg=cfg(test)'
+        argv = [LAUNCHER / 'kani', main, '--target-dir', output / 'target', *args]
+        if suite == 'contracts':
+            argv += ['-Z', 'function-contracts', '-Z', 'stubbing']
+    before = {str(p.relative_to(ROOT)): sha(p) for p in sources}
+    if suite != 'page-pool':
+        require(hashlib.sha256(original).hexdigest() == before[str(sources[1].relative_to(ROOT))],
+                'Production source changed during staging')
+    identities = {'factory': git(ROOT, 'rev-parse', 'HEAD'),
+                  'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+                  'sdkStatus': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+                  'sources': before}
+    if suite != 'page-pool':
+        identities['stagedSourceSha256'] = sha(staged)
+        identities['exactProductionPrefixBytes'] = len(original)
+    (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
+    print('Running ' + suite + '; local output: ' + str(output), flush=True)
+    with (output / 'run.log').open('w') as log:
+        proc = subprocess.run([str(x) for x in argv], cwd=ROOT, env=env,
+                              stdout=log, stderr=subprocess.STDOUT)
+    require(before == {str(p.relative_to(ROOT)): sha(p) for p in sources},
+            'Source changed while verification was running')
+    require(result_path.is_file(), 'Verifier produced no result; inspect run.log')
+    report = json.loads(result_path.read_text())
+    summary = validate_report(report, suite, proc.returncode)
+    print(json.dumps({'suite': suite, 'status': 'EXPECTED_COUNTEREXAMPLE' if suite == 'negative'
+                      else 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='action', required=True)
+    sub.add_parser('setup')
+    p = sub.add_parser('run')
+    p.add_argument('suite', choices=[*SUITES, 'page-pool'])
+    p.add_argument('--timeout', type=int, default=180)
+    options = parser.parse_args()
+    TEMP.mkdir(exist_ok=True)
+    with (TEMP / '.kani-runner.lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        setup() if options.action == 'setup' else run(options.suite, options.timeout)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
+        print('Verification refused: ' + str(error), file=sys.stderr)
+        sys.exit(1)

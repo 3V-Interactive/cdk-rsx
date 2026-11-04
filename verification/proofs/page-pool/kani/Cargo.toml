@@ -1,0 +1,15 @@
+[package]
+name = "page-pool-kani"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+# Production validate() scans the complete 98,304-page metadata capacity even
+# when the configured arena is small. Keep that expensive proof explicit.
+full-validation = []
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

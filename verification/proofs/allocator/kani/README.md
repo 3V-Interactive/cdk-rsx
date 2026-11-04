@@ -1,0 +1,49 @@
+# Allocator geometry and composition proofs
+
+These harnesses use the production SDK allocation functions. Run them through
+[the pinned runner](../../../tools/kani.py) from the repository root:
+
+```sh
+python3 verification/tools/kani.py setup
+python3 verification/tools/kani.py run geometry
+python3 verification/tools/kani.py run contracts
+python3 verification/tools/kani.py run pointer-fit
+python3 verification/tools/kani.py run negative
+```
+
+Setup installs Kani and its compiler under ignored `verification/tmp/`, using
+[the tool pin](../../../tools/kani.toml). Bootstrap requires Rustup with Rust
+1.99.1 available. The production retention compiler is not selected or modified.
+Each run writes fresh, ignored logs and JSON, records source hashes and source
+revisions, and checks the source again after verification.
+
+| Suite | Actual assertions | Scope |
+| --- | --- | --- |
+| [Geometry](geometry.rs) | Valid small layouts map to adequate aligned slots; headers fit, span geometry is consistent; direct runs agree with an independent u128 rounding specification; priority bands round-trip | All admitted values for the stated native 64-bit arithmetic domains, including zero size and extreme valid alignment |
+| [Contracts](contracts.rs) | Check a wrapper's postcondition against production `span_bytes`, then prove a caller's arithmetic placement bounds using `stub_verified` | Demonstrates checked contract reuse; does not prove allocator placement or pointer memory safety |
+| [Pointer fit](pointer_fit.rs) | Allocate one page-sized arena, write a symbolic class/slot, recover its span/page header through production pointer masking, read the byte back | Feasibility within Kani's native memory model; no flat-Wasm-address or complete provenance proof |
+| [Negative control](negative.rs) | Deliberately claim every small class has exactly the requested size | Must produce the single designated assertion counterexample; compilation errors, timeouts and unrelated failures do not count |
+
+The runner stages `transient.rs` verbatim in an ignored directory and appends a
+child module including the proof source. This gives the harness access to private
+helpers without editing SDK code or maintaining a second allocator implementation.
+The staged source prefix is exactly the production file. The module's unused
+`RECIPE_SOURCE` self-include consequently contains the staged file, not a production
+ABI certificate; no persistence-admission claim is made from it.
+
+Normal SDK builds never include these files. The SDK source, algorithms, stored
+layout and source policy are unchanged. No additional runtime checks or proof
+metadata are introduced.
+
+Kani runs its own pinned compiler on `x86_64-unknown-linux-gnu`. Native geometry
+results do not establish wasm32 layout correctness, wasm64 compilation correctness,
+IC behavior or the retention compiler's correctness. Kani's allocation model also
+does not fully model allocator-requested alignment: the pointer suite checks
+alignment/recovery in that model and is a compatibility experiment. Reference
+aliasing rules and other unsupported UB categories remain outside these results.
+
+The experimental function-contract and verified-stubbing features are enabled
+only for the contracts suite. The runner checks both the callee contract and the
+caller; a stubbed caller alone would be conditional on an unproved promise.
+See the [allocator assessment](../../../docs/allocator.md) for the larger scope
+and remaining trust boundary.
