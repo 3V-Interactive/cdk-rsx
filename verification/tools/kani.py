@@ -31,12 +31,15 @@ SUITES = {
     'option-equality': ('option_equality.rs', 1),
     'buddy': ('buddy.rs', 4),
     'buddy-negative': ('buddy_negative.rs', 1),
+    'buddy-bins': ('buddy_bins.rs', 3),
+    'buddy-bins-negative': ('buddy_bins_negative.rs', 1),
 }
 
 NEGATIVE_CONTROLS = {
     'negative': 'NEGATIVE_CONTROL_EXACT_STRIDE',
     'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
     'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
+    'buddy-bins-negative': 'NEGATIVE_CONTROL_BIN_PREDECESSOR',
 }
 
 
@@ -55,6 +58,12 @@ EXPECTED_HARNESSES = {
         'transient::proofs::buddy_roundtrip',
     },
     'buddy-negative': {'transient::proofs::negative_clearing_one_order_empties_shared_word'},
+    'buddy-bins': {
+        'transient::proofs::page_link_exact_local_contract',
+        'transient::proofs::page_unlink_exact_local_contract',
+        'transient::proofs::page_rebin_exact_local_contract',
+    },
+    'buddy-bins-negative': {'transient::proofs::negative_link_preserves_old_head_predecessor'},
     'negative': {'transient::proofs::negative_exact_size_class'},
     'contracts': {
         'transient::proofs::prove_span_contract',
@@ -209,7 +218,7 @@ def run(suite, timeout):
     else:
         proof = VERIFY / 'proofs/allocator/kani' / SUITES[suite][0]
         sources = [PLATFORM / 'allocation.rs', PLATFORM / 'transient.rs', proof]
-        if suite in ('buddy', 'buddy-negative'):
+        if suite in ('buddy', 'buddy-negative', 'buddy-bins', 'buddy-bins-negative'):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_support.rs')
         production_source = sources[1]
         original = sources[1].read_bytes()
