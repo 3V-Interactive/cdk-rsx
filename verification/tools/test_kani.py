@@ -120,6 +120,26 @@ class ReportValidationTests(unittest.TestCase):
         self.reject(value, 'buddy-split-negative', 1)
         result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['buddy-split-negative']
         kani.validate_report(value, 'buddy-split-negative', 1)
+    def test_slab_links_require_both_policies_and_each_operation(self):
+        names = sorted(kani.EXPECTED_HARNESSES['slab-links'])
+        value = report()
+        template = value['verification_results']['results'][0]
+        value['verification_results']['results'] = [
+            dict(copy.deepcopy(template), harness_id=name) for name in names
+        ]
+        value['verification_results']['summary'].update(
+            executed=len(names), total_harnesses=len(names), successful=len(names))
+        kani.validate_report(value, 'slab-links', 0)
+        value['verification_results']['results'].pop()
+        self.reject(value, 'slab-links')
+
+    def test_slab_negative_requires_its_designated_predecessor_failure(self):
+        value = report(negative=True)
+        result = value['verification_results']['results'][0]
+        result['harness_id'] = next(iter(kani.EXPECTED_HARNESSES['slab-links-negative']))
+        self.reject(value, 'slab-links-negative', 1)
+        result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['slab-links-negative']
+        kani.validate_report(value, 'slab-links-negative', 1)
 
     def test_missing_harness_despite_success_summary(self):
         value = report()
