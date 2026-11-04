@@ -8,8 +8,8 @@ flake_lock_sha256 = "b48ed3d3d2483a9e1224c7f46bdd8e6266fd5043afa2079bdc8ed4364b7
 cargo_lock_sha256 = "2cb7ee2d97a4a031e52dde42ccaa44e5cafc4516d6269e73b14ec827da20375e"
 
 [binary_sha256]
-"cargo-creusot" = "8187f04001ab093d9befd4577d35569f2a40d5bd66ae09d536b3ce9732463e32"
-"creusot-rustc" = "3d91c2012134e7e590e784ee2dabe6c31a8ee01a789268649cf27b558eb89040"
+"cargo-creusot" = "8cbae48b9a28176b3f3dafb5ea3d07175f858f197d54a343b57e196d26bf443d"
+"creusot-rustc" = "1dbf08dc8cfe1839dbb041389295ac2f47861ea68041c93d29b63142487d093c"
 "why3" = "791b1a01c699fa2a6d03e078c680ace9ff358c4902bf5278284e686b3c4012f2"
 "why3find" = "4d04488aea727158cb95d7b92879dba7b1f88186ad1744f27d71f16531da370b"
 "alt-ergo" = "0e1d1269e6376fd058f362dbb506906cd8d7bb70cf63c7833c0ca0688b0c95f3"
@@ -30,7 +30,7 @@ sha256 = "558155c46f0f90474bda6ab80263fc5f526b79673bc7daaf4808cd2a2cc35009"
 
 [[frontend_patches]]
 path = "patches/creusot-for-erasure.patch"
-sha256 = "02adb94761a302c4a927d424b18c38601cddf394eddc8410807cdb0310df945c"
+sha256 = "af943b5a0f2533a9611f0f52b7ade160993e46a92ad0c61b58c66c113067bc35"
 
 [[frontend_patches]]
 path = "patches/creusot-erasure-closures.patch"

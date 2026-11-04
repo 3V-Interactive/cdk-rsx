@@ -23,9 +23,10 @@ proof files and eight expected rejections cover that original subset.
 The [literal fixture](enum_literals.rs) adds three proved functions and two
 controls distinguishing an explicit enum discriminant from its implicit offset.
 The [for fixture](for_loops.rs) adds two proved count/evaluation functions and
-two erasure controls. Borrowed-temporary and nested-label functions are checked
-by strict translation only. In total twenty logical proof files and twelve
-expected rejections pass.
+four erasure controls. Five further functions check borrowed temporaries, nested
+labels, tuple-array patterns, name shadowing and owned non-Copy tuples by strict
+translation only. In total twenty logical proof files and fourteen expected
+rejections pass.
 
 The separate [closure fixture](closures.rs) checks ten positive source erasures
 and eleven designated rejections, including captured read timing and unsupported
