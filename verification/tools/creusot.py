@@ -31,7 +31,7 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'control.rs', 'queries.rs', 'bit_queries.rs', 'updates.rs',
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
-    'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs',
+    'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs', 'initialize.rs',
 ))
 ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs'))
 MODEL_CONTROLS = {
@@ -149,22 +149,46 @@ def audit_proof():
     trusted = [re.search(r'\bfn (\w+)\b', source[m.end():]).group(1)
                for m in re.finditer(r'#\[\s*(?:[A-Za-z_]\w*\s*::\s*)*trusted\s*\]', source)]
     require(trusted == ['read_proof', 'write_proof', 'observed_pages',
+                        'grow_pages', 'observed_control_ptr', 'control_add', 'zero_metadata',
                         *equality_bridge.LEAVES, *equality_bridge.OPTION_LEAVES],
             'Unexpected trusted proof function')
     equality_bridge.audit_wrappers((PROOF_DIR / 'equality.rs').read_text())
     equality_bridge.audit_option_wrappers((PROOF_DIR / 'option_equality.rs').read_text())
+    require(source.count('extern_spec!') == 1, 'Unexpected external contract declaration')
+    std_contract = function_body('fn std_tcb ' + source.split('extern_spec!', 1)[1], 'std_tcb')
+    expected_std_contract = """{
+        impl<T> Option<T> {
+            #[requires(match self { None => true, Some(t) => f.precondition((t,)) })]
+            #[ensures(match self {
+                None => resolve(f) && result == true,
+                Some(t) => f.postcondition_once((t,), result),
+            })]
+            fn is_none_or(self, f: impl FnOnce(T) -> bool + Destruct) -> bool;
+        }
+    }"""
+    require(re.sub(r'\s+', '', std_contract) == re.sub(r'\s+', '', expected_std_contract),
+            'Unreviewed standard-library primitive contract')
     require(not re.search(r'\b(?:assume|admit|conjure)\s*!?\s*\(', source),
             'Unchecked proof assumption')
     require(not re.search(r'#\[requires\(\s*false\s*\)\]', source),
             'Vacuous proof precondition')
     calls = set(re.findall(r'\b(?:self|pool)\.(\w+)\s*\(', source))
     require(calls <= names, 'Call to an unchecked original Pool method: ' + str(calls - names))
-    require(not re.search(r'\bPool(?:::[^\n]*?)?::\w+\s*\(', source),
-            'Unchecked static Pool call')
-    require(source.count('.backing.') == 2 and source.count('ptr::') == 2,
+    static_calls = set(re.findall(r'\b(?:Pool(?:::[^\n]*?)?|Self)::(\w+)\s*\(', source))
+    require(static_calls <= names, 'Unchecked static Pool call: ' + str(static_calls - names))
+    require(source.count('.backing.') == 2 and source.count('ptr::') == 5,
             'Raw backing access outside the declared bridge')
     require(re.sub(r'\s+', '', function_body(source, 'observed_pages')) == '{backing.pages()}',
             'Page observer differs from the Backing primitive')
+    primitives = {
+        'grow_pages': '{backing.grow_to(pages)}',
+        'observed_control_ptr': '{backing.control_ptr()}',
+        'control_add': '{unsafe{pointer.add(offset)}}',
+        'zero_metadata': '{unsafe{ptr::write_bytes(pointer,value,count)}}',
+    }
+    for name, body in primitives.items():
+        require(re.sub(r'\s+', '', function_body(source, name)) == body,
+                'Physical primitive body differs: ' + name)
     for name in ('read', 'write'):
         actual = re.sub(r'\s+', '', function_body(PRODUCT.read_text(), name))
         checked = re.sub(r'\s+', '', function_body(source, name + '_proof'))
@@ -197,7 +221,7 @@ def stage(output):
         staged_product.write_text(staged_product.read_text() + f'\n#[path="{path.name}"] mod {path.stem};\n')
     for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
         (output / name).write_bytes((PROOF_DIR / name).read_bytes())
-    (output / 'src/lib.rs').write_text('#![allow(dead_code, unexpected_cfgs)]\n#![recursion_limit="512"]\nmod page_pool;\n')
+    (output / 'src/lib.rs').write_text('#![feature(const_destruct)]\n#![allow(dead_code, unexpected_cfgs)]\n#![recursion_limit="512"]\nmod page_pool;\n')
     return len(original.encode())
 
 
