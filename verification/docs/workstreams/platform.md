@@ -127,3 +127,9 @@ claim. The fresh merged platform run now passes **eight positive harnesses and
 verification-tool unit tests pass. The pinned production compiler also passes
 all ten actual platform page-pool tests when the whole crate is compiled and
 that test module selected; the other 32 crate tests were not selected.
+
+At SDK `409a7176`, the eight positive harnesses and their 28 covers were rerun,
+with the single designated negative accepted only for its intended assertion.
+Real wasm32 compilation also passed again. The later
+[native-image repair](native-image.md) separately passes all 44 platform unit
+tests; the earlier ten-test filter above is not their final qualification.

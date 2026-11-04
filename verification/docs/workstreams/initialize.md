@@ -1,6 +1,6 @@
 # Initialization proof
 
-Source: factory baseline `9d6587bf886e6223ada0abcfae68b2a9546f9336`, SDK
+Initial checkpoint: factory baseline `9d6587bf886e6223ada0abcfae68b2a9546f9336`, SDK
 `757bf506bb84c6487d6b367d56bb7f7bed96aea3`. Product source is unchanged. This
 work uses the independently qualified Creusot frontend from factory commit
 `441a0cf6`, with strict source-erasure checking on the native 64-bit proof target.
@@ -28,9 +28,11 @@ Invalid arguments return `Invalid` without changing the resource's page count or
 control words. `Exhausted` requires a valid request that originally needed growth;
 `Corrupt` requires a valid configuration and an excessive resulting page count.
 All returned errors preserve control words under the pinned provider contract.
-An unsuccessful growth attempt may still grow memory, so errors do not generally
-preserve the page count. Count monotonicity and the unchanged count when no growth
-is required are explicit postconditions.
+At that original checkpoint the weaker primitive allowed a failed request to
+grow memory, so the theorem exported count monotonicity rather than a general
+error-count frame. Current SDK growth is exact and failure-atomic; the original
+initializer postcondition remains a weaker contract. Unchanged count when no
+growth is required is explicit.
 
 The checked positive client `initialize_without_growth` proves that a valid
 request with sufficient existing pages returns `Ok`. This is conditional on the
@@ -53,13 +55,14 @@ live through the call and disjoint from the pool object and its `Config` fields.
 Only a config-field frame is added to the checked table mutators; no equality over
 the entire generic backing is assumed.
 
-Alongside the existing raw `read_proof`/`write_proof` bridges, five explicit
-provider primitives are trusted:
+Alongside the raw `read_proof`/`write_proof` bridges, initialization uses five
+explicit provider primitives:
 
 - `observed_pages` maps to `Backing::pages`, independently of saved-header values.
 - `grow_pages` maps to `Backing::grow_to`, preserves the pinned control allocation,
   identity and existing words, never decreases the count, and promises the requested
-  count on success. Failure may still increase the count.
+  count on success in the original model. The current primitive instead requires
+  exact success count and unchanged failure count; see [claim](claim.md).
 - `observed_control_ptr` maps to `Backing::control_ptr` and identifies the exact
   allocation held by the permission.
 - `control_add` maps to raw pointer `add`, with the actual permission's pointer,

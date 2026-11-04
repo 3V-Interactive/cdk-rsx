@@ -195,3 +195,64 @@ The first integration attempt was stopped before completion to make this change
 and is not counted as a qualified run. Only that owned verifier process group
 was stopped, after checking its leader, descendants and dedicated group identity.
 The final integration starts from the corrected interface.
+
+
+## Second-batch integration
+
+All four components are merged, preserving their commits:
+
+| Component | Preserved commits | Qualified scope |
+| --- | --- | --- |
+| Claim | `ca94b975` | Actual allocation with exact metadata frames, alignment/growth effects and checked clients |
+| Recovery/accounting | `7bcdc965`, `ecbd531f` | Actual validated reclamation, view transfers and exact per-page owner cardinality |
+| Engine | `7d738d7d`, `4bdbfc51`, `9bd68222` | Four buddy and three local bin contracts; separately labeled unqualified span research |
+| Platform | `037e6e53`, `275e5775` | Actual wrapper arithmetic under explicit Wasm primitive semantics, Run geometry and real wasm32 compilation |
+
+The corrected fresh integration at factory `fc2548d6` and SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4` passes **148 complete proof files,
+519 reported goals and 2,061 discharged solver leaves**, covering 25 actual
+Pool methods. All registered reports and every imported goal were checked,
+with strict original-body erasure and fresh seven-suite primitive/comparison
+qualification. No selective solver retry or enlarged budget was needed.
+The exposed-page admission correction is part of these exact inputs.
+
+The three standard controls reject the altered owner query, altered allocation
+count and false semantic postcondition. Frontend qualification at the unchanged
+immutable `vh7k7r6hq1mxnba9hi589ajg1ciliw3c-creusot-wrapped` pin passes 22 logical
+files and 17 designated rejections, five further translation fixtures, and the
+separate ten positive / eleven negative closure-erasure cases. These do not
+formally verify the verifier. All 96 merged tool-unit checks pass.
+
+The engine source files are byte-identical across SDK `ff9fdbd3` and `409a7176`;
+its earlier component qualifications retain their recorded SDK identity.
+At the final SDK, the platform's eight positive harnesses / 28 covers, designated
+negative and actual wasm32 compilation pass. The actual platform crate's 44 unit
+tests pass on the pinned production compiler. No matched instruction or Wasm-size
+measurement is claimed for the VecMemory initialization repair.
+
+All four worktrees and their merged branches were removed after verifying
+intended roots, preserved commits/source, clean SDK checkouts, no process
+references and free leases. Authored failed span research is preserved separately;
+solver timeouts are not successful proofs. The two accidental default Kani tool
+installations were audited and removed without touching shared settings or the
+SDK compiler. Safe tool help now runs through the isolated runner.
+
+The maintained [page-authority scope](page-authority.md) states the remaining
+physical provisioning/relocation/payload, target semantics, full engine history,
+caller liveness and search-completeness boundaries. No proof source enters
+production Wasm. All changes remain local; no push or deployment was performed.
+
+The final four cross-verifier model controls also rejected exactly the staged
+Run, Option, bit-cardinality and ceil mappings. Together with the standard three,
+all **seven** negative controls pass on the corrected combined source. Every
+consumer refreshed its seven Kani suites; these are expected assertion/proof
+failures, not accepted compilation errors or timeouts. The authored unsafe-growth
+counterexamples were also rerun on the pinned production compiler and retain
+their two intended Corrupt outcomes for deliberately unsupported providers.
+
+After those summaries, 94 owned run-output/draft entries were removed following
+process-reference and lease checks; installed verifier/compiler distributions
+and reusable dependency caches were retained. The final native platform rerun
+at SDK `409a7176` again passed all 44 unit tests with source hashes checked before
+and after compilation/execution. Documentation checks pass with 1,254 local
+links across 194 Markdown files, and research indexes are current.
