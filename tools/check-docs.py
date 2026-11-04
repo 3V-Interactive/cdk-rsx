@@ -40,6 +40,8 @@ def current_paths():
         ROOT / "tests/pocketic/README.md",
     ]
     paths.extend((ROOT / "docs").rglob("*.md"))
+    paths.extend(ROOT / "verification" / name for name in ("README.md", "AGENTS.md"))
+    paths.extend((ROOT / "verification/docs").rglob("*.md"))
     paths.extend(ROOT / "ashroot" / name for name in ("README.md", "AGENTS.md"))
     paths.extend((ROOT / "ashroot/docs").rglob("*.md"))
     paths.extend((ROOT / "bench").glob("*/README.md"))

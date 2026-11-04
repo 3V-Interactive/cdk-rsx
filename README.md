@@ -21,6 +21,7 @@ source identities; moving source does not qualify a fresh artifact.
 
 Start with the [orchestration guide](docs/rrt.md), [test guide](docs/testing.md),
 [benchmark index](bench/README.md) or [research catalog](research/README.md).
+Formal verification plans and proof source belong in [verification](verification/README.md).
 Use [Takt authoring](docs/takt-authoring.md) to define and compile workflows.
 JSON owns the graph; handwritten versioned memory owns its types. Delivery,
 replay, recovery and accounting contracts remain part of the workload.
@@ -81,6 +82,7 @@ cdk-rsx-harness/
   tests/      # standalone fixtures, PocketIC host package and test-only tools
   bench/      # collection, graph and allocator fixtures, controls and publishers
   research/   # design notes, written reports and research catalogs
+  verification/ # formal specifications, proof harnesses and verification guides
 ```
 
 Cargo dependencies point into `cdk-rsx/ver1`. Install the SDK's
