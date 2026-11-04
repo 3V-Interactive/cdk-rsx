@@ -28,7 +28,7 @@ PROOF = VERIFY / 'proofs/page-pool/creusot/control.rs'
 PROOF_DIR = PROOF.parent
 PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'control.rs', 'queries.rs', 'bit_queries.rs', 'updates.rs',
-    'partition.rs', 'free_bits.rs', 'free_queries.rs',
+    'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
 ))
 
 
@@ -133,7 +133,7 @@ def audit_proof():
             {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
     trusted = [re.search(r'\bfn (\w+)\b', source[m.end():]).group(1)
                for m in re.finditer(r'#\[trusted\]', source)]
-    require(trusted == ['read_proof', 'write_proof'], 'Unexpected trusted proof function')
+    require(trusted == ['read_proof', 'write_proof', 'observed_pages'], 'Unexpected trusted proof function')
     require(not re.search(r'\b(?:assume|admit|conjure)\s*!?\s*\(', source),
             'Unchecked proof assumption')
     require(not re.search(r'#\[requires\(\s*false\s*\)\]', source),
@@ -144,6 +144,8 @@ def audit_proof():
             'Unchecked static Pool call')
     require(source.count('.backing.') == 2 and source.count('ptr::') == 2,
             'Raw backing access outside the declared bridge')
+    require(re.sub(r'\s+', '', function_body(source, 'observed_pages')) == '{backing.pages()}',
+            'Page observer differs from the Backing primitive')
     for name in ('read', 'write'):
         actual = re.sub(r'\s+', '', function_body(PRODUCT.read_text(), name))
         checked = re.sub(r'\s+', '', function_body(source, name + '_proof'))

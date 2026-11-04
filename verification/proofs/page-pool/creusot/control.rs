@@ -1,9 +1,11 @@
 //! Erasure-linked proof of the production control-table operations.
-//! Only `read` and `write` are trusted raw-pointer bridges. Original staged
+//! `read` and `write` are trusted raw-pointer bridges. `provider` declares
+//! the separate, conditional physical-observation boundary. Original staged
 //! methods are erasure targets and are never called by these verified methods.
 use super::*;
 use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 
+#[path="provider.rs"] pub(super) mod provider;
 #[path="bit_queries.rs"] mod bit_queries;
 #[path="queries.rs"] mod queries;
 #[path="updates.rs"] mod updates;
@@ -13,10 +15,10 @@ use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 
 // Nonforgeable ownership of the actual control-page words. The trusted raw
 // bridges below bind this permission's pointer to the backing's stable identity.
-// `pool_key` has no axioms; its correspondence to Backing::control_ptr is part
-// of those two explicit provider contracts.
-#[logic(opaque)]
-fn pool_key<B>(_pool: Pool<B>) -> *const [u64] { dead }
+// The opaque backing key identifies the provider. Its correspondence to
+// Backing::control_ptr is part of the explicit physical primitive contracts.
+#[logic(open(self))]
+fn pool_key<B>(pool: Pool<B>) -> *const [u64] { provider::backing_key(pool.backing) }
 
 #[logic(open(self))]
 fn control_words(permission: Perm<*const [u64]>) -> Seq<u64> {
