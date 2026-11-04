@@ -37,6 +37,11 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def one_error_compiler_summary(line):
+    return re.fullmatch(r'error: could not compile .+ due to 1 previous error'
+                        r'(?:; [1-9][0-9]* warnings? emitted)?', line) is not None
+
+
 def command(argv, **kwargs):
     return subprocess.run([str(x) for x in argv], check=True, **kwargs)
 
@@ -232,7 +237,7 @@ def run(translate_only, control=None):
             if line.startswith(('error:', 'error[')):
                 require(line == designated
                         or line == 'error: aborting due to 1 previous error'
-                        or re.fullmatch(r'error: could not compile .+ due to 1 previous error', line),
+                        or one_error_compiler_summary(line),
                         'Unrelated erasure-control compiler failure: ' + line)
             elif line.startswith('Error:'):
                 require(line == 'Error: Compilation failed',
