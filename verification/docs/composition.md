@@ -6,7 +6,7 @@ then uses the guarantees to establish its own contract. This keeps each proof
 from reopening the entire implementation beneath it.
 
 The executable [span-contract example](../proofs/allocator/kani/contracts.rs)
-demonstrates this using Kani:
+experiments with this using Kani:
 
 1. `prove_span_contract` checks a wrapper that calls production `span_bytes`.
    For a valid class, the result is a power of two between 256 and 32,768 bytes.
@@ -24,9 +24,22 @@ Run the example from the repository root:
 python3 verification/tools/kani.py run contracts
 ```
 
-This is a verified arithmetic interface and a caller using it. It does not prove
-slot allocation, pointer safety or the entire allocator. The contract and
-verified-stubbing features are experimental parts of the pinned Kani toolchain.
+**Qualification open:** the 4 November foundation review reran this example
+and observed backend warnings in Kani's internal `enter_contract_clause` and
+`exit_contract_clause` depth handling: calls involving `usize::saturating_add`
+and `saturating_sub` had missing arguments replaced with nondeterministic values.
+Both harnesses still reported success. That is insufficient to qualify this
+modular proof path until the warning's semantic effect is established or the
+instrumentation is repaired and rechecked. The demonstration must not be used
+as an established producer/consumer bridge. It also does not prove slot
+allocation, pointer safety or the entire allocator.
+
+The same warning affects the new experimental stable-capacity contract client.
+The stable workstream instead exports direct actual-source checks without
+contract stubbing. Ordinary Kani source checks and the Creusot page-pool contracts
+do not depend on this experimental dispatch path. They retain their existing
+individual qualifications; this observation is not evidence of a production
+allocator bug or of unsoundness in every Kani check.
 
 ## Intended memory-layer contracts
 
@@ -97,6 +110,10 @@ DeepModel/oracle correspondence. Missing proofs or changed sources fail closed.
 The six wrappers remain explicit cross-verifier trust leaves: this mechanism
 does not make Kani and Creusot share a proof kernel. Standard-library default
 inequality and compiler correctness retain their stated trust boundary.
+
+That equality/oracle bridge uses direct assertion harnesses, without Kani's
+experimental function-contract instrumentation. The qualification gap above
+does not withdraw its checked producer results.
 
 The [buddy and bin checks](workstreams/engine.md) prove actual local bitmap and
 link effects. They do not yet export an arbitrary-history allocation contract.

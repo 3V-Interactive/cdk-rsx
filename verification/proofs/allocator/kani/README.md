@@ -28,7 +28,7 @@ launcher without its isolated environment may install default tools, even for
 | Suite | Actual assertions | Scope |
 | --- | --- | --- |
 | [Geometry](geometry.rs) | Valid small layouts map to adequate aligned slots; headers fit, span geometry is consistent; direct runs agree with an independent u128 rounding specification; priority bands round-trip | All admitted values for the stated native 64-bit arithmetic domains, including zero size and extreme valid alignment |
-| [Contracts](contracts.rs) | Check a wrapper's postcondition against production `span_bytes`, then prove a caller's arithmetic placement bounds using `stub_verified` | Demonstrates checked contract reuse; does not prove allocator placement or pointer memory safety |
+| [Contracts](contracts.rs) | Experimental wrapper postcondition and caller placement arithmetic with `stub_verified` | Reported success, but internal clause-depth warnings leave contract reuse unqualified; see [composition status](../../../docs/composition.md) |
 | [Pointer fit](pointer_fit.rs) | Allocate one page-sized arena, write a symbolic class/slot, recover its span/page header through production pointer masking, read the byte back | Feasibility within Kani's native memory model; no flat-Wasm-address or complete provenance proof |
 | [Negative control](negative.rs) | Deliberately claim every small class has exactly the requested size | Must produce the single designated assertion counterexample; compilation errors, timeouts and unrelated failures do not count |
 | [Buddy primitives](buddy.rs) | Actual `tree_index`, masks, `largest_order`, `set_free` and `clear_free`; exact bitmap effects, summaries and named-field framing; set/clear roundtrip | Every admitted native order/node and all eight symbolic u64 words, with initially consistent summaries; no free-forest/heap-history assumption needed for these primitive effects |
@@ -71,5 +71,8 @@ aliasing rules and other unsupported UB categories remain outside these results.
 The experimental function-contract and verified-stubbing features are enabled
 only for the contracts suite. The runner checks both the callee contract and the
 caller; a stubbed caller alone would be conditional on an unproved promise.
+Even both passing reports are currently insufficient: internal clause-depth
+argument warnings leave this experimental suite unqualified for contract reuse.
+The other suites use direct assertions without this instrumentation.
 See the [allocator assessment](../../../docs/allocator.md) for the larger scope
 and remaining trust boundary.

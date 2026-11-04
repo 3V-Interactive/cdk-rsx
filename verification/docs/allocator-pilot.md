@@ -13,8 +13,8 @@ proof of the complete allocator or deployed Wasm.
 | Layout classification | Pass | Every valid native Layout is classified by the production small-layout admission rule |
 | Direct-run geometry | Pass | Production page rounding agrees with an independent u128 specification throughout the valid native Layout domain, including extreme alignment and isize rejection |
 | Priority bands | Pass | Every numeric priority maps to a valid band and its representative round-trips |
-| Span contract | Pass | A checked contract for a wrapper calling production `span_bytes` |
-| Contract consumer | Pass | A caller derives half-page arithmetic placement bounds from that contract using verified stubbing |
+| Span contract | Reported pass; qualification open | Experimental wrapper calling production `span_bytes`; later review found internal clause-depth warnings |
+| Contract consumer | Reported pass; qualification open | Experimental verified-stubbing client; not an established reusable contract |
 | Pointer-model feasibility | Pass | Actual production page/span pointer masking recovers an aligned arena and a written byte in Kani's model; final class/slot is reachable |
 | Deliberately false exact-stride claim | Expected counterexample | The designated assertion fails; no unrelated failure is accepted as the control result |
 
@@ -36,6 +36,11 @@ Production functions are included mechanically, with unchanged source bodies;
 private geometry proofs use an appended child module in an ignored staged file.
 The runner checks source hashes before and after and validates actual per-harness
 results. It requires the checked callee and stubbed caller together.
+The later [foundation review](foundation.md) identified internal Kani backend
+warnings in both this example and a new contract client. The
+[composition status](composition.md) explains why those green reports are not
+currently qualified for downstream contract reuse. Direct assertion suites
+remain separate.
 
 The pointer check is explicitly a verifier-model feasibility result. Kani's
 allocation model does not fully model requested allocation alignment, reference
@@ -61,5 +66,5 @@ correctness or a source bug. The [page-pool harness](../proofs/page-pool/kani/RE
 records its own current qualification boundary.
 
 For the next layer, establish the page authority's invariant inductively and
-connect it to the physical provider contract. The passing span interface shows
-how contract reuse works; it does not substitute for those missing guarantees.
+connect it to the physical provider contract. The span interface remains a
+contract-reuse experiment; it does not substitute for those missing guarantees.

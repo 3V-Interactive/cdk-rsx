@@ -110,7 +110,10 @@ but that allocator lacks aligned allocation/realloc and reports poor comparative
 performance. It is proof-design research, not a replacement for our engine.
 
 Kani's [function contracts](https://model-checking.github.io/kani/crates/doc/kani/contracts/index.html)
-can support checked composition. Its current documentation also describes an
+provide experimental composition machinery. Our pinned span and stable examples
+emit internal clause-depth argument warnings; their passing results are
+[not yet qualified for reuse](composition.md). Direct source assertion checks
+remain separate. Current documentation also describes an
 unsoundness risk when modifies expressions panic. Its
 [loop-contract limitations](https://model-checking.github.io/kani/reference/experimental/loop-contracts.html)
 include unchecked side effects in specifications, alias/modifies inference gaps
