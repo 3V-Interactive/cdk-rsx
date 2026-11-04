@@ -1,0 +1,42 @@
+--- a/creusot/src/validate/erasure.rs
++++ b/creusot/src/validate/erasure.rs
+@@ -501,6 +501,13 @@
+     CaptureSlot(u32),
+     /// Capture mode is compared separately from its erased initializer value.
+     CaptureMode(u8),
++    // Preserve the compiler's exact scalar representation and target type.
++    NonHirLiteral(
++        #[type_visitable(ignore)]
++        #[type_foldable(identity)]
++        ty::ScalarInt,
++        ty::Ty<'tcx>,
++    ),
+ }
+ 
+ #[derive(Clone, Debug, PartialEq, Eq, TypeVisitable, TypeFoldable, TyDecodable, TyEncodable)]
+@@ -1012,6 +1019,7 @@
+                 bind_var(stmts, AnfOp::logicalop(*op, lhs, rhs))
+             }
+             Literal { lit, neg } => AnfValue::Literal(lit.node, *neg),
++            NonHirLiteral { lit, .. } => AnfValue::NonHirLiteral(*lit, expr.ty),
+             ConstParam { param, .. } => AnfValue::Const(ty::Const::new_param(self.tcx, *param)),
+             Deref { arg } => {
+                 let arg = self.a_normal_form_expr(*arg, stmts)?;
+@@ -1597,6 +1605,9 @@
+                 v1_ == v2
+             }
+             (Literal(lit1, neg1), Literal(lit2, neg2)) => lit1 == lit2 && neg1 == neg2,
++            (NonHirLiteral(lit1, ty1), NonHirLiteral(lit2, ty2)) => {
++                lit1 == lit2 && ty1 == ty2
++            }
+             (Const(p1), Const(p2)) => p1 == p2,
+             (Borrow(place1), Borrow(place2)) => self.equate_place(place1, place2),
+             (RawBorrow(place1), RawBorrow(place2)) => self.equate_place(place1, place2),
+@@ -2047,6 +2058,7 @@
+                 }
+                 write!(f, "{:?}", lit)
+             }
++            NonHirLiteral(lit, ty) => write!(f, "scalar {:?}: {:?}", lit, ty),
+             Const(c) => write!(f, "{:?}", c),
+             Borrow(place) => {
+                 write!(f, "&")?;
