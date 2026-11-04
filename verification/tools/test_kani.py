@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Fail-closed result validation; no verifier installation or solver run needed."""
+import copy
+import unittest
+
+import kani
+
+
+CONTRACT_HARNESSES = (
+    'transient::proofs::prove_span_contract',
+    'transient::proofs::span_contract_composes_into_placement',
+)
+NEGATIVE_HARNESS = 'transient::proofs::negative_exact_size_class'
+
+
+def check(category='assertion', status='Success', description='required assertion'):
+    return {'category': category, 'status': status, 'description': description}
+
+
+def report(negative=False):
+    names = (NEGATIVE_HARNESS,) if negative else CONTRACT_HARNESSES
+    results = [
+        {'harness_id': name, 'status': 'Failure' if negative else 'Success',
+         'checks': [check(status='Failure', description='"NEGATIVE_CONTROL_EXACT_STRIDE"')]
+         if negative else [check(), check('cover', 'Satisfied', 'reachable valid input')]}
+        for name in names
+    ]
+    return {
+        'tools': {'kani': kani.PIN['version'], 'rustc': kani.PIN['rustc_version'],
+                  'cbmc': kani.PIN['cbmc_version'] + ' (test fixture)'},
+        'metadata': {'target': kani.PIN['target']},
+        'verification_results': {
+            'summary': {'status': 'completed', 'executed': len(names),
+                        'total_harnesses': len(names), 'successful': 0 if negative else len(names),
+                        'failed': len(names) if negative else 0},
+            'results': results,
+        },
+    }
+
+
+class ReportValidationTests(unittest.TestCase):
+    def reject(self, value, suite='contracts', exit_code=0):
+        with self.assertRaises(RuntimeError):
+            kani.validate_report(value, suite, exit_code)
+
+    def test_successful_checked_contract_and_caller(self):
+        value = report()
+        self.assertEqual(kani.validate_report(value, 'contracts', 0),
+                         value['verification_results']['summary'])
+
+    def test_expected_negative_counterexample(self):
+        value = report(negative=True)
+        self.assertEqual(kani.validate_report(value, 'negative', 1),
+                         value['verification_results']['summary'])
+
+    def test_missing_harness_despite_success_summary(self):
+        value = report()
+        value['verification_results']['results'].pop()
+        self.reject(value)
+
+    def test_missing_all_results_despite_success_summary(self):
+        value = report()
+        value['verification_results']['results'] = []
+        self.reject(value)
+
+    def test_unexpected_harness_with_same_count(self):
+        value = report()
+        value['verification_results']['results'][0]['harness_id'] = 'unrelated::proof'
+        self.reject(value)
+
+    def test_duplicate_harness_with_same_count(self):
+        value = report()
+        value['verification_results']['results'][1] = copy.deepcopy(
+            value['verification_results']['results'][0])
+        self.reject(value)
+
+    def test_empty_property_list(self):
+        value = report()
+        value['verification_results']['results'][0]['checks'] = []
+        self.reject(value)
+
+    def test_harness_timeout_or_unknown_status_despite_success_summary(self):
+        for status in ('Timeout', 'Undetermined', 'Unknown', 'Failure'):
+            with self.subTest(status=status):
+                value = report()
+                value['verification_results']['results'][0]['status'] = status
+                self.reject(value)
+
+    def test_noncompletion_despite_success_counts(self):
+        value = report()
+        value['verification_results']['summary']['status'] = 'timed_out'
+        self.reject(value)
+
+    def test_every_required_cover_must_be_satisfied(self):
+        for status in ('Unreachable', 'Unsatisfiable', 'Unknown', 'Success'):
+            with self.subTest(status=status):
+                value = report()
+                value['verification_results']['results'][0]['checks'][1]['status'] = status
+                self.reject(value)
+
+    def test_unreachable_ordinary_library_check_is_allowed(self):
+        value = report()
+        value['verification_results']['results'][0]['checks'].append(
+            check('pointer_dereference', 'Unreachable', 'unreachable library branch'))
+        kani.validate_report(value, 'contracts', 0)
+
+    def test_harness_needs_a_reachable_successful_assertion(self):
+        value = report()
+        value['verification_results']['results'][0]['checks'][0]['status'] = 'Unreachable'
+        self.reject(value)
+
+    def test_ordinary_check_cannot_use_cover_status(self):
+        value = report()
+        value['verification_results']['results'][0]['checks'][0]['status'] = 'Satisfied'
+        self.reject(value)
+
+    def test_unknown_or_failed_property_status(self):
+        for status in ('Unknown', 'Undetermined', 'Error', 'Failure'):
+            with self.subTest(status=status):
+                value = report()
+                value['verification_results']['results'][0]['checks'].append(
+                    check('pointer_dereference', status))
+                self.reject(value)
+
+    def test_positive_suite_process_failure(self):
+        self.reject(report(), exit_code=1)
+
+    def test_inconsistent_success_summary(self):
+        value = report()
+        value['verification_results']['summary']['failed'] = 1
+        self.reject(value)
+
+    def test_negative_timeout_without_designated_assertion(self):
+        value = report(negative=True)
+        value['verification_results']['results'][0]['checks'] = [check()]
+        self.reject(value, 'negative', 1)
+
+    def test_negative_wrong_assertion_failure(self):
+        value = report(negative=True)
+        value['verification_results']['results'][0]['checks'][0]['description'] = 'layout unwrap'
+        self.reject(value, 'negative', 1)
+
+    def test_negative_wrong_failure_category(self):
+        value = report(negative=True)
+        value['verification_results']['results'][0]['checks'][0]['category'] = 'unwind'
+        self.reject(value, 'negative', 1)
+
+    def test_negative_marker_substring_is_not_the_designated_assertion(self):
+        value = report(negative=True)
+        value['verification_results']['results'][0]['checks'][0]['description'] += ' unrelated'
+        self.reject(value, 'negative', 1)
+
+    def test_negative_additional_failure(self):
+        value = report(negative=True)
+        value['verification_results']['results'][0]['checks'].append(
+            check('pointer_dereference', 'Failure', 'out of bounds'))
+        self.reject(value, 'negative', 1)
+
+    def test_negative_unknown_property_status(self):
+        value = report(negative=True)
+        value['verification_results']['results'][0]['checks'].append(
+            check('pointer_dereference', 'Unknown'))
+        self.reject(value, 'negative', 1)
+
+    def test_negative_signal_termination_is_not_an_expected_failure(self):
+        self.reject(report(negative=True), 'negative', -9)
+
+    def test_negative_summary_must_report_its_failed_harness(self):
+        value = report(negative=True)
+        value['verification_results']['summary'].update(successful=1, failed=0)
+        self.reject(value, 'negative', 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

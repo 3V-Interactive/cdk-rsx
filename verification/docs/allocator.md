@@ -1,9 +1,11 @@
 # Allocator verification assessment
 
 Researched 4 November 2026 against SDK
-`757bf506bb84c6487d6b367d56bb7f7bed96aea3`. No verifier installation, toolchain
-compatibility experiment or allocator proof has been run. The recommendations
-below are a proposed route, not a completed verification claim.
+`757bf506bb84c6487d6b367d56bb7f7bed96aea3`. At the start of this assessment no
+verifier was installed and no compatibility experiment or allocator proof had
+been run. The [executable allocator harness](../proofs/allocator/kani/README.md)
+now implements the first native geometry and contract checks. The larger scopes
+below remain a roadmap, not a completed allocator verification claim.
 
 ## Source boundary
 

@@ -6,7 +6,11 @@ preserve production algorithms, layouts and instruction costs.
 
 Start with the [allocator assessment](docs/allocator.md): the source boundary,
 available tools, proposed properties, trusted assumptions and first proof steps.
-This is researched planning; no formal allocator proof has been run yet.
+The first executable proofs are in the [allocator harness](proofs/allocator/kani/README.md).
+They cover native geometry and a small [contract-composition example](docs/composition.md);
+they do not establish correctness of the complete allocator.
+The [pilot results](docs/allocator-pilot.md) distinguish passing checks from the
+remaining page-ownership and platform proof obligations.
 
 ## Organization
 
