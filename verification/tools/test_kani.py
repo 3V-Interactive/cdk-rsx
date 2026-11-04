@@ -104,6 +104,23 @@ class ReportValidationTests(unittest.TestCase):
         result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['buddy-bins-negative']
         kani.validate_report(value, 'buddy-bins-negative', 1)
 
+    def test_buddy_split_requires_both_effect_and_conservation_harnesses(self):
+        value = report()
+        for result, name in zip(value['verification_results']['results'],
+                                sorted(kani.EXPECTED_HARNESSES['buddy-split'])):
+            result['harness_id'] = name
+        kani.validate_report(value, 'buddy-split', 0)
+        value['verification_results']['results'].pop()
+        self.reject(value, 'buddy-split')
+
+    def test_split_negative_requires_its_designated_free_cell_failure(self):
+        value = report(negative=True)
+        result = value['verification_results']['results'][0]
+        result['harness_id'] = next(iter(kani.EXPECTED_HARNESSES['buddy-split-negative']))
+        self.reject(value, 'buddy-split-negative', 1)
+        result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['buddy-split-negative']
+        kani.validate_report(value, 'buddy-split-negative', 1)
+
     def test_missing_harness_despite_success_summary(self):
         value = report()
         value['verification_results']['results'].pop()
