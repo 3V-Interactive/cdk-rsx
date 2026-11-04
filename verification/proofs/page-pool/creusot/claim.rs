@@ -1,0 +1,508 @@
+//! Source-linked allocation, conditional on the explicit physical provider TCB.
+use super::*;
+use super::provider::*;
+use super::queries::{all_owned, committed_model};
+use super::free_queries::all_occupied;
+use super::validation::{config_well_formed, saved_valid, saved_header, saved_coverage, config_control};
+use super::updates::{table_bit, boundary_consistent};
+use super::partition::partition;
+use super::lookup::exact_run;
+use super::equality::owner_eq;
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(alignment != 0usize && alignment & (alignment - 1usize) == 0usize)]
+#[requires(base@ + alignment@ - 1 <= usize::MAX@)]
+#[ensures(base <= (base + (alignment - 1usize)) & !(alignment - 1usize))]
+#[ensures(((base + (alignment - 1usize)) & !(alignment - 1usize)) & (alignment - 1usize) == 0usize)]
+fn rounded_alignment(base: usize, alignment: usize) {}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(from@ + origin@ + alignment@ - 1 <= usize::MAX@)]
+#[requires(alignment != 0usize && alignment & (alignment - 1usize) == 0usize)]
+#[requires(rounded == ((from + origin + (alignment - 1usize)) & !(alignment - 1usize)))]
+#[ensures(origin <= rounded && from <= rounded - origin)]
+#[ensures((rounded - origin)@ + origin@ <= usize::MAX@)]
+#[ensures((rounded - origin) + origin == rounded)]
+#[ensures(rounded & (alignment - 1usize) == 0usize)]
+#[ensures(alignment == 1usize ==> rounded - origin == from)]
+fn candidate_arithmetic(from: usize, origin: usize, alignment: usize, rounded: usize) {
+    rounded_alignment(from + origin, alignment);
+}
+
+/// Connect the actual checked-add Options using their checked std contracts.
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(alignment != 0usize)]
+#[requires(forall<base: usize> absolute == Some(base) ==> base@ == from@ + origin@)]
+#[requires(match absolute {
+    None => padded == None,
+    Some(base) => forall<total: usize> padded == Some(total) ==>
+        total@ == base@ + alignment@ - 1 && total == base + (alignment - 1usize),
+})]
+#[ensures(match padded {
+    None => true,
+    Some(total) => from@ + origin@ + alignment@ - 1 <= usize::MAX@
+        && total == from + origin + (alignment - 1usize),
+})]
+fn padded_result(from: usize, origin: usize, alignment: usize,
+    absolute: Option<usize>, padded: Option<usize>) {
+    if let Some(total) = padded {
+        if let Some(base) = absolute {
+            proof_assert!(base == from + origin);
+            proof_assert!(total == from + origin + (alignment - 1usize));
+        }
+    }
+}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(origin <= rounded)]
+#[requires((relative == None) == (rounded@ - origin@ < 0 || usize::MAX@ < rounded@ - origin@))]
+#[requires(forall<candidate: usize> relative == Some(candidate) ==> candidate@ == rounded@ - origin@)]
+#[ensures(relative == Some(rounded - origin))]
+fn subtracted_result(origin: usize, rounded: usize, relative: Option<usize>) {
+    proof_assert!(relative != None);
+    if let Some(candidate) = relative {
+        proof_assert!(candidate == rounded - origin);
+    }
+}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(origin <= rounded && from <= rounded - origin)]
+#[requires(rounded & (alignment - 1usize) == 0usize)]
+#[requires(rounded - origin == from || alignment != 1usize)]
+#[requires(candidate@ == rounded@ - origin@)]
+#[ensures(candidate == rounded - origin && from <= candidate)]
+#[ensures(candidate@ + origin@ <= usize::MAX@)]
+#[ensures((candidate + origin) & (alignment - 1usize) == 0usize)]
+#[ensures(alignment == 1usize ==> candidate == from)]
+fn unbase_candidate(from: usize, origin: usize, alignment: usize, rounded: usize, candidate: usize) {
+    proof_assert!(candidate == rounded - origin);
+}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(cursor <= free && free <= candidate && candidate <= used && used < MAX_PAGES)]
+#[ensures(MAX_PAGES@ - (used + 1usize)@ < MAX_PAGES@ - cursor@)]
+fn search_progress(cursor: usize, free: usize, candidate: usize, used: usize) {}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(pages <= MAX_PAGES)]
+#[ensures((pages * PAGE_BYTES)@ == pages@ * PAGE_BYTES@)]
+fn payload_geometry(pages: usize) {}
+
+#[check(ghost)]
+#[requires(!equality::same_variant(owner, Owner::Control))]
+#[ensures(owner as u64 == 1u64 || owner as u64 == 2u64)]
+fn claim_owner(owner: Owner) {
+    match owner {
+        Owner::Runtime => {}, Owner::Store => {}, Owner::Control => {},
+    }
+}
+
+#[logic(open(self))]
+fn header_frame(before: Seq<u64>, after: Seq<u64>) -> bool {
+    pearlite! { forall<i> 0 <= i && i < before.len()
+        && i != HEADER_OFFSET@ / 8 && i != HEADER_OFFSET@ / 8 + 1
+        ==> after[i] == before[i] }
+}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(saved_valid(*before, config, old_pages))]
+#[requires(well_sized(*after) && header_frame(*before, *after))]
+#[requires(old_pages <= new_pages && new_pages <= config.max_pages)]
+#[requires(committed_model(*after) == new_pages)]
+#[requires(word_at(*after, HEADER_OFFSET, 1usize) == !(new_pages as u64))]
+#[ensures(saved_valid(*after, config, new_pages))]
+#[ensures(forall<q: usize> q < MAX_PAGES ==> owner_bits(*after, q) == owner_bits(*before, q))]
+#[ensures(forall<q: usize> q < MAX_PAGES ==>
+    table_bit(*after, HEAD_OFFSET, q) == table_bit(*before, HEAD_OFFSET, q)
+    && table_bit(*after, END_OFFSET, q) == table_bit(*before, END_OFFSET, q))]
+fn header_advance(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>,
+    config: Config, old_pages: usize, new_pages: usize) {
+    proof_assert!(forall<n: usize> n < OWNER_WORDS ==>
+        word_at(*after, OWNER_OFFSET, n) == word_at(*before, OWNER_OFFSET, n));
+    owner_region_frame(before, after);
+    proof_assert!(forall<q: usize> q < MAX_PAGES ==> div64(q) < BOUNDARY_WORDS);
+    proof_assert!(forall<n: usize> n < OWNER_WORDS ==> div64(n) < FREE_WORDS);
+    proof_assert!(forall<n: usize> n < BOUNDARY_WORDS ==> div64(n) < BOUNDARY_SUMMARY_WORDS);
+    proof_assert!(forall<n: usize> n < FREE_WORDS ==>
+        word_at(*after, FREE_OFFSET, n) == word_at(*before, FREE_OFFSET, n));
+    proof_assert!(forall<n: usize> n < BOUNDARY_WORDS ==>
+        word_at(*after, HEAD_OFFSET, n) == word_at(*before, HEAD_OFFSET, n)
+        && word_at(*after, END_OFFSET, n) == word_at(*before, END_OFFSET, n));
+    proof_assert!(forall<n: usize> n < BOUNDARY_SUMMARY_WORDS ==>
+        word_at(*after, HEAD_SUMMARY_OFFSET, n) == word_at(*before, HEAD_SUMMARY_OFFSET, n)
+        && word_at(*after, END_SUMMARY_OFFSET, n) == word_at(*before, END_SUMMARY_OFFSET, n));
+    proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+        owner_bits(*after, q) == owner_bits(*before, q)
+        && table_bit(*after, HEAD_OFFSET, q) == table_bit(*before, HEAD_OFFSET, q)
+        && table_bit(*after, END_OFFSET, q) == table_bit(*before, END_OFFSET, q));
+    proof_assert!(partition(*after) && free_consistent(*after));
+    proof_assert!(boundary_consistent(*after, HEAD_OFFSET, HEAD_SUMMARY_OFFSET)
+        && boundary_consistent(*after, END_OFFSET, END_SUMMARY_OFFSET));
+    proof_assert!(saved_coverage(*after, config) && saved_header(*after, config, new_pages));
+}
+
+#[check(ghost)]
+#[requires(saved_valid(*before, config, pages) && well_sized(*after))]
+#[requires(0usize < run.count && run.start < MAX_PAGES && run.count <= MAX_PAGES - run.start)]
+#[requires(run.start + run.count <= pages && owner != 0u64 && owner != 3u64)]
+#[requires(all_owned(*before, run.start, run.start + run.count, 0u64))]
+#[requires(forall<q: usize> q < MAX_PAGES ==> owner_bits(*after, q) ==
+    if run.start <= q && q < run.start + run.count { owner } else { owner_bits(*before, q) })]
+#[requires(forall<q: usize> q < MAX_PAGES ==> table_bit(*after, HEAD_OFFSET, q) ==
+    if q == run.start { true } else { table_bit(*before, HEAD_OFFSET, q) })]
+#[requires(forall<q: usize> q < MAX_PAGES ==> table_bit(*after, END_OFFSET, q) ==
+    if q == run.start + run.count - 1usize { true } else { table_bit(*before, END_OFFSET, q) })]
+#[requires(forall<i> 0 <= i && i < before.len()
+    && !(OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8) ==> after[i] == before[i])]
+#[requires(free_consistent(*after))]
+#[requires(boundary_consistent(*after, HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
+#[requires(boundary_consistent(*after, END_OFFSET, END_SUMMARY_OFFSET))]
+#[ensures(saved_valid(*after, config, pages) && exact_run(*after, owner, run))]
+fn marked_valid(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>,
+    config: Config, pages: usize, owner: u64, run: Run) {
+    partition::mark_keeps_partition(before, after, run.start, run.count, owner);
+    proof_assert!(forall<q: usize> run.start <= q && q < run.start + run.count ==>
+        !table_bit(*before, HEAD_OFFSET, q) && !table_bit(*before, END_OFFSET, q));
+    proof_assert!(exact_run(*after, owner, run));
+    proof_assert!(committed_model(*after) == committed_model(*before));
+    proof_assert!(forall<n: usize> n < 8usize ==>
+        word_at(*after, HEADER_OFFSET, n) == word_at(*before, HEADER_OFFSET, n));
+    proof_assert!(forall<n: usize> n < 2usize ==>
+        word_at(*after, ROOT_BYTES, n) == word_at(*before, ROOT_BYTES, n));
+    proof_assert!(saved_header(*after, config, pages));
+    proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+        ((owner_bits(*after, q) == 3u64) == config_control(config, q))
+        && (pages <= q ==> owner_bits(*after, q) == 0u64));
+}
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(0usize < run.count && run.start < MAX_PAGES && run.count <= MAX_PAGES - run.start)]
+#[requires(all_owned(*before, run.start, run.start + run.count, 0u64))]
+#[requires(forall<q: usize> q < MAX_PAGES ==> owner_bits(*after, q) == owner_bits(*before, q))]
+#[ensures(all_owned(*after, run.start, run.start + run.count, 0u64))]
+fn free_interval_frame(before: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>, run: Run) {
+    proof_assert!(forall<q: usize> run.start <= q && q < run.start + run.count ==> q < MAX_PAGES);
+}
+
+#[check(ghost)]
+#[requires(forall<q: usize> q < MAX_PAGES ==>
+    owner_bits(*before_mark, q) == owner_bits(*original, q)
+    && table_bit(*before_mark, HEAD_OFFSET, q) == table_bit(*original, HEAD_OFFSET, q)
+    && table_bit(*before_mark, END_OFFSET, q) == table_bit(*original, END_OFFSET, q))]
+#[requires(forall<q: usize> q < MAX_PAGES ==> owner_bits(*after, q) ==
+    if run.start <= q && q < run.start + run.count { owner } else { owner_bits(*before_mark, q) })]
+#[requires(forall<q: usize> q < MAX_PAGES ==> table_bit(*after, HEAD_OFFSET, q) ==
+    if q == run.start { true } else { table_bit(*before_mark, HEAD_OFFSET, q) })]
+#[requires(forall<q: usize> q < MAX_PAGES ==> table_bit(*after, END_OFFSET, q) ==
+    if q == run.start + run.count - 1usize { true } else { table_bit(*before_mark, END_OFFSET, q) })]
+#[ensures(forall<q: usize> q < MAX_PAGES ==> owner_bits(*after, q) ==
+    if run.start <= q && q < run.start + run.count { owner } else { owner_bits(*original, q) })]
+#[ensures(forall<q: usize> q < MAX_PAGES ==> table_bit(*after, HEAD_OFFSET, q) ==
+    if q == run.start { true } else { table_bit(*original, HEAD_OFFSET, q) })]
+#[ensures(forall<q: usize> q < MAX_PAGES ==> table_bit(*after, END_OFFSET, q) ==
+    if q == run.start + run.count - 1usize { true } else { table_bit(*original, END_OFFSET, q) })]
+fn claim_effects(original: Snapshot<Seq<u64>>, before_mark: Snapshot<Seq<u64>>,
+    after: Snapshot<Seq<u64>>, run: Run, owner: u64) {}
+
+#[logic(open(self))]
+fn immediate(words: Seq<u64>, config: Config, owner: Owner, count: usize, alignment: usize) -> bool {
+    pearlite! { !equality::same_variant(owner, Owner::Control) && 0usize < count
+        && count <= config.max_pages - config.reserved_pages && alignment == 1usize
+        && config.reserved_pages@ + config.alignment_origin@ <= usize::MAX@
+        && config.reserved_pages + count <= committed_model(words)
+        && all_owned(words, config.reserved_pages, config.reserved_pages + count, 0u64) }
+}
+
+
+#[check(ghost)]
+#[bitwise_proof]
+#[requires(config_well_formed(config))]
+#[requires((choice == None) == (cursor >= config.max_pages || all_occupied(*image, cursor, MAX_PAGES)))]
+#[requires(match choice { None => true, Some(found) =>
+    cursor < config.max_pages && cursor <= found && found < MAX_PAGES
+    && owner_bits(*image, found) == 0u64 && all_occupied(*image, cursor, found),
+})]
+#[ensures(immediate(*image, config, owner, count, alignment) && cursor == config.reserved_pages ==>
+    choice == Some(config.reserved_pages))]
+fn prefix_choice(image: Snapshot<Seq<u64>>, config: Config, owner: Owner,
+    count: usize, alignment: usize, cursor: usize, choice: Option<usize>) {
+    proof_assert!(immediate(*image, config, owner, count, alignment) && cursor == config.reserved_pages ==>
+        cursor < config.max_pages && owner_bits(*image, cursor) == 0u64);
+    proof_assert!(forall<found: usize> immediate(*image, config, owner, count, alignment)
+        && cursor == config.reserved_pages && choice == Some(found) ==> found == cursor);
+}
+
+impl<B: Backing> Pool<B> {
+    #[erasure(Pool::<B>::claim)]
+    #[bitwise_proof]
+    #[requires(config_well_formed(self.config))]
+    #[requires(physical_bound(self.backing, **state) && physical_ready(**state))]
+    #[requires(saved_valid(physical_words(**state), self.config, page_count(**state)))]
+    #[ensures(self.config == (^self).config)]
+    #[ensures(physical_bound((^self).backing, ^*state) && physical_ready(^*state))]
+    #[ensures(pool_key(^self) == pool_key(*self) && physical_key(^*state) == physical_key(**state))]
+    #[ensures(saved_valid(physical_words(^*state), self.config, page_count(^*state)))]
+    #[ensures(forall<i> 0 <= i && i < physical_words(**state).len()
+        && !(HEADER_OFFSET@ / 8 <= i && i < HEADER_OFFSET@ / 8 + 2)
+        && !(OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8)
+        ==> physical_words(^*state)[i] == physical_words(**state)[i])]
+    #[ensures(immediate(physical_words(**state), self.config, owner, count, alignment) ==>
+        match result { Ok(run) => run.start == self.config.reserved_pages && run.count == count, _ => false })]
+    #[ensures(match result {
+        Ok(run) => !equality::same_variant(owner, Owner::Control)
+            && alignment != 0usize && alignment & (alignment - 1usize) == 0usize
+            && run.count == count && 0usize < count
+            && self.config.reserved_pages <= run.start && run.start + count <= self.config.max_pages
+            && exact_run(physical_words(^*state), owner as u64, run)
+            && all_owned(physical_words(**state), run.start, run.start + count, 0u64)
+            && (run.start@ + self.config.alignment_origin@ <= usize::MAX@)
+            && ((run.start + self.config.alignment_origin) & (alignment - 1usize) == 0usize)
+            && page_count(^*state) == if page_count(**state) < run.start + count { run.start + count } else { page_count(**state) }
+            && (forall<q: usize> q < MAX_PAGES ==> owner_bits(physical_words(^*state), q) ==
+                if run.start <= q && q < run.start + count { owner as u64 }
+                else { owner_bits(physical_words(**state), q) })
+            && (forall<q: usize> q < MAX_PAGES ==> table_bit(physical_words(^*state), HEAD_OFFSET, q) ==
+                if q == run.start { true } else { table_bit(physical_words(**state), HEAD_OFFSET, q) })
+            && (forall<q: usize> q < MAX_PAGES ==> table_bit(physical_words(^*state), END_OFFSET, q) ==
+                if q == run.start + count - 1usize { true } else { table_bit(physical_words(**state), END_OFFSET, q) }),
+        Err(PoolError::Invalid) => physical_words(^*state) == physical_words(**state)
+            && page_count(^*state) == page_count(**state)
+            && (equality::same_variant(owner, Owner::Control) || count == 0usize
+                || alignment == 0usize || alignment & (alignment - 1usize) != 0usize),
+        Err(PoolError::Exhausted) => physical_words(^*state) == physical_words(**state)
+            && page_count(^*state) == page_count(**state)
+            && !equality::same_variant(owner, Owner::Control) && count != 0usize
+            && alignment != 0usize && alignment & (alignment - 1usize) == 0usize,
+        _ => false,
+    })]
+    pub(super) fn claim_proof(&mut self, owner: Owner, count: usize, alignment: usize,
+        mut state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
+        let original = snapshot!(physical_words(**state));
+        let original_pages = snapshot!(page_count(**state));
+        let original_key = snapshot!(physical_key(**state));
+        let config = snapshot!(self.config);
+        if owner_eq(&owner, &Owner::Control) || count == 0 || !alignment.is_power_of_two() {
+            return Err(PoolError::Invalid);
+        }
+        ghost!(claim_owner(owner));
+        if count > self.config.max_pages {
+            return Err(PoolError::Exhausted);
+        }
+        let mut p = self.config.reserved_pages;
+        let final_state = snapshot!(*state);
+        let final_self = snapshot!(self);
+        #[invariant(^*state == ^*final_state)]
+        #[invariant(^self == ^*final_self)]
+        #[invariant(self.config == *config)]
+        #[invariant(physical_words(**state) == *original && page_count(**state) == *original_pages)]
+        #[invariant(physical_key(**state) == *original_key)]
+        #[invariant(physical_bound(self.backing, **state) && physical_ready(**state))]
+        #[invariant(config_well_formed(self.config) && saved_valid(physical_words(**state), self.config, page_count(**state)))]
+        #[invariant(self.config.reserved_pages <= p && p <= MAX_PAGES)]
+        #[invariant(immediate(*original, *config, owner, count, alignment) ==> p == self.config.reserved_pages)]
+        #[variant(MAX_PAGES@ - p@)]
+        loop {
+            let cursor = snapshot!(p);
+            let free = self.next_free_proof(p, ghost!((*state).control()));
+            ghost! {
+                let cursor = cursor.into_ghost().into_inner();
+                prefix_choice(original, self.config, owner, count, alignment, cursor, free);
+            };
+            p = free.ok_or(PoolError::Exhausted)?;
+            proof_assert!(immediate(*original, *config, owner, count, alignment) ==> p == self.config.reserved_pages);
+            let from = snapshot!(p);
+            let origin = snapshot!(self.config.alignment_origin);
+            let absolute = p.checked_add(self.config.alignment_origin);
+            let padded = absolute.and_then(
+                #[requires(0usize < alignment)]
+                #[ensures((result == None) == (usize::MAX@ < n@ + alignment@ - 1))]
+                #[ensures(forall<sum: usize> result == Some(sum) ==>
+                    sum@ == n@ + alignment@ - 1 && sum == n + (alignment - 1usize))]
+                |n| n.checked_add(alignment - 1),
+            );
+            ghost! {
+                let from = from.into_ghost().into_inner();
+                let origin = origin.into_ghost().into_inner();
+                padded_result(from, origin, alignment, absolute, padded);
+            };
+            p = padded.ok_or(PoolError::Exhausted)? & !(alignment - 1);
+            proof_assert!(p == ((*from + self.config.alignment_origin + (alignment - 1usize))
+                & !(alignment - 1usize)));
+            ghost! {
+                let from = from.into_ghost().into_inner();
+                candidate_arithmetic(from, self.config.alignment_origin, alignment, p);
+            };
+            let rounded = snapshot!(p);
+            let relative = p.checked_sub(self.config.alignment_origin);
+            ghost!(subtracted_result(self.config.alignment_origin, p, relative));
+            p = relative.ok_or(PoolError::Exhausted)?;
+            ghost! {
+                let from = from.into_ghost().into_inner();
+                let origin = origin.into_ghost().into_inner();
+                let rounded = rounded.into_ghost().into_inner();
+                unbase_candidate(from, origin, alignment, rounded, p);
+            };
+            proof_assert!(*from <= p);
+            proof_assert!((p + self.config.alignment_origin) & (alignment - 1usize) == 0usize);
+            proof_assert!(immediate(*original, *config, owner, count, alignment) ==> p == self.config.reserved_pages);
+            if p > self.config.max_pages - count {
+                return Err(PoolError::Exhausted);
+            }
+            let run = Run { start: p, count };
+            proof_assert!(0usize < run.count && run.start < MAX_PAGES
+                && run.count <= MAX_PAGES - run.start && run.start + run.count <= self.config.max_pages);
+            if let Some(used) = self.first_occupied_proof(run, ghost!((*state).control())) {
+                ghost! {
+                    let cursor = cursor.into_ghost().into_inner();
+                    let from = from.into_ghost().into_inner();
+                    search_progress(cursor, from, p, used);
+                };
+                proof_assert!(!immediate(*original, *config, owner, count, alignment));
+                p = used + 1;
+                continue;
+            }
+            proof_assert!(all_owned(*original, run.start, run.start + run.count, 0u64));
+            let committed = self.committed_pages_proof(ghost!((*state).control()));
+            proof_assert!(committed == *original_pages);
+            let end = p + count;
+            proof_assert!(end <= self.config.max_pages);
+            if end > committed {
+                if !grow_pages(&mut self.backing, end, ghost!(&mut **state)) {
+                    return Err(PoolError::Exhausted);
+                }
+                proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
+                proof_assert!(page_count(**state) == end);
+                self.header_proof(0, end as u64, ghost!((*state).control_mut()));
+                proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
+                proof_assert!(page_count(**state) == end);
+                proof_assert!(committed_model(physical_words(**state)) == end);
+                self.header_proof(8, !(end as u64), ghost!((*state).control_mut()));
+                proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
+                proof_assert!(page_count(**state) == end);
+                proof_assert!(word_at(physical_words(**state), HEADER_OFFSET, 1usize) == !(end as u64));
+                proof_assert!(header_frame(*original, physical_words(**state)));
+            }
+            proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
+            proof_assert!(physical_key(**state) == *original_key && pool_key(*self) == *original_key);
+            proof_assert!(page_count(**state) == if committed < end { end } else { committed });
+            proof_assert!(committed_model(physical_words(**state)) == page_count(**state));
+            proof_assert!(word_at(physical_words(**state), HEADER_OFFSET, 1usize)
+                == !(page_count(**state) as u64));
+            proof_assert!(header_frame(*original, physical_words(**state)));
+            let headed = snapshot!(physical_words(**state));
+            let resulting_pages = snapshot!(page_count(**state));
+            ghost! {
+                let config = self.config;
+                let initial = original_pages.into_ghost().into_inner();
+                let pages = resulting_pages.into_ghost().into_inner();
+                header_advance(original, headed, config, initial, pages);
+            };
+            if owner_eq(&owner, &Owner::Store) && p < committed {
+                let zero_end = snapshot!(if end < committed { end } else { committed });
+                proof_assert!(1usize <= p && p <= *zero_end && *zero_end <= page_count(**state));
+                ghost!(payload_geometry(p));
+                ghost! {
+                    let zero_end = zero_end.into_ghost().into_inner();
+                    payload_geometry(zero_end);
+                };
+                unsafe {
+                    zero_payload(&mut self.backing, p * PAGE_BYTES..end.min(committed) * PAGE_BYTES,
+                        ghost!(&mut **state));
+                }
+            }
+            let before_mark = snapshot!(physical_words(**state));
+            proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+                owner_bits(*before_mark, q) == owner_bits(*original, q)
+                && table_bit(*before_mark, HEAD_OFFSET, q) == table_bit(*original, HEAD_OFFSET, q)
+                && table_bit(*before_mark, END_OFFSET, q) == table_bit(*original, END_OFFSET, q));
+            proof_assert!(forall<i> 0 <= i && i < original.len()
+                && !(HEADER_OFFSET@ / 8 <= i && i < HEADER_OFFSET@ / 8 + 2)
+                && !(OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8)
+                ==> before_mark[i] == original[i]);
+            proof_assert!(0usize < run.count && run.start < MAX_PAGES && run.count <= MAX_PAGES - run.start);
+            ghost!(free_interval_frame(original, before_mark, run));
+            self.mark_proof(owner, run, ghost!((*state).control_mut()));
+            proof_assert!(physical_bound(self.backing, **state) && physical_ready(**state));
+            proof_assert!(physical_key(**state) == *original_key && pool_key(*self) == *original_key);
+            proof_assert!(page_count(**state) == *resulting_pages);
+            let marked = snapshot!(physical_words(**state));
+            ghost!(claim_effects(original, before_mark, marked, run, owner as u64));
+            ghost! {
+                let config = self.config;
+                let pages = resulting_pages.into_ghost().into_inner();
+                marked_valid(before_mark, marked, config, pages, owner as u64, run);
+            };
+            return Ok(run);
+        }
+    }
+}
+
+#[requires(config_well_formed(pool.config))]
+#[requires(physical_bound(pool.backing, **state) && physical_ready(**state))]
+#[requires(saved_valid(physical_words(**state), pool.config, page_count(**state)))]
+#[requires(immediate(physical_words(**state), pool.config, Owner::Runtime, count, 1usize))]
+#[ensures(match result { Ok(run) => run.start == pool.config.reserved_pages && run.count == count, _ => false })]
+pub(super) fn claim_without_growth<B: Backing>(pool: &mut Pool<B>, count: usize,
+    state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
+    pool.claim_proof(Owner::Runtime, count, 1, state)
+}
+
+/// A concrete saved image satisfying the ordinary successful-client hypotheses.
+#[check(ghost)]
+#[bitwise_proof]
+fn claim_positive_witness() {
+    let config = snapshot!(Config {
+        reserved_pages: 1usize, max_pages: 8usize, alignment_origin: 0usize, protected: None,
+    });
+    let image = snapshot!(Seq::create(PAGE_BYTES@ / 8, |i|
+        if i == HEADER_OFFSET@ / 8 { 2u64 }
+        else if i == HEADER_OFFSET@ / 8 + 1 { !2u64 }
+        else if i == HEADER_OFFSET@ / 8 + 3 { !0u64 }
+        else if i == HEADER_OFFSET@ / 8 + 4 { 8u64 }
+        else if i == HEADER_OFFSET@ / 8 + 5 { METADATA_END as u64 }
+        else if i == HEADER_OFFSET@ / 8 + 6 { 1u64 }
+        else if i == OWNER_OFFSET@ / 8 { 3u64 }
+        else if i == HEAD_OFFSET@ / 8 || i == END_OFFSET@ / 8
+            || i == HEAD_SUMMARY_OFFSET@ / 8 || i == END_SUMMARY_OFFSET@ / 8 { 1u64 }
+        else if FREE_OFFSET@ / 8 <= i && i < HEAD_SUMMARY_OFFSET@ / 8 { !0u64 }
+        else { 0u64 }));
+    proof_assert!(config_well_formed(*config));
+    proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+        owner_bits(*image, q) == if q == 0usize { 3u64 } else { 0u64 });
+    proof_assert!(forall<q: usize> q < MAX_PAGES ==>
+        table_bit(*image, HEAD_OFFSET, q) == (q == 0usize)
+        && table_bit(*image, END_OFFSET, q) == (q == 0usize));
+    proof_assert!(partition(*image));
+    proof_assert!(saved_header(*image, *config, 2usize));
+    proof_assert!(forall<q: usize> q < MAX_PAGES ==> config_control(*config, q) == (q == 0usize));
+    proof_assert!(saved_coverage(*image, *config));
+    proof_assert!(forall<n: usize> n < OWNER_WORDS ==>
+        word_at(*image, OWNER_OFFSET, n) == if n == 0usize { 3u64 } else { 0u64 });
+    proof_assert!(free_consistent(*image));
+    proof_assert!(boundary_consistent(*image, HEAD_OFFSET, HEAD_SUMMARY_OFFSET));
+    proof_assert!(boundary_consistent(*image, END_OFFSET, END_SUMMARY_OFFSET));
+    proof_assert!(saved_valid(*image, *config, 2usize));
+    proof_assert!(immediate(*image, *config, Owner::Runtime, 1usize, 1usize));
+}
+
+
+/// Checked invalid-input client: Control can never be allocated by this API.
+#[requires(config_well_formed(pool.config))]
+#[requires(physical_bound(pool.backing, **state) && physical_ready(**state))]
+#[requires(saved_valid(physical_words(**state), pool.config, page_count(**state)))]
+#[ensures(match result { Err(PoolError::Invalid) => true, _ => false })]
+#[ensures(physical_words(^*state) == physical_words(**state))]
+#[ensures(page_count(^*state) == page_count(**state))]
+fn claim_invalid_client<B: Backing>(pool: &mut Pool<B>, count: usize, alignment: usize,
+    state: Ghost<&mut PhysicalState>) -> Result<Run, PoolError> {
+    pool.claim_proof(Owner::Control, count, alignment, state)
+}
