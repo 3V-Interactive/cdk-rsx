@@ -53,6 +53,8 @@ raw results, traces, receipts, binaries, copied source snapshots or archives.
 Use ignored `tmp/` or `playground/` paths for run output and remove it when the
 experiment is finished. Genuine test vectors and reusable fixtures belong with
 their tests or benchmarks, not in research output directories.
+Formal verification plans, specifications, proof harnesses and verification
+runner code belong in `verification/`; product implementation stays in the SDK.
 Benchmark fixtures, controls and report tools belong in `bench/`. Standalone
 canister and authoring fixtures, generic PocketIC helpers and test-only scripts
 belong in `tests/`. Keep inline and crate-local tests inside `cdk-rsx/`; product

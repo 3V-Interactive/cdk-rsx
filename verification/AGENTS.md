@@ -1,0 +1,23 @@
+# Working on verification
+
+Read [README.md](README.md) and the relevant scope under `docs/` first. Root
+instructions and the SDK instructions apply to their respective source trees.
+
+Keep verification Markdown, proof source and verification runners beneath this
+directory. Product code remains in `cdk-rsx/`; reusable application benchmark
+fixtures remain in `bench/` or `tests/`.
+
+Use the implementation directly where possible. Do not replace its algorithm
+with a convenient model and claim that the original is proved. State any model
+correspondence, excluded operation, bound, assumed contract or trusted primitive.
+Do not hide proof gaps behind assumptions, vacuous preconditions or unchecked
+stubs. Check that valid executions are reachable and expected bad cases fail.
+
+Keep proof toolchains separate from the pinned production compiler. Avoid runtime
+refactoring just to satisfy a verifier. Check erasure, layout and production code
+when adding annotations; runtime changes require matched instruction, work,
+latency and memory qualification under the normal repository rules.
+
+Commit concise explanations, specifications, harnesses and tool pins. Write
+generated solver output, translations, logs and counterexamples to ignored
+`tmp/`; summarize useful findings in Markdown. Never commit evidence archives.
