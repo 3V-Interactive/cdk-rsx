@@ -520,3 +520,5 @@ fn free_summary_invariant_reachable() {
 #[path="release.rs"] mod release;
 
 #[path="recovery.rs"] mod recovery;
+
+#[path="counting.rs"] mod counting;

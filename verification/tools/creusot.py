@@ -32,10 +32,16 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
     'validation_helpers.rs', 'validation.rs', 'option_equality.rs', 'release.rs', 'initialize.rs',
-    'lifecycle.rs', 'recovery.rs',
+    'lifecycle.rs', 'recovery.rs', 'counting.rs',
 ))
-ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs'))
+ERASURE_TARGETS = tuple(PROOF_DIR / n for n in ('equality_targets.rs', 'option_equality_targets.rs')) + (PROOF_DIR.parent / 'shared/count_model.rs',)
 MODEL_CONTROLS = {
+    'count-model': ('counting.rs', 'if bits <= 0 || 64 < bits { 0 }',
+                    'if bits <= 0 || 64 < bits { 1 }', 'counting/bit_population_anchor'),
+    'ceil-model': ('counting.rs',
+        '#[erasure(super::super::count_model::ceil32_model)]\n#[ensures(result@ == (value@ + 31) / 32)]',
+        '#[erasure(super::super::count_model::ceil32_model)]\n#[ensures(result@ == value@ / 32)]',
+        'counting/ceil32_model_checked'),
     'equality-model': ('equality.rs', 'left.count == right.count',
                        'left.count != right.count', 'equality/run_model_matches_oracle'),
     'option-equality-model': ('option_equality.rs', '(None, None) => true',
@@ -142,8 +148,19 @@ def function_body(source, name):
     return source[start:cursor]
 
 
+def audit_oracle_calls(source):
+    # Shared ordinary Rust oracles are erasure targets, never assumed callees.
+    code = re.sub(r'//[^\n]*', '', source)
+    require(not re.search(r'\b(?:bit_count|ceil32_model)\s*\(', code),
+            'Call to an unchecked oracle erasure target')
+    code = re.sub(r'#\[erasure\(super::super::count_model::(?:bit_count|ceil32_model)\)\]', '', code)
+    require(not re.search(r'\bcount_model\b', code),
+            'Unchecked oracle namespace/import/alias outside erasure attributes')
+
+
 def audit_proof():
     source = '\n'.join(path.read_text() for path in PROOF_FILES)
+    audit_oracle_calls(source)
     names = set(re.findall(r'\bfn (\w+_proof)\b', source))
     require(names == {name + '_proof' for name in creusot_report.METHODS} |
             {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
@@ -151,10 +168,11 @@ def audit_proof():
                for m in re.finditer(r'#\[\s*(?:[A-Za-z_]\w*\s*::\s*)*trusted\s*\]', source)]
     require(trusted == ['read_proof', 'write_proof', 'observed_pages',
                         'grow_pages', 'observed_control_ptr', 'control_add', 'zero_metadata',
-                        *equality_bridge.LEAVES, *equality_bridge.OPTION_LEAVES],
+                        *equality_bridge.LEAVES, *equality_bridge.OPTION_LEAVES, *equality_bridge.COUNT_LEAVES],
             'Unexpected trusted proof function')
     equality_bridge.audit_wrappers((PROOF_DIR / 'equality.rs').read_text())
     equality_bridge.audit_option_wrappers((PROOF_DIR / 'option_equality.rs').read_text())
+    equality_bridge.audit_count_wrapper((PROOF_DIR / 'counting.rs').read_text())
     require(source.count('extern_spec!') == 1, 'Unexpected external contract declaration')
     std_contract = function_body('fn std_tcb ' + source.split('extern_spec!', 1)[1], 'std_tcb')
     expected_std_contract = """{
