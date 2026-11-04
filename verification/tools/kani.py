@@ -35,6 +35,10 @@ SUITES = {
     'buddy-bins-negative': ('buddy_bins_negative.rs', 1),
     'buddy-acquire-research': ('buddy_acquire_probe.rs', 1),
     'buddy-spans-research': ('buddy_spans.rs', 6),
+    'count-ones': ('count_ones.rs', 1),
+    'count-ones-negative': ('count_ones_negative.rs', 1),
+    'ceil32': ('ceil32.rs', 1),
+    'ceil32-negative': ('ceil32_negative.rs', 1),
 }
 
 NEGATIVE_CONTROLS = {
@@ -42,6 +46,8 @@ NEGATIVE_CONTROLS = {
     'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
     'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
     'buddy-bins-negative': 'NEGATIVE_CONTROL_BIN_PREDECESSOR',
+    'count-ones-negative': 'NEGATIVE_CONTROL_COUNT_ONES',
+    'ceil32-negative': 'NEGATIVE_CONTROL_CEIL32',
 }
 
 
@@ -86,6 +92,10 @@ EXPECTED_HARNESSES = {
     },
     'equality-negative': {'page_pool::proofs::negative_run_identity_drops_count'},
     'option-equality': {'page_pool::proofs::option_run_eq_ne_contract'},
+    'count-ones': {'page_pool::proofs::count_ones_matches_bit_count'},
+    'count-ones-negative': {'page_pool::proofs::negative_count_ones_drops_low_bit'},
+    'ceil32': {'page_pool::proofs::ceil32_matches_wide_arithmetic'},
+    'ceil32-negative': {'page_pool::proofs::negative_ceil32_rounds_down'},
     'page-pool': {
         'proofs::bounded_claim_release_history_preserves_partition',
         'proofs::word_boundaries_preserve_exact_runs_and_protected_pages',
@@ -213,9 +223,11 @@ def run(suite, timeout):
                    VERIFY / 'proofs/page-pool/kani/Cargo.toml']
         env['CARGO_TARGET_DIR'] = str(output / 'target')
         argv = [LAUNCHER / 'cargo-kani', '--manifest-path', sources[-1], *args]
-    elif suite in ('equality', 'equality-negative', 'option-equality'):
+    elif suite in ('equality', 'equality-negative', 'option-equality', 'count-ones', 'count-ones-negative', 'ceil32', 'ceil32-negative'):
         proof = VERIFY / 'proofs/page-pool/kani' / SUITES[suite][0]
         sources = [PLATFORM / 'memory/page_pool.rs', proof]
+        if suite in ('count-ones', 'count-ones-negative', 'ceil32', 'ceil32-negative'):
+            sources.append(VERIFY / 'proofs/page-pool/shared/count_model.rs')
         production_source = sources[0]
         original = production_source.read_bytes()
         tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
@@ -299,6 +311,10 @@ def main():
             run(options.suite, options.timeout)
             if options.suite == 'equality':
                 run('equality-negative', options.timeout)
+            elif options.suite == 'count-ones':
+                run('count-ones-negative', options.timeout)
+            elif options.suite == 'ceil32':
+                run('ceil32-negative', options.timeout)
 
 
 if __name__ == '__main__':

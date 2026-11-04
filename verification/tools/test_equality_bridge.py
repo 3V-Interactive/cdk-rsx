@@ -80,6 +80,20 @@ class EqualityBridgeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Option oracle differs'):
             bridge.audit_option_wrappers(source.replace('(None, None) => true', '(None, None) => false'))
 
+    def test_intrinsic_import_requires_each_fresh_producer(self):
+        for missing in ('count-ones', 'count-ones-negative', 'ceil32', 'ceil32-negative'):
+            self.ticket['producers'] = {name: {} for name in bridge.BRIDGE_SUITES if name != missing}
+            self.reject(self.ticket, 'missing actual equality producer')
+
+    def test_counting_wrappers_are_audited(self):
+        source = (bridge.PROOF_DIR / 'counting.rs').read_text()
+        bridge.audit_count_wrapper(source)
+        for changed in (source.replace('word.count_ones()', '0u32', 1),
+                        source.replace('rhs == 32usize', 'rhs == 1usize', 1),
+                        source.replace('#[trusted]', '#[requires(false)]\n#[trusted]', 1)):
+            with self.assertRaisesRegex(RuntimeError, 'unreviewed count_ones wrapper'):
+                bridge.audit_count_wrapper(changed)
+
     def test_only_reviewed_owner_normalization_is_accepted(self):
         direct = '''impl ::core::cmp::PartialEq for Owner {
           #[inline] fn eq(&self, other: &Self) -> bool {

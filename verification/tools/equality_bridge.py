@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify explicit native equality imports; no cached producer approval."""
+"""Qualify explicit native comparison/intrinsic imports; no cached approval."""
 from pathlib import Path
 import argparse
 import fcntl
@@ -17,12 +17,20 @@ PRODUCT = kani.PLATFORM / 'memory/page_pool.rs'
 TARGET = 'x86_64-unknown-linux-gnu'
 LEAVES = ('owner_eq', 'owner_ne', 'run_eq', 'run_ne')
 OPTION_LEAVES = ('option_run_eq', 'option_run_ne')
-BRIDGE_SUITES = ('equality', 'equality-negative', 'option-equality')
+COUNT_LEAVES = ('count_ones', 'ceil32')
+BRIDGE_SUITES = ('equality', 'equality-negative', 'option-equality', 'count-ones', 'count-ones-negative', 'ceil32', 'ceil32-negative')
 # A source change to a producer demands review of its oracle and assertions.
 PRODUCERS = {
     'option_equality.rs': 'dba4a768ca35f42c94dd28466680455fab947914a785f5d155cf4adcd36845fa',
     'equality.rs': '313089b827776ae5648ee10a775e3e0a5b1fd0fb6358ee7d9c4025a45de8b35a',
     'equality_negative.rs': 'c3b8624a33bf31e305712594f4fe0d0113436ad93f1aa13381789d3989d4e69f',
+}
+COUNT_PRODUCERS = {
+    'verification/proofs/page-pool/kani/count_ones.rs': '93f10409c0b87924f8a9b421244084b0edf35038510be72361656ec14c420102',
+    'verification/proofs/page-pool/kani/count_ones_negative.rs': 'fc0247c7bed66635be69a5a19d5c4b38800f75b37c73bcd2a10e7e9da4473ad0',
+    'verification/proofs/page-pool/kani/ceil32.rs': 'd762a54f86da56898c852d78cd2546dc490f4998cae2e07d8fc1b76a468da5e2',
+    'verification/proofs/page-pool/kani/ceil32_negative.rs': 'ddbc9d57172443567bbeba30e542764ca46162a1dbd7de4ddf5340c14f55ca1b',
+    'verification/proofs/page-pool/shared/count_model.rs': '9f88dcfaf2d20bd679f45a18ea3a0ce81fc46ac76fed8f0e9d173b65b9641a92',
 }
 VERSIONS = {
     'kani': 'rustc 1.100.0-nightly (8925ea358 2026-08-20)',
@@ -78,6 +86,9 @@ def audit_source():
     for name, expected in PRODUCERS.items():
         require(kani.sha(ROOT / 'verification/proofs/page-pool/kani' / name) == expected,
                 'unreviewed producer: ' + name)
+    for name, expected in COUNT_PRODUCERS.items():
+        require(kani.sha(ROOT / name) == expected, 'unreviewed counting producer: ' + name)
+    audit_count_wrapper((PROOF_DIR / 'counting.rs').read_text())
     audit_wrappers((PROOF_DIR / 'equality.rs').read_text())
     audit_option_wrappers((PROOF_DIR / 'option_equality.rs').read_text())
 
@@ -131,12 +142,27 @@ def audit_option_wrappers(source):
     require(compact(brace_block(source, source.index('fn same_option_fields('))) == expected,
             'Option oracle differs from reviewed Kani producer')
 
+def audit_count_wrapper(source):
+    expected = """#[trusted] #[check(terminates)]
+        #[erasure(u64::count_ones)]
+        #[ensures(result@ == bit_population(word, 64))]
+        pub(super) fn count_ones(word: u64) -> u32 { word.count_ones() }
+        #[trusted] #[check(terminates)] #[erasure(usize::div_ceil)]
+        #[requires(rhs == 32usize)]
+        #[ensures(result@ == (value@ + 31) / 32)]
+        pub(super) fn ceil32(value: usize, rhs: usize) -> usize { value.div_ceil(rhs) }"""
+    prefix = re.sub(r'//[^\n]*', '', source[:source.index('#[logic(open(super))]')])
+    require(compact(prefix) == compact('use super::*; use creusot_std::logic::ops::NthBitLogic;' + expected),
+            'unreviewed count_ones wrapper signature/attributes/body')
+
+
 def input_paths(extra=()):
     return [PRODUCT, Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
             ROOT / 'cdk-rsx/ver1/rust-toolchain.toml', PROOF_DIR / 'equality.rs',
             PROOF_DIR / 'equality_targets.rs', PROOF_DIR / 'option_equality.rs',
             PROOF_DIR / 'option_equality_targets.rs',
-            *[ROOT / 'verification/proofs/page-pool/kani' / n for n in PRODUCERS], *extra]
+            *[ROOT / 'verification/proofs/page-pool/kani' / n for n in PRODUCERS],
+            *[ROOT / n for n in COUNT_PRODUCERS], PROOF_DIR / 'counting.rs', *extra]
 
 
 def snapshot(paths):
@@ -232,6 +258,8 @@ def main():
         if options.action == 'controls':
             creusot.run(False, 'equality-model')
             creusot.run(False, 'option-equality-model')
+            creusot.run(False, 'count-model')
+            creusot.run(False, 'ceil-model')
         else:
             creusot.run(False)
 
