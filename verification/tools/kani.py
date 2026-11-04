@@ -13,6 +13,7 @@ import sys
 import tomllib
 import urllib.request
 import uuid
+import buddy_fragments
 
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = ROOT / 'verification'
@@ -30,6 +31,9 @@ SUITES = {
     'equality-negative': ('equality_negative.rs', 1),
     'option-equality': ('option_equality.rs', 1),
     'buddy': ('buddy.rs', 4),
+    'buddy-step': ('buddy_step.rs', 1),
+    'buddy-split': ('buddy_split.rs', 2),
+    'buddy-split-negative': ('buddy_split_negative.rs', 1),
     'buddy-negative': ('buddy_negative.rs', 1),
     'buddy-bins': ('buddy_bins.rs', 3),
     'buddy-bins-negative': ('buddy_bins_negative.rs', 1),
@@ -46,6 +50,7 @@ NEGATIVE_CONTROLS = {
     'equality-negative': 'NEGATIVE_CONTROL_RUN_COUNT',
     'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
     'buddy-bins-negative': 'NEGATIVE_CONTROL_BIN_PREDECESSOR',
+    'buddy-split-negative': 'NEGATIVE_CONTROL_ACQUIRED_CELL_FREE',
     'count-ones-negative': 'NEGATIVE_CONTROL_COUNT_ONES',
     'ceil32-negative': 'NEGATIVE_CONTROL_CEIL32',
 }
@@ -59,6 +64,10 @@ EXPECTED_HARNESSES = {
         'transient::proofs::priority_band_roundtrip',
     },
     'pointer-fit': {'transient::proofs::real_arena_header_recovery'},
+    'buddy-step': {'transient::proofs::exhausted_source_keeps_empty_heap'},
+    'buddy-split': {'transient::proofs::acquire_metadata_exact',
+                    'transient::proofs::acquire_pointwise_free_conservation'},
+    'buddy-split-negative': {'transient::proofs::negative_acquired_cell_stays_free'},
     'buddy': {
         'transient::proofs::buddy_geometry',
         'transient::proofs::buddy_set_exact',
@@ -241,7 +250,7 @@ def run(suite, timeout):
     else:
         proof = VERIFY / 'proofs/allocator/kani' / SUITES[suite][0]
         sources = [PLATFORM / 'allocation.rs', PLATFORM / 'transient.rs', proof]
-        if suite in ('buddy', 'buddy-negative', 'buddy-bins', 'buddy-bins-negative',
+        if suite in ('buddy', 'buddy-step', 'buddy-split', 'buddy-split-negative', 'buddy-negative', 'buddy-bins', 'buddy-bins-negative',
                      'buddy-acquire-research', 'buddy-spans-research'):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_support.rs')
         if suite in ('buddy-acquire-research', 'buddy-spans-research'):
@@ -249,6 +258,11 @@ def run(suite, timeout):
         production_source = sources[1]
         original = sources[1].read_bytes()
         tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
+        fragments = None
+        if suite in ('buddy-split', 'buddy-split-negative'):
+            sources.append(VERIFY / 'tools/buddy_fragments.py')
+            wrapper, fragments = buddy_fragments.stage(original)
+            tail = wrapper + tail
         staged = output / 'transient.rs'
         staged.write_bytes(original + tail)
         require(staged.read_bytes() == original + tail, 'Source staging differs')
@@ -271,6 +285,8 @@ def run(suite, timeout):
     if suite != 'page-pool':
         identities['stagedSourceSha256'] = sha(staged)
         identities['exactProductionPrefixBytes'] = len(original)
+        if suite in ('buddy-split', 'buddy-split-negative'):
+            identities['sourceFragments'] = fragments
     (output / 'inputs.json').write_text(json.dumps(identities, indent=2) + '\n')
     print('Running ' + suite + '; local output: ' + str(output), flush=True)
     with (output / 'run.log').open('w') as log:
