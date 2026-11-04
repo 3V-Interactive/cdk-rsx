@@ -12,7 +12,7 @@ the missing translation.
 The [enum-cast patch](../tools/patches/creusot-enum-casts.patch) is applied to
 upstream revision `65349025c67e69fcd7479f1f420fa5904f69bc27`. Its SHA-256 and
 the installed frontend binaries are pinned in [creusot.toml](../tools/creusot.toml).
-The [Nix override](../tools/creusot.nix) applies that immutable patch to the
+The [Nix override](../tools/creusot.nix) applies the immutable patch list to the
 frontend derivation, leaving the upstream checkout clean and the solver
 dependencies unchanged. No product toolchain is modified. Translation caches
 are keyed by the resulting Nix installation identity.
@@ -39,6 +39,26 @@ appended to the encoded operation set, and all dependencies/erasure metadata
 are rebuilt in a fresh installation-identity cache. This is a correspondence
 checker change; runtime control-flow verification retains the existing MIR
 translation.
+
+A [for-annotation patch](../tools/patches/creusot-for-erasure.patch) changes
+only the proof macro expansion. It uses the compiler's outer iterator match,
+None-before-Some arms and a statement-valued inner match. Snapshot initialization
+is inline and the erased marker is direct. This preserves iterator evaluation,
+borrowed-temporary lifetime and loop labels without relaxing ANF equality.
+Earlier proposed checker changes for uninitialized ghost declarations and
+empty-block markers were superseded and are not part of the pinned tool.
+
+The [closure patch](../tools/patches/creusot-erasure-closures.patch) compares
+closure kind, signature, ordered capture types/modes/initializers and body.
+Captured expression reads remain explicit operations; writes cannot move across
+them. Each body gets a fresh variable/label namespace and a checked HIR-owner
+relationship. Only constructor-paired closure IDs may be renamed, injectively.
+Unknown runtime variables and complex parameter/body patterns fail closed.
+The [literal patch](../tools/patches/creusot-erasure-typed-literal.patch) retains
+both exact ScalarInt bits and target type for compiler-generated literals.
+It never replaces a zero-sized constructor representation with a HIR zero.
+New encoded variants are appended; dependencies and metadata are rebuilt with
+the immutable installation identity. Neither extension changes MIR algorithms.
 
 Other enum representations and non-unit constructors remain outside the added
 feature. The old constructor-switch handling remains for unsupported enums
@@ -78,8 +98,24 @@ Two additional source-erasure-linked loop proofs check ordinary and nested
 `continue`, including renamed loop labels and checked decreasing variants.
 They pass for arbitrary native `usize` inputs. Mutating a continue into a break,
 or changing its target from the inner loop to the outer loop, must fail erasure.
-The combined fixture command therefore checks fifteen positive proof files and
-eight expected rejections.
+The original enum/continue subset checks fifteen positive proof files and
+eight expected rejections. Three further literal proofs check explicit and
+implicit discriminants, with two negatives separately altering the NamedConst
+variant and the scalar offset. Two for-loop proofs establish the exact iteration
+count and single evaluation of an effectful iterator expression. Two changed-body
+and changed-iterator controls fail erasure. Two additional for fixtures check
+borrowed temporaries and nested labeled control flow by strict translation only.
+The complete frontend command passes twenty logical proof files and twelve
+expected rejections.
+
+Run `python3 verification/tools/creusot_closures.py` for the separate closure
+correspondence suite. Ten positive functions pass strict erasure translation;
+eleven negatives reject changed bodies, capture choice/order/mode, read-before-
+write timing, effect order, binder types/counts, nested changes and unsupported
+complex parameter/body patterns. Callback-driving helpers are trusted fixture
+scaffolding; these are correspondence checks, not logical helper proofs.
+Independent review caught lost captured-read timing and lossy body patterns in
+the draft extension; the final feature retains reads and rejects those patterns.
 
 The dedicated suite and page-authority proofs are the qualification performed
 here. The Nix override disables the frontend package's upstream check phase;

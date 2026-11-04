@@ -5,6 +5,7 @@ From the repository root:
 ```sh
 python3 verification/tools/creusot.py setup
 python3 verification/tools/creusot_frontend.py
+python3 verification/tools/creusot_closures.py
 ```
 
 The [enum fixture](enum_casts.rs) qualifies the
@@ -17,7 +18,19 @@ modes.
 The [loop fixture](continue.rs) adds two ordinary/nested-continue proofs with
 renamed loop labels and checked termination variants. Changed operation kind
 and changed target-loop controls must fail erasure. In total fifteen positive
-proof files and eight expected rejections pass.
+proof files and eight expected rejections cover that original subset.
+
+The [literal fixture](enum_literals.rs) adds three proved functions and two
+controls distinguishing an explicit enum discriminant from its implicit offset.
+The [for fixture](for_loops.rs) adds two proved count/evaluation functions and
+two erasure controls. Borrowed-temporary and nested-label functions are checked
+by strict translation only. In total twenty logical proof files and twelve
+expected rejections pass.
+
+The separate [closure fixture](closures.rs) checks ten positive source erasures
+and eleven designated rejections, including captured read timing and unsupported
+patterns. These translate strictly; callback-driving helpers are not logically
+proved. See the [toolchain scope](../../../docs/creusot-toolchain.md).
 
 The runner also checks a false literal expectation, an altered erased body and
 unsupported enum representations/constructors/logical targets. Every other

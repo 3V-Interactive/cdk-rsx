@@ -17,12 +17,16 @@ from creusot_report import parse_report, validate_report, report_goals, proof_co
 ROOT = creusot.ROOT
 FIXTURE = ROOT / 'verification/proofs/toolchain/creusot/enum_casts.rs'
 CONTINUE_FIXTURE = FIXTURE.with_name('continue.rs')
+LITERAL_FIXTURE = FIXTURE.with_name('enum_literals.rs')
+FOR_FIXTURE = FIXTURE.with_name('for_loops.rs')
 CACHE = creusot.TEMP / 'creusot-frontend-owner'
 FUNCTIONS = ('checked_byte', 'checked_byte_bv', 'checked_wide', 'checked_wide_bv',
              'checked_native', 'checked_native_bv', 'logical_byte', 'logical_wide',
              'logical_native', 'logic_context', 'logic_context_bv',
              'ghost_program_context', 'ghost_program_context_bv')
 CONTINUE_FUNCTIONS = ('checked_simple', 'checked_nested')
+LITERAL_FUNCTIONS = ('checked_literal_control', 'checked_literal_is_control', 'checked_literal_after_control')
+FOR_FUNCTIONS = ('checked_count', 'checked_named_effectful')
 
 
 def require(condition, message):
@@ -79,7 +83,8 @@ def run():
         home = CACHE / 'cargo-home'
         if not home.exists():
             shutil.copytree(creusot.INSTALL / 'cargo-home', home)
-        paths = [FIXTURE, CONTINUE_FIXTURE, Path(__file__), Path(creusot.__file__),
+        paths = [FIXTURE, CONTINUE_FIXTURE, LITERAL_FIXTURE, FOR_FIXTURE,
+                 Path(__file__), Path(creusot.__file__),
                  Path(creusot.__file__).with_suffix('.toml'),
                  Path(creusot.__file__).with_suffix('.nix'),
                  ROOT / 'verification/tools/creusot_report.py',
@@ -118,21 +123,49 @@ def run():
         cases += [('continue-positive', continued),
                   ('continue-break', continued.replace(anchor, "if j == 1 { break 'attempts; }")),
                   ('continue-target', continued.replace(anchor, "if j == 1 { continue 'rounds; }"))]
+        literals = LITERAL_FIXTURE.read_text()
+        variant_anchor = 'fn checked_literal_control() -> u8 { Tag::Control as u8 }'
+        offset_anchor = 'fn checked_literal_after_control() -> u8 { Tag::AfterControl as u8 }'
+        require(literals.count(variant_anchor) == 1, 'Literal variant mutation anchor changed')
+        require(literals.count(offset_anchor) == 1, 'Literal scalar mutation anchor changed')
+        cases += [('literal-positive', literals),
+                  ('literal-variant', literals.replace(variant_anchor,
+                      variant_anchor.replace('Tag::Control', 'Tag::Runtime'))),
+                  ('literal-offset', literals.replace(offset_anchor,
+                      offset_anchor.replace('Tag::AfterControl', 'Tag::Control')))]
+        for_source = FOR_FIXTURE.read_text()
+        require(for_source.count('mod proof {') == 1, 'For fixture proof-module anchor changed')
+        for_prefix, for_checked = for_source.split('mod proof {', 1)
+        body_anchor = 'for _ in 0..n { total += 1; }'
+        iterator_anchor = 'for _ in { *calls += 1; steps } { total += 1; }'
+        require(for_checked.count(body_anchor) == 1, 'For body-control anchor changed')
+        require(for_checked.count(iterator_anchor) == 1, 'For iterator-control anchor changed')
+        cases += [('for-positive', for_source), ('for-translation-positive', for_source),
+                  ('for-body', for_prefix + 'mod proof {' + for_checked.replace(body_anchor,
+                      body_anchor.replace('total += 1;', 'total += 2;'))),
+                  ('for-iterator', for_prefix + 'mod proof {' + for_checked.replace(iterator_anchor,
+                      iterator_anchor.replace('steps }', '(0..n / 2) }')))]
         try:
             for label, source in cases:
                 directory = output / label
                 stage(directory, source)
-                args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', 'proof']
-                if label not in ('positive', 'wrong-tag', 'continue-positive'):
+                selected = 'translation' if label == 'for-translation-positive' else 'proof'
+                args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', selected]
+                if label not in ('positive', 'wrong-tag', 'continue-positive', 'literal-positive', 'for-positive'):
                     args.append('--only=coma')
                 args += ['--', '--locked', '--offline']
                 with (directory / 'run.log').open('w') as log:
                     process = subprocess.run(args, cwd=directory, env=env,
                                              stdout=log, stderr=subprocess.STDOUT, timeout=240)
                 log = (directory / 'run.log').read_text()
-                if label in ('positive', 'continue-positive'):
-                    require(process.returncode == 0, 'Positive enum fixture failed: ' + str(directory))
-                    functions = CONTINUE_FUNCTIONS if label == 'continue-positive' else FUNCTIONS
+                if label == 'for-translation-positive':
+                    require(process.returncode == 0, 'Positive for-erasure translation failed: ' + str(directory))
+                    print('PASS for-translation-positive: strict erasure translated (not logically proved)', flush=True)
+                elif label in ('positive', 'continue-positive', 'literal-positive', 'for-positive'):
+                    require(process.returncode == 0, 'Positive frontend fixture failed: ' + str(directory))
+                    functions = (CONTINUE_FUNCTIONS if label == 'continue-positive' else
+                                 FOR_FUNCTIONS if label == 'for-positive' else
+                                 LITERAL_FUNCTIONS if label == 'literal-positive' else FUNCTIONS)
                     print('PASS ' + label + ': ' + str(check_reports(directory, functions=functions)), flush=True)
                 elif label == 'wrong-tag':
                     require(process.returncode != 0 and 'Goal Coma.vc_checked_byte:' in log
@@ -142,6 +175,12 @@ def run():
                     require(process.returncode != 0, 'Unsupported/altered source was accepted: ' + label)
                     if label == 'erasure' or label.startswith('continue-'):
                         name = 'checked_byte' if label == 'erasure' else 'checked_nested'
+                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                    elif label in ('literal-variant', 'literal-offset'):
+                        name = 'checked_literal_control' if label == 'literal-variant' else 'checked_literal_after_control'
+                        require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                    elif label in ('for-body', 'for-iterator'):
+                        name = 'checked_count' if label == 'for-body' else 'checked_named_effectful'
                         require_rejection(log, 'failed #[erasure] check for proof::' + name)
                     elif label == 'payload':
                         require_rejection(log, 'non-primitive cast')
