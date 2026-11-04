@@ -87,6 +87,7 @@ impl<B: Backing> Pool<B> {
     #[requires(boundary_consistent(control_words(**words), HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
     #[requires(boundary_consistent(control_words(**words), END_OFFSET, END_SUMMARY_OFFSET))]
     #[ensures(bound(^self, ^*words) && partition(control_words(^*words)))]
+    #[ensures((^self).config == (*self).config)]
     #[ensures(pool_key(^self) == pool_key(*self) && (^*words).ward() == (**words).ward())]
     #[ensures(free_consistent(control_words(**words)) ==> free_consistent(control_words(^*words)))]
     #[ensures(boundary_consistent(control_words(^*words), HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
