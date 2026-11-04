@@ -8,11 +8,20 @@ BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
-METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize', 'validate')
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize', 'validate', 'claim')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
 } | {
+    **{f'claim/{name}/proof.json': f'vc_{name}' for name in (
+        'rounded_alignment', 'candidate_arithmetic', 'padded_result', 'subtracted_result',
+        'unbase_candidate', 'search_progress', 'payload_geometry', 'claim_owner',
+        'header_advance', 'marked_valid', 'free_interval_frame', 'claim_effects',
+        'prefix_choice', 'claim_positive_witness',
+    )},
+    'claim/impl_Pool_B/claim_proof/proof.json': 'vc_claim_proof_B',
+    'claim/claim_without_growth/proof.json': 'vc_claim_without_growth_B',
+    'claim/claim_invalid_client/proof.json': 'vc_claim_invalid_client_B',
     'provider/impl_PhysicalState/control/proof.json': "vc_control'0",
     'provider/impl_PhysicalState/control_mut/proof.json': 'vc_control_mut',
     'initialize/impl_Pool_B/initialize_proof/proof.json': 'vc_initialize_proof_B',
