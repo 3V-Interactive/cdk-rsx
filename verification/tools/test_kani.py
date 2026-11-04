@@ -83,6 +83,27 @@ class ReportValidationTests(unittest.TestCase):
         value['verification_results']['results'].pop()
         self.reject(value, 'buddy')
 
+    def test_buddy_bins_checkpoint_requires_complete_producer_set(self):
+        names = sorted(kani.EXPECTED_HARNESSES['buddy-bins'])
+        value = report()
+        template = value['verification_results']['results'][0]
+        value['verification_results']['results'] = [
+            dict(copy.deepcopy(template), harness_id=name) for name in names
+        ]
+        value['verification_results']['summary'].update(
+            executed=len(names), total_harnesses=len(names), successful=len(names))
+        kani.validate_report(value, 'buddy-bins', 0)
+        value['verification_results']['results'].pop()
+        self.reject(value, 'buddy-bins')
+
+    def test_bin_negative_requires_its_designated_predecessor_failure(self):
+        value = report(negative=True)
+        result = value['verification_results']['results'][0]
+        result['harness_id'] = next(iter(kani.EXPECTED_HARNESSES['buddy-bins-negative']))
+        self.reject(value, 'buddy-bins-negative', 1)
+        result['checks'][0]['description'] = kani.NEGATIVE_CONTROLS['buddy-bins-negative']
+        kani.validate_report(value, 'buddy-bins-negative', 1)
+
     def test_missing_harness_despite_success_summary(self):
         value = report()
         value['verification_results']['results'].pop()
