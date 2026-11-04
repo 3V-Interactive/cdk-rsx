@@ -19,6 +19,7 @@ EXPECTED = {
     'initialize/blank_tables_valid/proof.json': 'vc_blank_tables_valid',
     'initialize/assemble_initialized/proof.json': 'vc_assemble_initialized',
     'initialize/initialize_without_growth/proof.json': 'vc_initialize_without_growth_B',
+    'lifecycle/initialized_is_saved_valid/proof.json': 'vc_initialized_is_saved_valid',
     'owner_chunk/proof.json': 'vc_owner_chunk',
     'admitted_owner_update_exists/proof.json': 'vc_admitted_owner_update_exists',
     'install_client/proof.json': 'vc_install_client_B',
