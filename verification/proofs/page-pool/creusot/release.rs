@@ -62,6 +62,22 @@ pub(super) fn release_keeps_partition(
 fn release_table_frame(before: Snapshot<Seq<u64>>, headed: Snapshot<Seq<u64>>,
     ended: Snapshot<Seq<u64>>, after: Snapshot<Seq<u64>>, start: usize, last: usize) {}
 
+/// Every exact run containing the candidate's head has the candidate's identity.
+#[check(ghost)]
+#[ensures(forall<other: Run> exact_run(*image, owner, candidate)
+    && exact_run(*image, owner, other)
+    && other.start <= candidate.start && candidate.start < other.start + other.count
+    ==> equality::same_fields(other, candidate))]
+fn exact_run_candidates_unique(image: Snapshot<Seq<u64>>, owner: u64, candidate: Run) {
+    proof_assert!(forall<other: Run> exact_run(*image, owner, candidate)
+        && exact_run(*image, owner, other)
+        && other.start <= candidate.start && candidate.start < other.start + other.count
+        ==> other.start == candidate.start);
+    proof_assert!(forall<other: Run> exact_run(*image, owner, candidate)
+        && exact_run(*image, owner, other) && other.start == candidate.start
+        ==> other.count == candidate.count);
+}
+
 impl<B: Backing> Pool<B> {
     #[erasure(Pool::<B>::release)]
     #[requires(bound(*self, **words) && partition(control_words(**words)))]
@@ -80,6 +96,7 @@ impl<B: Backing> Pool<B> {
         ==> (control_words(^*words))[i] == (control_words(**words))[i])]
     #[ensures(match result {
         Ok(()) => !equality::same_variant(owner, Owner::Control) && exact_run(control_words(**words), owner as u64, run)
+            && run.start + run.count <= committed_model(control_words(**words))
             && (forall<q: usize> q < MAX_PAGES ==> owner_bits(control_words(^*words), q) ==
                 if run.start <= q && q < run.start + run.count { 0u64 }
                 else { owner_bits(control_words(**words), q) })
@@ -88,12 +105,16 @@ impl<B: Backing> Pool<B> {
             && (forall<q: usize> q < MAX_PAGES ==> table_bit(control_words(^*words), END_OFFSET, q) ==
                 if q == run.start + run.count - 1usize { false }
                 else { table_bit(control_words(**words), END_OFFSET, q) }),
-        Err(PoolError::Invalid) => control_words(^*words) == control_words(**words),
+        Err(PoolError::Invalid) => control_words(^*words) == control_words(**words)
+            && (equality::same_variant(owner, Owner::Control)
+                || !exact_run(control_words(**words), owner as u64, run)),
         _ => false,
     })]
     pub unsafe fn release_proof(&mut self, owner: Owner, run: Run,
         mut words: Ghost<&mut Perm<*const [u64]>>) -> Result<(), PoolError> {
         let before = snapshot!(control_words(**words));
+        proof_assert!(owner as u64 != 0u64);
+        ghost!(exact_run_candidates_unique(before, owner as u64, run));
         if owner_eq(&owner, &Owner::Control)
             || run.count == 0
             || option_run_ne(&self.containing_proof(owner, run.start, ghost!(&**words)), &Some(run))
@@ -122,4 +143,21 @@ impl<B: Backing> Pool<B> {
             run.start + run.count - 1));
         Ok(())
     }
+}
+
+
+/// A checked ordinary client: every admitted exact non-Control run is accepted.
+#[requires(bound(*pool, **words) && partition(control_words(**words)))]
+#[requires(committed_model(control_words(**words)) <= MAX_PAGES)]
+#[requires(forall<q: usize> committed_model(control_words(**words)) <= q && q < MAX_PAGES ==>
+    owner_bits(control_words(**words), q) == 0u64)]
+#[requires(boundary_consistent(control_words(**words), HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
+#[requires(boundary_consistent(control_words(**words), END_OFFSET, END_SUMMARY_OFFSET))]
+#[requires(!equality::same_variant(owner, Owner::Control)
+    && exact_run(control_words(**words), owner as u64, run))]
+#[ensures(match result { Ok(()) => true, _ => false })]
+#[ensures(partition(control_words(^*words)))]
+pub(super) unsafe fn release_exact_client<B: Backing>(pool: &mut Pool<B>, owner: Owner, run: Run,
+    mut words: Ghost<&mut Perm<*const [u64]>>) -> Result<(), PoolError> {
+    unsafe { pool.release_proof(owner, run, ghost!(&mut **words)) }
 }
