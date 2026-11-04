@@ -222,6 +222,8 @@ impl VecMemory {
     pub fn new() -> Self {
         Self::default()
     }
+    /// Create a plain byte image. Retained initialization requires a whole-page
+    /// length, including an empty image.
     pub fn from_bytes(bytes: Vec<u8>) -> Self {
         Self {
             bytes,
@@ -287,6 +289,8 @@ fn pool_error(error: page_pool::PoolError) -> Error {
 struct VecBacking<'a>(&'a mut Vec<u8>);
 // SAFETY: the Vec is exclusively borrowed for this short provider operation;
 // no payload pointer survives a relocation and control_ptr is reacquired.
+// Retained initialization/reopen admit only whole-page images; extent claims
+// preserve that length invariant, so newly exposed pages are entirely zero.
 unsafe impl page_pool::Backing for VecBacking<'_> {
     fn control_ptr(&self) -> *mut u8 {
         self.0.as_ptr().cast_mut()
@@ -365,6 +369,11 @@ unsafe impl Memory for VecMemory {
     fn initialize_retained_storage(&mut self) -> Result<()> {
         if self.sparse {
             return Err(Error::InvalidInput("retained provider already initialized"));
+        }
+        // A preserved partial tail would become nonzero "new" page contents
+        // on later growth. Reject before formatting or changing image mode.
+        if !self.bytes.len().is_multiple_of(page_pool::PAGE_BYTES) {
+            return Err(Error::InvalidInput("retained image is not page aligned"));
         }
         // SAFETY: formatting owns an uninstalled image and no payload loan.
         let mut pool = unsafe {
@@ -548,6 +557,40 @@ unsafe impl Memory for VecMemory {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retained_initialization_rejects_partial_pages_before_mutation() {
+        let page = page_pool::PAGE_BYTES;
+        for len in [1, page_pool::ROOT_BYTES, page - 1, page + 1] {
+            let bytes = vec![0xa5; len];
+            let mut memory = VecMemory::from_bytes(bytes.clone());
+            assert_eq!(
+                memory.initialize_retained_storage(),
+                Err(Error::InvalidInput("retained image is not page aligned"))
+            );
+            assert_eq!(memory.as_bytes(), bytes);
+            assert!(!memory.sparse);
+        }
+    }
+
+    #[test]
+    fn aligned_initialization_preserves_root_and_grows_zero_store_pages() -> Result<()> {
+        let page = page_pool::PAGE_BYTES;
+        let mut memory = VecMemory::from_bytes(vec![0xa5; page]);
+        memory.initialize_retained_storage()?;
+        memory.validate_retained_storage()?;
+        assert_eq!(
+            &memory.as_bytes()[..page_pool::ROOT_BYTES],
+            &[0xa5; page_pool::ROOT_BYTES]
+        );
+        let offset = memory.allocate_retained_extent(page as u64, page as u64)?;
+        assert_eq!(offset, page as u64);
+        memory.with_retained_bytes(offset, page, |bytes| {
+            assert!(bytes.iter().all(|byte| *byte == 0));
+            Ok(())
+        })?;
+        memory.validate_retained_storage()
+    }
 
     #[test]
     fn native_provider_excludes_runtime_holes_and_reopens_exact_ownership() -> Result<()> {
