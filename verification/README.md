@@ -13,6 +13,8 @@ The [pilot results](docs/allocator-pilot.md) distinguish passing checks from the
 remaining page-ownership and platform proof obligations.
 The [page-authority work](docs/page-authority.md) adds Verus ownership theorems
 and Creusot checks connecting annotated methods to production source.
+The [parallel workflow](docs/parallel.md) describes isolated proof worktrees,
+contract ownership, integration checks and cleanup.
 
 ## Organization
 
