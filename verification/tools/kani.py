@@ -37,6 +37,8 @@ SUITES = {
     'buddy-negative': ('buddy_negative.rs', 1),
     'buddy-bins': ('buddy_bins.rs', 3),
     'buddy-bins-negative': ('buddy_bins_negative.rs', 1),
+    'slab-links': ('slab_links.rs', 6),
+    'slab-links-negative': ('slab_links_negative.rs', 1),
     'buddy-acquire-research': ('buddy_acquire_probe.rs', 1),
     'buddy-spans-research': ('buddy_spans.rs', 6),
     'count-ones': ('count_ones.rs', 1),
@@ -51,6 +53,7 @@ NEGATIVE_CONTROLS = {
     'buddy-negative': 'NEGATIVE_CONTROL_BUDDY_SHARED_WORD',
     'buddy-bins-negative': 'NEGATIVE_CONTROL_BIN_PREDECESSOR',
     'buddy-split-negative': 'NEGATIVE_CONTROL_ACQUIRED_CELL_FREE',
+    'slab-links-negative': 'NEGATIVE_CONTROL_SLAB_PREDECESSOR',
     'count-ones-negative': 'NEGATIVE_CONTROL_COUNT_ONES',
     'ceil32-negative': 'NEGATIVE_CONTROL_CEIL32',
 }
@@ -81,6 +84,12 @@ EXPECTED_HARNESSES = {
         'transient::proofs::page_rebin_exact_local_contract',
     },
     'buddy-bins-negative': {'transient::proofs::negative_link_preserves_old_head_predecessor'},
+    'slab-links': {
+        'transient::proofs::slab_link_heap', 'transient::proofs::slab_link_hinted',
+        'transient::proofs::slab_unlink_heap', 'transient::proofs::slab_unlink_hinted',
+        'transient::proofs::slab_roundtrip_heap', 'transient::proofs::slab_roundtrip_hinted',
+    },
+    'slab-links-negative': {'transient::proofs::negative_link_preserves_old_slab_predecessor'},
     'buddy-acquire-research': {'transient::proofs::fresh_minimum_exact_header'},
     'buddy-spans-research': {
         'transient::proofs::two_minimum_spans',
@@ -255,6 +264,8 @@ def run(suite, timeout):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_support.rs')
         if suite in ('buddy-acquire-research', 'buddy-spans-research'):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_span_support.rs')
+        if suite in ('slab-links', 'slab-links-negative'):
+            sources.append(VERIFY / 'proofs/allocator/kani/slab_support.rs')
         production_source = sources[1]
         original = sources[1].read_bytes()
         tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
