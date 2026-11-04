@@ -31,6 +31,7 @@ PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'control.rs', 'queries.rs', 'bit_queries.rs', 'updates.rs',
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
     'boundary_bits.rs', 'lookup.rs', 'equality.rs',
+    'validation_helpers.rs', 'validation.rs',
 ))
 ERASURE_TARGETS = PROOF_DIR / 'equality_targets.rs'
 
