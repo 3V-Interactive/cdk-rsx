@@ -30,6 +30,7 @@ PROOF_DIR = PROOF.parent
 PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'control.rs', 'queries.rs', 'bit_queries.rs', 'updates.rs',
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'equality.rs',
+    'boundary_bits.rs', 'lookup.rs',
 ))
 ERASURE_TARGETS = PROOF_DIR / 'equality_targets.rs'
 

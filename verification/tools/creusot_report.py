@@ -8,7 +8,7 @@ BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
-METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free')
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
@@ -58,6 +58,22 @@ EXPECTED = {
         'owner_model_matches_oracle', 'run_model_matches_oracle',
         'owner_eq_client', 'owner_ne_client', 'run_eq_client', 'run_ne_client',
     )},
+    'boundary_bits/last_set_bit/proof.json': 'vc_last_set_bit',
+    'boundary_bits/boundary_in_word/proof.json': 'vc_boundary_in_word',
+    'boundary_bits/boundary_bit_cases/proof.json': 'vc_boundary_bit_cases',
+    'lookup/boundary_geometry/proof.json': 'vc_boundary_geometry',
+    'lookup/boundary_word_correspondence/proof.json': 'vc_boundary_word_correspondence',
+    'lookup/boundary_summary_geometry/proof.json': 'vc_boundary_summary_geometry',
+    'lookup/boundary_summary_correspondence/proof.json': 'vc_boundary_summary_correspondence',
+    'lookup/clear_words_pages/proof.json': 'vc_clear_words_pages',
+    'lookup/boundary_candidate/proof.json': 'vc_boundary_candidate',
+    'lookup/live_head/proof.json': 'vc_live_head',
+    'lookup/live_end/proof.json': 'vc_live_end',
+    'lookup/nearest_unique/proof.json': 'vc_nearest_unique',
+    'lookup/lookup_full_cases/proof.json': 'vc_lookup_full_cases',
+    'lookup/lookup_adjacent_cases/proof.json': 'vc_lookup_adjacent_cases',
+    'lookup/impl_Pool_B/adjacent_boundary_proof/proof.json': 'vc_adjacent_boundary_proof_B',
+    'lookup/impl_Pool_B/containing_proof/proof.json': 'vc_containing_proof_B',
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
