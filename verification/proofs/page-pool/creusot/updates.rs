@@ -162,6 +162,7 @@ impl<B: Backing> Pool<B> {
     #[ensures(forall<i> 0 <= i && i < (control_words(**words)).len()
         && !(OWNER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8)
         ==> (control_words(^*words))[i] == (control_words(**words))[i])]
+    #[ensures((^self).config == self.config)]
     pub(super) fn mark_proof(&mut self, owner: Owner, run: Run, mut words: Ghost<&mut Perm<*const [u64]>>) {
         let before = snapshot!(control_words(**words));
         ghost!(owner_code_range(owner));

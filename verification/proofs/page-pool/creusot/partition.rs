@@ -90,6 +90,7 @@ pub(super) fn mark_keeps_partition(
     ==> boundary_consistent(control_words(^*words), HEAD_OFFSET, HEAD_SUMMARY_OFFSET))]
 #[ensures(boundary_consistent(control_words(**words), END_OFFSET, END_SUMMARY_OFFSET)
     ==> boundary_consistent(control_words(^*words), END_OFFSET, END_SUMMARY_OFFSET))]
+#[ensures((^pool).config == pool.config)]
 pub(super) fn mark_preserves_partition<B: Backing>(
     pool: &mut Pool<B>, owner: Owner, run: Run, mut words: Ghost<&mut Perm<*const [u64]>>,
 ) {
