@@ -9,6 +9,8 @@ python3 verification/tools/kani.py run geometry
 python3 verification/tools/kani.py run contracts
 python3 verification/tools/kani.py run pointer-fit
 python3 verification/tools/kani.py run negative
+python3 verification/tools/kani.py run buddy
+python3 verification/tools/kani.py run buddy-negative
 ```
 
 Setup installs Kani and its compiler under ignored `verification/tmp/`, using
@@ -23,6 +25,8 @@ revisions, and checks the source again after verification.
 | [Contracts](contracts.rs) | Check a wrapper's postcondition against production `span_bytes`, then prove a caller's arithmetic placement bounds using `stub_verified` | Demonstrates checked contract reuse; does not prove allocator placement or pointer memory safety |
 | [Pointer fit](pointer_fit.rs) | Allocate one page-sized arena, write a symbolic class/slot, recover its span/page header through production pointer masking, read the byte back | Feasibility within Kani's native memory model; no flat-Wasm-address or complete provenance proof |
 | [Negative control](negative.rs) | Deliberately claim every small class has exactly the requested size | Must produce the single designated assertion counterexample; compilation errors, timeouts and unrelated failures do not count |
+| [Buddy primitives](buddy.rs) | Actual `tree_index`, masks, `largest_order`, `set_free` and `clear_free`; exact bitmap effects, summaries and named-field framing; set/clear roundtrip | Every admitted native order/node and all eight symbolic u64 words, with initially consistent summaries; no free-forest/heap-history assumption needed for these primitive effects |
+| [Buddy negative control](buddy_negative.rs) | Deliberately claim clearing one order empties a shared summary word while another order still has a free node | Must fail only `NEGATIVE_CONTROL_BUDDY_SHARED_WORD` |
 
 The runner stages `transient.rs` verbatim in an ignored directory and appends a
 child module including the proof source. This gives the harness access to private
