@@ -153,7 +153,7 @@ class Reports(unittest.TestCase):
             root = Path(directory)
             self.create_directory(root)
             self.assertEqual(checker.validate_directory(root),
-                             {'files': 52, 'goal_count': 104, 'prover_leaves': 156})
+                             {'files': 68, 'goal_count': 136, 'prover_leaves': 204})
 
     def test_missing_and_unexpected_files(self):
         with tempfile.TemporaryDirectory() as directory:
