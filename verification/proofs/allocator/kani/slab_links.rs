@@ -45,7 +45,9 @@ fn unlink<const B: usize, const P: usize>() {
     node.next = next_ptr;
     previous.next = &mut node;
     next.previous = &mut node;
-    let old_head = if has_previous { prev_ptr } else { &mut node };
+    // The prefix before a nonnull predecessor is opaque to unlink. Its
+    // selected head may be any raw value and must remain exactly unchanged.
+    let old_head = if has_previous { heap.partial[domain][class] } else { &mut node };
     heap.partial[domain][class] = old_head;
     let queried = heap.partial[qd][qc];
     let page = heap.pages[qb][qo];

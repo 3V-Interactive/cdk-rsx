@@ -42,6 +42,9 @@ SUITES = {
     'buddy-bins-negative': ('buddy_bins_negative.rs', 1),
     'slab-links': ('slab_links.rs', 6),
     'slab-links-negative': ('slab_links_negative.rs', 1),
+    'slab-slots': ('slab_slots.rs', 2),
+    'slab-slots-negative': ('slab_slots_negative.rs', 1),
+    'slab-hinted-slots-research': ('slab_hinted_slots_research.rs', 2),
     'buddy-acquire-research': ('buddy_acquire_probe.rs', 1),
     'buddy-spans-research': ('buddy_spans.rs', 6),
     'count-ones': ('count_ones.rs', 1),
@@ -58,6 +61,7 @@ NEGATIVE_CONTROLS = {
     'buddy-split-negative': 'NEGATIVE_CONTROL_ACQUIRED_CELL_FREE',
     'slab-links-negative': 'NEGATIVE_CONTROL_SLAB_PREDECESSOR',
     'buddy-coalesce-negative': 'NEGATIVE_CONTROL_COALESCED_LEAF_FREE',
+    'slab-slots-negative': 'NEGATIVE_CONTROL_SLAB_NEXT_SLOT',
     'count-ones-negative': 'NEGATIVE_CONTROL_COUNT_ONES',
     'ceil32-negative': 'NEGATIVE_CONTROL_CEIL32',
 }
@@ -98,6 +102,13 @@ EXPECTED_HARNESSES = {
         'transient::proofs::slab_roundtrip_heap', 'transient::proofs::slab_roundtrip_hinted',
     },
     'slab-links-negative': {'transient::proofs::negative_link_preserves_old_slab_predecessor'},
+    'slab-slots': {
+        'transient::proofs::slab_bump_heap', 'transient::proofs::slab_reuse_heap',
+    },
+    'slab-slots-negative': {'transient::proofs::negative_bump_returns_following_slot'},
+    'slab-hinted-slots-research': {
+        'transient::proofs::slab_bump_hinted', 'transient::proofs::slab_reuse_hinted',
+    },
     'buddy-acquire-research': {'transient::proofs::fresh_minimum_exact_header'},
     'buddy-spans-research': {
         'transient::proofs::two_minimum_spans',
@@ -276,6 +287,8 @@ def run(suite, timeout):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_span_support.rs')
         if suite in ('slab-links', 'slab-links-negative'):
             sources.append(VERIFY / 'proofs/allocator/kani/slab_support.rs')
+        if suite in ('slab-slots', 'slab-slots-negative', 'slab-hinted-slots-research'):
+            sources.append(VERIFY / 'proofs/allocator/kani/slab_slot_support.rs')
         production_source = sources[1]
         original = sources[1].read_bytes()
         tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
