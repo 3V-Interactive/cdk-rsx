@@ -11,6 +11,7 @@ use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 
 #[path="initialize.rs"] mod initialize;
 #[path="lifecycle.rs"] mod lifecycle;
+#[path="claim.rs"] mod claim;
 #[path="bit_queries.rs"] mod bit_queries;
 #[path="queries.rs"] mod queries;
 #[path="updates.rs"] mod updates;
