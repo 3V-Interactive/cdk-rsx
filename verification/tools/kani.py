@@ -274,6 +274,7 @@ def run(suite, timeout):
         argv = [LAUNCHER / 'kani', main, '--target-dir', output / 'target', *args]
         if suite == 'contracts':
             argv += ['-Z', 'function-contracts', '-Z', 'stubbing']
+    sources += [Path(__file__), Path(__file__).with_suffix('.toml')]
     before = {str(p.relative_to(ROOT)): sha(p) for p in sources}
     if suite != 'page-pool':
         require(hashlib.sha256(original).hexdigest() == before[str(production_source.relative_to(ROOT))],
@@ -300,7 +301,8 @@ def run(suite, timeout):
     report = json.loads(result_path.read_text())
     summary = validate_report(report, suite, proc.returncode)
     print(json.dumps({'suite': suite, 'status': 'EXPECTED_COUNTEREXAMPLE' if suite in NEGATIVE_CONTROLS
-                      else 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
+                      else 'EXPERIMENTAL_UNQUALIFIED' if suite == 'contracts' else 'PASS',
+                      'summary': summary, 'output': str(output)}, indent=2))
     return {'output': str(output), 'exit_code': proc.returncode,
             'result_sha256': sha(result_path)}
 
