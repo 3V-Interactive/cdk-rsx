@@ -8,7 +8,7 @@ BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
-METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing')
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
@@ -74,6 +74,12 @@ EXPECTED = {
     'lookup/lookup_adjacent_cases/proof.json': 'vc_lookup_adjacent_cases',
     'lookup/impl_Pool_B/adjacent_boundary_proof/proof.json': 'vc_adjacent_boundary_proof_B',
     'lookup/impl_Pool_B/containing_proof/proof.json': 'vc_containing_proof_B',
+    **{f'option_equality/{name}/proof.json': f'vc_{name}' for name in (
+        'option_model_matches_oracle', 'option_run_eq_client', 'option_run_ne_client',
+    )},
+    'release/release_table_frame/proof.json': 'vc_release_table_frame',
+    'release/release_keeps_partition/proof.json': 'vc_release_keeps_partition',
+    'release/impl_Pool_B/release_proof/proof.json': 'vc_release_proof_B',
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
