@@ -3,6 +3,22 @@ use page_pool::Backing;
 
 const _: [(); 64] = [(); usize::BITS as usize];
 
+#[kani::proof]
+fn actual_run_byte_geometry() {
+    let start: usize = kani::any();
+    let count: usize = kani::any();
+    kani::assume(start <= page_pool::MAX_PAGES);
+    kani::assume(count <= page_pool::MAX_PAGES - start);
+    let run = page_pool::Run { start, count };
+    // Wider literal arithmetic is independent of the production usize
+    // multiplication. This proves numeric extents, not pointer validity.
+    assert!(run.address() as u128 == start as u128 * 65_536);
+    assert!(run.bytes() as u128 == count as u128 * 65_536);
+    assert!(run.address() as u128 + run.bytes() as u128 <= 6_442_450_944);
+    kani::cover!(start == 0 && count == page_pool::MAX_PAGES, "full-capacity numeric extent");
+    kani::cover!(start == page_pool::MAX_PAGES && count == 0, "empty extent at final endpoint");
+}
+
 fn ensure_contract<const SMALL: bool>() {
     let limit = if SMALL { profile::MemoryProfile::Wasm32 } else { profile::MemoryProfile::Wasm64 }
         .address_limit();

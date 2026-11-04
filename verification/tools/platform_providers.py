@@ -18,7 +18,8 @@ EXPECTED = {
     'platform': {'proofs::' + name for name in (
         'wasm32_profile_ensure', 'wasm64_profile_ensure', 'wasm32_profile_backing',
         'wasm64_profile_backing', 'actual_profiles_and_saved_constants_agree',
-        'actual_vec_bounds_is_read_only', 'actual_empty_vec_backing_nonallocating_paths')},
+        'actual_vec_bounds_is_read_only', 'actual_empty_vec_backing_nonallocating_paths',
+        'actual_run_byte_geometry')},
     'platform-negative': {'proofs::negative_success_need_not_grow'},
 }
 

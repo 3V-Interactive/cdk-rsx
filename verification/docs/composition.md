@@ -74,9 +74,13 @@ The page-authority work uses Verus for mathematical word and run-partition
 theorems and Creusot for annotated production methods. Creusot checks those
 methods' erased bodies against the originals with `--erasure-check=error`.
 The Creusot proofs establish their own bit arithmetic; they do not silently
-import the Verus results as axioms. The abstract Verus recovery theorem still
-needs a refinement proof for the production cursor loop before callers can
-treat it as a guarantee of `recover_runtime`.
+import the Verus results as axioms. A separate
+[source-linked recovery proof](workstreams/recovery.md) now checks the actual
+cursor: validation precedes mutation, each reclaimed Runtime run starts at the
+cursor, and every exact Store/Control run survives. It derives these guarantees
+from the checked validator, lookup and release contracts. It does not import
+the abstract Verus recovery theorem, prove payload safety or establish upgrade
+quiescence.
 
 The checked `mark_preserves_partition` client now gives a concrete source-level
 example: it calls the erasure-checked production marker, then proves the packed
@@ -93,6 +97,13 @@ DeepModel/oracle correspondence. Missing proofs or changed sources fail closed.
 The six wrappers remain explicit cross-verifier trust leaves: this mechanism
 does not make Kani and Creusot share a proof kernel. Standard-library default
 inequality and compiler correctness retain their stated trust boundary.
+
+The [buddy and bin checks](workstreams/engine.md) prove actual local bitmap and
+link effects. They do not yet export an arbitrary-history allocation contract.
+The [platform checks](workstreams/platform.md) verify actual wrapper arithmetic
+under explicitly modeled Wasm growth semantics. Pointer permissions, physical
+payload frames and provisioning remain separate obligations. A higher layer
+must not replace those missing guarantees with a broader assumed provider.
 
 
 The checked [lifecycle lemma](../proofs/page-pool/creusot/lifecycle.rs) connects
