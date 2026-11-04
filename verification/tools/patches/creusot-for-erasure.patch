@@ -1,0 +1,38 @@
+--- a/creusot-std-proc/src/creusot/invariant.rs
++++ b/creusot-std-proc/src/creusot/invariant.rs
+@@ -249,12 +249,11 @@
+     // This is indirectly enforced by typechecking the subsequent `produces` invariant.
+     // This may thus break if we change the order of invariants.
+     quote_spanned! {for_span=> {
+-        let mut #it = ::core::iter::IntoIterator::into_iter(#iter);
++        match ::core::iter::IntoIterator::into_iter(#iter) {
++        mut #it => {
+         let #iter_old = snapshot! { #it };
+-        let mut #produced;
+-        {#![allow(unused_assignments)]
+-         #produced = snapshot! { ::creusot_std::logic::Seq::empty() };}
+-        let _ = { #[creusot::before_loop] || {} };
++        let mut #produced = snapshot! { ::creusot_std::logic::Seq::empty() };
++        let _ = #[creusot::no_translate] #[creusot::before_loop] || {};
+         #(#outer)*
+         #lbl
+         loop {
+@@ -262,14 +261,16 @@
+             #variant
+             #(#invariants)*
+             match ::core::iter::Iterator::next(&mut #it) {
++                None => break,
+                 Some(#elem) => {
+                     {#![allow(unused_assignments)]
+                      #produced = snapshot! { #produced.inner().concat(::creusot_std::logic::Seq::singleton(#elem)) };}
+                     let #pat = #elem;
+                     #body
+                 },
+-                None => break,
+-            }
++            };
++        }
++        },
+         }
+     } }
+ }

@@ -1,0 +1,368 @@
+--- a/creusot/src/validate/erasure.rs
++++ b/creusot/src/validate/erasure.rs
+@@ -22,8 +22,10 @@
+     ItemLocalId,
+     def_id::{DefId, LocalDefId},
+ };
++use rustc_hir_typeck::expr_use_visitor::PlaceBase;
+ use rustc_macros::{TyDecodable, TyEncodable, TypeFoldable, TypeVisitable};
+ use rustc_middle::{
++    hir::place::ProjectionKind,
+     middle::region::{Scope, ScopeTree},
+     mir,
+     thir::{self, AdtExpr, ArmId, BlockId, ExprId, ExprKind, PatKind, StmtId, Thir},
+@@ -341,6 +343,8 @@
+     Guard,
+     // Append to retain existing serialized tag numbers in erasure metadata.
+     Continue,
++    /// Ordinary runtime closure: exact kind/signature/capture types live in Ty.
++    Closure(ty::Ty<'tcx>),
+ }
+ 
+ impl<'tcx> AnfOp<'tcx> {
+@@ -493,6 +497,10 @@
+         #[type_foldable(identity)]
+         Scope,
+     ),
++    /// Index of an exact captured place in the current closure environment.
++    CaptureSlot(u32),
++    /// Capture mode is compared separately from its erased initializer value.
++    CaptureMode(u8),
+ }
+ 
+ #[derive(Clone, Debug, PartialEq, Eq, TypeVisitable, TypeFoldable, TyDecodable, TyEncodable)]
+@@ -760,6 +768,42 @@
+         Ok(AnfPattern::Ctor(Ctor::Tuple, args, self.span()))
+     }
+ 
++    // A closure has a fresh local-variable namespace. Free places are bound to
++    // the compiler's ordered capture slots; no outer ItemLocalId enters its body.
++    fn captured_place(&self, expr: ExprId) -> Option<(thir::LocalVarId, Vec<ProjectionKind>)> {
++        match self.unscope(expr) {
++            ExprKind::UpvarRef { var_hir_id, .. } => Some((*var_hir_id, vec![])),
++            ExprKind::Deref { arg } => {
++                let (base, mut projections) = self.captured_place(*arg)?;
++                projections.push(ProjectionKind::Deref);
++                Some((base, projections))
++            }
++            ExprKind::Field { lhs, variant_index, name } => {
++                let (base, mut projections) = self.captured_place(*lhs)?;
++                projections.push(ProjectionKind::Field(*name, *variant_index));
++                Some((base, projections))
++            }
++            _ => None,
++        }
++    }
++
++    fn capture_slot(&self, expr: ExprId) -> Option<u32> {
++        if !matches!(self.tcx.def_kind(self.def_id), rustc_hir::def::DefKind::Closure) {
++            return None;
++        }
++        let (base, projections) = self.captured_place(expr)?;
++        self.tcx.closure_captures(self.def_id).iter().position(|capture| {
++            let same_base = match capture.place.base {
++                PlaceBase::Local(id) => id == base.0,
++                PlaceBase::Upvar(id) => id.var_path.hir_id == base.0,
++                _ => false,
++            };
++            same_base && capture.place.projections.len() == projections.len()
++                && capture.place.projections.iter().zip(&projections)
++                    .all(|(left, right)| left.kind == *right)
++        }).map(|index| index as u32)
++    }
++
+     fn a_normal_form_expr(
+         &mut self,
+         expr_id: ExprId,
+@@ -774,6 +818,13 @@
+             });
+             AnfValue::Var(Var::ExprId(expr_id))
+         };
++        if let Some(slot) = self.capture_slot(expr_id) {
++            // A capture is a place, not an immutable alias to its current value.
++            // Record evaluation now so writes cannot move across this read.
++            let place = AnfPlace::immut(AnfValue::CaptureSlot(slot));
++            let value = bind_var(stmts, AnfOp::read((AnfValue::Borrow(place.into()), expr.span)));
++            return Ok((value, expr.span));
++        }
+         use ExprKind::*;
+         let value = match &expr.kind {
+             // Loop labels are encoded via Scope { value: Loop {} }
+@@ -811,8 +862,59 @@
+                     bind_var(stmts, AnfOp::read((borrow, expr.span)))
+                 }
+                 Some(VarValue::Value(v)) => v.clone(),
++                None if matches!(self.tcx.def_kind(self.def_id), rustc_hir::def::DefKind::Closure)
++                    && !is_ghost_or_snap(self.tcx, expr.ty) => {
++                    return Err(self.unsupported_syntax(expr.span, "unbound runtime local in closure"));
++                }
+                 None => AnfValue::Unit,
+             },
++            Closure(box thir::ClosureExpr { closure_id, upvars, movability, .. }) => {
++                if movability.is_some() || !matches!(expr.ty.kind(), ty::TyKind::Closure(..)) {
++                    return Err(self.unsupported_syntax(expr.span, "unsupported closure kind"));
++                }
++                let captures = self.tcx.closure_captures(*closure_id);
++                if captures.len() != upvars.len() {
++                    return Err(self.unsupported_syntax(expr.span, "unsupported closure capture layout"));
++                }
++                let mut args = Vec::new();
++                for (value, capture) in upvars.iter().zip(captures) {
++                    // Visit each capture initializer in order, retaining its effects.
++                    let value = self.a_normal_form_expr(*value, stmts)?;
++                    let mode = match capture.info.capture_kind {
++                        ty::UpvarCapture::ByRef(ty::BorrowKind::Immutable) => 0,
++                        ty::UpvarCapture::ByRef(ty::BorrowKind::UniqueImmutable) => 1,
++                        ty::UpvarCapture::ByRef(ty::BorrowKind::Mutable) => 2,
++                        ty::UpvarCapture::ByValue => 3,
++                        ty::UpvarCapture::ByUse => {
++                            return Err(self.unsupported_syntax(expr.span, "unsupported ByUse closure capture"));
++                        }
++                    };
++                    args.push((AnfValue::CaptureMode(mode), value.1));
++                    args.push(value);
++                }
++                let closure_thir = match self.ctx {
++                    Some(ctx) => ctx.thir_body(*closure_id),
++                    None => self.tcx.thir_body(*closure_id).unwrap_or_else(|error| error.raise_fatal()),
++                };
++                let closure_thir_ref = closure_thir.0.borrow();
++                // Complex destructuring has field/binding details not represented by
++                // the old generic pattern matcher. Reject it until modeled exactly.
++                for param in &closure_thir_ref.params {
++                    if let Some(pattern) = &param.pat {
++                        match pattern.kind {
++                            PatKind::Wild | PatKind::Binding {
++                                mode: BindingMode(ByRef::No, _), subpattern: None, ..
++                            } => {},
++                            _ => return Err(self.unsupported_syntax(pattern.span,
++                                "unsupported closure parameter pattern")),
++                        }
++                    }
++                }
++                drop(closure_thir_ref);
++                let body = a_normal_form_(self.tcx, self.ctx, *closure_id,
++                    closure_thir, self.level).ok_or(())?;
++                bind_var(stmts, AnfOp::control(OpTag::Closure(expr.ty), args, vec![body]))
++            }
+             Call { fun, args, .. } => {
+                 let fun = self.a_normal_form_expr(*fun, stmts)?;
+                 match fun.0 {
+@@ -1101,12 +1203,19 @@
+         expr_id: ExprId,
+         stmts: &mut Vec<AnfStmt<'tcx>>,
+     ) -> Result<AnfPlace<'tcx>, ()> {
++        if let Some(slot) = self.capture_slot(expr_id) {
++            return Ok(AnfPlace::immut(AnfValue::CaptureSlot(slot)));
++        }
+         let expr = &self.thir[expr_id];
+         use ExprKind::*;
+         match &expr.kind {
+             VarRef { id } => match self.alias.get(&id.0.local_id) {
+                 Some(VarValue::Mutable) => Ok(AnfPlace::mut_var(self.var(*id))),
+                 Some(VarValue::Value(v)) => Ok(AnfPlace::immut(v.clone())),
++                None if matches!(self.tcx.def_kind(self.def_id), rustc_hir::def::DefKind::Closure)
++                    && !is_ghost_or_snap(self.tcx, expr.ty) => {
++                    Err(self.unsupported_syntax(expr.span, "unbound runtime place in closure"))
++                }
+                 None => Ok(AnfPlace::immut(AnfValue::Unit)), // Ghost place
+             },
+             Deref { arg } => {
+@@ -1206,6 +1315,7 @@
+                 let _ = self.a_normal_form_expr(*expr, stmts)?;
+             }
+             Let { pattern, initializer, else_block, span, .. } => {
++                self.check_closure_pattern(pattern)?;
+                 let Some(initializer) = initializer else {
+                     return Err(
+                         self.unsupported_syntax(*span, "unsupported let without initializer")
+@@ -1277,7 +1387,18 @@
+         Ok(())
+     }
+ 
++    fn check_closure_pattern(&self, pat: &thir::Pat<'tcx>) -> Result<(), ()> {
++        if matches!(self.tcx.def_kind(self.def_id), rustc_hir::def::DefKind::Closure)
++            && !matches!(pat.kind, PatKind::Wild | PatKind::Binding {
++                mode: BindingMode(ByRef::No, _), subpattern: None, ..
++            }) {
++            return Err(self.unsupported_syntax(pat.span, "unsupported closure body pattern"));
++        }
++        Ok(())
++    }
++
+     fn a_normal_form_pat(&mut self, pat: &thir::Pat<'tcx>) -> Result<AnfPattern, ()> {
++        self.check_closure_pattern(pat)?;
+         use PatKind::*;
+         match &pat.kind {
+             Wild => Ok(AnfPattern::Wild),
+@@ -1329,7 +1450,10 @@
+     }
+ 
+     fn var(&self, hir_id: thir::LocalVarId) -> Var {
+-        assert!(hir_id.0.owner.def_id == self.def_id);
++        let owner = if matches!(self.tcx.def_kind(self.def_id), rustc_hir::def::DefKind::Closure) {
++            self.tcx.local_def_id_to_hir_id(self.def_id).owner.def_id
++        } else { self.def_id };
++        assert_eq!(hir_id.0.owner.def_id, owner);
+         Var::HirId(hir_id.0.local_id)
+     }
+ }
+@@ -1420,19 +1544,65 @@
+     level: rustc_errors::Level,
+     equate_var: HashMap<Var, Var>,
+     equate_label: HashMap<Scope, Scope>,
++    closure_ids: HashMap<DefId, DefId>,
++    strict_patterns: bool,
+ }
+ 
+ impl<'tcx> EqualityChecker<'tcx> {
+     fn new(tcx: TyCtxt<'tcx>, def_id: LocalDefId, level: rustc_errors::Level) -> Self {
+         let equate_var = HashMap::new();
+         let equate_label = HashMap::new();
+-        EqualityChecker { tcx, def_id, level, equate_var, equate_label }
++        EqualityChecker { tcx, def_id, level, equate_var, equate_label,
++            closure_ids: HashMap::new(), strict_patterns: false }
++    }
++
++    fn alpha<T: TypeFoldable<TyCtxt<'tcx>>>(&self, value: T) -> T {
++        struct Rename<'a, 'tcx> {
++            tcx: TyCtxt<'tcx>,
++            pairs: &'a HashMap<DefId, DefId>,
++        }
++        impl<'tcx> ty::TypeFolder<TyCtxt<'tcx>> for Rename<'_, 'tcx> {
++            fn cx(&self) -> TyCtxt<'tcx> { self.tcx }
++            fn fold_ty(&mut self, ty: ty::Ty<'tcx>) -> ty::Ty<'tcx> {
++                let ty = ty.super_fold_with(self);
++                if let ty::TyKind::Closure(id, args) = ty.kind()
++                    && let Some(mapped) = self.pairs.get(id) {
++                    ty::Ty::new_closure(self.tcx, *mapped, args)
++                } else { ty }
++            }
++        }
++        value.fold_with(&mut Rename { tcx: self.tcx, pairs: &self.closure_ids })
++    }
++
++    fn equate_tag(&mut self, left: OpTag<'tcx>, right: OpTag<'tcx>) -> bool {
++        match (left, right) {
++            (OpTag::Closure(left), OpTag::Closure(right)) => {
++                let (ty::TyKind::Closure(left_id, left_args), ty::TyKind::Closure(right_id, right_args)) =
++                    (left.kind(), right.kind()) else { return false };
++                if self.closure_ids.get(left_id).is_some_and(|mapped| mapped != right_id)
++                    || self.closure_ids.iter().any(|(old, mapped)| old != left_id && mapped == right_id) {
++                    return false;
++                }
++                self.closure_ids.insert(*left_id, *right_id);
++                // GenericArgs contains kind, complete signature and ordered capture
++                // types. Only constructor-paired closure IDs may be renamed.
++                NamelessGenericArgs(self.alpha(*left_args)) == NamelessGenericArgs(*right_args)
++            }
++            (OpTag::Call(f1, args1), OpTag::Call(f2, args2))
++            | (OpTag::Const(f1, args1), OpTag::Const(f2, args2)) => {
++                (f1 == f2 || self.closure_ids.get(&f1) == Some(&f2))
++                    && self.alpha(args1) == args2
++            }
++            _ => left == right,
++        }
+     }
+ 
+     fn equate_value(&self, v1: &AnfValue<'tcx>, v2: &AnfValue<'tcx>) -> bool {
+         use AnfValue::*;
+         match (v1, v2) {
+             (Unit, Unit) => true,
++            (CaptureSlot(left), CaptureSlot(right)) => left == right,
++            (CaptureMode(left), CaptureMode(right)) => left == right,
+             (Var(v1), Var(v2)) => {
+                 let Some(v1_) = self.equate_var.get(v1) else { return false };
+                 v1_ == v2
+@@ -1449,7 +1619,8 @@
+             (Field(variant1, field1, v1), Field(variant2, field2, v2)) => {
+                 variant1 == variant2 && field1 == field2 && self.equate_value(v1, v2)
+             }
+-            (Fn(f1, s1, _), Fn(f2, s2, _)) => f1 == f2 && s1 == s2,
++            (Fn(f1, s1, _), Fn(f2, s2, _)) =>
++                (f1 == f2 || self.closure_ids.get(f1) == Some(f2)) && self.alpha(*s1) == *s2,
+             (Cast(from1, to1, value1), Cast(from2, to2, value2)) => {
+                 from1 == from2 && to1 == to2 && self.equate_value(value1, value2)
+             }
+@@ -1476,6 +1647,18 @@
+     }
+ 
+     fn equate_pat(&mut self, pat1: &AnfPattern, pat2: &AnfPattern) -> Result<(), ()> {
++        if self.strict_patterns {
++            let same_shape = match (pat1, pat2) {
++                (AnfPattern::Var(_), AnfPattern::Var(_)) | (AnfPattern::Wild, AnfPattern::Wild) => true,
++                (AnfPattern::Ctor(c1, a1, _), AnfPattern::Ctor(c2, a2, _)) => c1 == c2 && a1.len() == a2.len(),
++                (AnfPattern::Deref(_), AnfPattern::Deref(_)) => true,
++                _ => false,
++            };
++            if !same_shape {
++                return Err(self.error(self.tcx.def_span(self.def_id), "#[erasure] closure binding",
++                    self.tcx.def_span(self.def_id), "target closure binding"));
++            }
++        }
+         match (pat1, pat2) {
+             (AnfPattern::Var(v1), AnfPattern::Var(v2)) => {
+                 self.new_var(*v1, *v2);
+@@ -1518,6 +1701,7 @@
+         // We try to compare the two blocks as far as we can to get more precise errors in case of mismatch,
+         // that's why we compare the lengths at the end.
+         for (left, right) in left.iter().zip(right) {
++            let tcx = self.tcx;
+             let debug_string = |tag| {
+                 use OpTag::*;
+                 match tag {
+@@ -1526,7 +1710,7 @@
+                     Call(def_id, subst) => {
+                         format!(
+                             " ({}{})",
+-                            self.tcx.def_path_str(def_id),
++                            tcx.def_path_str(def_id),
+                             if subst.0.len() == 0 {
+                                 String::new()
+                             } else {
+@@ -1537,7 +1721,7 @@
+                     _ => format!(" ({:?})", tag),
+                 }
+             };
+-            if left.rhs.tag != right.rhs.tag || left.rhs.args.len() != right.rhs.args.len() {
++            if !self.equate_tag(left.rhs.tag, right.rhs.tag) || left.rhs.args.len() != right.rhs.args.len() {
+                 return Err(self.error(
+                     left.span,
+                     format!("#[erasure] expression{}", debug_string(left.rhs.tag)),
+@@ -1555,8 +1739,17 @@
+                     ));
+                 }
+             }
+-            for (left, right) in left.rhs.arms.iter().zip(&right.rhs.arms) {
+-                self.equate(left, right)?;
++            for (left_arm, right_arm) in left.rhs.arms.iter().zip(&right.rhs.arms) {
++                if matches!(left.rhs.tag, OpTag::Closure(_)) {
++                    // ItemLocalId and labels are owner-local: never let nested
++                    // parameter/local mappings overwrite the enclosing function.
++                    let mut nested = EqualityChecker::new(self.tcx, self.def_id, self.level);
++                    nested.closure_ids = self.closure_ids.clone();
++                    nested.strict_patterns = true;
++                    nested.equate(left_arm, right_arm)?;
++                } else {
++                    self.equate(left_arm, right_arm)?;
++                }
+             }
+             match left.rhs.arms.len().cmp(&right.rhs.arms.len()) {
+                 Equal => {}
+@@ -1804,6 +1997,7 @@
+         use OpTag::*;
+         match tag {
+             Value => write!(f, "value"),
++            Closure(ty) => write!(f, "closure {ty:?}"),
+             Read => write!(f, "read"),
+             Assign(op) => self.print_assign_op(*op, f),
+             &Call(def_id, subst) => {
+@@ -1855,6 +2049,8 @@
+         use AnfValue::*;
+         match value {
+             Unit => write!(f, "()"),
++            CaptureSlot(slot) => write!(f, "capture[{slot}]"),
++            CaptureMode(mode) => write!(f, "capture_mode[{mode}]"),
+             Var(v) => self.print_var(*v, f),
+             Literal(lit, neg) => {
+                 if *neg {
