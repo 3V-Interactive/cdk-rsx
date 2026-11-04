@@ -4,6 +4,9 @@
 use super::*;
 use creusot_std::{ghost::Perm, logic::Seq, prelude::*};
 
+#[path = "boundary_bits.rs"] mod boundary_bits;
+#[path = "lookup.rs"] mod lookup;
+
 #[path="bit_queries.rs"] mod bit_queries;
 #[path="queries.rs"] mod queries;
 #[path="updates.rs"] mod updates;
