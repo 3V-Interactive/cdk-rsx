@@ -33,6 +33,8 @@ SUITES = {
     'buddy-negative': ('buddy_negative.rs', 1),
     'buddy-bins': ('buddy_bins.rs', 3),
     'buddy-bins-negative': ('buddy_bins_negative.rs', 1),
+    'buddy-acquire-research': ('buddy_acquire_probe.rs', 1),
+    'buddy-spans-research': ('buddy_spans.rs', 6),
 }
 
 NEGATIVE_CONTROLS = {
@@ -64,6 +66,15 @@ EXPECTED_HARNESSES = {
         'transient::proofs::page_rebin_exact_local_contract',
     },
     'buddy-bins-negative': {'transient::proofs::negative_link_preserves_old_head_predecessor'},
+    'buddy-acquire-research': {'transient::proofs::fresh_minimum_exact_header'},
+    'buddy-spans-research': {
+        'transient::proofs::two_minimum_spans',
+        'transient::proofs::minimum_then_maximum',
+        'transient::proofs::maximum_then_minimum',
+        'transient::proofs::split_next_order',
+        'transient::proofs::second_maximum_fails',
+        'transient::proofs::full_depth_split_and_coalesce',
+    },
     'negative': {'transient::proofs::negative_exact_size_class'},
     'contracts': {
         'transient::proofs::prove_span_contract',
@@ -218,8 +229,11 @@ def run(suite, timeout):
     else:
         proof = VERIFY / 'proofs/allocator/kani' / SUITES[suite][0]
         sources = [PLATFORM / 'allocation.rs', PLATFORM / 'transient.rs', proof]
-        if suite in ('buddy', 'buddy-negative', 'buddy-bins', 'buddy-bins-negative'):
+        if suite in ('buddy', 'buddy-negative', 'buddy-bins', 'buddy-bins-negative',
+                     'buddy-acquire-research', 'buddy-spans-research'):
             sources.append(VERIFY / 'proofs/allocator/kani/buddy_support.rs')
+        if suite in ('buddy-acquire-research', 'buddy-spans-research'):
+            sources.append(VERIFY / 'proofs/allocator/kani/buddy_span_support.rs')
         production_source = sources[1]
         original = sources[1].read_bytes()
         tail = ('\n#[cfg(kani)] mod proofs { include!(' + json.dumps(str(proof)) + '); }\n').encode()
