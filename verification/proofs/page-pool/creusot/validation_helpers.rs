@@ -2,7 +2,8 @@
 use super::*;
 use super::partition::{partition, partition_cell, partition_edge};
 use super::updates::{boundary_consistent, table_bit};
-use super::validation::{config_control, config_well_formed, saved_header, saved_coverage, saved_valid};
+use super::validation::{boundary_prefix, config_control, config_well_formed, coverage_prefix, free_prefix,
+    saved_header, saved_coverage, saved_valid};
 
 #[logic(open(super))]
 pub(super) fn scanned_cell(words: Seq<u64>, page: usize) -> bool {
@@ -100,6 +101,44 @@ pub(super) fn partition_scan_closed(image: Snapshot<Seq<u64>>, active: u8) {
             owner_bits(*image, MAX_PAGES - 1usize)
         } else { 0u64 });
     proof_assert!(partition(*image) ==> partition_cell(*image, MAX_PAGES - 1usize));
+}
+
+#[check(ghost)]
+#[requires(p < MAX_PAGES && coverage_prefix(*image, *config, pages, p@))]
+#[requires((owner_bits(*image, p) == 3u64) == config_control(*config, p))]
+#[requires(pages <= p ==> owner_bits(*image, p) == 0u64)]
+#[ensures(coverage_prefix(*image, *config, pages, p@ + 1))]
+pub(super) fn coverage_step(image: Snapshot<Seq<u64>>, config: Snapshot<Config>, pages: usize, p: usize) {
+    proof_assert!(forall<q: usize> q < MAX_PAGES && q@ < p@ + 1 ==>
+        ((owner_bits(*image, q) == 3u64) == config_control(*config, q))
+        && (pages <= q ==> owner_bits(*image, q) == 0u64));
+}
+
+#[check(ghost)]
+#[requires(config_well_formed(*config) && p < MAX_PAGES)]
+#[requires(protected.start == super::validation::protected_model(*config).start)]
+#[requires(protected.count == super::validation::protected_model(*config).count)]
+#[requires(control == (p < config.reserved_pages
+    || (p >= protected.start && p < protected.start + protected.count)))]
+#[ensures(control == config_control(*config, p))]
+pub(super) fn control_guard(config: Snapshot<Config>, protected: Run, p: usize, control: bool) {}
+
+#[check(ghost)]
+#[requires(n < OWNER_WORDS && free_prefix(*image, n@))]
+#[requires(free_bit(*image, n) == has_free(word_at(*image, OWNER_OFFSET, n)))]
+#[ensures(free_prefix(*image, n@ + 1))]
+pub(super) fn free_scan_step(image: Snapshot<Seq<u64>>, n: usize) {
+    proof_assert!(forall<q: usize> q < OWNER_WORDS && q@ < n@ + 1 ==>
+        free_bit(*image, q) == has_free(word_at(*image, OWNER_OFFSET, q)));
+}
+
+#[check(ghost)]
+#[requires(n < BOUNDARY_WORDS && boundary_prefix(*image, table, summary, n@))]
+#[requires(table_bit(*image, summary, n) == (word_at(*image, table, n) != 0u64))]
+#[ensures(boundary_prefix(*image, table, summary, n@ + 1))]
+pub(super) fn boundary_scan_step(image: Snapshot<Seq<u64>>, table: usize, summary: usize, n: usize) {
+    proof_assert!(forall<q: usize> q < BOUNDARY_WORDS && q@ < n@ + 1 ==>
+        table_bit(*image, summary, q) == (word_at(*image, table, q) != 0u64));
 }
 
 #[check(ghost)]

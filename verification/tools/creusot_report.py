@@ -8,7 +8,7 @@ BASE_METHODS = (
     'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
     'owner', 'bit', 'boundary', 'free_summary', 'owners',
 )
-METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize')
+METHODS = BASE_METHODS + ('contains', 'first_occupied', 'mark', 'next_free', 'adjacent_boundary', 'containing', 'release', 'initialize', 'validate')
 EXPECTED = {
     f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
     for name in BASE_METHODS
@@ -92,6 +92,11 @@ EXPECTED = {
     )},
     'release/exact_run_candidates_unique/proof.json': 'vc_exact_run_candidates_unique',
     'release/release_exact_client/proof.json': 'vc_release_exact_client_B',
+    'validation_helpers/coverage_step/proof.json': 'vc_coverage_step',
+    'validation_helpers/control_guard/proof.json': 'vc_control_guard',
+    'validation_helpers/free_scan_step/proof.json': 'vc_free_scan_step',
+    'validation_helpers/boundary_scan_step/proof.json': 'vc_boundary_scan_step',
+    'validation/impl_Pool_B/validate_proof/proof.json': 'vc_validate_proof_B',
     'release/release_table_frame/proof.json': 'vc_release_table_frame',
     'release/release_keeps_partition/proof.json': 'vc_release_keeps_partition',
     'release/impl_Pool_B/release_proof/proof.json': 'vc_release_proof_B',
