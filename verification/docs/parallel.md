@@ -132,3 +132,47 @@ verifier/compiler installations and their reusable build caches remain available
 No push, deployment or SDK implementation change was made. Claim/recovery,
 physical provisioning/implementations and Wasm/IC execution remain outside this
 batch; see [page authority](page-authority.md) and the component notes.
+
+
+## Second batch
+
+The next continuation starts from factory
+`ae1719f7` and SDK `757bf506bb84c6487d6b367d56bb7f7bed96aea3`.
+Four isolated worktrees under ignored `playground/verification-20261104-02/`
+own independent source checkouts, dependency homes, targets and solver caches.
+Installed tools are shared read-only. The integration owner resolves common
+registrations and rechecks the merged result.
+
+| Component | Main target |
+| --- | --- |
+| Claim | Actual allocation search, absolute alignment, successful run invariants and exact growth/failure/zeroing effects |
+| Recovery/accounting | Validation before mutation, Runtime-only reclamation, exact surviving runs and owner population |
+| Allocation engine | Actual buddy bitmap transitions and split/coalesce/slot/bin contracts, with explicit source correspondence |
+| Platform | Actual provider arithmetic, memory32/memory64 limits and precisely stated IC primitive assumptions |
+
+A confirmed contract defect was reproduced before changing the SDK: `Backing`
+left exact growth and failure atomicity implicit, while `claim` saves the
+requested end rather than re-reading physical size. A permitted custom provider
+that grew from one to three pages for a two-page request returned a run but left
+saved count two, causing validation to reject. A provider that grew to three
+pages and returned false left saved count one, also causing validation to reject.
+The current Wasm and Vec providers already implement exact, failure-atomic
+growth. The selected fix is to state those unsafe implementation obligations
+explicitly and qualify their actual wrappers, preserving executable algorithms.
+These reproductions do not establish a failure in the built-in providers.
+
+The user authorized fixing confirmed bugs and reporting them. Runtime changes
+still require appropriate correctness and performance qualification. Component
+proofs must retain their actual source identities through any coordinated SDK
+pin update; earlier results are not fresh qualification of changed source.
+No generated run output is committed and no push is authorized.
+
+The contract clarification is SDK commit
+`ff9fdbd3cea0a79a75bd0fe3afeeb029a7322209`, now selected by the factory.
+Five assertions extend the existing native failure-preservation test; all ten
+page-pool tests pass on the production compiler. The executable pre-test prefix
+is identical after removing full-line comments (normalized SHA-256
+`eb76cef56aa62df9ee90e37aa71c23296a920faffbcca03ae9832eed58b28d78`).
+This change adds no production instruction or layout change. New component
+qualification must use this SDK identity; earlier batch results above retain
+their original identity. These commits remain local; no upload is authorized.
