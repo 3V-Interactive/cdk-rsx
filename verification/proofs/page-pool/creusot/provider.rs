@@ -56,3 +56,77 @@ impl<'p> PhysicalState<'p> {
 pub(super) fn observed_pages<B: Backing>(backing: &B, state: Ghost<&PhysicalState>) -> usize {
     backing.pages()
 }
+
+use creusot_std::std::ptr::{PointerExt, SizedPointerExt};
+
+#[logic(open(super))]
+pub(super) fn physical_ready(state: PhysicalState) -> bool {
+    pearlite! {
+        well_sized(physical_words(state))
+        && (physical_key(state) as *mut u8).addr_logic()@ + PAGE_BYTES@ <= usize::MAX@
+    }
+}
+
+// Physical TCB, pinned-control scope: growth preserves the existing control
+// allocation and its words. A failed request may still have grown the provider.
+#[trusted]
+#[check(terminates)]
+#[erasure(<B as Backing>::grow_to)]
+#[requires(physical_bound(*backing, **state) && physical_ready(**state))]
+#[ensures(physical_bound(^backing, ^*state) && physical_ready(^*state))]
+#[ensures(backing_key(^backing) == backing_key(*backing))]
+#[ensures(physical_key(^*state) == physical_key(**state))]
+#[ensures(physical_words(^*state) == physical_words(**state))]
+#[ensures(page_count(**state) <= page_count(^*state))]
+#[ensures(result ==> pages <= page_count(^*state))]
+pub(super) fn grow_pages<B: Backing>(
+    backing: &mut B, pages: usize, state: Ghost<&mut PhysicalState>,
+) -> bool {
+    backing.grow_to(pages)
+}
+
+// The raw pointer names the exact allocation held by the actual Perm resource.
+#[trusted]
+#[check(terminates)]
+#[erasure(<B as Backing>::control_ptr)]
+#[requires(physical_bound(*backing, **state) && physical_ready(**state))]
+#[ensures(result == physical_key(**state) as *mut u8)]
+pub(super) fn observed_control_ptr<B: Backing>(
+    backing: &B, state: Ghost<&PhysicalState>,
+) -> *mut u8 {
+    backing.control_ptr()
+}
+
+// A narrow permission-aware raw add, including the actual pointer's provenance.
+#[trusted]
+#[check(terminates)]
+#[erasure(<*mut u8>::add)]
+#[requires(physical_ready(**state))]
+#[requires(pointer == physical_key(**state) as *mut u8 && offset <= PAGE_BYTES)]
+#[ensures(result == pointer.offset_logic(offset@))]
+pub(super) unsafe fn control_add(
+    pointer: *mut u8, offset: usize, state: Ghost<&PhysicalState>,
+) -> *mut u8 {
+    unsafe { pointer.add(offset) }
+}
+
+// Physical TCB: the single production memset, with exact word effect and frame.
+// This contract says nothing about headers, partitions or summary consistency.
+#[trusted]
+#[check(terminates)]
+#[erasure(core::ptr::write_bytes::<u8>)]
+#[requires(physical_ready(**state))]
+#[requires(pointer == (physical_key(**state) as *mut u8).offset_logic(HEADER_OFFSET@))]
+#[requires(value == 0u8 && count == METADATA_END - HEADER_OFFSET)]
+#[ensures(physical_ready(^*state))]
+#[ensures(physical_key(^*state) == physical_key(**state))]
+#[ensures(page_count(^*state) == page_count(**state))]
+#[ensures(forall<i> 0 <= i && i < physical_words(**state).len() ==>
+    physical_words(^*state)[i] == if HEADER_OFFSET@ / 8 <= i && i < METADATA_END@ / 8 {
+        0u64
+    } else { physical_words(**state)[i] })]
+pub(super) unsafe fn zero_metadata(
+    pointer: *mut u8, value: u8, count: usize, state: Ghost<&mut PhysicalState>,
+) {
+    unsafe { ptr::write_bytes(pointer, value, count) }
+}

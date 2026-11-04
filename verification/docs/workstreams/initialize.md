@@ -1,38 +1,95 @@
-# Initialization proof workstream
+# Initialization proof
 
-Source: factory `9d6587bf886e6223ada0abcfae68b2a9546f9336`, SDK
-`757bf506bb84c6487d6b367d56bb7f7bed96aea3`. Production source stays unchanged.
+Source: factory baseline `9d6587bf886e6223ada0abcfae68b2a9546f9336`, SDK
+`757bf506bb84c6487d6b367d56bb7f7bed96aea3`. Product source is unchanged. This
+work uses the independently qualified Creusot frontend from factory commit
+`441a0cf6`, with strict source-erasure checking on the native 64-bit proof target.
 
-The provider interface in `proofs/page-pool/creusot/provider.rs` gives the
-initializer and validator one shared physical-observation boundary. A private,
-non-Copy `PhysicalState` holds a unique mutable borrow of the existing actual
-`Perm<*const [u64]>` plus a private page count. Its read-only logical views do not
-provide a constructor or a page-count setter. The two permission accessors are
-checked ghost code. The trusted, erasure-mapped page observer states only that
-`Backing::pages()` returns this resource's count; it assumes no header agreement,
-format, ownership map, partition or summaries. The pool key is now defined from
-the opaque backing identity, so constructing a pool preserves physical binding
-without a whole-constructor axiom.
+## Checked behavior
 
-Resource provisioning and the physical observer implementation remain a provider
-proof obligation. The interface is conditional on a correct initial resource;
-it is not a proof that every unsafe `Backing` implementation supplies one. The
-planned growth/zeroing extension assumes a pinned control page, which excludes
-relocating native byte-image backings unless they receive a separate permission
-transport proof. Physical page counts are separate mutable ghost state, rather
-than a pure function of the backing's Rust value: zero-sized backing handles can
-grow while retaining their structural identity.
+`initialize_proof` checks the entire production `Pool::initialize` body, including
+the original configuration checks, `is_none_or` closure, optional growth,
+metadata memset, saved-header writes, free-summary loop and both permanent run
+marks. The function itself and its formatting helpers are not trusted.
 
-Validation so far: strict source-erasure translation passed. A full solver run
-closed 54 files / 175 goals / 560 prover leaves, including all 52 existing files
-and both new accessors. The initial report guard rejected the two newly added
-files until their exact names were registered; it found no open proof goal.
-The page observer is explicitly trusted; it contributes no proved goal. Both
-negative controls passed: changed production erasure was rejected, and the false
-owner-update postcondition left exactly its designated subgoal open. All 67
-verification-tool tests passed; documentation links and research indexes passed.
+On successful return the contract establishes:
 
-The complete production initializer is not yet proved. In particular, this note
-does not establish successful formatting, growth correctness or error framing.
-An initializer error may follow provider growth; no unconditional unchanged-state
-claim is intended.
+- Exact protected-run metadata and every saved header field, including the
+  physical count/complement, installation flag/complement, capacity, format end,
+  reserved count and alignment origin.
+- Enough physical pages for both the reserved prefix and optional protected run,
+  bounded by the configured maximum.
+- The exact Control/free ownership map and exact run heads/ends across the full
+  packed table, plus the concrete partition invariant and both boundary and free
+  summary invariants.
+- Preservation of the existing Store-root words below `ROOT_BYTES`.
+
+Invalid arguments return `Invalid` without changing the resource's page count or
+control words. `Exhausted` requires a valid request that originally needed growth;
+`Corrupt` requires a valid configuration and an excessive resulting page count.
+All returned errors preserve control words under the pinned provider contract.
+An unsuccessful growth attempt may still grow memory, so errors do not generally
+preserve the page count. Count monotonicity and the unchanged count when no growth
+is required are explicit postconditions.
+
+The checked positive client `initialize_without_growth` proves that a valid
+request with sufficient existing pages returns `Ok`. This is conditional on the
+same unique provider resource, rather than a fabricated sequence. These are
+partial-correctness guarantees on return; the inherited ownership-update
+termination obligation remains documented in the main composition scope.
+
+## Provider boundary
+
+`provider.rs` gives initialization and validation one shared physical resource.
+Private, non-Copy `PhysicalState` holds a unique mutable borrow of the actual
+`Perm<*const [u64]>` plus a private page count. There is no safe constructor or
+page-count setter. Both permission accessors are checked ghost code. Pool identity
+is defined from opaque backing identity, so constructing a pool needs no axiom
+about an already valid header, partition or summary.
+
+`physical_ready` assumes that the caller already owns the full live, pinned
+control page before any growth: 8,192 actual `u64` words. That allocation must stay
+live through the call and disjoint from the pool object and its `Config` fields.
+Only a config-field frame is added to the checked table mutators; no equality over
+the entire generic backing is assumed.
+
+Alongside the existing raw `read_proof`/`write_proof` bridges, five explicit
+provider primitives are trusted:
+
+- `observed_pages` maps to `Backing::pages`, independently of saved-header values.
+- `grow_pages` maps to `Backing::grow_to`, preserves the pinned control allocation,
+  identity and existing words, never decreases the count, and promises the requested
+  count on success. Failure may still increase the count.
+- `observed_control_ptr` maps to `Backing::control_ptr` and identifies the exact
+  allocation held by the permission.
+- `control_add` maps to raw pointer `add`, with the actual permission's pointer,
+  provenance and bounded control-page offset.
+- `zero_metadata` maps to the production `ptr::write_bytes::<u8>` call and promises
+  only the exact constant-range word effect and frame, without format invariants.
+
+Resource provisioning and these physical contracts are still a provider proof
+obligation. This does not prove initialization from empty physical memory,
+relocating native-backing permission transport, payload zeroing outside metadata,
+or every unsafe `Backing` implementation.
+
+The pinned std metadata exposes no erasure body for `Option::is_none_or`, and its
+Creusot contract is missing. A narrow, explicit stdlib TCB declaration mirrors
+`is_some_and`: `None` returns true and resolves the callback; `Some(t)` requires
+its precondition and satisfies its once postcondition. Its std body is not claimed
+as checked. The runner audits that exact declaration and the raw primitive bodies.
+
+## Validation
+
+`python3 verification/tools/creusot.py run` checks strict source erasure, rejects
+missing or open reports, and exercises both designated negative controls. The
+local scope contains 58 files: the previous 52, two checked provider accessors,
+and initialization, its two pure formatting lemmas and its successful client.
+Final local result: all 58 files / 208 goals / 921 prover leaves closed with
+strict source erasure, and both designated negative controls passed. One unchanged
+baseline `first_occupied` query initially missed its solver budget under 32 workers;
+replaying that same staged VC with four workers and a 15-second median closed it.
+Every recorded input hash was checked unchanged before and after that replay, and
+the full report directory was validated again. No contract was weakened.
+
+All 67 tooling unit tests, documentation links and research indexes passed.
+Generated translations, solver reports and logs remain ignored and uncommitted.
