@@ -28,6 +28,7 @@ SUITES = {
     'contracts': ('contracts.rs', 2),
     'equality': ('equality.rs', 2),
     'equality-negative': ('equality_negative.rs', 1),
+    'option-equality': ('option_equality.rs', 1),
 }
 
 NEGATIVE_CONTROLS = {
@@ -54,6 +55,7 @@ EXPECTED_HARNESSES = {
         'page_pool::proofs::run_eq_ne_contract',
     },
     'equality-negative': {'page_pool::proofs::negative_run_identity_drops_count'},
+    'option-equality': {'page_pool::proofs::option_run_eq_ne_contract'},
     'page-pool': {
         'proofs::bounded_claim_release_history_preserves_partition',
         'proofs::word_boundaries_preserve_exact_runs_and_protected_pages',
@@ -181,7 +183,7 @@ def run(suite, timeout):
                    VERIFY / 'proofs/page-pool/kani/Cargo.toml']
         env['CARGO_TARGET_DIR'] = str(output / 'target')
         argv = [LAUNCHER / 'cargo-kani', '--manifest-path', sources[-1], *args]
-    elif suite in ('equality', 'equality-negative'):
+    elif suite in ('equality', 'equality-negative', 'option-equality'):
         proof = VERIFY / 'proofs/page-pool/kani' / SUITES[suite][0]
         sources = [PLATFORM / 'memory/page_pool.rs', proof]
         production_source = sources[0]

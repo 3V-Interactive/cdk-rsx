@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Qualify four explicit native equality imports; no cached producer approval."""
+"""Qualify explicit native equality imports; no cached producer approval."""
 from pathlib import Path
 import argparse
 import fcntl
-import hashlib
 import json
 import os
 import re
@@ -17,8 +16,11 @@ PROOF_DIR = ROOT / 'verification/proofs/page-pool/creusot'
 PRODUCT = kani.PLATFORM / 'memory/page_pool.rs'
 TARGET = 'x86_64-unknown-linux-gnu'
 LEAVES = ('owner_eq', 'owner_ne', 'run_eq', 'run_ne')
+OPTION_LEAVES = ('option_run_eq', 'option_run_ne')
+BRIDGE_SUITES = ('equality', 'equality-negative', 'option-equality')
 # A source change to a producer demands review of its oracle and assertions.
 PRODUCERS = {
+    'option_equality.rs': 'dba4a768ca35f42c94dd28466680455fab947914a785f5d155cf4adcd36845fa',
     'equality.rs': '313089b827776ae5648ee10a775e3e0a5b1fd0fb6358ee7d9c4025a45de8b35a',
     'equality_negative.rs': 'c3b8624a33bf31e305712594f4fe0d0113436ad93f1aa13381789d3989d4e69f',
 }
@@ -77,6 +79,7 @@ def audit_source():
         require(kani.sha(ROOT / 'verification/proofs/page-pool/kani' / name) == expected,
                 'unreviewed producer: ' + name)
     audit_wrappers((PROOF_DIR / 'equality.rs').read_text())
+    audit_option_wrappers((PROOF_DIR / 'option_equality.rs').read_text())
 
 
 def audit_wrappers(source):
@@ -109,10 +112,30 @@ def audit_wrappers(source):
                 'oracle differs from reviewed Kani producer: ' + name)
 
 
+
+def audit_option_wrappers(source):
+    require(source.count('#[trusted]') == 2, 'unexpected Option comparison leaves')
+    blocks = []
+    for op in ('eq', 'ne'):
+        expected = f'''#[trusted] #[check(terminates)]
+            #[erasure(<Option<Run> as core::cmp::PartialEq>::{op})]
+            #[ensures(result == {'!' if op == 'ne' else ''}same_option_fields(*left, *right))]
+            pub(super) fn option_run_{op}(left: &Option<Run>, right: &Option<Run>) -> bool {{
+                <Option<Run> as core::cmp::PartialEq>::{op}(left, right)
+            }}'''
+        blocks.append(expected)
+    prefix = re.sub(r'//[^\n]*', '', source[:source.index('#[logic(open(super))]')])
+    require(compact(prefix) == compact('use super::*; use super::equality::same_fields;' + ''.join(blocks)),
+            'unreviewed Option wrapper signature/attributes/body')
+    expected = '{match(left,right){(None,None)=>true,(Some(a),Some(b))=>same_fields(a,b),_=>false,}}'
+    require(compact(brace_block(source, source.index('fn same_option_fields('))) == expected,
+            'Option oracle differs from reviewed Kani producer')
+
 def input_paths(extra=()):
     return [PRODUCT, Path(__file__), Path(kani.__file__), Path(kani.__file__).with_suffix('.toml'),
             ROOT / 'cdk-rsx/ver1/rust-toolchain.toml', PROOF_DIR / 'equality.rs',
-            PROOF_DIR / 'equality_targets.rs',
+            PROOF_DIR / 'equality_targets.rs', PROOF_DIR / 'option_equality.rs',
+            PROOF_DIR / 'option_equality_targets.rs',
             *[ROOT / 'verification/proofs/page-pool/kani' / n for n in PRODUCERS], *extra]
 
 
@@ -162,7 +185,7 @@ def verify(ticket, consumer_output, paths):
     require(ticket['consumer'] == str(consumer_output), 'producer belongs to a different consumer run')
     require(ticket['target'] == TARGET == kani.PIN['target'], 'producer/consumer target mismatch')
     require(ticket['sources'] == snapshot(paths), 'producer/consumer inputs changed')
-    require(set(ticket['producers']) == {'equality', 'equality-negative'}, 'missing actual equality producer')
+    require(set(ticket['producers']) == set(BRIDGE_SUITES), 'missing actual equality producer')
     for suite, record in ticket['producers'].items():
         location = Path(record['output'])
         require(location.is_relative_to(kani.TEMP / 'runs') and location.is_dir(),
@@ -190,7 +213,7 @@ def qualify(output, creusot_compiler, extra=()):
     records = compare_compilers(output, creusot_compiler)
     with (kani.TEMP / '.kani-runner.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        producers = {suite: kani.run(suite, 180) for suite in ('equality', 'equality-negative')}
+        producers = {suite: kani.run(suite, 180) for suite in BRIDGE_SUITES}
     ticket = {'consumer': str(output), 'target': TARGET, 'sources': before,
               'producers': producers, 'compilers': records}
     verify(ticket, output, paths)
@@ -208,6 +231,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if options.action == 'controls':
             creusot.run(False, 'equality-model')
+            creusot.run(False, 'option-equality-model')
         else:
             creusot.run(False)
 
