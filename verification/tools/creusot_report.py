@@ -56,6 +56,13 @@ EXPECTED = {
     'free_queries/free_query_cases/proof.json': 'vc_free_query_cases',
     'free_queries/impl_Pool_B/next_free_proof/proof.json': 'vc_next_free_proof_B',
     'free_queries/next_free_limit_client/proof.json': 'vc_next_free_limit_client_B',
+    'validation_helpers/scanned_owner_range/proof.json': 'vc_scanned_owner_range',
+    'validation_helpers/scan_step/proof.json': 'vc_scan_step',
+    'validation_helpers/scan_complete/proof.json': 'vc_scan_complete',
+    'validation_helpers/scan_examples/proof.json': 'vc_scan_examples',
+    'validation_helpers/partition_scan_accepts/proof.json': 'vc_partition_scan_accepts',
+    'validation_helpers/partition_scan_closed/proof.json': 'vc_partition_scan_closed',
+    'validation_helpers/saved_image_witness/proof.json': 'vc_saved_image_witness',
 }
 PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
 TACTICS = frozenset(('compute_specified', 'split_vc'))
