@@ -1,12 +1,15 @@
 # Creusot page-control proofs
 
-Run from the factory root:
+Run from the factory root after the pinned SDK compiler setup in `tools/env.sh`:
 
 ```sh
+python3 verification/tools/kani.py setup
 python3 verification/tools/creusot.py setup
 python3 verification/tools/creusot_frontend.py
+python3 verification/tools/creusot_closures.py
 python3 verification/tools/creusot.py run
-python3 -m unittest discover -s verification/tools -p 'test_creusot_report.py'
+python3 verification/tools/equality_bridge.py controls
+python3 -m unittest discover -s verification/tools -p 'test_*.py'
 ```
 
 The runner installs Creusot separately from the production compiler, stages the
@@ -21,13 +24,17 @@ under `verification/tmp/`.
 
 ## Checked implementation
 
-The 4 November 2026 continuation passes 52 proof files, 173 reported obligations
-and 545 SMT proof leaves, plus both expected-failure controls. Fifteen production
-methods have checked bodies connected by enforced erasure. The run uses SDK
-`757bf506bb84c6487d6b367d56bb7f7bed96aea3` from factory base
-`43a1b3cda55e833c600c4519877ffe476658a889`. The initial 21-file qualification
-used factory base `a822cdcf8292a394c5fa70d50993652dbb68e0e0`. These are native
-source proofs; no SDK source or production build input was changed.
+The 4 November 2026 parallel continuation passes 101 proof files, 362 reported
+obligations and 1,485 SMT proof leaves, plus both standard negative controls.
+Twenty production Pool methods have bodies connected by enforced erasure. The
+final integration run uses factory `3055228a61f24a93713692ddbf7b514c91df0c51`
+and unchanged SDK `757bf506bb84c6487d6b367d56bb7f7bed96aea3`.
+The preceding 52-file continuation started from factory
+`43a1b3cda55e833c600c4519877ffe476658a889`; the initial 21-file qualification
+used `a822cdcf8292a394c5fa70d50993652dbb68e0e0`. The
+[parallel report](../../../docs/parallel.md) records component source identities,
+merged scope and cleanup. These are native64 source proofs; no SDK source or
+production build input changed.
 
 | Implementation | Checked guarantee |
 | --- | --- |
@@ -44,14 +51,20 @@ source proofs; no SDK source or production build input was changed.
 | `mark_preserves_partition` | A checked caller of production `mark` preserves the concrete packed partition when the nonempty target interval is free |
 | `next_free` | Exact first free page in the full-capacity suffix when `from` is below the configured limit; otherwise `None`; whole-function termination |
 | `next_free_limit_client` | A checked caller establishes that searching from page 69 with limit 70 can return free page 70 |
+| `adjacent_boundary` | Nearest inclusive boundary in either direction with whole-function termination |
+| `containing` | Exact committed allocation for the requested owner, including adjacent allocations with equal owners |
+| `initialize` | Exact initial headers, Control runs, partition/summaries, Store-root frame and error/count scope |
+| `validate` | Ok iff complete saved-format invariants hold, from arbitrary words and an independent physical count |
+| `release` | Exact live non-Control run acceptance iff; precise removal/frame and unchanged rejection |
+| `initialized_is_saved_valid` | Checked compatibility of the initializer and validator contracts |
 
 The ownership loop uses an inductive invariant over the full production
 capacity of 98,304 pages. It does not unroll a reduced arena or a short history.
 The ownership and range-query loops have checked decreasing variants.
 Whole-function termination of `owners`, `contains`, `first_occupied`,
-`install_store` and the composing `mark` remains outside the result: the pinned
-Creusot standard contracts do not mark `Ord::min` and `Result`'s `Try` operations
-terminating. `next_free` and the other checked table helpers and ghost lemmas
+`install_store`, `containing`, `initialize`, `validate`, `release` and the composing
+`mark` remains outside the result: the pinned standard max/min, iterator and Try
+contracts do not supply every required termination guarantee. `next_free` and the other checked table helpers and ghost lemmas
 have whole-function termination checks.
 
 The free-summary preservation contract is conditional on consistency before
@@ -71,8 +84,13 @@ committed pages; `claim` separately checks fit and growth. The proof preserves
 this behavior. Concrete scalar and complete control-image examples check empty
 queries, wrong owners, last-slot searches and the page-69/page-70 limit case.
 
-These results do not establish initialization, the public allocation history,
-`claim`, nearest-boundary or exact-run lookup, `release`, `validate` or recovery.
+The [lookup continuation](../../../docs/workstreams/lookup.md) verifies the
+nearest boundary in both directions and the exact committed containing run.
+`adjacent_boundary` has checked whole-function termination; `containing` inherits
+the standard Option/Try termination gap. These results do not establish
+the public allocation history, `claim` or recovery. Initialization, saved-image
+validation and exact release are now checked; the lifecycle lemma connects
+the two independently defined format contracts.
 
 The proof modules keep distinct responsibilities: `control.rs` owns word and
 multiword updates, `bit_queries.rs` owns scalar bit facts, `queries.rs` connects
@@ -80,7 +98,10 @@ range predicates/search to production, and `updates.rs` composes run marking and
 boundary-summary preservation. `partition.rs` checks the packed partition and
 its marking client. `free_bits.rs` supplies free-pair and summary-bit selection
 facts; `free_queries.rs` connects the hierarchical free search to production.
-All seven proof sources are staged and input-hashed by the runner.
+`boundary_bits.rs` and `lookup.rs` add boundary minimality and exact-run lookup.
+`provider.rs` declares the conditional physical-resource interface; `equality.rs`
+checks model/oracle mapping and clients of explicit comparison imports. All
+registered proof sources and erasure fixtures are staged and input-hashed.
 
 ## Source correspondence and trust
 
@@ -93,12 +114,20 @@ the runner requires `--erasure-check=error`. Ghost code, specifications and
 additional ghost parameters erase. See the official
 [erasure contract](https://guide.creusot.rs/erasure.html).
 
-Only `read_proof` and `write_proof` are trusted application functions. The runner
-also compares their raw bodies against the production `read` and `write`
-bodies, because Creusot skips erasure checks for trusted functions. Their
+The raw-memory leaves are `read_proof` and `write_proof`. The runner compares
+their raw bodies against production `read` and `write`, because Creusot skips
+erasure checks for trusted functions. Their
 specifications assume the raw operations implement exact word access to the
 control page, with no reentry, allocation, aliasing writes or side effects on
-other words.
+other words. The [physical interface](../../../docs/workstreams/initialize.md)
+adds separately audited count/growth, control-pointer/add and exact metadata
+zeroing primitives bound to the unique control permission. Initialization
+requires a live pinned full control page before growth, disjoint from pool/config
+fields; empty-memory provisioning and relocating permission transport are open.
+Correct resource provisioning and primitive implementations remain provider trust.
+Six [comparison imports](../../../docs/workstreams/equality.md)
+are qualified by fresh Kani proofs and compiler/model correspondence; they are
+explicit cross-verifier leaves, not Creusot proofs of comparison bodies.
 
 The bridge requires a nonforgeable Creusot `Perm<*const [u64]>` token. Its contents
 supply the logical words; an explicit `bound(pool, permission)` precondition
@@ -136,14 +165,14 @@ rustc 1.99.0-nightly (`11177f223`, toolchain `nightly-2026-08-03`), Why3
 CVC5 1.4.1. All prover commands resolve through that isolated package. The
 reproduction pin covers `x86_64-unknown-linux-gnu` only.
 
-The frontend includes [two small pinned patches](../../../docs/creusot-toolchain.md)
-for unit-enum casts and exact `continue` erasure. Production `Owner` casts and
-loop control flow remain unchanged. The independent frontend suite checks
-fifteen positive proof files and eight expected rejections, including changed
-tags, changed erased bodies, unsupported casts, and changed continuation kinds
-or target loops. Run it with `python3 verification/tools/creusot_frontend.py`.
-These patches extend the trusted verifier frontend; they do not add trusted
-allocator algorithms. Their qualification does not formally prove the verifier.
+The frontend includes [five pinned patches](../../../docs/creusot-toolchain.md)
+for unit-enum casts, exact continue/closure/literal correspondence, and
+compiler-shaped for annotations. Production source remains unchanged. The
+independent frontend command proves twenty files and rejects fourteen designated
+faults; five further for functions check strict translation/lifetimes/patterns.
+`python3 verification/tools/creusot_closures.py` separately checks ten positive
+erasures and eleven expected rejections. These qualify selected cases of the
+trusted toolchain; they do not formally verify the compiler or verifier.
 
 The installation follows the official
 [release installation instructions](https://guide.creusot.rs/v0.14.0/installation.html).

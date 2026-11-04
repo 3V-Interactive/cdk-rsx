@@ -83,4 +83,52 @@ The inactive Tripwire receive checkout at commit
 base above, with no unique commits or tracked edits. Its only untracked file
 was a generated freeze receipt; seven ignored files contained no authored
 source. A process audit found no active user. Its worktree and merged branch
-were removed; the authored source and report remain in factory history.
+were removed; the authored source and report remain in factory history. The
+SDK repository also contained a stale worktree registration for that deleted
+checkout. After checking the SDK root and the missing target, a dry-run-listed
+prune removed that registration only.
+
+
+## Completed batch
+
+All four workstreams were independently reviewed, committed and merged. The
+SDK remains `757bf506bb84c6487d6b367d56bb7f7bed96aea3`.
+
+| Component | Preserved source | Result |
+| --- | --- | --- |
+| Lookup | `d04ad4b5` | Nearest inclusive boundary and exact containing allocation, including adjacent same-owner runs |
+| Initialization | `181c9c3c`, `1e73d045` | Unique physical resource interface, complete formatting/Control invariants and precise errors |
+| Equality/release | `acb9c08b`, `cd4d3ae2`, `3f4e8458` | Fresh Kani-gated comparison imports; exact release acceptance iff and preservation |
+| Validation | `4daa7e1d`, `cc7c3a3b`, `c399dc35` | Arbitrary saved-image validation iff complete invariants, with checked prefix and reachability helpers |
+
+The final fresh integration run at factory
+`3055228a61f24a93713692ddbf7b514c91df0c51` passed **101 proof files,
+362 reported goals and 1,485 discharged solver leaves**, covering twenty actual
+Pool methods. Complete report membership and every proof tree were checked;
+strict production-body erasure and both standard negative controls passed.
+The Run and Option model-mapping controls also rejected exactly their designated
+faults; each consumer freshly qualified all three Kani equality harnesses and
+their count-dropping negative control.
+This final run needed no selective solver retry. Component notes separately
+record the unchanged-VC retries used during development; successful solver
+leaf counts vary with proof decomposition and are not a coverage metric.
+The lifecycle lemma additionally proves that initialized images meet the
+validator's saved-format contract, without a new assumption.
+
+All 86 verification-runner regression tests pass. The final tool pin passes
+20 logical frontend proof files and 14 designated rejections, five further for
+translation/lifetime/pattern fixtures, and ten positive closure erasures with
+eleven designated rejections. Independent review corrected captured-read timing,
+lossy pattern handling and HIR ownership in the draft closure feature; the
+runtime allocator source did not require a fix. For-loop changes preserve the
+compiler's runtime structure instead of relaxing erasure equality. Source,
+toolchain and model/target correspondence checks remain mandatory.
+
+The four worktrees and their merged branches were removed only after checking
+root identity, preserved commits/source, SDK state, inactive processes and
+released leases. Identical tool mirrors and superseded private drafts were
+accounted for. Generated run output was removed after these summaries; shared
+verifier/compiler installations and their reusable build caches remain available.
+No push, deployment or SDK implementation change was made. Claim/recovery,
+physical provisioning/implementations and Wasm/IC execution remain outside this
+batch; see [page authority](page-authority.md) and the component notes.
