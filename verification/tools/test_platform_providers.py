@@ -21,7 +21,7 @@ class SourceImports(unittest.TestCase):
                 providers.item(text, 'fn f()')
 
     def test_harness_membership_is_exact(self):
-        self.assertEqual(len(providers.EXPECTED['platform']), 7)
+        self.assertEqual(len(providers.EXPECTED['platform']), 8)
         self.assertEqual(providers.EXPECTED['platform-negative'],
                          {'proofs::negative_success_need_not_grow'})
 

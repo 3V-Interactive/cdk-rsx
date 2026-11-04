@@ -117,3 +117,13 @@ audit found them unused; only those proven-new files and the empty new `.kani`
 parent were removed. Shared settings, ambiguous caches, SDK tools and existing
 isolated installations were retained. The runner always uses the isolated
 environment, including for diagnostics.
+
+The integration continuation also directly checks actual `Run::address` and
+`Run::bytes` against wider literal arithmetic for every extent with
+`start <= MAX_PAGES` and `count <= MAX_PAGES - start`. Two covers reach the full
+capacity and its empty final endpoint. This adds no pointer-validity or target
+claim. The fresh merged platform run now passes **eight positive harnesses and
+28 mandatory covers**, plus the same single designated negative. All 92 merged
+verification-tool unit tests pass. The pinned production compiler also passes
+all ten actual platform page-pool tests when the whole crate is compiled and
+that test module selected; the other 32 crate tests were not selected.
