@@ -1,6 +1,15 @@
 --- a/creusot-std-proc/src/creusot/invariant.rs
 +++ b/creusot-std-proc/src/creusot/invariant.rs
-@@ -249,12 +249,11 @@
+@@ -237,6 +237,8 @@
+     );
+ 
+     let elem = Ident::new("__creusot_proc_iter_elem", proc_macro::Span::def_site().into());
++    let next = Ident::new("__creusot_proc_iter_next", proc_macro::Span::def_site().into());
++    let next_old = Ident::new("__creusot_proc_iter_next_old", proc_macro::Span::def_site().into());
+ 
+     let variant = if let Some(variant) = variant { quote!(#variant) } else { TokenStream::new() };
+ 
+@@ -249,27 +251,32 @@
      // This is indirectly enforced by typechecking the subsequent `produces` invariant.
      // This may thus break if we change the order of invariants.
      quote_spanned! {for_span=> {
@@ -17,15 +26,24 @@
          #(#outer)*
          #lbl
          loop {
-@@ -262,14 +261,16 @@
+             #(#inner)*
              #variant
              #(#invariants)*
-             match ::core::iter::Iterator::next(&mut #it) {
+-            match ::core::iter::Iterator::next(&mut #it) {
+-                Some(#elem) => {
+-                    {#![allow(unused_assignments)]
+-                     #produced = snapshot! { #produced.inner().concat(::creusot_std::logic::Seq::singleton(#elem)) };}
+-                    let #pat = #elem;
++            let #next = ::core::iter::Iterator::next(&mut #it);
++            let #next_old = snapshot! { #next };
++            {#![allow(unused_assignments)]
++             #produced = snapshot! { #produced.inner().concat(match #next_old.inner() {
++                 Some(#elem) => ::creusot_std::logic::Seq::singleton(#elem),
++                 None => ::creusot_std::logic::Seq::empty(),
++             }) };}
++            match #next {
 +                None => break,
-                 Some(#elem) => {
-                     {#![allow(unused_assignments)]
-                      #produced = snapshot! { #produced.inner().concat(::creusot_std::logic::Seq::singleton(#elem)) };}
-                     let #pat = #elem;
++                Some(#pat) => {
                      #body
                  },
 -                None => break,

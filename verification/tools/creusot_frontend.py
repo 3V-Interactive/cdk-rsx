@@ -145,11 +145,21 @@ def run():
                       body_anchor.replace('total += 1;', 'total += 2;'))),
                   ('for-iterator', for_prefix + 'mod proof {' + for_checked.replace(iterator_anchor,
                       iterator_anchor.replace('steps }', '(0..n / 2) }')))]
+        tuple_prefix, tuple_checked = for_source.split('mod translation {', 1)
+        tuple_anchor = 'for n in 0..4usize { consume_tuple(table, summary, n); }'
+        require(tuple_checked.count(tuple_anchor) == 1, 'Tuple field-use mutation anchor changed')
+        cases += [('for-tuple-field', tuple_prefix + 'mod translation {' + tuple_checked.replace(
+            tuple_anchor, tuple_anchor.replace('consume_tuple(table, summary, n)',
+                                                'consume_tuple(summary, table, n)')))]
+        shadow_anchor = 'consume_tuple(produced, other, 0)'
+        require(tuple_checked.count(shadow_anchor) == 1, 'Shadowed-pattern mutation anchor changed')
+        cases += [('for-shadowed-field', tuple_prefix + 'mod translation {' + tuple_checked.replace(
+            shadow_anchor, 'consume_tuple(other, produced, 0)'))]
         try:
             for label, source in cases:
                 directory = output / label
                 stage(directory, source)
-                selected = 'translation' if label == 'for-translation-positive' else 'proof'
+                selected = 'translation' if label in ('for-translation-positive', 'for-tuple-field', 'for-shadowed-field') else 'proof'
                 args = [str(creusot.TOOL / 'bin/cargo-creusot'), 'creusot', '--erasure-check=error', selected]
                 if label not in ('positive', 'wrong-tag', 'continue-positive', 'literal-positive', 'for-positive'):
                     args.append('--only=coma')
@@ -182,6 +192,10 @@ def run():
                     elif label in ('for-body', 'for-iterator'):
                         name = 'checked_count' if label == 'for-body' else 'checked_named_effectful'
                         require_rejection(log, 'failed #[erasure] check for proof::' + name)
+                    elif label == 'for-shadowed-field':
+                        require_rejection(log, 'failed #[erasure] check for translation::checked_shadowed')
+                    elif label == 'for-tuple-field':
+                        require_rejection(log, 'failed #[erasure] check for translation::checked_tuple_array_nested')
                     elif label == 'payload':
                         require_rejection(log, 'non-primitive cast')
                     else:
