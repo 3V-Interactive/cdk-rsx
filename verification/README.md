@@ -14,7 +14,7 @@ implementation bug found and fixed in the previous round.
 
 The new foundation checkpoints cover [native byte windows](docs/workstreams/physical.md),
 [buddy metadata transitions](docs/workstreams/buddy.md),
-[local slab lists](docs/workstreams/slab.md), and
+[local slab lists and ordinary-Heap class-zero slots](docs/workstreams/slab.md), and
 [stable capacity and adapter growth](docs/workstreams/stable.md). Their notes
 separate checked local effects from still-open provider and global ownership
 contracts. Experimental Kani function-contract reuse is currently

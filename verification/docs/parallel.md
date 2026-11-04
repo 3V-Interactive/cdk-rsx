@@ -283,3 +283,67 @@ their consumers, checks negative controls and reruns the merged producers.
 No runtime implementation edit or performance claim is planned for these
 proof-only contracts. Confirmed SDK bugs still require a coordinated repair and
 the usual qualification before the source pin changes.
+
+## Third-batch integration
+
+All four workstreams were reviewed and merged. The complete fresh integration
+ran at factory `12a456de11866ae9e3e22f3ba2d7274394bedb83`, with unchanged SDK
+`409a7176096c06c2dd9b7e491e8dc630951e83b4`. Only documentation changed after
+that qualification; production source, proof bodies and runner inputs retain
+those checked identities.
+
+| Component | Preserved commits | Qualified checkpoint |
+| --- | --- | --- |
+| [Physical bytes](workstreams/physical.md) | `ebf07b609` | Four selected-body/native-window harnesses, 11 covers, exact endian negative; real provider permissions remain open |
+| [Buddy](workstreams/buddy.md) | `5e6c3779`, `d5ff8b78` | Two arbitrary-header split/selection checks, complete exhausted-provider branch, one seven-level coalescing witness; eight covers and two exact negatives |
+| [Slabs](workstreams/slab.md) | `a89e7cc1`, `1b13a470` | Six list checks for both supported policies/all classes, two ordinary-Heap class-zero slot checks; 28 covers and two exact negatives |
+| [Stable capacity](workstreams/stable.md) | `9038a2c2` | Full-domain constructor/growth and actual adapter count checks: four harnesses, 11 covers, two exact negatives |
+
+The new qualified inventory totals **20 positive harnesses, 58 satisfied covers
+and seven designated negative controls**. Every report is complete, every input
+and staged-source gate passes, and every negative has exactly its intended
+assertion failure. These are different scoped source assertions, fragments and
+fixtures, not twenty newly proved complete allocator methods. Their native64
+model, caller premises and physical/target limits are preserved in each note.
+No selective retry or increased solver budget was needed in the integration.
+
+The existing seven comparison/arithmetic Kani suites also pass freshly: equality,
+its negative, Option equality, count-ones and its negative, ceil32 and its
+negative. This checks that the common runner changes preserve those producers;
+it is not a fresh run of all 148 earlier Creusot reports. The unchanged page-pool
+contracts retain their previously recorded source qualification.
+
+Independent review found one harness-scope defect: the exhausted-provider check
+queried only the requested bin order while its prose claimed arbitrary slots.
+The repaired check uses an independently quantified order and reaches a
+noncoincident request/query cover. A slab fixture was also broadened from
+second-node removal to preservation of an arbitrary opaque prefix head. Neither
+change identified a production allocator defect.
+
+The new stable contract experiment exposed a separate verifier qualification
+gap, reproduced in the old span-contract demo. Internal clause-depth calls emit
+missing-argument/nondeterministic-value warnings. Both green experimental
+reports remain **unqualified for modular contract reuse**; the common runner
+now prints `EXPERIMENTAL_UNQUALIFIED` for that demo. The integration confirms
+that label and warning. No such backend argument warning appears in any of the
+other 22 fresh runs. Direct assertion checks and the comparison/oracle bridge
+do not use the affected experimental dispatch path; see [composition](composition.md).
+
+General coalescing, successful full-page acquisition and wider/Hinted slot
+attempts hit their documented solver limits. They are not counted as proofs or
+bugs. Useful research fixtures and concise failure notes remain; a larger
+timeout is not a substitute for a resource invariant. No whole provider,
+allocator-history, payload-ownership or Wasm/IC theorem is exported by this batch.
+
+All **123 verification-runner unit tests** pass. Documentation and research
+indexes pass. The [foundation map](foundation.md) records the next producer and
+consumer obligations through both memory branches, Store, upgrades, Ashroot,
+Wire and execution. Production SDK source is unchanged, so no new instruction,
+latency, memory or Wasm-size measurement is claimed and no proof code enters
+the product build.
+
+All four worktrees and merged branches were removed after intended-root,
+ancestry, clean factory/SDK, process-reference and free-lease checks. Authored
+source and findings are preserved; shared tool/compiler installations and useful
+dependency caches remain. Generated integration output is removed after this
+summary; no raw reports, receipts, staged SDK source or binaries are committed.
