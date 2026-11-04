@@ -13,6 +13,7 @@ import sys
 import tomllib
 import uuid
 import creusot_report
+import equality_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = ROOT / 'verification'
@@ -29,8 +30,9 @@ PROOF_DIR = PROOF.parent
 PROOF_FILES = tuple(PROOF_DIR / name for name in (
     'control.rs', 'queries.rs', 'bit_queries.rs', 'updates.rs',
     'partition.rs', 'free_bits.rs', 'free_queries.rs', 'provider.rs',
-    'boundary_bits.rs', 'lookup.rs',
+    'boundary_bits.rs', 'lookup.rs', 'equality.rs',
 ))
+ERASURE_TARGETS = PROOF_DIR / 'equality_targets.rs'
 
 
 def require(condition, message):
@@ -134,7 +136,9 @@ def audit_proof():
             {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
     trusted = [re.search(r'\bfn (\w+)\b', source[m.end():]).group(1)
                for m in re.finditer(r'#\[trusted\]', source)]
-    require(trusted == ['read_proof', 'write_proof', 'observed_pages'], 'Unexpected trusted proof function')
+    require(trusted == ['read_proof', 'write_proof', 'observed_pages', *equality_bridge.LEAVES],
+            'Unexpected trusted proof function')
+    equality_bridge.audit_wrappers((PROOF_DIR / 'equality.rs').read_text())
     require(not re.search(r'\b(?:assume|admit|conjure)\s*!?\s*\(', source),
             'Unchecked proof assumption')
     require(not re.search(r'#\[requires\(\s*false\s*\)\]', source),
@@ -173,6 +177,9 @@ def stage(output):
     (output / 'src/page_pool.rs').write_text(staged + '\n#[path="control.rs"] mod proof;\n')
     for path in PROOF_FILES:
         (output / 'src' / path.name).write_bytes(path.read_bytes())
+    (output / 'src' / ERASURE_TARGETS.name).write_bytes(ERASURE_TARGETS.read_bytes())
+    staged_product = output / 'src/page_pool.rs'
+    staged_product.write_text(staged_product.read_text() + '\n#[path="equality_targets.rs"] mod equality_targets;\n')
     for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
         (output / name).write_bytes((PROOF_DIR / name).read_bytes())
     (output / 'src/lib.rs').write_text('#![allow(dead_code, unexpected_cfgs)]\n#![recursion_limit="512"]\nmod page_pool;\n')
@@ -187,11 +194,12 @@ def run(translate_only, control=None):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     output = TEMP / ('creusot-' + stamp + '-' + uuid.uuid4().hex[:8])
     output.mkdir(parents=True, exist_ok=False)
-    paths = [PRODUCT, *PROOF_FILES, *FRONTEND_PATCHES, NIX_EXPRESSION,
+    paths = [PRODUCT, *PROOF_FILES, ERASURE_TARGETS, *FRONTEND_PATCHES, NIX_EXPRESSION,
              Path(__file__), Path(__file__).with_suffix('.toml'),
              Path(creusot_report.__file__), *[PROOF_DIR / name for name in
                 ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
     before = {str(p.relative_to(ROOT)): sha(p) for p in paths}
+    bridge, bridge_paths = equality_bridge.qualify(output, TOOL / 'bin/rustc', paths)
     stage(output)
     staged_proof = output / 'src/control.rs'
     if control == 'erasure':
@@ -204,6 +212,12 @@ def run(translate_only, control=None):
         source = staged_proof.read_text()
         require(source.count('fn owner_chunk(') == 1, 'Missing semantic-control mutation target')
         staged_proof.write_text(source.replace('fn owner_chunk(', '#[ensures(result == 0u64)]\nfn owner_chunk('))
+    elif control == 'equality-model':
+        staged_proof = output / 'src/equality.rs'
+        source = staged_proof.read_text()
+        old = 'left.count == right.count'
+        require(source.count(old) == 1, 'Missing equality-model control target')
+        staged_proof.write_text(source.replace(old, 'left.count != right.count'))
     (output / 'inputs.json').write_text(json.dumps({
         'factory': git(ROOT, 'rev-parse', 'HEAD'),
         'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
@@ -213,15 +227,20 @@ def run(translate_only, control=None):
         'nix_store': str(TOOL.resolve()), 'binaries': binaries, 'negative_control': control,
     }, indent=2) + '\n')
     print('Creusot output: ' + str(output), flush=True)
-    selected = 'page_pool/proof/owner_chunk' if control == 'semantic' else 'page_pool/proof'
-    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', selected]
+    selected = ('page_pool/proof/owner_chunk' if control == 'semantic' else
+                'page_pool/proof/equality/run_model_matches_oracle' if control == 'equality-model'
+                else 'page_pool/proof')
+    # Leave room for other isolated worktrees on the shared 64-core host.
+    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', '-j', '8', selected]
     if translate_only:
         args += ['--only=coma']
     args += ['--', '--locked']
+    equality_bridge.verify(bridge, output, bridge_paths)
     with (output / 'run.log').open('w') as log:
         result = subprocess.run([str(a) for a in args], cwd=output, env=environment(output),
                                 stdout=log, stderr=subprocess.STDOUT)
     require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Proof inputs changed during run')
+    equality_bridge.verify(bridge, output, bridge_paths)
     if control == 'erasure':
         log = (output / 'run.log').read_text()
         designated = 'error: failed #[erasure] check for page_pool::proof::<impl page_pool::Pool<B>>::owner_proof'
@@ -250,6 +269,20 @@ def run(translate_only, control=None):
         require('Goal Coma.vc_owner_chunk:' in log and 'Error: 1 unproved file' in log,
                 'Unexpected semantic-control failure')
         print('EXPECTED_SEMANTIC_REJECTION: ' + str(output))
+        return
+    if control == 'equality-model':
+        report_path = output / 'verif/page_pool_creusot_rlib/page_pool/proof/equality/run_model_matches_oracle/proof.json'
+        require(result.returncode != 0 and report_path.is_file(),
+                'False equality-model mapping did not produce a failed proof')
+        report = creusot_report.parse_report(report_path.read_text())
+        goals = creusot_report.report_goals(report, 'vc_run_model_matches_oracle')
+        require(set(goals) == {'vc_run_model_matches_oracle'}
+                and creusot_report.proof_counts(goals['vc_run_model_matches_oracle'], allow_open=True)[1] == 1,
+                'False equality-model mapping was not rejected')
+        log = (output / 'run.log').read_text()
+        require('Goal Coma.vc_run_model_matches_oracle:' in log and 'Error: 1 unproved file' in log,
+                'Unexpected equality-model control failure')
+        print('EXPECTED_EQUALITY_MODEL_REJECTION: ' + str(output))
         return
     require(result.returncode == 0, 'Creusot failed; see ' + str(output / 'run.log'))
     if translate_only:
