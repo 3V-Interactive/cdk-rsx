@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Build isolated pinned Creusot and verify erasure-linked page-pool operations."""
+from pathlib import Path
+import argparse
+import datetime
+import fcntl
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+import uuid
+import creusot_report
+
+ROOT = Path(__file__).resolve().parents[2]
+VERIFY = ROOT / 'verification'
+TEMP = VERIFY / 'tmp'
+INSTALL = TEMP / 'creusot-install'
+SOURCE = INSTALL / 'source'
+TOOL = INSTALL / 'nix-result'
+PIN = tomllib.loads(Path(__file__).with_suffix('.toml').read_text())
+PRODUCT = ROOT / 'cdk-rsx/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs'
+PROOF = VERIFY / 'proofs/page-pool/creusot/control.rs'
+PROOF_DIR = PROOF.parent
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def command(argv, **kwargs):
+    return subprocess.run([str(x) for x in argv], check=True, **kwargs)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git(repo, *args):
+    return subprocess.check_output(['git', '-C', str(repo), *args], text=True).strip()
+
+
+def validate_source():
+    require(git(SOURCE, 'rev-parse', '--show-toplevel') == str(SOURCE), 'Wrong tool source root')
+    require(git(SOURCE, 'rev-parse', 'HEAD') == PIN['revision'], 'Unexpected Creusot source')
+    require(not git(SOURCE, 'status', '--porcelain'), 'Creusot source checkout has changes')
+    require(sha(SOURCE / 'flake.lock') == PIN['flake_lock_sha256'], 'Unexpected Nix lock')
+    require(sha(SOURCE / 'Cargo.lock') == PIN['cargo_lock_sha256'], 'Unexpected Cargo lock')
+
+
+def validate_binaries():
+    binaries = {name: TOOL / 'bin' / name for name in PIN['binary_sha256']
+                if not name.endswith('-payload')}
+    compiler_dir = (TOOL / 'bin/creusot-rustc').resolve().parent
+    for name in ('cargo-creusot', 'creusot-rustc'):
+        binaries[name + '-payload'] = compiler_dir / ('.' + name + '-wrapped')
+    for name, expected in PIN['binary_sha256'].items():
+        require(binaries[name].is_file() and sha(binaries[name]) == expected,
+                'Unexpected pinned binary: ' + name)
+    require((TOOL / 'creusot_why3.conf').read_bytes() ==
+            (SOURCE / 'creusot-install/creusot_why3.conf').read_bytes(),
+            'Unexpected prover command configuration')
+    config = INSTALL / 'config/creusot/why3.conf'
+    if config.exists():
+        settings = tomllib.loads(config.read_text())
+        require(set(settings) == {'main'} and set(settings['main']) <=
+                {'magic', 'running_provers_max', 'memlimit', 'timelimit'},
+                'Local Why3 configuration overrides the pinned prover setup')
+    return {name: str(path.resolve()) for name, path in binaries.items()}
+
+
+def setup():
+    INSTALL.mkdir(parents=True, exist_ok=True)
+    if not SOURCE.exists():
+        command(['git', 'clone', '--depth', '1', '--branch', 'v' + PIN['version'],
+                 PIN['source_url'], SOURCE])
+    validate_source()
+    command(['nix', '--extra-experimental-features', 'nix-command flakes',
+             'build', '.#' + PIN['nix_package'], '--out-link', TOOL], cwd=SOURCE)
+    validate_binaries()
+    command([TOOL / 'bin/cargo-creusot', 'creusot', 'version'])
+    print('Pinned Creusot installed; production compiler and sources unchanged')
+
+
+def environment(output):
+    env = dict(os.environ)
+    for key in ('RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER', 'CARGO_ENCODED_RUSTFLAGS',
+                'RUSTFLAGS', 'RUSTUP_TOOLCHAIN', 'RUSTC', 'CARGO_BUILD_TARGET',
+                'CREUSOT_DATA_HOME', 'LD_LIBRARY_PATH', 'WHY3CONFIG', 'WHY3_CONFIG',
+                'WHY3FIND_CONFIG', 'WHY3LIB', 'WHY3DATA', 'WHY3LOADPATH'):
+        env.pop(key, None)
+    env.update(PATH=str(TOOL / 'bin') + ':' + env['PATH'],
+               CARGO_HOME=str(INSTALL / 'cargo-home'),
+               CARGO_TARGET_DIR=str(INSTALL / 'target'),
+               XDG_CACHE_HOME=str(INSTALL / 'cache'),
+               XDG_CONFIG_HOME=str(INSTALL / 'config'))
+    return env
+
+
+def function_body(source, name):
+    found = re.search(r'\bfn ' + re.escape(name) + r'\b', source)
+    require(found is not None, 'Missing function: ' + name)
+    start = source.index('{', found.end())
+    cursor, depth = start + 1, 1
+    while depth:
+        require(cursor < len(source), 'Unclosed function: ' + name)
+        depth += (source[cursor] == '{') - (source[cursor] == '}')
+        cursor += 1
+    return source[start:cursor]
+
+
+def audit_proof():
+    source = PROOF.read_text()
+    names = set(re.findall(r'\bfn (\w+_proof)\b', source))
+    require(names == {name + '_proof' for name in creusot_report.METHODS} |
+            {'read_proof', 'write_proof'}, 'Unexpected checked-method set')
+    trusted = [re.search(r'\bfn (\w+)\b', source[m.end():]).group(1)
+               for m in re.finditer(r'#\[trusted\]', source)]
+    require(trusted == ['read_proof', 'write_proof'], 'Unexpected trusted proof function')
+    require(not re.search(r'\b(?:assume|admit|conjure)\s*!?\s*\(', source),
+            'Unchecked proof assumption')
+    require(not re.search(r'#\[requires\(\s*false\s*\)\]', source),
+            'Vacuous proof precondition')
+    calls = set(re.findall(r'\b(?:self|pool)\.(\w+)\s*\(', source))
+    require(calls <= names, 'Call to an unchecked original Pool method: ' + str(calls - names))
+    require(not re.search(r'\bPool(?:::[^\n]*?)?::\w+\s*\(', source),
+            'Unchecked static Pool call')
+    require(source.count('.backing.') == 2 and source.count('ptr::') == 2,
+            'Raw backing access outside the declared bridge')
+    for name in ('read', 'write'):
+        actual = re.sub(r'\s+', '', function_body(PRODUCT.read_text(), name))
+        checked = re.sub(r'\s+', '', function_body(source, name + '_proof'))
+        require(actual == checked, 'Raw bridge body differs from production: ' + name)
+
+
+def stage(output):
+    # Original methods carry no specifications and are not used as proof callees.
+    # Mark them unverified only to retain their full THIR as erasure targets.
+    # Remove exactly these inserted attributes to recover byte-identical source.
+    original = PRODUCT.read_text()
+    marker = '#[creusot_std::prelude::trusted]'
+    require(marker not in original, 'Unexpected proof annotation in production source')
+    staged = re.sub(r'(?m)^([ \t]*)((?:pub(?:\([^)]*\))? )?(?:unsafe )?fn )',
+                    lambda m: m[1] + marker + '\n' + m[1] + m[2], original)
+    staged = re.sub(r'(?m)^([ \t]*)((?:pub )?const )',
+                    lambda m: m[1] + marker + '\n' + m[1] + '#[creusot_std::prelude::constant(eval)]\n' + m[1] + m[2], staged)
+    staged = staged.replace('#[derive(Clone, Copy, Debug, PartialEq, Eq)]',
+                            '#[derive(creusot_std::prelude::DeepModel)]\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]')
+    recovered = re.sub(r'(?m)^[ \t]*#\[(?:creusot_std::prelude::trusted|creusot_std::prelude::constant\(eval\)|derive\(creusot_std::prelude::DeepModel\))\]\n', '', staged)
+    # Compare while retaining the original indentation of the fn line.
+    require(recovered == original, 'Production-body staging changed source')
+    (output / 'src').mkdir()
+    (output / 'src/page_pool.rs').write_text(staged + '\n#[path="control.rs"] mod proof;\n')
+    (output / 'src/control.rs').write_bytes(PROOF.read_bytes())
+    for name in ('Cargo.toml', 'Cargo.lock', 'why3find.json'):
+        (output / name).write_bytes((PROOF_DIR / name).read_bytes())
+    (output / 'src/lib.rs').write_text('#![allow(dead_code, unexpected_cfgs)]\n#![recursion_limit="512"]\nmod page_pool;\n')
+    return len(original.encode())
+
+
+def run(translate_only, control=None):
+    validate_source()
+    audit_proof()
+    require((TOOL / 'bin/cargo-creusot').exists(), 'Run creusot.py setup first')
+    binaries = validate_binaries()
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    output = TEMP / ('creusot-' + stamp + '-' + uuid.uuid4().hex[:8])
+    output.mkdir(parents=True, exist_ok=False)
+    paths = [PRODUCT, PROOF, Path(__file__), Path(__file__).with_suffix('.toml'),
+             Path(creusot_report.__file__), *[PROOF_DIR / name for name in
+                ('Cargo.toml', 'Cargo.lock', 'why3find.json')]]
+    before = {str(p.relative_to(ROOT)): sha(p) for p in paths}
+    stage(output)
+    staged_proof = output / 'src/control.rs'
+    if control == 'erasure':
+        source = staged_proof.read_text()
+        old = '((self.word_proof(OWNER_OFFSET, page / 32, words) >> ((page % 32) * 2)) & 3) as u8'
+        require(source.count(old) == 1, 'Missing erasure-control mutation target')
+        staged_proof.write_text(source.replace(old, old.replace('& 3)', '& 1)')))
+        translate_only = True
+    elif control == 'semantic':
+        source = staged_proof.read_text()
+        require(source.count('fn owner_chunk(') == 1, 'Missing semantic-control mutation target')
+        staged_proof.write_text(source.replace('fn owner_chunk(', '#[ensures(result == 0u64)]\nfn owner_chunk('))
+    (output / 'inputs.json').write_text(json.dumps({
+        'factory': git(ROOT, 'rev-parse', 'HEAD'),
+        'sdk': git(ROOT / 'cdk-rsx', 'rev-parse', 'HEAD'),
+        'sdk_status': git(ROOT / 'cdk-rsx', 'status', '--porcelain'),
+        'sources': before, 'creusot_revision': PIN['revision'],
+        'nix_store': str(TOOL.resolve()), 'binaries': binaries, 'negative_control': control,
+    }, indent=2) + '\n')
+    print('Creusot output: ' + str(output), flush=True)
+    selected = 'page_pool/proof/owner_chunk' if control == 'semantic' else 'page_pool/proof'
+    args = [TOOL / 'bin/cargo-creusot', 'creusot', '--erasure-check=error', selected]
+    if translate_only:
+        args += ['--only=coma']
+    args += ['--', '--locked']
+    with (output / 'run.log').open('w') as log:
+        result = subprocess.run([str(a) for a in args], cwd=output, env=environment(output),
+                                stdout=log, stderr=subprocess.STDOUT)
+    require(before == {str(p.relative_to(ROOT)): sha(p) for p in paths}, 'Proof inputs changed during run')
+    if control == 'erasure':
+        log = (output / 'run.log').read_text()
+        designated = 'error: failed #[erasure] check for page_pool::proof::<impl page_pool::Pool<B>>::owner_proof'
+        require(result.returncode != 0 and designated in log,
+                'Altered executable body was not rejected by erasure checking')
+        require(log.count('error: failed #[erasure] check') == 1,
+                'Unexpected erasure-control failure')
+        for line in log.splitlines():
+            if line.startswith(('error:', 'error[')):
+                require(line == designated
+                        or line == 'error: aborting due to 1 previous error'
+                        or re.fullmatch(r'error: could not compile .+ due to 1 previous error', line),
+                        'Unrelated erasure-control compiler failure: ' + line)
+            elif line.startswith('Error:'):
+                require(line == 'Error: Compilation failed',
+                        'Unrelated erasure-control tool failure: ' + line)
+        print('EXPECTED_ERASURE_REJECTION: ' + str(output))
+        return
+    if control == 'semantic':
+        report_path = output / 'verif/page_pool_creusot_rlib/page_pool/proof/owner_chunk/proof.json'
+        require(result.returncode != 0 and report_path.is_file(),
+                'False semantic postcondition did not produce a failed proof')
+        report = creusot_report.parse_report(report_path.read_text())
+        creusot_report.validate_expected_rejection(report, 'vc_owner_chunk')
+        log = (output / 'run.log').read_text()
+        require('Goal Coma.vc_owner_chunk:' in log and 'Error: 1 unproved file' in log,
+                'Unexpected semantic-control failure')
+        print('EXPECTED_SEMANTIC_REJECTION: ' + str(output))
+        return
+    require(result.returncode == 0, 'Creusot failed; see ' + str(output / 'run.log'))
+    if translate_only:
+        print('TRANSLATED (not proved): ' + str(output))
+    else:
+        summary = creusot_report.validate_directory(
+            output / 'verif/page_pool_creusot_rlib/page_pool/proof')
+        print(json.dumps({'status': 'PASS', 'summary': summary, 'output': str(output)}, indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['setup', 'run', 'controls'])
+    parser.add_argument('--translate-only', action='store_true')
+    args = parser.parse_args()
+    TEMP.mkdir(exist_ok=True)
+    with (TEMP / '.creusot-runner.lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.action == 'setup':
+            setup()
+        elif args.action == 'controls':
+            run(False, 'erasure')
+            run(False, 'semantic')
+        else:
+            run(args.translate_only)
+            if not args.translate_only:
+                run(False, 'erasure')
+                run(False, 'semantic')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, subprocess.CalledProcessError, BlockingIOError) as error:
+        print('Verification refused: ' + str(error), file=sys.stderr)
+        sys.exit(1)
