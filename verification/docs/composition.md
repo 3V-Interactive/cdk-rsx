@@ -62,3 +62,18 @@ Proof source and specifications are versioned together with their implementation
 dependencies. Changed code or contracts require rechecking affected consumers.
 Verification remains a development/CI activity; the contracts add no runtime
 ownership tables or recursive proof checks to application execution.
+
+## Using different verifiers
+
+A caller can use a different verifier, but the tools do not automatically exchange
+proved theorems. An imported specification is an assumption until its connection
+to the checked producer is established. Record the exact implementation, target,
+preconditions, postconditions and trusted memory primitives at that boundary.
+
+The page-authority work uses Verus for mathematical word and run-partition
+theorems and Creusot for annotated production methods. Creusot checks those
+methods' erased bodies against the originals with `--erasure-check=error`.
+The Creusot proofs establish their own bit arithmetic; they do not silently
+import the Verus results as axioms. The abstract Verus recovery theorem still
+needs a refinement proof for the production cursor loop before callers can
+treat it as a guarantee of `recover_runtime`.

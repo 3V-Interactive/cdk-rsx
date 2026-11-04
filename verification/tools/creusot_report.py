@@ -1,0 +1,122 @@
+"""Reject incomplete Why3find reports for the checked page-control scope."""
+from pathlib import Path
+import json
+import math
+
+
+METHODS = (
+    'word', 'set', 'header', 'committed_pages', 'installed', 'install_store',
+    'owner', 'bit', 'boundary', 'free_summary', 'owners',
+)
+EXPECTED = {
+    f'impl_Pool_B/{name}_proof/proof.json': f'vc_{name}_proof_B'
+    for name in METHODS
+} | {
+    'owner_chunk/proof.json': 'vc_owner_chunk',
+    'admitted_owner_update_exists/proof.json': 'vc_admitted_owner_update_exists',
+    'install_client/proof.json': 'vc_install_client_B',
+    'owner_step_geometry/proof.json': 'vc_owner_step_geometry',
+    'owner_word_effect/proof.json': 'vc_owner_word_effect',
+    'owner_region_frame/proof.json': 'vc_owner_region_frame',
+    'table_write_frame/proof.json': 'vc_table_write_frame',
+    'summary_bit_update/proof.json': 'vc_summary_bit_update',
+    'free_summary_step/proof.json': 'vc_free_summary_step',
+    'free_summary_invariant_reachable/proof.json': 'vc_free_summary_invariant_reachable',
+}
+PROVERS = frozenset(('alt-ergo', 'z3', 'cvc4', 'cvc5'))
+TACTICS = frozenset(('compute_specified', 'split_vc'))
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def parse_report(raw):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, 'Duplicate result key: ' + key)
+            result[key] = value
+        return result
+
+    def invalid(value):
+        raise RuntimeError('Nonfinite JSON constant: ' + value)
+
+    try:
+        return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
+    except (TypeError, ValueError, RecursionError) as error:
+        raise RuntimeError('Malformed Why3find report') from error
+
+
+def proof_counts(node, depth=0, allow_open=False):
+    require(depth <= 64, 'Unexpected proof-tree depth')
+    if node is None and allow_open:
+        return 0, 1
+    require(isinstance(node, dict), 'Unproved or malformed proof node')
+    if set(node) == {'prover', 'time'}:
+        require(isinstance(node['prover'], str) and node['prover'] in PROVERS,
+                'Unexpected prover')
+        elapsed = node['time']
+        require(type(elapsed) in (int, float) and math.isfinite(elapsed) and elapsed >= 0,
+                'Invalid prover time')
+        return 1, 0
+    require(set(node) == {'tactic', 'children'}, 'Unknown proof outcome')
+    require(isinstance(node['tactic'], str) and node['tactic'] in TACTICS,
+            'Unexpected proof tactic')
+    children = node['children']
+    require(isinstance(children, list) and len(children) > 0, 'Empty proof decomposition')
+    counts = [proof_counts(child, depth + 1, allow_open) for child in children]
+    return sum(count[0] for count in counts), sum(count[1] for count in counts)
+
+
+def proved_leaves(node, depth=0):
+    return proof_counts(node, depth)[0]
+
+
+def report_goals(report, main_goal):
+    require(isinstance(report, dict) and set(report) == {'profile', 'proofs'},
+            'Unexpected Why3find report format')
+    require(report['profile'] == [], 'Unexpected prover profile format')
+    proofs = report['proofs']
+    require(isinstance(proofs, dict) and set(proofs) == {'Coma'},
+            'Missing or unexpected verification module')
+    goals = proofs['Coma']
+    require(isinstance(goals, dict) and main_goal in goals, 'Missing required main goal')
+    require(all(isinstance(name, str) and name.startswith('vc_') for name in goals),
+            'Unexpected verification goal')
+    return goals
+
+
+def validate_report(report, main_goal):
+    goals = report_goals(report, main_goal)
+    leaves = sum(proved_leaves(node) for node in goals.values())
+    require(leaves > 0, 'No prover result')
+    return {'goal_count': len(goals), 'prover_leaves': leaves}
+
+
+def validate_expected_rejection(report, main_goal):
+    goals = report_goals(report, main_goal)
+    require(set(goals) == {main_goal}, 'Unexpected negative-control goals')
+    leaves, open_goals = proof_counts(goals[main_goal], allow_open=True)
+    require(leaves > 0 and open_goals == 1,
+            'Negative control must leave exactly its designated subgoal unproved')
+    return {'prover_leaves': leaves, 'open_goals': open_goals}
+
+
+def validate_directory(proof_root):
+    proof_root = Path(proof_root)
+    require(proof_root.is_dir(), 'Missing proof directory')
+    found = {path.relative_to(proof_root).as_posix(): path
+             for path in proof_root.rglob('proof.json')}
+    require(set(found) == set(EXPECTED),
+            'Missing or unexpected proof files: missing=' + str(sorted(set(EXPECTED) - set(found)))
+            + ', unexpected=' + str(sorted(set(found) - set(EXPECTED))))
+    summary = {'files': len(found), 'goal_count': 0, 'prover_leaves': 0}
+    for name, main_goal in EXPECTED.items():
+        path = found[name]
+        require(not path.is_symlink(), 'Proof-report symlink refused')
+        result = validate_report(parse_report(path.read_text()), main_goal)
+        summary['goal_count'] += result['goal_count']
+        summary['prover_leaves'] += result['prover_leaves']
+    return summary

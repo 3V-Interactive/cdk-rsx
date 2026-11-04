@@ -1,0 +1,8 @@
+version = "0.2026.11.02.8bf68ee"
+revision = "8bf68ee741df833ea5d0fe6a2255126fdea87e47"
+bundle_url = "https://github.com/verus-lang/verus/releases/download/release/0.2026.11.02.8bf68ee/verus-0.2026.11.02.8bf68ee-x86-linux.zip"
+bundle_sha256 = "f3a0119292df8855e4435da8130bee1873b0e6a60c306accf81a08ea687bba3c"
+rust_toolchain = "1.99.1-x86_64-unknown-linux-gnu"
+rustc_version = "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+word_obligations = 32
+authority_obligations = 12

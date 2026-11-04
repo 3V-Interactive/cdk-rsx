@@ -11,6 +11,8 @@ They cover native geometry and a small [contract-composition example](docs/compo
 they do not establish correctness of the complete allocator.
 The [pilot results](docs/allocator-pilot.md) distinguish passing checks from the
 remaining page-ownership and platform proof obligations.
+The [page-authority work](docs/page-authority.md) adds Verus ownership theorems
+and Creusot checks connecting annotated methods to production source.
 
 ## Organization
 
